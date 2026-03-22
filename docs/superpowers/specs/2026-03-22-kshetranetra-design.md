@@ -31,8 +31,8 @@ KshetraNetra is an LLM-powered geopolitical war simulation platform. Users descr
 [Browser] → Globe → Prompt → Map Playback → Chat
     ↓
 [Frontend — Next.js]
-  • 3D Globe (React Three Fiber)
-  • Tactical Map (Mapbox GL / Leaflet + toggleable HUD layers)
+  • 3D Globe (globe.gl — https://globe.gl)
+  • Tactical Map (Leaflet + event markers, strategic view only for MVP)
   • Scenario Chat (prompt input, mid-sim questions)
   • Dashboards (analytics, reports, timeline playback)
     ↓ REST / WebSocket
@@ -53,6 +53,21 @@ KshetraNetra is an LLM-powered geopolitical war simulation platform. Users descr
   • News RSS / APIs (geopolitical context)
   • OpenStreetMap / Natural Earth / GeoJSON (geographic data)
 ```
+
+### Key Libraries & Open-Source Dependencies
+
+| Component | Library | Why |
+|-----------|---------|-----|
+| 3D Globe | [globe.gl](https://globe.gl) | Plug-and-play WebGL globe with GeoJSON support, arcs, points, labels |
+| Tactical Map | [Leaflet](https://leafletjs.com) + [react-leaflet](https://react-leaflet.js.org) | Lightweight, mature, easy event marker rendering |
+| Map Tiles | [Natural Earth](https://www.naturalearthdata.com) / OpenStreetMap | Free vector/raster tiles for dark tactical basemap |
+| LLM (Python) | [litellm](https://github.com/BerriAI/litellm) | Provider-agnostic LLM calls — Claude, OpenAI, Ollama via one interface |
+| API Framework | [FastAPI](https://fastapi.tiangolo.com) | Async Python, WebSocket support, auto-generated docs |
+| ORM | [SQLAlchemy](https://www.sqlalchemy.org) + [Alembic](https://alembic.sqlalchemy.org) | Database models + migrations |
+| Geospatial | [GeoAlchemy2](https://geoalchemy-2.readthedocs.io) | PostGIS integration with SQLAlchemy |
+| Frontend Framework | [Next.js 14](https://nextjs.org) | React SSR, API routes, fast dev experience |
+| Styling | [Tailwind CSS](https://tailwindcss.com) | Utility-first, easy to build dark tactical theme |
+| WebSocket Client | [socket.io-client](https://socket.io) or native WebSocket | Real-time simulation streaming |
 
 ### Key Architecture Decisions
 
@@ -204,7 +219,8 @@ All core entity tables use Slowly Changing Dimensions Type 2:
 | description | TEXT | Human-readable event description |
 | location | GEOGRAPHY | PostGIS point for map rendering |
 | data | JSONB | Structured event details (forces, casualties, etc.) |
-| timestamp | TIMESTAMP | |
+| sim_time | VARCHAR | In-simulation time (e.g., "Day 7", "Day 3 14:00") |
+| created_at | TIMESTAMP | Real-world time event was generated |
 
 ### Interaction Entities
 
@@ -316,6 +332,147 @@ Supported backends:
 
 Configuration in settings. Swap models without changing agent code. MVP ships with Claude and Ollama support.
 
+### LLM Output Schemas
+
+#### ScenarioConfig (output of Scenario Parser)
+```json
+{
+  "countries": [
+    { "iso_code": "IND", "role": "defender", "name": "India" },
+    { "iso_code": "CHN", "role": "aggressor", "name": "China" },
+    { "iso_code": "PAK", "role": "aggressor", "name": "Pakistan" }
+  ],
+  "trigger_event": "Border skirmish at Galwan Valley escalates to full mobilization",
+  "conflict_type": "conventional_war",
+  "geographic_scope": {
+    "primary_theaters": ["LAC_Ladakh", "LOC_Kashmir"],
+    "region": "South_Asia"
+  },
+  "implied_alliances": [
+    { "countries": ["CHN", "PAK"], "type": "coordinated_aggression" }
+  ],
+  "time_horizon_days": 30,
+  "time_resolution": "day"
+}
+```
+
+#### WorldState (output of World State Builder, stored as `scenarios.world_state_snapshot`)
+```json
+{
+  "as_of": "2026-03-22T00:00:00Z",
+  "actors": [
+    {
+      "country": { "iso_code": "IND", "name": "India", "gdp_usd": 3.9e12, "defense_budget_usd": 74e9, "population": 1.44e9 },
+      "forces": [
+        { "domain": "army", "category": "tank", "equipment_name": "T-90 Bhishma", "count": 1200, "quality_score": 7.2 }
+      ],
+      "bases": [
+        { "name": "Thoise Airbase", "type": "air", "lat": 34.68, "lng": 77.42 }
+      ]
+    }
+  ],
+  "relationships": [
+    { "country_a": "IND", "country_b": "CHN", "rel_type": "hostile", "hostility_score": 85 }
+  ],
+  "geography": {
+    "theaters": [
+      { "name": "LAC_Ladakh", "terrain": "high_altitude_mountainous", "elevation_avg_m": 4500, "chokepoints": ["Depsang Plains", "Galwan Valley", "Pangong Tso"] }
+    ]
+  },
+  "recent_context": "Summary of relevant recent geopolitical events from news enrichment"
+}
+```
+
+#### SimulationEvent (output of Simulation Runner, one per time step)
+```json
+{
+  "step_number": 7,
+  "sim_time": "Day 7",
+  "events": [
+    {
+      "event_type": "combat",
+      "description": "PLA 76th Group Army engages Indian positions at Depsang Plains",
+      "location": { "lat": 35.3, "lng": 77.8 },
+      "actors": ["CHN", "IND"],
+      "outcome": { "attacker_losses": 340, "defender_losses": 180, "territory_change": "contested" },
+      "significance": "high"
+    },
+    {
+      "event_type": "movement",
+      "description": "India redeploys 2 divisions from Western Command to reinforce LAC",
+      "location": { "lat": 34.1, "lng": 77.5 },
+      "actors": ["IND"],
+      "outcome": null,
+      "significance": "medium"
+    }
+  ],
+  "state_update": {
+    "force_changes": [
+      { "country": "IND", "category": "infantry", "delta": -180 }
+    ],
+    "tension_level": 92,
+    "narrative_summary": "China presses advantage at Depsang while India scrambles to reinforce..."
+  }
+}
+```
+
+### Fork Mechanics
+
+When a user asks a "what if" question that changes the scenario:
+1. A new `simulation_run` is created under the **same** `scenario`, with `run_number` incremented
+2. Events from the original run up to the fork point are **referenced by step_number** (not copied) — the new run's first event picks up from there
+3. The `chat_messages` row gets `triggered_fork = true` and `fork_run_id` pointing to the new run
+4. The Simulation Runner resumes from the fork point with the modified world state
+
+---
+
+## 5.5. API Contracts
+
+### REST Endpoints
+
+| Method | Path | Description | Request | Response |
+|--------|------|-------------|---------|----------|
+| POST | `/api/scenarios` | Create scenario from prompt | `{ prompt: string }` | `{ scenario_id, status: "enriching" }` |
+| GET | `/api/scenarios/:id` | Get scenario with latest state | — | `ScenarioResponse` |
+| GET | `/api/scenarios` | List all scenarios | `?status=complete` | `ScenarioResponse[]` |
+| POST | `/api/scenarios/:id/run` | Start simulation run | `{ time_resolution: "hour" \| "day" }` | `{ run_id, status: "running" }` |
+| GET | `/api/runs/:id` | Get run with events | — | `RunResponse` with events[] |
+| GET | `/api/runs/:id/events` | Get events for a run | `?from_step=0` | `SimulationEvent[]` |
+| POST | `/api/runs/:id/chat` | Send chat message during run | `{ message: string }` | `{ reply, triggered_fork, fork_run_id? }` |
+| GET | `/api/runs/:id/chat` | Get chat history | — | `ChatMessage[]` |
+| POST | `/api/runs/:id/notes` | Add a note | `{ content, step_number? }` | `{ note_id }` |
+| GET | `/api/settings/llm` | Get LLM provider config | — | `{ provider, model, api_key_set }` |
+| PUT | `/api/settings/llm` | Update LLM provider config | `{ provider, model, api_key? }` | `{ success }` |
+
+### WebSocket Protocol
+
+**Connection:** `ws://localhost:8000/ws/runs/:run_id`
+
+**Server → Client messages:**
+```json
+{ "type": "enrichment_step", "step": "forces_loaded", "detail": "847 records from cache", "elapsed_ms": 300 }
+{ "type": "enrichment_complete", "world_state_summary": { ... } }
+{ "type": "briefing", "data": { "forces_summary": [...], "theaters": [...], "assessment": "..." } }
+{ "type": "simulation_event", "data": { SimulationEvent } }
+{ "type": "simulation_complete", "outcome_summary": { ... } }
+{ "type": "error", "message": "...", "recoverable": true }
+```
+
+**Client → Server messages:**
+```json
+{ "type": "control", "action": "pause" | "resume" | "set_speed", "value": 2 }
+```
+
+### Error Handling
+
+| Failure | Behavior |
+|---------|----------|
+| LLM returns malformed output | Retry once with stricter prompt. If still fails, return error to user: "AI could not process this step. Try rephrasing or simplifying." |
+| LLM refuses prompt | Return message to user explaining the refusal. Do not retry. |
+| External data source down during enrichment | Skip that source, proceed with cached data. Show warning: "SIPRI data unavailable — using cached data from [date]" |
+| WebSocket disconnects mid-simulation | Simulation continues server-side. Client reconnects and catches up from last received `step_number`. |
+| Non-geopolitical prompt | Scenario Parser returns `{ "valid": false, "reason": "..." }`. Frontend shows the reason and asks user to rephrase. |
+
 ---
 
 ## 6. Frontend Design System
@@ -355,7 +512,7 @@ The landing globe renders continent outlines/coastlines as subtle wireframe or s
 1. **Globe Landing** — Spinning wireframe globe + command prompt + recent scenarios + system status
 2. **Enrichment Loader** — Step-by-step boot sequence with checkmarks, spinners, timing
 3. **Mission Briefing** — Force summary, key theaters, initial assessment, time resolution picker, "Execute Simulation"
-4. **Simulation View** — Map (with layer toggles) + event feed + AI chat panel + timeline scrubber
+4. **Simulation View** — Map (strategic view with event markers; layer toggles post-MVP) + event feed + AI chat panel + timeline scrubber
 5. **Results Dashboard** — Outcome summary, force losses chart, key events timeline
 6. **Settings** — LLM provider configuration, data refresh controls, preferences
 
@@ -420,5 +577,5 @@ This project is designed to be worked on by multiple AI coding agents (Claude, C
 | LLM simulation output inconsistency | Use structured output schemas, strong system prompts, temperature control |
 | LLM costs during development | Ollama with local models for dev; cloud LLMs for production |
 | Open-source military data gaps | Start with well-documented sources (GlobalFirepower, Wikipedia OOB); add SIPRI/IISS later |
-| Globe + map performance | React Three Fiber for globe, separate 2D map library for simulation view — don't try to do both in 3D |
+| Globe + map performance | globe.gl for landing globe (plug-and-play), Leaflet for 2D tactical map — don't try to do both in 3D |
 | Scope creep | Strict MVP boundary. Ship globe + prompt + enrichment + simulation + map + chat first. Everything else is post-MVP. |
