@@ -1,7 +1,7 @@
 from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import runs, scenarios, settings
+from app.routers import chat, runs, scenarios, settings
 from app.ws.simulation_ws import simulation_websocket
 
 app = FastAPI(title="KshetraNetra API", version="0.1.0")
@@ -17,6 +17,7 @@ app.add_middleware(
 app.include_router(scenarios.router, prefix="/api")
 app.include_router(runs.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
+app.include_router(chat.router, prefix="/api")
 
 
 @app.get("/api/health")
