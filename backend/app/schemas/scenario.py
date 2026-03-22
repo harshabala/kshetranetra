@@ -1,0 +1,40 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel
+
+
+class ScenarioCreate(BaseModel):
+    prompt: str
+
+
+class ScenarioResponse(BaseModel):
+    id: UUID
+    prompt_text: str
+    status: str
+    time_resolution: str
+    world_state_snapshot: dict | None = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ScenarioConfig(BaseModel):
+    """Output schema for the Scenario Parser LLM agent."""
+    countries: list[dict]
+    trigger_event: str
+    conflict_type: str
+    geographic_scope: dict
+    implied_alliances: list[dict]
+    time_horizon_days: int
+    time_resolution: str
+
+
+class WorldState(BaseModel):
+    """Frozen world state snapshot."""
+    as_of: str
+    actors: list[dict]
+    relationships: list[dict]
+    geography: dict
+    recent_context: str
