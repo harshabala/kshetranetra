@@ -6,7 +6,14 @@
 
 **Architecture:** Next.js frontend (globe.gl + Leaflet + chat panel) communicates via REST/WebSocket with a Python FastAPI backend that orchestrates LLM agents (provider-agnostic via litellm) against a PostgreSQL+PostGIS database with SCD Type 2 versioning.
 
-**Tech Stack:** Next.js 14, TypeScript, Tailwind CSS, globe.gl, Leaflet, Python 3.12, FastAPI, SQLAlchemy, Alembic, litellm, PostgreSQL 16 + PostGIS, Docker Compose.
+**Tech Stack:** Next.js 14, TypeScript, Tailwind CSS, globe.gl, Leaflet, arwes (sci-fi React framework), augmented-ui (CSS HUD borders), Python 3.12, FastAPI, SQLAlchemy, Alembic, litellm, PostgreSQL 16 + PostGIS, Docker Compose.
+
+**UI Libraries (open-source, for tactical HUD aesthetic):**
+- **arwes/arwes** (arwes.dev) — Sci-fi React framework with animated panels, frames, buttons, sound FX. Use as primary UI component system.
+- **propjockey/augmented-ui** — CSS-only cyberpunk/HUD borders. Add `augmented-ui` attribute to any element for sci-fi frames.
+- **Unknown6656/F18-HUD** — Reference for fighter jet HUD overlay patterns (targeting reticles, data tapes). Adapt for map overlays.
+- **gitsquared/edex-ui** — Reference for enrichment loader aesthetics (terminal boot sequence, system graphs).
+- **goncalomb/Samaritan** — Reference for threat visualization and scanning patterns.
 
 **Spec:** `docs/superpowers/specs/2026-03-22-kshetranetra-design.md`
 
@@ -282,7 +289,11 @@ dev = [
     "react-dom": "^18.3.0",
     "globe.gl": "^2.27.0",
     "leaflet": "^1.9.0",
-    "react-leaflet": "^4.2.0"
+    "react-leaflet": "^4.2.0",
+    "@arwes/react": "^1.0.0-next",
+    "@arwes/theme": "^1.0.0-next",
+    "@arwes/animated": "^1.0.0-next",
+    "augmented-ui": "^2.0.0"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.0",

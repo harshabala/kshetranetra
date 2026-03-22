@@ -1,0 +1,206 @@
+<h2>KshetraNetra — LLM Orchestration & Simulation Logic</h2>
+<p class="subtitle">Section 4 of 5: How the AI brain powers scenarios, enrichment, and simulation</p>
+
+<div class="section">
+  <div class="mockup">
+    <div class="mockup-header">LLM Orchestration Architecture</div>
+    <div class="mockup-body" style="padding: 32px; background: #0a0a0f;">
+
+      <svg viewBox="0 0 920 600" xmlns="http://www.w3.org/2000/svg" style="width: 100%; font-family: 'SF Mono', 'Fira Code', monospace;">
+        <defs>
+          <linearGradient id="glow3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#00ff88;stop-opacity:0.12"/>
+            <stop offset="100%" style="stop-color:#0088ff;stop-opacity:0.04"/>
+          </linearGradient>
+          <filter id="neon3">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <marker id="a3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#00ff88"/>
+          </marker>
+          <marker id="a3b" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0088ff"/>
+          </marker>
+          <marker id="a3o" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#ff6600"/>
+          </marker>
+          <marker id="a3p" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#9966ff"/>
+          </marker>
+        </defs>
+
+        <pattern id="grid3" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1a1a2e" stroke-width="0.5"/>
+        </pattern>
+        <rect width="920" height="600" fill="url(#grid3)"/>
+
+        <!-- USER PROMPT -->
+        <rect x="300" y="15" width="320" height="40" rx="6" fill="url(#glow3)" stroke="#00ff88" stroke-width="1.5"/>
+        <text x="460" y="40" fill="#00ff88" font-size="11" text-anchor="middle" font-weight="bold">USER PROMPT (Natural Language)</text>
+
+        <line x1="460" y1="55" x2="460" y2="80" stroke="#00ff88" stroke-width="1.5" marker-end="url(#a3)"/>
+
+        <!-- ORCHESTRATOR -->
+        <rect x="250" y="85" width="420" height="55" rx="8" fill="url(#glow3)" stroke="#ffcc00" stroke-width="2"/>
+        <text x="460" y="108" fill="#ffcc00" font-size="13" text-anchor="middle" font-weight="bold">LLM ORCHESTRATOR</text>
+        <text x="460" y="126" fill="#888" font-size="10" text-anchor="middle">Routes tasks to specialized AI agents via provider-agnostic interface</text>
+
+        <!-- Provider abstraction -->
+        <rect x="720" y="85" width="180" height="55" rx="6" fill="url(#glow3)" stroke="#555" stroke-width="1"/>
+        <text x="810" y="103" fill="#888" font-size="9" text-anchor="middle">PROVIDER ADAPTER</text>
+        <text x="810" y="118" fill="#ccc" font-size="9" text-anchor="middle">Claude | OpenAI | Ollama</text>
+        <text x="810" y="133" fill="#666" font-size="8" text-anchor="middle">OpenAI-compatible API interface</text>
+        <line x1="670" y1="112" x2="720" y2="112" stroke="#555" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- Fan out to 4 agents -->
+        <line x1="250" y1="140" x2="115" y2="185" stroke="#0088ff" stroke-width="1.5" marker-end="url(#a3b)"/>
+        <line x1="370" y1="140" x2="345" y2="185" stroke="#ff6600" stroke-width="1.5" marker-end="url(#a3o)"/>
+        <line x1="550" y1="140" x2="575" y2="185" stroke="#9966ff" stroke-width="1.5" marker-end="url(#a3p)"/>
+        <line x1="670" y1="140" x2="795" y2="185" stroke="#00ff88" stroke-width="1.5" marker-end="url(#a3)"/>
+
+        <!-- AGENT 1: Scenario Parser -->
+        <rect x="20" y="190" width="210" height="150" rx="6" fill="url(#glow3)" stroke="#0088ff" stroke-width="1.5"/>
+        <rect x="20" y="190" width="210" height="28" rx="6" fill="rgba(0,136,255,0.12)"/>
+        <text x="125" y="209" fill="#0088ff" font-size="11" text-anchor="middle" font-weight="bold">SCENARIO PARSER</text>
+        <text x="40" y="235" fill="#ccc" font-size="10">Extracts from prompt:</text>
+        <text x="40" y="253" fill="#888" font-size="9">• Countries involved</text>
+        <text x="40" y="268" fill="#888" font-size="9">• Trigger event</text>
+        <text x="40" y="283" fill="#888" font-size="9">• Conflict type</text>
+        <text x="40" y="298" fill="#888" font-size="9">• Geographic scope</text>
+        <text x="40" y="313" fill="#888" font-size="9">• Implied alliances</text>
+        <text x="40" y="330" fill="#555" font-size="8">Output: Structured ScenarioConfig</text>
+
+        <!-- AGENT 2: World State Builder -->
+        <rect x="250" y="190" width="210" height="150" rx="6" fill="url(#glow3)" stroke="#ff6600" stroke-width="1.5"/>
+        <rect x="250" y="190" width="210" height="28" rx="6" fill="rgba(255,102,0,0.12)"/>
+        <text x="355" y="209" fill="#ff6600" font-size="11" text-anchor="middle" font-weight="bold">WORLD STATE BUILDER</text>
+        <text x="270" y="235" fill="#ccc" font-size="10">Enrichment pipeline:</text>
+        <text x="270" y="253" fill="#888" font-size="9">• Check DB for cached data</text>
+        <text x="270" y="268" fill="#888" font-size="9">• Pull missing/stale from APIs</text>
+        <text x="270" y="283" fill="#888" font-size="9">• Diff & update (SCD)</text>
+        <text x="270" y="298" fill="#888" font-size="9">• Build force assessment</text>
+        <text x="270" y="313" fill="#888" font-size="9">• Compile geographic intel</text>
+        <text x="270" y="330" fill="#555" font-size="8">Output: WorldState snapshot</text>
+
+        <!-- AGENT 3: Simulation Runner -->
+        <rect x="480" y="190" width="210" height="150" rx="6" fill="url(#glow3)" stroke="#9966ff" stroke-width="1.5"/>
+        <rect x="480" y="190" width="210" height="28" rx="6" fill="rgba(153,102,255,0.12)"/>
+        <text x="585" y="209" fill="#9966ff" font-size="11" text-anchor="middle" font-weight="bold">SIMULATION RUNNER</text>
+        <text x="500" y="235" fill="#ccc" font-size="10">Step-by-step execution:</text>
+        <text x="500" y="253" fill="#888" font-size="9">• Takes WorldState + config</text>
+        <text x="500" y="268" fill="#888" font-size="9">• Reasons through each step</text>
+        <text x="500" y="283" fill="#888" font-size="9">• Generates events per step</text>
+        <text x="500" y="298" fill="#888" font-size="9">• Updates force positions</text>
+        <text x="500" y="313" fill="#888" font-size="9">• Streams events via WebSocket</text>
+        <text x="500" y="330" fill="#555" font-size="8">Output: Ordered SimulationEvents</text>
+
+        <!-- AGENT 4: Research Assistant -->
+        <rect x="710" y="190" width="190" height="150" rx="6" fill="url(#glow3)" stroke="#00ff88" stroke-width="1.5"/>
+        <rect x="710" y="190" width="190" height="28" rx="6" fill="rgba(0,255,136,0.12)"/>
+        <text x="805" y="209" fill="#00ff88" font-size="11" text-anchor="middle" font-weight="bold">RESEARCH AGENT</text>
+        <text x="730" y="235" fill="#ccc" font-size="10">Mid-simulation chat:</text>
+        <text x="730" y="253" fill="#888" font-size="9">• Answers user questions</text>
+        <text x="730" y="268" fill="#888" font-size="9">• Web search for context</text>
+        <text x="730" y="283" fill="#888" font-size="9">• Modifies scenario</text>
+        <text x="730" y="298" fill="#888" font-size="9">• "What if" branching</text>
+        <text x="730" y="313" fill="#888" font-size="9">• Re-triggers simulation</text>
+        <text x="730" y="330" fill="#555" font-size="8">Output: Answers + ScenarioFork</text>
+
+        <!-- ==================== SIMULATION LOOP ==================== -->
+        <text x="460" y="370" fill="#ff0066" font-size="10" text-anchor="middle" letter-spacing="4" filter="url(#neon3)">SIMULATION STEP LOOP (LLM-FIRST)</text>
+
+        <rect x="60" y="385" width="800" height="200" rx="8" fill="url(#glow3)" stroke="#ff0066" stroke-width="1.5"/>
+
+        <!-- Step 1 -->
+        <rect x="85" y="405" width="145" height="65" rx="4" fill="rgba(0,136,255,0.08)" stroke="rgba(0,136,255,0.3)" stroke-width="1"/>
+        <text x="157" y="423" fill="#0088ff" font-size="9" text-anchor="middle" font-weight="bold">1. ASSESS</text>
+        <text x="157" y="438" fill="#888" font-size="8" text-anchor="middle">LLM reviews current</text>
+        <text x="157" y="450" fill="#888" font-size="8" text-anchor="middle">world state, forces,</text>
+        <text x="157" y="462" fill="#888" font-size="8" text-anchor="middle">recent events</text>
+
+        <line x1="230" y1="437" x2="255" y2="437" stroke="#ff0066" stroke-width="1" marker-end="url(#a3)"/>
+
+        <!-- Step 2 -->
+        <rect x="260" y="405" width="145" height="65" rx="4" fill="rgba(255,102,0,0.08)" stroke="rgba(255,102,0,0.3)" stroke-width="1"/>
+        <text x="332" y="423" fill="#ff6600" font-size="9" text-anchor="middle" font-weight="bold">2. DECIDE</text>
+        <text x="332" y="438" fill="#888" font-size="8" text-anchor="middle">Each side takes</text>
+        <text x="332" y="450" fill="#888" font-size="8" text-anchor="middle">actions: move troops,</text>
+        <text x="332" y="462" fill="#888" font-size="8" text-anchor="middle">attack, defend, negotiate</text>
+
+        <line x1="405" y1="437" x2="430" y2="437" stroke="#ff0066" stroke-width="1" marker-end="url(#a3)"/>
+
+        <!-- Step 3 -->
+        <rect x="435" y="405" width="145" height="65" rx="4" fill="rgba(153,102,255,0.08)" stroke="rgba(153,102,255,0.3)" stroke-width="1"/>
+        <text x="507" y="423" fill="#9966ff" font-size="9" text-anchor="middle" font-weight="bold">3. RESOLVE</text>
+        <text x="507" y="438" fill="#888" font-size="8" text-anchor="middle">Outcomes calculated:</text>
+        <text x="507" y="450" fill="#888" font-size="8" text-anchor="middle">combat results, supply</text>
+        <text x="507" y="462" fill="#888" font-size="8" text-anchor="middle">impact, casualties</text>
+
+        <line x1="580" y1="437" x2="605" y2="437" stroke="#ff0066" stroke-width="1" marker-end="url(#a3)"/>
+
+        <!-- Step 4 -->
+        <rect x="610" y="405" width="145" height="65" rx="4" fill="rgba(0,255,136,0.08)" stroke="rgba(0,255,136,0.3)" stroke-width="1"/>
+        <text x="682" y="423" fill="#00ff88" font-size="9" text-anchor="middle" font-weight="bold">4. EMIT EVENT</text>
+        <text x="682" y="438" fill="#888" font-size="8" text-anchor="middle">Generate structured</text>
+        <text x="682" y="450" fill="#888" font-size="8" text-anchor="middle">event with location,</text>
+        <text x="682" y="462" fill="#888" font-size="8" text-anchor="middle">type, description</text>
+
+        <!-- Loop arrow -->
+        <path d="M 755 437 Q 810 437 810 490 Q 810 530 460 530 Q 85 530 85 490 Q 85 475 85 467" fill="none" stroke="#ff0066" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#a3)"/>
+        <text x="460" y="548" fill="#ff0066" font-size="9" text-anchor="middle">REPEAT FOR EACH TIME STEP (hour or day) — stream events to frontend via WebSocket</text>
+
+        <!-- System prompt box -->
+        <rect x="85" y="485" width="670" height="35" rx="4" fill="rgba(255,204,0,0.05)" stroke="rgba(255,204,0,0.2)" stroke-width="1"/>
+        <text x="95" y="500" fill="#ffcc00" font-size="8" font-weight="bold">SYSTEM PROMPT:</text>
+        <text x="95" y="513" fill="#888" font-size="8">"You are a military strategist. Given this world state: {state}. Simulate day {n}. Consider terrain, logistics, morale, alliances. Output structured events."</text>
+
+        <!-- Plug-in slot -->
+        <rect x="770" y="485" width="80" height="35" rx="4" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="810" y="500" fill="#555" font-size="7" text-anchor="middle">FUTURE:</text>
+        <text x="810" y="512" fill="#555" font-size="7" text-anchor="middle">Math models</text>
+
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>Agent Responsibilities</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px;">
+
+    <div style="background: rgba(0,136,255,0.05); border: 1px solid rgba(0,136,255,0.2); border-radius: 8px; padding: 16px;">
+      <div style="color: #0088ff; font-size: 12px; font-weight: bold; margin-bottom: 8px;">SCENARIO PARSER</div>
+      <p style="color: #ccc; font-size: 11px; line-height: 1.7; margin: 0;">Takes raw user prompt → extracts structured data: which countries, what's the trigger, what type of conflict, geographic scope, time frame. Uses a strict output schema (JSON) so downstream agents get clean input. This is a single LLM call with structured output.</p>
+    </div>
+
+    <div style="background: rgba(255,102,0,0.05); border: 1px solid rgba(255,102,0,0.2); border-radius: 8px; padding: 16px;">
+      <div style="color: #ff6600; font-size: 12px; font-weight: bold; margin-bottom: 8px;">WORLD STATE BUILDER</div>
+      <p style="color: #ccc; font-size: 11px; line-height: 1.7; margin: 0;">Checks the database for existing data on the involved countries. If stale or missing, triggers API pulls. Diffs new data against existing (SCD logic). Compiles a complete WorldState object: forces per side, geography, alliances, recent context. This is the incremental enrichment engine.</p>
+    </div>
+
+    <div style="background: rgba(153,102,255,0.05); border: 1px solid rgba(153,102,255,0.2); border-radius: 8px; padding: 16px;">
+      <div style="color: #9966ff; font-size: 12px; font-weight: bold; margin-bottom: 8px;">SIMULATION RUNNER</div>
+      <p style="color: #ccc; font-size: 11px; line-height: 1.7; margin: 0;">The core loop. Takes WorldState + ScenarioConfig. For each time step: assesses the situation, decides actions for each side (using military doctrine reasoning), resolves outcomes, emits a structured event. Streams events to the frontend via WebSocket so the map updates in near-real-time. Each step is one LLM call with the accumulated state.</p>
+    </div>
+
+    <div style="background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.2); border-radius: 8px; padding: 16px;">
+      <div style="color: #00ff88; font-size: 12px; font-weight: bold; margin-bottom: 8px;">RESEARCH AGENT</div>
+      <p style="color: #ccc; font-size: 11px; line-height: 1.7; margin: 0;">Active during simulation playback. When you ask a question in the chat panel, this agent gets the current simulation state + your question. It can: answer factual questions, search the web for context, or modify the scenario and trigger a re-run from any point (forking). This is what makes it interactive.</p>
+    </div>
+
+  </div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+  <h3>Provider-Agnostic Design</h3>
+  <div style="background: rgba(255,204,0,0.05); border: 1px solid rgba(255,204,0,0.2); border-radius: 8px; padding: 16px; margin-top: 8px;">
+    <p style="color: #ccc; font-size: 12px; line-height: 1.8; margin: 0;">
+      All four agents talk to the LLM through a single <strong style="color:#ffcc00;">ProviderAdapter</strong> interface. This adapter exposes one method: <code style="color:#ffcc00;">complete(messages, schema) → structured_output</code>. Under the hood it can call Claude (Anthropic SDK), OpenAI (OpenAI SDK), or any OpenAI-compatible API (Ollama, vLLM, LiteLLM). You configure the provider in settings — swap models without changing any agent code. For MVP, we ship with Claude and Ollama support.
+    </p>
+  </div>
+</div>
+
+<div style="margin-top: 24px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(255,255,255,0.02);">
+  <p style="color: #888; font-size: 12px; margin: 0;">Does the LLM orchestration and simulation logic look right? Respond in the terminal with feedback or say <strong style="color:#fff;">"looks good"</strong> to move to <em>Section 5: Frontend & UI Design System</em>.</p>
+</div>
