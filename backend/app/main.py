@@ -1,10 +1,25 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.database import SessionLocal
 from app.routers import chat, runs, scenarios, settings
+from app.seed.seed_countries import seed_countries
 from app.ws.simulation_ws import simulation_websocket
 
-app = FastAPI(title="KshetraNetra API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app_instance):
+    db = SessionLocal()
+    try:
+        seed_countries(db)
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(title="KshetraNetra API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
