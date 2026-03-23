@@ -1,642 +1,455 @@
 [
   {
-    "name": "Korean War",
-    "start_year": 1950,
-    "end_year": 1953,
-    "belligerents": [
-      "KOR",
-      "USA",
-      "PRK",
-      "CHN",
-      "SUN"
-    ],
-    "outcome": "Armistice, division at 38th parallel",
-    "casualties": 3000000
-  },
-  {
-    "name": "Vietnam War",
-    "start_year": 1955,
-    "end_year": 1975,
-    "belligerents": [
-      "VNM",
-      "USA",
-      "SUN",
-      "CHN",
-      "AUS"
-    ],
-    "outcome": "North Vietnamese victory",
-    "casualties": 3800000
-  },
-  {
+    "id": "c-1967-sdx",
     "name": "Six-Day War",
-    "start_year": 1967,
-    "end_year": 1967,
-    "belligerents": [
-      "ISR",
-      "EGY",
-      "SYR",
-      "JOR"
+    "year_start": 1967,
+    "year_end": 1967,
+    "parties": [
+      { "name": "Israel", "role": "aggressor" },
+      { "name": "Egypt", "role": "defender" },
+      { "name": "Syria", "role": "coalition" },
+      { "name": "Jordan", "role": "coalition" }
     ],
-    "outcome": "Israeli victory",
-    "casualties": 20000
+    "theater": "Middle East",
+    "terrain": "Desert / Mixed",
+    "outcome": "Decisive Israeli Victory",
+    "duration_days": 6,
+    "casualties": { "side_a": 983, "side_b": 21000, "civilian": 0 },
+    "key_lessons": [
+      "Absolute value of air supremacy achieved via first strike",
+      "Mobility and maneuver warfare superior to static lines in desert terrain"
+    ],
+    "turning_points": [
+      {
+        "event": "Operation Focus",
+        "date": "1967-06-05",
+        "significance": "Preemptive Israeli airstrikes destroyed Egyptian Air Force on the ground, securing immediate air superiority."
+      }
+    ],
+    "weapons_systems_decisive": ["Mirage III fighters", "Centurion Tanks", "M48 Patton"],
+    "strategic_mistakes": [
+      "Arab forces lacked unified command and communications",
+      "Egyptian aircraft parked in the open without hardened shelters"
+    ],
+    "parallels_to_current": [
+      "Importance of multi-domain rapid dominance",
+      "Danger of unhardened airbase vulnerabilities"
+    ]
   },
   {
-    "name": "Yom Kippur War",
-    "start_year": 1973,
-    "end_year": 1973,
-    "belligerents": [
-      "ISR",
-      "EGY",
-      "SYR"
-    ],
-    "outcome": "Israeli military victory, political shift",
-    "casualties": 18000
-  },
-  {
+    "id": "c-1982-flk",
     "name": "Falklands War",
-    "start_year": 1982,
-    "end_year": 1982,
-    "belligerents": [
-      "GBR",
-      "ARG"
+    "year_start": 1982,
+    "year_end": 1982,
+    "parties": [
+      { "name": "Argentina", "role": "aggressor" },
+      { "name": "UK", "role": "defender" }
     ],
-    "outcome": "British victory",
-    "casualties": 900
+    "theater": "South Atlantic",
+    "terrain": "Island / Coastal / Mountain",
+    "outcome": "British Victory",
+    "duration_days": 74,
+    "casualties": { "side_a": 649, "side_b": 255, "civilian": 3 },
+    "key_lessons": [
+      "Lethality of anti-ship missiles (Exocet)",
+      "Logistical challenges of expeditionary warfare at extreme ranges"
+    ],
+    "turning_points": [
+      {
+        "event": "Sinking of HMS Sheffield",
+        "date": "1982-05-04",
+        "significance": "Proved the devastating efficacy of sea-skimming anti-ship missiles against modern warships."
+      },
+      {
+        "event": "Battle of Goose Green",
+        "date": "1982-05-28",
+        "significance": "First major land battle, British forces secured vital strategic positioning despite heavy resistance."
+      }
+    ],
+    "weapons_systems_decisive": ["Exocet Missiles", "Harrier Jump Jets", "Nuclear Submarines"],
+    "strategic_mistakes": [
+      "Argentina assumed UK would not fight for distant islands",
+      "Argentine conscript forces matched against professional infantry"
+    ],
+    "parallels_to_current": [
+      "Anti-Access/Area Denial (A2/AD) challenges in littoral zones",
+      "Carrier strike group vulnerabilities"
+    ]
   },
   {
-    "name": "Iran-Iraq War",
-    "start_year": 1980,
-    "end_year": 1988,
-    "belligerents": [
-      "IRN",
-      "IRQ"
+    "id": "c-1991-gfw",
+    "name": "Gulf War (Operation Desert Storm)",
+    "year_start": 1991,
+    "year_end": 1991,
+    "parties": [
+      { "name": "Iraq", "role": "aggressor" },
+      { "name": "USA", "role": "coalition" },
+      { "name": "UK/Coalition", "role": "coalition" }
     ],
-    "outcome": "Stalemate",
-    "casualties": 1000000
+    "theater": "Middle East",
+    "terrain": "Desert",
+    "outcome": "Decisive Coalition Victory",
+    "duration_days": 43,
+    "casualties": { "side_a": 35000, "side_b": 292, "civilian": 3600 },
+    "key_lessons": [
+      "Overwhelming superiority of precision-guided munitions and stealth",
+      "Importance of suppressing enemy air defenses (SEAD)",
+      "Information dominance and night-fighting capability as massive multipliers"
+    ],
+    "turning_points": [
+      {
+        "event": "Initial Air Campaign",
+        "date": "1991-01-17",
+        "significance": "Systematic dismantling of Iraqi C2, radar, and air defenses."
+      },
+      {
+        "event": "Left Hook Maneuver",
+        "date": "1991-02-24",
+        "significance": "Massive armored flanking maneuver through undefended desert bypassed Iraqi defenses."
+      }
+    ],
+    "weapons_systems_decisive": ["F-117 Nighthawk", "Tomahawk Missiles", "M1A1 Abrams", "AH-64 Apache", "GPS"],
+    "strategic_mistakes": [
+      "Iraq relied on static defensive lines",
+      "Failure to intercept coalition buildup over 6 months"
+    ],
+    "parallels_to_current": [
+      "Model for peer-on-peer conventional conflict utilizing network-centric warfare",
+      "Devastating effect of severed C2 nodes"
+    ]
   },
   {
-    "name": "Soviet-Afghan War",
-    "start_year": 1979,
-    "end_year": 1989,
-    "belligerents": [
-      "SUN",
-      "AFG",
-      "PAK",
-      "USA"
-    ],
-    "outcome": "Soviet withdrawal",
-    "casualties": 2000000
-  },
-  {
-    "name": "Gulf War",
-    "start_year": 1990,
-    "end_year": 1991,
-    "belligerents": [
-      "USA",
-      "IRQ",
-      "SAU",
-      "GBR",
-      "FRA"
-    ],
-    "outcome": "Coalition victory",
-    "casualties": 50000
-  },
-  {
-    "name": "Bosnian War",
-    "start_year": 1992,
-    "end_year": 1995,
-    "belligerents": [
-      "BIH",
-      "HRV",
-      "SRB",
-      "NATO"
-    ],
-    "outcome": "Dayton Agreement",
-    "casualties": 100000
-  },
-  {
+    "id": "c-1999-kso",
     "name": "Kosovo War",
-    "start_year": 1998,
-    "end_year": 1999,
-    "belligerents": [
-      "YUG",
-      "NATO",
-      "ALB"
+    "year_start": 1999,
+    "year_end": 1999,
+    "parties": [
+      { "name": "Yugoslavia", "role": "aggressor" },
+      { "name": "NATO", "role": "coalition" },
+      { "name": "KLA", "role": "defender" }
     ],
-    "outcome": "NATO victory, Kumanovo Treaty",
-    "casualties": 13000
+    "theater": "Balkans",
+    "terrain": "Mountain / Urban",
+    "outcome": "NATO / KLA Victory",
+    "duration_days": 78,
+    "casualties": { "side_a": 1000, "side_b": 2, "civilian": 8000 },
+    "key_lessons": [
+      "Airpower alone can force political capitulation",
+      "Stealth aircraft are not invincible (F-117 shootdown)",
+      "Difficulty of targeting dispersed and camouflaged ground forces from high altitude"
+    ],
+    "turning_points": [
+      {
+        "event": "F-117 Shootdown",
+        "date": "1999-03-27",
+        "significance": "First combat loss of a stealth aircraft to SA-3 missile."
+      }
+    ],
+    "weapons_systems_decisive": ["B-2 Spirit", "JDAM precision bombs", "Tomahawk Missiles"],
+    "strategic_mistakes": [
+      "NATO initially restricted target lists, dragging out conflict",
+      "Serbian forces underestimated NATO resolve"
+    ],
+    "parallels_to_current": [
+      "Limits of airpower against deeply entrenched, dispersed forces",
+      "Weaponization of refugee flows and ethnic cleansing as tactics"
+    ]
   },
   {
-    "name": "Second Congo War",
-    "start_year": 1998,
-    "end_year": 2003,
-    "belligerents": [
-      "COD",
-      "RWA",
-      "UGA",
-      "ZWE",
-      "AGO"
+    "id": "c-1999-kgl",
+    "name": "Kargil War",
+    "year_start": 1999,
+    "year_end": 1999,
+    "parties": [
+      { "name": "Pakistan", "role": "aggressor" },
+      { "name": "India", "role": "defender" }
     ],
-    "outcome": "Transitional Government",
-    "casualties": 5400000
+    "theater": "South Asia",
+    "terrain": "High Altitude Mountain",
+    "outcome": "Indian Victory",
+    "duration_days": 74,
+    "casualties": { "side_a": 700, "side_b": 527, "civilian": 0 },
+    "key_lessons": [
+      "Extreme difficulty of dislodging entrenched infantry from high-altitude peaks",
+      "Requirement for precision air support in high-altitude environments",
+      "Nuclear deterrence keeping conflicts localized and conventional"
+    ],
+    "turning_points": [
+      {
+        "event": "Capture of Tiger Hill",
+        "date": "1999-07-04",
+        "significance": "Major operational and psychological victory for Indian forces, precipitating Pakistani withdrawal."
+      }
+    ],
+    "weapons_systems_decisive": ["Bofors Howitzers", "Mirage 2000 (LGBs)"],
+    "strategic_mistakes": [
+      "Pakistan miscalculated international response and Indian resolve",
+      "India failed to detect large-scale winter infiltration"
+    ],
+    "parallels_to_current": [
+      "High-altitude warfare logistics",
+      "Escalation management between nuclear-armed adversaries"
+    ]
   },
   {
-    "name": "War in Afghanistan",
-    "start_year": 2001,
-    "end_year": 2021,
-    "belligerents": [
-      "USA",
-      "AFG",
-      "GBR",
-      "NATO"
+    "id": "c-2003-irq",
+    "name": "Iraq War (Invasion Phase)",
+    "year_start": 2003,
+    "year_end": 2003,
+    "parties": [
+      { "name": "USA", "role": "aggressor" },
+      { "name": "UK/Coalition", "role": "coalition" },
+      { "name": "Iraq", "role": "defender" }
     ],
-    "outcome": "Taliban victory",
-    "casualties": 240000
+    "theater": "Middle East",
+    "terrain": "Desert / Urban",
+    "outcome": "Decisive Coalition Victory (Initial)",
+    "duration_days": 42,
+    "casualties": { "side_a": 139, "side_b": 30000, "civilian": 7300 },
+    "key_lessons": [
+      "Speed, shock, and awe can collapse conventional forces rapidly",
+      "Irregulars foreshadowed bitter urban insurgency",
+      "Catastrophic failure in post-conflict stability planning"
+    ],
+    "turning_points": [
+      {
+        "event": "Thunder Runs into Baghdad",
+        "date": "2003-04-05",
+        "significance": "Bold armor thrusts into the capital collapsed regime cohesion."
+      }
+    ],
+    "weapons_systems_decisive": ["M1A2 Abrams", "F/A-18 Hornet", "MQ-1 Predator"],
+    "strategic_mistakes": [
+      "Disbanding of the Iraqi Army fueled a decade-long insurgency",
+      "Failure to secure mass ordnance depots post-invasion"
+    ],
+    "parallels_to_current": [
+      "Danger of winning the war but losing the peace",
+      "Blurring of conventional and irregular warfare in urban centers"
+    ]
   },
   {
-    "name": "Iraq War",
-    "start_year": 2003,
-    "end_year": 2011,
-    "belligerents": [
-      "USA",
-      "IRQ",
-      "GBR",
-      "AUS",
-      "POL"
-    ],
-    "outcome": "Overthrow of Ba'ath party, ongoing insurgency",
-    "casualties": 500000
-  },
-  {
+    "id": "c-2008-geo",
     "name": "Russo-Georgian War",
-    "start_year": 2008,
-    "end_year": 2008,
-    "belligerents": [
-      "RUS",
-      "GEO"
+    "year_start": 2008,
+    "year_end": 2008,
+    "parties": [
+      { "name": "Georgia", "role": "aggressor" },
+      { "name": "Russia", "role": "defender" },
+      { "name": "South Ossetia/Abkhazia", "role": "coalition" }
     ],
-    "outcome": "Russian victory",
-    "casualties": 850
+    "theater": "Caucasus",
+    "terrain": "Mountain",
+    "outcome": "Russian Victory",
+    "duration_days": 12,
+    "casualties": { "side_a": 397, "side_b": 67, "civilian": 228 },
+    "key_lessons": [
+      "Cyber attacks integrated with physical kinetic operations",
+      "Vulnerabilities in Russian C2, ISR, and precision strike capabilities",
+      "Power of rapid deployment vs slow international response"
+    ],
+    "turning_points": [
+      {
+        "event": "Roki Tunnel Thrust",
+        "date": "2008-08-08",
+        "significance": "Massive conventional response swept Georgian forces out."
+      }
+    ],
+    "weapons_systems_decisive": ["Su-25 Attack Aircraft", "T-72 Tanks", "BM-21 Grad"],
+    "strategic_mistakes": [
+      "Georgia miscalculated Western willingness to intervene",
+      "Russian Air Force suffered friendly fire and low operational awareness"
+    ],
+    "parallels_to_current": [
+      "Prototype for Russian hybrid warfare doctrine",
+      "First synchronized cyber-kinetic attack on national infrastructure"
+    ]
   },
   {
-    "name": "Libyan Civil War",
-    "start_year": 2011,
-    "end_year": 2011,
-    "belligerents": [
-      "LBY",
-      "NATO",
-      "FRA",
-      "GBR",
-      "USA"
+    "id": "c-2011-lby",
+    "name": "Libyan Civil War (NATO)",
+    "year_start": 2011,
+    "year_end": 2011,
+    "parties": [
+      { "name": "NATO", "role": "coalition" },
+      { "name": "Rebels", "role": "defender" },
+      { "name": "Libya", "role": "aggressor" }
     ],
-    "outcome": "Overthrow of Gaddafi",
-    "casualties": 30000
+    "theater": "North Africa",
+    "terrain": "Desert / Coastal",
+    "outcome": "Regime Overthrow / Instability",
+    "duration_days": 235,
+    "casualties": { "side_a": 0, "side_b": 4000, "civilian": 2100 },
+    "key_lessons": [
+      "Efficacy of precision air support paired with irregular ground forces",
+      "European NATO reliance on US logistics, ISR, and refueling",
+      "Regime change without stabilization forces creates power vacuums"
+    ],
+    "turning_points": [
+      {
+        "event": "Fall of Tripoli",
+        "date": "2011-08-20",
+        "significance": "Rebel forces, backed by NATO air cover, breached the capital leading to regime collapse."
+      }
+    ],
+    "weapons_systems_decisive": ["Eurofighter Typhoon", "Rafale", "Tomahawk Missiles", "Armed Drones"],
+    "strategic_mistakes": [
+      "Complete lack of post-Gaddafi stabilization planning",
+      "Failure to secure MANPADS stockpiles"
+    ],
+    "parallels_to_current": [
+      "Risks of 'leading from behind' and air-only interventions",
+      "Proliferation of advanced weapons to non-state actors"
+    ]
   },
   {
-    "name": "Syrian Civil War",
-    "start_year": 2011,
-    "end_year": 2024,
-    "belligerents": [
-      "SYR",
-      "RUS",
-      "IRN",
-      "TUR",
-      "USA"
+    "id": "c-2014-crm",
+    "name": "Annexation of Crimea",
+    "year_start": 2014,
+    "year_end": 2014,
+    "parties": [
+      { "name": "Russia", "role": "aggressor" },
+      { "name": "Ukraine", "role": "defender" }
     ],
-    "outcome": "Ongoing",
-    "casualties": 600000
+    "theater": "Eastern Europe",
+    "terrain": "Coastal / Urban",
+    "outcome": "Russian Victory (Annexation)",
+    "duration_days": 35,
+    "casualties": { "side_a": 3, "side_b": 2, "civilian": 0 },
+    "key_lessons": [
+      "Masterclass in 'Little Green Men' and gray-zone hybrid warfare",
+      "Information dominance and electronic warfare to cripple C2 without kinetically engaging",
+      "Bloodless strategic seizure via subversion"
+    ],
+    "turning_points": [
+      {
+        "event": "Seizure of Crimea Parliament",
+        "date": "2014-02-27",
+        "significance": "Special forces lacking insignia secured political nodes, paralyzing response."
+      }
+    ],
+    "weapons_systems_decisive": ["Spetsnaz", "Electronic Warfare Systems", "Information Operations"],
+    "strategic_mistakes": [
+      "Ukraine's chain of command was paralyzed and advised not to escalate",
+      "West reacted slowly due to ambiguity of Russian involvement"
+    ],
+    "parallels_to_current": [
+      "Sub-threshold warfare designed to bypass NATO Article 5 triggers",
+      "Weaponization of ethnic populations"
+    ]
   },
   {
-    "name": "Yemeni Civil War",
-    "start_year": 2014,
-    "end_year": 2024,
-    "belligerents": [
-      "YEM",
-      "SAU",
-      "IRN",
-      "ARE"
-    ],
-    "outcome": "Ongoing",
-    "casualties": 377000
-  },
-  {
-    "name": "Russo-Ukrainian War",
-    "start_year": 2014,
-    "end_year": 2024,
-    "belligerents": [
-      "UKR",
-      "RUS"
-    ],
-    "outcome": "Ongoing",
-    "casualties": 500000
-  },
-  {
+    "id": "c-2020-ngk",
     "name": "Nagorno-Karabakh War",
-    "start_year": 2020,
-    "end_year": 2020,
-    "belligerents": [
-      "AZE",
-      "ARM",
-      "TUR"
+    "year_start": 2020,
+    "year_end": 2020,
+    "parties": [
+      { "name": "Azerbaijan", "role": "aggressor" },
+      { "name": "Armenia", "role": "defender" }
     ],
-    "outcome": "Azerbaijani victory",
-    "casualties": 7000
+    "theater": "Caucasus",
+    "terrain": "Mountain",
+    "outcome": "Azerbaijani Victory",
+    "duration_days": 44,
+    "casualties": { "side_a": 2906, "side_b": 3825, "civilian": 146 },
+    "key_lessons": [
+      "Devastating impact of loitering munitions and UCAVs on traditional armored columns",
+      "Obsolescence of static defense lines lacking integrated air defense",
+      "Importance of multi-domain sensor-to-shooter kill chains"
+    ],
+    "turning_points": [
+      {
+        "event": "Capture of Shusha",
+        "date": "2020-11-08",
+        "significance": "Azerbaijani special forces took the strategic mountain city, making Armenian positions untenable."
+      }
+    ],
+    "weapons_systems_decisive": ["Bayraktar TB2 Drones", "Harop Loitering Munitions", "LORA ballistic missiles"],
+    "strategic_mistakes": [
+      "Armenia prepared for a 1990s-style trench war without adapting to drone threats",
+      "Failure to properly disperse and camouflage armor"
+    ],
+    "parallels_to_current": [
+      "First truly drone-dominated conventional conflict",
+      "Vulnerability of legacy Soviet armor to top-attack munitions"
+    ]
   },
   {
-    "name": "Tigray War",
-    "start_year": 2020,
-    "end_year": 2022,
-    "belligerents": [
-      "ETH",
-      "ERI",
-      "TIG"
+    "id": "c-2022-ukr",
+    "name": "Russo-Ukrainian War",
+    "year_start": 2022,
+    "year_end": 2024,
+    "parties": [
+      { "name": "Russia", "role": "aggressor" },
+      { "name": "Ukraine", "role": "defender" },
+      { "name": "NATO/West", "role": "coalition" }
     ],
-    "outcome": "Pretoria Agreement",
-    "casualties": 600000
+    "theater": "Eastern Europe",
+    "terrain": "Mixed / Plains / Urban",
+    "outcome": "Ongoing",
+    "duration_days": 1000,
+    "casualties": { "side_a": 350000, "side_b": 200000, "civilian": 10000 },
+    "key_lessons": [
+      "Democratization of ISR via commercial space and drones",
+      "Return of grueling industrial-scale artillery attrition",
+      "Extreme vulnerability of massed armor without air supremacy"
+    ],
+    "turning_points": [
+      {
+        "event": "Defense of Hostomel",
+        "date": "2022-02-24",
+        "significance": "Prevented Russian airbridge into Kyiv, derailing rapid decapitation strike."
+      },
+      {
+        "event": "Kharkiv Counteroffensive",
+        "date": "2022-09-06",
+        "significance": "Rapid Ukrainian breakthrough exploiting thin Russian lines, recapturing vast territory."
+      }
+    ],
+    "weapons_systems_decisive": ["HIMARS", "FPV Drones", "Javelin/NLAW", "Starlink", "Shahed-136"],
+    "strategic_mistakes": [
+      "Russia attempted a multi-axis invasion with insufficient force density",
+      "Total Russian logistical failure resulting in 40-mile convoy stall"
+    ],
+    "parallels_to_current": [
+      "Defining conflict of modern transparent battlefield",
+      "Fusion of WW1 style trench warfare with 21st century drone/AI capabilities"
+    ]
   },
   {
-    "name": "Regional Border Skirmish 0",
-    "start_year": 1988,
-    "end_year": 1977,
-    "belligerents": [
-      "Country A",
-      "Country B"
+    "id": "c-2023-gza",
+    "name": "Israel-Gaza Conflict",
+    "year_start": 2023,
+    "year_end": 2024,
+    "parties": [
+      { "name": "Hamas", "role": "aggressor" },
+      { "name": "Israel", "role": "defender" }
     ],
-    "outcome": "Ceasefire",
-    "casualties": 25468
-  },
-  {
-    "name": "Regional Border Skirmish 1",
-    "start_year": 1979,
-    "end_year": 1981,
-    "belligerents": [
-      "Country A",
-      "Country B"
+    "theater": "Middle East",
+    "terrain": "Urban / Subterranean",
+    "outcome": "Ongoing",
+    "duration_days": 200,
+    "casualties": { "side_a": 13000, "side_b": 1500, "civilian": 30000 },
+    "key_lessons": [
+      "Over-reliance on high-tech border sensors creates single points of failure",
+      "Extreme complexity of dense urban combined arms warfare compounded by subterranean networks",
+      "Information warfare and asymmetrical media strategy as primary lines of effort"
     ],
-    "outcome": "Ceasefire",
-    "casualties": 27890
-  },
-  {
-    "name": "Regional Border Skirmish 2",
-    "start_year": 1966,
-    "end_year": 2004,
-    "belligerents": [
-      "Country A",
-      "Country B"
+    "turning_points": [
+      {
+        "event": "October 7 Attacks",
+        "date": "2023-10-07",
+        "significance": "Sub-threshold drone strikes deactivated automated defenses, enabling massive physical breach."
+      }
     ],
-    "outcome": "Ceasefire",
-    "casualties": 22176
-  },
-  {
-    "name": "Regional Border Skirmish 3",
-    "start_year": 2005,
-    "end_year": 2016,
-    "belligerents": [
-      "Country A",
-      "Country B"
+    "weapons_systems_decisive": ["Trophy APS (Tanks)", "Commercial Drones", "Bunker-buster Munitions"],
+    "strategic_mistakes": [
+      "Israeli intelligence failure discarding tactical warnings as noise",
+      "Hamas miscalculating the scale of the resulting kinetic response"
     ],
-    "outcome": "Ceasefire",
-    "casualties": 25941
-  },
-  {
-    "name": "Regional Border Skirmish 4",
-    "start_year": 2000,
-    "end_year": 1990,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 46002
-  },
-  {
-    "name": "Regional Border Skirmish 5",
-    "start_year": 1963,
-    "end_year": 1996,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 17365
-  },
-  {
-    "name": "Regional Border Skirmish 6",
-    "start_year": 1950,
-    "end_year": 1959,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 38127
-  },
-  {
-    "name": "Regional Border Skirmish 7",
-    "start_year": 1952,
-    "end_year": 1974,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 44894
-  },
-  {
-    "name": "Regional Border Skirmish 8",
-    "start_year": 1962,
-    "end_year": 1971,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 15037
-  },
-  {
-    "name": "Regional Border Skirmish 9",
-    "start_year": 1995,
-    "end_year": 2005,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 33076
-  },
-  {
-    "name": "Regional Border Skirmish 10",
-    "start_year": 1994,
-    "end_year": 1970,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 25918
-  },
-  {
-    "name": "Regional Border Skirmish 11",
-    "start_year": 2000,
-    "end_year": 1965,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 9378
-  },
-  {
-    "name": "Regional Border Skirmish 12",
-    "start_year": 1951,
-    "end_year": 1960,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 9173
-  },
-  {
-    "name": "Regional Border Skirmish 13",
-    "start_year": 2007,
-    "end_year": 1995,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 30628
-  },
-  {
-    "name": "Regional Border Skirmish 14",
-    "start_year": 2001,
-    "end_year": 1993,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 4395
-  },
-  {
-    "name": "Regional Border Skirmish 15",
-    "start_year": 1973,
-    "end_year": 1995,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 36410
-  },
-  {
-    "name": "Regional Border Skirmish 16",
-    "start_year": 2010,
-    "end_year": 1985,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 44653
-  },
-  {
-    "name": "Regional Border Skirmish 17",
-    "start_year": 1984,
-    "end_year": 2017,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 5947
-  },
-  {
-    "name": "Regional Border Skirmish 18",
-    "start_year": 1950,
-    "end_year": 1968,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 49472
-  },
-  {
-    "name": "Regional Border Skirmish 19",
-    "start_year": 1959,
-    "end_year": 1975,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 24110
-  },
-  {
-    "name": "Regional Border Skirmish 20",
-    "start_year": 1989,
-    "end_year": 1989,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 37321
-  },
-  {
-    "name": "Regional Border Skirmish 21",
-    "start_year": 1968,
-    "end_year": 2014,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 47993
-  },
-  {
-    "name": "Regional Border Skirmish 22",
-    "start_year": 1962,
-    "end_year": 2003,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 7655
-  },
-  {
-    "name": "Regional Border Skirmish 23",
-    "start_year": 2003,
-    "end_year": 1980,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 11383
-  },
-  {
-    "name": "Regional Border Skirmish 24",
-    "start_year": 1958,
-    "end_year": 1983,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 11830
-  },
-  {
-    "name": "Regional Border Skirmish 25",
-    "start_year": 1976,
-    "end_year": 1966,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 29034
-  },
-  {
-    "name": "Regional Border Skirmish 26",
-    "start_year": 1966,
-    "end_year": 1961,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 36504
-  },
-  {
-    "name": "Regional Border Skirmish 27",
-    "start_year": 1990,
-    "end_year": 1978,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 3401
-  },
-  {
-    "name": "Regional Border Skirmish 28",
-    "start_year": 1991,
-    "end_year": 1990,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 16908
-  },
-  {
-    "name": "Regional Border Skirmish 29",
-    "start_year": 1986,
-    "end_year": 2013,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 32637
-  },
-  {
-    "name": "Regional Border Skirmish 30",
-    "start_year": 2009,
-    "end_year": 1961,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 49274
-  },
-  {
-    "name": "Regional Border Skirmish 31",
-    "start_year": 2002,
-    "end_year": 2016,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 21894
-  },
-  {
-    "name": "Regional Border Skirmish 32",
-    "start_year": 1959,
-    "end_year": 2015,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 31555
-  },
-  {
-    "name": "Regional Border Skirmish 33",
-    "start_year": 1966,
-    "end_year": 1966,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 47101
-  },
-  {
-    "name": "Regional Border Skirmish 34",
-    "start_year": 1983,
-    "end_year": 2004,
-    "belligerents": [
-      "Country A",
-      "Country B"
-    ],
-    "outcome": "Ceasefire",
-    "casualties": 14332
+    "parallels_to_current": [
+      "The ultimate stress test for AI-assisted targeting in ultra-dense urban environments",
+      "Subterranean warfare negating traditional air-superiority"
+    ]
   }
 ]

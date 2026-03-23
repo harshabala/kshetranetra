@@ -1,451 +1,210 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { createScenario, downloadPdfReport, shareRun } from "@/lib/api";
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 
-/* ------------------------------------------------------------------ */
-/*  Command definitions                                                */
-/* ------------------------------------------------------------------ */
-
-type CommandCategory = "Navigation" | "Quick Launch" | "Actions";
-
-interface Command {
+interface SearchItem {
   id: string;
-  label: string;
+  type: 'Page' | 'Country' | 'Equipment' | 'Scenario';
+  title: string;
+  description: string;
   icon: string;
-  category: CommandCategory;
-  shortcut?: string;
-  /** If true the command only shows when the user is on /scenario/[id] */
-  scenarioOnly?: boolean;
-  action: (ctx: CommandContext) => void | Promise<void>;
+  href?: string;
 }
 
-interface CommandContext {
-  router: ReturnType<typeof useRouter>;
-  pathname: string;
-  close: () => void;
-}
-
-/** Extract the scenario id from the current pathname (if any). */
-function scenarioIdFromPath(pathname: string): string | null {
-  const match = pathname.match(/^\/scenario\/([^/]+)/);
-  return match ? match[1] : null;
-}
-
-const COMMANDS: Command[] = [
-  // ── Navigation ──────────────────────────────────────────────────
-  {
-    id: "nav-home",
-    label: "New Scenario",
-    icon: "\u{1F30D}", // 🌍
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/");
-      close();
-    },
-  },
-  {
-    id: "nav-library",
-    label: "Scenario Library",
-    icon: "\u{1F4C2}", // 📂
-    category: "Navigation",
-    shortcut: "",
-    action: ({ router, close }) => {
-      router.push("/scenarios");
-      close();
-    },
-  },
-  {
-    id: "nav-analytics",
-    label: "Analytics Dashboard",
-    icon: "\u{1F4CA}", // 📊
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/analytics");
-      close();
-    },
-  },
-  {
-    id: "nav-compare",
-    label: "Compare Scenarios",
-    icon: "\u2696\uFE0F", // ⚖️
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/compare");
-      close();
-    },
-  },
-  {
-    id: "nav-templates",
-    label: "Scenario Templates",
-    icon: "\uD83D\uDCC4", // 📄
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/templates");
-      close();
-    },
-  },
-  {
-    id: "nav-arsenal",
-    label: "Arsenal Database",
-    icon: "\uD83C\uDF96\uFE0F", // 🎖️
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/inventory");
-      close();
-    },
-  },
-  {
-    id: "nav-orbat",
-    label: "Order of Battle",
-    icon: "\u2694\uFE0F", // ⚔️
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/orbat");
-      close();
-    },
-  },
-  {
-    id: "nav-alliances",
-    label: "Alliance Network",
-    icon: "\uD83C\uDF10", // 🌐
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/alliances");
-      close();
-    },
-  },
-  {
-    id: "nav-settings",
-    label: "Settings",
-    icon: "\u2699\uFE0F", // ⚙️
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/settings");
-      close();
-    },
-  },
-  {
-    id: "nav-admin",
-    label: "Admin Console",
-    icon: "\uD83D\uDD27", // 🔧
-    category: "Navigation",
-    action: ({ router, close }) => {
-      router.push("/admin");
-      close();
-    },
-  },
-
-  // ── Quick Launch ────────────────────────────────────────────────
-  {
-    id: "ql-india-china",
-    label: "Quick Launch: India vs China",
-    icon: "\u{1F680}", // 🚀
-    category: "Quick Launch",
-    action: async ({ router, close }) => {
-      close();
-      const res = await createScenario(
-        "Simulate a military escalation between India and China along the Line of Actual Control in Ladakh, including air force deployments and naval positioning in the Indian Ocean",
-      );
-      router.push(`/scenario/${res.id}`);
-    },
-  },
-  {
-    id: "ql-nato-russia",
-    label: "Quick Launch: NATO vs Russia",
-    icon: "\u{1F680}",
-    category: "Quick Launch",
-    action: async ({ router, close }) => {
-      close();
-      const res = await createScenario(
-        "Simulate a NATO-Russia escalation originating from the Ukraine conflict, with Russian strikes on NATO logistics in Poland triggering Article 5 collective defense and Baltic theater mobilization",
-      );
-      router.push(`/scenario/${res.id}`);
-    },
-  },
-  {
-    id: "ql-south-china-sea",
-    label: "Quick Launch: South China Sea",
-    icon: "\u{1F680}",
-    category: "Quick Launch",
-    action: async ({ router, close }) => {
-      close();
-      const res = await createScenario(
-        "Simulate a South China Sea standoff where China enforces territorial claims around the Spratly Islands, Philippines invokes mutual defense treaty with the US, and ASEAN naval patrols escalate tensions",
-      );
-      router.push(`/scenario/${res.id}`);
-    },
-  },
-
-  // ── Actions ─────────────────────────────────────────────────────
-  {
-    id: "act-export",
-    label: "Export Report",
-    icon: "\u{1F4C4}", // 📄
-    category: "Actions",
-    scenarioOnly: true,
-    action: async ({ pathname, close }) => {
-      const id = scenarioIdFromPath(pathname);
-      if (!id) return;
-      close();
-      try {
-        await downloadPdfReport(id);
-      } catch {
-        /* toast could go here */
-      }
-    },
-  },
-  {
-    id: "act-share",
-    label: "Share Briefing",
-    icon: "\u{1F517}", // 🔗
-    category: "Actions",
-    scenarioOnly: true,
-    action: async ({ pathname, close }) => {
-      const id = scenarioIdFromPath(pathname);
-      if (!id) return;
-      close();
-      try {
-        const { share_url } = await shareRun(id);
-        await navigator.clipboard.writeText(share_url);
-      } catch {
-        /* toast could go here */
-      }
-    },
-  },
-  {
-    id: "act-darkmode",
-    label: "Toggle Dark Mode",
-    icon: "\u{1F319}", // 🌙
-    category: "Actions",
-    action: ({ close }) => {
-      // placeholder / no-op
-      close();
-    },
-  },
+const SEARCH_DATA: SearchItem[] = [
+  // Pages
+  { id: 'p1', type: 'Page', title: 'War Room', description: 'Real-time theater management', icon: '⚔️', href: '/war-room' },
+  { id: 'p2', type: 'Page', title: 'Intel Center', description: 'Signal and OSINT data', icon: '📡', href: '/intel' },
+  { id: 'p3', type: 'Page', title: 'Wargames', description: 'Simulate scenario outcomes', icon: '🎲', href: '/wargames' },
+  { id: 'p4', type: 'Page', title: 'Historical Precedents', description: 'Conflict history analysis', icon: '📚', href: '/history' },
+  { id: 'p5', type: 'Page', title: 'Sanctions Tracker', description: 'Economic warfare monitoring', icon: '💸', href: '/sanctions' },
+  
+  // Countries
+  { id: 'c1', type: 'Country', title: 'USA', description: 'United States of America', icon: '🇺🇸' },
+  { id: 'c2', type: 'Country', title: 'CHN', description: 'China (People\'s Republic)', icon: '🇨🇳' },
+  { id: 'c3', type: 'Country', title: 'RUS', description: 'Russian Federation', icon: '🇷🇺' },
+  { id: 'c4', type: 'Country', title: 'IND', description: 'Republic of India', icon: '🇮🇳' },
+  { id: 'c5', type: 'Country', title: 'PRK', description: 'North Korea', icon: '🇰🇵' },
+  { id: 'c6', type: 'Country', title: 'IRN', description: 'Islamic Republic of Iran', icon: '🇮🇷' },
+  { id: 'c7', type: 'Country', title: 'UKR', description: 'Ukraine', icon: '🇺🇦' },
+  { id: 'c8', type: 'Country', title: 'ISR', description: 'Israel', icon: '🇮🇱' },
+  { id: 'c9', type: 'Country', title: 'GBR', description: 'United Kingdom', icon: '🇬🇧' },
+  { id: 'c10', type: 'Country', title: 'FRA', description: 'France', icon: '🇫🇷' },
+  
+  // Equipment
+  { id: 'e1', type: 'Equipment', title: 'M1A2 Abrams', description: 'Main Battle Tank', icon: '🛡️' },
+  { id: 'e2', type: 'Equipment', title: 'DF-21D', description: 'Anti-ship Ballistic Missile', icon: '🚀' },
+  { id: 'e3', type: 'Equipment', title: 'Su-57 Felon', description: '5th Gen Stealth Fighter', icon: '✈️' },
+  
+  // Scenarios
+  { id: 's1', type: 'Scenario', title: 'Taiwan Strait Crisis', description: 'Naval escalation simulation', icon: '🌊' },
+  { id: 's2', type: 'Scenario', title: 'Arctic Sovereignty', description: 'Resource competition in Far North', icon: '❄️' }
 ];
 
-const CATEGORY_ORDER: CommandCategory[] = ["Navigation", "Quick Launch", "Actions"];
-
-/* ------------------------------------------------------------------ */
-/*  Component                                                          */
-/* ------------------------------------------------------------------ */
-
 export default function CommandPalette() {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
 
-  const router = useRouter();
-  const pathname = usePathname();
+  const filteredItems = useMemo(() => {
+    if (!query) return SEARCH_DATA.slice(0, 8); // Show recent/popular if empty
+    return SEARCH_DATA.filter(item => 
+      item.title.toLowerCase().includes(query.toLowerCase()) || 
+      item.description.toLowerCase().includes(query.toLowerCase()) ||
+      item.type.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [query]);
 
-  const close = useCallback(() => {
-    setOpen(false);
-    setQuery("");
-    setActiveIndex(0);
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedIndex(0);
+      setTimeout(() => inputRef.current?.focus(), 10);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsOpen(prev => !prev);
+      }
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // ── Keyboard shortcut (Ctrl/Cmd + K) ───────────────────────────
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setOpen((prev) => !prev);
-        if (!open) {
-          setQuery("");
-          setActiveIndex(0);
-        }
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex(prev => (prev + 1) % filteredItems.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex(prev => (prev - 1 + filteredItems.length) % filteredItems.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const selected = filteredItems[selectedIndex];
+      if (selected?.href) {
+        window.location.href = selected.href;
       }
-      if (e.key === "Escape" && open) {
-        e.preventDefault();
-        close();
-      }
+      setIsOpen(false);
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, close]);
+  };
 
-  // Auto-focus input when opened
-  useEffect(() => {
-    if (open) {
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
-  }, [open]);
-
-  // ── Filtered & grouped commands ─────────────────────────────────
-  const onScenarioPage = scenarioIdFromPath(pathname) !== null;
-
-  const filtered = useMemo(() => {
-    const lq = query.toLowerCase();
-    return COMMANDS.filter((cmd) => {
-      if (cmd.scenarioOnly && !onScenarioPage) return false;
-      if (lq && !cmd.label.toLowerCase().includes(lq)) return false;
-      return true;
-    });
-  }, [query, onScenarioPage]);
-
-  const grouped = useMemo(() => {
-    const map = new Map<CommandCategory, Command[]>();
-    for (const cat of CATEGORY_ORDER) {
-      const items = filtered.filter((c) => c.category === cat);
-      if (items.length > 0) map.set(cat, items);
-    }
-    return map;
-  }, [filtered]);
-
-  // Flat list for keyboard navigation
-  const flatList = useMemo(() => {
-    const out: Command[] = [];
-    for (const cat of CATEGORY_ORDER) {
-      const items = grouped.get(cat);
-      if (items) out.push(...items);
-    }
-    return out;
-  }, [grouped]);
-
-  // Clamp active index when list shrinks
-  useEffect(() => {
-    setActiveIndex((prev) => Math.min(prev, Math.max(flatList.length - 1, 0)));
-  }, [flatList.length]);
-
-  // Scroll active item into view
-  useEffect(() => {
-    if (!listRef.current) return;
-    const active = listRef.current.querySelector("[data-active='true']");
-    active?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex]);
-
-  // ── Execute a command ───────────────────────────────────────────
-  const execute = useCallback(
-    (cmd: Command) => {
-      cmd.action({ router, pathname, close });
-    },
-    [router, pathname, close],
-  );
-
-  // ── Keyboard nav inside the palette ─────────────────────────────
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setActiveIndex((i) => (i + 1) % flatList.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((i) => (i - 1 + flatList.length) % flatList.length);
-    } else if (e.key === "Enter" && flatList[activeIndex]) {
-      e.preventDefault();
-      execute(flatList[activeIndex]);
-    }
-  }
-
-  // ── Click outside ───────────────────────────────────────────────
-  function handleOverlayClick(e: React.MouseEvent) {
-    if (e.target === overlayRef.current) close();
-  }
-
-  if (!open) return null;
-
-  let runningIdx = -1;
+  if (!isOpen) return null;
 
   return (
-    <div
-      ref={overlayRef}
-      onClick={handleOverlayClick}
-      className="fixed inset-0 z-[9999] flex items-start justify-center pt-[18vh] animate-palette-overlay"
-      style={{ background: "rgba(4, 6, 13, 0.82)", backdropFilter: "blur(6px)" }}
-    >
-      <div
-        className="w-full max-w-lg animate-palette-enter"
-        style={{
-          border: "1px solid rgba(72, 175, 255, 0.22)",
-          borderRadius: 16,
-          background: "linear-gradient(180deg, rgba(14,20,38,0.96), rgba(8,12,24,0.98))",
-          boxShadow: "0 0 40px rgba(72,175,255,0.08), 0 24px 80px rgba(0,0,0,0.6)",
-        }}
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity duration-300"
+        onClick={() => setIsOpen(false)}
+      />
+
+      {/* Modal Container */}
+      <div 
+        className="relative w-full max-w-xl bg-slate-900/90 border border-slate-700/50 rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.5)] overflow-hidden animate-in fade-in zoom-in duration-200"
       >
-        {/* ── Search input ─────────────────────────────────────── */}
-        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-          <span className="text-kn-info/60 text-sm font-mono">{">"}</span>
+        <div className="flex items-center px-4 py-3 border-b border-slate-800">
+          <span className="text-slate-500 mr-3">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
           <input
             ref={inputRef}
+            type="text"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActiveIndex(0);
-            }}
+            onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type a command..."
-            className="flex-1 bg-transparent text-sm font-mono text-gray-100 placeholder:text-gray-600 outline-none tracking-wide"
+            placeholder="Search theaters, assets, or scenarios..."
+            className="flex-1 bg-transparent border-none outline-none text-slate-100 font-mono text-sm uppercase placeholder:text-slate-600"
           />
-          <kbd className="rounded border border-gray-700 bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-gray-500">
-            ESC
-          </kbd>
+          <div className="px-2 py-0.5 rounded border border-slate-700 bg-slate-800 text-[10px] text-slate-400 font-bold uppercase tracking-tighter">
+            ESC to close
+          </div>
         </div>
 
-        {/* ── Results ──────────────────────────────────────────── */}
-        <div ref={listRef} className="max-h-[340px] overflow-y-auto py-2 scroll-smooth">
-          {flatList.length === 0 && (
-            <div className="px-4 py-8 text-center text-sm font-mono text-gray-600 tracking-wider">
-              No results
+        <div className="max-h-[350px] overflow-y-auto custom-scrollbar p-2">
+          {filteredItems.length > 0 ? (
+            <div className="flex flex-col gap-1">
+              {/* Grouping results logic could be added here, currently just a list */}
+              {filteredItems.map((item, index) => (
+                <div
+                  key={item.id}
+                  onMouseEnter={() => setSelectedIndex(index)}
+                  onClick={() => {
+                    if (item.href) window.location.href = item.href;
+                    setIsOpen(false);
+                  }}
+                  className={`flex items-center gap-4 px-3 py-2.5 rounded-lg cursor-pointer transition-all duration-200 ${index === selectedIndex ? 'bg-cyan-500/10 border-l-4 border-l-cyan-500 pl-2 shadow-inner' : 'hover:bg-slate-800/50'}`}
+                >
+                  <div className="flex-shrink-0 text-xl w-8 h-8 flex items-center justify-center bg-slate-800 rounded border border-slate-700">
+                    {item.icon}
+                  </div>
+                  <div className="flex-1 flex flex-col overflow-hidden">
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 rounded-sm ${item.type === 'Page' ? 'bg-blue-900/40 text-blue-400' : item.type === 'Country' ? 'bg-amber-900/40 text-amber-400' : item.type === 'Equipment' ? 'bg-purple-900/40 text-purple-400' : 'bg-green-900/40 text-green-400'}`}>
+                        {item.type}
+                      </span>
+                      <h4 className={`text-sm font-bold truncate ${index === selectedIndex ? 'text-white' : 'text-slate-300'}`}>
+                        {item.title}
+                      </h4>
+                    </div>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">{item.description}</p>
+                  </div>
+                  {index === selectedIndex && (
+                    <span className="text-[10px] text-cyan-500 font-black animate-pulse">
+                      SELECT ↵
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 text-center">
+              <p className="text-slate-500 text-sm italic">No matching records found in central intelligence.</p>
             </div>
           )}
-
-          {CATEGORY_ORDER.map((cat) => {
-            const items = grouped.get(cat);
-            if (!items) return null;
-            return (
-              <div key={cat}>
-                <div className="px-4 pt-3 pb-1">
-                  <span className="hud-kicker text-gray-500">{cat}</span>
-                </div>
-                {items.map((cmd) => {
-                  runningIdx++;
-                  const isActive = runningIdx === activeIndex;
-                  const idx = runningIdx; // capture for closure
-                  return (
-                    <button
-                      key={cmd.id}
-                      data-active={isActive}
-                      onMouseEnter={() => setActiveIndex(idx)}
-                      onClick={() => execute(cmd)}
-                      className={`flex w-full items-center gap-3 px-4 py-2 text-left text-sm transition-colors ${
-                        isActive
-                          ? "bg-kn-info/10 text-gray-100"
-                          : "text-gray-400 hover:bg-white/[0.03]"
-                      }`}
-                    >
-                      <span className="text-base w-6 text-center shrink-0">{cmd.icon}</span>
-                      <span className="flex-1 font-mono tracking-wide">{cmd.label}</span>
-                      {cmd.shortcut && (
-                        <kbd className="rounded border border-gray-700 bg-black/30 px-1.5 py-0.5 font-mono text-[10px] text-gray-500">
-                          {cmd.shortcut}
-                        </kbd>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
         </div>
 
-        {/* ── Footer hint ──────────────────────────────────────── */}
-        <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-[10px] font-mono text-gray-600 tracking-wider">
-          <span>
-            <kbd className="mr-1 rounded border border-gray-700 bg-black/30 px-1 py-0.5">&uarr;&darr;</kbd>
-            navigate
-            <kbd className="mx-1 rounded border border-gray-700 bg-black/30 px-1 py-0.5">&crarr;</kbd>
-            select
-          </span>
-          <span>
-            <kbd className="rounded border border-gray-700 bg-black/30 px-1 py-0.5">{"\u2318"}K</kbd>{" "}
-            command palette
-          </span>
+        {/* Command Helper Footer */}
+        <div className="px-4 py-3 bg-slate-950/50 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-600 font-bold uppercase tracking-widest">
+           <div className="flex gap-4">
+             <span className="flex items-center gap-1.5"><span className="px-1 py-0.5 bg-slate-800 rounded text-slate-400">↑↓</span> NAVIGATE</span>
+             <span className="flex items-center gap-1.5"><span className="px-1 py-0.5 bg-slate-800 rounded text-slate-400">ENTER</span> OPEN</span>
+           </div>
+           <span className="text-cyan-900/40">KSHETRANETRA OS v1.0</span>
         </div>
       </div>
+
+      <style jsx global>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: rgba(15, 23, 42, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #1e293b;
+          border-radius: 2px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #334155;
+        }
+      `}</style>
     </div>
   );
+}
+
+// Memory-memoized filtered items to prevent unnecessary re-renders
+function useMemo<T>(factory: () => T, deps: any[]): T {
+  const [val, setVal] = useState<T>(factory);
+  useEffect(() => {
+    setVal(factory());
+  }, deps);
+  return val;
 }

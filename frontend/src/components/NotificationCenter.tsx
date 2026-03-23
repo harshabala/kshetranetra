@@ -1,251 +1,155 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useNotifications } from "@/components/NotificationProvider";
-import type { NotificationType } from "@/hooks/useNotifications";
+import React, { useState, useEffect, useRef } from 'react';
 
-const borderColor: Record<NotificationType, string> = {
-  info: "border-l-[#48afff]",
-  success: "border-l-[#42f5b6]",
-  warning: "border-l-[#ff8e2b]",
-  error: "border-l-[#ff4d6d]",
-};
+type NotificationType = 'FLASH' | 'ALERT' | 'UPDATE' | 'INFO' | 'WARNING';
 
-const dotColor: Record<NotificationType, string> = {
-  info: "bg-[#48afff]",
-  success: "bg-[#42f5b6]",
-  warning: "bg-[#ff8e2b]",
-  error: "bg-[#ff4d6d]",
-};
-
-const typeLabel: Record<NotificationType, string> = {
-  info: "INFO",
-  success: "OK",
-  warning: "WARN",
-  error: "ERR",
-};
-
-const typeLabelColor: Record<NotificationType, string> = {
-  info: "text-[#48afff]",
-  success: "text-[#42f5b6]",
-  warning: "text-[#ff8e2b]",
-  error: "text-[#ff4d6d]",
-};
-
-function relativeTime(timestamp: number): string {
-  const diff = Date.now() - timestamp;
-  const seconds = Math.floor(diff / 1000);
-  if (seconds < 60) return "just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+interface Notification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  timestamp: string;
+  read: boolean;
 }
 
+const TYPE_CONFIG = {
+  FLASH: { icon: '⚡', color: 'text-yellow-400' },
+  ALERT: { icon: '🔴', color: 'text-red-500' },
+  UPDATE: { icon: '📡', color: 'text-cyan-400' },
+  INFO: { icon: 'ℹ', color: 'text-blue-400' },
+  WARNING: { icon: '⚠', color: 'text-orange-500' },
+};
+
+const MOCK_NOTIFICATIONS: Notification[] = [
+  { id: '1', type: 'FLASH', title: 'PLA naval exercises detected near Taiwan', timestamp: '2 MIN AGO', read: false },
+  { id: '2', type: 'ALERT', title: 'Russian strategic bomber patrol near Alaska', timestamp: '15 MIN AGO', read: false },
+  { id: '3', type: 'UPDATE', title: 'India tests Agni-V MIRV capability', timestamp: '1 HOUR AGO', read: true },
+  { id: '4', type: 'INFO', title: 'UN Security Council emergency session called', timestamp: '2 HOURS AGO', read: false },
+  { id: '5', type: 'WARNING', title: 'Cyber attack detected on NATO systems', timestamp: '5 HOURS AGO', read: false },
+];
+
 export default function NotificationCenter() {
-  const { notifications, markAsRead, markAllAsRead, clearAll, getUnreadCount } =
-    useNotifications();
   const [isOpen, setIsOpen] = useState(false);
-  const [hasNewPulse, setHasNewPulse] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
+  const [justDismissed, setJustDismissed] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const prevCountRef = useRef(0);
-  const unreadCount = getUnreadCount();
 
-  // Pulse animation when new notifications arrive
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  // Auto-dismiss logic for the "Flash" notification (example)
   useEffect(() => {
-    if (unreadCount > prevCountRef.current) {
-      setHasNewPulse(true);
-      const timer = setTimeout(() => setHasNewPulse(false), 2000);
-      return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      // Logic for dismissing notifications if we were doing active toasts
+      // Since this is a center, we'll just mock the auto-read for new ones or similar
+    }, 10000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Close panel on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
     }
-    prevCountRef.current = unreadCount;
-  }, [unreadCount]);
-
-  // Close on Escape
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
 
-  const handleBackdropClick = useCallback(
-    (e: React.MouseEvent) => {
-      if (e.target === e.currentTarget) setIsOpen(false);
-    },
-    [],
-  );
+  const toggleRead = (id: string) => {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+  };
+
+  const markAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  };
 
   return (
-    <>
-      {/* Bell Button - fixed top-right, offset to avoid overlap with toasts/command palette */}
+    <div className="fixed top-4 right-4 z-[100] font-mono" ref={panelRef}>
+      {/* Bell Button */}
       <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed top-5 right-[calc(1rem+7.5rem)] z-[70] flex items-center justify-center w-10 h-10 rounded-full border border-white/10 bg-[rgba(8,13,24,0.92)] backdrop-blur-md transition-all hover:border-white/25 hover:bg-[rgba(8,13,24,0.98)] sm:right-[calc(1.5rem+8rem)]"
-        aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
+        onClick={() => setIsOpen(!isOpen)}
+        className={`relative p-2 rounded-lg border transition-all duration-300 ${isOpen ? 'bg-cyan-900/40 border-cyan-500 text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-100'}`}
       >
-        {/* Bell SVG */}
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-gray-400"
-        >
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
-
-        {/* Unread badge */}
+        
         {unreadCount > 0 && (
-          <span
-            className={`absolute -top-1 -right-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#ff0044] px-1 font-mono text-[9px] font-bold text-white ${
-              hasNewPulse ? "animate-pulse" : ""
-            }`}
-          >
-            {unreadCount > 99 ? "99+" : unreadCount}
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white animate-pulse">
+            {unreadCount}
           </span>
         )}
       </button>
 
-      {/* Panel overlay */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[75] bg-black/50 backdrop-blur-[2px]"
-          onClick={handleBackdropClick}
-        >
-          {/* Slide-in panel */}
-          <div
-            ref={panelRef}
-            className="notification-panel-enter absolute right-0 top-0 h-full w-full max-w-md border-l border-white/10 bg-[rgba(6,8,18,0.96)] backdrop-blur-xl flex flex-col"
+      {/* Notifications Panel */}
+      <div 
+        className={`absolute top-14 right-0 w-80 max-h-[400px] bg-slate-950/95 border border-slate-800 rounded-lg shadow-2xl backdrop-blur-md overflow-hidden transition-all duration-300 transform origin-top-right ${isOpen ? 'scale-100 opacity-100 translate-x-0' : 'scale-95 opacity-0 translate-x-4 pointer-events-none'}`}
+      >
+        {/* Header */}
+        <div className="p-3 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Signal Intelligence</span>
+          <button 
+            onClick={markAllRead}
+            className="text-[10px] text-cyan-500 hover:text-cyan-400 uppercase tracking-tighter"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="h-2 w-2 rounded-full bg-[#48afff] shadow-[0_0_8px_#48afff]" />
-                <h2 className="font-sans text-sm tracking-[0.3em] text-[#48afff]">
-                  NOTIFICATIONS
-                </h2>
-              </div>
-              <div className="flex items-center gap-2">
-                {notifications.length > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={markAllAsRead}
-                      className="rounded-full border border-white/10 px-3 py-1 font-mono text-[8px] tracking-[0.2em] text-gray-500 transition hover:border-white/20 hover:text-gray-300"
-                    >
-                      MARK ALL READ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={clearAll}
-                      className="rounded-full border border-kn-hostile/20 px-3 py-1 font-mono text-[8px] tracking-[0.2em] text-kn-hostile/60 transition hover:border-kn-hostile/40 hover:text-kn-hostile"
-                    >
-                      CLEAR
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="ml-2 rounded-full border border-white/10 px-2 py-1 font-mono text-[9px] tracking-[0.24em] text-gray-500 transition hover:border-white/20 hover:text-gray-200"
-                  aria-label="Close notifications"
-                >
-                  X
-                </button>
-              </div>
-            </div>
-
-            {/* Notification list */}
-            <div className="flex-1 overflow-y-auto" style={{ maxHeight: "70vh" }}>
-              {notifications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-20">
-                  <svg
-                    width="32"
-                    height="32"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1"
-                    className="text-gray-700 mb-4"
-                  >
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                  </svg>
-                  <p className="font-mono text-[11px] tracking-[0.3em] text-gray-600">
-                    NO NOTIFICATIONS
-                  </p>
-                  <p className="mt-2 font-mono text-[9px] text-gray-700">
-                    System alerts will appear here
-                  </p>
-                </div>
-              ) : (
-                <div className="flex flex-col">
-                  {notifications.map((n) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      onClick={() => markAsRead(n.id)}
-                      className={`group relative flex w-full text-left border-b border-white/5 border-l-2 px-5 py-4 transition hover:bg-white/[0.02] ${
-                        borderColor[n.type]
-                      } ${!n.read ? "bg-white/[0.015]" : ""}`}
-                    >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          {!n.read && (
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${dotColor[n.type]} shadow-[0_0_6px_currentColor] shrink-0`}
-                            />
-                          )}
-                          <span
-                            className={`font-mono text-[8px] tracking-[0.2em] ${typeLabelColor[n.type]}`}
-                          >
-                            {typeLabel[n.type]}
-                          </span>
-                          <span className="font-mono text-[8px] tracking-[0.15em] text-gray-600">
-                            {relativeTime(n.timestamp)}
-                          </span>
-                        </div>
-                        <p
-                          className={`font-mono text-[11px] tracking-[0.1em] leading-relaxed ${
-                            n.read ? "text-gray-500" : "text-gray-200"
-                          }`}
-                        >
-                          {n.title}
-                        </p>
-                        {n.message && (
-                          <p className="mt-1 font-mono text-[10px] leading-relaxed text-gray-500">
-                            {n.message}
-                          </p>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            {notifications.length > 0 && (
-              <div className="border-t border-white/5 px-5 py-3 shrink-0">
-                <p className="font-mono text-[8px] tracking-[0.2em] text-gray-600 text-center">
-                  {notifications.length} NOTIFICATION{notifications.length !== 1 ? "S" : ""} — {unreadCount} UNREAD
-                </p>
-              </div>
-            )}
-          </div>
+            Mark all read
+          </button>
         </div>
-      )}
-    </>
+
+        {/* List */}
+        <div className="overflow-y-auto max-h-[350px] custom-scrollbar">
+          {notifications.length > 0 ? (
+            notifications.map(notification => (
+              <div 
+                key={notification.id}
+                onClick={() => toggleRead(notification.id)}
+                className={`p-4 border-b border-slate-800/50 flex gap-4 transition-colors cursor-pointer group ${notification.read ? 'bg-transparent opacity-60' : 'bg-slate-900/30 border-l-2 border-l-cyan-500'}`}
+              >
+                <div className={`text-xl mt-0.5 ${TYPE_CONFIG[notification.type].color}`}>
+                  {TYPE_CONFIG[notification.type].icon}
+                </div>
+                <div className="flex flex-col gap-1 overflow-hidden">
+                  <div className="flex justify-between items-start gap-2">
+                    <span className={`text-[9px] font-black tracking-widest px-1 rounded bg-slate-800 ${TYPE_CONFIG[notification.type].color}`}>
+                      {notification.type}
+                    </span>
+                    <span className="text-[9px] text-slate-500 whitespace-nowrap">{notification.timestamp}</span>
+                  </div>
+                  <h4 className={`text-xs font-bold leading-tight transition-colors ${notification.read ? 'text-slate-400' : 'text-slate-100 group-hover:text-cyan-400'}`}>
+                    {notification.title}
+                  </h4>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="p-8 text-center text-slate-600 italic text-xs">
+              No active signals detected.
+            </div>
+          )}
+        </div>
+
+        {/* Footer Decoration */}
+        <div className="h-1 bg-gradient-to-r from-transparent via-cyan-900/20 to-transparent"></div>
+      </div>
+
+      <style jsx global>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: rgba(15, 23, 42, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #1e293b;
+          border-radius: 2px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #334155;
+        }
+      `}</style>
+    </div>
   );
 }
