@@ -1,0 +1,342 @@
+[
+  {
+    "domain": "Air Superiority",
+    "matchup_name": "5th Gen Fighters: F-35A vs J-20",
+    "system_a": {
+      "country": "USA",
+      "name": "F-35A Lightning II",
+      "variant": "Block 4",
+      "type": "Multi-role Stealth Fighter",
+      "key_specs": {
+        "max_speed_mach": 1.6,
+        "combat_radius_km": 1239,
+        "payload_capacity_kg": 8160,
+        "radar": "AN/APG-81 AESA"
+      },
+      "advantages": ["Unmatched sensor fusion and data sharing", "Superior all-aspect stealth (VLO)", "Extensive combat experience and joint operational maturity"],
+      "limitations": ["Lower top speed and kinematic performance compared to interceptors", "Complex maintenance logistics", "Internal payload limitations without compromising stealth"]
+    },
+    "system_b": {
+      "country": "CHN",
+      "name": "Chengdu J-20",
+      "variant": "J-20A (WS-10C engines)",
+      "type": "Air Superiority Stealth Fighter",
+      "key_specs": {
+        "max_speed_mach": 2.0,
+        "combat_radius_km": 2000,
+        "payload_capacity_kg": 11000,
+        "radar": "Type 1475 AESA"
+      },
+      "advantages": ["Excellent range, designed for vast Pacific distances", "High speed interceptor kinematics", "Large internal weapons bays capability (PL-15 long range missiles)"],
+      "limitations": ["Stealth shaping optimized primarily for frontal aspect; vulnerable from side/rear", "Lack of combat experience", "Engine reliability historically an issue (though improving with WS-15)"]
+    },
+    "tactical_analysis": "The J-20 is designed largely as an 'assassin' aimed at taking down critical US support nodes (AWACS, aerial refueling tankers) from long range using its speed and PL-15 missiles. The F-35 relies on 'first look, first shoot, first kill' capability enabled by vastly superior sensor fusion and broad-spectrum stealth, acting as a forward quarterback for other assets.",
+    "historical_encounters": "No kinetic engagements. Close proximity intercepts over the East China Sea."
+  },
+  {
+    "domain": "Naval Surface Warfare",
+    "matchup_name": "Aegis Destroyers: Arleigh Burke vs Type 055",
+    "system_a": {
+      "country": "USA",
+      "name": "Arleigh Burke-class",
+      "variant": "Flight III",
+      "type": "Guided Missile Destroyer (DDG)",
+      "key_specs": {
+        "displacement_tons": 9700,
+        "vls_cells": 96,
+        "radar": "AN/SPY-6(V)1 AMDR",
+        "primary_weapons": ["SM-3, SM-6, TLAM, ESSM"]
+      },
+      "advantages": ["SPY-6 radar provides massive leap in sensitivity and processing", "Networked via NIFC-CA (Naval Integrated Fire Control-Counter Air)", "Deep magazine of combat-proven effectors (SM-6)"],
+      "limitations": ["Aging hull design maxed out on power generation capabilities", "Lack of a native hypersonic anti-ship missile", "VLS cells cannot be easily reloaded at sea"]
+    },
+    "system_b": {
+      "country": "CHN",
+      "name": "Type 055 (Renhai-class)",
+      "variant": "Standard",
+      "type": "Guided Missile Destroyer/Cruiser (CG)",
+      "key_specs": {
+        "displacement_tons": 13000,
+        "vls_cells": 112,
+        "radar": "Type 346B Dual-Band AESA",
+        "primary_weapons": ["YJ-18, YJ-21 (Hypersonic), HHQ-9"]
+      },
+      "advantages": ["Larger hull allowing immense power generation for future directed energy weapons", "Equipped with YJ-21 hypersonic anti-ship ballistic missiles", "Integrated mast design heavily reduces radar cross-section"],
+      "limitations": ["Damage control and automated systems unproven in combat", "ASW (Anti-Submarine) capabilities suspected to lag behind US equivalents", "Fleet operational experience far lower than US Navy"]
+    },
+    "tactical_analysis": "The Type 055 is physically larger and currently fields faster, longer-range anti-ship weapons (YJ-21). However, the Flight III Arleigh Burke's SPY-6 radar and SM-6 missile combination provides arguably the best integrated air and missile defense umbrella in the world. The matchup hinges on the US's ability to intercept hypersonic glide vehicles versus China's ability to penetrate the Aegis shield.",
+    "historical_encounters": "None kinetic. Frequent shadowing in the Taiwan Strait and South China Sea."
+  },
+  {
+    "domain": "Ground Armored Warfare",
+    "matchup_name": "Main Battle Tanks: M1A2 Abrams vs T-90M",
+    "system_a": {
+      "country": "USA",
+      "name": "M1A2 Abrams",
+      "variant": "SEPv3",
+      "type": "Main Battle Tank (MBT)",
+      "key_specs": {
+        "weight_tons": 73.6,
+        "main_gun": "120mm L/44 M256 smoothbore",
+        "armor": "Chobham / Depleted Uranium",
+        "engine": "1500 hp gas turbine"
+      },
+      "advantages": ["Exceptional crew survivability (blow-out panels for ammunition)", "Superior optics, thermal imaging, and fire control systems", "Integration of Trophy Active Protection System (APS) defeats ATGMs"],
+      "limitations": ["Massive weight limits bridge crossing and strategic transport", "Gas turbine engine has extreme fuel consumption, stressing logistics", "High maintenance requirements"]
+    },
+    "system_b": {
+      "country": "RUS",
+      "name": "T-90M 'Proryv'",
+      "variant": "Standard Production",
+      "type": "Main Battle Tank (MBT)",
+      "key_specs": {
+        "weight_tons": 46.5,
+        "main_gun": "125mm 2A46M-5 smoothbore",
+        "armor": "Relikt ERA over composite",
+        "engine": "1130 hp diesel"
+      },
+      "advantages": ["Significantly lighter, enhancing mobility in muddy/soft terrain and logistics", "Relikt Explosive Reactive Armor (ERA) is highly effective against tandem warheads", "Capability to fire guided missiles (Invar) through the main gun"],
+      "limitations": ["Autoloader design places ammunition in crew compartment (jack-in-the-box effect vulnerability)", "Inferior reverse speed (only 4 km/h) making shoot-and-scoot tactics difficult", "Often lacks soft-kill and hard-kill APS in actual fielded units due to cost"]
+    },
+    "tactical_analysis": "In a direct 1v1 engagement, the M1A2 SEPv3 holds the advantage due to better situational awareness, superior depleted uranium penetrators, and much higher crew survivability. However, the T-90M is cheaper to produce, easier to transport, and its lower profile makes it harder to hit. The war in Ukraine has shown that both tanks are highly vulnerable to top-attack ATGMs (Javelin), loitering munitions, and FPV drones unless operating closely with infantry and EW support.",
+    "historical_encounters": "T-90 variants and older Abrams have theoretically faced off in proxy formats (Middle East), but M1A1s given to Ukraine have faced T-90Ms primarily through indirect fire and drone spotting, rarely tank-on-tank."
+  },
+  {
+    "domain": "Air Defense & Area Denial",
+    "matchup_name": "Long Range SAMs: Patriot PAC-3 vs S-400",
+    "system_a": {
+      "country": "USA",
+      "name": "MIM-104 Patriot",
+      "variant": "PAC-3 MSE",
+      "type": "Air and Missile Defense System",
+      "key_specs": {
+        "max_range_km": 120,
+        "interceptor_type": "Hit-to-kill",
+        "radar": "AN/MPQ-65 (transitioning to LTAMDS)",
+        "targets": "Aircraft, cruise missiles, tactical ballistic missiles"
+      },
+      "advantages": ["Hit-to-kill technology ensures complete destruction of inbound warheads", "Immense combat experience and continuous iterative software upgrades", "Seamless integration into broader NATO/US command and control networks (IBCS)"],
+      "limitations": ["Older radar system covers a 120-degree sector, requiring multiple units for 360-degree coverage", "Interceptors are extremely expensive ($3M-$4M each)", "Shorter maximum range against aircraft compared to Russian equivalents"]
+    },
+    "system_b": {
+      "country": "RUS",
+      "name": "S-400 Triumf (SA-21 Growler)",
+      "variant": "Standard System",
+      "type": "Mobile Surface-to-Air Missile System",
+      "key_specs": {
+        "max_range_km": 400,
+        "interceptor_type": "Proximity fragmentation (various missiles)",
+        "radar": "91N6E panoramic / 92N6E engagement",
+        "targets": "Aircraft, UAVs, cruise missiles, ballistic missiles"
+      },
+      "advantages": ["Uses a family of diverse missiles covering short to ultra-long ranges simultaneously", "Radars inherently provide 360-degree coverage", "Highly mobile via TELs, reducing setup time and increasing survivability"],
+      "limitations": ["'Hit-to-kill' capability primarily relies on older proximity fragmentation, less reliable against fast ballistic targets", "Radar struggles heavily against low-flying terrain-following cruise missiles due to Earth's curvature", "Over-hyped performance in export marketing not aligning with combat realities against modern stealth"]
+    },
+    "tactical_analysis": "The S-400 is an outstanding anti-aircraft system designed to deny vast areas of airspace (A2/AD) to conventional fighters and AWACS. The Patriot PAC-3 is primarily optimized for point defense of critical targets against incoming ballistic and cruise missiles. In Ukraine, the Patriot has successfully intercepted hypersonic (Kinzhal) missiles, while the S-400 has proven vulnerable to saturation attacks from ATACMS and slow-moving drones.",
+    "historical_encounters": "Have not directly engaged each other, but both are heavily utilized in the Russo-Ukrainian War."
+  },
+  {
+    "domain": "Subsurface Warfare",
+    "matchup_name": "Attack Submarines: Virginia-class vs Yasen-M",
+    "system_a": {
+      "country": "USA",
+      "name": "Virginia-class",
+      "variant": "Block V",
+      "type": "Nuclear-powered Fast Attack Submarine (SSN)",
+      "key_specs": {
+        "displacement_tons": 10200,
+        "max_depth_m": 240,
+        "weapons_payload": "65 torpedoes/missiles (Tomahawk, Mk-48)",
+        "propulsion": "S9G nuclear reactor (pump-jet)"
+      },
+      "advantages": ["Acoustically superior (quieter) at a wider range of speeds", "Block V adds Virginia Payload Module (VPM), massively increasing strike capacity", "Superior sonar processing and integration with seabed arrays (SOSUS)"],
+      "limitations": ["Considerably more expensive to build and maintain", "Lower maximum test depth compared to Russian titanium hulls", "Shortage of US drydocks causing maintenance backlogs"]
+    },
+    "system_b": {
+      "country": "RUS",
+      "name": "Yasen-M class (Project 885M)",
+      "variant": "Advanced",
+      "type": "Nuclear-powered Cruise Missile Submarine (SSGN)",
+      "key_specs": {
+        "displacement_tons": 13800,
+        "max_depth_m": 600,
+        "weapons_payload": "32-40 VLS cells (Kalibr, Oniks, Zircon), 10 torpedo tubes",
+        "propulsion": "KTP-6 nuclear reactor"
+      },
+      "advantages": ["Equipped with Zircon hypersonic cruise missiles posing severe threat to carriers", "High degree of automation allows for a much smaller crew", "Deep diving capability provides tactical evasion advantages"],
+      "limitations": ["Extremely long construction times and high costs mean very low numbers available", "Acoustic signature is very quiet but generally assessed to lag behind US Block IV/V at higher speeds", "Reliability of complex automated systems remains a question"]
+    },
+    "tactical_analysis": "The Yasen-M represents the pinnacle of Russian naval engineering, designed specifically to hunt US carrier strike groups with long-range hypersonic missiles while remaining hidden. The Virginia-class is highly versatile, excellent at ASW (hunting the Yasen), intelligence gathering, and land attack. It is a cat-and-mouse game where the US advantages in acoustic superiority and processing power face off against Russian depth and extremely lethal hypersonic anti-ship capability.",
+    "historical_encounters": "Constant, highly classified games of 'cat and mouse' in the North Atlantic and Pacific."
+  },
+  {
+    "domain": "Artillery Systems",
+    "matchup_name": "Long Range Rocket Artillery: HIMARS vs Tornado-S",
+    "system_a": {
+      "country": "USA",
+      "name": "M142 HIMARS",
+      "variant": "Standard",
+      "type": "High Mobility Artillery Rocket System",
+      "key_specs": {
+        "payload": "6x GMLRS (90km) or 1x ATACMS (300km)",
+        "chassis": "FMTV 6x6 wheeled truck",
+        "reload_time": "5 minutes",
+        "guidance": "GPS/INS"
+      },
+      "advantages": ["'Shoot and scoot' capability; can fire and move in under 2 minutes to avoid counter-battery", "Incredible precision (CEP < 5 meters)", "Pod-based reload system is self-contained and extremely fast"],
+      "limitations": ["Wheeled chassis struggles in deep mud and snow compared to tracked MLRS", "Highly reliant on GPS guidance, which can be jammed by advanced EW", "Relatively small payload per vehicle (only 6 rockets) requires multiple units for saturation"]
+    },
+    "system_b": {
+      "country": "RUS",
+      "name": "9K515 Tornado-S",
+      "variant": "Standard",
+      "type": "Multiple Rocket Launcher",
+      "key_specs": {
+        "payload": "12x 300mm rockets (120km - 200km)",
+        "chassis": "MZKT-7930 8x8 truck",
+        "reload_time": "30 minutes (requires crane)",
+        "guidance": "GLONASS/INS"
+      },
+      "advantages": ["Massive payload and devastating area-of-effect capability per vehicle", "Longer raw range with specifically guided 300mm munitions", "Can intermix sophisticated guided rockets with cheap dumb rockets for saturation"],
+      "limitations": ["Reload process is slow and requires specialized crane vehicles, increasing vulnerability", "System is heavy and less mobile on compromised road networks", "Historical precision limits rely on volume of fire rather than single-shot kill capability like GMLRS"]
+    },
+    "tactical_analysis": "HIMARS acts as a highly mobile sniper rifle, taking out high-value command posts, ammo dumps, and bridges with single, uninterceptable strikes, then vanishing. Tornado-S is designed for both precision and massive area devastation, but its slow reload times make it highly vulnerable to counter-battery fire from HIMARS.",
+    "historical_encounters": "Widespread proxy/direct confrontation in the Russo-Ukrainian War."
+  },
+  {
+    "domain": "Unmanned Aerial Systems (UAV)",
+    "matchup_name": "MALE Drones: MQ-9 Reaper vs Wing Loong II",
+    "system_a": {
+      "country": "USA",
+      "name": "MQ-9 Reaper",
+      "variant": "Block 5",
+      "type": "Medium-Altitude Long-Endurance (MALE) UCAV",
+      "key_specs": {
+        "endurance_hours": 27,
+        "payload_kg": 1700,
+        "weapons": "Hellfire, GBU-12, JDAMs",
+        "sensor_suite": "MTS-B (EO/IR, Laser target designator), Lynx SAR"
+      },
+      "advantages": ["Two decades of operational maturity and extremely reliable satellite data links", "Integrating into advanced AI target recognition architectures (Project Maven)", "Superb optics and radar capabilities providing persistent, high-fidelity ISR"],
+      "limitations": ["Highly vulnerable in contested airspace against modern SAMs (S-300/400)", "High unit cost (~$32M) makes them less expendable in attritional peer warfare", "Large logistical footprint to operate and maintain"]
+    },
+    "system_b": {
+      "country": "CHN",
+      "name": "Chengdu Wing Loong II",
+      "variant": "Standard",
+      "type": "Medium-Altitude Long-Endurance (MALE) UCAV",
+      "key_specs": {
+        "endurance_hours": 32,
+        "payload_kg": 400,
+        "weapons": "Blue Arrow-7 ATGMs, small diameter bombs",
+        "sensor_suite": "EO/IR turret, synthetic aperture radar (SAR)"
+      },
+      "advantages": ["Significantly lower unit cost (~$1M-$2M), making them highly exportable and expendable", "Strong endurance figures", "Aggressive export strategy has provided China with vast amounts of combat data from proxy conflicts"],
+      "limitations": ["Lower payload capacity compared to the Reaper", "Suspected inferior engine reliability and component longevity", "Sensors and datalinks generally considered less robust and secure than US equivalents"]
+    },
+    "tactical_analysis": "Both drones are highly effective in permissive environments (counter-insurgency). However, the war in Ukraine has shown that traditional MALE drones have very short lifespans in high-intensity conventional conflict against peer ADA systems. The MQ-9 offers significantly better optics and heavier striking power, while the Wing Loong II offers \"good enough\" capability at a fraction of the cost.",
+    "historical_encounters": "Vast proxy usage in Libya, Yemen, and the Middle East where both systems have been shot down and utilized extensively."
+  },
+  {
+    "domain": "Air-to-Air Missiles",
+    "matchup_name": "BVR Missiles: AIM-120D AMRAAM vs PL-15",
+    "system_a": {
+      "country": "USA",
+      "name": "AIM-120D AMRAAM",
+      "variant": "Advanced Medium-Range Air-to-Air Missile",
+      "type": "Active Radar Homing AAM",
+      "key_specs": {
+        "estimated_range_km": 160,
+        "speed_mach": 4.0,
+        "seeker": "Active radar with two-way datalink",
+        "propulsion": "Solid-propellant rocket motor"
+      },
+      "advantages": ["Extremely mature, combat-proven technology with high single-shot kill probability", "Two-way datalink allows third-party targeting (fired by F-35, guided by AWACS)", "Advanced Electronic Counter-Countermeasures (ECCM) to defeat modern jamming"],
+      "limitations": ["Range is becoming a limiting factor against new peer equivalents", "Solid rocket motor burns out quickly, leaving the missile to coast to its maximum range with diminishing energy to maneuver"]
+    },
+    "system_b": {
+      "country": "CHN",
+      "name": "PL-15",
+      "variant": "Standard",
+      "type": "Beyond Visual Range Air-to-Air Missile",
+      "key_specs": {
+        "estimated_range_km": 200,
+        "speed_mach": 4.5,
+        "seeker": "Active AESA radar",
+        "propulsion": "Dual-pulse solid rocket motor"
+      },
+      "advantages": ["Dual-pulse motor conserves fuel, re-igniting for a surge of energy during the terminal intercept phase", "Equipped with a miniaturized AESA radar seeker, highly resistant to jamming", "Significantly outranges the standard AMRAAM, forcing US support assets (tankers/AWACS) further back"],
+      "limitations": ["Physically larger than AMRAAM, limiting the number that can be carried in stealth fighter weapon bays (J-20 carries 4 vs F-22 carrying 6)", "Lacks combat testing outside of controlled exercises", "Heavy reliance on kill-chain networking that may be degraded by US cyber/EW"]
+    },
+    "tactical_analysis": "The PL-15 forced a redesign of US aerial tactics. Its long range and dual-pulse motor make it incredibly lethal against high-value, slow-moving targets (tankers) crucial to US Pacific operations. The US relies on the AIM-120D's superior networking capabilities and is rapidly developing the AIM-260 JATM to regain the range advantage.",
+    "historical_encounters": "None."
+  },
+  {
+    "domain": "Infantry Anti-Tank",
+    "matchup_name": "Top Attack ATGMs: FGM-148 Javelin vs Spike-LR",
+    "system_a": {
+      "country": "USA",
+      "name": "FGM-148 Javelin",
+      "variant": "Block 1",
+      "type": "Fire-and-Forget Anti-Tank Guided Missile",
+      "key_specs": {
+        "effective_range_m": 2500,
+        "guidance": "Infrared (IR) Imaging",
+        "warhead": "Tandem shaped charge",
+        "flight_profile": "Top-attack or direct"
+      },
+      "advantages": ["True 'fire-and-forget' allows the operator to relocate immediately to avoid return fire", "Devastating top-attack profile bypasses thick frontal armor of MBTs", "Soft-launch capability allows firing from within enclosed buildings/bunkers"],
+      "limitations": ["Thermal seeker requires a cooling sequence before firing (takes ~15-30 seconds), causing delays", "Strictly line-of-sight engagement at launch", "Very high cost per missile (~$78,000)"]
+    },
+    "system_b": {
+      "country": "ISR",
+      "name": "Spike-LR",
+      "variant": "Spike-LR II",
+      "type": "Anti-Tank Guided Missile",
+      "key_specs": {
+        "effective_range_m": 5500,
+        "guidance": "Electro-optical/IR with fiber-optic data link",
+        "warhead": "Tandem shaped charge",
+        "flight_profile": "Top-attack, 'Fire, Observe and Update'"
+      },
+      "advantages": ["Significantly longer range than Javelin", "Fiber-optic trailing wire allows operator to fire over hills without line-of-sight, view the camera feed in flight, and switch targets mid-air", "Highly resistant to electronic jamming due to the physical wire link"],
+      "limitations": ["Operator must actively guide the missile until impact (can be mitigated in lock-after-launch mode, but reduces the advantage of the wire)", "Trailing wire requires clear path without dense trees or power lines that could snap it", "Heavier system overall compared to Javelin"]
+    },
+    "tactical_analysis": "Both are premiere tank-killers. The Javelin's true fire-and-forget is ideal for symmetric, high-intensity infantry combat (e.g., Ukraine) where exposing the operator is fatal. The Spike-LR is a sniper's weapon, allowing attacks from total defilade and minimizing collateral damage by updating the target mid-flight, making it highly favored heavily in European and Indian arsenals.",
+    "historical_encounters": "Both have immense combat history, but not against each other directly."
+  },
+  {
+    "domain": "Strategic Bombers",
+    "matchup_name": "Penetrating Bombers: B-2 Spirit vs H-20 (Projected)",
+    "system_a": {
+      "country": "USA",
+      "name": "B-2 Spirit",
+      "variant": "Block 30",
+      "type": "Strategic Stealth Bomber",
+      "key_specs": {
+        "payload_kg": 18000,
+        "range_km": 11000,
+        "stealth": "Very Low Observable (VLO), optimized for all aspects/frequencies",
+        "role": "Nuclear/Conventional deep penetration"
+      },
+      "advantages": ["Proven ability to penetrate highly defended airspace undetected", "Massive payload capability including Heavy Penetrator Bombs (MOPs)", "Capable of global reach with aerial refueling from CONUS bases"],
+      "limitations": ["Extremely small fleet (20 remaining) means loss of a single airframe is devastating geographically", "Staggering maintenance hours required per flight hour to maintain radar-absorbent coatings", "Aging airframe electronics (currently being replaced by B-21 Raider)"]
+    },
+    "system_b": {
+      "country": "CHN",
+      "name": "Xi'an H-20",
+      "variant": "Projected/In Development",
+      "type": "Strategic Stealth Bomber",
+      "key_specs": {
+        "payload_kg": "Estimated 10,000 - 45,000",
+        "range_km": "Estimated 8,500 - 12,000",
+        "stealth": "Flying wing design",
+        "role": "Nuclear Triad airborne leg, long-range maritime strike"
+      },
+      "advantages": ["Completes China's nuclear triad with a credible airborne survivable leg", "Expected to carry advanced hypersonic glide vehicles or long-range stealthy cruise missiles", "Will drastically expand the PLA's striking radius into the Second Island Chain (Guam/Hawaii)"],
+      "limitations": ["Currently unproven and heavily delayed in public reveal", "China lacks the extensive global aerial refueling tanker fleet needed to maximize the bomber's theoretical range", "Engine development (turbofans) remains a persistent hurdle for Chinese aviation"]
+    },
+    "tactical_analysis": "The B-2 is a known, proven commodity providing the US with unmatched global strike capability, though it is fragile and few in number. The H-20 represents China's ambitious attempt to match this capability. If the H-20 is heavily armed with hypersonic missiles, it may not need to penetrate as deeply as the B-2, acting instead as a stealthy long-range missile truck over the Pacific.",
+    "historical_encounters": "None."
+  }
+]

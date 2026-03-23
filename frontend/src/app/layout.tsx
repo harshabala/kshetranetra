@@ -5,6 +5,7 @@ import ThemeProvider, { ThemeScript } from "@/components/ThemeProvider";
 import ToastRoot from "@/components/ToastRoot";
 import CommandPalette from "@/components/CommandPalette";
 import KeyboardHints from "@/components/KeyboardHints";
+import LayoutShell from "@/components/LayoutShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="bg-[var(--kn-bg)] text-[var(--kn-text)] font-sans antialiased overflow-x-hidden">
         <ThemeProvider>
           <ErrorBoundary label="APPLICATION">
-            <ToastRoot>{children}</ToastRoot>
+            <ToastRoot>
+              <LayoutShell>{children}</LayoutShell>
+            </ToastRoot>
           </ErrorBoundary>
           <CommandPalette />
           <KeyboardHints />

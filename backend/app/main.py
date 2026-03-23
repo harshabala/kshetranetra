@@ -9,8 +9,18 @@ from sqlalchemy.exc import OperationalError
 
 from app.config import settings as app_settings
 from app.database import SessionLocal
-from app.routers import analytics, annotations, bases, changelog, chat, drawings, inventory, map_layers, runs, scenarios, settings, shared, templates
+from app.routers import analytics, annotations, bases, changelog, chat, cyber, doctrines, drawings, flashpoints, head_to_head, inventory, map_layers, nuclear, runs, scenarios, settings, shared, supply_chains, templates
 from app.routers import admin as admin_router_module
+from app.routers import flashpoints as flashpoints_router
+from app.routers import nuclear as nuclear_router
+from app.routers import doctrines as doctrines_router
+from app.routers import cyber as cyber_router
+from app.routers import head_to_head as head_to_head_router
+from app.routers import supply_chains as supply_chains_router
+from app.routers import wargames as wargames_router
+from app.routers import intel as intel_router
+from app.routers import theaters as theaters_router
+from app.routers import alliances_data as alliances_data_router
 from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
 from app.services.enrichment_scheduler import run_refresh
@@ -99,6 +109,16 @@ app.include_router(templates.router, prefix="/api")
 app.include_router(changelog.router, prefix="/api")
 app.include_router(inventory.router, prefix="/api")
 app.include_router(bases.router, prefix="/api")
+app.include_router(flashpoints_router.router)
+app.include_router(nuclear_router.router)
+app.include_router(doctrines_router.router)
+app.include_router(cyber_router.router)
+app.include_router(head_to_head_router.router)
+app.include_router(supply_chains_router.router)
+app.include_router(wargames_router.router)
+app.include_router(intel_router.router)
+app.include_router(theaters_router.router)
+app.include_router(alliances_data_router.router)
 
 
 @app.get("/api/health")

@@ -1,0 +1,708 @@
+[
+  {
+    "id": "scn_taiwan_2027",
+    "title": "Operation Joint Sword - Taiwan Strait Crisis 2027",
+    "subtitle": "The Century Assessment",
+    "difficulty": "expert",
+    "theater": "Indo-Pacific",
+    "scenario_type": "conventional",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "CHN"
+        ],
+        "alliance": "PLA Joint Command"
+      },
+      "side_b": {
+        "countries": [
+          "TWN",
+          "USA",
+          "JPN"
+        ],
+        "alliance": "US-IndoPacom / Taiwan Defense Force"
+      }
+    },
+    "background_narrative": "Coinciding with the 100th anniversary of the PLA, internal economic pressures and the election of a pro-independence government in Taipei have pushed Beijing to act. Covert cyber-attacks have blinded Taiwanese early warning systems. A massive maritime militia swarm accompanied by heavily armed Coast Guard cutters has established a ring around the island, officially enforcing a 'quarantine' rather than a blockade. The US 7th Fleet is surging from Yokosuka, while PLA Rocket Forces have pre-targeted key US bases in Guam and Okinawa.",
+    "objectives": {
+      "side_a": [
+        "Neutralize Taiwanese air defenses within 48 hours",
+        "Establish a secure beachhead on the western coast",
+        "Prevent US Carrier Strike Groups from penetrating the First Island Chain"
+      ],
+      "side_b": [
+        "Break the maritime quarantine to resupply Taipei",
+        "Destroy PLA amphibious assault ships en route",
+        "Degrade PLA C4ISR capabilities without striking the Chinese mainland initially"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A 4:1 (local)",
+      "terrain_advantage": "Side B (island defense)",
+      "air_superiority": "Contested (Side A advantage)",
+      "naval_control": "Contested (Side A advantage)",
+      "cyber_capability": "Side A",
+      "nuclear_status": "De-escalatory deterrence only"
+    },
+    "key_decision_points": [
+      {
+        "turn": 1,
+        "description": "US Commander: Authorize preemptive strikes on mainland missile batteries tracking the fleet?",
+        "options": [
+          "Authorize (High escalation risk)",
+          "Deny (Increase fleet vulnerability)"
+        ]
+      },
+      {
+        "turn": 3,
+        "description": "PLA Commander: Taiwanese leadership retreating to mountain bunkers. Employ thermobaric weapons on civilian-adjacent targets?",
+        "options": [
+          "Employ (High international backlash)",
+          "Rely on Special Forces (Slower progress)"
+        ]
+      }
+    ],
+    "historical_precedent": "Third Taiwan Strait Crisis (1995-1996), magnified significantly.",
+    "estimated_duration_turns": 30,
+    "victory_conditions": {
+      "decisive": "Capitol captured, government capitulates (Side A) / PLA fleet destroyed, blockade lifted (Side B)",
+      "marginal": "Permanent PLA presence on outlying islands (Side A) / Stalemate with heavy infrastructure damage (Side B)",
+      "draw": "Ceasefire brokered post-attrition with no territorial changes."
+    }
+  },
+  {
+    "id": "scn_kashmir_escalation",
+    "title": "The Himalayan Tinderbox",
+    "subtitle": "Kashmir Escalation via Proxy",
+    "difficulty": "intermediate",
+    "theater": "South Asian Subcontinent",
+    "scenario_type": "nuclear_threshold",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "IND"
+        ],
+        "alliance": "Indian Armed Forces"
+      },
+      "side_b": {
+        "countries": [
+          "PAK"
+        ],
+        "alliance": "Pakistan Armed Forces & Affiliated Proxies"
+      }
+    },
+    "background_narrative": "A massive, coordinated VBIED (Vehicle-Borne Improvised Explosive Device) attack on an Indian Army convoy in Srinagar leaves 60 soldiers dead. Indian intelligence unequivocally links the attackers to groups based in Pakistan-administered Kashmir, with alleged safehouses deep within Pakistan proper. Facing immense domestic pressure to retaliate decisively, India enacts elements of the 'Cold Start' doctrine, authorizing rapid, shallow armored thrusts across the International Border and LoC to capture holding territory. Pakistan moves its short-range, nuclear-capable Nasr missile batteries out of storage.",
+    "objectives": {
+      "side_a": [
+        "Destroy indicated terror camps within 50km of the border",
+        "Capture 20 sq km of territory as a bargaining chip",
+        "Maintain operations below the Pakistani nuclear threshold"
+      ],
+      "side_b": [
+        "Halt Indian armored columns within 10km of the border",
+        "Conduct deep retaliatory airstrikes on Indian forward airbases",
+        "Credibly signal readiness to use tactical nuclear weapons if red lines are crossed"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A 2:1 (conventional)",
+      "terrain_advantage": "Side B (defensive depth)",
+      "air_superiority": "Contested",
+      "naval_control": "Side A",
+      "cyber_capability": "Parity",
+      "nuclear_status": "High alert (Crisis stability threatened)"
+    },
+    "key_decision_points": [
+      {
+        "turn": 2,
+        "description": "Indian Commander: Armored columns are bogged down by heavy dug-in resistance. Call in strategic bomber strikes on deeper C2 nodes?",
+        "options": [
+          "Escalate to strategic air campaign",
+          "Hold position and rely on artillery"
+        ]
+      },
+      {
+        "turn": 4,
+        "description": "Pakistani Commander: Indian forces have breached a 'red line' near Lahore. Authorize demonstrative test of tactical nuclear weapon?",
+        "options": [
+          "Authorize demonstrative atmospheric test",
+          "Rely on conventional reserves"
+        ]
+      }
+    ],
+    "historical_precedent": "2001-2002 India-Pakistan standoff; 2019 Balakot airstrikes.",
+    "estimated_duration_turns": 15,
+    "victory_conditions": {
+      "decisive": "Major terror infrastructure destroyed with no nuclear deployment (Side A) / Indian forces repelled back to pre-war lines with heavy losses (Side B)",
+      "marginal": "Minor territorial gains held (Side A) / International intervention forces ceasefire before major losses (Side B)",
+      "draw": "Brief exchange of fire followed by rapid de-escalation mediated by US/China."
+    }
+  },
+  {
+    "id": "scn_baltic_article_5",
+    "title": "The Suwalki Gambit",
+    "subtitle": "Baltic States NATO Article 5",
+    "difficulty": "advanced",
+    "theater": "Eastern European Front",
+    "scenario_type": "conventional",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "RUS",
+          "BLR"
+        ],
+        "alliance": "Union State (Russia/Belarus)"
+      },
+      "side_b": {
+        "countries": [
+          "USA",
+          "POL",
+          "LTU",
+          "LVA",
+          "EST",
+          "GBR",
+          "DEU"
+        ],
+        "alliance": "NATO"
+      }
+    },
+    "background_narrative": "Citing fabricated evidence of NATO intent to blockade Kaliningrad, Russian and Belarusian 'peacekeeping' forces launch a sudden, multi-pronged armored assault through the Suwalki Gap, attempting to link Belarus to the Russian exclave. Simultaneously, heavy EW and cyber attacks paralyze the power grids of the Baltic states. Airborne forces drop into Riga and Tallinn. NATO invokes Article 5, but the Very High Readiness Joint Task Force (VJTF) requires 72 hours to arrive in force. The forward-deployed NATO battlegroups must fight a delaying action.",
+    "objectives": {
+      "side_a": [
+        "Seal the Suwalki Gap within 24 hours",
+        "Capture Baltic capital cities before NATO reinforcements arrive",
+        "Deploy S-400 and Iskander systems to establish an impenetrable A2/AD bubble over the Baltics"
+      ],
+      "side_b": [
+        "Hold the Suwalki Gap open at all costs",
+        "Conduct SEAD operations to suppress Kaliningrad air defenses",
+        "Deploy rotational US armored brigades from Poland into combat"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A 3:1 (first 48 hours)",
+      "terrain_advantage": "Side A (short interior lines)",
+      "air_superiority": "Contested (heavy SAM environment)",
+      "naval_control": "Contested (Baltic Sea restricted)",
+      "cyber_capability": "Side A (first strike advantage)",
+      "nuclear_status": "Strategic deterrence active"
+    },
+    "key_decision_points": [
+      {
+        "turn": 1,
+        "description": "NATO Commander: Kaliningrad SAMs are destroying NATO aircraft. Authorize deep strikes into sovereign Russian territory (Kaliningrad) to destroy them?",
+        "options": [
+          "Authorize strikes within Russian borders",
+          "Restrict strikes to forces currently inside NATO territory"
+        ]
+      },
+      {
+        "turn": 3,
+        "description": "Russian Commander: Breakthrough is stalling. Deploy low-yield tactical nuclear weapon on NATO staging area in Poland to force capitulation?",
+        "options": [
+          "Cross nuclear threshold",
+          "Commit final conventional strategic reserves"
+        ]
+      }
+    ],
+    "historical_precedent": "Cold War Fulda Gap scenarios; 2022 Invasion of Ukraine initial phase.",
+    "estimated_duration_turns": 25,
+    "victory_conditions": {
+      "decisive": "Baltic states isolated and capitulate, NATO fractured (Side A) / Russian forces routed from Baltics, Kaliningrad demilitarized (Side B)",
+      "marginal": "Suwalki gap held, but Baltics partially occupied (Side A/B)",
+      "draw": "Stalemate along the borders, leading to a new heavily militarized iron curtain."
+    }
+  },
+  {
+    "id": "scn_scs_naval",
+    "title": "Spratly Standoff",
+    "subtitle": "South China Sea Naval Confrontation",
+    "difficulty": "intermediate",
+    "theater": "South China Sea",
+    "scenario_type": "hybrid",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "CHN"
+        ],
+        "alliance": "PLAN / China Coast Guard"
+      },
+      "side_b": {
+        "countries": [
+          "PHL",
+          "USA",
+          "AUS"
+        ],
+        "alliance": "US-Philippine Mutual Defense Treaty"
+      }
+    },
+    "background_narrative": "After months of ramming incidents and water cannon usage, a Chinese Coast Guard vessel intentionally sinks a Philippine Navy resupply ship near Second Thomas Shoal, resulting in the drowning of 12 Filipino sailors. The Philippines invokes its Mutual Defense Treaty with the US. A US Carrier Strike Group is dispatched from the South China Sea directly toward the contested shoal. China mobilizes its southern fleet and activates its land-based anti-ship ballistic missile (ASBM) batteries (DF-21D/'Carrier Killers').",
+    "objectives": {
+      "side_a": [
+        "Establish a permanent physical cordon around Second Thomas Shoal",
+        "Force the US fleet to retreat beyond the First Island Chain",
+        "Avoid initiating a kinetic strike on a US capital ship unless fired upon"
+      ],
+      "side_b": [
+        "Break the Chinese blockade of the shoal and resupply the garrison",
+        "Demonstrate freedom of navigation through overwhelming force presence",
+        "Neutralize attacking PLA assets without triggering a mainland war"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A 2:1 (hull count via militia)",
+      "terrain_advantage": "Side A (land-based missile cover)",
+      "air_superiority": "Contested",
+      "naval_control": "Contested",
+      "cyber_capability": "Parity",
+      "nuclear_status": "Non-factor"
+    },
+    "key_decision_points": [
+      {
+        "turn": 2,
+        "description": "US Commander: Maritime militia vessels (civilian flagged, but military controlled) are swarming the carrier. Use lethal force?",
+        "options": [
+          "Fire warning shots, then lethal force",
+          "Employ non-lethal deterrents only (risk being overwhelmed)"
+        ]
+      },
+      {
+        "turn": 4,
+        "description": "PLA Commander: US aircraft are tracking mainland missile batteries. 'Paint' them with fire-control radar as a warning?",
+        "options": [
+          "Lock-on with fire-control radar",
+          "Maintain passive tracking only"
+        ]
+      }
+    ],
+    "historical_precedent": "2012 Scarborough Shoal standoff; periodic modern resupply harassment.",
+    "estimated_duration_turns": 10,
+    "victory_conditions": {
+      "decisive": "US fleet retreats, Philippine garrison starves out (Side A) / Blockade broken without casualties, PLA retreats (Side B)",
+      "marginal": "Status quo ante bellum restored but tensions remain ultra-high (Draw)",
+      "draw": "A tactical pause mediated by ASEAN without resolving the sovereignty dispute."
+    }
+  },
+  {
+    "id": "scn_iran_israel_shadow",
+    "title": "The First Strike",
+    "subtitle": "Iran-Israel Shadow War Goes Hot",
+    "difficulty": "advanced",
+    "theater": "Middle East",
+    "scenario_type": "conventional",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "ISR"
+        ],
+        "alliance": "IDF"
+      },
+      "side_b": {
+        "countries": [
+          "IRN",
+          "SYR",
+          "LBN_Hezbollah"
+        ],
+        "alliance": "Axis of Resistance"
+      }
+    },
+    "background_narrative": "IAEA inspectors withdraw from Iran after discovering unmistakable evidence of weaponization activities at the subterranean Fordow facility, estimating Iran is 3 weeks away from a deliverable nuclear device. Israel interprets this as an existential threat and initiates the Begin Doctrine. A massive wave of F-35I Adir and F-15I Ra'am fighters launches toward Iran, traversing through hostile airspace. In response, Iran orders Hezbollah to unleash its 150,000+ rocket arsenal on Tel Aviv and Haifa, aiming to overwhelm the Iron Dome.",
+    "objectives": {
+      "side_a": [
+        "Destroy the nuclear centrifuges at Natanz and Fordow entirely",
+        "Suppress Syrian air defenses to secure the ingress/egress corridor",
+        "Intercept 90% of incoming Hezbollah heavy rockets targeting population centers"
+      ],
+      "side_b": [
+        "Protect the nuclear facilities using S-300 and Bavar-373 air defenses",
+        "Inflict unacceptable civilian casualties on Israeli cities via saturation missile attacks",
+        "Close the Strait of Hormuz to draw international intervention against Israel"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A (Air) / Side B (Missiles)",
+      "terrain_advantage": "Side B (Deep underground facilities)",
+      "air_superiority": "Side A",
+      "naval_control": "Side B (Hormuz asymmetry)",
+      "cyber_capability": "Side A",
+      "nuclear_status": "Threshold event driving the conflict"
+    },
+    "key_decision_points": [
+      {
+        "turn": 1,
+        "description": "Israeli Commander: The bunker-buster bombs require multiple precise hits on the same point to penetrate Fordow. Do we loiter over target and expose the strike package to SAMs?",
+        "options": [
+          "Loiter to ensure destruction (Risk high aircraft loss)",
+          "Single pass only (Risk failing to destroy facilities)"
+        ]
+      },
+      {
+        "turn": 3,
+        "description": "Iranian Commander: The strike has occurred. Escalate to launching MRBMs directly from Iranian soil at Israel?",
+        "options": [
+          "Launch direct MRBM strike",
+          "Rely entirely on Hezbollah and proxies to retaliate"
+        ]
+      }
+    ],
+    "historical_precedent": "Operation Opera (1981); April 2024 direct missile exchange.",
+    "estimated_duration_turns": 12,
+    "victory_conditions": {
+      "decisive": "Nuclear program set back by a decade, minimal civilian casualties (Side A) / Strike fails, massive damage to Israeli cities, Iran achieves breakout (Side B)",
+      "marginal": "Partial facility damage, heavy casualties on both sides, US dragged into war (Draw)",
+      "draw": "Strike aborted due to intelligence failure, shadow war continues."
+    }
+  },
+  {
+    "id": "scn_korean_reunification",
+    "title": "Fall of Pyongyang",
+    "subtitle": "Korean Peninsula Reunification Crisis",
+    "difficulty": "expert",
+    "theater": "Korean Peninsula",
+    "scenario_type": "hybrid",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "KOR",
+          "USA"
+        ],
+        "alliance": "Combined Forces Command (CFC)"
+      },
+      "side_b": {
+        "countries": [
+          "PRK"
+        ],
+        "alliance": "Korean People's Army"
+      }
+    },
+    "background_narrative": "A military coup against the North Korean Supreme Leader fails, leaving the country in chaos. Factions of the KPA command structure go rogue. Reports indicate loss of positive control over several short-range nuclear warheads. South Korea and the US determine the regime is collapsing and initiate OPLAN 5029 to secure WMD sites and stabilize the North. However, loyalist KPA factions view this as an invasion and unleash massive artillery barrages on Seoul. China mobilizes its Northern Theater Command, fearing a US-aligned united Korea on its border.",
+    "objectives": {
+      "side_a": [
+        "Suppress North Korean artillery targeting Seoul within 6 hours",
+        "Secure identified nuclear/chemical weapon storage sites via airborne insertions",
+        "Reach Pyongyang before Chinese forces can establish a buffer zone"
+      ],
+      "side_b": [
+        "Inflict catastrophic damage on Seoul to force a ceasefire",
+        "Use chemical weapons on advancing CFC forces",
+        "Maintain regime survival in mountain redoubts"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A 1:2 (numerical), 5:1 (technological)",
+      "terrain_advantage": "Side B (Mountains & DMZ defenses)",
+      "air_superiority": "Side A",
+      "naval_control": "Side A",
+      "cyber_capability": "Side B (Asymmetric disruption)",
+      "nuclear_status": "Loose nukes / high risk of unauthorized use"
+    },
+    "key_decision_points": [
+      {
+        "turn": 2,
+        "description": "CFC Commander: Intelligence suggests a Chinese armored column has crossed the Yalu River. Engage Chinese forces?",
+        "options": [
+          "Engage to halt advance (Risk major war with China)",
+          "Avoid contact, race them to Pyongyang (Risk being outmaneuvered)"
+        ]
+      },
+      {
+        "turn": 4,
+        "description": "KPA Loyalist: CFC forces are 50km from Pyongyang. Detonate an EMP over the peninsula?",
+        "options": [
+          "Detonate high-altitude EMP",
+          "Rely on conventional urban defense"
+        ]
+      }
+    ],
+    "historical_precedent": "1990s contingency planning; German reunification (as a best-case contrast).",
+    "estimated_duration_turns": 20,
+    "victory_conditions": {
+      "decisive": "WMDs secured, regime toppled, minimal damage to Seoul (Side A) / Regime survives, massive destruction to South Korean economy (Side B)",
+      "marginal": "Peninsula split again at a new parallel (e.g., 39th) due to Chinese intervention (Draw)",
+      "draw": "Complete devastation of the peninsula with no clear governing authority."
+    }
+  },
+  {
+    "id": "scn_arctic_resource",
+    "title": "Cold Rush",
+    "subtitle": "Arctic Resource War",
+    "difficulty": "intermediate",
+    "theater": "Arctic Circle",
+    "scenario_type": "gray_zone",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "RUS"
+        ],
+        "alliance": "Northern Fleet Command"
+      },
+      "side_b": {
+        "countries": [
+          "USA",
+          "CAN",
+          "NOR"
+        ],
+        "alliance": "NATO Northern Flank"
+      }
+    },
+    "background_narrative": "A massive, unprecedentedly accessible deposit of rare earth minerals is discovered on the Lomonosov Ridge, an area claimed by both Russia and Canada/Denmark under UNCLOS. Russia immediately deploys a heavily armed 'research' flotilla, escorted by nuclear icebreakers and attack submarines. When a Canadian Coast Guard vessel attempts to inspect the operation, it is bumped and damaged by a Russian icebreaker. NATO scrambles cold-weather assets, but Russia's Arctic infrastructure far exceeds Western capabilities.",
+    "objectives": {
+      "side_a": [
+        "Establish a permanent, heavily defended extraction outpost on the ice",
+        "Deny NATO surface vessels access to the operational zone",
+        "Maintain the narrative of civilian research to fracture NATO politically"
+      ],
+      "side_b": [
+        "Force the Russian flotilla to withdraw from the contested zone",
+        "Deploy sustained submarine deterrence under the ice",
+        "Avoid escalating a resource dispute into a strategic nuclear crisis"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A 3:1 (in-theatre ice-capable assets)",
+      "terrain_advantage": "Side A",
+      "air_superiority": "Contested (weather dependent)",
+      "naval_control": "Side A",
+      "cyber_capability": "Parity",
+      "nuclear_status": "Background deterrence (SSBNs nearby)"
+    },
+    "key_decision_points": [
+      {
+        "turn": 2,
+        "description": "Russian Commander: A US nuclear attack submarine has surfaced near the drill rig. Fire warning torpedoes?",
+        "options": [
+          "Fire warning torpedoes (Escalatory)",
+          "Attempt to ram with icebreaker (Plausibly deniable accident)"
+        ]
+      },
+      {
+        "turn": 4,
+        "description": "NATO Commander: The Russian rig has begun extraction. Embed Special Forces onto the ice to sabotage the rig?",
+        "options": [
+          "Deploy Special Forces (High risk of direct conflict)",
+          "Rely on economic sanctions and diplomatic protests (High risk of losing the resources)"
+        ]
+      }
+    ],
+    "historical_precedent": "Cod Wars; modern South China Sea artificial island building (applied to ice).",
+    "estimated_duration_turns": 15,
+    "victory_conditions": {
+      "decisive": "Extraction facility secured and recognized (Side A) / Russian forces withdraw and submit to UN arbitration (Side B)",
+      "marginal": "Joint extraction agreement brokered under duress (Draw)",
+      "draw": "Environmental catastrophe destroys the rig, rendering the area temporarily unworkable."
+    }
+  },
+  {
+    "id": "scn_himalayan_border_war",
+    "title": "The Roof of the World",
+    "subtitle": "India-China Himalayan Border War",
+    "difficulty": "advanced",
+    "theater": "South Asian Subcontinent",
+    "scenario_type": "conventional",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "IND"
+        ],
+        "alliance": "Indian Army (Eastern Command)"
+      },
+      "side_b": {
+        "countries": [
+          "CHN",
+          "PAK"
+        ],
+        "alliance": "PLA Western Theater Command (with Pakistani mobilization)"
+      }
+    },
+    "background_narrative": "A localized brawl near Tawang, Arunachal Pradesh, spirals out of control when a PLA company uses improvised firearms against an Indian patrol, resulting in dozens of deaths. Both sides rapidly mobilize. The PLA initiates massive artillery strikes on Indian forward bases and attempts to sever the Siliguri Corridor ('Chicken's Neck'). Crucially, Pakistan begins mobilizing armored divisions along the western border, forcing India into a feared 'two-front war'.",
+    "objectives": {
+      "side_a": [
+        "Repel PLA incursions across the LAC",
+        "Defend the Siliguri Corridor at all costs",
+        "Execute a holding action against Pakistan while defeating China in the East"
+      ],
+      "side_b": [
+        "Capture Tawang (claimed as South Tibet)",
+        "Sever Indian logistics to the Northeastern states via the Siliguri Corridor",
+        "Use Pakistani pressure to force an Indian capitulation on the eastern front"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Contested (Side B advantage across 2 fronts)",
+      "terrain_advantage": "Side B (Better Tibetan plateau infrastructure)",
+      "air_superiority": "Contested",
+      "naval_control": "Side A (Indian Ocean blockade potential)",
+      "cyber_capability": "Side B",
+      "nuclear_status": "Deterrence holding (Mutual No-First-Use policies)"
+    },
+    "key_decision_points": [
+      {
+        "turn": 3,
+        "description": "Indian Commander: The Siliguri Corridor is buckling under PLA pressure. Deploy the Indian Navy to blockade the Malacca Strait to cut off Chinese oil?",
+        "options": [
+          "Initiate naval blockade (Widens the war geopolitically)",
+          "Keep the war localized to the mountains"
+        ]
+      },
+      {
+        "turn": 5,
+        "description": "PLA Commander: Indian Air Force is taking a toll on logistics. Launch cyber-attacks to take down the power grid of major Indian cities (Delhi, Mumbai)?",
+        "options": [
+          "Attack civilian power grid (Escalatory)",
+          "Target military networks only"
+        ]
+      }
+    ],
+    "historical_precedent": "1962 Sino-Indian War; 2020 Galwan clash.",
+    "estimated_duration_turns": 25,
+    "victory_conditions": {
+      "decisive": "Siliguri corridor severed, Northeast isolated (Side B) / PLA pushed back entirely, punishing naval blockade successful (Side A)",
+      "marginal": "Minor territorial adjustments near Tawang, heavy attrition (Draw)",
+      "draw": "Winter weather forces a halt to major operations, solidifying new de facto borders."
+    }
+  },
+  {
+    "id": "scn_middle_east_coalition",
+    "title": "Desert Storm II",
+    "subtitle": "Middle East Coalition vs Iran",
+    "difficulty": "advanced",
+    "theater": "Middle East",
+    "scenario_type": "coalition",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "SAU",
+          "UAE",
+          "ISR",
+          "USA",
+          "GBR"
+        ],
+        "alliance": "Abraham Accords Coalition / CENTCOM"
+      },
+      "side_b": {
+        "countries": [
+          "IRN",
+          "YEM_Houthis",
+          "IRQ_Militias",
+          "SYR"
+        ],
+        "alliance": "Axis of Resistance"
+      }
+    },
+    "background_narrative": "A coordinated Iranian proxy attack heavily damages a major Saudi Aramco facility and sinks a US destroyer in the Arabian Sea. In response, a historic, overt military coalition forms between the US, Gulf Arab states, and Israel. The objective is to permanently degrade the IRGC's ability to project power and cripple its missile and drone manufacturing capabilities. Iran responds by activating its entire proxy network across the region and attempting to mine the Strait of Hormuz.",
+    "objectives": {
+      "side_a": [
+        "Destroy IRGC missile/drone production facilities",
+        "Keep the Strait of Hormuz open for oil tankers",
+        "Neutralize Houthi missile launch sites in Yemen"
+      ],
+      "side_b": [
+        "Inflict unsustainable casualties on US/Coalition forces",
+        "Successfully close the Strait of Hormuz for 30+ days",
+        "Trigger political collapse in Gulf states via sustained missile bombardment"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "Side A (Air/Naval dominance)",
+      "terrain_advantage": "Side B (Asymmetric proxy networks)",
+      "air_superiority": "Side A",
+      "naval_control": "Contested (Mine warfare)",
+      "cyber_capability": "Contested",
+      "nuclear_status": "Non-factor"
+    },
+    "key_decision_points": [
+      {
+        "turn": 2,
+        "description": "Coalition Commander: Iran's air defenses are resilient. Commit Israeli F-35s to operate openly from Saudi/UAE airbases for shorter turnaround times?",
+        "options": [
+          "Deploy Israeli jets to Arab bases (Massive political risk)",
+          "Strictly separate ops (Lower efficiency)"
+        ]
+      },
+      {
+        "turn": 4,
+        "description": "Iranian Commander: Coalition precision strikes are devastating command nodes. Order 'sleeper cells' in Bahrain and eastern Saudi Arabia to violently riot and attack oil infrastructure?",
+        "options": [
+          "Activate domestic sleeper cells",
+          "Keep conflict strictly military-to-military"
+        ]
+      }
+    ],
+    "historical_precedent": "2019 Abqaiq-Khurais attack; Operation Desert Storm (1991).",
+    "estimated_duration_turns": 20,
+    "victory_conditions": {
+      "decisive": "IRGC capabilities shattered, proxy network defunded (Side A) / Coalition fractures due to political pressure and massive oil price spike, US retreats (Side B)",
+      "marginal": "Strait reopens but Iran retains proxy influence, simmering low-level war continues (Draw)",
+      "draw": "Tit-for-tat strikes exhaust both sides with no structural change in the Middle East."
+    }
+  },
+  {
+    "id": "scn_hybrid_eastern_europe",
+    "title": "The Gray Zone",
+    "subtitle": "Hybrid Warfare in Eastern Europe",
+    "difficulty": "beginner",
+    "theater": "Eastern European Front",
+    "scenario_type": "hybrid",
+    "belligerents": {
+      "side_a": {
+        "countries": [
+          "RUS"
+        ],
+        "alliance": "Russian Intelligence Services (FSB/GRU/SVR)"
+      },
+      "side_b": {
+        "countries": [
+          "POL",
+          "MDA",
+          "ROU"
+        ],
+        "alliance": "Target States / NATO non-military response"
+      }
+    },
+    "background_narrative": "Seeking to destabilize the region without triggering NATO's Article 5, Russia launches a massive, coordinated 'hybrid' campaign. In Moldova, Russian intelligence orchestrates a coup attempt leveraging Transnistrian separatists and staged energy protests. In Poland, mysterious sabotage attacks target rail hubs supplying Ukraine, while deep-fake disinformation campaigns attempt to incite violence between Polish citizens and Ukrainian refugees. It is a war of deniability, intelligence, and societal resilience.",
+    "objectives": {
+      "side_a": [
+        "Topple the pro-Western government in Moldova",
+        "Sever the logistical supply lines running through eastern Poland",
+        "Avoid any overt military action that proves attribution"
+      ],
+      "side_b": [
+        "Thwart the coup in Moldova via intelligence sharing and police action",
+        "Secure critical infrastructure against sabotage within Poland",
+        "Expose Russian operations to the international community"
+      ]
+    },
+    "initial_conditions": {
+      "force_ratio": "N/A (Clandestine)",
+      "terrain_advantage": "Side B (Home turf)",
+      "air_superiority": "N/A",
+      "naval_control": "N/A",
+      "cyber_capability": "Side A",
+      "nuclear_status": "Non-factor"
+    },
+    "key_decision_points": [
+      {
+        "turn": 3,
+        "description": "Target State Commander: Russian 'little green men' (unmarked spec ops) are identified moving into Moldova from Transnistria. Deploy Polish/Romanian special forces covertly to assist?",
+        "options": [
+          "Deploy covert operators (Risk direct clash with GRU)",
+          "Provide intelligence/weapons only"
+        ]
+      },
+      {
+        "turn": 5,
+        "description": "Russian Commander: Sabotage operations are failing. Execute a massive cyber-attack wiping the banking sector of Poland?",
+        "options": [
+          "Execute wipe (May trigger NATO Article 5 via cyber)",
+          "Stick to low-level disruption"
+        ]
+      }
+    ],
+    "historical_precedent": "2014 Annexation of Crimea ('Little Green Men'); 2007 cyberattacks on Estonia.",
+    "estimated_duration_turns": 10,
+    "victory_conditions": {
+      "decisive": "Moldova falls into Russian orbit, Polish logistics crippled (Side A) / Conspirators arrested, Russian intelligence networks dismantled (Side B)",
+      "marginal": "Status quo maintained but profound societal polarization achieved (Side A)",
+      "draw": "Prolonged low-intensity unrest draining resources over years."
+    }
+  }
+]
