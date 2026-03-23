@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -76,6 +76,172 @@ def list_inventory_overview(db: Session = Depends(get_db)):
     # Sort by total equipment descending
     result.sort(key=lambda c: c["total_equipment"], reverse=True)
     return result
+
+
+# ── Category labels used for comparison aggregation ────────────────
+COMPARE_CATEGORIES = ["tanks", "aircraft", "ships", "submarines", "helicopters", "missiles"]
+
+# Map DB category strings to comparison bucket
+_CATEGORY_BUCKET: dict[str, str] = {
+    "tank": "tanks",
+    "combat_aircraft": "aircraft",
+    "fighter": "aircraft",
+    "bomber": "aircraft",
+    "transport_aircraft": "aircraft",
+    "attack_aircraft": "aircraft",
+    "ship": "ships",
+    "destroyer": "ships",
+    "frigate": "ships",
+    "corvette": "ships",
+    "aircraft_carrier": "ships",
+    "patrol_vessel": "ships",
+    "amphibious": "ships",
+    "submarine": "submarines",
+    "helicopter": "helicopters",
+    "attack_helicopter": "helicopters",
+    "transport_helicopter": "helicopters",
+    "missile": "missiles",
+    "ballistic_missile": "missiles",
+    "cruise_missile": "missiles",
+    "sam": "missiles",
+    "artillery": "tanks",  # lumped with land power
+    "ifv": "tanks",
+    "apc": "tanks",
+    "air_defense": "missiles",
+    "drone": "aircraft",
+}
+
+
+def _bucket_for(category: str) -> str | None:
+    """Return the comparison bucket for a DB category string."""
+    lower = category.lower().replace(" ", "_")
+    if lower in _CATEGORY_BUCKET:
+        return _CATEGORY_BUCKET[lower]
+    # Try partial match
+    for key, bucket in _CATEGORY_BUCKET.items():
+        if key in lower or lower in key:
+            return bucket
+    return None
+
+
+def _build_country_comparison(country: Country, items: list[MilitaryInventory]) -> dict:
+    """Build a comparison record for a single country."""
+    personnel = PERSONNEL_DATA.get(country.iso_code, {})
+    total_personnel = sum(personnel.values())
+
+    equipment_totals: dict[str, int] = {cat: 0 for cat in COMPARE_CATEGORIES}
+    by_category: dict[str, list[dict]] = {cat: [] for cat in COMPARE_CATEGORIES}
+
+    for item in items:
+        bucket = _bucket_for(item.category)
+        if bucket is None:
+            continue
+        equipment_totals[bucket] += item.count
+        specs_data = get_equipment_specs(item.equipment_name)
+        by_category[bucket].append({
+            "name": item.equipment_name,
+            "count": item.count,
+            "category": specs_data["category"] if specs_data else item.category,
+        })
+
+    # Sort each category list by count descending
+    for cat_list in by_category.values():
+        cat_list.sort(key=lambda x: x["count"], reverse=True)
+
+    return {
+        "iso": country.iso_code,
+        "name": country.name,
+        "flag": COUNTRY_FLAGS.get(country.iso_code, ""),
+        "personnel": total_personnel,
+        "personnel_by_branch": personnel,
+        "defense_budget": country.defense_budget_usd or 0,
+        "equipment_totals": equipment_totals,
+        "by_category": by_category,
+    }
+
+
+def _generate_advantages(countries: list[dict]) -> dict[str, list[str]]:
+    """Generate algorithmic advantage comparisons between each pair of countries."""
+    advantages: dict[str, list[str]] = {}
+
+    label_map = {
+        "tanks": "armored vehicles",
+        "aircraft": "combat aircraft",
+        "ships": "naval vessels",
+        "submarines": "submarines",
+        "helicopters": "helicopters",
+        "missiles": "missile systems",
+    }
+
+    for i, a in enumerate(countries):
+        for j, b in enumerate(countries):
+            if i == j:
+                continue
+            key = f"{a['iso']}_vs_{b['iso']}"
+            adv_list: list[str] = []
+
+            # Personnel comparison
+            if a["personnel"] > b["personnel"]:
+                diff = a["personnel"] - b["personnel"]
+                adv_list.append(f"+{diff:,} more active personnel")
+
+            # Budget comparison
+            if a["defense_budget"] > b["defense_budget"]:
+                ratio = a["defense_budget"] / max(b["defense_budget"], 1)
+                adv_list.append(f"{ratio:.1f}x higher defense budget")
+
+            # Equipment comparisons
+            for cat in COMPARE_CATEGORIES:
+                a_count = a["equipment_totals"].get(cat, 0)
+                b_count = b["equipment_totals"].get(cat, 0)
+                if a_count > b_count and a_count > 0:
+                    diff = a_count - b_count
+                    adv_list.append(f"+{diff:,} more {label_map.get(cat, cat)}")
+
+            if adv_list:
+                advantages[key] = adv_list
+
+    return advantages
+
+
+@router.get("/inventory/compare")
+def compare_inventories(
+    countries: str = Query(..., description="Comma-separated ISO codes, e.g. IND,CHN,PAK"),
+    db: Session = Depends(get_db),
+):
+    """Compare military inventories of 2-4 countries side-by-side."""
+    iso_codes = [c.strip().upper() for c in countries.split(",") if c.strip()]
+
+    if len(iso_codes) < 2:
+        raise HTTPException(status_code=400, detail="At least 2 countries required")
+    if len(iso_codes) > 4:
+        raise HTTPException(status_code=400, detail="Maximum 4 countries allowed")
+
+    results: list[dict] = []
+    for iso in iso_codes:
+        country = (
+            db.query(Country)
+            .filter(Country.iso_code == iso, Country.is_current.is_(True))
+            .first()
+        )
+        if not country:
+            raise HTTPException(status_code=404, detail=f"Country not found: {iso}")
+
+        items = (
+            db.query(MilitaryInventory)
+            .filter(
+                MilitaryInventory.country_id == country.id,
+                MilitaryInventory.is_current.is_(True),
+                MilitaryInventory.category != "personnel",
+            )
+            .all()
+        )
+        results.append(_build_country_comparison(country, items))
+
+    return {
+        "countries": results,
+        "advantages": _generate_advantages(results),
+    }
 
 
 @router.get("/inventory/{country_iso}")

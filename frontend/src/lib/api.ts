@@ -8,8 +8,10 @@ import type {
   CountryInventoryOverview,
   CreateAnnotation,
   CreateDrawing,
+  ForceComparisonResponse,
   MapAnnotation,
   MapDrawing,
+  MilitaryBase,
   RunReport,
   Scenario,
   ScenarioPlayback,
@@ -325,10 +327,27 @@ export async function getInventoryOverview(): Promise<CountryInventoryOverview[]
   return res.json();
 }
 
+export async function getBases(type?: string, country?: string): Promise<MilitaryBase[]> {
+  const params = new URLSearchParams();
+  if (type) params.set("type", type);
+  if (country) params.set("country", country);
+  const qs = params.toString();
+  const res = await fetch(`${API_URL}/api/bases${qs ? `?${qs}` : ""}`);
+  return res.json();
+}
+
 export async function getCountryInventory(iso: string): Promise<CountryInventoryDetail> {
   const res = await fetch(`${API_URL}/api/inventory/${encodeURIComponent(iso)}`);
   if (!res.ok) {
     throw new Error(`Failed to fetch inventory: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+export async function compareForces(countries: string[]): Promise<ForceComparisonResponse> {
+  const res = await fetch(`${API_URL}/api/inventory/compare?countries=${countries.join(",")}`);
+  if (!res.ok) {
+    throw new Error(`Failed to compare forces: ${res.statusText}`);
   }
   return res.json();
 }

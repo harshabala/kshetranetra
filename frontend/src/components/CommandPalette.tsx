@@ -97,6 +97,26 @@ const COMMANDS: Command[] = [
     },
   },
   {
+    id: "nav-orbat",
+    label: "Order of Battle",
+    icon: "\u2694\uFE0F", // ⚔️
+    category: "Navigation",
+    action: ({ router, close }) => {
+      router.push("/orbat");
+      close();
+    },
+  },
+  {
+    id: "nav-alliances",
+    label: "Alliance Network",
+    icon: "\uD83C\uDF10", // 🌐
+    category: "Navigation",
+    action: ({ router, close }) => {
+      router.push("/alliances");
+      close();
+    },
+  },
+  {
     id: "nav-settings",
     label: "Settings",
     icon: "\u2699\uFE0F", // ⚙️

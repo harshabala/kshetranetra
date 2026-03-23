@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ApiMapLayerData, CreateAnnotation, CreateDrawing, EventDetail, MapAnnotation, MapDrawing, SimulationEvent } from "@/lib/types";
 import { createAnnotation as createAnnotationApi, deleteAnnotation as deleteAnnotationApi, deleteDrawing as deleteDrawingApi, fetchMapLayers, getAnnotations, getDrawings } from "@/lib/api";
 import AnnotationLayer from "@/components/AnnotationLayer";
+import BasesLayer from "@/components/BasesLayer";
 import DrawingLayer from "@/components/DrawingLayer";
 import GeoSearch from "@/components/GeoSearch";
 import HeatmapLayer from "@/components/HeatmapLayer";
@@ -131,6 +132,11 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
 
   const [heatmapEnabled, setHeatmapEnabled] = useState(false);
   const [mapReady, setMapReady] = useState<L.Map | null>(null);
+
+  // Bases layer state
+  const [basesEnabled, setBasesEnabled] = useState(false);
+  const [showNavalBases, setShowNavalBases] = useState(true);
+  const [showAirBases, setShowAirBases] = useState(true);
 
   const [apiLayerData, setApiLayerData] = useState<ApiMapLayerData | null>(null);
   const [visibleApiLayers, setVisibleApiLayers] = useState<Set<ApiLayerToggle>>(
@@ -1030,6 +1036,54 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
         </button>
         <button
           type="button"
+          onClick={() => setBasesEnabled((prev) => !prev)}
+          className={`mt-1 flex items-center gap-2 rounded px-2 py-1 font-mono text-[9px] tracking-[0.15em] transition ${
+            basesEnabled
+              ? "bg-white/5 text-kn-info"
+              : "text-gray-600 hover:text-gray-400"
+          }`}
+        >
+          <span
+            className={`inline-block h-1.5 w-1.5 rounded-full transition ${
+              basesEnabled ? "bg-kn-info shadow-[0_0_6px_rgba(72,175,255,0.6)]" : "bg-gray-700"
+            }`}
+          />
+          BASES
+        </button>
+        {basesEnabled && (
+          <div className="ml-4 mt-0.5 space-y-0.5">
+            <button
+              type="button"
+              onClick={() => setShowNavalBases((prev) => !prev)}
+              className={`flex items-center gap-2 rounded px-2 py-0.5 font-mono text-[8px] tracking-[0.12em] transition ${
+                showNavalBases
+                  ? "text-[#48afff]"
+                  : "text-gray-600 hover:text-gray-400"
+              }`}
+            >
+              <span
+                className={`inline-block h-1 w-1 rounded-full ${showNavalBases ? "bg-[#48afff]" : "bg-gray-700"}`}
+              />
+              NAVAL
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAirBases((prev) => !prev)}
+              className={`flex items-center gap-2 rounded px-2 py-0.5 font-mono text-[8px] tracking-[0.12em] transition ${
+                showAirBases
+                  ? "text-[#ff4d6d]"
+                  : "text-gray-600 hover:text-gray-400"
+              }`}
+            >
+              <span
+                className={`inline-block h-1 w-1 rounded-full ${showAirBases ? "bg-[#ff4d6d]" : "bg-gray-700"}`}
+              />
+              AIR
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
           onClick={() => setBaseView((prev) => (prev === "tactical" ? "terraink" : "tactical"))}
           className={`mt-1 flex items-center gap-2 rounded px-2 py-1 font-mono text-[9px] tracking-[0.15em] transition ${
             baseView === "terraink"
@@ -1052,6 +1106,15 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
           events={filteredEvents}
           mapInstance={mapReady}
           currentStep={currentStep}
+        />
+      )}
+
+      {/* Military Bases Layer */}
+      {basesEnabled && (
+        <BasesLayer
+          mapInstance={mapReady}
+          showNaval={showNavalBases}
+          showAir={showAirBases}
         />
       )}
 

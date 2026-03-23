@@ -9,7 +9,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.config import settings as app_settings
 from app.database import SessionLocal
-from app.routers import analytics, annotations, changelog, chat, drawings, inventory, map_layers, runs, scenarios, settings, shared, templates
+from app.routers import analytics, annotations, bases, changelog, chat, drawings, inventory, map_layers, runs, scenarios, settings, shared, templates
 from app.routers import admin as admin_router_module
 from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
@@ -98,6 +98,7 @@ app.include_router(drawings.router, prefix="/api")
 app.include_router(templates.router, prefix="/api")
 app.include_router(changelog.router, prefix="/api")
 app.include_router(inventory.router, prefix="/api")
+app.include_router(bases.router, prefix="/api")
 
 
 @app.get("/api/health")

@@ -317,6 +317,34 @@ export interface CountryInventoryDetail {
   };
 }
 
+export interface MilitaryBase {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  country: string;
+  base_type: "naval" | "air";
+  capacity: number;
+}
+
+// ── Force Comparison / ORBAT ──────────────────────────────────────
+
+export interface ForceComparisonCountry {
+  iso: string;
+  name: string;
+  flag: string;
+  personnel: number;
+  personnel_by_branch: Record<string, number>;
+  defense_budget: number;
+  equipment_totals: Record<string, number>;
+  by_category: Record<string, { name: string; count: number; category: string }[]>;
+}
+
+export interface ForceComparisonResponse {
+  countries: ForceComparisonCountry[];
+  advantages: Record<string, string[]>;
+}
+
 export interface ScenarioTemplate {
   id: string;
   name: string;

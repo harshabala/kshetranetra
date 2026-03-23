@@ -504,6 +504,14 @@ function ComparePageInner() {
             <span className="font-mono text-[10px] tracking-[0.3em] text-gray-600">
               // KSHETRANETRA
             </span>
+            <div className="ml-auto">
+              <Link
+                href="/alliances"
+                className="px-3 py-1.5 text-xs font-mono tracking-wider border border-white/10 rounded hover:border-[#00e5ff]/40 hover:text-[#00e5ff] transition-colors"
+              >
+                ALLIANCES
+              </Link>
+            </div>
           </div>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-400">
             Compare side-by-side outcomes across multiple scenarios to identify

@@ -614,6 +614,94 @@ input {
   animation: loadingDotPulse 1.2s ease-in-out 0.4s infinite;
 }
 
+/* ---------- Equipment Viewer / 3D Model Viewer ---------- */
+
+.equipment-viewer-container {
+  background: #080808;
+  border: 1px solid rgba(0, 255, 65, 0.12);
+}
+
+.equipment-blueprint-grid {
+  background-image:
+    linear-gradient(rgba(0, 255, 65, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 65, 0.04) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.6;
+}
+
+.equipment-silhouette {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.15));
+}
+
+.equipment-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 255, 65, 0.3) 20%,
+    rgba(0, 255, 65, 0.6) 50%,
+    rgba(0, 255, 65, 0.3) 80%,
+    transparent 100%
+  );
+  z-index: 5;
+  pointer-events: none;
+  animation: equipmentScanDown 3s ease-in-out infinite;
+}
+
+@keyframes equipmentScanDown {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.equipment-glow-pulse {
+  animation: equipmentGlowPulse 4s ease-in-out infinite;
+}
+
+@keyframes equipmentGlowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(0, 255, 65, 0.1));
+    opacity: 0.85;
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(0, 255, 65, 0.25));
+    opacity: 1;
+  }
+}
+
+/* model-viewer loading state */
+model-viewer::part(default-progress-bar) {
+  background: #00ff41;
+  height: 2px;
+}
+
+model-viewer::part(default-ar-button) {
+  background: rgba(0, 255, 65, 0.15);
+  border: 1px solid rgba(0, 255, 65, 0.3);
+  color: #00ff41;
+  font-family: monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-kn-pulse,
   .animate-kn-drift,
@@ -629,7 +717,9 @@ input {
   .loading-scan-line,
   .loading-dot-pulse,
   .loading-dot-pulse-delay-1,
-  .loading-dot-pulse-delay-2 {
+  .loading-dot-pulse-delay-2,
+  .equipment-scan-line,
+  .equipment-glow-pulse {
     animation: none !important;
   }
 }

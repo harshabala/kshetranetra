@@ -11,27 +11,13 @@ import type {
   CountryInventoryDetail,
   EquipmentItem,
 } from "@/lib/types";
+import EquipmentViewer from "@/components/EquipmentViewer";
+import EquipmentDetailModal from "@/components/EquipmentDetailModal";
+import { mapCategoryToType } from "@/lib/equipmentUtils";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
 /* ------------------------------------------------------------------ */
-
-const ICON_MAP: Record<string, string> = {
-  tank: "\u{1F6E1}\uFE0F",
-  ifv: "\u{1F6E1}\uFE0F",
-  fighter: "\u2708\uFE0F",
-  bomber: "\u{1F4A3}",
-  transport: "\u{1F6EB}",
-  helicopter: "\u{1F681}",
-  ship: "\u{1F6A2}",
-  carrier: "\u2693",
-  submarine: "\u{1F30A}",
-  missile: "\u{1F680}",
-  artillery: "\u{1F4A5}",
-  air_defense: "\u{1F6E1}\uFE0F",
-  drone: "\u{1F916}",
-  other: "\u2699\uFE0F",
-};
 
 const STATUS_COLORS: Record<string, string> = {
   Active: "#00ff41",
@@ -62,11 +48,17 @@ function formatNumber(n: number): string {
 /*  Equipment Card                                                     */
 /* ------------------------------------------------------------------ */
 
-function EquipmentCard({ item }: { item: EquipmentItem }) {
+function EquipmentCard({
+  item,
+  onSelect,
+}: {
+  item: EquipmentItem;
+  onSelect: (item: EquipmentItem) => void;
+}) {
   const [expanded, setExpanded] = useState(false);
 
-  const icon = ICON_MAP[item.icon] || ICON_MAP.other;
   const statusColor = STATUS_COLORS[item.status] || "#888";
+  const eqType = mapCategoryToType(item.category);
 
   const specEntries = useMemo(() => {
     if (!item.specs) return [];
@@ -82,9 +74,25 @@ function EquipmentCard({ item }: { item: EquipmentItem }) {
     <div
       className="group relative flex flex-col rounded-lg border border-white/10 bg-[#111] transition-all hover:border-[#00ff41]/30 hover:shadow-[0_0_20px_rgba(0,255,65,0.06)]"
     >
+      {/* 3D Viewer / Silhouette */}
+      <div
+        className="cursor-pointer"
+        onClick={() => onSelect(item)}
+        title="Click to view details"
+      >
+        <EquipmentViewer
+          equipmentType={eqType}
+          name={item.item_name.replace(/\s*\([^)]*\)\s*$/, "")}
+          width="100%"
+          height={160}
+        />
+      </div>
+
       {/* Header */}
-      <div className="flex items-start gap-3 p-4 pb-2">
-        <span className="text-3xl shrink-0 mt-0.5">{icon}</span>
+      <div
+        className="flex items-start gap-3 p-4 pb-2 cursor-pointer"
+        onClick={() => onSelect(item)}
+      >
         <div className="flex-1 min-w-0">
           <h3 className="font-mono text-sm font-bold text-gray-100 tracking-wider uppercase truncate">
             {item.item_name.replace(/\s*\([^)]*\)\s*$/, "")}
@@ -193,6 +201,7 @@ export default function InventoryPage() {
   const [activeBranch, setActiveBranch] = useState<Branch>("army");
   const [sortKey, setSortKey] = useState<SortKey>("quantity");
   const [equipSearch, setEquipSearch] = useState("");
+  const [selectedItem, setSelectedItem] = useState<EquipmentItem | null>(null);
 
   // Load overview
   useEffect(() => {
@@ -297,17 +306,31 @@ export default function InventoryPage() {
               // KSHETRANETRA
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#00ff41] animate-pulse" />
-            <span className="font-mono text-[10px] text-gray-600 tracking-wider">
-              {overview.length} NATIONS INDEXED
+          <div className="flex items-center gap-3">
+            <Link
+              href="/orbat"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold tracking-wider border border-[#ffbf00]/30 rounded text-[#ffbf00] hover:bg-[#ffbf00]/10 transition-colors"
+            >
+              &#9876;&#65039; COMPARE FORCES
+            </Link>
+            <Link
+              href="/alliances"
+              className="px-3 py-1.5 text-xs font-mono tracking-wider border border-white/10 rounded hover:border-[#00e5ff]/40 hover:text-[#00e5ff] transition-colors"
+            >
+              ALLIANCES
+            </Link>
+            <span className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#00ff41] animate-pulse" />
+              <span className="font-mono text-[10px] text-gray-600 tracking-wider">
+                {overview.length} NATIONS INDEXED
+              </span>
             </span>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-7xl px-4 py-6">
-        {/* ── Country Selector ─────────────────────────────────── */}
+        {/* -- Country Selector -- */}
         {!selectedIso && (
           <>
             {/* Search */}
@@ -364,7 +387,7 @@ export default function InventoryPage() {
           </>
         )}
 
-        {/* ── Country Detail View ──────────────────────────────── */}
+        {/* -- Country Detail View -- */}
         {selectedIso && (
           <>
             {detailLoading ? (
@@ -474,6 +497,7 @@ export default function InventoryPage() {
                       <EquipmentCard
                         key={item.item_name}
                         item={item}
+                        onSelect={setSelectedItem}
                       />
                     ))}
                   </div>
@@ -487,6 +511,14 @@ export default function InventoryPage() {
           </>
         )}
       </div>
+
+      {/* Equipment Detail Modal */}
+      {selectedItem && (
+        <EquipmentDetailModal
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
+        />
+      )}
     </main>
   );
 }
