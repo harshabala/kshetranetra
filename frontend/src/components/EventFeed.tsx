@@ -84,6 +84,104 @@ function HighlightedText({ text, search }: { text: string; search: string }) {
   return <>{parts}</>;
 }
 
+const ITEM_HEIGHT = 80; // estimated height per event card in px
+const BUFFER_COUNT = 5; // extra items to render above/below viewport
+const VIRTUAL_THRESHOLD = 50; // virtualize when event count exceeds this
+
+function EventCard({
+  event,
+  simTime,
+  search,
+}: {
+  event: EventDetail;
+  simTime: string;
+  search: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-3 py-3">
+      <div className="flex items-start gap-3 text-xs">
+        <span
+          className={`mt-1 h-2 w-2 shrink-0 rounded-full ${typeColors[event.event_type]?.replace("text-", "bg-") || "bg-gray-500"}`}
+        />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`font-mono text-[10px] tracking-[0.2em] ${typeColors[event.event_type] || "text-gray-500"}`}
+            >
+              <HighlightedText text={event.event_type.toUpperCase()} search={search} />
+            </span>
+            <span className="font-mono text-[10px] tracking-[0.2em] text-gray-600">{simTime}</span>
+          </div>
+          <p className="mt-2 text-sm leading-6 text-gray-300">
+            <HighlightedText text={event.description} search={search} />
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function VirtualEventList({
+  events,
+  simTime,
+  search,
+}: {
+  events: EventDetail[];
+  simTime: string;
+  search: string;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollTop, setScrollTop] = useState(0);
+
+  const handleScroll = useCallback(() => {
+    if (scrollRef.current) {
+      setScrollTop(scrollRef.current.scrollTop);
+    }
+  }, []);
+
+  // For small lists, render all items normally (no virtualization overhead)
+  if (events.length <= VIRTUAL_THRESHOLD) {
+    return (
+      <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto p-0" style={{ maxHeight: "100%" }}>
+        {events.length === 0 ? (
+          <p className="py-4 text-center font-mono text-[10px] tracking-[0.2em] text-gray-600">
+            NO MATCHING EVENTS
+          </p>
+        ) : (
+          events.map((event, i) => (
+            <EventCard key={i} event={event} simTime={simTime} search={search} />
+          ))
+        )}
+      </div>
+    );
+  }
+
+  // Virtual scroll for large lists
+  const containerHeight = scrollRef.current?.clientHeight || 400;
+  const totalHeight = events.length * ITEM_HEIGHT;
+  const startIndex = Math.max(0, Math.floor(scrollTop / ITEM_HEIGHT) - BUFFER_COUNT);
+  const visibleCount = Math.ceil(containerHeight / ITEM_HEIGHT) + BUFFER_COUNT * 2;
+  const endIndex = Math.min(events.length, startIndex + visibleCount);
+  const offsetTop = startIndex * ITEM_HEIGHT;
+
+  return (
+    <div
+      ref={scrollRef}
+      className="flex-1 overflow-y-auto"
+      style={{ maxHeight: "100%" }}
+      onScroll={handleScroll}
+    >
+      <div style={{ height: totalHeight, position: "relative" }}>
+        <div style={{ position: "absolute", top: offsetTop, left: 0, right: 0 }} className="space-y-2">
+          {events.slice(startIndex, endIndex).map((event, i) => (
+            <EventCard key={startIndex + i} event={event} simTime={simTime} search={search} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function EventFeed({ events, simTime }: { events: EventDetail[]; simTime: string }) {
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -241,36 +339,11 @@ export default function EventFeed({ events, simTime }: { events: EventDetail[]; 
       </div>
 
       {/* Event list */}
-      <div className="max-h-32 space-y-2 overflow-y-auto">
-        {filteredEvents.length === 0 ? (
-          <p className="py-4 text-center font-mono text-[10px] tracking-[0.2em] text-gray-600">
-            NO MATCHING EVENTS
-          </p>
-        ) : (
-          filteredEvents.map((event, i) => (
-            <div key={i} className="rounded-2xl border border-white/8 bg-white/[0.03] px-3 py-3">
-              <div className="flex items-start gap-3 text-xs">
-                <span
-                  className={`mt-1 h-2 w-2 shrink-0 rounded-full ${typeColors[event.event_type]?.replace("text-", "bg-") || "bg-gray-500"}`}
-                />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`font-mono text-[10px] tracking-[0.2em] ${typeColors[event.event_type] || "text-gray-500"}`}
-                    >
-                      <HighlightedText text={event.event_type.toUpperCase()} search={debouncedSearch} />
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-gray-600">{simTime}</span>
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-gray-300">
-                    <HighlightedText text={event.description} search={debouncedSearch} />
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+      <VirtualEventList
+        events={filteredEvents}
+        simTime={simTime}
+        search={debouncedSearch}
+      />
     </div>
   );
 }

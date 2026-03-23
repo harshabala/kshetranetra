@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import CommandPrompt from "@/components/CommandPrompt";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import Globe from "@/components/Globe";
+import ThemeToggle from "@/components/ThemeToggle";
 import type { GlobeHandle } from "@/components/Globe";
 import OnboardingOverlay from "@/components/OnboardingOverlay";
 import ScenarioPresets from "@/components/ScenarioPresets";
@@ -126,7 +128,9 @@ export default function Home() {
     <main className="hud-shell scanlines relative min-h-screen overflow-hidden">
       <OnboardingOverlay />
       <div className="absolute inset-0">
-        <Globe ref={globeRef} />
+        <ErrorBoundary label="GLOBE">
+          <Globe ref={globeRef} />
+        </ErrorBoundary>
       </div>
 
       <div className="pointer-events-none absolute inset-0">
@@ -165,24 +169,29 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hud-panel hidden rounded-[28px] px-5 py-4 lg:block">
-          <div className="flex gap-5">
-            {telemetry.map((item) => (
-              <div key={item.label}>
-                <p className="font-mono text-[10px] tracking-[0.22em] text-gray-500">{item.label.toUpperCase()}</p>
-                <p className="mt-2 text-sm text-kn-friendly">{item.value}</p>
-              </div>
-            ))}
+        <div className="flex items-start gap-3">
+          <div className="hud-panel hidden rounded-[28px] px-5 py-4 lg:block">
+            <div className="flex gap-5">
+              {telemetry.map((item) => (
+                <div key={item.label}>
+                  <p className="font-mono text-[10px] tracking-[0.22em] text-gray-500">{item.label.toUpperCase()}</p>
+                  <p className="mt-2 text-sm text-kn-friendly">{item.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-1">
+            <ThemeToggle />
           </div>
         </div>
       </div>
 
       <div className="absolute left-1/2 top-8 z-10 w-[min(92vw,40rem)] -translate-x-1/2 px-4 text-center sm:px-0">
         <p className="hud-kicker text-kn-info/80">Strategic Simulation Command</p>
-        <h1 className="mt-4 text-2xl font-semibold tracking-[0.12em] text-white sm:text-4xl md:text-6xl">
+        <h1 className="mt-4 text-2xl font-semibold tracking-[0.12em] text-[var(--kn-text)] sm:text-4xl md:text-6xl">
           KSHETRANETRA
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-gray-400 md:text-base">
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[var(--kn-muted)] md:text-base">
           LLM-powered geopolitical war gaming with cinematic globe ingress, AI world-state enrichment, tactical playback, and branching scenario analysis.
         </p>
       </div>

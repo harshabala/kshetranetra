@@ -1,99 +1,87 @@
-# KshetraNetra Handoff
+# KshetraNetra — Handoff Document
 
 ## Last Updated
 2026-03-22
 
-## Source Of Truth
-- Treat the local codebase as the source of truth.
-- This file and [`/Users/harshabalakrishnan/Documents/KshetraNetra/docs/STATUS.md`](/Users/harshabalakrishnan/Documents/KshetraNetra/docs/STATUS.md) were reconciled against the repo and current verification results in this environment.
+## Current State
+MVP v5 — Feature-rich war simulation platform with 35+ features across 13 development waves. PR #1 is open at https://github.com/harshabala/KshetraNetra/pull/1
 
-## Verified State
-- Backend tests: `54 passed`
-- Frontend typecheck: `tsc --noEmit` passed
-- Frontend production build: `npm run build` passed
-- Docker runtime smoke test: not run here because `docker` is not installed in this environment
+## What's Done (Waves 1–13)
 
-## What Is Implemented
-- Scenario creation, enrichment, mission briefing, live websocket simulation, persisted playback, chat, and scenario library
-- Cached-state scenario branching via chat using `_scenario_config` and `_branch` metadata persisted in `world_state_snapshot`
-- Branch comparison API and frontend comparison modal
-- Markdown and PDF report export
-- Shareable briefing links with public read-only shared briefing pages
-- Futuristic HUD frontend pass across landing, simulation workspace, chat, loader, briefing, and library views
-- Globe-to-map transition flow using globe zoom plus theater handoff
-- Tactical map overlays from both:
-  - frontend event-derived overlays
-  - backend persisted map-layer tables and per-step layer API
-- Map-layer extraction during simulation into:
-  - `force_positions`
-  - `supply_lines`
-  - `air_defense_zones`
-- Semi-live enrichment in `WorldStateBuilder`:
-  - World Bank country-metric refresh with SCD-style country row updates
-  - news-context summaries folded into `recent_context`
-  - conflict-context summaries folded into `recent_context`
-- Scenario preset cards on the landing page
-- Outcome summary overlay after completed simulations
-- Tactical-map event filtering and search controls
-- Operator tempo/intensity controls that tune websocket start behavior and LLM run context
-- Scenario deletion controls in both the scenario workspace and scenario library
-- Reusable toast notification system for status, error, and share confirmations
-- Scenario deletion backend endpoint with associated run/event/chat/map-layer cleanup
-- DataIngestionLog helper for latest-log lookup, freshness checks, and pull recording
-- `entity_key` support on `data_ingestion_log` for scoped freshness checks
-- Runtime boot hardening for Compose:
-  - DB/backend healthchecks
-  - migration-first backend startup
-  - initial Alembic schema revision chain
+### Core Simulation Engine
+- Globe landing → prompt → enrichment → briefing → simulation → playback → chat → fork/branch
+- 4 LLM agents: Scenario Parser, World State Builder, Simulation Runner, Research Agent
+- Provider-agnostic LLM via litellm (Claude, OpenAI, Ollama)
+- Operator tempo/intensity controls, mid-simulation forking
 
-## Migration State
-- [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0001_initial_schema.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0001_initial_schema.py)
-- [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0002_add_map_layer_tables.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0002_add_map_layer_tables.py)
-- [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0003_add_share_token_to_simulation_runs.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0003_add_share_token_to_simulation_runs.py)
-- [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0004_add_entity_key_to_data_ingestion_log.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/alembic/versions/20260322_0004_add_entity_key_to_data_ingestion_log.py)
+### Tactical Map
+- Leaflet with dark/light tile switching (CartoDB + Terraink terrain)
+- Heatmap overlay (leaflet.heat), force/supply/air-defense layers
+- Collaborative annotations + drawing tools (polygon/line/rect/circle) via WebSocket
+- Geospatial event search with haversine distance, radius slider (50-2000km)
+- Event filtering, search, and vertical timeline with branch indicators
 
-## Key Files
-- Branching and playback:
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/chat.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/chat.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/ws/simulation_ws.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/ws/simulation_ws.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/playback.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/playback.py)
-- Reports, comparison, sharing:
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/runs.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/runs.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/shared.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/shared.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/report_exporter.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/report_exporter.py)
-- Ingestion logging:
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/models/ingestion.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/models/ingestion.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/ingestion/logging.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/ingestion/logging.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/world_state_builder.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/world_state_builder.py)
-- Map layers:
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/models/map_layer.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/models/map_layer.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/map_layers.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/routers/map_layers.py)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/map_layer_extractor.py`](/Users/harshabalakrishnan/Documents/KshetraNetra/backend/app/services/map_layer_extractor.py)
-- Main frontend surfaces:
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/app/page.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/app/page.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/app/scenario/[id]/page.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/app/scenario/[id]/page.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/app/shared/[token]/page.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/app/shared/[token]/page.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/TacticalMap.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/TacticalMap.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/BranchComparison.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/BranchComparison.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/OutcomeSummary.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/OutcomeSummary.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/ScenarioPresets.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/ScenarioPresets.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/ScenarioDeleteDialog.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/ScenarioDeleteDialog.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/ToastCenter.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/components/ToastCenter.tsx)
-  - [`/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/hooks/useToasts.tsx`](/Users/harshabalakrishnan/Documents/KshetraNetra/frontend/src/hooks/useToasts.tsx)
+### Data Pipeline
+- World Bank, GDELT/ACLED, news adapters
+- SIPRI arms transfers + IISS Military Balance (8 countries, 100+ platforms)
+- SCD Type 2 versioning, admin refresh API, background scheduler
+- Persisted NewsArticle + ConflictEvent tables
 
-## Remaining Gaps
-- End-to-end Docker Compose smoke validation is still outstanding because Docker is unavailable in this environment.
-- The globe transition is implemented as a zoom-plus-handoff flow, not a single renderer/camera pipeline.
-- Tactical overlays now have dedicated backend persistence, but some visual overlay behavior still coexists with the older event-derived frontend heuristics.
-- Semi-live enrichment is off by default unless the relevant env flags are enabled.
-- There is still no scheduled refresh job or admin refresh endpoint for external enrichment.
-- News/conflict enrichment affects `recent_context`, but the raw articles/events are not yet persisted in dedicated tables for deterministic replay.
+### Arsenal Database (/inventory)
+- Military equipment browser with Jane's Defence-style specs
+- 100+ platforms across IND, CHN, PAK, USA, RUS, GBR, FRA, ISR
+- Branch tabs (ARMY/NAVY/AIR FORCE), expandable spec panels, search/sort
 
-## Recommended Next Steps
-1. Run `docker compose up` in a Docker-enabled environment and verify:
-   - migration-first backend boot
-   - frontend/backend/db healthchecks
-   - end-to-end scenario creation and simulation
-2. Reconcile any remaining overlap between frontend-derived overlays and backend layer data if a single map-layer source is desired.
-3. Add a scheduled refresh job or admin-triggered refresh path for World Bank/news/conflict enrichment.
-4. Persist retrieved news/conflict inputs if product wants deterministic replay of enrichment context.
+### Export & Sharing
+- PDF reports, Markdown, HTML replay files, shareable briefing links
+
+### Analytics & Comparison
+- Analytics dashboard, multi-scenario comparison, branch comparison
+
+### UX
+- Dark/light theme toggle (CSS custom properties, FOUC prevention)
+- Onboarding overlay, Ctrl+K command palette, notification center
+- Scenario templates (5 builtin + custom), cloning, deletion
+- Mobile responsive, error boundaries, lazy loading, virtual scroll
+- Scenario versioning / change history
+
+### Admin
+- Bulk delete with full FK cascade (fixed MapAnnotation bug)
+- Ingestion status, system info, admin console page
+
+## Verification
+- Backend: `cd backend && .venv/bin/python -m pytest tests/ -v` → 145 tests
+- Frontend: `cd frontend && ./node_modules/.bin/tsc --noEmit`
+- Frontend build: `cd frontend && npm run build`
+
+## Git State
+- Repo: https://github.com/harshabala/KshetraNetra (private)
+- PR #1: open, feature/kshetranetra-mvp → main
+- Wave 13 changes (arsenal, geo search, perf, theme) need committing and pushing
+- Git index may need rebuild: `rm -f .git/index && git reset && git add -A`
+
+## Alembic Migration Chain
+0001 (initial) → 0002 (map layers) → 0003 (share token) → 0004 (entity key) → 0005 (news/conflict) → 0006 (annotations) → 0007 (templates) → 0008 (drawings) → 0009 (changelog)
+
+## Key File Locations
+- Backend venv: `backend/.venv` (Python 3.12)
+- Equipment specs: `backend/app/seed/equipment_specs.py`
+- Ingestion adapters: `backend/app/services/ingestion/`
+- Geo utils: `frontend/src/lib/geoUtils.ts`
+- Theme system: `frontend/src/hooks/useTheme.ts`, `frontend/src/components/ThemeProvider.tsx`
+- Error boundaries: `frontend/src/components/ErrorBoundary.tsx`
+
+## Next Steps (Wave 14+)
+1. **3D equipment renders** — Three.js or model-viewer for military platforms in arsenal
+2. **Game-style map overlays** — Unit icons, movement arrows, territory control shading
+3. **Dashboard widget customization** — Drag-and-drop analytics widgets
+4. **Force comparison view** — Side-by-side country military strength
+5. **Commit + push Wave 13** — Git index needs rebuild first (see above)
+6. **Docker Compose smoke test** — Requires Docker Desktop
+
+## Important Notes
+- SQLite test conftest uses custom `SQLiteUUID` TypeDecorator
+- Frontend build needs `NODE_OPTIONS='--max-old-space-size=4096'` (in package.json)
+- tsc takes 90+ seconds on this codebase — agents may timeout
+- Theme toggle auto-switches Leaflet tile layer via MutationObserver
+- All enrichment adapters are off by default (`enable_external_enrichment=false`)

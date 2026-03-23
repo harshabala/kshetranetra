@@ -1,25 +1,37 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import BranchComparison from "@/components/BranchComparison";
 import ChatPanel from "@/components/ChatPanel";
 import EnrichmentLoader from "@/components/EnrichmentLoader";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import EventFeed from "@/components/EventFeed";
-import EventTimeline from "@/components/EventTimeline";
 import HistoryPanel from "@/components/HistoryPanel";
+import LoadingFallback from "@/components/LoadingFallback";
 import MissionBriefing from "@/components/MissionBriefing";
 import OutcomeSummary from "@/components/OutcomeSummary";
 import ScenarioDeleteDialog from "@/components/ScenarioDeleteDialog";
 import StatusBadge from "@/components/StatusBadge";
-import TacticalMap from "@/components/TacticalMap";
+import ThemeToggle from "@/components/ThemeToggle";
 import TheaterTransition from "@/components/TheaterTransition";
 import TimelineScrubber from "@/components/TimelineScrubber";
 import { useNotifications } from "@/components/NotificationProvider";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useToasts } from "@/hooks/useToasts";
 import { useWebSocket } from "@/hooks/useWebSocket";
+
+const TacticalMap = dynamic(() => import("@/components/TacticalMap"), {
+  ssr: false,
+  loading: () => <LoadingFallback label="TACTICAL MAP" />,
+});
+
+const EventTimeline = dynamic(() => import("@/components/EventTimeline"), {
+  ssr: false,
+  loading: () => <LoadingFallback label="TIMELINE" />,
+});
 import {
   cloneScenario,
   deleteScenario,
@@ -503,7 +515,7 @@ export default function ScenarioPage() {
 
   if (mode === "loading") {
     return (
-      <div className="relative min-h-screen bg-kn-bg flex items-center justify-center">
+      <div className="relative min-h-screen bg-[var(--kn-bg)] flex items-center justify-center">
         {showTransition ? <TheaterTransition label={transitionLabel} /> : null}
         <p className="text-kn-highlight font-mono text-xs tracking-[3px] animate-pulse">
           LOADING SCENARIO STATE...
@@ -514,7 +526,7 @@ export default function ScenarioPage() {
 
   if (mode === "error" || activePhase === "error") {
     return (
-      <div className="relative min-h-screen bg-kn-bg flex items-center justify-center">
+      <div className="relative min-h-screen bg-[var(--kn-bg)] flex items-center justify-center">
         {showTransition ? <TheaterTransition label={transitionLabel} /> : null}
         <div className="text-center">
           <p className="text-kn-hostile font-mono text-sm mb-2">SIMULATION ERROR</p>
@@ -555,7 +567,7 @@ export default function ScenarioPage() {
   }
 
   return (
-    <div className="hud-shell scanlines h-[100dvh] overflow-hidden bg-kn-bg flex flex-col lg:grid lg:grid-cols-[1fr_360px] lg:grid-rows-[1fr_auto]">
+    <div className="hud-shell scanlines h-[100dvh] overflow-hidden bg-[var(--kn-bg)] flex flex-col lg:grid lg:grid-cols-[1fr_360px] lg:grid-rows-[1fr_auto]">
       {showTransition ? <TheaterTransition label={transitionLabel} /> : null}
       
       {/* Main Left Column (Map + Events on Desktop / Map + Dynamic Tab on Mobile) */}
@@ -655,12 +667,15 @@ export default function ScenarioPage() {
               </button>
               <StatusBadge status={activePhase} />
               <span className="font-mono text-xs tracking-[0.22em] text-kn-highlight">{currentSimTime}</span>
+              <ThemeToggle />
             </div>
           </div>
         </div>
 
         <div className="flex-1 relative min-h-[30vh]">
-          <TacticalMap events={visibleEvents} center={initialCenter} runId={activeRunId} currentStep={currentStep} />
+          <ErrorBoundary label="TACTICAL MAP">
+            <TacticalMap events={visibleEvents} center={initialCenter} runId={activeRunId} currentStep={currentStep} allSteps={activeSteps} onStepSelect={setCurrentStep} />
+          </ErrorBoundary>
         </div>
 
         {/* Desktop: Always block. Mobile: Block if mobileTab === 'events' */}
@@ -693,14 +708,18 @@ export default function ScenarioPage() {
 
           <div className="flex-1 overflow-hidden relative">
             {eventView === "feed" ? (
-              <EventFeed events={visibleEvents} simTime={currentSimTime} />
+              <ErrorBoundary label="EVENT FEED">
+                <EventFeed events={visibleEvents} simTime={currentSimTime} />
+              </ErrorBoundary>
             ) : (
               <div className="h-full">
-                <EventTimeline
-                  events={activeSteps}
-                  currentStep={currentStep}
-                  onStepSelect={setCurrentStep}
-                />
+                <ErrorBoundary label="EVENT TIMELINE">
+                  <EventTimeline
+                    events={activeSteps}
+                    currentStep={currentStep}
+                    onStepSelect={setCurrentStep}
+                  />
+                </ErrorBoundary>
               </div>
             )}
           </div>
@@ -709,11 +728,13 @@ export default function ScenarioPage() {
 
       {/* Right Column (Chat Panel) */}
       <div className={`lg:block overflow-hidden ${mobileTab === "chat" ? "flex-1 min-h-0 block" : "hidden"}`}>
-        <ChatPanel
-          messages={chatMessages}
-          onSend={handleChatSend}
-          disabled={!activeRunId || (mode === "live" && sim.phase !== "simulating" && sim.phase !== "complete")}
-        />
+        <ErrorBoundary label="CHAT PANEL">
+          <ChatPanel
+            messages={chatMessages}
+            onSend={handleChatSend}
+            disabled={!activeRunId || (mode === "live" && sim.phase !== "simulating" && sim.phase !== "complete")}
+          />
+        </ErrorBoundary>
       </div>
 
       {/* Mobile Tab Bar */}
@@ -758,7 +779,7 @@ export default function ScenarioPage() {
             if (e.key === "Escape") setShowRunSelector(false);
           }}
         >
-          <div className="relative rounded border border-white/10 bg-kn-bg p-6 shadow-2xl">
+          <div className="relative rounded border border-white/10 bg-[var(--kn-bg)] p-6 shadow-2xl">
             <div className="pointer-events-none absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-kn-info" />
             <div className="pointer-events-none absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-kn-info" />
             <div className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 border-b-2 border-l-2 border-kn-info" />

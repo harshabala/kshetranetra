@@ -87,6 +87,16 @@ const COMMANDS: Command[] = [
     },
   },
   {
+    id: "nav-arsenal",
+    label: "Arsenal Database",
+    icon: "\uD83C\uDF96\uFE0F", // 🎖️
+    category: "Navigation",
+    action: ({ router, close }) => {
+      router.push("/inventory");
+      close();
+    },
+  },
+  {
     id: "nav-settings",
     label: "Settings",
     icon: "\u2699\uFE0F", // ⚙️

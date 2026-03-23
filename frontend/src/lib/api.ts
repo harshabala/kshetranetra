@@ -4,6 +4,8 @@ import type {
   ChangeLogEntry,
   ChatHistoryMessage,
   ChatReply,
+  CountryInventoryDetail,
+  CountryInventoryOverview,
   CreateAnnotation,
   CreateDrawing,
   MapAnnotation,
@@ -313,5 +315,20 @@ export async function triggerRefresh(source?: string): Promise<void> {
 
 export async function getHealthStatus(): Promise<{ status: string; database: string }> {
   const res = await fetch(`${API_URL}/api/health`);
+  return res.json();
+}
+
+// ── Inventory / Arsenal ─────────────────────────────────────────
+
+export async function getInventoryOverview(): Promise<CountryInventoryOverview[]> {
+  const res = await fetch(`${API_URL}/api/inventory`);
+  return res.json();
+}
+
+export async function getCountryInventory(iso: string): Promise<CountryInventoryDetail> {
+  const res = await fetch(`${API_URL}/api/inventory/${encodeURIComponent(iso)}`);
+  if (!res.ok) {
+    throw new Error(`Failed to fetch inventory: ${res.statusText}`);
+  }
   return res.json();
 }

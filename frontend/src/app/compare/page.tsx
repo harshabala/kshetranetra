@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import StatusBadge from "@/components/StatusBadge";
 import { getScenario, getScenarioPlayback, listScenarios } from "@/lib/api";
 import type { Scenario, ScenarioPlayback } from "@/lib/types";
@@ -118,7 +118,7 @@ function EventTypeBar({ breakdown, total }: { breakdown: EventBreakdown; total: 
   );
 }
 
-function ScenarioColumn({ data }: { data: ScenarioData }) {
+const ScenarioColumn = memo(function ScenarioColumn({ data }: { data: ScenarioData }) {
   const { scenario, playback, error } = data;
   const events = flatEvents(playback);
   const breakdown = eventBreakdown(playback);
@@ -212,7 +212,7 @@ function ScenarioColumn({ data }: { data: ScenarioData }) {
       </div>
     </div>
   );
-}
+});
 
 function ComparisonSummary({ datasets }: { datasets: ScenarioData[] }) {
   const insights = useMemo(() => {

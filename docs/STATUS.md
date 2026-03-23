@@ -4,7 +4,7 @@
 2026-03-22
 
 ## Current State
-MVP v4 with analytics, heatmaps, comparison tools, and onboarding. On top of v3 (admin refresh, news/conflict persistence, command palette, scenario cloning), this iteration adds: analytics dashboard with CSS charts, heatmap overlay on tactical map via leaflet.heat, multi-scenario comparison page with side-by-side analysis, and guided first-run onboarding overlay. Backend tests green (`80 passed`), frontend typecheck clean.
+MVP v4 with analytics, heatmaps, comparison tools, onboarding, and performance optimizations. On top of v3 (admin refresh, news/conflict persistence, command palette, scenario cloning), this iteration adds: analytics dashboard with CSS charts, heatmap overlay on tactical map via leaflet.heat, multi-scenario comparison page with side-by-side analysis, guided first-run onboarding overlay, error boundaries for fault isolation, dynamic imports for heavy components, and virtual scrolling for large event lists.
 
 ## Completed
 - [x] Project scaffolding (Docker Compose, backend, frontend)
@@ -94,6 +94,19 @@ MVP v4 with analytics, heatmaps, comparison tools, and onboarding. On top of v3 
 - [x] DrawingLayer frontend component with Leaflet rendering
 - [x] Draw mode toolbar with shape selector, preview, label + color picker form
 - [x] Backend verification: 142 tests passing (including 6 drawing tests)
+
+- [x] Error boundaries (ErrorBoundary class component) wrapping Globe, TacticalMap, EventFeed, ChatPanel, EventTimeline, and application layout
+- [x] HUD-styled LoadingFallback component for Suspense/dynamic loading states
+- [x] Dynamic imports for TacticalMap and EventTimeline (ssr: false, loading fallback)
+- [x] Virtual scroll in EventFeed for large event lists (>50 items)
+- [x] Memoization improvements: analytics completion rate, compare page ScenarioColumn via React.memo
+
+- [x] Arsenal Database — military inventory browser with rich equipment specs
+  - Backend: `GET /api/inventory` (overview) + `GET /api/inventory/{iso}` (country detail)
+  - Equipment specs module with 100+ items across 8 countries (IND, CHN, PAK, USA, RUS, GBR, FRA, ISR)
+  - Frontend: `/inventory` page with country selector, branch tabs, expandable equipment cards
+  - Command Palette: "Arsenal Database" navigation command
+  - Backend verification: 145 tests passing
 
 ## In Progress
 - [ ] End-to-end Docker Compose runtime smoke validation in a Docker-enabled environment

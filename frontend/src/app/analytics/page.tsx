@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAnalyticsOverview, type AnalyticsOverview } from "@/lib/api";
 
@@ -216,8 +216,10 @@ export default function AnalyticsPage() {
     );
   }
 
-  const completionRate =
-    data.total_runs > 0 ? Math.round((data.completed_runs / data.total_runs) * 100) : 0;
+  const completionRate = useMemo(
+    () => (data.total_runs > 0 ? Math.round((data.completed_runs / data.total_runs) * 100) : 0),
+    [data.total_runs, data.completed_runs],
+  );
 
   return (
     <div className="min-h-screen px-6 py-10" style={{ background: "#0a0a0a", color: "#e5e7eb" }}>

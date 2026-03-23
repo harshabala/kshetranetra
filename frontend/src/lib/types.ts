@@ -271,6 +271,52 @@ export interface ChangeLogEntry {
   created_at: string;
 }
 
+// ── Inventory / Arsenal ───────────────────────────────────────────
+
+export interface CountryInventoryOverview {
+  iso_code: string;
+  name: string;
+  region: string | null;
+  flag: string;
+  defense_budget_usd: number | null;
+  total_equipment: number;
+  total_personnel: number;
+  category_counts: Record<string, number>;
+}
+
+export interface EquipmentSpecs {
+  [key: string]: string | number | boolean | undefined;
+}
+
+export interface EquipmentItem {
+  item_name: string;
+  category: string;
+  quantity: number;
+  origin_country: string;
+  year_inducted: number | null;
+  status: string;
+  specs: EquipmentSpecs;
+  description: string;
+  icon: string;
+}
+
+export interface CountryInventoryDetail {
+  country: {
+    name: string;
+    iso_code: string;
+    region: string | null;
+    flag: string;
+  };
+  defense_budget_usd: number | null;
+  total_personnel: number;
+  personnel_by_branch: Record<string, number>;
+  equipment_by_branch: {
+    army: EquipmentItem[];
+    navy: EquipmentItem[];
+    air_force: EquipmentItem[];
+  };
+}
+
 export interface ScenarioTemplate {
   id: string;
   name: string;

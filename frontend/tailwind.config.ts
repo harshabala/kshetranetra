@@ -6,15 +6,17 @@ const config: Config = {
     extend: {
       colors: {
         kn: {
-          bg: "#0A0A0F",
-          surface: "#111827",
-          card: "#1A1A2E",
-          friendly: "#00FF88",
-          info: "#0088FF",
-          warning: "#FF6600",
-          hostile: "#FF0044",
-          highlight: "#FFCC00",
-          neutral: "#9966FF",
+          bg: "rgb(var(--kn-bg-rgb) / <alpha-value>)",
+          "bg-deep": "rgb(var(--kn-bg-deep-rgb) / <alpha-value>)",
+          surface: "var(--kn-surface)",
+          "surface-strong": "var(--kn-surface-strong)",
+          card: "var(--kn-card)",
+          friendly: "rgb(var(--kn-friendly-rgb) / <alpha-value>)",
+          info: "rgb(var(--kn-info-rgb) / <alpha-value>)",
+          warning: "rgb(var(--kn-warning-rgb) / <alpha-value>)",
+          hostile: "rgb(var(--kn-hostile-rgb) / <alpha-value>)",
+          highlight: "rgb(var(--kn-highlight-rgb) / <alpha-value>)",
+          neutral: "rgb(var(--kn-neutral-rgb) / <alpha-value>)",
         },
       },
       fontFamily: {

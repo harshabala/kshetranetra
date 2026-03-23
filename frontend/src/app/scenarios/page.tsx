@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ScenarioDeleteDialog from "@/components/ScenarioDeleteDialog";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useToasts } from "@/hooks/useToasts";
 import { cloneScenario, deleteScenario, listScenarios } from "@/lib/api";
 import type { Scenario } from "@/lib/types";
@@ -92,7 +93,7 @@ export default function ScenarioLibraryPage() {
   };
 
   return (
-    <div className="hud-shell scanlines min-h-screen bg-kn-bg px-6 py-8 md:px-10">
+    <div className="hud-shell scanlines min-h-screen bg-[var(--kn-bg)] px-6 py-8 md:px-10">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -100,8 +101,8 @@ export default function ScenarioLibraryPage() {
               &larr; BACK TO GLOBE
             </Link>
             <p className="hud-kicker mt-6 text-kn-warning">Scenario Library</p>
-            <h1 className="mt-4 text-3xl font-semibold text-white md:text-5xl">Persisted runs and branch history</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-400">
+            <h1 className="mt-4 text-3xl font-semibold text-[var(--kn-text)] md:text-5xl">Persisted runs and branch history</h1>
+            <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--kn-muted)]">
               Browse all scenarios, reopen completed playbacks, inspect forked branches, and clean up stale runs.
             </p>
           </div>
@@ -127,6 +128,7 @@ export default function ScenarioLibraryPage() {
             >
               OPEN SETTINGS
             </Link>
+            <ThemeToggle />
           </div>
         </div>
 
@@ -192,7 +194,7 @@ export default function ScenarioLibraryPage() {
                             {scenario.status.toUpperCase()}
                           </span>
                         </div>
-                        <p className="mt-4 text-lg leading-8 text-white">{scenario.prompt_text}</p>
+                        <p className="mt-4 text-lg leading-8 text-[var(--kn-text)]">{scenario.prompt_text}</p>
                       </Link>
                     </div>
 

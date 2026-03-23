@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ApiMapLayerData, CreateAnnotation, CreateDrawing, EventDetail, MapAnnotation, MapDrawing } from "@/lib/types";
+import type { ApiMapLayerData, CreateAnnotation, CreateDrawing, EventDetail, MapAnnotation, MapDrawing, SimulationEvent } from "@/lib/types";
 import { createAnnotation as createAnnotationApi, deleteAnnotation as deleteAnnotationApi, deleteDrawing as deleteDrawingApi, fetchMapLayers, getAnnotations, getDrawings } from "@/lib/api";
 import AnnotationLayer from "@/components/AnnotationLayer";
 import DrawingLayer from "@/components/DrawingLayer";
+import GeoSearch from "@/components/GeoSearch";
 import HeatmapLayer from "@/components/HeatmapLayer";
 import { useAnnotationSync } from "@/hooks/useAnnotationSync";
 
@@ -20,6 +21,8 @@ interface Props {
   center?: [number, number];
   runId?: string | null;
   currentStep?: number;
+  allSteps?: SimulationEvent[];
+  onStepSelect?: (step: number) => void;
 }
 
 const eventColors: Record<string, string> = {
@@ -67,7 +70,14 @@ const unitIcons: Record<string, string> = {
   default: "\u25c6",  // diamond
 };
 
-export default function TacticalMap({ events, center = [28.6, 77.2], runId, currentStep }: Props) {
+function getTacticalTileUrl(): string {
+  const theme = typeof document !== "undefined" ? document.documentElement.getAttribute("data-theme") : "dark";
+  return theme === "light"
+    ? "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+    : "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+}
+
+export default function TacticalMap({ events, center = [28.6, 77.2], runId, currentStep, allSteps, onStepSelect }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<L.Map | null>(null);
   const baseMapLayerRef = useRef<L.TileLayer | null>(null);
@@ -167,6 +177,21 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
   const [drawingFormLabel, setDrawingFormLabel] = useState("");
   const [drawingFormColor, setDrawingFormColor] = useState("#00ff41");
   const [pendingDrawingCoords, setPendingDrawingCoords] = useState<number[][] | { center: number[]; radius: number } | null>(null);
+
+  // Geo search state
+  const [searchMode, setSearchModeState] = useState(false);
+  const searchModeRef = useRef(false);
+  const setSearchMode = useCallback((val: boolean | ((prev: boolean) => boolean)) => {
+    setSearchModeState((prev) => {
+      const next = typeof val === "function" ? val(prev) : val;
+      searchModeRef.current = next;
+      return next;
+    });
+  }, []);
+  const [geoSearchResults, setGeoSearchResults] = useState<EventDetail[]>([]);
+  const handleGeoSearchResults = useCallback((filtered: EventDetail[]) => {
+    setGeoSearchResults(filtered);
+  }, []);
 
   const HUD_COLORS = ["#00ff41", "#ff4d6d", "#ffbf00", "#48afff", "#8da3ff", "#42f5b6", "#ff8e2b", "#00e5ff"];
 
@@ -356,7 +381,7 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
       const startUrl =
         baseView === "terraink"
           ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-          : "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+          : getTacticalTileUrl();
 
       const tileLayer = L.tileLayer(startUrl, {
         maxZoom: 19,
@@ -402,6 +427,7 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
           }
           return;
         }
+        if (searchModeRef.current) return;
         if (!annotateModeRef.current) return;
         const containerPoint = map.latLngToContainerPoint(e.latlng);
         setAnnotationForm({
@@ -524,9 +550,27 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
       if (baseView === "terraink") {
         baseMapLayerRef.current.setUrl("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}");
       } else {
-        baseMapLayerRef.current.setUrl("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png");
+        baseMapLayerRef.current.setUrl(getTacticalTileUrl());
       }
     }
+  }, [baseView]);
+
+  // Update tile layer when theme changes (observe data-theme attribute)
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+
+    const observer = new MutationObserver(() => {
+      if (baseMapLayerRef.current && baseView !== "terraink") {
+        baseMapLayerRef.current.setUrl(getTacticalTileUrl());
+      }
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    return () => observer.disconnect();
   }, [baseView]);
 
   // Render event markers and derived layers (existing logic)
@@ -933,7 +977,7 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
         </button>
         <button
           type="button"
-          onClick={() => { setAnnotateMode((prev) => !prev); setAnnotationForm(null); setDrawMode(false); }}
+          onClick={() => { setAnnotateMode((prev) => !prev); setAnnotationForm(null); setDrawMode(false); setSearchMode(false); }}
           className={`mt-1 flex items-center gap-2 rounded px-2 py-1 font-mono text-[9px] tracking-[0.15em] transition ${
             annotateMode
               ? "bg-white/5 text-kn-warning"
@@ -954,7 +998,7 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
         </button>
         <button
           type="button"
-          onClick={() => { setDrawMode((prev) => !prev); setAnnotateMode(false); setAnnotationForm(null); }}
+          onClick={() => { setDrawMode((prev) => !prev); setAnnotateMode(false); setAnnotationForm(null); setSearchMode(false); }}
           className={`mt-1 flex items-center gap-2 rounded px-2 py-1 font-mono text-[9px] tracking-[0.15em] transition ${
             drawMode
               ? "bg-white/5 text-kn-info"
@@ -967,6 +1011,22 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
             }`}
           />
           DRAW
+        </button>
+        <button
+          type="button"
+          onClick={() => { setSearchMode((prev) => !prev); setAnnotateMode(false); setAnnotationForm(null); setDrawMode(false); }}
+          className={`mt-1 flex items-center gap-2 rounded px-2 py-1 font-mono text-[9px] tracking-[0.15em] transition ${
+            searchMode
+              ? "bg-white/5 text-kn-highlight"
+              : "text-gray-600 hover:text-gray-400"
+          }`}
+        >
+          <span
+            className={`inline-block h-1.5 w-1.5 rounded-full transition ${
+              searchMode ? "bg-kn-highlight shadow-[0_0_6px_rgba(0,255,65,0.6)]" : "bg-gray-700"
+            }`}
+          />
+          SEARCH
         </button>
         <button
           type="button"
@@ -1149,6 +1209,28 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
                 CANCEL
               </button>
             </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Geo Search */}
+      {searchMode ? (
+        <GeoSearch
+          events={filteredEvents}
+          mapInstance={mapReady}
+          onResultsFound={handleGeoSearchResults}
+          onStepSelect={onStepSelect}
+          allSteps={allSteps}
+        />
+      ) : null}
+
+      {/* Search mode indicator */}
+      {searchMode && geoSearchResults.length === 0 ? (
+        <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+          <div className="rounded-full border border-kn-highlight/40 bg-[rgba(6,10,22,0.6)] px-4 py-2 backdrop-blur-sm">
+            <p className="font-mono text-[10px] tracking-[0.3em] text-kn-highlight animate-pulse">
+              CLICK MAP TO SET SEARCH POINT
+            </p>
           </div>
         </div>
       ) : null}
