@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { getLLMSettings } from "@/lib/api";
+import { useToasts } from "@/hooks/useToasts";
 import Link from "next/link";
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<{ provider: string; model: string; api_key_set: boolean } | null>(null);
+  const { success } = useToasts();
 
   useEffect(() => {
     getLLMSettings().then(setSettings);
@@ -42,6 +44,26 @@ export default function SettingsPage() {
           ) : (
             <p className="text-gray-500 font-mono text-xs animate-pulse">Loading...</p>
           )}
+        </div>
+
+        <div className="bg-kn-card border border-gray-800 rounded-lg p-6 mt-6">
+          <h2 className="text-kn-info font-mono text-xs tracking-wider mb-4">ONBOARDING</h2>
+          <p className="text-sm text-gray-400 mb-4">
+            Replay the first-run guided briefing on the home screen.
+          </p>
+          <button
+            onClick={() => {
+              try {
+                localStorage.removeItem("kn_onboarding_complete");
+              } catch {
+                // ignore
+              }
+              success({ title: "Onboarding reset — visit home to replay" });
+            }}
+            className="font-mono text-xs tracking-wider px-4 py-2 rounded border border-kn-info/30 bg-kn-info/10 text-kn-info hover:bg-kn-info/20 transition"
+          >
+            RESET ONBOARDING
+          </button>
         </div>
       </div>
     </div>

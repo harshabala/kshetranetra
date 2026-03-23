@@ -1,12 +1,18 @@
 import uuid
 from datetime import datetime, timezone
 
-from geoalchemy2 import Geography
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+
+try:
+    from geoalchemy2 import Geography
+except ModuleNotFoundError:
+    class Geography(Text):
+        def __init__(self, *args, **kwargs):
+            super().__init__()
 
 
 class SimulationRun(Base):
@@ -20,6 +26,7 @@ class SimulationRun(Base):
     llm_provider: Mapped[str | None] = mapped_column(String(100))
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    share_token: Mapped[str | None] = mapped_column(String(12), nullable=True, unique=True, index=True)
 
 
 class SimulationEvent(Base):

@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ChatMessageCreate(BaseModel):
@@ -16,11 +16,11 @@ class ChatMessageResponse(BaseModel):
     fork_run_id: UUID | None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ChatReply(BaseModel):
     reply: str
     triggered_fork: bool
     fork_run_id: UUID | None = None
+    fork_scenario_id: UUID | None = None

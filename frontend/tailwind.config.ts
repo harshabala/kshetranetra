@@ -18,8 +18,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        mono: ["JetBrains Mono", "SF Mono", "monospace"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["Space Mono", "JetBrains Mono", "SF Mono", "monospace"],
+        sans: ["Orbitron", "Inter", "system-ui", "sans-serif"],
       },
     },
   },

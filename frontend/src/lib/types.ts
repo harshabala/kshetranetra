@@ -10,6 +10,11 @@ export interface ScenarioConfig {
   time_resolution: "hour" | "day";
 }
 
+export interface SimulationRunProfile {
+  tempo: "fast" | "balanced" | "deliberate";
+  intensity: "low" | "balanced" | "high";
+}
+
 export interface WorldState {
   as_of: string;
   actors: Actor[];
@@ -70,5 +75,210 @@ export interface Scenario {
   status: string;
   time_resolution: string;
   world_state_snapshot: WorldState | null;
+  created_at: string;
+}
+
+export interface Run {
+  id: string;
+  scenario_id: string;
+  run_number: number;
+  total_steps: number | null;
+  outcome_summary: Record<string, unknown> | null;
+  llm_provider: string | null;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export interface ScenarioPlayback {
+  run: Run;
+  steps: SimulationEvent[];
+}
+
+export interface ChatReply {
+  reply: string;
+  triggered_fork: boolean;
+  fork_run_id: string | null;
+  fork_scenario_id: string | null;
+}
+
+export interface ChatHistoryMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  triggered_fork: boolean;
+  fork_run_id: string | null;
+  created_at: string;
+}
+
+export interface RunReport {
+  filename: string;
+  content: string;
+}
+
+export interface ComparisonEvent {
+  id?: string;
+  step_number: number;
+  event_type: string;
+  description: string;
+  location: { lat: number; lng: number } | null;
+  data: Record<string, unknown> | null;
+  sim_time: string;
+  created_at?: string;
+}
+
+export interface RunSummary {
+  id: string;
+  scenario_id: string;
+  created_at: string;
+  total_steps: number | null;
+}
+
+export interface ComparisonDiffSummary {
+  divergence_step: number | null;
+  shared_event_count: number;
+  divergent_a_count: number;
+  divergent_b_count: number;
+  summary: string;
+}
+
+export interface ForcePosition {
+  id: string;
+  unit_type: string;
+  label: string;
+  latitude: number;
+  longitude: number;
+  strength: number;
+  status: "deployed" | "engaged" | "destroyed" | "moving";
+  country_id: string;
+}
+
+export interface SupplyLine {
+  id: string;
+  from_lat: number;
+  from_lng: number;
+  to_lat: number;
+  to_lng: number;
+  label: string;
+  route_type: string;
+  status: "active" | "disrupted" | "destroyed";
+}
+
+export interface AirDefenseZone {
+  id: string;
+  center_lat: number;
+  center_lng: number;
+  radius_km: number;
+  system_name: string;
+  status: "active" | "degraded" | "destroyed";
+}
+
+export interface ApiMapLayerData {
+  step_number: number;
+  force_positions: ForcePosition[];
+  supply_lines: SupplyLine[];
+  air_defense_zones: AirDefenseZone[];
+}
+
+export interface BranchComparisonResponse {
+  run_a: RunSummary;
+  run_b: RunSummary;
+  shared_events: ComparisonEvent[];
+  divergent_events_a: ComparisonEvent[];
+  divergent_events_b: ComparisonEvent[];
+  diff_summary: ComparisonDiffSummary;
+}
+
+export interface ShareResponse {
+  share_url: string;
+}
+
+export interface SharedBriefingEvent {
+  id: string;
+  step_number: number;
+  event_type: string;
+  description: string;
+  location: { lat: number; lng: number } | null;
+  data: Record<string, unknown> | null;
+  sim_time: string;
+  created_at: string;
+}
+
+export interface MapAnnotation {
+  id: string;
+  run_id: string;
+  latitude: number;
+  longitude: number;
+  title: string;
+  content: string;
+  annotation_type: string;
+  color: string;
+  icon: string;
+  step_number: number | null;
+  created_at: string;
+}
+
+export interface CreateAnnotation {
+  lat: number;
+  lng: number;
+  title: string;
+  content: string;
+  type?: string;
+  color?: string;
+  icon?: string;
+  step_number?: number | null;
+}
+
+export interface SharedBriefing {
+  scenario_prompt: string;
+  scenario_status: string;
+  time_resolution: string;
+  run_number: number;
+  started_at: string;
+  completed_at: string | null;
+  outcome_summary: Record<string, unknown> | null;
+  events: SharedBriefingEvent[];
+}
+
+export interface MapDrawing {
+  id: string;
+  run_id: string;
+  drawing_type: "polygon" | "polyline" | "rectangle" | "circle";
+  coordinates: number[][] | { center: number[]; radius: number };
+  label: string | null;
+  color: string;
+  stroke_width: number;
+  fill_opacity: number;
+  step_number: number | null;
+  created_at: string;
+}
+
+export interface CreateDrawing {
+  drawing_type: "polygon" | "polyline" | "rectangle" | "circle";
+  coordinates: number[][] | { center: number[]; radius: number };
+  label?: string | null;
+  color?: string;
+  stroke_width?: number;
+  fill_opacity?: number;
+  step_number?: number | null;
+}
+
+export interface ChangeLogEntry {
+  id: string;
+  scenario_id: string;
+  change_type: string;
+  description: string;
+  metadata: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface ScenarioTemplate {
+  id: string;
+  name: string;
+  description: string | null;
+  prompt_text: string;
+  time_resolution: string;
+  tags: string[];
+  is_builtin: boolean;
+  use_count: number;
   created_at: string;
 }

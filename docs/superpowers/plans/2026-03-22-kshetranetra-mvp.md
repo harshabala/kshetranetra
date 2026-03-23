@@ -2,6 +2,27 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+## Execution Status
+
+Last sync: `2026-03-22`
+
+Completed since original plan draft:
+
+- Core backend API flow is implemented: scenario creation, enrichment, live websocket simulation, run event persistence, chat, playback lookup, comparison, sharing, map-layer APIs, and report export.
+- Core frontend user flow is implemented: globe landing, command ingress, enrichment loader, mission briefing, tactical workspace, chat sidebar, branch comparison, outcome summary, timeline playback, settings page, scenario library, shared briefing page, and scenario presets.
+- Scenario deletion cleanup UX is implemented in the scenario workspace and scenario library.
+- Scenario forking now reuses cached world state/config and prior run history instead of restarting full enrichment.
+- Futuristic HUD visual pass is implemented across landing, loader, briefing, map, chat, library, and shared briefing views.
+- Playback now includes autoplay, speed switching, globe-to-map transition flow, backend map-layer rendering, share/export actions, and branch comparison UI.
+- Dedicated tactical layer persistence is implemented via `force_positions`, `supply_lines`, and `air_defense_zones`, with extraction during simulation and Alembic migrations in place.
+- Local verification now confirms backend tests pass and frontend typecheck/build pass in this environment.
+
+Still in progress / not yet complete:
+
+- Docker Compose runtime smoke validation is still pending because Docker is unavailable in the current environment.
+- Globe-to-theater transition is improved but still not a single renderer/camera pipeline.
+- Some legacy frontend event-derived overlays still coexist with the persisted backend layer system.
+
 **Goal:** Build a working LLM-powered geopolitical war simulation platform — globe landing, natural language scenario input, AI-driven enrichment and simulation, tactical map playback with chat.
 
 **Architecture:** Next.js frontend (globe.gl + Leaflet + chat panel) communicates via REST/WebSocket with a Python FastAPI backend that orchestrates LLM agents (provider-agnostic via litellm) against a PostgreSQL+PostGIS database with SCD Type 2 versioning.
@@ -3369,3 +3390,13 @@ git commit -m "feat: add seed data and complete MVP end-to-end flow"
 | **Total** | | **~25-35 hours** |
 
 Tasks 1-8 (backend) can be built first, tested independently, then Tasks 9-14 (frontend) connect to them. Each task produces a working, committable unit.
+## 2026-03-22 Handoff Update
+
+- Added runtime hardening work beyond the original MVP outline:
+  - Compose healthchecks and startup ordering
+  - migration-first backend boot
+  - initial Alembic schema revision for fresh Postgres volumes
+- Current blocker is verification rather than feature breadth:
+  - backend `pytest` still requires dependency installation in the local environment
+  - frontend `tsc` / `next build` still need a clean confirmed completion
+  - full compose smoke validation still needs a Docker-enabled environment
