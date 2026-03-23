@@ -14,6 +14,7 @@ import LoadingFallback from "@/components/LoadingFallback";
 import MissionBriefing from "@/components/MissionBriefing";
 import OutcomeSummary from "@/components/OutcomeSummary";
 import ScenarioDeleteDialog from "@/components/ScenarioDeleteDialog";
+import DifficultyBadge from "@/components/DifficultyBadge";
 import StatusBadge from "@/components/StatusBadge";
 import ThemeToggle from "@/components/ThemeToggle";
 import TheaterTransition from "@/components/TheaterTransition";
@@ -22,6 +23,8 @@ import { useNotifications } from "@/components/NotificationProvider";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useToasts } from "@/hooks/useToasts";
 import { useWebSocket } from "@/hooks/useWebSocket";
+import { useSoundEffects } from "@/hooks/useSoundEffects";
+import CausalityGraph from "@/components/CausalityGraph";
 
 const TacticalMap = dynamic(() => import("@/components/TacticalMap"), {
   ssr: false,
@@ -93,7 +96,7 @@ export default function ScenarioPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
-  const [eventView, setEventView] = useState<"feed" | "timeline">("feed");
+  const [eventView, setEventView] = useState<"feed" | "timeline" | "causality">("feed");
   const [mobileTab, setMobileTab] = useState<MobileTab>("events");
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const { success, error: pushError, info, warning } = useToasts();
@@ -175,6 +178,9 @@ export default function ScenarioPage() {
   const activePhase = mode === "playback" ? "complete" : sim.phase;
   const currentStep = mode === "playback" ? playbackStep : sim.currentStep;
   const setCurrentStep = mode === "playback" ? setPlaybackStep : sim.setCurrentStep;
+
+  // Task A2: Sound System Hook
+  const { muted, toggleMute } = useSoundEffects(activeSteps);
 
   useEffect(() => {
     if (mode === "playback") {
@@ -588,9 +594,12 @@ export default function ScenarioPage() {
 
             <div className="flex items-center gap-3">
               {scenario ? (
-                <span className="hidden max-w-sm truncate font-mono text-[10px] tracking-[0.16em] text-gray-500 md:block">
-                  {scenario.prompt_text}
-                </span>
+                <>
+                  <DifficultyBadge scenarioId={scenario.id} />
+                  <span className="hidden max-w-sm truncate font-mono text-[10px] tracking-[0.16em] text-gray-500 md:block">
+                    {scenario.prompt_text}
+                  </span>
+                </>
               ) : null}
               <button
                 type="button"
@@ -649,6 +658,17 @@ export default function ScenarioPage() {
                   DELETE
                 </button>
               ) : null}
+              <button
+                type="button"
+                onClick={toggleMute}
+                className={`rounded-full border px-3 py-1 text-[10px] font-mono tracking-[0.22em] transition ${
+                  muted 
+                    ? "border-gray-600 text-gray-500 hover:border-gray-400" 
+                    : "border-kn-friendly/40 text-kn-friendly hover:border-kn-friendly/60"
+                }`}
+              >
+                {muted ? "MUTED" : "SOUND: ON"}
+              </button>
               {availableRunIds.length >= 2 ? (
                 <button
                   type="button"
@@ -704,12 +724,27 @@ export default function ScenarioPage() {
             >
               TIMELINE
             </button>
+            <button
+              type="button"
+              onClick={() => setEventView("causality")}
+              className={`px-4 py-1.5 font-mono text-[9px] tracking-[0.22em] transition ${
+                eventView === "causality"
+                  ? "border-b-2 border-kn-info text-kn-info"
+                  : "text-gray-500 hover:text-gray-300"
+              }`}
+            >
+              CAUSALITY
+            </button>
           </div>
 
           <div className="flex-1 overflow-hidden relative">
             {eventView === "feed" ? (
               <ErrorBoundary label="EVENT FEED">
                 <EventFeed events={visibleEvents} simTime={currentSimTime} />
+              </ErrorBoundary>
+            ) : eventView === "causality" ? (
+              <ErrorBoundary label="CAUSALITY GRAPH">
+                <CausalityGraph steps={activeSteps} />
               </ErrorBoundary>
             ) : (
               <div className="h-full">

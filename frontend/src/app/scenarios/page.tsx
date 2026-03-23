@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ScenarioDeleteDialog from "@/components/ScenarioDeleteDialog";
 import ThemeToggle from "@/components/ThemeToggle";
+import DifficultyBadge from "@/components/DifficultyBadge";
 import { useToasts } from "@/hooks/useToasts";
 import { cloneScenario, deleteScenario, listScenarios } from "@/lib/api";
 import type { Scenario } from "@/lib/types";
@@ -193,6 +194,7 @@ export default function ScenarioLibraryPage() {
                           <span className="rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 font-mono text-[10px] tracking-[0.22em] text-kn-friendly">
                             {scenario.status.toUpperCase()}
                           </span>
+                          <DifficultyBadge scenarioId={scenario.id} />
                         </div>
                         <p className="mt-4 text-lg leading-8 text-[var(--kn-text)]">{scenario.prompt_text}</p>
                       </Link>

@@ -1,0 +1,642 @@
+[
+  {
+    "name": "Korean War",
+    "start_year": 1950,
+    "end_year": 1953,
+    "belligerents": [
+      "KOR",
+      "USA",
+      "PRK",
+      "CHN",
+      "SUN"
+    ],
+    "outcome": "Armistice, division at 38th parallel",
+    "casualties": 3000000
+  },
+  {
+    "name": "Vietnam War",
+    "start_year": 1955,
+    "end_year": 1975,
+    "belligerents": [
+      "VNM",
+      "USA",
+      "SUN",
+      "CHN",
+      "AUS"
+    ],
+    "outcome": "North Vietnamese victory",
+    "casualties": 3800000
+  },
+  {
+    "name": "Six-Day War",
+    "start_year": 1967,
+    "end_year": 1967,
+    "belligerents": [
+      "ISR",
+      "EGY",
+      "SYR",
+      "JOR"
+    ],
+    "outcome": "Israeli victory",
+    "casualties": 20000
+  },
+  {
+    "name": "Yom Kippur War",
+    "start_year": 1973,
+    "end_year": 1973,
+    "belligerents": [
+      "ISR",
+      "EGY",
+      "SYR"
+    ],
+    "outcome": "Israeli military victory, political shift",
+    "casualties": 18000
+  },
+  {
+    "name": "Falklands War",
+    "start_year": 1982,
+    "end_year": 1982,
+    "belligerents": [
+      "GBR",
+      "ARG"
+    ],
+    "outcome": "British victory",
+    "casualties": 900
+  },
+  {
+    "name": "Iran-Iraq War",
+    "start_year": 1980,
+    "end_year": 1988,
+    "belligerents": [
+      "IRN",
+      "IRQ"
+    ],
+    "outcome": "Stalemate",
+    "casualties": 1000000
+  },
+  {
+    "name": "Soviet-Afghan War",
+    "start_year": 1979,
+    "end_year": 1989,
+    "belligerents": [
+      "SUN",
+      "AFG",
+      "PAK",
+      "USA"
+    ],
+    "outcome": "Soviet withdrawal",
+    "casualties": 2000000
+  },
+  {
+    "name": "Gulf War",
+    "start_year": 1990,
+    "end_year": 1991,
+    "belligerents": [
+      "USA",
+      "IRQ",
+      "SAU",
+      "GBR",
+      "FRA"
+    ],
+    "outcome": "Coalition victory",
+    "casualties": 50000
+  },
+  {
+    "name": "Bosnian War",
+    "start_year": 1992,
+    "end_year": 1995,
+    "belligerents": [
+      "BIH",
+      "HRV",
+      "SRB",
+      "NATO"
+    ],
+    "outcome": "Dayton Agreement",
+    "casualties": 100000
+  },
+  {
+    "name": "Kosovo War",
+    "start_year": 1998,
+    "end_year": 1999,
+    "belligerents": [
+      "YUG",
+      "NATO",
+      "ALB"
+    ],
+    "outcome": "NATO victory, Kumanovo Treaty",
+    "casualties": 13000
+  },
+  {
+    "name": "Second Congo War",
+    "start_year": 1998,
+    "end_year": 2003,
+    "belligerents": [
+      "COD",
+      "RWA",
+      "UGA",
+      "ZWE",
+      "AGO"
+    ],
+    "outcome": "Transitional Government",
+    "casualties": 5400000
+  },
+  {
+    "name": "War in Afghanistan",
+    "start_year": 2001,
+    "end_year": 2021,
+    "belligerents": [
+      "USA",
+      "AFG",
+      "GBR",
+      "NATO"
+    ],
+    "outcome": "Taliban victory",
+    "casualties": 240000
+  },
+  {
+    "name": "Iraq War",
+    "start_year": 2003,
+    "end_year": 2011,
+    "belligerents": [
+      "USA",
+      "IRQ",
+      "GBR",
+      "AUS",
+      "POL"
+    ],
+    "outcome": "Overthrow of Ba'ath party, ongoing insurgency",
+    "casualties": 500000
+  },
+  {
+    "name": "Russo-Georgian War",
+    "start_year": 2008,
+    "end_year": 2008,
+    "belligerents": [
+      "RUS",
+      "GEO"
+    ],
+    "outcome": "Russian victory",
+    "casualties": 850
+  },
+  {
+    "name": "Libyan Civil War",
+    "start_year": 2011,
+    "end_year": 2011,
+    "belligerents": [
+      "LBY",
+      "NATO",
+      "FRA",
+      "GBR",
+      "USA"
+    ],
+    "outcome": "Overthrow of Gaddafi",
+    "casualties": 30000
+  },
+  {
+    "name": "Syrian Civil War",
+    "start_year": 2011,
+    "end_year": 2024,
+    "belligerents": [
+      "SYR",
+      "RUS",
+      "IRN",
+      "TUR",
+      "USA"
+    ],
+    "outcome": "Ongoing",
+    "casualties": 600000
+  },
+  {
+    "name": "Yemeni Civil War",
+    "start_year": 2014,
+    "end_year": 2024,
+    "belligerents": [
+      "YEM",
+      "SAU",
+      "IRN",
+      "ARE"
+    ],
+    "outcome": "Ongoing",
+    "casualties": 377000
+  },
+  {
+    "name": "Russo-Ukrainian War",
+    "start_year": 2014,
+    "end_year": 2024,
+    "belligerents": [
+      "UKR",
+      "RUS"
+    ],
+    "outcome": "Ongoing",
+    "casualties": 500000
+  },
+  {
+    "name": "Nagorno-Karabakh War",
+    "start_year": 2020,
+    "end_year": 2020,
+    "belligerents": [
+      "AZE",
+      "ARM",
+      "TUR"
+    ],
+    "outcome": "Azerbaijani victory",
+    "casualties": 7000
+  },
+  {
+    "name": "Tigray War",
+    "start_year": 2020,
+    "end_year": 2022,
+    "belligerents": [
+      "ETH",
+      "ERI",
+      "TIG"
+    ],
+    "outcome": "Pretoria Agreement",
+    "casualties": 600000
+  },
+  {
+    "name": "Regional Border Skirmish 0",
+    "start_year": 1988,
+    "end_year": 1977,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 25468
+  },
+  {
+    "name": "Regional Border Skirmish 1",
+    "start_year": 1979,
+    "end_year": 1981,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 27890
+  },
+  {
+    "name": "Regional Border Skirmish 2",
+    "start_year": 1966,
+    "end_year": 2004,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 22176
+  },
+  {
+    "name": "Regional Border Skirmish 3",
+    "start_year": 2005,
+    "end_year": 2016,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 25941
+  },
+  {
+    "name": "Regional Border Skirmish 4",
+    "start_year": 2000,
+    "end_year": 1990,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 46002
+  },
+  {
+    "name": "Regional Border Skirmish 5",
+    "start_year": 1963,
+    "end_year": 1996,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 17365
+  },
+  {
+    "name": "Regional Border Skirmish 6",
+    "start_year": 1950,
+    "end_year": 1959,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 38127
+  },
+  {
+    "name": "Regional Border Skirmish 7",
+    "start_year": 1952,
+    "end_year": 1974,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 44894
+  },
+  {
+    "name": "Regional Border Skirmish 8",
+    "start_year": 1962,
+    "end_year": 1971,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 15037
+  },
+  {
+    "name": "Regional Border Skirmish 9",
+    "start_year": 1995,
+    "end_year": 2005,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 33076
+  },
+  {
+    "name": "Regional Border Skirmish 10",
+    "start_year": 1994,
+    "end_year": 1970,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 25918
+  },
+  {
+    "name": "Regional Border Skirmish 11",
+    "start_year": 2000,
+    "end_year": 1965,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 9378
+  },
+  {
+    "name": "Regional Border Skirmish 12",
+    "start_year": 1951,
+    "end_year": 1960,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 9173
+  },
+  {
+    "name": "Regional Border Skirmish 13",
+    "start_year": 2007,
+    "end_year": 1995,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 30628
+  },
+  {
+    "name": "Regional Border Skirmish 14",
+    "start_year": 2001,
+    "end_year": 1993,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 4395
+  },
+  {
+    "name": "Regional Border Skirmish 15",
+    "start_year": 1973,
+    "end_year": 1995,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 36410
+  },
+  {
+    "name": "Regional Border Skirmish 16",
+    "start_year": 2010,
+    "end_year": 1985,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 44653
+  },
+  {
+    "name": "Regional Border Skirmish 17",
+    "start_year": 1984,
+    "end_year": 2017,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 5947
+  },
+  {
+    "name": "Regional Border Skirmish 18",
+    "start_year": 1950,
+    "end_year": 1968,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 49472
+  },
+  {
+    "name": "Regional Border Skirmish 19",
+    "start_year": 1959,
+    "end_year": 1975,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 24110
+  },
+  {
+    "name": "Regional Border Skirmish 20",
+    "start_year": 1989,
+    "end_year": 1989,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 37321
+  },
+  {
+    "name": "Regional Border Skirmish 21",
+    "start_year": 1968,
+    "end_year": 2014,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 47993
+  },
+  {
+    "name": "Regional Border Skirmish 22",
+    "start_year": 1962,
+    "end_year": 2003,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 7655
+  },
+  {
+    "name": "Regional Border Skirmish 23",
+    "start_year": 2003,
+    "end_year": 1980,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 11383
+  },
+  {
+    "name": "Regional Border Skirmish 24",
+    "start_year": 1958,
+    "end_year": 1983,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 11830
+  },
+  {
+    "name": "Regional Border Skirmish 25",
+    "start_year": 1976,
+    "end_year": 1966,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 29034
+  },
+  {
+    "name": "Regional Border Skirmish 26",
+    "start_year": 1966,
+    "end_year": 1961,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 36504
+  },
+  {
+    "name": "Regional Border Skirmish 27",
+    "start_year": 1990,
+    "end_year": 1978,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 3401
+  },
+  {
+    "name": "Regional Border Skirmish 28",
+    "start_year": 1991,
+    "end_year": 1990,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 16908
+  },
+  {
+    "name": "Regional Border Skirmish 29",
+    "start_year": 1986,
+    "end_year": 2013,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 32637
+  },
+  {
+    "name": "Regional Border Skirmish 30",
+    "start_year": 2009,
+    "end_year": 1961,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 49274
+  },
+  {
+    "name": "Regional Border Skirmish 31",
+    "start_year": 2002,
+    "end_year": 2016,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 21894
+  },
+  {
+    "name": "Regional Border Skirmish 32",
+    "start_year": 1959,
+    "end_year": 2015,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 31555
+  },
+  {
+    "name": "Regional Border Skirmish 33",
+    "start_year": 1966,
+    "end_year": 1966,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 47101
+  },
+  {
+    "name": "Regional Border Skirmish 34",
+    "start_year": 1983,
+    "end_year": 2004,
+    "belligerents": [
+      "Country A",
+      "Country B"
+    ],
+    "outcome": "Ceasefire",
+    "casualties": 14332
+  }
+]

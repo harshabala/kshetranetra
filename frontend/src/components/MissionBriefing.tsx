@@ -1,4 +1,5 @@
 import { useState } from "react";
+import CountryProfileCard from "@/components/CountryProfileCard";
 import type { ScenarioConfig, WorldState } from "@/lib/types";
 import type { SimulationRunProfile } from "@/lib/types";
 
@@ -61,43 +62,7 @@ export default function MissionBriefing({ config, worldState, onStart }: Props) 
 
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 {worldState.actors.map((actor) => (
-                  <div key={actor.country.iso_code} className="rounded-[22px] border border-white/10 bg-white/[0.03] p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-lg font-semibold text-white">{actor.country.name}</p>
-                        <p className="mt-1 font-mono text-[10px] tracking-[0.24em] text-gray-500">{actor.country.iso_code} / {actor.role.toUpperCase()}</p>
-                      </div>
-                      <div className="rounded-full border border-kn-info/20 bg-kn-info/10 px-2.5 py-1 font-mono text-[10px] tracking-[0.22em] text-kn-info">
-                        {actor.forces.length} SYSTEMS
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-                      <div className="rounded-2xl border border-white/8 bg-black/20 px-3 py-3">
-                        <p className="font-mono text-[10px] tracking-[0.18em] text-gray-500">GDP</p>
-                        <p className="mt-2 text-sm text-white">${Math.round((actor.country.gdp_usd || 0) / 1_000_000_000)}B</p>
-                      </div>
-                      <div className="rounded-2xl border border-white/8 bg-black/20 px-3 py-3">
-                        <p className="font-mono text-[10px] tracking-[0.18em] text-gray-500">DEFENSE</p>
-                        <p className="mt-2 text-sm text-white">${Math.round((actor.country.defense_budget_usd || 0) / 1_000_000_000)}B</p>
-                      </div>
-                      <div className="rounded-2xl border border-white/8 bg-black/20 px-3 py-3">
-                        <p className="font-mono text-[10px] tracking-[0.18em] text-gray-500">POP</p>
-                        <p className="mt-2 text-sm text-white">{Math.round((actor.country.population || 0) / 1_000_000)}M</p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {actor.forces.slice(0, 5).map((force) => (
-                        <span
-                          key={`${actor.country.iso_code}-${force.equipment_name}`}
-                          className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-mono tracking-[0.16em] text-gray-300"
-                        >
-                          {force.equipment_name}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                  <CountryProfileCard key={actor.country.iso_code} isoCode={actor.country.iso_code} role={actor.role} />
                 ))}
               </div>
             </section>

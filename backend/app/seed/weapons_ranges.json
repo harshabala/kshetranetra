@@ -1,0 +1,4731 @@
+[
+  {
+    "weapon_name": "T-90S Bhishma (MBT) (Primary System)",
+    "country": "RUS",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 3,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 378,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 37,
+    "unit_cost_usd": 965562
+  },
+  {
+    "weapon_name": "T-72M1 Ajeya (MBT) (Primary System)",
+    "country": "RUS",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 463,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 45,
+    "unit_cost_usd": 2852798
+  },
+  {
+    "weapon_name": "Arjun Mk.1A (MBT) (Primary System)",
+    "country": "IND",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 5,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 282,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 15,
+    "unit_cost_usd": 2746895
+  },
+  {
+    "weapon_name": "BMP-2 Sarath (IFV) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 97,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 53,
+    "unit_cost_usd": 3781552
+  },
+  {
+    "weapon_name": "Dhanush 155mm (Artillery) (Primary System)",
+    "country": "IND",
+    "category": "tube_artillery",
+    "min_range_km": 5,
+    "max_range_km": 45,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 83,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile"
+    ],
+    "reload_time_min": 58,
+    "unit_cost_usd": 1955134
+  },
+  {
+    "weapon_name": "BrahMos (Cruise Missile) (Primary System)",
+    "country": "IND",
+    "category": "missile_system",
+    "min_range_km": 4,
+    "max_range_km": 118,
+    "altitude_envelope_m": [
+      0,
+      26184
+    ],
+    "speed_mach": 4.1,
+    "warhead_kg": 359,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 49,
+    "unit_cost_usd": 1778650
+  },
+  {
+    "weapon_name": "Pinaka MLRS (Primary System)",
+    "country": "IND",
+    "category": "missile_system",
+    "min_range_km": 7,
+    "max_range_km": 249,
+    "altitude_envelope_m": [
+      0,
+      22822
+    ],
+    "speed_mach": 3.6,
+    "warhead_kg": 122,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 22,
+    "unit_cost_usd": 2468854
+  },
+  {
+    "weapon_name": "INS Vikrant (Aircraft Carrier) (Primary System)",
+    "country": "IND",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 10,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 27,
+    "unit_cost_usd": 107992
+  },
+  {
+    "weapon_name": "INS Vikramaditya (Aircraft Carrier) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 37,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 47,
+    "unit_cost_usd": 4234574
+  },
+  {
+    "weapon_name": "Kalvari-class (Submarine) (Primary System)",
+    "country": "FRA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 16,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 37,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 33,
+    "unit_cost_usd": 115666
+  },
+  {
+    "weapon_name": "Shivalik-class (Frigate) (Primary System)",
+    "country": "IND",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 15,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 58,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 41,
+    "unit_cost_usd": 2052762
+  },
+  {
+    "weapon_name": "Kolkata-class (Destroyer) (Primary System)",
+    "country": "IND",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 28,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 48,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 28,
+    "unit_cost_usd": 1093223
+  },
+  {
+    "weapon_name": "Visakhapatnam-class (Destroyer) (Primary System)",
+    "country": "IND",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 28,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 470,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 30,
+    "unit_cost_usd": 4020361
+  },
+  {
+    "weapon_name": "Su-30MKI (Fighter) (Primary System)",
+    "country": "RUS",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 259,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 46,
+    "unit_cost_usd": 1301537
+  },
+  {
+    "weapon_name": "Rafale (Fighter) (Primary System)",
+    "country": "FRA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 253,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 13,
+    "unit_cost_usd": 4496213
+  },
+  {
+    "weapon_name": "MiG-29UPG (Fighter) (Primary System)",
+    "country": "RUS",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 354,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 42,
+    "unit_cost_usd": 2496767
+  },
+  {
+    "weapon_name": "Tejas Mk.1 (Fighter) (Primary System)",
+    "country": "IND",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 405,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 24,
+    "unit_cost_usd": 4272992
+  },
+  {
+    "weapon_name": "C-17 Globemaster III (Transport Aircraft) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 96,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 55,
+    "unit_cost_usd": 163809
+  },
+  {
+    "weapon_name": "AH-64E Apache (Attack Helicopter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 239,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 39,
+    "unit_cost_usd": 892933
+  },
+  {
+    "weapon_name": "CH-47F Chinook (Heavy Helicopter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 273,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 13,
+    "unit_cost_usd": 1176900
+  },
+  {
+    "weapon_name": "S-400 Triumf (Air Defense) (Primary System)",
+    "country": "RUS",
+    "category": "missile_system",
+    "min_range_km": 2,
+    "max_range_km": 194,
+    "altitude_envelope_m": [
+      0,
+      20325
+    ],
+    "speed_mach": 2.1,
+    "warhead_kg": 434,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 18,
+    "unit_cost_usd": 3138218
+  },
+  {
+    "weapon_name": "Type 99A (ZTZ-99A) (MBT) (Primary System)",
+    "country": "CHN",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 3,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 257,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 36,
+    "unit_cost_usd": 467231
+  },
+  {
+    "weapon_name": "Type 96A/B (MBT) (Primary System)",
+    "country": "CHN",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 495,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 11,
+    "unit_cost_usd": 68368
+  },
+  {
+    "weapon_name": "Type 15 (Light Tank) (Primary System)",
+    "country": "CHN",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 5,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 208,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 40,
+    "unit_cost_usd": 1381353
+  },
+  {
+    "weapon_name": "ZBD-04A (IFV) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 231,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 32,
+    "unit_cost_usd": 4294257
+  },
+  {
+    "weapon_name": "PLZ-05 155mm (Artillery) (Primary System)",
+    "country": "CHN",
+    "category": "tube_artillery",
+    "min_range_km": 2,
+    "max_range_km": 57,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 276,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile"
+    ],
+    "reload_time_min": 8,
+    "unit_cost_usd": 919605
+  },
+  {
+    "weapon_name": "DF-41 (ICBM) (Primary System)",
+    "country": "CHN",
+    "category": "missile_system",
+    "min_range_km": 11,
+    "max_range_km": 88,
+    "altitude_envelope_m": [
+      0,
+      16168
+    ],
+    "speed_mach": 4.9,
+    "warhead_kg": 242,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 53,
+    "unit_cost_usd": 644297
+  },
+  {
+    "weapon_name": "DF-26 (IRBM) (Primary System)",
+    "country": "CHN",
+    "category": "missile_system",
+    "min_range_km": 7,
+    "max_range_km": 92,
+    "altitude_envelope_m": [
+      0,
+      15152
+    ],
+    "speed_mach": 3.8,
+    "warhead_kg": 264,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 58,
+    "unit_cost_usd": 402262
+  },
+  {
+    "weapon_name": "HQ-9B (Air Defense) (Primary System)",
+    "country": "CHN",
+    "category": "missile_system",
+    "min_range_km": 12,
+    "max_range_km": 305,
+    "altitude_envelope_m": [
+      0,
+      28091
+    ],
+    "speed_mach": 2.7,
+    "warhead_kg": 305,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 18,
+    "unit_cost_usd": 179326
+  },
+  {
+    "weapon_name": "Liaoning (Aircraft Carrier) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 255,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 33,
+    "unit_cost_usd": 2409254
+  },
+  {
+    "weapon_name": "Shandong (Aircraft Carrier) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 121,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 36,
+    "unit_cost_usd": 2629366
+  },
+  {
+    "weapon_name": "Fujian (Aircraft Carrier) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 486,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 34,
+    "unit_cost_usd": 933230
+  },
+  {
+    "weapon_name": "Type 055 Renhai (Destroyer) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 22,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 431,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 10,
+    "unit_cost_usd": 2816267
+  },
+  {
+    "weapon_name": "Type 052D Luyang-III (Destroyer) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 27,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 386,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 54,
+    "unit_cost_usd": 335454
+  },
+  {
+    "weapon_name": "Type 054A Jiangkai-II (Frigate) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 30,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 162,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 6,
+    "unit_cost_usd": 3921950
+  },
+  {
+    "weapon_name": "Type 039A/B Yuan (Submarine) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 27,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 180,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 4,
+    "unit_cost_usd": 3496195
+  },
+  {
+    "weapon_name": "Type 094 Jin SSBN (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 29,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 164,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 35,
+    "unit_cost_usd": 341359
+  },
+  {
+    "weapon_name": "Type 095 (SSN) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 22,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 79,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 17,
+    "unit_cost_usd": 1301295
+  },
+  {
+    "weapon_name": "J-20 Mighty Dragon (Fighter) (Primary System)",
+    "country": "CHN",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 155,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 4,
+    "unit_cost_usd": 919972
+  },
+  {
+    "weapon_name": "J-16 (Fighter) (Primary System)",
+    "country": "CHN",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 499,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 8,
+    "unit_cost_usd": 2249313
+  },
+  {
+    "weapon_name": "J-10C (Fighter) (Primary System)",
+    "country": "CHN",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 211,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 45,
+    "unit_cost_usd": 1441763
+  },
+  {
+    "weapon_name": "J-11B (Fighter) (Primary System)",
+    "country": "CHN",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 164,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 20,
+    "unit_cost_usd": 3318332
+  },
+  {
+    "weapon_name": "Y-20 (Transport Aircraft) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 327,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 15,
+    "unit_cost_usd": 3554772
+  },
+  {
+    "weapon_name": "GJ-11 Sharp Sword (Stealth UAV) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 101,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 9,
+    "unit_cost_usd": 2411811
+  },
+  {
+    "weapon_name": "KJ-500 (AEW&C) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 54,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 16,
+    "unit_cost_usd": 3120764
+  },
+  {
+    "weapon_name": "Al-Khalid (MBT) (Primary System)",
+    "country": "PAK",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 3,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 37,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 12,
+    "unit_cost_usd": 1472191
+  },
+  {
+    "weapon_name": "T-80UD (MBT) (Primary System)",
+    "country": "UKR",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 479,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 58,
+    "unit_cost_usd": 3593835
+  },
+  {
+    "weapon_name": "Type 85-IIAP (MBT) (Primary System)",
+    "country": "CHN",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 121,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 16,
+    "unit_cost_usd": 1919319
+  },
+  {
+    "weapon_name": "M113 (APC) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 298,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 58,
+    "unit_cost_usd": 2679315
+  },
+  {
+    "weapon_name": "Babur-3 (Cruise Missile) (Primary System)",
+    "country": "PAK",
+    "category": "missile_system",
+    "min_range_km": 1,
+    "max_range_km": 235,
+    "altitude_envelope_m": [
+      0,
+      27841
+    ],
+    "speed_mach": 2.4,
+    "warhead_kg": 213,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 16,
+    "unit_cost_usd": 148928
+  },
+  {
+    "weapon_name": "Shaheen-III (MRBM) (Primary System)",
+    "country": "PAK",
+    "category": "missile_system",
+    "min_range_km": 3,
+    "max_range_km": 77,
+    "altitude_envelope_m": [
+      0,
+      16539
+    ],
+    "speed_mach": 2.9,
+    "warhead_kg": 251,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 50,
+    "unit_cost_usd": 4731432
+  },
+  {
+    "weapon_name": "Type 054A/P (Frigate) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 27,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 248,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 44,
+    "unit_cost_usd": 1707111
+  },
+  {
+    "weapon_name": "F-22P Zulfiquar-class (Frigate) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 24,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 198,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 11,
+    "unit_cost_usd": 1408210
+  },
+  {
+    "weapon_name": "Agosta-90B (Submarine) (Primary System)",
+    "country": "FRA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 17,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 355,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 37,
+    "unit_cost_usd": 555909
+  },
+  {
+    "weapon_name": "Type 039B Hangor-class (Submarine) (Primary System)",
+    "country": "CHN",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 19,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 397,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 48,
+    "unit_cost_usd": 2649026
+  },
+  {
+    "weapon_name": "Azmat-class (Fast Attack) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 218,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 21,
+    "unit_cost_usd": 4352695
+  },
+  {
+    "weapon_name": "JF-17 Thunder (Fighter) (Primary System)",
+    "country": "PAK",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 474,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 42,
+    "unit_cost_usd": 2921379
+  },
+  {
+    "weapon_name": "F-16C/D Block 52+ (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 413,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 1,
+    "unit_cost_usd": 2139601
+  },
+  {
+    "weapon_name": "Mirage III/5 (Fighter) (Primary System)",
+    "country": "FRA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 116,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 33,
+    "unit_cost_usd": 1213394
+  },
+  {
+    "weapon_name": "ZDK-03 Karakoram Eagle (AEW&C) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 317,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 11,
+    "unit_cost_usd": 3795943
+  },
+  {
+    "weapon_name": "CH-4 (UAV) (Primary System)",
+    "country": "CHN",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 99,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 9,
+    "unit_cost_usd": 3678028
+  },
+  {
+    "weapon_name": "M1A2 SEPv3 Abrams (MBT) (Primary System)",
+    "country": "USA",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 448,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 52,
+    "unit_cost_usd": 4112987
+  },
+  {
+    "weapon_name": "M2A3/A4 Bradley (IFV) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 102,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 15,
+    "unit_cost_usd": 3903720
+  },
+  {
+    "weapon_name": "Stryker (APC) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 44,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 36,
+    "unit_cost_usd": 4407166
+  },
+  {
+    "weapon_name": "M109A7 Paladin (Artillery) (Primary System)",
+    "country": "USA",
+    "category": "tube_artillery",
+    "min_range_km": 2,
+    "max_range_km": 56,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 286,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile"
+    ],
+    "reload_time_min": 13,
+    "unit_cost_usd": 3046727
+  },
+  {
+    "weapon_name": "M142 HIMARS (MLRS) (Primary System)",
+    "country": "USA",
+    "category": "missile_system",
+    "min_range_km": 3,
+    "max_range_km": 71,
+    "altitude_envelope_m": [
+      0,
+      15865
+    ],
+    "speed_mach": 4.1,
+    "warhead_kg": 454,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 44,
+    "unit_cost_usd": 4598613
+  },
+  {
+    "weapon_name": "Patriot PAC-3 (Air Defense) (Primary System)",
+    "country": "USA",
+    "category": "missile_system",
+    "min_range_km": 4,
+    "max_range_km": 209,
+    "altitude_envelope_m": [
+      0,
+      29970
+    ],
+    "speed_mach": 4.8,
+    "warhead_kg": 197,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 6,
+    "unit_cost_usd": 1095298
+  },
+  {
+    "weapon_name": "Nimitz-class CVN (Aircraft Carrier) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 411,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 35,
+    "unit_cost_usd": 945131
+  },
+  {
+    "weapon_name": "Gerald R. Ford-class CVN (Aircraft Carrier) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 56,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 49,
+    "unit_cost_usd": 1597102
+  },
+  {
+    "weapon_name": "Arleigh Burke-class DDG (Destroyer) (Primary System)",
+    "country": "USA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 20,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 365,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 18,
+    "unit_cost_usd": 2700115
+  },
+  {
+    "weapon_name": "Ticonderoga-class CG (Cruiser) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 234,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 53,
+    "unit_cost_usd": 1151760
+  },
+  {
+    "weapon_name": "Virginia-class SSN (Submarine) (Primary System)",
+    "country": "USA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 22,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 166,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 18,
+    "unit_cost_usd": 2954840
+  },
+  {
+    "weapon_name": "Ohio-class SSBN (Submarine) (Primary System)",
+    "country": "USA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 16,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 98,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 59,
+    "unit_cost_usd": 131324
+  },
+  {
+    "weapon_name": "Wasp/America-class LHD (Amphibious) (Primary System)",
+    "country": "USA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 29,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 218,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 17,
+    "unit_cost_usd": 4968976
+  },
+  {
+    "weapon_name": "F-35A Lightning II (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 458,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 39,
+    "unit_cost_usd": 1775420
+  },
+  {
+    "weapon_name": "F-22A Raptor (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 135,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 3,
+    "unit_cost_usd": 698225
+  },
+  {
+    "weapon_name": "F-15E Strike Eagle (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 60,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 55,
+    "unit_cost_usd": 1707623
+  },
+  {
+    "weapon_name": "F-16C/D Fighting Falcon (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 284,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 54,
+    "unit_cost_usd": 2627027
+  },
+  {
+    "weapon_name": "B-2A Spirit (Bomber) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 64,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 26,
+    "unit_cost_usd": 4807124
+  },
+  {
+    "weapon_name": "B-21 Raider (Bomber) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 90,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 26,
+    "unit_cost_usd": 2337080
+  },
+  {
+    "weapon_name": "B-52H Stratofortress (Bomber) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 182,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 11,
+    "unit_cost_usd": 2760946
+  },
+  {
+    "weapon_name": "MQ-9A Reaper (UAV) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 325,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 42,
+    "unit_cost_usd": 3098445
+  },
+  {
+    "weapon_name": "KC-46A Pegasus (Tanker) (Primary System)",
+    "country": "USA",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 5,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 70,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 1,
+    "unit_cost_usd": 4593057
+  },
+  {
+    "weapon_name": "T-14 Armata (MBT) (Primary System)",
+    "country": "RUS",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 382,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 52,
+    "unit_cost_usd": 3671528
+  },
+  {
+    "weapon_name": "T-90M Proryv (MBT) (Primary System)",
+    "country": "RUS",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 3,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 157,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 34,
+    "unit_cost_usd": 4388562
+  },
+  {
+    "weapon_name": "T-72B3M (MBT) (Primary System)",
+    "country": "RUS",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 5,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 424,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 27,
+    "unit_cost_usd": 181836
+  },
+  {
+    "weapon_name": "BMP-3 (IFV) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 305,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 50,
+    "unit_cost_usd": 263365
+  },
+  {
+    "weapon_name": "2S35 Koalitsiya-SV (Artillery) (Primary System)",
+    "country": "RUS",
+    "category": "tube_artillery",
+    "min_range_km": 3,
+    "max_range_km": 33,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 485,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile"
+    ],
+    "reload_time_min": 49,
+    "unit_cost_usd": 1677465
+  },
+  {
+    "weapon_name": "Iskander-M (SRBM) (Primary System)",
+    "country": "RUS",
+    "category": "missile_system",
+    "min_range_km": 1,
+    "max_range_km": 351,
+    "altitude_envelope_m": [
+      0,
+      24408
+    ],
+    "speed_mach": 4.1,
+    "warhead_kg": 166,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 21,
+    "unit_cost_usd": 320873
+  },
+  {
+    "weapon_name": "9K720 Iskander (Tactical Missile) (Primary System)",
+    "country": "RUS",
+    "category": "missile_system",
+    "min_range_km": 7,
+    "max_range_km": 298,
+    "altitude_envelope_m": [
+      0,
+      21845
+    ],
+    "speed_mach": 4.9,
+    "warhead_kg": 348,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 5,
+    "unit_cost_usd": 397716
+  },
+  {
+    "weapon_name": "Admiral Kuznetsov (Aircraft Carrier) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 314,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 46,
+    "unit_cost_usd": 661531
+  },
+  {
+    "weapon_name": "Admiral Gorshkov-class (Frigate) (Primary System)",
+    "country": "RUS",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 24,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 445,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 16,
+    "unit_cost_usd": 1648597
+  },
+  {
+    "weapon_name": "Admiral Grigorovich-class (Frigate) (Primary System)",
+    "country": "RUS",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 28,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 401,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 49,
+    "unit_cost_usd": 2116627
+  },
+  {
+    "weapon_name": "Yasen-M-class (SSN) (Primary System)",
+    "country": "RUS",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 26,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 171,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 49,
+    "unit_cost_usd": 4637760
+  },
+  {
+    "weapon_name": "Borei-A-class SSBN (Primary System)",
+    "country": "RUS",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 30,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 415,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 22,
+    "unit_cost_usd": 3942670
+  },
+  {
+    "weapon_name": "Kilo-class (Submarine) (Primary System)",
+    "country": "RUS",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 29,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 89,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 12,
+    "unit_cost_usd": 2283377
+  },
+  {
+    "weapon_name": "Karakurt-class (Corvette) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 99,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 51,
+    "unit_cost_usd": 4701364
+  },
+  {
+    "weapon_name": "Su-57 Felon (Fighter) (Primary System)",
+    "country": "RUS",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 95,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 28,
+    "unit_cost_usd": 4725338
+  },
+  {
+    "weapon_name": "Su-35S Flanker-E (Fighter) (Primary System)",
+    "country": "RUS",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 456,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 4,
+    "unit_cost_usd": 1561076
+  },
+  {
+    "weapon_name": "Su-34 Fullback (Fighter-Bomber) (Primary System)",
+    "country": "RUS",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 326,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 40,
+    "unit_cost_usd": 3206874
+  },
+  {
+    "weapon_name": "Su-30SM2 (Fighter) (Primary System)",
+    "country": "RUS",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 91,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 10,
+    "unit_cost_usd": 468255
+  },
+  {
+    "weapon_name": "MiG-31BM Foxhound (Interceptor) (Primary System)",
+    "country": "RUS",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 135,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 21,
+    "unit_cost_usd": 530721
+  },
+  {
+    "weapon_name": "Tu-160M2 Blackjack (Bomber) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 423,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 2,
+    "unit_cost_usd": 1359822
+  },
+  {
+    "weapon_name": "Tu-95MS Bear (Bomber) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 25,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 35,
+    "unit_cost_usd": 4491290
+  },
+  {
+    "weapon_name": "Il-76MD-90A (Transport Aircraft) (Primary System)",
+    "country": "RUS",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 142,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 23,
+    "unit_cost_usd": 2380423
+  },
+  {
+    "weapon_name": "S-300V4 (Air Defense) (Primary System)",
+    "country": "RUS",
+    "category": "missile_system",
+    "min_range_km": 2,
+    "max_range_km": 380,
+    "altitude_envelope_m": [
+      0,
+      23766
+    ],
+    "speed_mach": 3.6,
+    "warhead_kg": 242,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 32,
+    "unit_cost_usd": 3359560
+  },
+  {
+    "weapon_name": "Challenger 2/3 (MBT) (Primary System)",
+    "country": "GBR",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 306,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 30,
+    "unit_cost_usd": 4995996
+  },
+  {
+    "weapon_name": "Warrior (IFV) (Primary System)",
+    "country": "GBR",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 366,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 36,
+    "unit_cost_usd": 3232306
+  },
+  {
+    "weapon_name": "Ajax (Armoured Vehicle) (Primary System)",
+    "country": "GBR",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 238,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 31,
+    "unit_cost_usd": 1672198
+  },
+  {
+    "weapon_name": "AS-90 (Artillery) (Primary System)",
+    "country": "GBR",
+    "category": "tube_artillery",
+    "min_range_km": 2,
+    "max_range_km": 37,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 402,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile"
+    ],
+    "reload_time_min": 40,
+    "unit_cost_usd": 948171
+  },
+  {
+    "weapon_name": "MLRS M270 (MLRS) (Primary System)",
+    "country": "USA",
+    "category": "missile_system",
+    "min_range_km": 6,
+    "max_range_km": 149,
+    "altitude_envelope_m": [
+      0,
+      21462
+    ],
+    "speed_mach": 3.7,
+    "warhead_kg": 66,
+    "guidance": [
+      "inertial",
+      "GPS"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 47,
+    "unit_cost_usd": 405888
+  },
+  {
+    "weapon_name": "Queen Elizabeth-class (Aircraft Carrier) (Primary System)",
+    "country": "GBR",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 138,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 39,
+    "unit_cost_usd": 546641
+  },
+  {
+    "weapon_name": "Type 45 Daring-class (Destroyer) (Primary System)",
+    "country": "GBR",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 21,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 212,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 2,
+    "unit_cost_usd": 3373157
+  },
+  {
+    "weapon_name": "Type 23 Duke-class (Frigate) (Primary System)",
+    "country": "GBR",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 20,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 12,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 45,
+    "unit_cost_usd": 2328809
+  },
+  {
+    "weapon_name": "Astute-class (SSN) (Primary System)",
+    "country": "GBR",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 21,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 497,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 32,
+    "unit_cost_usd": 2329521
+  },
+  {
+    "weapon_name": "Vanguard-class (SSBN) (Primary System)",
+    "country": "GBR",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 18,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 462,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 49,
+    "unit_cost_usd": 590565
+  },
+  {
+    "weapon_name": "F-35B Lightning II (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 435,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 60,
+    "unit_cost_usd": 4472049
+  },
+  {
+    "weapon_name": "Typhoon FGR.4 (Fighter) (Primary System)",
+    "country": "GBR",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 459,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 24,
+    "unit_cost_usd": 3353849
+  },
+  {
+    "weapon_name": "A400M Atlas (Transport Aircraft) (Primary System)",
+    "country": "EUR",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 198,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 13,
+    "unit_cost_usd": 403249
+  },
+  {
+    "weapon_name": "MQ-9B Protector (UAV) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 347,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 15,
+    "unit_cost_usd": 4461263
+  },
+  {
+    "weapon_name": "Leclerc (MBT) (Primary System)",
+    "country": "FRA",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 4,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 44,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 42,
+    "unit_cost_usd": 2903918
+  },
+  {
+    "weapon_name": "VBCI (IFV) (Primary System)",
+    "country": "FRA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 299,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 25,
+    "unit_cost_usd": 4661596
+  },
+  {
+    "weapon_name": "Griffon (APC) (Primary System)",
+    "country": "FRA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 112,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 6,
+    "unit_cost_usd": 3528209
+  },
+  {
+    "weapon_name": "CAESAR 155mm (Artillery) (Primary System)",
+    "country": "FRA",
+    "category": "tube_artillery",
+    "min_range_km": 3,
+    "max_range_km": 44,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 249,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile"
+    ],
+    "reload_time_min": 22,
+    "unit_cost_usd": 4153198
+  },
+  {
+    "weapon_name": "Jaguar (Armoured Vehicle) (Primary System)",
+    "country": "FRA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 113,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 53,
+    "unit_cost_usd": 3446268
+  },
+  {
+    "weapon_name": "Charles de Gaulle (Aircraft Carrier) (Primary System)",
+    "country": "FRA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 426,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 23,
+    "unit_cost_usd": 631113
+  },
+  {
+    "weapon_name": "FREMM Aquitaine-class (Frigate) (Primary System)",
+    "country": "FRA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 18,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 169,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 17,
+    "unit_cost_usd": 4440689
+  },
+  {
+    "weapon_name": "Suffren-class Barracuda (SSN) (Primary System)",
+    "country": "FRA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 18,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 422,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 8,
+    "unit_cost_usd": 4557552
+  },
+  {
+    "weapon_name": "Le Triomphant-class (SSBN) (Primary System)",
+    "country": "FRA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 16,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 487,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 13,
+    "unit_cost_usd": 2026114
+  },
+  {
+    "weapon_name": "Horizon-class (Destroyer) (Primary System)",
+    "country": "FRA",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 17,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 12,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 50,
+    "unit_cost_usd": 1791435
+  },
+  {
+    "weapon_name": "Rafale F3-R (Fighter) (Primary System)",
+    "country": "FRA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 157,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 5,
+    "unit_cost_usd": 3941444
+  },
+  {
+    "weapon_name": "Mirage 2000-5/D (Fighter) (Primary System)",
+    "country": "FRA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 451,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 52,
+    "unit_cost_usd": 3152470
+  },
+  {
+    "weapon_name": "Reaper MQ-9 (UAV) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 260,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 31,
+    "unit_cost_usd": 990450
+  },
+  {
+    "weapon_name": "E-3F Sentry (AEW&C) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 412,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 19,
+    "unit_cost_usd": 2862804
+  },
+  {
+    "weapon_name": "Merkava Mk.4M (MBT) (Primary System)",
+    "country": "ISR",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 5,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 427,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 33,
+    "unit_cost_usd": 2588162
+  },
+  {
+    "weapon_name": "Merkava Mk.3 (MBT) (Primary System)",
+    "country": "ISR",
+    "category": "direct_fire_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 5,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 3.0,
+    "warhead_kg": 410,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 31,
+    "unit_cost_usd": 3530195
+  },
+  {
+    "weapon_name": "Namer (Heavy IFV) (Primary System)",
+    "country": "ISR",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 24,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 22,
+    "unit_cost_usd": 2974360
+  },
+  {
+    "weapon_name": "Iron Dome (Air Defense) (Primary System)",
+    "country": "ISR",
+    "category": "missile_system",
+    "min_range_km": 13,
+    "max_range_km": 297,
+    "altitude_envelope_m": [
+      0,
+      24349
+    ],
+    "speed_mach": 4.2,
+    "warhead_kg": 160,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 22,
+    "unit_cost_usd": 3568919
+  },
+  {
+    "weapon_name": "David's Sling (Air Defense) (Primary System)",
+    "country": "ISR",
+    "category": "missile_system",
+    "min_range_km": 7,
+    "max_range_km": 384,
+    "altitude_envelope_m": [
+      0,
+      23107
+    ],
+    "speed_mach": 2.9,
+    "warhead_kg": 327,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 30,
+    "unit_cost_usd": 2866785
+  },
+  {
+    "weapon_name": "Arrow-3 (Missile Defense) (Primary System)",
+    "country": "ISR",
+    "category": "missile_system",
+    "min_range_km": 5,
+    "max_range_km": 124,
+    "altitude_envelope_m": [
+      0,
+      16133
+    ],
+    "speed_mach": 3.7,
+    "warhead_kg": 130,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 43,
+    "unit_cost_usd": 4632554
+  },
+  {
+    "weapon_name": "Dolphin-class AIP (Submarine) (Primary System)",
+    "country": "DEU",
+    "category": "naval_gun",
+    "min_range_km": 1.0,
+    "max_range_km": 27,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 198,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 17,
+    "unit_cost_usd": 4743105
+  },
+  {
+    "weapon_name": "Sa'ar 6 Magen-class (Corvette) (Primary System)",
+    "country": "DEU",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 309,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 34,
+    "unit_cost_usd": 4140363
+  },
+  {
+    "weapon_name": "Sa'ar 5 (Corvette) (Primary System)",
+    "country": "USA",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 180,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 52,
+    "unit_cost_usd": 1669688
+  },
+  {
+    "weapon_name": "F-35I Adir (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 449,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 42,
+    "unit_cost_usd": 820845
+  },
+  {
+    "weapon_name": "F-15I Ra'am (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 351,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 58,
+    "unit_cost_usd": 2116831
+  },
+  {
+    "weapon_name": "F-16I Sufa (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 487,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 45,
+    "unit_cost_usd": 4230139
+  },
+  {
+    "weapon_name": "F-16C/D Barak (Fighter) (Primary System)",
+    "country": "USA",
+    "category": "platform_gun",
+    "min_range_km": 0.1,
+    "max_range_km": 2.0,
+    "altitude_envelope_m": [
+      0,
+      100
+    ],
+    "speed_mach": 2.5,
+    "warhead_kg": 496,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "air"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 45,
+    "unit_cost_usd": 3771125
+  },
+  {
+    "weapon_name": "Hermes 900 (UAV) (Primary System)",
+    "country": "ISR",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 180,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 11,
+    "unit_cost_usd": 1322805
+  },
+  {
+    "weapon_name": "Heron TP (UAV) (Primary System)",
+    "country": "ISR",
+    "category": "auto_cannon",
+    "min_range_km": 0.5,
+    "max_range_km": 3.0,
+    "altitude_envelope_m": [
+      0,
+      2000
+    ],
+    "speed_mach": 2.0,
+    "warhead_kg": 61,
+    "guidance": [
+      "unguided"
+    ],
+    "platform_compatibility": [
+      "ship"
+    ],
+    "can_target": [
+      "land_fixed",
+      "land_mobile",
+      "air",
+      "ship"
+    ],
+    "reload_time_min": 29,
+    "unit_cost_usd": 1760572
+  },
+  {
+    "weapon_name": "AGM-158 JASSM",
+    "country": "USA",
+    "category": "cruise_missile",
+    "min_range_km": 37.0,
+    "max_range_km": 370,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 0.8,
+    "warhead_kg": 451,
+    "guidance": [
+      "GPS",
+      "TERCOM"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 89,
+    "unit_cost_usd": 2375737
+  },
+  {
+    "weapon_name": "AGM-84 Harpoon",
+    "country": "USA",
+    "category": "anti_ship_missile",
+    "min_range_km": 12.4,
+    "max_range_km": 124,
+    "altitude_envelope_m": [
+      0,
+      15000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 621,
+    "guidance": [
+      "laser"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 105,
+    "unit_cost_usd": 3910965
+  },
+  {
+    "weapon_name": "AIM-120 AMRAAM",
+    "country": "USA",
+    "category": "air_to_air_missile",
+    "min_range_km": 10.5,
+    "max_range_km": 105,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 427,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 120,
+    "unit_cost_usd": 802345
+  },
+  {
+    "weapon_name": "AIM-9X Sidewinder",
+    "country": "USA",
+    "category": "air_to_air_missile",
+    "min_range_km": 3.5,
+    "max_range_km": 35,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 98,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 51,
+    "unit_cost_usd": 1110632
+  },
+  {
+    "weapon_name": "GBU-31 JDAM",
+    "country": "USA",
+    "category": "guided_bomb",
+    "min_range_km": 2.8,
+    "max_range_km": 28,
+    "altitude_envelope_m": [
+      0,
+      15000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 392,
+    "guidance": [
+      "laser"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 66,
+    "unit_cost_usd": 893550
+  },
+  {
+    "weapon_name": "Mark 48 Torpedo",
+    "country": "USA",
+    "category": "torpedo",
+    "min_range_km": 5.0,
+    "max_range_km": 50,
+    "altitude_envelope_m": [
+      -500,
+      0
+    ],
+    "speed_mach": 0.1,
+    "warhead_kg": 970,
+    "guidance": [
+      "acoustic_homing"
+    ],
+    "platform_compatibility": [
+      "submarine",
+      "ship"
+    ],
+    "can_target": [
+      "ship",
+      "submarine"
+    ],
+    "reload_time_min": 76,
+    "unit_cost_usd": 2135598
+  },
+  {
+    "weapon_name": "Tomahawk Block V",
+    "country": "USA",
+    "category": "cruise_missile",
+    "min_range_km": 160.0,
+    "max_range_km": 1600,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 0.8,
+    "warhead_kg": 854,
+    "guidance": [
+      "GPS",
+      "TERCOM"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 77,
+    "unit_cost_usd": 1187963
+  },
+  {
+    "weapon_name": "Kalibr 3M-54",
+    "country": "RUS",
+    "category": "cruise_missile",
+    "min_range_km": 66.0,
+    "max_range_km": 660,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 0.8,
+    "warhead_kg": 829,
+    "guidance": [
+      "GPS",
+      "TERCOM"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 87,
+    "unit_cost_usd": 421138
+  },
+  {
+    "weapon_name": "Kh-101",
+    "country": "RUS",
+    "category": "cruise_missile",
+    "min_range_km": 250.0,
+    "max_range_km": 2500,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 0.8,
+    "warhead_kg": 117,
+    "guidance": [
+      "GPS",
+      "TERCOM"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 111,
+    "unit_cost_usd": 657013
+  },
+  {
+    "weapon_name": "R-77 (AA-12)",
+    "country": "RUS",
+    "category": "air_to_air_missile",
+    "min_range_km": 11.0,
+    "max_range_km": 110,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 912,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 102,
+    "unit_cost_usd": 1565906
+  },
+  {
+    "weapon_name": "R-73 (AA-11)",
+    "country": "RUS",
+    "category": "air_to_air_missile",
+    "min_range_km": 3.0,
+    "max_range_km": 30,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 594,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 54,
+    "unit_cost_usd": 2545421
+  },
+  {
+    "weapon_name": "KAB-500L",
+    "country": "RUS",
+    "category": "guided_bomb",
+    "min_range_km": 1.5,
+    "max_range_km": 15,
+    "altitude_envelope_m": [
+      0,
+      15000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 181,
+    "guidance": [
+      "laser"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 38,
+    "unit_cost_usd": 628273
+  },
+  {
+    "weapon_name": "VA-111 Shkval",
+    "country": "RUS",
+    "category": "torpedo",
+    "min_range_km": 1.5,
+    "max_range_km": 15,
+    "altitude_envelope_m": [
+      -500,
+      0
+    ],
+    "speed_mach": 0.1,
+    "warhead_kg": 123,
+    "guidance": [
+      "acoustic_homing"
+    ],
+    "platform_compatibility": [
+      "submarine",
+      "ship"
+    ],
+    "can_target": [
+      "ship",
+      "submarine"
+    ],
+    "reload_time_min": 108,
+    "unit_cost_usd": 3257546
+  },
+  {
+    "weapon_name": "PL-15",
+    "country": "CHN",
+    "category": "air_to_air_missile",
+    "min_range_km": 20.0,
+    "max_range_km": 200,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 964,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 99,
+    "unit_cost_usd": 1454655
+  },
+  {
+    "weapon_name": "PL-10",
+    "country": "CHN",
+    "category": "air_to_air_missile",
+    "min_range_km": 2.0,
+    "max_range_km": 20,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 952,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 78,
+    "unit_cost_usd": 1656266
+  },
+  {
+    "weapon_name": "YJ-18",
+    "country": "CHN",
+    "category": "anti_ship_missile",
+    "min_range_km": 54.0,
+    "max_range_km": 540,
+    "altitude_envelope_m": [
+      0,
+      15000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 760,
+    "guidance": [
+      "laser"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 50,
+    "unit_cost_usd": 313024
+  },
+  {
+    "weapon_name": "CJ-10",
+    "country": "CHN",
+    "category": "cruise_missile",
+    "min_range_km": 150.0,
+    "max_range_km": 1500,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 0.8,
+    "warhead_kg": 377,
+    "guidance": [
+      "GPS",
+      "TERCOM"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 21,
+    "unit_cost_usd": 2298158
+  },
+  {
+    "weapon_name": "Yu-6",
+    "country": "CHN",
+    "category": "torpedo",
+    "min_range_km": 4.5,
+    "max_range_km": 45,
+    "altitude_envelope_m": [
+      -500,
+      0
+    ],
+    "speed_mach": 0.1,
+    "warhead_kg": 787,
+    "guidance": [
+      "acoustic_homing"
+    ],
+    "platform_compatibility": [
+      "submarine",
+      "ship"
+    ],
+    "can_target": [
+      "ship",
+      "submarine"
+    ],
+    "reload_time_min": 119,
+    "unit_cost_usd": 3404917
+  },
+  {
+    "weapon_name": "Meteor BVRAAM",
+    "country": "GBR",
+    "category": "air_to_air_missile",
+    "min_range_km": 20.0,
+    "max_range_km": 200,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 382,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 56,
+    "unit_cost_usd": 2438017
+  },
+  {
+    "weapon_name": "Storm Shadow / SCALP",
+    "country": "GBR/FRA",
+    "category": "cruise_missile",
+    "min_range_km": 56.0,
+    "max_range_km": 560,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 0.8,
+    "warhead_kg": 111,
+    "guidance": [
+      "GPS",
+      "TERCOM"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 105,
+    "unit_cost_usd": 1671876
+  },
+  {
+    "weapon_name": "Exocet MM40",
+    "country": "FRA",
+    "category": "anti_ship_missile",
+    "min_range_km": 20.0,
+    "max_range_km": 200,
+    "altitude_envelope_m": [
+      0,
+      15000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 56,
+    "guidance": [
+      "laser"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 112,
+    "unit_cost_usd": 1814757
+  },
+  {
+    "weapon_name": "Astra Mk1",
+    "country": "IND",
+    "category": "air_to_air_missile",
+    "min_range_km": 11.0,
+    "max_range_km": 110,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 323,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 35,
+    "unit_cost_usd": 501516
+  },
+  {
+    "weapon_name": "Nirbhay",
+    "country": "IND",
+    "category": "cruise_missile",
+    "min_range_km": 100.0,
+    "max_range_km": 1000,
+    "altitude_envelope_m": [
+      0,
+      5000
+    ],
+    "speed_mach": 0.8,
+    "warhead_kg": 374,
+    "guidance": [
+      "GPS",
+      "TERCOM"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 56,
+    "unit_cost_usd": 260885
+  },
+  {
+    "weapon_name": "Varunastra",
+    "country": "IND",
+    "category": "torpedo",
+    "min_range_km": 4.0,
+    "max_range_km": 40,
+    "altitude_envelope_m": [
+      -500,
+      0
+    ],
+    "speed_mach": 0.1,
+    "warhead_kg": 796,
+    "guidance": [
+      "acoustic_homing"
+    ],
+    "platform_compatibility": [
+      "submarine",
+      "ship"
+    ],
+    "can_target": [
+      "ship",
+      "submarine"
+    ],
+    "reload_time_min": 54,
+    "unit_cost_usd": 1856243
+  },
+  {
+    "weapon_name": "Derby",
+    "country": "ISR",
+    "category": "air_to_air_missile",
+    "min_range_km": 5.0,
+    "max_range_km": 50,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 570,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 120,
+    "unit_cost_usd": 2519544
+  },
+  {
+    "weapon_name": "Python-5",
+    "country": "ISR",
+    "category": "air_to_air_missile",
+    "min_range_km": 2.0,
+    "max_range_km": 20,
+    "altitude_envelope_m": [
+      0,
+      20000
+    ],
+    "speed_mach": 4.0,
+    "warhead_kg": 160,
+    "guidance": [
+      "active_radar"
+    ],
+    "platform_compatibility": [
+      "aircraft"
+    ],
+    "can_target": [
+      "air"
+    ],
+    "reload_time_min": 89,
+    "unit_cost_usd": 3810901
+  },
+  {
+    "weapon_name": "Gabriel V",
+    "country": "ISR",
+    "category": "anti_ship_missile",
+    "min_range_km": 20.0,
+    "max_range_km": 200,
+    "altitude_envelope_m": [
+      0,
+      15000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 197,
+    "guidance": [
+      "laser"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 17,
+    "unit_cost_usd": 1469105
+  },
+  {
+    "weapon_name": "Spice 250",
+    "country": "ISR",
+    "category": "guided_bomb",
+    "min_range_km": 10.0,
+    "max_range_km": 100,
+    "altitude_envelope_m": [
+      0,
+      15000
+    ],
+    "speed_mach": 1.5,
+    "warhead_kg": 55,
+    "guidance": [
+      "laser"
+    ],
+    "platform_compatibility": [
+      "aircraft",
+      "ship",
+      "land_mobile"
+    ],
+    "can_target": [
+      "land_fixed",
+      "ship"
+    ],
+    "reload_time_min": 81,
+    "unit_cost_usd": 447631
+  }
+]

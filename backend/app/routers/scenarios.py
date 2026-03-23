@@ -44,6 +44,17 @@ def get_scenario(scenario_id: UUID, db: Session = Depends(get_db)):
     return scenario
 
 
+@router.get("/scenarios/{scenario_id}/difficulty")
+def get_scenario_difficulty(scenario_id: UUID, db: Session = Depends(get_db)):
+    scenario = db.get(Scenario, scenario_id)
+    if not scenario:
+        raise HTTPException(status_code=404, detail="Scenario not found")
+    
+    from app.services.difficulty_analyzer import analyze_scenario_difficulty
+    world_state = scenario.world_state_snapshot or {}
+    return analyze_scenario_difficulty(world_state)
+
+
 @router.get("/scenarios/{scenario_id}/playback", response_model=ScenarioPlaybackResponse)
 def get_scenario_playback(scenario_id: UUID, db: Session = Depends(get_db)):
     scenario = db.get(Scenario, scenario_id)
