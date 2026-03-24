@@ -6,37 +6,39 @@
         "name": "US",
         "type": "comprehensive",
         "sectors_affected": ["Energy", "Finance", "Defense", "Technology"],
-        "key_measures": ["SWIFT ban", "Central Bank asset freeze", "Export controls"],
+        "key_measures": ["Central Bank asset freeze", "SWIFT disconnection", "Oil price cap", "Export controls on semiconductors"],
         "date_imposed": "2022-02-24"
       },
       {
         "name": "EU",
         "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Aviation", "Media"],
-        "key_measures": ["Oil embargo", "Airspace closure", "Oligarch asset freezes"],
+        "sectors_affected": ["Energy", "Transport", "Finance", "Trade"],
+        "key_measures": ["15th Sanctions Package", "Shadow fleet restrictions", "Import ban on Russian coal and seaborne oil"],
         "date_imposed": "2022-02-25"
       },
       {
         "name": "UK",
         "type": "comprehensive",
-        "sectors_affected": ["Finance", "Defense", "Energy"],
-        "key_measures": ["Bank asset freezes", "Defense export bans"],
+        "sectors_affected": ["Finance", "Energy", "Luxury Goods"],
+        "key_measures": ["Sanctioning of 30+ tankers", "Asset freezes on major banks"],
         "date_imposed": "2022-02-24"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -2.1,
-      "trade_reduction_percent": -15.5,
-      "defense_procurement_impact": "Severe bottleneck in microelectronics and optics."
+      "gdp_impact_percent": -4.5,
+      "trade_reduction_percent": 35.0,
+      "defense_procurement_impact": "Severe disruption to high-end electronics and precision components; shift to domestic substitutes and grey market imports."
     },
     "evasion_methods": [
-      "Ghost fleet for oil transport",
-      "Transshipment via third-party countries",
-      "Cryptocurrency settlements"
+      "Shadow fleet for oil exports",
+      "Front companies in UAE and Turkey",
+      "Parallel imports via Central Asia",
+      "Cryptocurrency for cross-border settlements"
     ],
     "enforcement_gaps": [
-      "Inconsistent enforcement by non-aligned states",
-      "Opaque corporate structures masking ownership"
+      "Varying compliance in non-sanctioning countries (China, India)",
+      "Technical complexity of tracking ship-to-ship transfers",
+      "Rapid proliferation of micro-enterprises for tech resale"
     ]
   },
   {
@@ -45,31 +47,33 @@
       {
         "name": "US",
         "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Shipping", "Metals"],
-        "key_measures": ["Secondary sanctions on oil buyers", "Central Bank sanctions"],
-        "date_imposed": "2018-11-05"
+        "sectors_affected": ["Petroleum", "Banking", "Shipping", "Defense"],
+        "key_measures": ["Maximum Pressure Policy (reinstated 2025)", "IRGC designation", "Oil export secondary sanctions"],
+        "date_imposed": "1979-11-14"
       },
       {
-        "name": "EU",
+        "name": "UN",
         "type": "targeted",
-        "sectors_affected": ["Defense", "Technology", "Aviation"],
-        "key_measures": ["Drone manufacturing sanctions", "Asset freezes"],
-        "date_imposed": "2022-10-20"
+        "sectors_affected": ["Nuclear", "Ballistic Missiles"],
+        "key_measures": ["Resolution 2231 restrictions", "Arms embargo (partially expired but contested)"],
+        "date_imposed": "2006-12-23"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -4.5,
-      "trade_reduction_percent": -40.0,
-      "defense_procurement_impact": "High reliance on domestic production and illicit networks."
+      "gdp_impact_percent": -3.2,
+      "trade_reduction_percent": 45.0,
+      "defense_procurement_impact": "Long-term reliance on domestic reverse-engineering and illicit procurement networks for aerospace and missile tech."
     },
     "evasion_methods": [
-      "Ship-to-ship oil transfers",
-      "Barter trade systems",
-      "Front companies in regional hubs"
+      "Ghost fleets with disabled AIS",
+      "Renaming and reflagging vessels",
+      "Hawala banking networks",
+      "TRON-based stablecoin rails for oil payments"
     ],
     "enforcement_gaps": [
-      "Limited cooperation from major Asian oil buyers",
-      "Complex network of regional proxy institutions"
+      "Substantial 'teapot' refinery demand in China",
+      "Opaque ownership structures in Hong Kong free zones",
+      "Dual-use tech smuggling via regional hubs"
     ]
   },
   {
@@ -78,31 +82,33 @@
       {
         "name": "UN",
         "type": "comprehensive",
-        "sectors_affected": ["Finance", "Trade", "Labor", "Arms"],
-        "key_measures": ["Ban on coal exports", "Cap on oil imports"],
-        "date_imposed": "2017-12-22"
+        "sectors_affected": ["Mining", "Labor", "Finance", "Energy"],
+        "key_measures": ["Coal and mineral export ban", "Overseas labor restrictions", "Refined petroleum import caps"],
+        "date_imposed": "2006-10-14"
       },
       {
         "name": "US",
         "type": "comprehensive",
-        "sectors_affected": ["Finance", "Trade"],
-        "key_measures": ["Secondary sanctions on foreign banks"],
-        "date_imposed": "2016-02-18"
+        "sectors_affected": ["All Sectors"],
+        "key_measures": ["North Korea Sanctions and Policy Enhancement Act", "Secondary sanctions on foreign banks"],
+        "date_imposed": "2008-06-26"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -10.0,
-      "trade_reduction_percent": -85.0,
-      "defense_procurement_impact": "Extreme constraint. Relies on smuggling and cyber theft."
+      "gdp_impact_percent": -1.5,
+      "trade_reduction_percent": 85.0,
+      "defense_procurement_impact": "Critical shortages in specialized alloys and electronics; offset by illicit technical cooperation with Russia."
     },
     "evasion_methods": [
-      "Cyber hacking and cryptocurrency theft",
-      "Smuggling via maritime routes",
-      "Diplomatic channels for illicit trade"
+      "Cryptocurrency theft and cyber-heists",
+      "Ship-to-ship transfers of coal and oil",
+      "Illicit IT worker fraud abroad",
+      "Diplomatic pouch misuse for prohibited goods"
     ],
     "enforcement_gaps": [
-      "Lack of enforcement by key neighboring states",
-      "Sophisticated cyber evasion tactics"
+      "Collapse of UN Panel of Experts monitoring (2024)",
+      "Minimal enforcement by China in border regions",
+      "Direct military-technical exchange with Russia bypassing monitors"
     ]
   },
   {
@@ -110,32 +116,33 @@
     "imposing_bodies": [
       {
         "name": "US",
-        "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Construction"],
-        "key_measures": ["Caesar Act secondary sanctions", "Central Bank sanctions"],
-        "date_imposed": "2020-06-17"
+        "type": "sectoral",
+        "sectors_affected": ["Petroleum", "Construction", "Finance"],
+        "key_measures": ["Caesar Act (partially waived 2025)", "General License 25 for recovery"],
+        "date_imposed": "2011-04-29"
       },
       {
         "name": "EU",
-        "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Trade"],
-        "key_measures": ["Oil embargo", "Asset freezes"],
+        "type": "targeted",
+        "sectors_affected": ["Energy", "Banking", "Technology"],
+        "key_measures": ["Lifting of Central Bank asset freeze (2025)", "Arms embargo remained"],
         "date_imposed": "2011-05-09"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -60.0,
-      "trade_reduction_percent": -75.0,
-      "defense_procurement_impact": "Heavily reliant on allied states for defense needs."
+      "gdp_impact_percent": -1.0,
+      "trade_reduction_percent": 60.0,
+      "defense_procurement_impact": "Transitioning from war-time scarcity to reconstruction procurement; remains dependent on Iranian and Russian military logs."
     },
     "evasion_methods": [
-      "Captagon trafficking network",
-      "Lebanese banking sector utilization",
-      "Informal Hawala networks"
+      "Front companies in neighboring Levant states",
+      "Bilateral barter agreements for reconstruction",
+      "Use of non-sanctioned regional banks"
     ],
     "enforcement_gaps": [
-      "Regional normalization efforts",
-      "Difficulty in restricting illicit drug trade revenues"
+      "Shift in international focus post-Assad regime fall",
+      "Normalization of trade with regional neighbors",
+      "Difficulty in monitoring reconstruction vs military-use imports"
     ]
   },
   {
@@ -144,31 +151,40 @@
       {
         "name": "US",
         "type": "sectoral",
-        "sectors_affected": ["Semiconductors", "AI", "Telecommunications", "Quantum"],
-        "key_measures": ["Entity List additions", "Outbound investment screening"],
+        "sectors_affected": ["Semiconductors", "AI", "Quantum Computing", "VCS"],
+        "key_measures": ["Entity List designations", "Advanced chip export ban (Dec 2024)", "Outbound investment restrictions"],
         "date_imposed": "2022-10-07"
       },
       {
         "name": "EU",
-        "type": "sectoral",
-        "sectors_affected": ["Telecommunications", "Critical Infrastructure"],
-        "key_measures": ["5G vendor restrictions", "Foreign subsidy regulations"],
-        "date_imposed": "2020-01-29"
+        "type": "targeted",
+        "sectors_affected": ["Cybersecurity"],
+        "key_measures": ["Sanctions on I-Soon and Integrity Technology Group (2026)"],
+        "date_imposed": "2026-03-01"
+      },
+      {
+        "name": "UK",
+        "type": "targeted",
+        "sectors_affected": ["Cybersecurity"],
+        "key_measures": ["Asset freezes on cyber-espionage entities"],
+        "date_imposed": "2025-12-01"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -0.5,
-      "trade_reduction_percent": -5.0,
-      "defense_procurement_impact": "Slowing development of military AI requiring high-end chips."
+      "gdp_impact_percent": -0.8,
+      "trade_reduction_percent": 12.0,
+      "defense_procurement_impact": "Deceleration of domestic high-end GPU manufacturing; increased pressure on domestic chip fabrication (SMIC)."
     },
     "evasion_methods": [
-      "Routing purchases via shell companies",
-      "Accelerated domestic indigenization",
-      "Poaching foreign talent"
+      "Redirecting chip orders via third-party distributors",
+      "Indigenous tech development 'chokepoint' breakthroughs",
+      "Talent poaching from Western tech firms",
+      "Cloud access to restricted compute resources"
     ],
     "enforcement_gaps": [
-      "Complexity of tracking cloud compute access",
-      "Differing allied frameworks on export controls"
+      "Complexity of identifying end-users in large conglomerates",
+      "Global reliance on Chinese supply chains limit secondary sanctions",
+      "Emergence of domestic alternatives for many restricted tools"
     ]
   },
   {
@@ -176,39 +192,34 @@
     "imposing_bodies": [
       {
         "name": "US",
-        "type": "targeted",
-        "sectors_affected": ["Defense", "Finance", "Mining"],
-        "key_measures": ["Sanctions on state-owned banks", "Jet fuel sanctions"],
+        "type": "sectoral",
+        "sectors_affected": ["Energy", "Finance", "Defense"],
+        "key_measures": ["Jet fuel supplier sanctions", "Sanctions on Myanmar Foreign Trade Bank"],
         "date_imposed": "2021-02-11"
-      },
-      {
-        "name": "UK",
-        "type": "targeted",
-        "sectors_affected": ["Defense", "Aviation"],
-        "key_measures": ["Arms embargo", "Aviation fuel restrictions"],
-        "date_imposed": "2021-02-18"
       },
       {
         "name": "EU",
         "type": "targeted",
-        "sectors_affected": ["Defense", "Timber", "Gems"],
-        "key_measures": ["Asset freezes on junta members"],
+        "sectors_affected": ["Mining", "Timber"],
+        "key_measures": ["Asset freezes on junta leadership", "Ban on gems and timber imports"],
         "date_imposed": "2021-03-22"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -18.0,
-      "trade_reduction_percent": -25.0,
-      "defense_procurement_impact": "Reduced access to Western components."
+      "gdp_impact_percent": -2.5,
+      "trade_reduction_percent": 28.0,
+      "defense_procurement_impact": "33% reduction in military procurement via international banking; severe jet fuel shortages impacting air operations."
     },
     "evasion_methods": [
-      "Using regional financial centers",
-      "Reliance on non-sanctioning countries",
-      "Smuggling of high-value resources"
+      "Shifting funds to Myanmar Economic Bank (MEB)",
+      "Rebranding junta structures (Dec 2025)",
+      "Reliance on Thai financial institutions",
+      "Smuggling of aviation fuel via border regions"
     ],
     "enforcement_gaps": [
-      "Lack of universal arms embargo",
-      "Continued regional trade"
+      "Continued engagement by regional ASEAN partners",
+      "Financial 'musical chairs' among state-controlled banks",
+      "Informal jade and timber trade bypasses formal systems"
     ]
   },
   {
@@ -217,31 +228,26 @@
       {
         "name": "US",
         "type": "sectoral",
-        "sectors_affected": ["Energy", "Finance", "Gold"],
-        "key_measures": ["PDVSA sanctions", "Central Bank sanctions"],
+        "sectors_affected": ["Petroleum", "Gold", "Finance"],
+        "key_measures": ["Oil export ban (reimposed 2025)", "Gold sector sanctions", "Central Bank asset freeze"],
         "date_imposed": "2019-01-28"
-      },
-      {
-        "name": "EU",
-        "type": "targeted",
-        "sectors_affected": ["Defense", "Government"],
-        "key_measures": ["Arms embargo", "Travel bans"],
-        "date_imposed": "2017-11-13"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -70.0,
-      "trade_reduction_percent": -65.0,
-      "defense_procurement_impact": "Severe degradation of hardware maintenance."
+      "gdp_impact_percent": -8.0,
+      "trade_reduction_percent": 55.0,
+      "defense_procurement_impact": "Total loss of oil revenue for defense modernization; reliance on Iranian and Russian maintenance support."
     },
     "evasion_methods": [
-      "Dark fleet oil shipments",
-      "Gold smuggling",
-      "Oil-for-debt swaps"
+      "Mandatory use of USDT for oil sales",
+      "Dark fleet shipping with false location reporting",
+      "Small-scale gold smuggling for liquidity",
+      "Informal trade networks with regional allies"
     ],
     "enforcement_gaps": [
-      "Intermittent sanctions relief",
-      "Difficulty tracing gold supply chains"
+      "Humanitarian exemptions often exploited for state use",
+      "Sophisticated use of stablecoins for state finance",
+      "Black market premium for fuel in border regions"
     ]
   },
   {
@@ -250,38 +256,33 @@
       {
         "name": "EU",
         "type": "sectoral",
-        "sectors_affected": ["Potash", "Finance", "Aviation"],
-        "key_measures": ["Ban on potash imports", "Airspace ban"],
-        "date_imposed": "2021-06-24"
+        "sectors_affected": ["Potash", "Energy", "Transport", "Finance"],
+        "key_measures": ["Potash export ban", "SWIFT disconnection for major banks", "Industrial potential sanctions (2024)"],
+        "date_imposed": "2020-10-02"
       },
       {
         "name": "US",
-        "type": "sectoral",
-        "sectors_affected": ["Potash", "Defense", "Finance"],
-        "key_measures": ["Sanctions on state-owned enterprises"],
-        "date_imposed": "2021-08-09"
-      },
-      {
-        "name": "UK",
-        "type": "sectoral",
-        "sectors_affected": ["Trade", "Aviation", "Finance"],
-        "key_measures": ["Trade sanctions", "Aviation measures"],
+        "type": "targeted",
+        "sectors_affected": ["Finance", "Defense"],
+        "key_measures": ["Executive Order 14038", "Asset freezes on state-owned enterprises"],
         "date_imposed": "2021-08-09"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -4.7,
-      "trade_reduction_percent": -20.0,
-      "defense_procurement_impact": "Total alignment with Russian defense base masks impact."
+      "gdp_impact_percent": -1.2,
+      "trade_reduction_percent": 30.0,
+      "defense_procurement_impact": "Deep integration with Russian military-industrial complex provides a buffer but limits independent capability."
     },
     "evasion_methods": [
-      "Rerouting exports through Russian ports",
-      "Establishing front companies",
-      "Smuggling sanctioned goods"
+      "Re-exporting goods through Russian entities",
+      "Barter trade for energy and raw materials",
+      "Use of Russian financial infrastructure (SPFS)",
+      "Informal labor and resource exchange"
     ],
     "enforcement_gaps": [
-      "Incomplete alignment with RUS sanctions",
-      "Border porosity for personal imports"
+      "Complete porousness of the border with Russia",
+      "Difficulty in distinguishing Belarusian vs Russian transshipments",
+      "High dependency on Russian subsidies nullifies some pressure"
     ]
   }
 ]

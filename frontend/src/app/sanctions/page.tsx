@@ -11,37 +11,39 @@ const SANCTIONS_DATA: SanctionRegime[] = [
         "name": "US",
         "type": "comprehensive",
         "sectors_affected": ["Energy", "Finance", "Defense", "Technology"],
-        "key_measures": ["SWIFT ban", "Central Bank asset freeze", "Export controls"],
+        "key_measures": ["Central Bank asset freeze", "SWIFT disconnection", "Oil price cap", "Export controls on semiconductors"],
         "date_imposed": "2022-02-24"
       },
       {
         "name": "EU",
         "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Aviation", "Media"],
-        "key_measures": ["Oil embargo", "Airspace closure", "Oligarch asset freezes"],
+        "sectors_affected": ["Energy", "Transport", "Finance", "Trade"],
+        "key_measures": ["15th Sanctions Package", "Shadow fleet restrictions", "Import ban on Russian coal and seaborne oil"],
         "date_imposed": "2022-02-25"
       },
       {
         "name": "UK",
         "type": "comprehensive",
-        "sectors_affected": ["Finance", "Defense", "Energy"],
-        "key_measures": ["Bank asset freezes", "Defense export bans"],
+        "sectors_affected": ["Finance", "Energy", "Luxury Goods"],
+        "key_measures": ["Sanctioning of 30+ tankers", "Asset freezes on major banks"],
         "date_imposed": "2022-02-24"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -2.1,
-      "trade_reduction_percent": -15.5,
-      "defense_procurement_impact": "Severe bottleneck in microelectronics and optics."
+      "gdp_impact_percent": -4.5,
+      "trade_reduction_percent": 35.0,
+      "defense_procurement_impact": "Severe disruption to high-end electronics and precision components; shift to domestic substitutes and grey market imports."
     },
     "evasion_methods": [
-      "Ghost fleet for oil transport",
-      "Transshipment via third-party countries",
-      "Cryptocurrency settlements"
+      "Shadow fleet for oil exports",
+      "Front companies in UAE and Turkey",
+      "Parallel imports via Central Asia",
+      "Cryptocurrency for cross-border settlements"
     ],
     "enforcement_gaps": [
-      "Inconsistent enforcement by non-aligned states",
-      "Opaque corporate structures masking ownership"
+      "Varying compliance in non-sanctioning countries (China, India)",
+      "Technical complexity of tracking ship-to-ship transfers",
+      "Rapid proliferation of micro-enterprises for tech resale"
     ]
   },
   {
@@ -50,31 +52,33 @@ const SANCTIONS_DATA: SanctionRegime[] = [
       {
         "name": "US",
         "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Shipping", "Metals"],
-        "key_measures": ["Secondary sanctions on oil buyers", "Central Bank sanctions"],
-        "date_imposed": "2018-11-05"
+        "sectors_affected": ["Petroleum", "Banking", "Shipping", "Defense"],
+        "key_measures": ["Maximum Pressure Policy (reinstated 2025)", "IRGC designation", "Oil export secondary sanctions"],
+        "date_imposed": "1979-11-14"
       },
       {
-        "name": "EU",
+        "name": "UN",
         "type": "targeted",
-        "sectors_affected": ["Defense", "Technology", "Aviation"],
-        "key_measures": ["Drone manufacturing sanctions", "Asset freezes"],
-        "date_imposed": "2022-10-20"
+        "sectors_affected": ["Nuclear", "Ballistic Missiles"],
+        "key_measures": ["Resolution 2231 restrictions", "Arms embargo (partially expired but contested)"],
+        "date_imposed": "2006-12-23"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -4.5,
-      "trade_reduction_percent": -40.0,
-      "defense_procurement_impact": "High reliance on domestic production and illicit networks."
+      "gdp_impact_percent": -3.2,
+      "trade_reduction_percent": 45.0,
+      "defense_procurement_impact": "Long-term reliance on domestic reverse-engineering and illicit procurement networks for aerospace and missile tech."
     },
     "evasion_methods": [
-      "Ship-to-ship oil transfers",
-      "Barter trade systems",
-      "Front companies in regional hubs"
+      "Ghost fleets with disabled AIS",
+      "Renaming and reflagging vessels",
+      "Hawala banking networks",
+      "TRON-based stablecoin rails for oil payments"
     ],
     "enforcement_gaps": [
-      "Limited cooperation from major Asian oil buyers",
-      "Complex network of regional proxy institutions"
+      "Substantial 'teapot' refinery demand in China",
+      "Opaque ownership structures in Hong Kong free zones",
+      "Dual-use tech smuggling via regional hubs"
     ]
   },
   {
@@ -83,31 +87,33 @@ const SANCTIONS_DATA: SanctionRegime[] = [
       {
         "name": "UN",
         "type": "comprehensive",
-        "sectors_affected": ["Finance", "Trade", "Labor", "Arms"],
-        "key_measures": ["Ban on coal exports", "Cap on oil imports"],
-        "date_imposed": "2017-12-22"
+        "sectors_affected": ["Mining", "Labor", "Finance", "Energy"],
+        "key_measures": ["Coal and mineral export ban", "Overseas labor restrictions", "Refined petroleum import caps"],
+        "date_imposed": "2006-10-14"
       },
       {
         "name": "US",
         "type": "comprehensive",
-        "sectors_affected": ["Finance", "Trade"],
-        "key_measures": ["Secondary sanctions on foreign banks"],
-        "date_imposed": "2016-02-18"
+        "sectors_affected": ["All Sectors"],
+        "key_measures": ["North Korea Sanctions and Policy Enhancement Act", "Secondary sanctions on foreign banks"],
+        "date_imposed": "2008-06-26"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -10.0,
-      "trade_reduction_percent": -85.0,
-      "defense_procurement_impact": "Extreme constraint. Relies on smuggling and cyber theft."
+      "gdp_impact_percent": -1.5,
+      "trade_reduction_percent": 85.0,
+      "defense_procurement_impact": "Critical shortages in specialized alloys and electronics; offset by illicit technical cooperation with Russia."
     },
     "evasion_methods": [
-      "Cyber hacking and cryptocurrency theft",
-      "Smuggling via maritime routes",
-      "Diplomatic channels for illicit trade"
+      "Cryptocurrency theft and cyber-heists",
+      "Ship-to-ship transfers of coal and oil",
+      "Illicit IT worker fraud abroad",
+      "Diplomatic pouch misuse for prohibited goods"
     ],
     "enforcement_gaps": [
-      "Lack of enforcement by key neighboring states",
-      "Sophisticated cyber evasion tactics"
+      "Collapse of UN Panel of Experts monitoring (2024)",
+      "Minimal enforcement by China in border regions",
+      "Direct military-technical exchange with Russia bypassing monitors"
     ]
   },
   {
@@ -115,32 +121,33 @@ const SANCTIONS_DATA: SanctionRegime[] = [
     "imposing_bodies": [
       {
         "name": "US",
-        "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Construction"],
-        "key_measures": ["Caesar Act secondary sanctions", "Central Bank sanctions"],
-        "date_imposed": "2020-06-17"
+        "type": "sectoral",
+        "sectors_affected": ["Petroleum", "Construction", "Finance"],
+        "key_measures": ["Caesar Act (partially waived 2025)", "General License 25 for recovery"],
+        "date_imposed": "2011-04-29"
       },
       {
         "name": "EU",
-        "type": "comprehensive",
-        "sectors_affected": ["Energy", "Finance", "Trade"],
-        "key_measures": ["Oil embargo", "Asset freezes"],
+        "type": "targeted",
+        "sectors_affected": ["Energy", "Banking", "Technology"],
+        "key_measures": ["Lifting of Central Bank asset freeze (2025)", "Arms embargo remained"],
         "date_imposed": "2011-05-09"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -60.0,
-      "trade_reduction_percent": -75.0,
-      "defense_procurement_impact": "Heavily reliant on allied states for defense needs."
+      "gdp_impact_percent": -1.0,
+      "trade_reduction_percent": 60.0,
+      "defense_procurement_impact": "Transitioning from war-time scarcity to reconstruction procurement; remains dependent on Iranian and Russian military logs."
     },
     "evasion_methods": [
-      "Captagon trafficking network",
-      "Lebanese banking sector utilization",
-      "Informal Hawala networks"
+      "Front companies in neighboring Levant states",
+      "Bilateral barter agreements for reconstruction",
+      "Use of non-sanctioned regional banks"
     ],
     "enforcement_gaps": [
-      "Regional normalization efforts",
-      "Difficulty in restricting illicit drug trade revenues"
+      "Shift in international focus post-Assad regime fall",
+      "Normalization of trade with regional neighbors",
+      "Difficulty in monitoring reconstruction vs military-use imports"
     ]
   },
   {
@@ -149,31 +156,40 @@ const SANCTIONS_DATA: SanctionRegime[] = [
       {
         "name": "US",
         "type": "sectoral",
-        "sectors_affected": ["Semiconductors", "AI", "Telecommunications", "Quantum"],
-        "key_measures": ["Entity List additions", "Outbound investment screening"],
+        "sectors_affected": ["Semiconductors", "AI", "Quantum Computing", "VCS"],
+        "key_measures": ["Entity List designations", "Advanced chip export ban (Dec 2024)", "Outbound investment restrictions"],
         "date_imposed": "2022-10-07"
       },
       {
         "name": "EU",
-        "type": "sectoral",
-        "sectors_affected": ["Telecommunications", "Critical Infrastructure"],
-        "key_measures": ["5G vendor restrictions", "Foreign subsidy regulations"],
-        "date_imposed": "2020-01-29"
+        "type": "targeted",
+        "sectors_affected": ["Cybersecurity"],
+        "key_measures": ["Sanctions on I-Soon and Integrity Technology Group (2026)"],
+        "date_imposed": "2026-03-01"
+      },
+      {
+        "name": "UK",
+        "type": "targeted",
+        "sectors_affected": ["Cybersecurity"],
+        "key_measures": ["Asset freezes on cyber-espionage entities"],
+        "date_imposed": "2025-12-01"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -0.5,
-      "trade_reduction_percent": -5.0,
-      "defense_procurement_impact": "Slowing development of military AI requiring high-end chips."
+      "gdp_impact_percent": -0.8,
+      "trade_reduction_percent": 12.0,
+      "defense_procurement_impact": "Deceleration of domestic high-end GPU manufacturing; increased pressure on domestic chip fabrication (SMIC)."
     },
     "evasion_methods": [
-      "Routing purchases via shell companies",
-      "Accelerated domestic indigenization",
-      "Poaching foreign talent"
+      "Redirecting chip orders via third-party distributors",
+      "Indigenous tech development 'chokepoint' breakthroughs",
+      "Talent poaching from Western tech firms",
+      "Cloud access to restricted compute resources"
     ],
     "enforcement_gaps": [
-      "Complexity of tracking cloud compute access",
-      "Differing allied frameworks on export controls"
+      "Complexity of identifying end-users in large conglomerates",
+      "Global reliance on Chinese supply chains limit secondary sanctions",
+      "Emergence of domestic alternatives for many restricted tools"
     ]
   },
   {
@@ -181,39 +197,34 @@ const SANCTIONS_DATA: SanctionRegime[] = [
     "imposing_bodies": [
       {
         "name": "US",
-        "type": "targeted",
-        "sectors_affected": ["Defense", "Finance", "Mining"],
-        "key_measures": ["Sanctions on state-owned banks", "Jet fuel sanctions"],
+        "type": "sectoral",
+        "sectors_affected": ["Energy", "Finance", "Defense"],
+        "key_measures": ["Jet fuel supplier sanctions", "Sanctions on Myanmar Foreign Trade Bank"],
         "date_imposed": "2021-02-11"
-      },
-      {
-        "name": "UK",
-        "type": "targeted",
-        "sectors_affected": ["Defense", "Aviation"],
-        "key_measures": ["Arms embargo", "Aviation fuel restrictions"],
-        "date_imposed": "2021-02-18"
       },
       {
         "name": "EU",
         "type": "targeted",
-        "sectors_affected": ["Defense", "Timber", "Gems"],
-        "key_measures": ["Asset freezes on junta members"],
+        "sectors_affected": ["Mining", "Timber"],
+        "key_measures": ["Asset freezes on junta leadership", "Ban on gems and timber imports"],
         "date_imposed": "2021-03-22"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -18.0,
-      "trade_reduction_percent": -25.0,
-      "defense_procurement_impact": "Reduced access to Western components."
+      "gdp_impact_percent": -2.5,
+      "trade_reduction_percent": 28.0,
+      "defense_procurement_impact": "33% reduction in military procurement via international banking; severe jet fuel shortages impacting air operations."
     },
     "evasion_methods": [
-      "Using regional financial centers",
-      "Reliance on non-sanctioning countries",
-      "Smuggling of high-value resources"
+      "Shifting funds to Myanmar Economic Bank (MEB)",
+      "Rebranding junta structures (Dec 2025)",
+      "Reliance on Thai financial institutions",
+      "Smuggling of aviation fuel via border regions"
     ],
     "enforcement_gaps": [
-      "Lack of universal arms embargo",
-      "Continued regional trade"
+      "Continued engagement by regional ASEAN partners",
+      "Financial 'musical chairs' among state-controlled banks",
+      "Informal jade and timber trade bypasses formal systems"
     ]
   },
   {
@@ -222,31 +233,26 @@ const SANCTIONS_DATA: SanctionRegime[] = [
       {
         "name": "US",
         "type": "sectoral",
-        "sectors_affected": ["Energy", "Finance", "Gold"],
-        "key_measures": ["PDVSA sanctions", "Central Bank sanctions"],
+        "sectors_affected": ["Petroleum", "Gold", "Finance"],
+        "key_measures": ["Oil export ban (reimposed 2025)", "Gold sector sanctions", "Central Bank asset freeze"],
         "date_imposed": "2019-01-28"
-      },
-      {
-        "name": "EU",
-        "type": "targeted",
-        "sectors_affected": ["Defense", "Government"],
-        "key_measures": ["Arms embargo", "Travel bans"],
-        "date_imposed": "2017-11-13"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -70.0,
-      "trade_reduction_percent": -65.0,
-      "defense_procurement_impact": "Severe degradation of hardware maintenance."
+      "gdp_impact_percent": -8.0,
+      "trade_reduction_percent": 55.0,
+      "defense_procurement_impact": "Total loss of oil revenue for defense modernization; reliance on Iranian and Russian maintenance support."
     },
     "evasion_methods": [
-      "Dark fleet oil shipments",
-      "Gold smuggling",
-      "Oil-for-debt swaps"
+      "Mandatory use of USDT for oil sales",
+      "Dark fleet shipping with false location reporting",
+      "Small-scale gold smuggling for liquidity",
+      "Informal trade networks with regional allies"
     ],
     "enforcement_gaps": [
-      "Intermittent sanctions relief",
-      "Difficulty tracing gold supply chains"
+      "Humanitarian exemptions often exploited for state use",
+      "Sophisticated use of stablecoins for state finance",
+      "Black market premium for fuel in border regions"
     ]
   },
   {
@@ -255,38 +261,33 @@ const SANCTIONS_DATA: SanctionRegime[] = [
       {
         "name": "EU",
         "type": "sectoral",
-        "sectors_affected": ["Potash", "Finance", "Aviation"],
-        "key_measures": ["Ban on potash imports", "Airspace ban"],
-        "date_imposed": "2021-06-24"
+        "sectors_affected": ["Potash", "Energy", "Transport", "Finance"],
+        "key_measures": ["Potash export ban", "SWIFT disconnection for major banks", "Industrial potential sanctions (2024)"],
+        "date_imposed": "2020-10-02"
       },
       {
         "name": "US",
-        "type": "sectoral",
-        "sectors_affected": ["Potash", "Defense", "Finance"],
-        "key_measures": ["Sanctions on state-owned enterprises"],
-        "date_imposed": "2021-08-09"
-      },
-      {
-        "name": "UK",
-        "type": "sectoral",
-        "sectors_affected": ["Trade", "Aviation", "Finance"],
-        "key_measures": ["Trade sanctions", "Aviation measures"],
+        "type": "targeted",
+        "sectors_affected": ["Finance", "Defense"],
+        "key_measures": ["Executive Order 14038", "Asset freezes on state-owned enterprises"],
         "date_imposed": "2021-08-09"
       }
     ],
     "impact_assessment": {
-      "gdp_impact_percent": -4.7,
-      "trade_reduction_percent": -20.0,
-      "defense_procurement_impact": "Total alignment with Russian defense base masks impact."
+      "gdp_impact_percent": -1.2,
+      "trade_reduction_percent": 30.0,
+      "defense_procurement_impact": "Deep integration with Russian military-industrial complex provides a buffer but limits independent capability."
     },
     "evasion_methods": [
-      "Rerouting exports through Russian ports",
-      "Establishing front companies",
-      "Smuggling sanctioned goods"
+      "Re-exporting goods through Russian entities",
+      "Barter trade for energy and raw materials",
+      "Use of Russian financial infrastructure (SPFS)",
+      "Informal labor and resource exchange"
     ],
     "enforcement_gaps": [
-      "Incomplete alignment with RUS sanctions",
-      "Border porosity for personal imports"
+      "Complete porousness of the border with Russia",
+      "Difficulty in distinguishing Belarusian vs Russian transshipments",
+      "High dependency on Russian subsidies nullifies some pressure"
     ]
   }
 ];
@@ -315,49 +316,75 @@ export default function SanctionsPage() {
   const sortedSectors = Object.entries(sectorCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   return (
-    <main className="flex flex-col min-h-screen bg-slate-950 text-slate-300 font-mono p-4 sm:p-8">
-      <div className="max-w-[1400px] mx-auto w-full flex flex-col gap-8">
+    <main className="flex flex-col min-h-screen bg-[#0A0A0F] text-slate-300 font-mono p-4 sm:p-8 overflow-x-hidden">
+      <div className="max-w-[1400px] mx-auto w-full flex flex-col gap-12 animate-in fade-in duration-1000">
         
-        <header className="flex flex-col gap-2 border-b border-slate-800 pb-6 relative">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-900/10 blur-3xl rounded-full pointer-events-none"></div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-100 flex items-center gap-3">
-            <span className="w-3 h-8 bg-cyan-500 inline-block"></span>
-            SANCTIONS & ECONOMIC WARFARE
-          </h1>
-          <p className="text-sm text-slate-400 tracking-wide max-w-2xl">
-            Real-time monitoring of global economic coercion, trade restrictions, and targeted entity tracking. Assesses immediate GDP impact and defense procurement degradation.
+        <header className="flex flex-col gap-4 border-b border-white/5 pb-10 relative">
+          <div className="absolute -top-24 -right-24 w-96 h-96 bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none"></div>
+          <div className="flex items-center gap-4">
+            <div className="flex flex-col gap-1">
+              <div className="h-1 w-12 bg-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.5)]"></div>
+              <div className="h-1 w-8 bg-cyan-500/50"></div>
+            </div>
+            <h1 className="text-5xl font-black tracking-tighter text-white flex flex-col">
+              <span className="text-xs text-cyan-500 tracking-[0.5em] font-bold mb-2">GEOPOLITICAL_ECONOMICS</span>
+              SANCTIONS & ECONOMIC WARFARE
+            </h1>
+          </div>
+          <p className="text-sm text-slate-400 tracking-wide max-w-2xl leading-relaxed italic border-l-2 border-white/5 pl-4">
+            Real-time monitoring of global economic coercion, trade restrictions, and targeted entity tracking. 
+            Automated assessment of GDP degradation, trade volume contraction, and military-industrial procurement bottlenecks.
           </p>
         </header>
 
         {/* Global Summary Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-4 flex flex-col gap-1">
-             <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Total Regimes Monitored</span>
-             <span className="text-2xl font-black text-cyan-400">{totalEntities}</span>
-          </div>
-          <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-4 flex flex-col gap-1">
-             <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Most Sanctioned</span>
-             <div className="flex items-center gap-2">
-               <span className="text-2xl font-black text-red-400">{mostSanctioned.target_country}</span>
-               <span className="text-xs text-slate-500">({maxBodies} imposing bodies)</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-xl p-6 flex flex-col gap-2 group hover:border-cyan-500/30 transition-all duration-300">
+             <span className="text-[10px] text-cyan-500 uppercase tracking-widest font-black">TOTAL_REGIMES_ACTIVE</span>
+             <span className="text-4xl font-black text-white group-hover:text-cyan-400 transition-colors">{totalEntities}</span>
+             <div className="w-full h-1 bg-white/5 mt-2 overflow-hidden">
+                <div className="h-full bg-cyan-500 w-full animate-pulse"></div>
              </div>
           </div>
-          <div className="bg-slate-900/50 border border-slate-800 rounded-lg p-4 flex flex-col gap-1">
-             <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Top Targeted Sectors</span>
-             <div className="flex gap-2 text-xs text-slate-300 mt-1 flex-wrap">
+          
+          <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-xl p-6 flex flex-col gap-2 group hover:border-red-500/30 transition-all duration-300">
+             <span className="text-[10px] text-red-500 uppercase tracking-widest font-black">PEAK_COERCION_TARGET</span>
+             <div className="flex items-baseline gap-3">
+               <span className="text-4xl font-black text-white group-hover:text-red-400 transition-colors">{mostSanctioned.target_country}</span>
+               <span className="text-xs text-slate-500 font-bold tracking-tighter uppercase">[{maxBodies}_BODIES]</span>
+             </div>
+             <div className="w-full h-1 bg-white/5 mt-2 overflow-hidden">
+                <div className="h-full bg-red-500 w-full"></div>
+             </div>
+          </div>
+
+          <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-xl p-6 flex flex-col gap-2 group hover:border-amber-500/30 transition-all duration-300">
+             <span className="text-[10px] text-amber-500 uppercase tracking-widest font-black">CRITICAL_SECTOR_PRESSURE</span>
+             <div className="flex gap-2 text-[10px] text-slate-400 mt-1 flex-wrap font-black">
                {sortedSectors.map(([sec, count]) => (
-                  <span key={sec} className="bg-slate-800 border border-slate-700 px-2 flex items-center gap-1 rounded-sm">
-                    {sec} <span className="text-slate-500">x{count}</span>
+                  <span key={sec} className="bg-black/40 border border-white/5 px-2 py-1 flex items-center gap-2 rounded hover:bg-amber-500/10 hover:text-amber-400 transition-colors">
+                    {sec} <span className="text-slate-600">x{count}</span>
                   </span>
                ))}
+             </div>
+             <div className="w-full h-1 bg-white/5 mt-2 overflow-hidden">
+                <div className="h-full bg-amber-500 w-[75%]"></div>
              </div>
           </div>
         </div>
 
-        <section className="flex-1 w-full relative z-10">
+        <section className="flex-1 w-full pb-20">
           <SanctionsTracker regimes={SANCTIONS_DATA} />
         </section>
 
+      </div>
+
+      {/* Background HUD Decor */}
+      <div className="fixed inset-0 pointer-events-none z-0 opacity-20">
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/5 blur-[150px] rounded-full"></div>
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-red-500/5 blur-[150px] rounded-full"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[1px] bg-white/5"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1px] h-full bg-white/5"></div>
       </div>
     </main>
   );

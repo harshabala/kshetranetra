@@ -1,0 +1,298 @@
+[
+  {
+    "id": "taiwan_crisis",
+    "title": "Taiwan Crisis Response",
+    "context": "Intelligence reports confirm PLA Eastern Theater Command is conducting live-fire exercises within 50km of Taiwan. US 7th Fleet on heightened alert. TSMC semiconductor supply at risk.",
+    "tree": {
+      "question": "China announces large-scale military exercises encircling Taiwan. PLA Navy deploys 3 carrier groups. Your move as Commander, US Indo-Pacific Command?",
+      "options": [
+        {
+          "label": "Deploy carrier strike groups to Philippine Sea",
+          "consequence": "USS Ronald Reagan and USS Abraham Lincoln CSGs reposition to Philippine Sea. Shows resolve but risks PLA interpreting as provocation.",
+          "risk": "medium",
+          "next": {
+            "question": "PLA declares Air Defense Identification Zone over Taiwan Strait. Commercial flights rerouted. PLA fighters buzz US reconnaissance aircraft.",
+            "options": [
+              {
+                "label": "Maintain presence and conduct freedom of navigation",
+                "consequence": "US Navy transits Taiwan Strait with guided-missile destroyer. PLA shadows but does not engage. Tension remains high.",
+                "risk": "medium",
+                "next": {
+                  "question": "PLA initiates amphibious loading operations at ports facing Taiwan. Satellite imagery confirms landing craft preparation.",
+                  "options": [
+                    {
+                      "label": "Activate full defense treaty with Japan and Australia",
+                      "consequence": "QUAD nations mobilize. JSDF deploys to Nansei Islands. Australia sends SSNs. Coalition deterrent posture strengthened.",
+                      "risk": "medium",
+                      "final_outcome": "DIPLOMATIC STANDOFF: Coalition deterrent forces PLA to pause amphibious preparations. Both sides maintain posture for 6 months. Economic damage significant but war averted. Semiconductor supply disrupted 40%."
+                    },
+                    {
+                      "label": "Attempt direct communication with PLA leadership",
+                      "consequence": "Hotline activated. PLA dismisses as internal affair. Limited de-escalation window opens.",
+                      "risk": "low",
+                      "final_outcome": "PARTIAL DE-ESCALATION: Back-channel diplomacy reduces immediate invasion risk. PLA maintains exercises as new normal. Taiwan strait becomes permanently militarized zone. US credibility questioned by allies."
+                    }
+                  ]
+                }
+              },
+              {
+                "label": "Escalate to DEFCON 3 and arm Taiwan with advanced weapons",
+                "consequence": "Emergency arms package including Harpoon missiles and HIMARS delivered to Taiwan. China threatens 'severe consequences'.",
+                "risk": "high",
+                "next": {
+                  "question": "China retaliates by seizing Kinmen/Matsu islands in rapid fait accompli operation. No US personnel involved.",
+                  "options": [
+                    {
+                      "label": "Launch kinetic strike on PLA forces occupying Kinmen",
+                      "consequence": "Direct US-China military engagement. PLA retaliates against US bases in Japan. Conflict escalates rapidly.",
+                      "risk": "high",
+                      "final_outcome": "FULL-SCALE WAR: US-China conflict erupts across Indo-Pacific. Nuclear escalation risk extreme. Global economy collapses. No clear winner after 6 months of conventional fighting. Both sides suffer catastrophic losses."
+                    },
+                    {
+                      "label": "Accept fait accompli and impose maximum economic sanctions",
+                      "consequence": "China consolidates on Kinmen. Global outrage but no military response. Taiwan morale drops.",
+                      "risk": "medium",
+                      "final_outcome": "STRATEGIC DEFEAT: US accepts Chinese territorial gain. Alliance credibility destroyed. Taiwan begins accommodation. China emboldened for future operations. Indo-Pacific order fundamentally altered."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "label": "Pursue immediate diplomatic engagement through ASEAN",
+          "consequence": "ASEAN emergency summit convened. China participates but makes no concessions. Buys time but exercises continue.",
+          "risk": "low",
+          "next": {
+            "question": "Diplomacy stalls. PLA exercises intensify — missile launches bracket Taiwan. TSMC evacuates key personnel.",
+            "options": [
+              {
+                "label": "Propose UN Security Council emergency session",
+                "consequence": "China vetoes any binding resolution. Russia supports China. Session produces only a statement of concern.",
+                "risk": "low",
+                "next": {
+                  "question": "With diplomatic options exhausted, PLA begins quarantine of Taiwan — inspecting all commercial vessels approaching Taiwan ports.",
+                  "options": [
+                    {
+                      "label": "Break quarantine with US Navy escort for commercial vessels",
+                      "consequence": "US destroyers escort cargo ships. PLA Navy confronts but holds fire. Extremely tense standoff at sea.",
+                      "risk": "high",
+                      "final_outcome": "CUBAN MISSILE CRISIS 2.0: Naval standoff continues for 13 days. Back-channel negotiations produce framework: PLA lifts quarantine in exchange for US commitment to reduce arms sales. Fragile peace maintained. World comes closest to great power war since 1962."
+                    },
+                    {
+                      "label": "Accept quarantine and supply Taiwan via airlift only",
+                      "consequence": "Commercial air corridor maintained. Taiwan receives supplies but at greatly reduced capacity. Economy suffers 60% GDP contraction.",
+                      "risk": "medium",
+                      "final_outcome": "SLOW STRANGULATION: Quarantine becomes permanent blockade in all but name. Taiwan economy collapses over 18 months. Eventual forced reunification through economic coercion. US alliance system severely damaged."
+                    }
+                  ]
+                }
+              },
+              {
+                "label": "Covert operation to supply Taiwan with anti-ship missiles",
+                "consequence": "Submarine-delivered weapons reach Taiwan. PLA detects shipment — accuses US of arms smuggling.",
+                "risk": "high",
+                "next": {
+                  "question": "PLA retaliates by cyber-attacking US critical infrastructure — power grids in West Coast affected for 48 hours.",
+                  "options": [
+                    {
+                      "label": "Respond with proportional cyber attack on Chinese infrastructure",
+                      "consequence": "Cyber war escalates. Both sides suffer infrastructure damage. Risk of miscalculation increases.",
+                      "risk": "high",
+                      "final_outcome": "CYBER WAR SPIRAL: Tit-for-tat cyber attacks cripple both economies. Physical conflict avoided but $2T in economic damage. New 'cyber arms control' framework eventually negotiated. Taiwan status remains unresolved."
+                    },
+                    {
+                      "label": "Absorb attack and de-escalate through presidential hotline",
+                      "consequence": "US shows restraint. Presidential call establishes crisis communication channel.",
+                      "risk": "low",
+                      "final_outcome": "MANAGED TENSIONS: Direct leader communication prevents escalation. Both sides step back from brink. New framework for Taiwan communication established but underlying tensions unresolved. Status quo ante restored with increased mutual deterrence."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "kashmir_escalation",
+    "title": "Kashmir Escalation Management",
+    "context": "Major cross-border terrorist attack (Pulwama-style) kills 50 Indian soldiers in Kashmir. Evidence links attack to Pakistan-based militant group. Indian public demands retaliatory action. Both nations are nuclear-armed.",
+    "tree": {
+      "question": "Cross-border terrorist attack in Indian Kashmir kills 50 CRPF personnel. Intelligence confirms Pakistan-based JeM responsibility. You are India's National Security Advisor. Response options?",
+      "options": [
+        {
+          "label": "Surgical airstrikes on JeM camps across LOC",
+          "consequence": "IAF Mirage 2000s strike militant camps in Balakot-style operation. Pakistan air space violated. Limited damage but strong signal sent.",
+          "risk": "medium",
+          "next": {
+            "question": "Pakistan retaliates with PAF strikes near Indian military installations. F-16s cross LOC. Aerial dogfight ensues.",
+            "options": [
+              {
+                "label": "Shoot down PAF aircraft and mobilize strike corps",
+                "consequence": "IAF downs PAF F-16 with R-77 BVR missile. India mobilizes 3 strike corps along international border. Pakistan goes to full alert.",
+                "risk": "high",
+                "next": {
+                  "question": "Pakistan moves tactical nuclear weapons to forward positions. Satellite imagery confirms. US and China urge restraint.",
+                  "options": [
+                    {
+                      "label": "Accept international mediation and de-escalate",
+                      "consequence": "US-China-Russia trilateral pressure forces both sides to stand down. Strike corps return to peacetime positions over 72 hours.",
+                      "risk": "low",
+                      "final_outcome": "MANAGED DE-ESCALATION: International pressure prevents nuclear crisis. Pakistan agrees to visible action against JeM leadership. India claims deterrent victory. Nuclear taboo preserved but barely. Kashmir status unchanged."
+                    },
+                    {
+                      "label": "Continue mobilization — call Pakistan's nuclear bluff",
+                      "consequence": "Indian armored divisions advance to within 10km of international border. Pakistan prepares Nasr tactical nuclear missiles for deployment.",
+                      "risk": "high",
+                      "final_outcome": "NUCLEAR BRINKMANSHIP: World holds breath for 5 days. Back-channel communication prevents worst case. Both sides step back under extreme US/Chinese pressure. UN deploys observers. Incident triggers global nuclear security reforms but fundamental Kashmir dispute remains."
+                    }
+                  ]
+                }
+              },
+              {
+                "label": "Exercise restraint — limit response to defensive posture",
+                "consequence": "India absorbs PAF strikes and calls for emergency UNSC session. International sympathy with India. Pakistan isolated.",
+                "risk": "low",
+                "final_outcome": "DIPLOMATIC VICTORY: India's restraint wins global support. FATF graylists Pakistan. International sanctions pressure on Pakistan. Domestic criticism of Indian government but strategic patience vindicated. Pakistan forced to crack down on militant groups."
+              }
+            ]
+          }
+        },
+        {
+          "label": "Covert special forces operation to eliminate JeM leadership",
+          "consequence": "MARCOS/Para SF teams inserted across LOC via helicopter. Target JeM leadership compound. Mission duration 6 hours.",
+          "risk": "high",
+          "next": {
+            "question": "Operation partially successful — JeM deputy killed but leader escapes. Two Indian operators captured by Pakistan Army.",
+            "options": [
+              {
+                "label": "Deny operation and negotiate through back-channels for return of personnel",
+                "consequence": "India officially denies involvement. Secret negotiations through UAE channel for personnel recovery.",
+                "risk": "medium",
+                "final_outcome": "MESSY OUTCOME: Captured operators returned after 3 weeks via UAE mediation. Operation partially achieves objectives. Pakistan embarrassed by security breach but gains propaganda from captures. Both sides save face through deniability."
+              },
+              {
+                "label": "Acknowledge operation and demand return of personnel as POWs",
+                "consequence": "India claims legitimate counter-terror operation. Pakistan refuses to classify operators as legitimate combatants.",
+                "risk": "medium",
+                "final_outcome": "PROLONGED CRISIS: Operators become political pawns. International court involved. Eventual return after 6 months. Relationship severely damaged. Diplomatic channels frozen for years. Cross-border violence increases."
+              }
+            ]
+          }
+        },
+        {
+          "label": "Economic and diplomatic pressure campaign — Indus Waters Treaty suspension",
+          "consequence": "India threatens to suspend Indus Waters Treaty. All diplomatic channels downgraded. Trade halted. Pakistan faces water crisis.",
+          "risk": "medium",
+          "next": {
+            "question": "Pakistan approaches China and Turkey for support. CPEC becomes flashpoint. Water scarcity threatens Pakistani agriculture.",
+            "options": [
+              {
+                "label": "Maintain pressure until Pakistan dismantles terror infrastructure",
+                "consequence": "6-month economic siege. Pakistan economy contracts 8%. China provides emergency support but demands reforms.",
+                "risk": "medium",
+                "final_outcome": "ECONOMIC COERCION SUCCESS: Pakistan forced to visibly dismantle JeM and LeT camps under Chinese pressure. Treaty reinstated with new water-sharing framework. India achieves strategic objectives without firing a shot. Model for future crises."
+              },
+              {
+                "label": "Negotiate comprehensive peace deal including Kashmir resolution",
+                "consequence": "Backchannel talks expand to include Kashmir status discussions. Both sides make historic concessions.",
+                "risk": "low",
+                "final_outcome": "BREAKTHROUGH DIPLOMACY: Crisis becomes catalyst for comprehensive India-Pakistan peace framework. LOC formalized as international border with special status for both sides of Kashmir. Nobel Peace Prize level achievement but domestic opposition on both sides threatens implementation."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "arctic_dispute",
+    "title": "Arctic Territorial Dispute",
+    "context": "Russian Northern Fleet conducts largest Arctic exercise in decades. New military base on Franz Josef Land operational. Russia claims extended continental shelf under UNCLOS Article 76. Norwegian and Canadian Arctic interests threatened.",
+    "tree": {
+      "question": "Russian military buildup near contested Arctic waters detected. Northern Fleet deploys nuclear submarines and icebreakers to Lomonosov Ridge area. You are NATO Supreme Allied Commander Europe (SACEUR). Options?",
+      "options": [
+        {
+          "label": "Deploy NATO Arctic Response Force to Norwegian Arctic",
+          "consequence": "5,000 NATO troops deploy to Bardufoss, Norway. Nuclear submarine USS Connecticut repositions under Arctic ice. Norway-Finland-Sweden border security enhanced.",
+          "risk": "medium",
+          "next": {
+            "question": "Russia declares 'defensive perimeter' around claimed Arctic waters. Russian submarines detected near GIUK gap. Norway reports GPS jamming near its northern border.",
+            "options": [
+              {
+                "label": "Conduct joint NATO Arctic exercise demonstrating power projection",
+                "consequence": "Exercise Cold Response activated with 30,000 troops from 14 nations. Largest NATO Arctic exercise since Cold War. Clear deterrent signal.",
+                "risk": "medium",
+                "next": {
+                  "question": "Russia responds by declaring live-fire exclusion zone along Northern Sea Route. Commercial shipping deterred. Confrontation at sea risk increases.",
+                  "options": [
+                    {
+                      "label": "Challenge exclusion zone with freedom of navigation transit",
+                      "consequence": "Norwegian Navy frigate transits exclusion zone escorted by US submarine. Russian Navy shadows but does not fire. Both sides claim victory.",
+                      "risk": "high",
+                      "final_outcome": "COLD WAR 2.0 IN ARCTIC: Freedom of navigation established but Russia maintains military presence. Arctic becomes permanently militarized zone. Arms control discussions begin but no agreement. Environmental cooperation suspended. Arctic Council effectively dead."
+                    },
+                    {
+                      "label": "Propose Arctic Demilitarization Treaty through UN",
+                      "consequence": "UN General Assembly discusses Arctic demilitarization. Russia participates but demands recognition of extended continental shelf claims.",
+                      "risk": "low",
+                      "final_outcome": "NEGOTIATED SETTLEMENT: Multi-year negotiations produce Arctic Resource Sharing Framework. Military activities limited by mutual agreement. Russia gains partial continental shelf recognition. NATO maintains deterrent presence. Environmental protections included."
+                    }
+                  ]
+                }
+              },
+              {
+                "label": "Focus on cyber defense and electronic warfare countermeasures",
+                "consequence": "NATO deploys EW units to counter GPS jamming. Cyber defenses hardened. Russian electronic warfare capability mapped and countered.",
+                "risk": "low",
+                "final_outcome": "GRAY ZONE CONTAINMENT: NATO successfully counters Russian hybrid tactics without military escalation. Electronic warfare capabilities improved across alliance. Russia's Arctic activities continue but hybrid operations contained. Status quo maintained with improved NATO EW posture."
+              }
+            ]
+          }
+        },
+        {
+          "label": "Invoke UNCLOS arbitration to challenge Russian claims legally",
+          "consequence": "Norway and Canada jointly challenge Russia's extended shelf claim at International Tribunal for the Law of the Sea. Legal process begins.",
+          "risk": "low",
+          "next": {
+            "question": "While legal proceedings continue, Russia accelerates military construction on contested islands. New airfields and radar stations become operational.",
+            "options": [
+              {
+                "label": "Impose economic sanctions on Russian Arctic energy projects",
+                "consequence": "EU and US sanction Russian Arctic LNG and oil projects. Major Western companies divest. Russia turns to China for Arctic development.",
+                "risk": "medium",
+                "next": {
+                  "question": "China deploys research vessels to Arctic under partnership with Russia. Chinese icebreaker operates near Norwegian waters for first time.",
+                  "options": [
+                    {
+                      "label": "Expand sanctions to include Chinese Arctic entities",
+                      "consequence": "Sanctions war escalates. China retaliates against Western companies. Global supply chains disrupted.",
+                      "risk": "high",
+                      "final_outcome": "ECONOMIC COLD WAR: Sanctions spiral affects global economy. Arctic becomes divided between Western and Sino-Russian spheres. Resource development stalls on both sides. Environmental damage from uncoordinated exploitation. Economic blocs harden."
+                    },
+                    {
+                      "label": "Engage China separately to prevent Sino-Russian Arctic alliance",
+                      "consequence": "Back-channel diplomacy with Beijing separates Chinese Arctic interests from Russian military agenda.",
+                      "risk": "low",
+                      "final_outcome": "WEDGE STRATEGY SUCCESS: China agrees to independent Arctic scientific cooperation with West. Russia loses hoped-for Chinese military partnership in Arctic. Compromise framework emerges with shared resource zones and environmental protections."
+                    }
+                  ]
+                }
+              },
+              {
+                "label": "Match Russian buildup with permanent NATO Arctic bases",
+                "consequence": "NATO establishes permanent bases in Norwegian Svalbard and Canadian Resolute Bay. Strategic competition intensifies.",
+                "risk": "high",
+                "final_outcome": "MILITARIZED ARCTIC: Both sides establish permanent military infrastructure across Arctic. Arms race in extreme conditions. Environmental damage from construction. Neither side gains decisive advantage. New iron curtain descends on Arctic."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

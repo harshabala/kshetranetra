@@ -1,349 +1,191 @@
-"use client";
+'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { EventDetail } from "@/lib/types";
+import React, { useState, useMemo } from 'react';
 
-const typeColors: Record<string, string> = {
-  combat: "text-kn-hostile",
-  movement: "text-kn-highlight",
-  diplomatic: "text-kn-neutral",
-  supply: "text-kn-warning",
-  naval: "text-kn-info",
-  cyber: "text-kn-friendly",
+interface GeoEvent {
+  id: string; date: string; title: string;
+  category: 'conflict' | 'diplomacy' | 'military_exercise' | 'arms_deal' | 'sanctions' | 'nuclear' | 'cyber_attack' | 'territorial_dispute' | 'humanitarian' | 'technology';
+  region: string; countries_involved: string[]; summary: string;
+  impact_assessment: { military: string; diplomatic: string; economic: string };
+  severity: number; sources: string[]; related_flashpoints: string[];
+}
+
+interface Props { events: GeoEvent[]; }
+
+const CAT_ICONS: Record<string, string> = {
+  conflict: '⚔️', diplomacy: '🤝', military_exercise: '🎯', arms_deal: '🛡️',
+  sanctions: '🚫', nuclear: '☢️', cyber_attack: '💻', territorial_dispute: '🗺️',
+  humanitarian: '🏥', technology: '🔬'
 };
 
-type FilterCategory = "MILITARY" | "DIPLOMATIC" | "ECONOMIC" | "INTELLIGENCE" | "HUMANITARIAN";
-
-const FILTER_CATEGORIES: FilterCategory[] = [
-  "MILITARY",
-  "DIPLOMATIC",
-  "ECONOMIC",
-  "INTELLIGENCE",
-  "HUMANITARIAN",
-];
-
-const categoryKeywords: Record<FilterCategory, string[]> = {
-  MILITARY: ["combat", "military", "attack", "strike", "troops", "forces", "weapon", "missile", "naval", "army", "navy", "air force", "artillery", "infantry", "battalion", "brigade", "deployment", "offensive", "defensive", "movement"],
-  DIPLOMATIC: ["diplomatic", "diplomacy", "treaty", "agreement", "negotiation", "ambassador", "summit", "alliance", "sanction", "resolution", "ceasefire", "peace"],
-  ECONOMIC: ["economic", "economy", "trade", "supply", "sanction", "embargo", "financial", "market", "oil", "energy", "infrastructure", "blockade", "commerce"],
-  INTELLIGENCE: ["intelligence", "cyber", "espionage", "surveillance", "reconnaissance", "intercept", "covert", "classified", "signal", "radar", "satellite"],
-  HUMANITARIAN: ["humanitarian", "civilian", "refugee", "evacuation", "aid", "relief", "medical", "casualty", "crisis", "displacement"],
+const CAT_COLORS: Record<string, string> = {
+  conflict: '#ef4444', diplomacy: '#3b82f6', military_exercise: '#a855f7', arms_deal: '#f59e0b',
+  sanctions: '#f97316', nuclear: '#dc2626', cyber_attack: '#06b6d4', territorial_dispute: '#8b5cf6',
+  humanitarian: '#22c55e', technology: '#6366f1'
 };
 
-function categorizeEvent(event: EventDetail): FilterCategory[] {
-  const text = `${event.event_type} ${event.description} ${event.actors.join(" ")}`.toLowerCase();
-  const matched: FilterCategory[] = [];
-  for (const category of FILTER_CATEGORIES) {
-    if (categoryKeywords[category].some((kw) => text.includes(kw))) {
-      matched.push(category);
-    }
-  }
-  return matched.length > 0 ? matched : ["MILITARY"];
-}
+const FLAGS: Record<string, string> = {
+  USA:'🇺🇸',CHN:'🇨🇳',RUS:'🇷🇺',IND:'🇮🇳',PAK:'🇵🇰',ISR:'🇮🇱',GBR:'🇬🇧',FRA:'🇫🇷',JPN:'🇯🇵',
+  KOR:'🇰🇷',UKR:'🇺🇦',IRN:'🇮🇷',TUR:'🇹🇷',TWN:'🇹🇼',PRK:'🇰🇵',SYR:'🇸🇾',LBN:'🇱🇧',JOR:'🇯🇴',
+  YEM:'🇾🇪',SDN:'🇸🇩',NER:'🇳🇪',MLI:'🇲🇱',BFA:'🇧🇫',ARM:'🇦🇲',AZE:'🇦🇿',PHL:'🇵🇭',
+  AUS:'🇦🇺',NOR:'🇳🇴',CAN:'🇨🇦',FIN:'🇫🇮',SWE:'🇸🇪',DNK:'🇩🇰',BRA:'🇧🇷',ZAF:'🇿🇦',
+  EGY:'🇪🇬',ETH:'🇪🇹',ARE:'🇦🇪',SAU:'🇸🇦',AFG:'🇦🇫',TCD:'🇹🇩',EU:'🇪🇺',NATO:'NATO',
+  DEU:'🇩🇪',IRQ:'🇮🇶'
+};
 
-function matchesSearch(event: EventDetail, search: string, simTime: string): boolean {
-  if (!search) return true;
-  const lower = search.toLowerCase();
+type SortBy = 'newest' | 'severity' | 'region';
+
+const ALL_CATEGORIES = ['conflict','diplomacy','military_exercise','arms_deal','sanctions','nuclear','cyber_attack','territorial_dispute','humanitarian','technology'] as const;
+
+export const EventFeed: React.FC<Props> = ({ events }) => {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [impactTab, setImpactTab] = useState<'military'|'diplomatic'|'economic'>('military');
+  const [catFilter, setCatFilter] = useState<Set<string>>(new Set(ALL_CATEGORIES));
+  const [regionFilter, setRegionFilter] = useState('ALL');
+  const [severityMin, setSeverityMin] = useState(1);
+  const [sortBy, setSortBy] = useState<SortBy>('newest');
+
+  const regions = useMemo(() => ['ALL', ...Array.from(new Set(events.map(e => e.region)))], [events]);
+
+  const filtered = useMemo(() => {
+    let f = events.filter(e => catFilter.has(e.category) && e.severity >= severityMin && (regionFilter === 'ALL' || e.region === regionFilter));
+    if (sortBy === 'newest') f.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    else if (sortBy === 'severity') f.sort((a, b) => b.severity - a.severity);
+    else f.sort((a, b) => a.region.localeCompare(b.region));
+    return f;
+  }, [events, catFilter, severityMin, regionFilter, sortBy]);
+
+  const catCounts = useMemo(() => {
+    const c: Record<string, number> = {};
+    events.forEach(e => { c[e.category] = (c[e.category] || 0) + 1; });
+    return c;
+  }, [events]);
+  const maxCatCount = Math.max(...Object.values(catCounts), 1);
+
+  const toggleCat = (cat: string) => {
+    const next = new Set(catFilter);
+    next.has(cat) ? next.delete(cat) : next.add(cat);
+    setCatFilter(next);
+  };
+
   return (
-    event.description.toLowerCase().includes(lower) ||
-    event.event_type.toLowerCase().includes(lower) ||
-    event.actors.some((a) => a.toLowerCase().includes(lower)) ||
-    simTime.toLowerCase().includes(lower)
-  );
-}
-
-function HighlightedText({ text, search }: { text: string; search: string }) {
-  if (!search) return <>{text}</>;
-  const lower = text.toLowerCase();
-  const searchLower = search.toLowerCase();
-  const idx = lower.indexOf(searchLower);
-  if (idx === -1) return <>{text}</>;
-
-  const parts: React.ReactNode[] = [];
-  let cursor = 0;
-  let pos = idx;
-  let key = 0;
-
-  while (pos !== -1 && cursor < text.length) {
-    if (pos > cursor) {
-      parts.push(<span key={key++}>{text.slice(cursor, pos)}</span>);
-    }
-    parts.push(
-      <span key={key++} className="font-bold text-[#00ff41]">
-        {text.slice(pos, pos + search.length)}
-      </span>,
-    );
-    cursor = pos + search.length;
-    pos = lower.indexOf(searchLower, cursor);
-  }
-
-  if (cursor < text.length) {
-    parts.push(<span key={key++}>{text.slice(cursor)}</span>);
-  }
-
-  return <>{parts}</>;
-}
-
-const ITEM_HEIGHT = 80; // estimated height per event card in px
-const BUFFER_COUNT = 5; // extra items to render above/below viewport
-const VIRTUAL_THRESHOLD = 50; // virtualize when event count exceeds this
-
-function EventCard({
-  event,
-  simTime,
-  search,
-}: {
-  event: EventDetail;
-  simTime: string;
-  search: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-3 py-3">
-      <div className="flex items-start gap-3 text-xs">
-        <span
-          className={`mt-1 h-2 w-2 shrink-0 rounded-full ${typeColors[event.event_type]?.replace("text-", "bg-") || "bg-gray-500"}`}
-        />
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`font-mono text-[10px] tracking-[0.2em] ${typeColors[event.event_type] || "text-gray-500"}`}
-            >
-              <HighlightedText text={event.event_type.toUpperCase()} search={search} />
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.2em] text-gray-600">{simTime}</span>
-          </div>
-          <p className="mt-2 text-sm leading-6 text-gray-300">
-            <HighlightedText text={event.description} search={search} />
-          </p>
+    <div className="flex h-full gap-4 font-mono text-slate-300">
+      {/* Filter Sidebar */}
+      <div className="w-52 shrink-0 space-y-4 bg-[#0A0A0F] border border-slate-800 rounded-lg p-3 overflow-y-auto">
+        <div>
+          <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-2">Category</span>
+          {ALL_CATEGORIES.map(cat => (
+            <label key={cat} className="flex items-center gap-1.5 mb-1 cursor-pointer text-[9px]">
+              <input type="checkbox" checked={catFilter.has(cat)} onChange={() => toggleCat(cat)} className="accent-cyan-500 w-3 h-3" />
+              <span>{CAT_ICONS[cat]}</span>
+              <span className="text-slate-400 capitalize">{cat.replace(/_/g, ' ')}</span>
+              <span className="ml-auto text-slate-700">{catCounts[cat] || 0}</span>
+            </label>
+          ))}
         </div>
-      </div>
-    </div>
-  );
-}
-
-function VirtualEventList({
-  events,
-  simTime,
-  search,
-}: {
-  events: EventDetail[];
-  simTime: string;
-  search: string;
-}) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [scrollTop, setScrollTop] = useState(0);
-
-  const handleScroll = useCallback(() => {
-    if (scrollRef.current) {
-      setScrollTop(scrollRef.current.scrollTop);
-    }
-  }, []);
-
-  // For small lists, render all items normally (no virtualization overhead)
-  if (events.length <= VIRTUAL_THRESHOLD) {
-    return (
-      <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto p-0" style={{ maxHeight: "100%" }}>
-        {events.length === 0 ? (
-          <p className="py-4 text-center font-mono text-[10px] tracking-[0.2em] text-gray-600">
-            NO MATCHING EVENTS
-          </p>
-        ) : (
-          events.map((event, i) => (
-            <EventCard key={i} event={event} simTime={simTime} search={search} />
-          ))
-        )}
-      </div>
-    );
-  }
-
-  // Virtual scroll for large lists
-  const containerHeight = scrollRef.current?.clientHeight || 400;
-  const totalHeight = events.length * ITEM_HEIGHT;
-  const startIndex = Math.max(0, Math.floor(scrollTop / ITEM_HEIGHT) - BUFFER_COUNT);
-  const visibleCount = Math.ceil(containerHeight / ITEM_HEIGHT) + BUFFER_COUNT * 2;
-  const endIndex = Math.min(events.length, startIndex + visibleCount);
-  const offsetTop = startIndex * ITEM_HEIGHT;
-
-  return (
-    <div
-      ref={scrollRef}
-      className="flex-1 overflow-y-auto"
-      style={{ maxHeight: "100%" }}
-      onScroll={handleScroll}
-    >
-      <div style={{ height: totalHeight, position: "relative" }}>
-        <div style={{ position: "absolute", top: offsetTop, left: 0, right: 0 }} className="space-y-2">
-          {events.slice(startIndex, endIndex).map((event, i) => (
-            <EventCard key={startIndex + i} event={event} simTime={simTime} search={search} />
+        <div>
+          <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-1">Region</span>
+          <select value={regionFilter} onChange={e => setRegionFilter(e.target.value)}
+            className="w-full bg-slate-950 border border-slate-800 text-[9px] text-white px-2 py-1 rounded">
+            {regions.map(r => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </div>
+        <div>
+          <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-1">Min Severity: {severityMin}</span>
+          <input type="range" min={1} max={10} value={severityMin} onChange={e => setSeverityMin(+e.target.value)}
+            className="w-full accent-cyan-500 h-1" />
+        </div>
+        <div>
+          <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-1">Sort By</span>
+          {(['newest','severity','region'] as SortBy[]).map(s => (
+            <button key={s} onClick={() => setSortBy(s)}
+              className={`block w-full text-left text-[9px] px-2 py-1 rounded mb-0.5 ${sortBy === s ? 'bg-cyan-900/30 text-cyan-400' : 'text-slate-600 hover:text-white'}`}>
+              {s.charAt(0).toUpperCase() + s.slice(1)}
+            </button>
+          ))}
+        </div>
+        {/* Mini bar chart */}
+        <div>
+          <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-2">Distribution</span>
+          {ALL_CATEGORIES.map(cat => (
+            <div key={cat} className="flex items-center gap-1 mb-1">
+              <span className="text-[7px] w-16 truncate text-slate-600 capitalize">{cat.replace(/_/g,' ')}</span>
+              <div className="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                <div className="h-full rounded-full" style={{ width: `${((catCounts[cat] || 0) / maxCatCount) * 100}%`, backgroundColor: CAT_COLORS[cat] }} />
+              </div>
+            </div>
           ))}
         </div>
       </div>
-    </div>
-  );
-}
 
-export default function EventFeed({ events, simTime }: { events: EventDetail[]; simTime: string }) {
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [activeFilters, setActiveFilters] = useState<Set<FilterCategory>>(new Set());
-  const [sortNewestFirst, setSortNewestFirst] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Debounce search input
-  useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      setDebouncedSearch(searchInput);
-    }, 300);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, [searchInput]);
-
-  const handleClearSearch = useCallback(() => {
-    setSearchInput("");
-    setDebouncedSearch("");
-  }, []);
-
-  const toggleFilter = useCallback((category: FilterCategory) => {
-    setActiveFilters((prev) => {
-      const next = new Set(prev);
-      if (next.has(category)) {
-        next.delete(category);
-      } else {
-        next.add(category);
-      }
-      return next;
-    });
-  }, []);
-
-  const clearFilters = useCallback(() => {
-    setActiveFilters(new Set());
-  }, []);
-
-  const filteredEvents = useMemo(() => {
-    let result = events.filter((event) => {
-      // Search filter
-      if (debouncedSearch && !matchesSearch(event, debouncedSearch, simTime)) {
-        return false;
-      }
-      // Category filter (OR logic)
-      if (activeFilters.size > 0) {
-        const cats = categorizeEvent(event);
-        if (!cats.some((c) => activeFilters.has(c))) {
-          return false;
-        }
-      }
-      return true;
-    });
-
-    // Sort
-    if (sortNewestFirst) {
-      result = [...result].reverse();
-    }
-
-    return result;
-  }, [events, debouncedSearch, simTime, activeFilters, sortNewestFirst]);
-
-  const filterCategoryColors: Record<FilterCategory, string> = {
-    MILITARY: "border-kn-hostile/40 text-kn-hostile",
-    DIPLOMATIC: "border-kn-neutral/40 text-kn-neutral",
-    ECONOMIC: "border-kn-warning/40 text-kn-warning",
-    INTELLIGENCE: "border-kn-friendly/40 text-kn-friendly",
-    HUMANITARIAN: "border-kn-info/40 text-kn-info",
-  };
-
-  const filterCategoryActiveColors: Record<FilterCategory, string> = {
-    MILITARY: "border-kn-hostile/60 bg-kn-hostile/15 text-kn-hostile shadow-[0_0_6px_rgba(255,0,0,0.2)]",
-    DIPLOMATIC: "border-kn-neutral/60 bg-kn-neutral/15 text-kn-neutral shadow-[0_0_6px_rgba(128,128,128,0.2)]",
-    ECONOMIC: "border-kn-warning/60 bg-kn-warning/15 text-kn-warning shadow-[0_0_6px_rgba(255,191,0,0.2)]",
-    INTELLIGENCE: "border-kn-friendly/60 bg-kn-friendly/15 text-kn-friendly shadow-[0_0_6px_rgba(0,255,0,0.2)]",
-    HUMANITARIAN: "border-kn-info/60 bg-kn-info/15 text-kn-info shadow-[0_0_6px_rgba(0,128,255,0.2)]",
-  };
-
-  const hasActiveFilters = activeFilters.size > 0 || debouncedSearch.length > 0;
-
-  return (
-    <div className="hud-panel rounded-none border-0 border-t border-white/10 bg-black/20 p-3">
-      {/* Header */}
-      <div className="mb-2 flex items-center justify-between">
-        <p className="hud-kicker text-kn-warning">Event Stream</p>
-        <div className="flex items-center gap-3">
-          {hasActiveFilters && (
-            <span className="font-mono text-[9px] tracking-[0.2em] text-[#00ff41]">
-              {filteredEvents.length} / {events.length} EVENTS
-            </span>
-          )}
-          <span className="font-mono text-[10px] tracking-[0.2em] text-gray-500">{simTime}</span>
-        </div>
-      </div>
-
-      {/* Search bar */}
-      <div className="relative mb-2">
-        <input
-          type="text"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="SEARCH EVENTS..."
-          className="w-full rounded border border-[#00ff41]/30 bg-black/60 px-3 py-1.5 font-mono text-[10px] tracking-[0.15em] text-[#00ff41] placeholder-[#00ff41]/30 outline-none focus:border-[#00ff41]/60 focus:shadow-[0_0_8px_rgba(0,255,65,0.15)]"
-        />
-        {searchInput && (
-          <button
-            type="button"
-            onClick={handleClearSearch}
-            className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[10px] text-[#00ff41]/50 hover:text-[#00ff41] transition-colors"
-          >
-            X
-          </button>
-        )}
-      </div>
-
-      {/* Filter chips + sort toggle */}
-      <div className="mb-2 flex items-center gap-1.5 flex-wrap">
-        <button
-          type="button"
-          onClick={clearFilters}
-          className={`rounded-full border px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] transition ${
-            activeFilters.size === 0
-              ? "border-[#00ff41]/60 bg-[#00ff41]/15 text-[#00ff41] shadow-[0_0_6px_rgba(0,255,65,0.2)]"
-              : "border-white/15 text-gray-500 hover:text-gray-300"
-          }`}
-        >
-          ALL
-        </button>
-        {FILTER_CATEGORIES.map((cat) => {
-          const isActive = activeFilters.has(cat);
+      {/* Event Feed */}
+      <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+        <div className="text-[9px] text-slate-600 mb-2">{filtered.length} events</div>
+        {filtered.map(evt => {
+          const isBreaking = evt.severity >= 9;
+          const isExpanded = expanded === evt.id;
           return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => toggleFilter(cat)}
-              className={`rounded-full border px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] transition ${
-                isActive ? filterCategoryActiveColors[cat] : `${filterCategoryColors[cat]} hover:bg-white/5`
-              }`}
-            >
-              {cat}
-            </button>
+            <div key={evt.id} onClick={() => { setExpanded(isExpanded ? null : evt.id); setImpactTab('military'); }}
+              className={`p-3 bg-[#0A0A0F] border rounded-lg cursor-pointer transition-all hover:border-slate-600 ${isBreaking ? 'border-red-800/60' : 'border-slate-800/60'}`}>
+              <div className="flex items-start gap-3">
+                <div className="text-center shrink-0">
+                  <span className="text-[8px] text-slate-600 block">{new Date(evt.date).toLocaleDateString('en-US', { month: 'short' })}</span>
+                  <span className="text-sm font-black text-white">{new Date(evt.date).getDate()}</span>
+                  <span className="text-[8px] text-slate-700 block">{new Date(evt.date).getFullYear()}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-sm">{CAT_ICONS[evt.category]}</span>
+                    {isBreaking && (
+                      <span className="text-[7px] font-black text-red-400 bg-red-950/30 border border-red-800 px-1.5 py-0.5 rounded animate-pulse">BREAKING</span>
+                    )}
+                    <span className="text-[7px] text-slate-600 uppercase">{evt.region}</span>
+                  </div>
+                  <h4 className="text-[11px] font-black text-white leading-tight mb-1">{evt.title}</h4>
+                  <p className={`text-[9px] text-slate-500 leading-relaxed ${isExpanded ? '' : 'line-clamp-2'}`}>{evt.summary}</p>
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
+                    {evt.countries_involved.slice(0, 6).map(c => (
+                      <span key={c} className="text-[8px] bg-slate-900 px-1 py-0.5 rounded">{FLAGS[c] || c} {c}</span>
+                    ))}
+                    {evt.countries_involved.length > 6 && <span className="text-[7px] text-slate-700">+{evt.countries_involved.length - 6}</span>}
+                  </div>
+                </div>
+                <div className="shrink-0 flex flex-col items-end gap-1">
+                  <div className="flex gap-[1px]">
+                    {Array.from({ length: 10 }, (_, i) => (
+                      <div key={i} className={`w-1.5 h-3 rounded-sm ${i < evt.severity ? (evt.severity >= 9 ? 'bg-red-500' : evt.severity >= 7 ? 'bg-orange-500' : evt.severity >= 4 ? 'bg-yellow-500' : 'bg-green-500') : 'bg-slate-900'}`} />
+                    ))}
+                  </div>
+                  <span className="text-[8px] text-slate-700">{evt.severity}/10</span>
+                </div>
+              </div>
+              {isExpanded && (
+                <div className="mt-3 pt-3 border-t border-slate-800/50">
+                  <div className="flex gap-1 mb-2">
+                    {(['military','diplomatic','economic'] as const).map(tab => (
+                      <button key={tab} onClick={e => { e.stopPropagation(); setImpactTab(tab); }}
+                        className={`px-2 py-1 text-[8px] font-black uppercase rounded ${impactTab === tab ? 'bg-cyan-900/30 text-cyan-400 border border-cyan-800' : 'text-slate-600 border border-slate-800'}`}>
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[9px] text-slate-400 leading-relaxed">{evt.impact_assessment[impactTab]}</p>
+                  <div className="flex gap-1 mt-2 flex-wrap">
+                    {evt.related_flashpoints.map(fp => (
+                      <span key={fp} className="text-[7px] text-amber-600 bg-amber-950/20 border border-amber-900/30 px-1.5 py-0.5 rounded">{fp}</span>
+                    ))}
+                  </div>
+                  <div className="flex gap-1 mt-1">
+                    {evt.sources.map(s => (
+                      <span key={s} className="text-[7px] text-slate-700">[{s}]</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           );
         })}
-        <div className="ml-auto">
-          <button
-            type="button"
-            onClick={() => setSortNewestFirst((prev) => !prev)}
-            className="rounded-full border border-white/15 px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] text-gray-400 hover:text-gray-200 hover:border-white/30 transition"
-            title={sortNewestFirst ? "Showing newest first" : "Showing oldest first"}
-          >
-            {sortNewestFirst ? "NEWEST" : "OLDEST"}
-          </button>
-        </div>
       </div>
-
-      {/* Event list */}
-      <VirtualEventList
-        events={filteredEvents}
-        simTime={simTime}
-        search={debouncedSearch}
-      />
     </div>
   );
-}
+};

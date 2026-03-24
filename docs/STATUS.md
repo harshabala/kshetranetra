@@ -1,7 +1,7 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-03-22
+2026-03-23
 
 ## Current State
 MVP v4 with analytics, heatmaps, comparison tools, onboarding, and performance optimizations. On top of v3 (admin refresh, news/conflict persistence, command palette, scenario cloning), this iteration adds: analytics dashboard with CSS charts, heatmap overlay on tactical map via leaflet.heat, multi-scenario comparison page with side-by-side analysis, guided first-run onboarding overlay, error boundaries for fault isolation, dynamic imports for heavy components, and virtual scrolling for large event lists.
@@ -94,6 +94,97 @@ MVP v4 with analytics, heatmaps, comparison tools, onboarding, and performance o
 - [x] DrawingLayer frontend component with Leaflet rendering
 - [x] Draw mode toolbar with shape selector, preview, label + color picker form
 - [x] Backend verification: 142 tests passing (including 6 drawing tests)
+
+- [x] Sanctions & Economic Warfare Module
+  - Backend: `backend/app/seed/sanctions_regimes.json` seed data for 8 major sanctioned entities.
+  - Frontend Component: `SanctionsTracker.tsx` with severity indicators, impact gauges, and interactive timeline.
+  - Page: `/sanctions` dashboard with hardcoded real-world data and aggregate summary stats.
+
+- [x] Global Event Monitor
+  - Seed data: 40 real geopolitical events from 2024-2025 with military/diplomatic/economic impact assessments.
+  - EventFeed: Filterable/sortable event feed with severity bars, BREAKING badges, and expandable impact tabs.
+  - WorldClock: 8-timezone SVG analog clocks with day/night indication and second-by-second updates.
+  - ThreatAssessment: DHS-style regional threat dashboard with 5-category gauges and trend arrows.
+  - Events page `/events` with two-panel layout integrating all three components.
+
+- [x] Space Domain Awareness
+  - Seed data: 30 military satellites with NORAD IDs and orbital parameters.
+  - SatelliteTracker: Animated SVG orbital display with concentric LEO/MEO/GEO rings, country-colored dots, and click-to-inspect details.
+  - Space page `/space` with stats bar, satellite tracker, and space warfare doctrine brief.
+
+- [x] Strategic World Map
+  - PoliticalMap: Schematic SVG world map with 30 positioned countries, alliance connection lines, military strength sizing, and hover tooltips.
+  - World map page `/world-map` with alliance summary table showing budgets and personnel.
+
+- [x] Scenario Builder & Wargaming Suite
+  - ScenarioBuilder: 6-step wizard (Theater → Belligerents → Forces → Objectives → Constraints → Review) with 5 preset scenarios.
+  - AfterActionReport: Classified document format with force tables, event timelines, and lessons learned.
+  - DecisionTree: Interactive branching with risk cards, breadcrumbs, path visualization, and cumulative risk analysis.
+  - WargameLog: Tabletop-style log with SVG dice faces, type-colored entries, and actor filtering.
+  - RulesOfEngagement: ROE panel with level banners, target/restriction lists, and nuclear release authority.
+  - CampaignTracker: Gantt chart, objective checklists, circular resource gauges, and daily log.
+  - Seed data: 3 strategic decision trees (Taiwan, Kashmir, Arctic) with 4 levels of branching.
+  - Pages: `/scenario-builder`, `/aar` (4 real war AARs), `/decision-game`.
+
+- [x] UI Utilities & Reusable Components
+  - KeyboardShortcutsModal: Grouped shortcuts with styled key caps, backdrop blur, Esc dismiss.
+  - DataExporter: JSON/CSV/TXT download with clipboard copy and toast notification.
+  - Minimap: SVG world outline with colored feature dots and center crosshair.
+  - SystemMonitor: 8 API status checks, memory bar, WebSocket count, uptime counter, version info.
+  - Breadcrumbs: next/link breadcrumb trail with active page highlighting.
+  - FilterBar: Select, multiselect, range, search inputs with active count badge and clear all.
+  - StatCard: Compact dashboard card with trend arrows and accent colors.
+  - TabNavigation: Underline tabs with icons, badges, and smooth transitions.
+  - `militaryUtils.ts`: Time formatting, NATO phonetic, country lookup, haversine, force ratio, callsigns.
+  - `simulationUtils.ts`: Dice rolls, Lanchester attrition, event generation, supply consumption, BDA, weather modifiers.
+
+- [x] Reconnaissance & Surveillance Module
+  - Recon page: 20-observation feed, 12 AD systems overlay, Taiwan Strait intel brief.
+  - Mission Planning Center: MissionPlanner + 5 after-action reports.
+  - Electronic Warfare Ops: 8 spectrum bands, 6 EW assets, 4 threats, doctrine brief.
+
+- [x] Global Force Inventory
+  - Seed data: 30 military units, 50 weapons systems, air/naval/army inventories for 10 countries.
+  - ForceInventoryBrowser: Country selector, branch tabs, compare mode, equipment search.
+  - Force browser page `/force-browser` with global stats and country quick-cards.
+
+- [x] War Simulation Engine
+  - Turn-based orchestrator with weighted-random event generation, force attrition, and victory conditions.
+  - NATO ORBAT tree with expandable corps/division hierarchy and military unit symbols.
+  - Logistics dashboard with circular stockpile gauges, supply line status, and resupply timelines.
+  - Communications log with priority/classification filtering and channel status indicators.
+  - Air Defense SVG overlay with concentric range rings and coverage gap analysis.
+  - Intelligence Briefing format with MLCOA/MDCOA callouts and NATO A-F source reliability.
+  - Live Reconnaissance Feed with threat-level strips and confidence badges.
+  - Mission Planner with drag-reorder phases, asset assignment, and auto risk calculator.
+  - Electronic Warfare display with spectrum bars, compass rose, and EMCON level selector.
+  - Tabbed simulation page (`/simulation`) with India vs Pakistan ORBAT scenario data.
+
+- [x] Terrain & Global Bases Module
+  - Terrain Profiling: 15 tactical theater profiles with elevation variance SVGs and mobility coefficients.
+  - Global Installation Registry: 40 major military bases with precise coordinates, strategic roles, and capacity tracking.
+  - Weather Impact Engine: Heuristic assessment of ground/air/naval operability based on atmospheric conditions.
+  - Interactive Panels: `TerrainAnalyzer`, `GlobalBasesPanel`, and `WeatherImpact` HUD components.
+
+- [x] Strategic Intelligence API
+  - Sanctions Router: REST endpoints for regime data, country filtering, and imposer-based classification.
+  - History Router: REST endpoints for 12 conflicts, theater-based search, and aggregated key lessons.
+  - Country Profiling Router: Unified API aggregating economic, nuclear, cyber, and equipment data from multiple seed sources.
+  - Diplomacy Router: Strategic bilateral relationship API with ally/hostile lookup capabilities.
+  - Strategic Calculator Router: Force comparison engine with ratio analysis and alliance (NATO/CSTO) modeling.
+  - Integrated with `main.py` app lifecycle.
+
+- [x] Strategic Analysis Module
+  - Escalation Ladder: 10-level vertical visualization with DEFCON 5→1 mapping and pulse animations.
+  - Diplomacy Panel: Bilateral relationship matrix monitoring 20 major power pairs with trade and treaty tracking.
+  - Strategic Calculator: Military force balance tool with 10-country database and Lanchester's Square Law modeling.
+  - AI Advisor: Mock strategic chat interface with heuristic-based response simulations.
+  - Pages: `/calculator` and `/diplomacy` dashboards integrating all strategic tools.
+
+- [x] Historical Precedents Module
+  - Backend: `backend/app/seed/historical_conflicts.json` containing detailed tactical intelligence on 12 major conflicts (1967-2023).
+  - Frontend Component: `ConflictTimeline.tsx` with decade-based color coding, tactical logs, and kinetic turning points.
+  - Page: `/history` analytics dashboard with aggregate casualty statistics and strategic parallel tracking.
 
 - [x] Error boundaries (ErrorBoundary class component) wrapping Globe, TacticalMap, EventFeed, ChatPanel, EventTimeline, and application layout
 - [x] HUD-styled LoadingFallback component for Suspense/dynamic loading states

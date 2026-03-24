@@ -21,6 +21,11 @@ from app.routers import wargames as wargames_router
 from app.routers import intel as intel_router
 from app.routers import theaters as theaters_router
 from app.routers import alliances_data as alliances_data_router
+from app.routers import sanctions as sanctions_router
+from app.routers import history as history_router
+from app.routers import countries as countries_router
+from app.routers import diplomacy as diplomacy_router
+from app.routers import calculator as calculator_router
 from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
 from app.services.enrichment_scheduler import run_refresh
@@ -119,6 +124,11 @@ app.include_router(wargames_router.router)
 app.include_router(intel_router.router)
 app.include_router(theaters_router.router)
 app.include_router(alliances_data_router.router)
+app.include_router(sanctions_router.router)
+app.include_router(history_router.router)
+app.include_router(countries_router.router)
+app.include_router(diplomacy_router.router)
+app.include_router(calculator_router.router)
 
 
 @app.get("/api/health")
