@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from typing import List, Optional
 
 router = APIRouter(
-    prefix="/api/history",
+    prefix="/history",
     tags=["history"]
 )
 

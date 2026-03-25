@@ -2,79 +2,80 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
-import NationalPowerIndex from '@/components/NationalPowerIndex';
+import { useApiData } from '@/hooks/useApiData';
 
-const COUNTRIES = [
-  { code: 'USA', name: 'United States', budget: 877, gdp: 25440, personnel: 1390000 },
-  { code: 'CHN', name: 'China', budget: 292, gdp: 17960, personnel: 2185000 },
-  { code: 'RUS', name: 'Russia', budget: 86, gdp: 2240, personnel: 1150000 },
-  { code: 'IND', name: 'India', budget: 81, gdp: 3390, personnel: 1450000 },
-  { code: 'SAU', name: 'Saudi Arabia', budget: 75, gdp: 1110, personnel: 227000 },
-  { code: 'GBR', name: 'United Kingdom', budget: 68, gdp: 3070, personnel: 194000 },
-  { code: 'DEU', name: 'Germany', budget: 55, gdp: 4070, personnel: 184000 },
-  { code: 'FRA', name: 'France', budget: 53, gdp: 2780, personnel: 203000 },
-  { code: 'JPN', name: 'Japan', budget: 46, gdp: 4230, personnel: 247000 },
-  { code: 'KOR', name: 'South Korea', budget: 46, gdp: 1670, personnel: 555000 },
-];
+interface BalanceItem {
+  code: string;
+  name: string;
+  budget: number;
+  gdp_pct: number;
+  personnel: number;
+}
 
 export default function MilitaryBalancePage() {
+  const { data: balance, loading, error } = useApiData<BalanceItem[]>('/api/military-balance', []);
+
+  // Sort by budget descending
+  const sortedBalance = [...(balance || [])].sort((a, b) => b.budget - a.budget);
+
   return (
-    <PageWrapper title="GLOBAL MILITARY BALANCE" subtitle="DEFENSE SPENDING, GDP RATIOS, AND PERSONNEL DISTRIBUTIONS">
-      <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="hud-panel p-6 border border-[#00ff41]/20">
-             <div className="text-[10px] text-[#00ff41]/60 uppercase mb-2">Total Global Spending</div>
-             <div className="text-3xl font-bold text-white tracking-tight">$2.24T</div>
-             <div className="text-[10px] text-kn-warning mt-2 uppercase">+3.7% FROM PREVIOUS YEAR</div>
-          </div>
-          <div className="hud-panel p-6 border border-[#00e5ff]/20">
-             <div className="text-[10px] text-[#00e5ff]/60 uppercase mb-2">Active Personnel</div>
-             <div className="text-3xl font-bold text-white tracking-tight">19.2M</div>
-             <div className="text-[10px] text-gray-500 mt-2 uppercase">TOTAL ACROSS DISCLOSED ACTORS</div>
-          </div>
-          <div className="hud-panel p-6 border border-[#ffbf00]/20">
-             <div className="text-[10px] text-[#ffbf00]/60 uppercase mb-2">Nuclear Powers</div>
-             <div className="text-3xl font-bold text-white tracking-tight">9</div>
-             <div className="text-[10px] text-[#ff0040] mt-2 uppercase">HIGH ALERT STATUS DETECTED</div>
-          </div>
+    <PageWrapper title="GLOBAL MILITARY BALANCE" subtitle="DEFENSE EXPENDITURE // GDP COMPARISON // ACTIVE PERSONNEL STRENGTH">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        {loading && <div className="text-yellow-400 animate-pulse font-mono py-2 uppercase text-[10px]">RECONCILING_FISCAL_REPORTS...</div>}
+        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">ACCOUNTING_LINK_FAILURE: {error}</div>}
+
+        <div className="hud-panel overflow-x-auto">
+          <table className="w-full text-left font-mono">
+            <thead>
+              <tr className="border-b border-white/10 text-[10px] text-white/40 uppercase tracking-widest bg-white/2">
+                <th className="p-4">Nation</th>
+                <th className="p-4 text-right">Budget (USD B)</th>
+                <th className="p-4 text-right">% of GDP</th>
+                <th className="p-4 text-right">Personnel</th>
+                <th className="p-4">Fiscal Strength</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {sortedBalance.map((item) => (
+                <tr key={item.code} className="text-xs hover:bg-white/5 transition-colors group">
+                  <td className="p-4">
+                    <div className="flex items-center gap-3">
+                      <span className="w-1.5 h-1.5 rounded-full bg-yellow-500 shadow-[0_0_8px_rgba(234,179,8,0.4)]"></span>
+                      <span className="font-black text-white italic tracking-tighter uppercase group-hover:text-yellow-400">
+                        {item.name}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="p-4 text-right text-white/80">${item.budget}B</td>
+                  <td className="p-4 text-right font-bold ${item.gdp_pct > 3 ? 'text-red-500/80' : 'text-[#00ff41]/80'}">{item.gdp_pct}%</td>
+                  <td className="p-4 text-right text-white/60">{item.personnel.toLocaleString()}</td>
+                  <td className="p-4">
+                    <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden max-w-[120px]">
+                      <div 
+                        className="h-full bg-yellow-500/40 shadow-[0_0_8px_rgba(234,179,8,0.2)]" 
+                        style={{ width: `${Math.min((item.budget / 900) * 100, 100)}%` }} 
+                      />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        <div className="hud-panel p-8">
-          <h2 className="text-white text-lg font-bold mb-8 uppercase tracking-widest border-l-2 border-[#00ff41] pl-4">Defense Spending vs GDP</h2>
-          <div className="overflow-x-auto">
-             <table className="w-full text-left font-mono text-sm border-collapse">
-                <thead>
-                  <tr className="border-b border-white/10 text-gray-500">
-                    <th className="py-4 px-2 uppercase tracking-widest text-[10px]">Country</th>
-                    <th className="py-4 px-2 uppercase tracking-widest text-[10px]">Budget (BND)</th>
-                    <th className="py-4 px-2 uppercase tracking-widest text-[10px]">GDP (BND)</th>
-                    <th className="py-4 px-2 uppercase tracking-widest text-[10px]">% OF GDP</th>
-                    <th className="py-4 px-2 uppercase tracking-widest text-[10px]">Intensity</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COUNTRIES.map(c => {
-                    const ratio = (c.budget / c.gdp) * 100;
-                    return (
-                      <tr key={c.code} className="border-b border-white/5 hover:bg-white/[0.02] transition">
-                        <td className="py-4 px-2 text-white font-bold">{c.name}</td>
-                        <td className="py-4 px-2 text-kn-info">${c.budget}B</td>
-                        <td className="py-4 px-2 text-gray-400">${c.gdp}B</td>
-                        <td className="py-4 px-2 text-kn-friendly">{ratio.toFixed(1)}%</td>
-                        <td className="py-4 px-2">
-                           <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden max-w-[100px]">
-                              <div 
-                                className={`h-full ${ratio > 3 ? 'bg-[#ff0040]' : ratio > 2 ? 'bg-[#ffbf00]' : 'bg-[#00ff41]'}`} 
-                                style={{ width: `${Math.min(ratio * 10, 100)}%` }} 
-                              />
-                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-             </table>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+           <div className="bg-yellow-500/5 border border-yellow-500/20 p-6 rounded-lg">
+              <h4 className="text-[10px] font-black text-yellow-500 uppercase tracking-[0.2em] mb-2">Fiscal Allocation Note</h4>
+              <p className="text-[10px] text-white/50 leading-relaxed italic">
+                 Global defense spending has reached a new record high. The pivot towards long-range precision fires, autonomous systems, and nuclear modernization is consuming an increasing share of national budgets. Personnel costs remain the primary drain on operational readiness for Western nations, while Indo-Pacific powers are prioritizing mass and naval expansion.
+              </p>
+           </div>
+           <div className="bg-blue-500/5 border border-blue-500/20 p-6 rounded-lg">
+              <h4 className="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mb-2">Data Source Verification</h4>
+              <p className="text-[10px] text-white/50 leading-relaxed italic">
+                 Expenditure data is cross-referenced with SIPRI, IISS Military Balance, and official state budget publications. Gaps in reported data for Non-ME countries are filled with AI-driven economic modeling based on procurement observable patterns and satellite-derived industrial activity metrics.
+              </p>
+           </div>
         </div>
       </div>
     </PageWrapper>

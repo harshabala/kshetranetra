@@ -5,7 +5,9 @@ import PageWrapper from '@/components/PageWrapper';
 import DefconResponsePanel from '@/components/DefconResponsePanel';
 import GlobalResponseTimeline from '@/components/GlobalResponseTimeline';
 
-const systemsData = [
+import { useApiData } from '@/hooks/useApiData';
+
+const FALLBACK_SYSTEMS = [
   {
     "system_name": "DEFCON",
     "origin": "USA",
@@ -44,19 +46,25 @@ const systemsData = [
 ];
 
 export default function DefconPage() {
+  const { data: systemsData, loading, error } = useApiData<any[]>('/api/alerts', FALLBACK_SYSTEMS);
+  const { data: timelineData } = useApiData<any[]>('/api/global-response/timeline', []);
+
   return (
     <PageWrapper title="READY STATE" subtitle="GLOBAL READINESS POSTURE & INTER-GOVERNMENTAL ALERT MAPPING">
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
+        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_GLOBAL_POSTURE...</div>}
+        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">UPLINK_SYNC_FAILURE: {error}</div>}
+
         <div className="bg-[#ffbf00]/5 border border-[#ffbf00]/20 p-5 text-[#ffbf00] text-[11px] leading-relaxed uppercase font-mono">
           <span className="font-black block mb-2 tracking-widest leading-none text-white">// PROTOCOL NOTICE</span>
           DEFCON status is determined by the Joint Chiefs of Staff. Display reflects estimated real-time posture shifts based on intercepted SIGINT and public military movement declarations.
         </div>
 
-        <DefconResponsePanel systems={systemsData as any} />
+        <DefconResponsePanel systems={(systemsData || FALLBACK_SYSTEMS) as any} />
 
         <div className="pt-8 border-t border-white/10 grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
-            <GlobalResponseTimeline />
+            <GlobalResponseTimeline events={timelineData || undefined} />
           </div>
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-white uppercase tracking-widest leading-none">System Cross-Compatibility</h4>

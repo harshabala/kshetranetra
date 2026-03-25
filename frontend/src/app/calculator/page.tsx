@@ -3,56 +3,58 @@
 import React from 'react';
 import { StrategicCalculator } from '@/components/StrategicCalculator';
 import { AIAdvisor } from '@/components/AIAdvisor';
+import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
+
+const FALLBACK_DATA = {
+  nato_personnel: "3.4M PERSONNEL",
+  csto_personnel: "1.2M PERSONNEL",
+  nato_budget: "1124.5B",
+  csto_budget: "109.0B",
+  advisor_info: "Advisor uses heuristic modeling based on Lanchester's Square Law. Quality multipliers are derived from national defense spending and technological indices."
+};
 
 export default function CalculatorPage() {
+  const { data, loading, error } = useApiData<any>('/api/calculator', FALLBACK_DATA);
+
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-8 font-mono">
-      <div className="border-b border-slate-800 pb-8 flex justify-between items-end">
-        <div>
-          <div className="text-blue-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Tactical Ops</div>
-          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">
-            Strategic Force Calculator
-          </h1>
-          <p className="text-slate-500 text-sm mt-2 max-w-2xl italic">
-            Analyze global force balances and combat power ratios using Lanchester's Square Law modeling. 
-            Assess theater-level dominance and escalation triggers.
-          </p>
-        </div>
-        <div className="hidden lg:block text-right">
-          <div className="text-[10px] text-slate-700 font-bold uppercase mb-1">Compute Node: TRIDENT_V4</div>
-          <div className="text-xs text-blue-900 font-black">STABILITY: 98.4%</div>
-        </div>
-      </div>
+    <PageWrapper title="STRATEGIC FORCE CALCULATOR" subtitle="TACTICAL OPERATIONS AND COMBAT POWER MODELING">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">INITIALIZING_COMPUTE_NODE...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-8">
-          <div className="bg-slate-900/20 p-4 border border-slate-800 rounded-sm">
-            <h3 className="text-xs font-bold text-slate-500 uppercase mb-4 py-1 px-2 border-l-2 border-blue-500 bg-blue-500/5">Primary Comparison: NATO vs CSTO (Simulation)</h3>
+          <div className="bg-[#111] p-4 border border-white/5 rounded-lg">
+            <h3 className="text-[10px] font-black text-white/30 uppercase mb-4 py-1 px-2 border-l-2 border-[#00e5ff] bg-[#00e5ff]/5 tracking-widest">Primary Comparison: NATO vs CSTO (Simulated)</h3>
             <StrategicCalculator />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-             <div className="p-4 bg-slate-900/40 border border-slate-800 flex flex-col justify-center">
-                <span className="text-[10px] text-slate-500 uppercase">NATO Combined Force (Active)</span>
-                <span className="text-2xl font-black text-blue-500">3.4M PERSONNEL</span>
+             <div className="p-6 bg-[#111] border border-white/5 rounded-lg flex flex-col justify-center">
+                <span className="text-[10px] text-white/30 uppercase font-black tracking-widest mb-1">NATO Combined Force (Active)</span>
+                <span className="text-2xl font-black text-[#00e5ff]">{data?.nato_personnel || FALLBACK_DATA.nato_personnel}</span>
              </div>
-             <div className="p-4 bg-slate-900/40 border border-slate-800 flex flex-col justify-center">
-                <span className="text-[10px] text-slate-500 uppercase">CSTO Combined Force (Active)</span>
-                <span className="text-2xl font-black text-red-500">1.2M PERSONNEL</span>
+             <div className="p-6 bg-[#111] border border-white/5 rounded-lg flex flex-col justify-center">
+                <span className="text-[10px] text-white/30 uppercase font-black tracking-widest mb-1">CSTO Combined Force (Active)</span>
+                <span className="text-2xl font-black text-[#ff0040]">{data?.csto_personnel || FALLBACK_DATA.csto_personnel}</span>
              </div>
           </div>
         </div>
 
         <div className="space-y-6">
-          <h3 className="text-xs font-bold text-slate-500 uppercase flex items-center gap-2">
-            <span className="w-1 h-3 bg-emerald-500" /> Strategic Advisor Chat
+          <h3 className="text-[10px] font-black text-white/30 uppercase flex items-center gap-2 tracking-widest">
+            <span className="w-1.5 h-3 bg-[#00ff41]" /> Strategic Advisor Interface
           </h3>
           <AIAdvisor />
-          <div className="p-4 bg-slate-900/50 border border-slate-800 rounded text-[10px] text-slate-500 leading-relaxed uppercase">
-            <span className="text-emerald-500 font-bold">INFO:</span> Advisor uses heuristic modeling based on Lanchester's Square Law. Quality multipliers are derived from national defense spending and technological indices. Accuracy may vary in asymmetrical unconventional warfare scenarios.
+          <div className="p-5 bg-[#111] border border-white/5 rounded-lg text-[10px] text-white/40 leading-relaxed uppercase font-mono">
+            <span className="text-[#00ff41] font-black mr-2">ADVISOR_LOG:</span> 
+            {data?.advisor_info || FALLBACK_DATA.advisor_info}
+            <div className="mt-3 pt-3 border-t border-white/5 text-[9px] text-white/20">
+              STABILITY: 98.4% | NODE: TRIDENT_V4
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }

@@ -1,0 +1,57 @@
+[
+  {
+    "system_name": "Krasukha-4",
+    "country": "RUS",
+    "type": "Mobile Ground-Based Jammer",
+    "role": "Broadband Electronic Attack",
+    "target_domain": ["AWACS", "Imaging Satellites", "Low-Earth Orbit Satellites"],
+    "max_range_km": 300,
+    "platform": "KamAZ-6350 8x8 truck",
+    "status": "Operational / Combat Proven",
+    "description": "Designed to neutralize Low-Earth Orbit (LEO) spy satellites, ground-based radars and airborne radars."
+  },
+  {
+    "system_name": "AN/ALQ-249(V)1 NGJ-MB",
+    "country": "USA",
+    "type": "Podded Jammer",
+    "role": "Mid-Band Airborne Electronic Attack",
+    "target_domain": ["High-Frequency Fire Control Radars", "C2 Links"],
+    "max_range_km": 150,
+    "platform": "EA-18G Growler",
+    "status": "Initial Operational Capability",
+    "description": "Next Generation Jammer for the EA-18G, providing significantly increased EIRP and processing power."
+  },
+  {
+    "system_name": "EA-H / Unit 8200 Systems",
+    "country": "ISR",
+    "type": "Integrated SIGINT/EW Suite",
+    "role": "Precision Signal Interdiction",
+    "target_domain": ["Tactical Radios", "Cellular Networks", "UAV C2"],
+    "max_range_km": 100,
+    "platform": "Various (Fixed & Mobile)",
+    "status": "Operational",
+    "description": "Advanced Israeli systems capable of high-fidelity signal manipulation and 'man-in-the-middle' interdiction."
+  },
+  {
+    "system_name": "ASN-301",
+    "country": "CHN",
+    "type": "Loitering Anti-Radiation Munition",
+    "role": "Electronic Destruction",
+    "target_domain": ["Search Radars", "SAM Fire Control"],
+    "max_range_km": 280,
+    "platform": "Truck-mounted canisters",
+    "status": "Deployment",
+    "description": "Reverse-engineered or derivative of the Israeli Harpy, designed to hunt and destroy radar emitters."
+  },
+  {
+    "system_name": "Himalaya EW Suite",
+    "country": "IND",
+    "type": "Integrated Fighter EW",
+    "role": "Self-Protection / Offensive Jamming",
+    "target_domain": ["X-Band Radars", "Missile Seekers"],
+    "max_range_km": 50,
+    "platform": "Tejas Mk1A / Mk2",
+    "status": "In Trials",
+    "description": "Indigenous EW suite providing DRFM-based jamming and high-sensitivity threat detection."
+  }
+]

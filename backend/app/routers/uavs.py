@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/uavs", tags=["UAVs"])
+router = APIRouter(prefix="/uavs", tags=["UAVs"])
 
 SEED_FILE = "app/seed/uav_database.json"
 

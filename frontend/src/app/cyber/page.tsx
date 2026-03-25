@@ -3,8 +3,9 @@
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import CyberThreatFrontend from '@/components/CyberThreatFrontend';
+import { useApiData } from '@/hooks/useApiData';
 
-const cyberData = [
+const FALLBACK_DATA = [
   {
     "country": "USA",
     "cyber_command": "USCYBERCOM",
@@ -53,8 +54,13 @@ const cyberData = [
 ];
 
 export default function CyberPage() {
+  const { data: cyberData, loading, error } = useApiData<any[]>('/api/cyber', FALLBACK_DATA);
+
   return (
     <PageWrapper title="CYBER DOMAIN" subtitle="FIFTH DIMENSION WARFARE // NETWORK EXPLOITATION & PERSISTENCE">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">SCRUBBING_BITSTREAM...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">NETWORK_ERROR: {error}</div>}
+
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="bg-[#00e5ff]/5 border border-[#00e5ff]/20 p-4 text-[#00e5ff] text-[10px] leading-relaxed uppercase relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-2 text-white/10 text-4xl animate-pulse">010101</div>
@@ -62,7 +68,7 @@ export default function CyberPage() {
           Persistent Advanced Threat (APT) activity detected across trans-continental fiber backbones. Critical infrastructure sectors (Energy, Finance) remain under sustained probing.
         </div>
 
-        <CyberThreatFrontend capabilities={cyberData} />
+        {cyberData && <CyberThreatFrontend capabilities={cyberData} />}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="p-4 border border-white/5 bg-[#0a0a0a]">

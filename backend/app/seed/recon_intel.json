@@ -1,0 +1,47 @@
+{
+  "recon_feeds": [
+    { "id": "r1", "source": "SATELLITE", "timestamp": "2024-03-15T08:00Z", "location": "Taiwan Strait", "observation": "PLA naval exercise detected — 12 surface combatants and 3 submarine contacts moving southeast from Fujian coast.", "confidence": 92, "image_available": true, "threat_level": "critical" },
+    { "id": "r2", "source": "DRONE", "timestamp": "2024-03-15T07:45Z", "location": "Donbas, Ukraine", "observation": "New trench system under construction along T-0504 highway. Estimated battalion-sized defensive position.", "confidence": 88, "image_available": true, "threat_level": "high" },
+    { "id": "r3", "source": "SIGINT", "timestamp": "2024-03-15T07:30Z", "location": "Kaliningrad", "observation": "Increased encrypted radio traffic from Baltiysk naval base. Pattern consistent with fleet sortie preparation.", "confidence": 75, "image_available": false, "threat_level": "high" },
+    { "id": "r4", "source": "GROUND_SENSOR", "timestamp": "2024-03-15T07:15Z", "location": "Korean DMZ", "observation": "Seismic activity detected near Tunnel #5 area. Possible underground construction or expansion.", "confidence": 60, "image_available": false, "threat_level": "medium" },
+    { "id": "r5", "source": "AIRCRAFT", "timestamp": "2024-03-15T07:00Z", "location": "South China Sea", "observation": "P-8A Poseidon detected Chinese submarine surfacing near Mischief Reef. Type 094 SSBN confirmed.", "confidence": 95, "image_available": true, "threat_level": "critical" },
+    { "id": "r6", "source": "CYBER", "timestamp": "2024-03-15T06:45Z", "location": "Tehran, Iran", "observation": "Unusual data exfiltration from IRGC C2 network. Possible operational planning documents accessed.", "confidence": 65, "image_available": false, "threat_level": "medium" },
+    { "id": "r7", "source": "SATELLITE", "timestamp": "2024-03-15T06:30Z", "location": "Natanz, Iran", "observation": "New construction activity at Natanz underground facility. Earthmoving equipment and concrete trucks observed.", "confidence": 90, "image_available": true, "threat_level": "high" },
+    { "id": "r8", "source": "DRONE", "timestamp": "2024-03-15T06:15Z", "location": "Sahel Region", "observation": "Convoy of 8 technicals moving south from Kidal. Armed occupants, likely JNIM militants.", "confidence": 82, "image_available": true, "threat_level": "medium" },
+    { "id": "r9", "source": "GROUND_SENSOR", "timestamp": "2024-03-15T06:00Z", "location": "India-China LAC", "observation": "Vehicle movement detected near Depsang Plains. Estimated 15-20 military trucks heading northwest.", "confidence": 70, "image_available": false, "threat_level": "medium" },
+    { "id": "r10", "source": "SATELLITE", "timestamp": "2024-03-15T05:45Z", "location": "Hainan Island", "observation": "Two Type 055 destroyers departed Yulin naval base. Course: southeast toward Paracel Islands.", "confidence": 94, "image_available": true, "threat_level": "high" }
+  ],
+  "air_defense_systems": [
+    { "name": "S-400 Triumph", "type": "Long-Range SAM", "country": "RUS", "lat": 55.7, "lng": 37.6, "range_km": 400, "altitude_ceiling_m": 30000, "targets_tracked": 80, "missiles_ready": 384, "status": "active" },
+    { "name": "S-400 (India)", "type": "Long-Range SAM", "country": "IND", "lat": 28.6, "lng": 77.2, "range_km": 400, "altitude_ceiling_m": 30000, "targets_tracked": 40, "missiles_ready": 96, "status": "active" },
+    { "name": "Patriot PAC-3", "type": "Long-Range SAM", "country": "USA", "lat": 24.7, "lng": 46.7, "range_km": 160, "altitude_ceiling_m": 24000, "targets_tracked": 50, "missiles_ready": 64, "status": "active" },
+    { "name": "Iron Dome", "type": "Short-Range C-RAM", "country": "ISR", "lat": 32.0, "lng": 34.8, "range_km": 70, "altitude_ceiling_m": 10000, "targets_tracked": 200, "missiles_ready": 60, "status": "active" }
+  ],
+  "theater_briefs": {
+    "taiwan": {
+      "classification": "TOP SECRET//SCI",
+      "date": "152300Z MAR 2024",
+      "theater": "TAIWAN STRAIT / WESTERN PACIFIC",
+      "situation": {
+        "friendly_forces": "US 7th Fleet (CVN-76 Reagan CSG) operating in Philippine Sea. JSDF maritime forces on heightened alert. ROCAF at DEFCON-3 equivalent. 2x USAF bomber task forces on Guam.",
+        "enemy_forces": "PLA Eastern Theater Command conducting Exercise 'Joint Sword-24C'. 42 PLAN vessels including 2x Type 055 destroyers, 1x Type 003 carrier (Fujian). PLAAF generating 200+ sorties/day across strait median line. PLARF DF-21D TELs dispersed along Fujian coast.",
+        "terrain_weather": "Taiwan Strait: 180km width, shallow continental shelf. Current weather: NE monsoon, sea state 3-4, visibility 8km. Cloud ceiling 2000m. Favorable for amphibious ops window closes in 6 weeks."
+      },
+      "assessment": {
+        "enemy_intent": "PLA seeks to establish coercive deterrence capability while testing ROCAF/USN response times. Current exercise exceeds previous Median Line violations in scale and duration.",
+        "enemy_capability": "PLA has assembled sufficient naval/air/missile forces for a blockade operation. Full amphibious invasion capability requires additional 30-60 days of force generation and sealift assembly.",
+        "most_likely_course_of_action": "PLA will continue escalatory exercises through April, conduct live-fire drills near Kinmen, and practice blockade procedures. De-escalation likely after demonstrating capability, unless provoked.",
+        "most_dangerous_course_of_action": "Surprise seizure of Kinmen/Matsu offshore islands as fait accompli, coupled with A2/AD bubble preventing US intervention. Would establish new status quo without full-scale invasion.",
+        "confidence": "moderate"
+      },
+      "collection_sources": [
+        { "type": "SIGINT", "reliability": "B", "summary": "Intercepted PLA Eastern Theater Command orders indicating exercise extension through April 15. Communications discipline has tightened significantly." },
+        { "type": "IMINT", "reliability": "A", "summary": "Satellite imagery confirms 42 PLAN vessels in exercise area. 6 LST/LPDs observed at Xiamen — anomalous for routine exercises." }
+      ],
+      "recommendations": [
+        "Surge ISR assets to maintain 24/7 coverage of PLAN assembly areas and PLARF TEL dispersal zones.",
+        "Coordinate with ROCAF to maintain discreet combat air patrols without provoking escalation."
+      ]
+    }
+  }
+}

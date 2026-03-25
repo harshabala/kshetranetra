@@ -3,9 +3,24 @@ from pydantic import BaseModel
 from typing import List, Dict
 
 router = APIRouter(
-    prefix="/api/calculator",
+    prefix="/calculator",
     tags=["calculator"]
 )
+
+# ... existing code ...
+
+@router.get("/")
+async def get_calculator_summary():
+    """Retrieve summary military data for the front-page calculator stats (NATO/CSTO)."""
+    nato = combine_forces(NATO_MEMBERS)
+    csto = combine_forces(CSTO_MEMBERS)
+    return {
+        "nato_personnel": f"{nato['personnel'] / 1000000:.1f}M",
+        "csto_personnel": f"{csto['personnel'] / 1000000:.1f}M",
+        "nato_budget": f"{nato['budget']:.1f}B",
+        "csto_budget": f"{csto['budget']:.1f}B",
+        "advisor_info": "Advisor uses heuristic modeling based on Lanchester's Square Law."
+    }
 
 class CompareRequest(BaseModel):
     side_a: List[str]

@@ -4,20 +4,47 @@ import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import CyberAttackMap from '@/components/CyberAttackMap';
 
+import { useApiData } from '@/hooks/useApiData';
+
+interface CyberIncident {
+  id: string;
+  target: string;
+  actor: string;
+  severity: string;
+  status: string;
+  type: string;
+  timestamp: string;
+}
+
 export default function CyberWarfarePage() {
+  const { data: incidents, loading: loadingIncidents } = useApiData<CyberIncident[]>('/api/cyber/incidents', []);
+  const { data: capabilities, loading: loadingCaps } = useApiData<any[]>('/api/cyber', []);
+
+  const stats = [
+    { label: 'ACTIVE THREATS', value: (incidents || []).length.toString(), color: '#ff0040' },
+    { label: 'CRITICAL SEVERITY', value: (incidents || []).filter(i => i.severity === 'Critical').length.toString(), color: '#ffbf00' },
+    { label: 'TOP ACTOR', value: (incidents || []).reduce((acc: any, i) => {
+        const actor = i.actor.split(' (')[0] || 'UNK';
+        acc[actor] = (acc[actor] || 0) + 1;
+        return acc;
+      }, {} as any) instanceof Object ? Object.entries((incidents || []).reduce((acc: any, i) => {
+        const actor = i.actor.split(' (')[0] || 'UNK';
+        acc[actor] = (acc[actor] || 0) + 1;
+        return acc;
+      }, {})).sort((a: any, b: any) => b[1] - a[1])[0]?.[0] || 'NONE' : 'NONE', color: '#00e5ff' },
+    { label: 'SYSTEM HEALTH', value: '92%', color: '#00ff41' },
+  ];
+
   return (
     <PageWrapper title="CYBER WARFARE OPERATIONS" subtitle="OFFENSIVE & DEFENSIVE OPERATION PLANNING">
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {[
-            { label: 'ACTIVE THREATS', value: '12', color: '#ff0040' },
-            { label: 'CRITICAL SEVERITY', value: '5', color: '#ffbf00' },
-            { label: 'TOP ACTOR', value: 'APT-41', color: '#00e5ff' },
-            { label: 'SYSTEM HEALTH', value: '92%', color: '#00ff41' },
-          ].map((s) => (
-            <div key={s.label} className="hud-panel p-6 border border-white/10 text-center">
-              <div className="text-[10px] text-gray-500 tracking-widest uppercase mb-2">{s.label}</div>
-              <div className="text-2xl font-bold font-mono" style={{ color: s.color }}>{s.value}</div>
+        {(loadingIncidents || loadingCaps) && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_WARFARE_MATRIX...</div>}
+        
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 tracking-widest font-mono">
+          {stats.map((s) => (
+            <div key={s.label} className="bg-black/40 p-6 border border-white/10 text-center">
+              <div className="text-[10px] text-gray-500 uppercase mb-2 leading-none">{s.label}</div>
+              <div className="text-2xl font-bold italic" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>

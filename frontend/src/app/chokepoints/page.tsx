@@ -1,74 +1,68 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
+import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-interface Chokepoint { name: string; location: string; daily_traffic_vessels: number; oil_flow_mbpd: number; width_km: number; controlling_powers: string[]; threats: string[]; strategic_importance: string; }
-
-const CHOKEPOINTS: Chokepoint[] = [
-  { name: 'Strait of Hormuz', location: 'Persian Gulf → Arabian Sea', daily_traffic_vessels: 80, oil_flow_mbpd: 21, width_km: 54, controlling_powers: ['IRN', 'OMN'], threats: ['Iranian IRGC fast boats', 'Mine warfare', 'Anti-ship missiles', 'Drone swarms'], strategic_importance: '21% of global oil supply. Closure would cause global energy crisis. US 5th Fleet operates here.' },
-  { name: 'Strait of Malacca', location: 'Indian Ocean → South China Sea', daily_traffic_vessels: 200, oil_flow_mbpd: 16, width_km: 2.8, controlling_powers: ['SGP', 'MYS', 'IDN'], threats: ['Piracy', 'Chinese naval expansion', 'Terrorism', 'congestion'], strategic_importance: 'Shortest sea route between Indian and Pacific Oceans. 25% of global trade. China\'s "Malacca Dilemma."' },
-  { name: 'Suez Canal', location: 'Mediterranean → Red Sea', daily_traffic_vessels: 55, oil_flow_mbpd: 5.5, width_km: 0.3, controlling_powers: ['EGY'], threats: ['Houthi Red Sea attacks', 'Terrorist attack', 'Blockage (Ever Given 2021)'], strategic_importance: '12% of global trade. Alternative is 10-day detour around Africa. Houthi attacks diverted 50%+ of traffic in 2024.' },
-  { name: 'Bab el-Mandeb', location: 'Red Sea → Gulf of Aden', daily_traffic_vessels: 55, oil_flow_mbpd: 6.2, width_km: 29, controlling_powers: ['DJI', 'YEM', 'ERI'], threats: ['Houthi anti-ship missiles', 'Drone attacks', 'Piracy', 'Naval mines'], strategic_importance: 'Gateway to Suez Canal. Houthi attacks in 2023-24 disrupted global shipping. US/UK conducted strikes.' },
-  { name: 'South China Sea', location: 'Pacific Ocean', daily_traffic_vessels: 300, oil_flow_mbpd: 14, width_km: 1000, controlling_powers: ['CHN (claimed)', 'PHL', 'VNM', 'MYS', 'BRN', 'TWN'], threats: ['Chinese militarized islands', 'PLA Navy patrols', 'Gray zone operations', 'EEZ disputes'], strategic_importance: '$3.4T in trade annually. Chinese artificial islands with runways and missile batteries. US FONOPS challenge claims.' },
-  { name: 'Taiwan Strait', location: 'East China Sea → South China Sea', daily_traffic_vessels: 150, oil_flow_mbpd: 5, width_km: 130, controlling_powers: ['TWN', 'CHN (claimed)'], threats: ['PLA military pressure', 'Blockade scenario', 'Missile tests'], strategic_importance: 'Semiconductor supply chain (TSMC). Chinese reunification threat. US strategic ambiguity policy.' },
-  { name: 'Danish Straits', location: 'North Sea → Baltic Sea', daily_traffic_vessels: 120, oil_flow_mbpd: 3.2, width_km: 4, controlling_powers: ['DNK', 'SWE'], threats: ['Russian submarine activity', 'Sabotage (Nord Stream)', 'Hybrid warfare'], strategic_importance: 'Only access to Baltic Sea for Russian Navy. NATO now controls both sides with Finland and Sweden joining.' },
-  { name: 'Panama Canal', location: 'Atlantic → Pacific', daily_traffic_vessels: 40, oil_flow_mbpd: 0.9, width_km: 0.2, controlling_powers: ['PAN'], threats: ['Drought (2023-24 restrictions)', 'Chinese influence', 'Climate change'], strategic_importance: 'US strategic interest since 1903. Drought reduced daily transits from 40 to 22 in 2024. Alternative to Suez for Asia-US trade.' },
-];
+interface Chokepoint {
+  id: string;
+  name: string;
+  location: string;
+  type: string;
+  strategic_value: string;
+  threat_level: 'High' | 'Moderate' | 'Low';
+  daily_transit_volume: string;
+}
 
 export default function ChokepointsPage() {
-  const [selectedChoke, setSelectedChoke] = useState<Chokepoint | null>(null);
-  const maxOil = 21;
+  const { data: chokepoints, loading, error } = useApiData<Chokepoint[]>('/api/chokepoints', []);
 
   return (
-    <div style={{ background: '#000d1a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      <h1 style={{ color: '#0088ff', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>MARITIME CHOKEPOINTS</h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>Strategic maritime passages and their vulnerabilities</p>
+    <PageWrapper title="MARITIME CHOKEPOINTS" subtitle="STRATEGIC WATERWAYS // TRANSIT BLOCKADE MONITORING // ENERGY FLOW VULNERABILITIES">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        {loading && <div className="text-blue-400 animate-pulse font-mono py-2 uppercase text-[10px]">VERIFYING_WATERWAY_STATUS...</div>}
+        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">CHOKEPOINT_LINK_FAILURE: {error}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
-        {[
-          { label: 'CHOKEPOINTS', value: CHOKEPOINTS.length, color: '#0088ff' },
-          { label: 'TOTAL OIL FLOW', value: `${CHOKEPOINTS.reduce((s, c) => s + c.oil_flow_mbpd, 0).toFixed(1)} mbpd`, color: '#ff8800' },
-          { label: 'DAILY VESSELS', value: CHOKEPOINTS.reduce((s, c) => s + c.daily_traffic_vessels, 0).toLocaleString(), color: '#00ff41' },
-        ].map((s) => (
-          <div key={s.label} style={{ background: '#001a33', border: '1px solid #0088ff15', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
-            <div style={{ color: s.color, fontSize: 20, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ display: 'grid', gap: 12 }}>
-        {CHOKEPOINTS.map((choke) => {
-          const isSelected = selectedChoke?.name === choke.name;
-          const oilPct = (choke.oil_flow_mbpd / maxOil) * 100;
-          return (
-            <div key={choke.name} onClick={() => setSelectedChoke(isSelected ? null : choke)} style={{ background: '#001a33', border: '1px solid #0088ff22', borderRadius: 8, padding: 16, cursor: 'pointer' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ color: '#e0e0e0', fontSize: 14, fontWeight: 'bold' }}>⚓ {choke.name}</span>
-                <span style={{ color: '#888', fontSize: 10 }}>{choke.location}</span>
-              </div>
-              <div style={{ display: 'flex', gap: 16, fontSize: 10, color: '#888', marginBottom: 6 }}>
-                <span>Oil: <span style={{ color: '#ff8800' }}>{choke.oil_flow_mbpd} mbpd</span></span>
-                <span>Vessels: <span style={{ color: '#00e5ff' }}>{choke.daily_traffic_vessels}/day</span></span>
-                <span>Width: <span style={{ color: '#ffbf00' }}>{choke.width_km} km</span></span>
-              </div>
-              <div style={{ background: '#000d1a', borderRadius: 3, height: 6, overflow: 'hidden' }}>
-                <div style={{ width: `${oilPct}%`, height: '100%', background: '#ff880088', borderRadius: 3 }} />
-              </div>
-              {isSelected && (
-                <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #ffffff08' }}>
-                  <div style={{ color: '#ff0040', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>THREATS</div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
-                    {choke.threats.map((t) => <span key={t} style={{ background: '#ff004011', color: '#ff0040', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{t}</span>)}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {(chokepoints || []).map((cp) => (
+            <div key={cp.id} className="hud-panel p-6 space-y-4 border border-blue-500/20 hover:border-blue-500/50 transition-all group bg-[#080a0d]">
+               <div className="flex justify-between items-start">
+                  <div className="space-y-1">
+                    <div className="text-[8px] text-white/30 uppercase font-black">{cp.type}</div>
+                    <h3 className="text-lg font-black text-white italic tracking-tighter uppercase group-hover:text-blue-400 transition-colors leading-none">
+                      {cp.name}
+                    </h3>
+                    <div className="text-[10px] text-blue-500/60 font-mono uppercase tracking-[0.2em]">{cp.location}</div>
                   </div>
-                  <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{choke.strategic_importance}</div>
-                  <div style={{ color: '#555', fontSize: 10, marginTop: 6 }}>Controlling: <span style={{ color: '#00ff41' }}>{choke.controlling_powers.join(', ')}</span></div>
-                </div>
-              )}
+                  <div className={`px-2 py-0.5 text-[8px] font-black uppercase border ${
+                    cp.threat_level === 'High' ? 'border-red-500/30 text-red-500' : 'border-blue-500/30 text-blue-400'
+                  }`}>
+                    {cp.threat_level}
+                  </div>
+               </div>
+
+               <div className="space-y-1 py-4 border-y border-white/5">
+                  <div className="text-[8px] text-white/20 uppercase font-black mb-1">Daily Transit Volume</div>
+                  <div className="text-xs font-mono text-white/80">{cp.daily_transit_volume}</div>
+               </div>
+
+               <div className="space-y-2">
+                  <div className="text-[8px] text-white/20 uppercase font-black mb-1">Strategic Significance</div>
+                  <p className="text-[10px] text-white/50 font-mono italic leading-relaxed">
+                    {cp.strategic_value}
+                  </p>
+               </div>
             </div>
-          );
-        })}
+          ))}
+        </div>
+
+        <div className="bg-blue-500/5 border border-blue-500/20 p-6 rounded flex gap-6 items-center">
+            <div className="text-4xl font-black text-blue-500/20 italic font-mono tracking-tighter">NAV_CON_1</div>
+            <p className="text-[10px] text-white/40 leading-relaxed italic">
+              Maritime chokepoints are the most vulnerable nodes in the global supply chain. A single blockage or localized conflict in the Strait of Hormuz or Malacca can trigger immediate global energy and economic shocks. Operational focus remains on mine counter-measures (MCM), anti-submarine warfare (ASW), and protecting seabed infrastructure in these high-traffic corridors.
+            </p>
+        </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }

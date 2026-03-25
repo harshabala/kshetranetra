@@ -2,7 +2,7 @@ import json
 import os
 from fastapi import APIRouter, HTTPException
 
-router = APIRouter(prefix="/api/alliances-data", tags=["Alliances"])
+router = APIRouter(prefix="/alliances-data", tags=["Alliances"])
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), '..', 'seed', 'alliances_deep.json')
 

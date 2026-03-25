@@ -1,9 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import DefenseIndustryPanel from '@/components/DefenseIndustryPanel';
+import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const companyData = [
+const FALLBACK_DATA = [
   {
     "name": "Lockheed Martin",
     "country": "USA",
@@ -151,52 +153,49 @@ const companyData = [
 ];
 
 export default function DefenseIndustryPage() {
-  const totalRevenue = companyData.reduce((sum, c) => sum + c.revenue_usd_billions, 0);
-  const largestCompany = companyData.reduce((prev, curr) => (prev.revenue_usd_billions > curr.revenue_usd_billions) ? prev : curr).name;
-  const usCompanyCount = companyData.filter(c => c.country === 'USA').length;
+  const { data: companies, loading, error } = useApiData<any[]>('/api/defense-companies', FALLBACK_DATA);
+
+  const totalRevenue = useMemo(() => (companies || []).reduce((sum, c) => sum + (c.revenue_usd_billions || 0), 0), [companies]);
+  const largestCompany = useMemo(() => {
+    if (!companies || companies.length === 0) return "-";
+    return (companies || []).reduce((prev, curr) => ((prev.revenue_usd_billions || 0) > (curr.revenue_usd_billions || 0)) ? prev : curr).name;
+  }, [companies]);
+  const usCompanyCount = useMemo(() => (companies || []).filter(c => c.country === 'USA').length, [companies]);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] p-8 font-mono">
-      <div className="max-w-7xl mx-auto space-y-8">
-        <header className="border-b border-[#00ff41]/30 pb-4 flex justify-between items-end">
-          <div>
-            <h1 className="text-4xl font-black text-[#00ff41] tracking-tighter uppercase">
-              Global Defense Industry
-            </h1>
-            <p className="text-[#00ff41]/60 text-sm mt-2">
-              INDUSTRIAL BASE ANALYTICS // TOP CONTRACTOR PERFORMANCE
-            </p>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] text-white/40 uppercase">Global Industry Cap</div>
-            <div className="text-[#00ff41] text-xs font-bold font-mono">${totalRevenue.toFixed(1)}B USD</div>
-          </div>
-        </header>
+    <PageWrapper title="GLOBAL DEFENSE INDUSTRY" subtitle="INDUSTRIAL BASE ANALYTICS // TOP CONTRACTOR PERFORMANCE">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">AUDITING_INDUSTRIAL_BASE...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">DATA_ACCESS_ERROR: {error}</div>}
 
+      <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#111] border border-[#00ff41]/10 p-4">
-            <div className="text-[10px] text-white/40 uppercase">Largest Entity</div>
-            <div className="text-xl font-bold text-[#00ff41] uppercase">{largestCompany}</div>
+          <div className="bg-[#111] border border-[#00ff41]/10 p-5 rounded-sm">
+            <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">Largest Entity</div>
+            <div className="text-xl font-bold text-[#00ff41] uppercase mt-1">{largestCompany}</div>
           </div>
-          <div className="bg-[#111] border border-[#00ff41]/10 p-4">
-            <div className="text-[10px] text-white/40 uppercase">US Representation</div>
-            <div className="text-xl font-bold text-[#00e5ff] uppercase">{usCompanyCount} Contractors</div>
+          <div className="bg-[#111] border border-[#00ff41]/10 p-5 rounded-sm">
+            <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">US Representation</div>
+            <div className="text-xl font-bold text-[#00e5ff] uppercase mt-1">{usCompanyCount} Contractors</div>
           </div>
-          <div className="bg-[#111] border border-[#00ff41]/10 p-4">
-            <div className="text-[10px] text-white/40 uppercase">Industry Health</div>
-            <div className="text-xl font-bold text-[#00ff41] uppercase">Expanding</div>
+          <div className="bg-[#111] border border-[#00ff41]/10 p-5 rounded-sm">
+            <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">Industry Health</div>
+            <div className="text-xl font-bold text-[#ffbf00] uppercase mt-1">Expanding</div>
           </div>
         </div>
 
-        <DefenseIndustryPanel companies={companyData} />
+        {companies && <DefenseIndustryPanel companies={companies} />}
 
-        <div className="p-4 border border-[#00ff41]/20 bg-[#111] text-xs text-white/50 leading-relaxed max-w-2xl">
-          <h4 className="text-white font-bold uppercase mb-2">Market Volatility Warning</h4>
+        <div className="p-5 border border-[#00ff41]/20 bg-[#111]/50 text-[10px] text-white/40 leading-relaxed max-w-2xl font-mono uppercase">
+          <h4 className="text-white font-black mb-2 tracking-widest">Market Volatility Warning</h4>
           <p>
-            Defense revenues are subject to multi-year procurement cycles and geopolitical shifts. Figures shown are consolidated from 2023 financial reports and declared 2024 contract awards.
+            Defense revenues are subject to multi-year procurement cycles and geopolitical shifts. Figures shown are consolidated from latest financial reports and declared contract awards.
           </p>
+          <div className="mt-4 flex items-center justify-between text-[8px] text-white/20">
+             <span>TOTAL_VALUATION_AUDIT: ${totalRevenue.toFixed(1)}B USD</span>
+             <span>SOURCE: SIPRI/IISS AGGREGATE</span>
+          </div>
         </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }

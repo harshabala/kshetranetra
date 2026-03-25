@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/intel", tags=["Intelligence Services"])
+router = APIRouter(prefix="/intel", tags=["Intelligence Services"])
 
 SEED_FILE = "app/seed/intel_agencies.json"
 

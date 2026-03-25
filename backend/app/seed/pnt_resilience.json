@@ -1,0 +1,32 @@
+[
+  {
+    "id": "gps-m-code",
+    "name": "GPS M-Code",
+    "country": "USA",
+    "type": "Military PNT",
+    "jamming_resistance": "High",
+    "status": "Operational / Surging",
+    "vulnerabilities": ["High-power regional jammers", "Spoofing in Ben Gurion/Black Sea"],
+    "notes": "Encrypted military signal provided by GPS III satellites. Features increased power and advanced signal structures to resist EW."
+  },
+  {
+    "id": "navic",
+    "name": "NavIC (IRNSS)",
+    "country": "India",
+    "type": "Regional PNT",
+    "jamming_resistance": "Medium",
+    "status": "Operational",
+    "vulnerabilities": ["Limited global footprint", "Ionospheric interference"],
+    "notes": "Independent regional navigation system. Provides L5 and S-band signals for high-precision military applications in South Asia."
+  },
+  {
+    "id": "quantum-navigation",
+    "name": "Quantum PNT (R&D)",
+    "country": "Multi-National",
+    "type": "Inertial / Non-Satellite",
+    "jamming_resistance": "Total (Internal)",
+    "status": "Prototype",
+    "vulnerabilities": ["High size/weight/power (SWaP)", "Initial bias drift"],
+    "notes": "Cold-atom interferometry for GPS-independent navigation. Immune to spectrum jamming; target for submarine and deep-penetration platforms."
+  }
+]

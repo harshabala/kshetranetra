@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/special-forces", tags=["Special Forces"])
+router = APIRouter(prefix="/special-forces", tags=["Special Forces"])
 
 SEED_FILE = "app/seed/special_forces.json"
 
@@ -20,7 +20,7 @@ async def get_all_sof():
 async def get_unit(unit_name: str):
     sof = load_sof()
     for unit in sof:
-        if unit.get("unit_name").lower() == unit_name.lower():
+        if unit.get("name").lower() == unit_name.lower():
             return unit
     raise HTTPException(status_code=404, detail="Special Forces unit not found")
 

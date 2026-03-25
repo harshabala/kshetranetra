@@ -1,122 +1,82 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-interface SpaceSat {
+interface Satellite {
+  id: string;
   name: string;
   country: string;
-  type: 'recon' | 'comms' | 'navigation' | 'early_warning' | 'elint' | 'asat_weapon';
-  orbit: 'LEO' | 'MEO' | 'GEO' | 'HEO';
-  altitude_km: number;
-  status: 'operational' | 'degraded' | 'destroyed';
-  description: string;
+  type: string;
+  orbit: string;
+  launch_date: string;
+  status: string;
+  capabilities: string[];
 }
 
-const TYPE_COLORS: Record<string, string> = { recon: '#00e5ff', comms: '#00ff41', navigation: '#ffbf00', early_warning: '#ff0040', elint: '#aa66ff', asat_weapon: '#ff6b9d' };
-const ORBIT_Y: Record<string, number> = { LEO: 300, MEO: 200, GEO: 100, HEO: 50 };
-const FLAG: Record<string, string> = { USA: '🇺🇸', RUS: '🇷🇺', CHN: '🇨🇳', IND: '🇮🇳' };
-
-const SATS: SpaceSat[] = [
-  { name: 'KH-11 (KENNEN)', country: 'USA', type: 'recon', orbit: 'LEO', altitude_km: 260, status: 'operational', description: 'NRO electro-optical reconnaissance satellite. Resolution <10cm.' },
-  { name: 'NROL-82', country: 'USA', type: 'recon', orbit: 'LEO', altitude_km: 400, status: 'operational', description: 'Next-gen NRO imagery satellite launched 2024. FMV capability.' },
-  { name: 'SBIRS GEO-6', country: 'USA', type: 'early_warning', orbit: 'GEO', altitude_km: 35786, status: 'operational', description: 'Missile launch detection via IR sensor. Part of OPIR constellation.' },
-  { name: 'GPS III SV06', country: 'USA', type: 'navigation', orbit: 'MEO', altitude_km: 20200, status: 'operational', description: 'Military GPS with M-code anti-jamming. Sub-meter accuracy.' },
-  { name: 'MUOS-5', country: 'USA', type: 'comms', orbit: 'GEO', altitude_km: 35786, status: 'operational', description: 'Mobile User Objective System. UHF SATCOM for tactical forces.' },
-  { name: 'INTRUDER-14', country: 'USA', type: 'elint', orbit: 'LEO', altitude_km: 600, status: 'operational', description: 'NSA SIGINT satellite. Intercepts radar and communication signals.' },
-  { name: 'Kosmos-2558', country: 'RUS', type: 'recon', orbit: 'LEO', altitude_km: 380, status: 'operational', description: 'Russian inspector satellite. Shadowed US spy satellite in 2022.' },
-  { name: 'Liana EKS', country: 'RUS', type: 'early_warning', orbit: 'HEO', altitude_km: 38000, status: 'operational', description: 'Tundra orbit early warning satellite. Covers northern approaches.' },
-  { name: 'GLONASS-K2', country: 'RUS', type: 'navigation', orbit: 'MEO', altitude_km: 19100, status: 'operational', description: 'Russian navigation satellite. Modernized GLONASS constellation.' },
-  { name: 'Nudol DA-ASAT', country: 'RUS', type: 'asat_weapon', orbit: 'LEO', altitude_km: 500, status: 'operational', description: 'Direct-ascent ASAT weapon. Tested 2021 creating debris field.' },
-  { name: 'Gaofen-14', country: 'CHN', type: 'recon', orbit: 'LEO', altitude_km: 500, status: 'operational', description: 'Chinese high-resolution optical satellite. <0.5m resolution.' },
-  { name: 'BeiDou-3 M23', country: 'CHN', type: 'navigation', orbit: 'MEO', altitude_km: 21528, status: 'operational', description: 'Chinese navigation system. Global coverage achieved 2020.' },
-  { name: 'SJ-21', country: 'CHN', type: 'elint', orbit: 'GEO', altitude_km: 35786, status: 'operational', description: 'Space debris cleanup satellite with robotic arm. Possible dual-use for satellite capture.' },
-  { name: 'SC-19 ASAT', country: 'CHN', type: 'asat_weapon', orbit: 'LEO', altitude_km: 865, status: 'operational', description: 'Kinetic ASAT. Destroyed FY-1C in 2007 test. 3,000+ debris objects.' },
-  { name: 'RISAT-2BR2', country: 'IND', type: 'recon', orbit: 'LEO', altitude_km: 557, status: 'operational', description: 'Indian SAR reconnaissance satellite. All-weather imaging.' },
-  { name: 'GSAT-7A', country: 'IND', type: 'comms', orbit: 'GEO', altitude_km: 35786, status: 'operational', description: 'Indian Air Force dedicated military SATCOM.' },
-  { name: 'NavIC IRNSS-1I', country: 'IND', type: 'navigation', orbit: 'GEO', altitude_km: 35786, status: 'operational', description: 'Indian regional navigation. Accuracy <5m over Indian subcontinent.' },
-];
-
 export default function SpaceAssetsPage() {
-  const [selectedSat, setSelectedSat] = useState<SpaceSat | null>(null);
+  const { data: satellites, loading, error } = useApiData<Satellite[]>('/api/satellites', []);
 
   return (
-    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="MILITARY SATELLITE CONSTELLATIONS & COUNTER-SPACE WEAPONS">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="ORBITAL ASSETS // SIGINT CONSTELLATIONS // KINETIC KILL VEHICLES">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        {loading && <div className="text-purple-400 animate-pulse font-mono py-2 uppercase text-[10px]">REESTABLISHING_UPLINK_COMMUNICATIONS...</div>}
+        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">ORBITAL_LINK_FAILURE: {error}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
-        {[
-          { label: 'TRACKED ASSETS', value: SATS.length, color: '#00e5ff' },
-          { label: 'ASAT WEAPONS', value: SATS.filter((s) => s.type === 'asat_weapon').length, color: '#ff0040' },
-          { label: 'COUNTRIES', value: new Set(SATS.map((s) => s.country)).size, color: '#ffbf00' },
-        ].map((s) => (
-          <div key={s.label} style={{ background: '#001122', border: '1px solid #00e5ff15', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
-            <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
-          </div>
-        ))}
-      </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {(satellites || []).map((s) => (
+            <div key={s.id} className="hud-panel p-6 space-y-4 border border-purple-500/10 hover:border-purple-500/40 transition-all group bg-[#0a080d]">
+               <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="text-lg font-black text-white italic tracking-tighter uppercase group-hover:text-purple-400 transition-colors">
+                      {s.name}
+                    </h3>
+                    <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest">{s.country} // {s.type}</div>
+                  </div>
+                  <div className={`px-2 py-0.5 text-[8px] font-black uppercase border ${
+                    s.status === 'Active' ? 'border-[#00ff41]/30 text-[#00ff41]' : 'border-purple-500/30 text-purple-400'
+                  }`}>
+                    {s.status}
+                  </div>
+               </div>
 
-      {/* Orbital diagram */}
-      <div style={{ marginBottom: 24 }}>
-        <svg width="100%" viewBox="0 0 800 370" style={{ display: 'block' }}>
-          <rect width="800" height="370" fill="#000510" />
-          {/* Orbit bands */}
-          {Object.entries(ORBIT_Y).map(([orbit, y]) => (
-            <g key={orbit}>
-              <line x1="0" y1={y} x2="800" y2={y} stroke="#00e5ff11" strokeWidth={1} strokeDasharray="4,4" />
-              <text x={4} y={y - 4} fill="#00e5ff33" fontSize="8" fontFamily="monospace">{orbit}</text>
-            </g>
+               <div className="grid grid-cols-2 gap-4 py-4 border-y border-white/5">
+                  <div className="space-y-1">
+                    <div className="text-[8px] text-white/20 uppercase font-black">Orbit Type</div>
+                    <div className="text-[10px] text-white/70 font-mono italic">{s.orbit}</div>
+                  </div>
+                  <div className="text-right space-y-1">
+                    <div className="text-[8px] text-white/20 uppercase font-black">Launch Ref</div>
+                    <div className="text-[10px] text-white/70 font-mono italic">{s.launch_date}</div>
+                  </div>
+               </div>
+
+               <div className="space-y-2">
+                  <div className="text-[8px] text-white/20 uppercase font-black mb-1">Mission Payload</div>
+                  <div className="flex flex-wrap gap-2">
+                     {s.capabilities.map((cap, ci) => (
+                       <span key={ci} className="px-1.5 py-0.5 bg-purple-500/5 border border-purple-500/10 text-[8px] text-purple-400/60 uppercase font-mono">
+                         {cap}
+                       </span>
+                     ))}
+                  </div>
+               </div>
+            </div>
           ))}
-          {/* Earth */}
-          <rect x={0} y={340} width={800} height={30} fill="#001a33" />
-          <text x={400} y={358} textAnchor="middle" fill="#00e5ff22" fontSize="9" fontFamily="monospace">EARTH SURFACE</text>
-          {/* Satellites */}
-          {SATS.map((sat, i) => {
-            const y = ORBIT_Y[sat.orbit] || 200;
-            const x = 30 + (i * 45) % 750;
-            const color = TYPE_COLORS[sat.type];
-            const isSelected = selectedSat?.name === sat.name;
-            return (
-              <g key={i} style={{ cursor: 'pointer' }} onClick={() => setSelectedSat(isSelected ? null : sat)}>
-                <circle cx={x} cy={y} r={isSelected ? 7 : 4} fill={color + '66'} stroke={isSelected ? '#fff' : color} strokeWidth={1.5} />
-                <text x={x} y={y - 8} textAnchor="middle" fill="#555" fontSize="6" fontFamily="monospace">{sat.name.length > 12 ? sat.name.slice(0, 12) + '..' : sat.name}</text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      {/* Legend */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
-        {Object.entries(TYPE_COLORS).map(([t, c]) => (
-          <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <div style={{ width: 8, height: 8, borderRadius: 4, background: c }} />
-            <span style={{ color: '#888', fontSize: 9, textTransform: 'capitalize' }}>{t.replace('_', ' ')}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Detail */}
-      {selectedSat && (
-        <div style={{ background: '#001122', border: `1px solid ${TYPE_COLORS[selectedSat.type]}44`, borderRadius: 8, padding: 16, maxWidth: 600, margin: '0 auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-            <span style={{ color: '#e0e0e0', fontSize: 16, fontWeight: 'bold' }}>{FLAG[selectedSat.country]} {selectedSat.name}</span>
-            <button onClick={() => setSelectedSat(null)} style={{ background: 'transparent', border: 'none', color: '#555', fontSize: 16, cursor: 'pointer' }}>✕</button>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginBottom: 10 }}>
-            {[
-              { l: 'TYPE', v: selectedSat.type.replace('_', ' '), c: TYPE_COLORS[selectedSat.type] },
-              { l: 'ORBIT', v: selectedSat.orbit, c: '#00e5ff' },
-              { l: 'ALTITUDE', v: `${selectedSat.altitude_km.toLocaleString()} km`, c: '#ffbf00' },
-              { l: 'STATUS', v: selectedSat.status, c: '#00ff41' },
-            ].map((s) => (
-              <div key={s.l}><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>{s.l}</div><div style={{ color: s.c, fontSize: 11, marginTop: 2, textTransform: 'uppercase' }}>{s.v}</div></div>
-            ))}
-          </div>
-          <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{selectedSat.description}</div>
         </div>
-      )}
+
+        <div className="bg-purple-500/5 border border-purple-500/20 p-6 rounded flex gap-6 items-center">
+            <div className="w-12 h-12 border border-purple-500/20 flex items-center justify-center shrink-0">
+               <div className="w-8 h-8 rounded-full border-2 border-purple-500/40 border-t-purple-500 animate-spin" />
+            </div>
+            <div>
+              <h4 className="text-[10px] font-black text-purple-400 uppercase tracking-[0.2em] mb-1">Orbital Contestation</h4>
+              <p className="text-[10px] text-white/40 leading-relaxed italic">
+                Space is no longer a sanctuary. Multi-domain operations now depend entirely on space-based PNT (Position, Navigation, and Timing), ISR (Intelligence, Surveillance, Reconnaissance), and tactical SATCOM. The proliferation of co-orbital antisatellite (ASAT) capabilities and directed energy dazzling forces a shift toward resilient, disaggregated constellations (e.g., Starshield) and rapid launch-on-demand architectures.
+              </p>
+            </div>
+        </div>
       </div>
     </PageWrapper>
   );

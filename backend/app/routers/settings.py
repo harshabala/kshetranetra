@@ -2,10 +2,10 @@ from fastapi import APIRouter
 
 from app.config import settings
 
-router = APIRouter(tags=["settings"])
+router = APIRouter(prefix="/settings", tags=["settings"])
 
 
-@router.get("/settings/llm")
+@router.get("/llm")
 def get_llm_settings():
     return {
         "provider": settings.llm_provider,

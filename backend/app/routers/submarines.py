@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/submarines", tags=["Submarines"])
+router = APIRouter(prefix="/submarines", tags=["Submarines"])
 
 SEED_FILE = "app/seed/submarine_fleet.json"
 
@@ -27,7 +27,7 @@ async def get_sub(name: str):
 @router.get("/by-country/{country_code}")
 async def get_subs_by_country(country_code: str):
     subs = load_subs()
-    return [s for s in subs if s.get("country_code") == country_code.upper()]
+    return [s for s in subs if s.get("country") == country_code.upper()]
 
 @router.get("/by-type/{sub_type}")
 async def get_subs_by_type(sub_type: str):
@@ -37,4 +37,4 @@ async def get_subs_by_type(sub_type: str):
 @router.get("/on-patrol")
 async def get_subs_on_patrol():
     subs = load_subs()
-    return [s for s in subs if s.get("on_patrol") is True]
+    return [s for s in subs if s.get("status") == "on_patrol"]

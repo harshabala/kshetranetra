@@ -6,6 +6,7 @@ import { SimulationEngine } from '@/components/SimulationEngine';
 import { OrderOfBattle } from '@/components/OrderOfBattle';
 import { LogisticsTracker } from '@/components/LogisticsTracker';
 import { CommunicationsPanel } from '@/components/CommunicationsPanel';
+import { useApiData } from '@/hooks/useApiData';
 
 const TABS = ['BATTLEFIELD', 'ORBAT', 'LOGISTICS', 'COMMS'] as const;
 type TabName = typeof TABS[number];
@@ -75,27 +76,6 @@ const pakistanOrbat = {
   ]
 };
 
-// === LOGISTICS DATA ===
-const logisticsData = {
-  supply_lines: [
-    { from: "Amritsar Depot", to: "Forward Operating Base Alpha", status: "active" as const, carrying: "Fuel & Ammunition", capacity_pct: 85 },
-    { from: "Jodhpur Logistics Hub", to: "FOB Bravo (Thar Sector)", status: "threatened" as const, carrying: "Water & Rations", capacity_pct: 55 },
-    { from: "Pathankot Air Base", to: "Mountain Post Charlie", status: "active" as const, carrying: "Medical & Ammo", capacity_pct: 70 },
-    { from: "Suratgarh Cantonment", to: "FOB Delta", status: "cut" as const, carrying: "Heavy Equipment", capacity_pct: 0 },
-    { from: "Jamnagar Naval Base", to: "Offshore Patrol Group", status: "active" as const, carrying: "Fuel & Provisions", capacity_pct: 92 }
-  ],
-  stockpiles: { fuel_days: 18, ammo_days: 12, food_days: 22, medical_days: 5, spare_parts_days: 8 },
-  consumption_rate: { fuel_per_day: 4500, ammo_per_day: 12000, food_per_day: 35000 },
-  resupply_schedule: [
-    { date: "D+3", type: "Ammunition Convoy", quantity: "450 tons", status: "confirmed" as const },
-    { date: "D+4", type: "Fuel Tanker Train", quantity: "220,000 liters", status: "confirmed" as const },
-    { date: "D+5", type: "Medical Airdrop", quantity: "85 pallets", status: "pending" as const },
-    { date: "D+6", type: "Spare Parts Shipment", quantity: "120 tons", status: "delayed" as const },
-    { date: "D+7", type: "Ration Resupply", quantity: "50,000 packs", status: "pending" as const },
-    { date: "D+8", type: "Heavy Equipment Transport", quantity: "24 vehicles", status: "cancelled" as const }
-  ]
-};
-
 // === COMMUNICATIONS DATA ===
 const commsMessages = [
   { id: "m1", timestamp: "2024-03-15T06:00:00Z", from: "ARTY CMD", to: "II CORPS HQ", priority: "FLASH" as const, classification: "SECRET" as const, subject: "COUNTER-BATTERY FIRE MISSION APPROVED", body: "Fire mission Bravo-7 approved. 12x Dhanush 155mm to engage enemy artillery position at Grid 42R MU 15234 67890. Time on target: 0615Z. Ceasefire window closes at 0645Z. Report BDA immediately.", channel: "ENCRYPTED_DATA" as const },
@@ -117,6 +97,7 @@ const commsMessages = [
 
 export default function SimulationPage() {
   const [activeTab, setActiveTab] = useState<TabName>('BATTLEFIELD');
+  const { data: logisticsData } = useApiData<any>('/api/logistics/operational', null);
 
   return (
     <PageWrapper title="WAR SIMULATION ENGINE" subtitle="OPERATIONAL COMMAND // REAL-TIME ATTRITION & LOGISTICS MODELING">
@@ -153,7 +134,7 @@ export default function SimulationPage() {
           </div>
         )}
 
-        {activeTab === 'LOGISTICS' && (
+        {activeTab === 'LOGISTICS' && logisticsData && (
           <LogisticsTracker logistics={logisticsData} />
         )}
 

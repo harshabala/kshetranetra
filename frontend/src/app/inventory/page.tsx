@@ -11,9 +11,12 @@ import type {
   CountryInventoryDetail,
   EquipmentItem,
 } from "@/lib/types";
+import { useApiData } from "@/hooks/useApiData";
 import EquipmentViewer from "@/components/EquipmentViewer";
 import EquipmentDetailModal from "@/components/EquipmentDetailModal";
 import { mapCategoryToType } from "@/lib/equipmentUtils";
+import PageWrapper from "@/components/PageWrapper";
+import Link from "next/link";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
@@ -190,15 +193,10 @@ function EquipmentCard({
 /*  Main Page                                                          */
 /* ------------------------------------------------------------------ */
 
-import PageWrapper from "@/components/PageWrapper";
-import Link from "next/link";
-
 export default function InventoryPage() {
   const router = useRouter();
-  const [overview, setOverview] = useState<CountryInventoryOverview[]>([]);
   const [detail, setDetail] = useState<CountryInventoryDetail | null>(null);
   const [selectedIso, setSelectedIso] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [activeBranch, setActiveBranch] = useState<Branch>("army");
@@ -207,12 +205,9 @@ export default function InventoryPage() {
   const [selectedItem, setSelectedItem] = useState<EquipmentItem | null>(null);
 
   // Load overview
-  useEffect(() => {
-    getInventoryOverview()
-      .then(setOverview)
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+  const { data: overviewData, loading: overviewLoading, error: overviewError } = useApiData<CountryInventoryOverview[]>('/api/inventory', []);
+  const overview = overviewData || [];
+  const loading = overviewLoading;
 
   // Load detail when country is selected
   const selectCountry = useCallback((iso: string) => {

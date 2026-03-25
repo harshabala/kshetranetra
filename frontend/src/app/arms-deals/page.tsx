@@ -2,8 +2,10 @@
 
 import React, { useMemo } from 'react';
 import ArmsDealTracker from '@/components/ArmsDealTracker';
+import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const DEALS = [
+const FALLBACK_DATA = [
   { id: "AD-001", seller: "USA", buyer: "SAU", items: ["F-15SA Strike Eagle", "Munitions Package"], value_usd_millions: 29400, year: 2020, status: "in_progress" as const, strategic_impact: "Largest single US arms deal. Strengthens Saudi air superiority in the Gulf region and counters Iranian aerial threats." },
   { id: "AD-002", seller: "USA", buyer: "TWN", items: ["F-16V Block 70 (66 units)"], value_usd_millions: 8000, year: 2020, status: "in_progress" as const, strategic_impact: "Major upgrade to Taiwan's aging fighter fleet. Signals continued US commitment to Taiwan's defense despite PRC objections." },
   { id: "AD-003", seller: "USA", buyer: "IND", items: ["MQ-9B SeaGuardian (31 units)"], value_usd_millions: 3072, year: 2024, status: "negotiating" as const, strategic_impact: "Enhances India's maritime ISR capabilities in the Indian Ocean. Deepens US-India defense cooperation under DTTI framework." },
@@ -37,50 +39,50 @@ const DEALS = [
 ];
 
 export default function ArmsDealsPage() {
-  const totalValue = useMemo(() => DEALS.reduce((s, d) => s + d.value_usd_millions, 0), []);
-  const largestDeal = useMemo(() => DEALS.reduce((max, d) => d.value_usd_millions > max.value_usd_millions ? d : max, DEALS[0]), []);
+  const { data: deals, loading, error } = useApiData<any[]>('/api/arms-deals', FALLBACK_DATA);
+
+  const totalValue = useMemo(() => (deals || []).reduce((s, d) => s + d.value_usd_millions, 0), [deals]);
+  const largestDeal = useMemo(() => (deals || []).reduce((max, d) => d.value_usd_millions > max.value_usd_millions ? d : max, (deals || [])[0] || FALLBACK_DATA[0]), [deals]);
   const mostActiveSeller = useMemo(() => {
     const counts: Record<string, number> = {};
-    DEALS.forEach((d) => { counts[d.seller] = (counts[d.seller] || 0) + 1; });
+    (deals || []).forEach((d) => { counts[d.seller] = (counts[d.seller] || 0) + 1; });
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
-  }, []);
+  }, [deals]);
   const mostActiveBuyer = useMemo(() => {
     const counts: Record<string, number> = {};
-    DEALS.forEach((d) => { counts[d.buyer] = (counts[d.buyer] || 0) + 1; });
+    (deals || []).forEach((d) => { counts[d.buyer] = (counts[d.buyer] || 0) + 1; });
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
-  }, []);
+  }, [deals]);
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
-        GLOBAL ARMS TRADE
-      </h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>
-        International defense trade agreements and strategic acquisitions tracker
-      </p>
+    <PageWrapper title="GLOBAL ARMS TRADE" subtitle="INTERNATIONAL DEFENSE TRADE AGREEMENTS AND STRATEGIC ACQUISITIONS">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_TRADE_LEDGER...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
 
-      {/* Top summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 32 }}>
-        <div style={{ background: '#111', border: '1px solid #00ff4122', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-          <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>TOTAL TRADE VALUE</div>
-          <div style={{ color: '#00ff41', fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>${(totalValue / 1000).toFixed(1)}B</div>
+      <div className="max-w-7xl mx-auto space-y-8 pb-20">
+        {/* Top summary */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-[#111] border border-[#00ff41]/20 rounded-lg p-5 flex flex-col items-center justify-center">
+            <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Total Trade Value</div>
+            <div className="text-[#00ff41] text-2xl font-black">${(totalValue / 1000).toFixed(1)}B</div>
+          </div>
+          <div className="bg-[#111] border border-[#ffbf00]/20 rounded-lg p-5 flex flex-col items-center justify-center">
+            <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Largest Deal</div>
+            <div className="text-[#ffbf00] text-sm font-black truncate w-full text-center">{largestDeal.seller} &rarr; {largestDeal.buyer}</div>
+            <div className="text-white/40 text-[10px]">${(largestDeal.value_usd_millions / 1000).toFixed(1)}B</div>
+          </div>
+          <div className="bg-[#111] border border-[#00e5ff]/20 rounded-lg p-5 flex flex-col items-center justify-center">
+            <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Top Seller</div>
+            <div className="text-[#00e5ff] text-2xl font-black">{mostActiveSeller}</div>
+          </div>
+          <div className="bg-[#111] border border-[#a855f7]/20 rounded-lg p-5 flex flex-col items-center justify-center">
+            <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Top Buyer</div>
+            <div className="text-[#a855f7] text-2xl font-black">{mostActiveBuyer}</div>
+          </div>
         </div>
-        <div style={{ background: '#111', border: '1px solid #ffbf0022', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-          <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>LARGEST SINGLE DEAL</div>
-          <div style={{ color: '#ffbf00', fontSize: 14, fontWeight: 'bold', marginTop: 4 }}>{largestDeal.seller}→{largestDeal.buyer}</div>
-          <div style={{ color: '#888', fontSize: 11 }}>${(largestDeal.value_usd_millions / 1000).toFixed(1)}B</div>
-        </div>
-        <div style={{ background: '#111', border: '1px solid #00e5ff22', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-          <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>MOST ACTIVE SELLER</div>
-          <div style={{ color: '#00e5ff', fontSize: 20, fontWeight: 'bold', marginTop: 4 }}>{mostActiveSeller}</div>
-        </div>
-        <div style={{ background: '#111', border: '1px solid #aa66ff22', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-          <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>MOST ACTIVE BUYER</div>
-          <div style={{ color: '#aa66ff', fontSize: 20, fontWeight: 'bold', marginTop: 4 }}>{mostActiveBuyer}</div>
-        </div>
+
+        {deals && <ArmsDealTracker deals={deals} />}
       </div>
-
-      <ArmsDealTracker deals={DEALS} />
-    </div>
+    </PageWrapper>
   );
 }

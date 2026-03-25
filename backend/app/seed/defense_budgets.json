@@ -1,0 +1,98 @@
+[
+  {
+    "country_code": "USA",
+    "years": [
+      { "year": 2015, "budget_usd_billions": 596.0, "gdp_percent": 3.3 },
+      { "year": 2016, "budget_usd_billions": 600.0, "gdp_percent": 3.2 },
+      { "year": 2017, "budget_usd_billions": 605.8, "gdp_percent": 3.1 },
+      { "year": 2018, "budget_usd_billions": 648.8, "gdp_percent": 3.2 },
+      { "year": 2019, "budget_usd_billions": 732.0, "gdp_percent": 3.4 },
+      { "year": 2020, "budget_usd_billions": 778.2, "gdp_percent": 3.7 },
+      { "year": 2021, "budget_usd_billions": 801.0, "gdp_percent": 3.5 },
+      { "year": 2022, "budget_usd_billions": 877.0, "gdp_percent": 3.5 },
+      { "year": 2023, "budget_usd_billions": 916.0, "gdp_percent": 3.4 },
+      { "year": 2024, "budget_usd_billions": 886.0, "gdp_percent": 3.2 },
+      { "year": 2025, "budget_usd_billions": 895.0, "gdp_percent": 3.2 }
+    ]
+  },
+  {
+    "country_code": "CHN",
+    "years": [
+      { "year": 2015, "budget_usd_billions": 214.5, "gdp_percent": 1.9 },
+      { "year": 2016, "budget_usd_billions": 216.0, "gdp_percent": 1.9 },
+      { "year": 2017, "budget_usd_billions": 228.0, "gdp_percent": 1.9 },
+      { "year": 2018, "budget_usd_billions": 250.0, "gdp_percent": 1.9 },
+      { "year": 2019, "budget_usd_billions": 261.0, "gdp_percent": 1.9 },
+      { "year": 2020, "budget_usd_billions": 252.0, "gdp_percent": 1.7 },
+      { "year": 2021, "budget_usd_billions": 293.0, "gdp_percent": 1.7 },
+      { "year": 2022, "budget_usd_billions": 292.0, "gdp_percent": 1.6 },
+      { "year": 2023, "budget_usd_billions": 296.0, "gdp_percent": 1.7 },
+      { "year": 2024, "budget_usd_billions": 296.0, "gdp_percent": 1.7 },
+      { "year": 2025, "budget_usd_billions": 310.0, "gdp_percent": 1.7 }
+    ]
+  },
+  {
+    "country_code": "RUS",
+    "years": [
+      { "year": 2015, "budget_usd_billions": 66.4, "gdp_percent": 4.8 },
+      { "year": 2016, "budget_usd_billions": 69.2, "gdp_percent": 5.4 },
+      { "year": 2017, "budget_usd_billions": 66.3, "gdp_percent": 4.2 },
+      { "year": 2018, "budget_usd_billions": 61.4, "gdp_percent": 3.7 },
+      { "year": 2019, "budget_usd_billions": 65.1, "gdp_percent": 3.8 },
+      { "year": 2020, "budget_usd_billions": 61.7, "gdp_percent": 4.3 },
+      { "year": 2021, "budget_usd_billions": 65.9, "gdp_percent": 4.1 },
+      { "year": 2022, "budget_usd_billions": 86.4, "gdp_percent": 4.1 },
+      { "year": 2023, "budget_usd_billions": 109.0, "gdp_percent": 5.9 },
+      { "year": 2024, "budget_usd_billions": 115.0, "gdp_percent": 6.0 },
+      { "year": 2025, "budget_usd_billions": 140.0, "gdp_percent": 7.1 }
+    ]
+  },
+  {
+    "country_code": "IND",
+    "years": [
+      { "year": 2015, "budget_usd_billions": 51.3, "gdp_percent": 2.4 },
+      { "year": 2016, "budget_usd_billions": 56.6, "gdp_percent": 2.5 },
+      { "year": 2017, "budget_usd_billions": 64.6, "gdp_percent": 2.5 },
+      { "year": 2018, "budget_usd_billions": 66.5, "gdp_percent": 2.4 },
+      { "year": 2019, "budget_usd_billions": 71.1, "gdp_percent": 2.4 },
+      { "year": 2020, "budget_usd_billions": 72.9, "gdp_percent": 2.9 },
+      { "year": 2021, "budget_usd_billions": 76.6, "gdp_percent": 2.7 },
+      { "year": 2022, "budget_usd_billions": 81.4, "gdp_percent": 2.4 },
+      { "year": 2023, "budget_usd_billions": 75.0, "gdp_percent": 2.1 },
+      { "year": 2024, "budget_usd_billions": 75.0, "gdp_percent": 2.1 },
+      { "year": 2025, "budget_usd_billions": 78.0, "gdp_percent": 2.1 }
+    ]
+  },
+  {
+    "country_code": "GBR",
+    "years": [
+      { "year": 2015, "budget_usd_billions": 53.8, "gdp_percent": 1.9 },
+      { "year": 2016, "budget_usd_billions": 48.1, "gdp_percent": 1.8 },
+      { "year": 2017, "budget_usd_billions": 46.4, "gdp_percent": 1.8 },
+      { "year": 2018, "budget_usd_billions": 50.0, "gdp_percent": 1.8 },
+      { "year": 2019, "budget_usd_billions": 48.7, "gdp_percent": 1.7 },
+      { "year": 2020, "budget_usd_billions": 59.2, "gdp_percent": 2.2 },
+      { "year": 2021, "budget_usd_billions": 68.4, "gdp_percent": 2.2 },
+      { "year": 2022, "budget_usd_billions": 68.5, "gdp_percent": 2.2 },
+      { "year": 2023, "budget_usd_billions": 68.5, "gdp_percent": 2.1 },
+      { "year": 2024, "budget_usd_billions": 68.5, "gdp_percent": 2.1 },
+      { "year": 2025, "budget_usd_billions": 71.0, "gdp_percent": 2.1 }
+    ]
+  },
+  {
+    "country_code": "FRA",
+    "years": [
+      { "year": 2015, "budget_usd_billions": 43.6, "gdp_percent": 1.8 },
+      { "year": 2016, "budget_usd_billions": 47.3, "gdp_percent": 1.9 },
+      { "year": 2017, "budget_usd_billions": 46.1, "gdp_percent": 1.8 },
+      { "year": 2018, "budget_usd_billions": 53.8, "gdp_percent": 1.9 },
+      { "year": 2019, "budget_usd_billions": 50.1, "gdp_percent": 1.8 },
+      { "year": 2020, "budget_usd_billions": 52.7, "gdp_percent": 2.0 },
+      { "year": 2021, "budget_usd_billions": 56.6, "gdp_percent": 1.9 },
+      { "year": 2022, "budget_usd_billions": 53.6, "gdp_percent": 1.9 },
+      { "year": 2023, "budget_usd_billions": 47.0, "gdp_percent": 1.7 },
+      { "year": 2024, "budget_usd_billions": 47.0, "gdp_percent": 1.7 },
+      { "year": 2025, "budget_usd_billions": 51.0, "gdp_percent": 1.8 }
+    ]
+  }
+]

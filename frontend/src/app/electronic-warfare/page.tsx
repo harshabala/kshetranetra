@@ -1,67 +1,95 @@
-'use client'
+'use client';
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
-import { ElectronicWarfare } from '@/components/ElectronicWarfare';
+import { useApiData } from '@/hooks/useApiData';
 
-const spectrumData = [
-  { frequency_band: "HF (3-30 MHz)", usage: "Long-range voice & data comm", status: "contested" as const },
-  { frequency_band: "VHF (30-300 MHz)", usage: "Tactical radio, air-ground", status: "clear" as const },
-  { frequency_band: "UHF (300-3000 MHz)", usage: "SATCOM, tactical data link", status: "contested" as const },
-  { frequency_band: "L-Band (1-2 GHz)", usage: "GPS, IFF, ADS-B", status: "jammed" as const },
-  { frequency_band: "S-Band (2-4 GHz)", usage: "Surveillance radar, weather", status: "clear" as const },
-  { frequency_band: "C-Band (4-8 GHz)", usage: "SATCOM, telemetry", status: "contested" as const },
-  { frequency_band: "X-Band (8-12 GHz)", usage: "Fire control radar, SAR", status: "denied" as const },
-  { frequency_band: "Ku-Band (12-18 GHz)", usage: "VSAT, UAV links", status: "jammed" as const }
-];
+interface EWSystem {
+  system_name: string;
+  country: string;
+  type: string;
+  role: string;
+  target_domain: string[];
+  max_range_km: number;
+  platform: string;
+  status: string;
+  description: string;
+}
 
-const ewAssets = [
-  { name: "EA-18G Growler Sqn", type: "jammer" as const, range_km: 180, status: "active" as const },
-  { name: "RC-135 Rivet Joint", type: "interceptor" as const, range_km: 500, status: "active" as const },
-  { name: "AN/ALQ-99 Pod Array", type: "jammer" as const, range_km: 120, status: "active" as const },
-  { name: "MALD-J Decoy Wing", type: "decoy" as const, range_km: 900, status: "standby" as const },
-  { name: "Krasukha-4 (Enemy)", type: "jammer" as const, range_km: 300, status: "active" as const },
-  { name: "Cyber EW Cell Alpha", type: "cyber" as const, range_km: 0, status: "active" as const }
-];
+export default function ElectronicWarfarePage() {
+  const { data: systems, loading, error } = useApiData<EWSystem[]>('/api/ew', []);
 
-const threats = [
-  { source: "Krasukha-4 System", type: "Broadband Jammer", frequency: "X-Band", power_dbm: 85, bearing_deg: 45 },
-  { source: "Murmansk-BN", type: "HF Jammer", frequency: "HF", power_dbm: 120, bearing_deg: 355 },
-  { source: "RB-341V Leer-3", type: "Cellular Jammer", frequency: "UHF", power_dbm: 60, bearing_deg: 120 },
-  { source: "Unknown Emitter", type: "GPS Spoofer", frequency: "L-Band", power_dbm: 45, bearing_deg: 270 }
-];
-
-export default function EWPage() {
   return (
-    <PageWrapper title="ELECTRONIC WARFARE OPERATIONS" subtitle="ELECTROMAGNETIC SPECTRUM DOMINATION & JAMMING CONTROL">
-      <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        <ElectronicWarfare spectrum={spectrumData} ew_assets={ewAssets} threats={threats} />
+    <PageWrapper title="ELECTRONIC WARFARE SYSTEMS" subtitle="SPECTRUM DOMINANCE // SIGNAL INTERDICTION // NON-KINETIC EFFECTS">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        {loading && <div className="text-[#ffbf00] animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_SPECTRUM_INTERFERENCE...</div>}
+        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">EW_LINK_FAILURE: {error}</div>}
 
-        {/* Doctrine Brief */}
-        <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg p-8 space-y-6">
-          <h3 className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-3">
-            <span className="w-1.5 h-6 bg-green-500" /> Electromagnetic Spectrum Dominance Doctrine
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="space-y-3">
-              <h4 className="text-xs font-black text-green-400 uppercase tracking-wider">Electronic Attack (EA)</h4>
-              <p className="text-[11px] text-slate-400 leading-relaxed font-mono">
-                Employment of electromagnetic energy, directed energy, or anti-radiation weapons to attack personnel, facilities, or equipment. Includes jamming, EMP, and DEW systems.
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {(systems || []).map((s, i) => (
+            <div key={i} className="hud-panel p-6 space-y-4 border border-[#ffbf00]/20 hover:border-[#ffbf00]/50 transition-all group relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-2 opacity-5 italic text-[10px] font-black uppercase tracking-[0.5em] pointer-events-none select-none">
+                {s.system_name} // {s.country}
+              </div>
+
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="text-lg font-black text-white italic tracking-tighter uppercase group-hover:text-[#ffbf00] transition-colors">
+                    {s.system_name}
+                  </h3>
+                  <div className="text-[10px] text-white/40 font-mono uppercase">
+                    {s.country} // {s.type}
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 border border-[#ffbf00]/30 text-[9px] font-black text-[#ffbf00] uppercase tracking-widest">
+                  {s.role}
+                </span>
+              </div>
+
+              <p className="text-[10px] text-white/60 leading-relaxed italic">
+                {s.description}
               </p>
+
+              <div className="grid grid-cols-2 gap-4 py-4 border-y border-white/5">
+                <div>
+                  <div className="text-[8px] text-white/30 uppercase font-black mb-1">Effective Range</div>
+                  <div className="text-sm font-black text-white">{s.max_range_km} KM</div>
+                </div>
+                <div>
+                  <div className="text-[8px] text-white/30 uppercase font-black mb-1">Deployment Platform</div>
+                  <div className="text-xs font-black text-white font-mono uppercase">{s.platform}</div>
+                </div>
+                <div>
+                  <div className="text-[8px] text-white/30 uppercase font-black mb-1">Status</div>
+                  <div className="text-sm font-black text-[#00ff41]">{s.status}</div>
+                </div>
+                <div className="flex flex-col justify-center">
+                   <div className="text-[8px] text-white/30 uppercase font-black mb-1">Spectrum Integrity</div>
+                   <div className="h-1 bg-white/5 w-full rounded-full overflow-hidden">
+                      <div className="h-full bg-[#ffbf00] w-[85%] animate-pulse" />
+                   </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[9px] text-white/40 uppercase font-black tracking-widest">Target Domains</div>
+                <div className="flex flex-wrap gap-2">
+                  {s.target_domain.map((domain, di) => (
+                    <span key={di} className="px-2 py-0.5 bg-[#ffbf00]/5 border border-[#ffbf00]/10 rounded-sm text-[8px] text-[#ffbf00]/80 uppercase">
+                      {domain}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className="space-y-3">
-              <h4 className="text-xs font-black text-green-400 uppercase tracking-wider">Electronic Protection (EP)</h4>
-              <p className="text-[11px] text-slate-400 leading-relaxed font-mono">
-                Actions taken to protect personnel, facilities, and equipment from any effects of EW. Includes frequency hopping, spread spectrum, and advanced ECCM.
-              </p>
-            </div>
-            <div className="space-y-3">
-              <h4 className="text-xs font-black text-green-400 uppercase tracking-wider">Electronic Support (ES)</h4>
-              <p className="text-[11px] text-slate-400 leading-relaxed font-mono">
-                Passive monitoring of adversary emissions for threat recognition, targeting, and signal intelligence acquisition.
-              </p>
-            </div>
-          </div>
+          ))}
+        </div>
+
+        <div className="bg-[#ffbf00]/5 border border-[#ffbf00]/20 p-6 rounded-lg">
+          <h4 className="text-[10px] font-black text-[#ffbf00] uppercase tracking-[0.2em] mb-3">Spectrum Sovereignty Assessment</h4>
+          <p className="text-[10px] text-[#ffbf00]/70 leading-relaxed italic">
+            Electronic Warfare (EW) remains the most critical enabler for multi-domain operations. The ability to deny or degrade the enemy&apos;s use of the electromagnetic spectrum while protecting allied C2 links is often the singular determinant of mission success in high-intensity peer conflict.
+          </p>
         </div>
       </div>
     </PageWrapper>

@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/nuclear", tags=["Nuclear Strategy"])
+router = APIRouter(prefix="/nuclear", tags=["Nuclear Strategy"])
 
 SEED_FILE = "app/seed/nuclear_arsenals.json"
 

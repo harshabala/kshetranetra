@@ -3,8 +3,9 @@
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import ActiveConflictsMap from '@/components/ActiveConflictsMap';
+import { useApiData } from '@/hooks/useApiData';
 
-const conflictsData = [
+const FALLBACK_DATA = [
   {
     "id": "ukraine-russia",
     "name": "Russia-Ukraine War",
@@ -162,10 +163,15 @@ const conflictsData = [
 ];
 
 export default function ActiveConflictsPage() {
-  const highIntensityCount = conflictsData.filter(c => c.intensity === 'high').length;
+  const { data: conflictsData, loading, error } = useApiData<any[]>('/api/active-conflicts', FALLBACK_DATA);
+
+  const highIntensityCount = (conflictsData || []).filter(c => c.intensity === 'high').length;
 
   return (
     <PageWrapper title="ACTIVE CONFLICT METRICS" subtitle="REAL-TIME THEATER MONITORING & GLOBAL ESCALATION TRACKER">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LADING_OS_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="bg-[#ff0040]/10 border border-[#ff0040]/30 p-4 animate-pulse">
           <div className="flex items-center gap-4 text-[#ff0040] font-bold uppercase text-sm">
@@ -175,7 +181,7 @@ export default function ActiveConflictsPage() {
         </div>
 
         <div className="hud-panel p-8 bg-black/40 border border-white/5">
-           <ActiveConflictsMap conflicts={conflictsData} />
+           {conflictsData && <ActiveConflictsMap conflicts={conflictsData} />}
         </div>
 
         <footer className="mt-12 pt-8 border-t border-[#00ff41]/20 grid grid-cols-1 md:grid-cols-3 gap-8">

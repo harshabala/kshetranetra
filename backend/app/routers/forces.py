@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/forces", tags=["Military Forces"])
+router = APIRouter(prefix="/forces", tags=["Military Forces"])
 
 FILES = {
     "air": "app/seed/air_forces.json",
@@ -57,6 +57,32 @@ async def get_combined_forces(country_code: str):
         "naval_forces": naval,
         "army_forces": army
     }
+
+@router.get("/summary")
+async def get_global_summary():
+    """Returns a summary of forces for all countries found in the seed files."""
+    countries_seen = set()
+    for key in FILES:
+        path = FILES[key]
+        if os.path.exists(path):
+            with open(path, "r") as f:
+                data = json.load(f)
+                for item in data:
+                    if "country_code" in item:
+                        countries_seen.add(item["country_code"].upper())
+    
+    summary = []
+    for code in sorted(countries_seen):
+        air = load_force("air", code)
+        naval = load_force("naval", code)
+        army = load_force("army", code)
+        summary.append({
+            "country_code": code,
+            "air": air,
+            "naval": naval,
+            "army": army
+        })
+    return summary
 
 @router.get("/compare")
 async def compare_forces(a: str, b: str):

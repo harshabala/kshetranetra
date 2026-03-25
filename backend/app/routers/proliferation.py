@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/proliferation", tags=["Arms Proliferation & Illicit Trade"])
+router = APIRouter(prefix="/proliferation", tags=["Arms Proliferation & Illicit Trade"])
 
 SEED_FILE = "app/seed/arms_proliferators.json"
 

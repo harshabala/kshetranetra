@@ -2,96 +2,78 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const THEATERS_DATA = [
-  {
-    id: "indopacom",
-    name: "Indo-Pacific Theater",
-    region: "Asia-Pacific",
-    strategic_importance: 10,
-    key_features: ["South China Sea", "Taiwan Strait", "First Island Chain", "Malacca Strait"],
-    installations: ["Guam (Anderson AFB)", "Okinawa (Kadena AB)", "Diego Garcia", "Yokosuka Naval Base"],
-    conflicts: ["Taiwan Cross-Strait Tensions", "South China Sea Territorial Disputes"]
-  },
-  {
-    id: "eucom",
-    name: "European Theater",
-    region: "Europe & Eurasia",
-    strategic_importance: 9,
-    key_features: ["Suwałki Gap", "Baltic Sea", "Black Sea", "GIUK Gap"],
-    installations: ["Ramstein AB", "RAF Lakenheath", "Naval Station Rota", "Aviano AB"],
-    conflicts: ["Russo-Ukrainian War", "Baltic NATO Deterrence"]
-  },
-  {
-    id: "centcom",
-    name: "Central Command",
-    region: "Middle East & Central Asia",
-    strategic_importance: 8,
-    key_features: ["Strait of Hormuz", "Bab-el-Mandeb", "Suez Canal", "Persian Gulf"],
-    installations: ["Al Udeid AB", "Camp Arifjan", "Naval Support Activity Bahrain", "Incirlik AB"],
-    conflicts: ["Yemeni Civil War", "Syrian Civil War", "Israel-Iran Proxy Conflict"]
-  },
-  {
-    id: "nordic",
-    name: "High North / Arctic",
-    region: "Arctic Circle",
-    strategic_importance: 7,
-    key_features: ["Northern Sea Route", "Barents Sea", "Greenland Ice Sheet"],
-    installations: ["Thule AB", "Kola Peninsula Submarine Bases", "Bodø Main Air Station"],
-    conflicts: ["Arctic Resource Claims", "Icebreaker Dominance Race"]
-  }
-];
+interface Theater {
+  id: string;
+  name: string;
+  region: string;
+  strategic_importance: number;
+  key_features: string[];
+  installations: string[];
+  conflicts: string[];
+}
 
 export default function TheatersPage() {
+  const { data: theatersData, loading, error } = useApiData<Theater[]>('/api/theaters', []);
+
   return (
     <PageWrapper title="THEATERS OF OPERATIONS" subtitle="STRATEGIC ZONES // KEY GEOGRAPHIC FEATURES & CRITICAL INSTALLATIONS">
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20">
+        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-xs px-1">CALCULATING_THEATER_DENSITY...</div>}
+        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">SATELLITE_LINK_OFFLINE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {THEATERS_DATA.map((theater) => (
-            <div key={theater.id} className="bg-white/5 border border-white/10 rounded-lg p-6">
+          {(theatersData || []).map((theater) => (
+            <div key={theater.id} className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner group hover:border-white/10 transition-all">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">{theater.name}</h2>
-                  <div className="text-sm text-gray-400 mt-1">{theater.region}</div>
+                  <h2 className="text-2xl font-black text-white italic tracking-tighter uppercase font-mono">{theater.name}</h2>
+                  <div className="text-[10px] text-gray-500 mt-1 font-mono uppercase tracking-widest">{theater.region}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-xs text-gray-500 mb-1">STRATEGIC RATING</div>
+                  <div className="text-[8px] text-gray-600 mb-1 font-mono font-black tracking-widest uppercase">STRATEGIC_IMPORTANCE</div>
                   <div className="flex gap-1">
                     {[...Array(10)].map((_, i) => (
                       <div 
                         key={i} 
-                        className={`w-2 h-4 rounded-sm ${i < theater.strategic_importance ? 'bg-red-500' : 'bg-white/10'}`}
+                        className={`w-1.5 h-3 rounded-full ${i < theater.strategic_importance ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 'bg-white/5'}`}
                       />
                     ))}
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
                 <div>
-                  <h3 className="text-xs text-gray-500 font-bold mb-2 tracking-widest">KEY TERRAIN FEATURES</h3>
-                  <ul className="list-square list-inside text-sm text-gray-300 space-y-1">
+                  <h3 className="text-[10px] text-[#00ff41]/60 font-black mb-3 tracking-widest uppercase font-mono border-b border-[#00ff41]/10 pb-1">GEOSPATIAL_FEATURES</h3>
+                  <ul className="list-none space-y-2">
                     {theater.key_features.map((feature, i) => (
-                      <li key={i}>{feature}</li>
+                      <li key={i} className="text-[11px] text-gray-400 font-mono flex items-center gap-2">
+                        <span className="w-1 h-1 bg-[#00ff41]/40 rounded-full" />
+                        {feature}
+                      </li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-xs text-gray-500 font-bold mb-2 tracking-widest">MAJOR INSTALLATIONS</h3>
-                  <ul className="list-square list-inside text-sm text-gray-300 space-y-1">
+                  <h3 className="text-[10px] text-[#00e5ff]/60 font-black mb-3 tracking-widest uppercase font-mono border-b border-[#00e5ff]/10 pb-1">PRIMARY_INSTALLATIONS</h3>
+                  <ul className="list-none space-y-2">
                     {theater.installations.map((inst, i) => (
-                      <li key={i}>{inst}</li>
+                      <li key={i} className="text-[11px] text-gray-400 font-mono flex items-center gap-2">
+                        <span className="w-1 h-1 bg-[#00e5ff]/40 rounded-full" />
+                        {inst}
+                      </li>
                     ))}
                   </ul>
                 </div>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-white/10">
-                <h3 className="text-xs text-gray-500 font-bold mb-2 tracking-widest">ACTIVE CONFLICTS</h3>
+              <div className="mt-8 pt-6 border-t border-white/5">
+                <h3 className="text-[10px] text-[#ff0040]/60 font-black mb-3 tracking-widest uppercase font-mono">ONGOING_OPERATIONAL_FLASHPOINTS</h3>
                 <div className="flex flex-wrap gap-2">
                   {theater.conflicts.map((conflict, i) => (
-                    <span key={i} className="px-2 py-1 bg-red-900/40 border border-red-500/30 text-red-300 text-xs rounded">
+                    <span key={i} className="px-2 py-1 bg-red-950/20 border border-red-900/40 text-red-500 text-[9px] rounded uppercase font-bold tracking-tight font-mono">
                       {conflict}
                     </span>
                   ))}
@@ -100,7 +82,7 @@ export default function TheatersPage() {
             </div>
           ))}
         </div>
-    </div>
+      </div>
     </PageWrapper>
   );
 }

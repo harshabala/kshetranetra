@@ -2,8 +2,10 @@
 
 import React, { useMemo } from 'react';
 import DiplomaticRelations from '@/components/DiplomaticRelations';
+import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const RELATIONS = [
+const FALLBACK_DATA = [
   { country_a: 'USA', country_b: 'GBR', status: 'allied' as const, treaties: ['NATO', 'Five Eyes', 'AUKUS'], trade_volume_b: 273, key_issues: ['Ukraine support', 'Indo-Pacific strategy'] },
   { country_a: 'USA', country_b: 'JPN', status: 'allied' as const, treaties: ['US-Japan Security Treaty', 'Quad'], trade_volume_b: 225, key_issues: ['Taiwan contingency', 'Okinawa bases'] },
   { country_a: 'USA', country_b: 'KOR', status: 'allied' as const, treaties: ['Mutual Defense Treaty'], trade_volume_b: 169, key_issues: ['DPRK deterrence', 'THAAD deployment'] },
@@ -32,30 +34,32 @@ const RELATIONS = [
 ];
 
 export default function DiplomacyPage() {
-  const alliedCount = useMemo(() => RELATIONS.filter((r) => r.status === 'allied').length, []);
-  const hostileCount = useMemo(() => RELATIONS.filter((r) => r.status === 'hostile' || r.status === 'at_war').length, []);
+  const { data: relations, loading, error } = useApiData<any[]>('/api/diplomacy', FALLBACK_DATA);
+
+  const alliedCount = useMemo(() => (relations || []).filter((r) => r.status === 'allied').length, [relations]);
+  const hostileCount = useMemo(() => (relations || []).filter((r) => r.status === 'hostile' || r.status === 'at_war').length, [relations]);
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
-        DIPLOMATIC RELATIONS MATRIX
-      </h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Bilateral relationship status, treaties, and key issues</p>
+    <PageWrapper title="DIPLOMATIC RELATIONS MATRIX" subtitle="BILATERAL RELATIONSHIP STATUS, TREATIES, AND KEY STRATEGIC ISSUES">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_DIPLOMATIC_CABLES...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">DECRYPTION_FAILED: {error}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 32 }}>
-        {[
-          { label: 'RELATIONSHIPS', value: RELATIONS.length, color: '#00ff41' },
-          { label: 'ALLIED PAIRS', value: alliedCount, color: '#00e5ff' },
-          { label: 'HOSTILE/AT WAR', value: hostileCount, color: '#ff0040' },
-        ].map((s) => (
-          <div key={s.label} style={{ background: '#111', border: '1px solid #ffffff08', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
-            <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
-          </div>
-        ))}
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { label: 'RELATIONSHIPS', value: (relations || []).length, color: '#00ff41' },
+            { label: 'ALLIED PAIRS', value: alliedCount, color: '#00e5ff' },
+            { label: 'HOSTILE/AT WAR', value: hostileCount, color: '#ff0040' },
+          ].map((s) => (
+            <div key={s.label} className="bg-[#111] border border-white/5 rounded-sm p-6 text-center shadow-lg">
+              <div className="text-white/30 text-[10px] uppercase font-black tracking-widest leading-none mb-2">{s.label}</div>
+              <div style={{ color: s.color }} className="text-3xl font-black mt-2 leading-none">{s.value}</div>
+            </div>
+          ))}
+        </div>
+
+        {relations && <DiplomaticRelations relations={relations} />}
       </div>
-
-      <DiplomaticRelations relations={RELATIONS} />
-    </div>
+    </PageWrapper>
   );
 }

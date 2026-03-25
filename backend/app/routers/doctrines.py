@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 from pathlib import Path
 
-router = APIRouter(prefix="/api/doctrines", tags=["doctrines"])
+router = APIRouter(prefix="/doctrines", tags=["doctrines"])
 
 def load_data(domain: str):
     if domain not in ["land", "naval", "air"]:

@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/shipping", tags=["Global Shipping Lanes"])
+router = APIRouter(prefix="/shipping", tags=["Global Shipping Lanes"])
 
 SEED_FILE = "app/seed/global_shipping_lanes.json"
 

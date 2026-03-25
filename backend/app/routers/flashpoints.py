@@ -3,7 +3,7 @@ import json
 import os
 from pathlib import Path
 
-router = APIRouter(prefix="/api/flashpoints", tags=["flashpoints"])
+router = APIRouter(prefix="/flashpoints", tags=["flashpoints"])
 
 # Helper to load data from seed JSON
 def load_data():

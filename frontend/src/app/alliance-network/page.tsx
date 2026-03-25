@@ -4,7 +4,9 @@ import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import AllianceNetwork from '@/components/AllianceNetwork';
 
-const allianceData = [
+import { useApiData } from '@/hooks/useApiData';
+
+const FALLBACK_ALLIANCE_DATA = [
   {
     "id": "nato",
     "name": "NATO",
@@ -68,12 +70,31 @@ const allianceData = [
 ];
 
 export default function AllianceNetworkPage() {
+  const { data: rawAlliances, loading, error } = useApiData<any[]>('/api/alliances-deep', []);
+
+  const allianceData = rawAlliances && rawAlliances.length > 0
+    ? rawAlliances.map(a => ({
+        id: a.alliance_id.replace('all_', ''),
+        name: a.name.includes('(') ? a.name.split(' (')[0] : a.name,
+        member_countries: a.key_members || [],
+        combined_budget: typeof a.combined_defense_budget_estimate === 'number' 
+          ? Math.round(a.combined_defense_budget_estimate / 1e9) 
+          : 0,
+        combined_personnel: 0, // Not provided in deep data
+        mutual_defense: a.type.toLowerCase().includes('collective defense'),
+        formed_year: a.established_year,
+        headquarters: "Information Classified"
+      }))
+    : FALLBACK_ALLIANCE_DATA;
+
   const totalBudget = allianceData.reduce((sum, a) => sum + a.combined_budget, 0);
   const mutualDefenseCount = allianceData.filter(a => a.mutual_defense).length;
 
   return (
     <PageWrapper title="ALLIANCE NETWORK" subtitle="GEOSTRATEGIC BLOCS // DEFENSE ARCHITECTURE GRAPH">
       <div className="max-w-7xl mx-auto space-y-8">
+        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_ALLIANCE_NODES...</div>}
+        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">NODE_SYSTE_ERROR: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="p-4 border border-[#00ff41]/20 bg-[#111]">

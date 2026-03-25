@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 from pathlib import Path
 
-router = APIRouter(prefix="/api/head-to-head", tags=["head_to_head"])
+router = APIRouter(prefix="/head-to-head", tags=["head_to_head"])
 
 def load_data():
     seed_path = Path(__file__).parent.parent / "seed" / "equipment_head_to_head.json"

@@ -4,7 +4,9 @@ import React, { useState, useMemo } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import AsymmetricWarfare from '@/components/AsymmetricWarfare';
 
-const SCENARIOS = [
+import { useApiData } from '@/hooks/useApiData';
+
+const FALLBACK_SCENARIOS = [
   {
     name: "Israel vs Hezbollah — Lebanon",
     conventional_force: { country: "Israel (IDF)", personnel: 170000, equipment: ["Merkava Mk4", "F-35I Adir", "Iron Dome"] },
@@ -32,16 +34,21 @@ const SCENARIOS = [
 const CONFLICT_TYPES = ['All', 'Insurgency', 'Hybrid warfare', 'Proxy war', 'Guerrilla'];
 
 export default function AsymmetricWarfarePage() {
+  const { data: rawScenarios, loading, error } = useApiData<any[]>('/api/asymmetric', FALLBACK_SCENARIOS);
+  const scenarios = rawScenarios || FALLBACK_SCENARIOS;
   const [filterType, setFilterType] = useState('All');
 
   const filtered = useMemo(() => {
-    if (filterType === 'All') return SCENARIOS;
-    return SCENARIOS.filter((s) => s.conflict_type.toLowerCase() === filterType.toLowerCase());
-  }, [filterType]);
+    if (filterType === 'All') return scenarios;
+    return scenarios.filter((s) => s.conflict_type.toLowerCase() === filterType.toLowerCase());
+  }, [filterType, scenarios]);
 
   return (
     <PageWrapper title="ASYMMETRIC WARFARE" subtitle="UNCONVENTIONAL TACTICS & HYBRID THREAT ANALYSIS">
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
+        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_UNCONVENTIONAL_THREATS...</div>}
+        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">THREAT_INTEL_FAILURE: {error}</div>}
+
         <div className="flex justify-center gap-4 mb-8">
            {CONFLICT_TYPES.map(t => (
              <button 

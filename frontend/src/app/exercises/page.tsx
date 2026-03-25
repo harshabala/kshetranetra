@@ -2,8 +2,10 @@
 
 import React, { useMemo } from 'react';
 import MilitaryExercises from '@/components/MilitaryExercises';
+import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const EXERCISES = [
+const FALLBACK_DATA = [
   { name: "Malabar", type: "multilateral" as const, participants: ["USA", "IND", "JPN", "AUS"], location: "Western Pacific", start_date: "2024-10-15", duration_days: 14, forces_involved: "4 carrier groups, 20+ warships", objectives: ["ASW drills", "CSG operations", "Interoperability"], significance: "Quad naval exercise demonstrating Indo-Pacific coalition power.", response_from: [{ country: "CHN", reaction: "PLA Navy shadowed with Type 052D destroyer" }] },
   { name: "RIMPAC 2024", type: "multilateral" as const, participants: ["USA", "JPN", "AUS", "KOR", "CAN", "GBR", "FRA", "IND"], location: "Hawaii", start_date: "2024-06-27", duration_days: 30, forces_involved: "29 nations, 25K personnel, 40 ships", objectives: ["Combined operations", "SINKEX", "Amphibious landing", "ASW"], significance: "World's largest naval exercise. China excluded since 2018.", response_from: [{ country: "CHN", reaction: "Deployed intel ship near Hawaii" }] },
   { name: "Steadfast Defender", type: "multilateral" as const, participants: ["USA", "GBR", "DEU", "FRA", "POL", "NOR"], location: "Northern Europe / Baltic", start_date: "2024-01-22", duration_days: 120, forces_involved: "90K troops, 50 warships, 80 aircraft", objectives: ["Article 5 defense", "Eastern flank reinforcement"], significance: "Largest NATO exercise since Cold War.", response_from: [{ country: "RUS", reaction: "Placed Western MD on alert. Nuclear exercise near Finland." }] },
@@ -23,28 +25,32 @@ const EXERCISES = [
 ];
 
 export default function ExercisesPage() {
-  const multiCount = useMemo(() => EXERCISES.filter((e) => e.type === 'multilateral').length, []);
-  const totalParticipants = useMemo(() => new Set(EXERCISES.flatMap((e) => e.participants)).size, []);
+  const { data: exercises, loading, error } = useApiData<any[]>('/api/exercises', FALLBACK_DATA);
+
+  const multiCount = useMemo(() => (exercises || []).filter((e) => e.type === 'multilateral').length, [exercises]);
+  const totalParticipants = useMemo(() => new Set((exercises || []).flatMap((e) => e.participants)).size, [exercises]);
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>MILITARY EXERCISES — 2024</h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Global military exercises and their strategic implications</p>
+    <PageWrapper title="MILITARY EXERCISES — 2024" subtitle="GLOBAL MILITARY EXERCISES AND THEIR STRATEGIC IMPLICATIONS">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">MONITORING_ORBAT_MOVEMENTS...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_FAILURE: {error}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 32 }}>
-        {[
-          { label: 'TOTAL EXERCISES', value: EXERCISES.length, color: '#00ff41' },
-          { label: 'MULTILATERAL', value: multiCount, color: '#00e5ff' },
-          { label: 'NATIONS INVOLVED', value: totalParticipants, color: '#ffbf00' },
-        ].map((s) => (
-          <div key={s.label} style={{ background: '#111', border: '1px solid #ffffff08', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
-            <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
-          </div>
-        ))}
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { label: 'TOTAL EXERCISES', value: (exercises || []).length, color: '#00ff41' },
+            { label: 'MULTILATERAL', value: multiCount, color: '#00e5ff' },
+            { label: 'NATIONS INVOLVED', value: totalParticipants, color: '#ffbf00' },
+          ].map((s) => (
+            <div key={s.label} className="bg-[#111] border border-white/5 rounded-sm p-6 text-center shadow-lg">
+              <div className="text-white/30 text-[10px] uppercase font-black tracking-widest leading-none mb-2">{s.label}</div>
+              <div style={{ color: s.color }} className="text-3xl font-black mt-2 leading-none">{s.value}</div>
+            </div>
+          ))}
+        </div>
+
+        {exercises && <MilitaryExercises exercises={exercises} />}
       </div>
-
-      <MilitaryExercises exercises={EXERCISES} />
-    </div>
+    </PageWrapper>
   );
 }

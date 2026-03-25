@@ -3,7 +3,7 @@ import json
 import os
 import math
 
-router = APIRouter(prefix="/api/global-bases", tags=["Global Bases"])
+router = APIRouter(prefix="/global-bases", tags=["Global Bases"])
 
 SEED_FILE = "app/seed/military_bases_global.json"
 

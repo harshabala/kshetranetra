@@ -2,7 +2,7 @@ import json
 import os
 from fastapi import APIRouter, HTTPException
 
-router = APIRouter(prefix="/api/theaters", tags=["Theaters"])
+router = APIRouter(prefix="/theaters", tags=["Theaters"])
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), '..', 'seed', 'theaters_of_operations.json')
 

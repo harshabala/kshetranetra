@@ -2,7 +2,7 @@ import json
 import os
 from fastapi import APIRouter, HTTPException
 
-router = APIRouter(prefix="/api/wargames", tags=["Wargames"])
+router = APIRouter(prefix="/wargames", tags=["Wargames"])
 
 DATA_PATH = os.path.join(os.path.dirname(__file__), '..', 'seed', 'wargame_scenarios.json')
 

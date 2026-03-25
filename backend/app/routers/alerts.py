@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/alerts", tags=["Global Alert Status"])
+router = APIRouter(prefix="/alerts", tags=["Global Alert Status"])
 
 SEED_FILE = "app/seed/alert_statuses.json"
 

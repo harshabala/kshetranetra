@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 import os
 
-router = APIRouter(prefix="/api/spec-ops", tags=["Special Operations & Paramilitary"])
+router = APIRouter(prefix="/spec-ops", tags=["Special Operations & Paramilitary"])
 
 GROUPS_FILE = "app/seed/special_operations_groups.json"
 PARAMILITARY_FILE = "app/seed/paramilitary_forces.json"

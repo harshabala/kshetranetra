@@ -2,23 +2,25 @@
 
 import React from 'react';
 
-interface Event {
+export interface TimelineEvent {
   time: string;
   actor: string;
   action: string;
   severity: 'low' | 'medium' | 'high' | 'critical';
 }
 
-const events: Event[] = [
+interface GlobalResponseTimelineProps {
+  events?: TimelineEvent[];
+}
+
+const DEFAULT_EVENTS: TimelineEvent[] = [
   { time: '04:00Z', actor: 'NATO', action: 'Baltic Air Policing Scramble', severity: 'medium' },
-  { time: '05:12Z', actor: 'CN', action: 'South China Sea Drills Initiated', severity: 'high' },
-  { time: '05:45Z', actor: 'RU', action: 'Zapad-24 Mobilization Alpha', severity: 'critical' },
-  { time: '06:30Z', actor: 'US', action: 'Carrier Strike Group 2 Transit', severity: 'medium' },
-  { time: '07:15Z', actor: 'UN', action: 'Emergency Security Council Call', severity: 'low' },
-  { time: '08:00Z', actor: 'IL', action: 'Northern Border Alert Level 4', severity: 'critical' }
+  { time: '05:12Z', actor: 'CN', action: 'South China Sea Drills Initiated', severity: 'high' }
 ];
 
-const GlobalResponseTimeline: React.FC = () => {
+const GlobalResponseTimeline: React.FC<GlobalResponseTimelineProps> = ({ events = DEFAULT_EVENTS }) => {
+  const displayEvents = events && events.length > 0 ? events : DEFAULT_EVENTS;
+
   return (
     <div className="font-mono text-[10px] space-y-4 uppercase">
       <div className="flex justify-between items-center border-b border-white/10 pb-2">
@@ -27,7 +29,7 @@ const GlobalResponseTimeline: React.FC = () => {
       </div>
 
       <div className="relative pl-4 space-y-6 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-px before:bg-white/10">
-        {events.map((event, i) => (
+        {displayEvents.map((event, i) => (
           <div key={i} className="relative group">
             <div className={`absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full border border-[#0a0a0a] z-10 ${
               event.severity === 'critical' ? 'bg-[#ff0040]' :

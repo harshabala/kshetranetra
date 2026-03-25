@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 import json
 from pathlib import Path
 
-router = APIRouter(prefix="/api/supply-chains", tags=["supply_chains"])
+router = APIRouter(prefix="/supply-chains", tags=["supply_chains"])
 
 def load_data():
     seed_path = Path(__file__).parent.parent / "seed" / "supply_chains.json"

@@ -12,6 +12,7 @@ from app.models.relationship import CountryRelationship
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.template import ScenarioTemplate
+from app.models.user import User
 
 __all__ = [
     "Country",
@@ -32,4 +33,5 @@ __all__ = [
     "MapDrawing",
     "ScenarioChangeLog",
     "ScenarioTemplate",
+    "User",
 ]

@@ -2,12 +2,44 @@
 
 import React from 'react';
 
-const NukeDeterrenceSim: React.FC = () => {
+export interface NuclearArsenal {
+  country: string;
+  total_warheads: number;
+  deployed: number;
+  triad: {
+    land: { icbms?: number; missiles?: number; status?: string; platforms: string[] };
+    sea: { slbms?: number | string; submarines?: number; platforms: string[] };
+    air: { bombers?: number; platforms: string[]; status?: string };
+  };
+  doctrine: string;
+  delivery_systems_modernization: number;
+}
+
+interface NukeDeterrenceSimProps {
+  arsenals?: NuclearArsenal[];
+}
+
+const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) => {
+  // Use first two from API or fallback to sample
+  const displayForces = arsenals.length >= 2 
+    ? arsenals.slice(0, 2).map(a => ({
+        actor: a.country === 'RUS' ? 'RED_FORCE' : a.country === 'USA' ? 'BLUE_FORCE' : a.country,
+        warheads: a.total_warheads,
+        delivery: 'Triad',
+        survivability: a.delivery_systems_modernization,
+        readiness: a.deployed > 0 ? 'Operational' : 'Stored',
+        deployed: a.deployed
+      }))
+    : [
+        { actor: 'RED_FORCE', warheads: 5500, delivery: 'Silo/SLBM/Air', survivability: 0.94, readiness: 'Alert', deployed: 1710 },
+        { actor: 'BLUE_FORCE', warheads: 5200, delivery: 'Silo/SLBM/Air', survivability: 0.92, readiness: 'Operational', deployed: 1770 }
+      ];
+
   return (
     <div className="space-y-8 font-mono text-sm uppercase">
       <div className="flex justify-between items-center border-b border-white/10 pb-4">
         <div>
-          <h3 className="text-xl font-black text-white italic tracking-tighter leading-none tracking-widest leading-none">Nuclear Deterrence Equilibrium</h3>
+          <h3 className="text-xl font-black text-white italic tracking-tighter tracking-widest leading-none">Nuclear Deterrence Equilibrium</h3>
           <p className="text-[10px] text-white/40 mt-1 uppercase tracking-widest font-bold">Second-Strike Capability & Mutually Assured Destruction Modeling</p>
         </div>
         <div className="text-right">
@@ -16,10 +48,7 @@ const NukeDeterrenceSim: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {[
-          { actor: 'RED_FORCE', warheads: 5500, delivery: 'Silo/SLBM/Air', survivability: 0.94, readiness: 'Alert' },
-          { actor: 'BLUE_FORCE', warheads: 5200, delivery: 'Silo/SLBM/Air', survivability: 0.92, readiness: 'Operational' }
-        ].map((force, i) => (
+        {displayForces.map((force, i) => (
           <div key={i} className="p-6 border border-white/5 bg-[#111] space-y-6">
             <div className="flex justify-between items-start">
               <span className="text-lg font-black text-white italic tracking-tighter">{force.actor}</span>
@@ -32,13 +61,13 @@ const NukeDeterrenceSim: React.FC = () => {
                 <div className="text-2xl font-black text-[#ff0040] tracking-tighter italic">{force.warheads}</div>
               </div>
               <div className="space-y-1">
-                <div className="text-[8px] text-white/40 font-bold uppercase">Min Survivability</div>
+                <div className="text-[8px] text-white/40 font-bold uppercase">Survivability</div>
                 <div className="text-2xl font-black text-[#00ff41] tracking-tighter italic">{Math.round(force.survivability * 100)}%</div>
               </div>
             </div>
 
             <div className="space-y-4">
-              <div className="text-[9px] text-white/20 font-bold tracking-widest uppercase">Delivery Leg Distribution</div>
+              <div className="text-[9px] text-white/20 font-bold tracking-widest uppercase">Triad Deployment (Est.)</div>
               <div className="flex gap-1 h-2">
                 <div className="bg-[#ff0040] flex-[4] rounded-sm" title="Silo" />
                 <div className="bg-[#00e5ff] flex-[3] rounded-sm" title="SLBM" />

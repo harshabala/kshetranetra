@@ -2,65 +2,69 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
-import MaritimeTradeCorridors from '@/components/MaritimeTradeCorridors';
+import { useApiData } from '@/hooks/useApiData';
+
+interface ShippingLane {
+  id: string;
+  name: string;
+  route: string;
+  importance: string;
+  vulnerability_index: number;
+  security_level: string;
+  choke_point: boolean;
+}
 
 export default function ShippingPage() {
+  const { data: lanes, loading, error } = useApiData<ShippingLane[]>('/api/shipping', []);
+
   return (
-    <PageWrapper title="MARITIME SHIPPING" subtitle="GLOBAL LOGISTICS & CHOKEPOINT SURVEILLANCE">
-      <div className="max-w-7xl mx-auto space-y-8 pb-20 text-[#00e5ff]">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-8">
-            <MaritimeTradeCorridors />
-            
-            <section className="p-6 border border-white/10 bg-black/40">
-              <h3 className="text-xs font-bold text-white uppercase tracking-widest leading-none mb-6">Strategic Re-Routing Patterns</h3>
-              <div className="space-y-4">
-                {[
-                  { route: 'Cape of Good Hope Bypass', utilization: '+440%', impact: 'High Cost' },
-                  { route: 'Northern Sea Route (NSR)', utilization: '+12%', impact: 'Seasonal' },
-                  { route: 'Trans-Siberian Rail Overload', utilization: 'ELEVATED', impact: 'Medium Latency' }
-                ].map((r, i) => (
-                  <div key={i} className="flex justify-between items-center text-[11px] border-b border-white/5 pb-3">
-                    <span className="text-white/60 font-bold uppercase font-mono">{r.route}</span>
-                    <div className="flex gap-8">
-                      <span className="text-[#ffbf00] font-black font-mono">{r.utilization}</span>
-                      <span className="text-white/30 uppercase font-black font-mono text-[9px]">{r.impact}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
+    <PageWrapper title="GLOBAL SHIPPING LANES" subtitle="MARITIME COMMERCE // LOGISTICS FLOW // VULNERABILITY ANALYSIS">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        {loading && <div className="text-teal-400 animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_MARITIME_LOGISTICS...</div>}
+        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">LOGISTICS_LINK_FAILURE: {error}</div>}
 
-          <div className="space-y-6 border-l border-white/5 pl-6">
-            <section className="p-6 border border-[#ff0040]/30 bg-[#ff0040]/5">
-              <h4 className="text-[10px] font-black text-[#ff0040] mb-4 uppercase tracking-widest leading-none">// INSURANCE ALERT</h4>
-              <p className="text-[11px] text-[#ff0040]/70 leading-relaxed italic normal-case font-mono">
-                War-risk premiums for Red Sea transit have exceeded vessel lease costs. All major container fleets (Maersk, Hapag-Lloyd) are officially maintaining "Avoidance Protocol Delta."
-              </p>
-            </section>
-
-            <section className="p-6 border border-white/10 bg-black/40 space-y-6">
-              <h4 className="text-[10px] font-black text-white/40 uppercase tracking-widest leading-none">Hub Saturation</h4>
-              <div className="space-y-4">
-                {[
-                  { name: 'Singapore', val: 94 },
-                  { name: 'Rotterdam', val: 82 },
-                  { name: 'Los Angeles', val: 71 }
-                ].map((h) => (
-                  <div key={h.name} className="space-y-2">
-                    <div className="flex justify-between text-[10px] font-mono">
-                      <span className="text-white/60">{h.name}</span>
-                      <span className="text-white font-black">{h.val}%</span>
-                    </div>
-                    <div className="h-1 bg-white/5 overflow-hidden">
-                      <div className="h-full bg-[#00ff41] transition-all duration-1000" style={{ width: `${h.val}%` }} />
-                    </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {(lanes || []).map((lane) => (
+            <div key={lane.id} className="hud-panel p-6 space-y-4 border border-teal-500/10 hover:border-teal-500/40 transition-all group bg-[#080d0d]">
+               <div className="flex justify-between items-start">
+                  <div className="space-y-1">
+                    <h3 className="text-xl font-black text-white italic tracking-tighter uppercase group-hover:text-teal-400 transition-colors leading-none">
+                      {lane.name}
+                    </h3>
+                    <div className="text-[10px] text-teal-500/60 font-mono uppercase tracking-[0.2em]">{lane.route}</div>
                   </div>
-                ))}
-              </div>
-            </section>
-          </div>
+                  <div className={`px-2 py-0.5 text-[8px] font-black uppercase border ${
+                    lane.security_level === 'high' ? 'border-[#00ff41]/30 text-[#00ff41]' : 
+                    lane.security_level === 'contested' ? 'border-red-500/30 text-red-500' : 'border-teal-500/30 text-teal-400'
+                  }`}>
+                    Security: {lane.security_level}
+                  </div>
+               </div>
+
+               <div className="grid grid-cols-2 gap-8 py-4 border-y border-white/5">
+                  <div className="space-y-1">
+                    <div className="text-[8px] text-white/20 uppercase font-black mb-1">Importance</div>
+                    <div className="text-[11px] text-white/60 font-mono italic leading-relaxed">{lane.importance}</div>
+                  </div>
+                  <div className="text-right space-y-1">
+                     <div className="text-[8px] text-white/20 uppercase font-black mb-1">Vulnerability Index</div>
+                     <div className={`text-xl font-black italic ${
+                       lane.vulnerability_index > 7 ? 'text-red-500' : 
+                       lane.vulnerability_index > 4 ? 'text-orange-500' : 'text-[#00ff41]'
+                     }`}>
+                       {lane.vulnerability_index}/10
+                     </div>
+                  </div>
+               </div>
+
+               {lane.choke_point && (
+                 <div className="flex items-center gap-2 px-2 py-1 bg-red-500/10 border border-red-500/20 text-[9px] text-red-500 font-black uppercase tracking-widest w-fit">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                    Strategic Chokepoint Detected
+                 </div>
+               )}
+            </div>
+          ))}
         </div>
       </div>
     </PageWrapper>

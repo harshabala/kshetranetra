@@ -1,0 +1,62 @@
+[
+  {
+    "program_name": "Special Forces Qualification Course (SFQC)",
+    "country": "USA",
+    "branch": "US Army",
+    "duration_weeks": 52,
+    "intensity": "Extreme",
+    "focus_areas": ["Unconventional Warfare", "Foreign Internal Defense", "Tactical Combat Casualty Care", "Survival, Evasion, Resistance, and Escape (SERE)"],
+    "throughput_annual": 400,
+    "attrition_rate": 70,
+    "current_status": "Active",
+    "description": "The entry-level training program for US Army Special Forces."
+  },
+  {
+    "program_name": "Para SF Probation",
+    "country": "IND",
+    "branch": "Indian Army",
+    "duration_weeks": 12,
+    "intensity": "Extreme",
+    "focus_areas": ["Endurance", "Small Unit Tactics", "Demolitions", "Advanced Navigation"],
+    "throughput_annual": 150,
+    "attrition_rate": 90,
+    "current_status": "Ongoing",
+    "description": "Highly selective probation period for the Parachute Regiment (Special Forces)."
+  },
+  {
+    "program_name": "Basic Underwater Demolition/SEAL (BUD/S)",
+    "country": "USA",
+    "branch": "US Navy",
+    "duration_weeks": 24,
+    "intensity": "Extreme",
+    "focus_areas": ["Physical Conditioning", "Drownproofing", "Underwater Demolitions", "Land Warfare"],
+    "throughput_annual": 250,
+    "attrition_rate": 75,
+    "current_status": "Active",
+    "description": "The initial training phase for US Navy SEAL candidates."
+  },
+  {
+    "program_name": "Commando Course",
+    "country": "GBR",
+    "branch": "Royal Marines",
+    "duration_weeks": 32,
+    "intensity": "Very High",
+    "focus_areas": ["Amphibious Assault", "Mountain Warfare", "Arctic Warfare", "Leadership"],
+    "throughput_annual": 600,
+    "attrition_rate": 40,
+    "current_status": "Active",
+    "description": "The longest basic infantry training course in the world."
+  },
+  {
+    "program_name": "Spetsnaz Intensive Phase",
+    "country": "RUS",
+    "branch": "GRU",
+    "duration_weeks": 26,
+    "intensity": "Very High",
+    "focus_areas": ["Hand-to-Hand Combat", "Infiltration", "Explosives", "Psycological Resistance"],
+    "throughput_annual": 1000,
+    "attrition_rate": 30,
+    "current_status": "Operational",
+    "description": "Standardized elite infantry training for GRU and VDV units."
+  }
+]

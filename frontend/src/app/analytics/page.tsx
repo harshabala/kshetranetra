@@ -1,9 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import PageWrapper from "@/components/PageWrapper";
-import { getAnalyticsOverview, type AnalyticsOverview } from "@/lib/api";
+import { type AnalyticsOverview } from "@/lib/api";
+import { useApiData } from "@/hooks/useApiData";
+
+const FALLBACK_DATA: AnalyticsOverview = {
+  total_scenarios: 0,
+  total_runs: 0,
+  total_events: 0,
+  avg_events_per_run: 0,
+  completed_runs: 0,
+  runs_by_status: { completed: 0, running: 0, failed: 0 },
+  event_type_breakdown: {},
+  country_involvement: [],
+  recent_scenarios: [],
+};
 
 const EVENT_TYPE_COLORS: Record<string, string> = {
   military: "#ff0040",
@@ -191,142 +204,122 @@ function StatusBadge({ status }: { status: string }) {
 /* ── Main Page ──────────────────────────────────────────────────── */
 
 export default function AnalyticsPage() {
-  const [data, setData] = useState<AnalyticsOverview | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, loading, error } = useApiData<AnalyticsOverview>('/api/analytics/overview', FALLBACK_DATA);
   const router = useRouter();
 
-  useEffect(() => {
-    getAnalyticsOverview()
-      .then(setData)
-      .catch((e) => setError(e.message));
-  }, []);
-
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#0a0a0a" }}>
-        <p className="font-mono text-[#ff0040]">SYSTEM ERROR: {error}</p>
-      </div>
-    );
-  }
-
-  if (!data) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#0a0a0a" }}>
-        <p className="font-mono text-[#00ff41] animate-pulse tracking-widest">LOADING ANALYTICS...</p>
-      </div>
-    );
-  }
-
   const completionRate = useMemo(
-    () => (data.total_runs > 0 ? Math.round((data.completed_runs / data.total_runs) * 100) : 0),
-    [data.total_runs, data.completed_runs],
+    () => (data && data.total_runs > 0 ? Math.round((data.completed_runs / data.total_runs) * 100) : 0),
+    [data],
   );
 
   return (
     <PageWrapper title="ANALYTICS DASHBOARD" subtitle="SYSTEM PERFORMANCE AND SIMULATION METRICS">
-      <div className="mx-auto max-w-6xl">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_ANALYTICS_GRID...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
 
-        {/* Stat Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          <StatCard icon={"\u{1F30D}"} label="Scenarios" value={data.total_scenarios} />
-          <StatCard icon={"\u{1F680}"} label="Simulation Runs" value={data.total_runs} />
-          <StatCard icon={"\u26A1"} label="Events Generated" value={data.total_events} />
-          <StatCard icon={"\u2705"} label="Completion Rate" value={`${completionRate}%`} />
-        </div>
-
-        {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
-          {/* Event Type Breakdown */}
-          <div
-            className="rounded-lg border p-6"
-            style={{
-              background: "rgba(255,255,255,0.02)",
-              borderColor: "rgba(255,255,255,0.08)",
-            }}
-          >
-            <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
-              Event Type Breakdown
-            </h2>
-            <HorizontalBarChart data={data.event_type_breakdown} colorMap={EVENT_TYPE_COLORS} />
+      {data && (
+        <div className="mx-auto max-w-6xl">
+          {/* Stat Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            <StatCard icon={"\u{1F30D}"} label="Scenarios" value={data.total_scenarios} />
+            <StatCard icon={"\u{1F680}"} label="Simulation Runs" value={data.total_runs} />
+            <StatCard icon={"\u26A1"} label="Events Generated" value={data.total_events} />
+            <StatCard icon={"\u2705"} label="Completion Rate" value={`${completionRate}%`} />
           </div>
 
-          {/* Runs by Status */}
-          <div
-            className="rounded-lg border p-6"
-            style={{
-              background: "rgba(255,255,255,0.02)",
-              borderColor: "rgba(255,255,255,0.08)",
-            }}
-          >
-            <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
-              Runs by Status
-            </h2>
-            <DonutChart data={data.runs_by_status} colorMap={STATUS_COLORS} />
-          </div>
-        </div>
-
-        {/* Country Involvement */}
-        <div
-          className="rounded-lg border p-6 mb-10"
-          style={{
-            background: "rgba(255,255,255,0.02)",
-            borderColor: "rgba(255,255,255,0.08)",
-          }}
-        >
-          <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
-            Top Countries by Involvement
-          </h2>
-          <CountryRanking countries={data.country_involvement} />
-        </div>
-
-        {/* Recent Scenarios Table */}
-        <div
-          className="rounded-lg border p-6"
-          style={{
-            background: "rgba(255,255,255,0.02)",
-            borderColor: "rgba(255,255,255,0.08)",
-          }}
-        >
-          <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
-            Recent Scenarios
-          </h2>
-          {data.recent_scenarios.length === 0 ? (
-            <p className="font-mono text-sm text-gray-600">No scenarios yet</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full font-mono text-sm">
-                <thead>
-                  <tr className="border-b border-white/10 text-left text-gray-500 text-xs uppercase tracking-wider">
-                    <th className="pb-2 pr-4">Prompt</th>
-                    <th className="pb-2 pr-4 w-28">Status</th>
-                    <th className="pb-2 w-40">Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.recent_scenarios.map((s) => (
-                    <tr
-                      key={s.id}
-                      onClick={() => router.push(`/scenario/${s.id}`)}
-                      className="border-b border-white/5 cursor-pointer hover:bg-white/[0.03] transition-colors"
-                    >
-                      <td className="py-3 pr-4 text-gray-300 truncate max-w-md">
-                        {s.prompt_text.length > 80 ? s.prompt_text.slice(0, 80) + "..." : s.prompt_text}
-                      </td>
-                      <td className="py-3 pr-4">
-                        <StatusBadge status={s.status} />
-                      </td>
-                      <td className="py-3 text-gray-500 text-xs">
-                        {s.created_at ? new Date(s.created_at).toLocaleDateString() : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          {/* Charts Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+            {/* Event Type Breakdown */}
+            <div
+              className="rounded-lg border p-6"
+              style={{
+                background: "rgba(255,255,255,0.02)",
+                borderColor: "rgba(255,255,255,0.08)",
+              }}
+            >
+              <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+                Event Type Breakdown
+              </h2>
+              <HorizontalBarChart data={data.event_type_breakdown} colorMap={EVENT_TYPE_COLORS} />
             </div>
-          )}
-        </div>
 
-      </div>
+            {/* Runs by Status */}
+            <div
+              className="rounded-lg border p-6"
+              style={{
+                background: "rgba(255,255,255,0.02)",
+                borderColor: "rgba(255,255,255,0.08)",
+              }}
+            >
+              <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+                Runs by Status
+              </h2>
+              <DonutChart data={data.runs_by_status} colorMap={STATUS_COLORS} />
+            </div>
+          </div>
+
+          {/* Country Involvement */}
+          <div
+            className="rounded-lg border p-6 mb-10"
+            style={{
+              background: "rgba(255,255,255,0.02)",
+              borderColor: "rgba(255,255,255,0.08)",
+            }}
+          >
+            <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+              Top Countries by Involvement
+            </h2>
+            <CountryRanking countries={data.country_involvement} />
+          </div>
+
+          {/* Recent Scenarios Table */}
+          <div
+            className="rounded-lg border p-6"
+            style={{
+              background: "rgba(255,255,255,0.02)",
+              borderColor: "rgba(255,255,255,0.08)",
+            }}
+          >
+            <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+              Recent Scenarios
+            </h2>
+            {data.recent_scenarios.length === 0 ? (
+              <p className="font-mono text-sm text-gray-600">No scenarios yet</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full font-mono text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-left text-gray-500 text-xs uppercase tracking-wider">
+                      <th className="pb-2 pr-4">Prompt</th>
+                      <th className="pb-2 pr-4 w-28">Status</th>
+                      <th className="pb-2 w-40">Created</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.recent_scenarios.map((s) => (
+                      <tr
+                        key={s.id}
+                        onClick={() => router.push(`/scenario/${s.id}`)}
+                        className="border-b border-white/5 cursor-pointer hover:bg-white/[0.03] transition-colors"
+                      >
+                        <td className="py-3 pr-4 text-gray-300 truncate max-w-md">
+                          {s.prompt_text.length > 80 ? s.prompt_text.slice(0, 80) + "..." : s.prompt_text}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <StatusBadge status={s.status} />
+                        </td>
+                        <td className="py-3 text-gray-500 text-xs">
+                          {s.created_at ? new Date(s.created_at).toLocaleDateString() : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </PageWrapper>
   );
 }

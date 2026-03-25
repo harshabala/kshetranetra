@@ -1,85 +1,87 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getLLMSettings } from "@/lib/api";
 import { useToasts } from "@/hooks/useToasts";
 import { useThemeContext } from "@/components/ThemeProvider";
 import PageWrapper from "@/components/PageWrapper";
-import Link from "next/link";
+import { useApiData } from "@/hooks/useApiData";
+
+interface LLMSettings {
+  provider: string;
+  model: string;
+  api_key_set: boolean;
+}
 
 export default function SettingsPage() {
-  const [settings, setSettings] = useState<{ provider: string; model: string; api_key_set: boolean } | null>(null);
+  const { data: llmSettings, loading, error } = useApiData<LLMSettings>('/api/settings/llm', null as any);
   const { success } = useToasts();
   const { theme, setTheme } = useThemeContext();
 
-  useEffect(() => {
-    getLLMSettings().then(setSettings);
-  }, []);
-
   return (
     <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL CONFIGURATION // LLM PROVIDER & INTERFACE CONTROL">
-      <div className="max-w-2xl mx-auto space-y-6">
-
-        <div className="bg-[var(--kn-card)] border border-[var(--kn-border)] rounded-lg p-6">
-          <h2 className="text-[var(--kn-info)] font-mono text-xs tracking-wider mb-4">APPEARANCE</h2>
-          <p className="text-sm text-[var(--kn-muted)] mb-4">
-            Switch between the dark HUD interface and a clean light theme.
+      <div className="max-w-2xl mx-auto space-y-8 pb-20">
+        
+        <div className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner">
+          <h2 className="text-[#00e5ff] font-mono text-[10px] font-black tracking-widest mb-4 uppercase">// APPEARANCE_PROFILE</h2>
+          <p className="text-sm text-gray-500 mb-6 font-mono italic">
+            Toggle between tactical dark HUD and standard luminosity profiles.
           </p>
           <div className="flex items-center gap-4">
             <button
               onClick={() => setTheme("dark")}
-              className={`font-mono text-xs tracking-wider px-4 py-2 rounded border transition ${
+              className={`font-mono text-[10px] font-black tracking-widest px-6 py-2.5 rounded-xl border transition-all ${
                 theme === "dark"
-                  ? "border-[var(--kn-info)] bg-[var(--kn-info)]/10 text-[var(--kn-info)]"
-                  : "border-[var(--kn-border)] text-[var(--kn-muted)] hover:border-[var(--kn-info)]/40"
+                  ? "border-[#00e5ff] bg-[#00e5ff]/10 text-[#00e5ff] shadow-[0_0_15px_-5px_rgba(0,229,255,0.3)]"
+                  : "border-white/5 text-gray-600 hover:border-white/20"
               }`}
             >
-              DARK
+              DARK_HUD
             </button>
             <button
               onClick={() => setTheme("light")}
-              className={`font-mono text-xs tracking-wider px-4 py-2 rounded border transition ${
+              className={`font-mono text-[10px] font-black tracking-widest px-6 py-2.5 rounded-xl border transition-all ${
                 theme === "light"
-                  ? "border-[var(--kn-info)] bg-[var(--kn-info)]/10 text-[var(--kn-info)]"
-                  : "border-[var(--kn-border)] text-[var(--kn-muted)] hover:border-[var(--kn-info)]/40"
+                  ? "border-[#00ff41] bg-[#00ff41]/10 text-[#00ff41] shadow-[0_0_15px_-5px_rgba(0,255,65,0.3)]"
+                  : "border-white/5 text-gray-600 hover:border-white/20"
               }`}
             >
-              LIGHT
+              LUMINOSITY_HIGH
             </button>
           </div>
         </div>
 
-        <div className="bg-[var(--kn-card)] border border-[var(--kn-border)] rounded-lg p-6 mt-6">
-          <h2 className="text-[var(--kn-info)] font-mono text-xs tracking-wider mb-4">LLM PROVIDER</h2>
-          {settings ? (
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[var(--kn-muted)]">Provider</span>
-                <span className="text-[var(--kn-text)] font-mono">{settings?.provider}</span>
+        <div className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner">
+          <h2 className="text-[#ffbf00] font-mono text-[10px] font-black tracking-widest mb-4 uppercase">// LLM_ORCHESTRATION_LAYER</h2>
+          
+          {loading && <div className="text-[#ffbf00] animate-pulse font-mono text-[10px] uppercase">QUERYING_CONFIG_REGISTRY...</div>}
+          {error && <div className="text-[#ff0040] font-mono text-[10px] uppercase">CONFIG_ACCESS_DENIED: {error}</div>}
+          
+          {llmSettings && (
+            <div className="space-y-4 text-sm font-mono">
+              <div className="flex justify-between border-b border-white/5 pb-2">
+                <span className="text-gray-600 text-[10px] font-black uppercase">PROVIDER_ID</span>
+                <span className="text-white font-black italic">{llmSettings.provider}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--kn-muted)]">Model</span>
-                <span className="text-[var(--kn-text)] font-mono">{settings?.model}</span>
+              <div className="flex justify-between border-b border-white/5 pb-2">
+                <span className="text-gray-600 text-[10px] font-black uppercase">NEURAL_MODEL</span>
+                <span className="text-white font-black italic">{llmSettings.model}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--kn-muted)]">API Key</span>
-                <span className={`font-mono ${settings?.api_key_set ? "text-[var(--kn-friendly)]" : "text-[var(--kn-warning)]"}`}>
-                  {settings?.api_key_set ? "\u25CF SET" : "\u25CF NOT SET"}
+              <div className="flex justify-between border-b border-white/5 pb-2">
+                <span className="text-gray-600 text-[10px] font-black uppercase">AUTHENTICATION_STATUS</span>
+                <span className={`font-black italic ${llmSettings.api_key_set ? "text-[#00ff41]" : "text-[#ffbf00]"}`}>
+                  {llmSettings.api_key_set ? "●_ENCRYPTED_KEY_DETECTED" : "●_OVERSIGHT_REQUIRED"}
                 </span>
               </div>
-              <p className="text-[var(--kn-muted)] text-xs mt-4">
-                Configure via environment variables: LLM_PROVIDER, LLM_MODEL, LLM_API_KEY
+              <p className="text-gray-600 text-[8px] mt-6 uppercase leading-relaxed font-black">
+                RE-CONFIGURE_VIA_ENV_VARIABLES: LLM_PROVIDER, LLM_MODEL, LLM_API_KEY
               </p>
             </div>
-          ) : (
-            <p className="text-[var(--kn-muted)] font-mono text-xs animate-pulse">Loading...</p>
           )}
         </div>
 
-        <div className="bg-[var(--kn-card)] border border-[var(--kn-border)] rounded-lg p-6 mt-6">
-          <h2 className="text-[var(--kn-info)] font-mono text-xs tracking-wider mb-4">ONBOARDING</h2>
-          <p className="text-sm text-[var(--kn-muted)] mb-4">
-            Replay the first-run guided briefing on the home screen.
+        <div className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner">
+          <h2 className="text-[#ff0040] font-mono text-[10px] font-black tracking-widest mb-4 uppercase">// OPERATIONAL_ONBOARDING</h2>
+          <p className="text-sm text-gray-500 mb-6 font-mono italic">
+            Re-initialize first-run tactical briefing and personnel induction protocols.
           </p>
           <button
             onClick={() => {
@@ -88,11 +90,11 @@ export default function SettingsPage() {
               } catch {
                 // ignore
               }
-              success({ title: "Onboarding reset — visit home to replay" });
+              success({ title: "PROTOCOL_RESET: PERSONNEL_BRIEFING_INITIALIZED" });
             }}
-            className="font-mono text-xs tracking-wider px-4 py-2 rounded border border-[var(--kn-info)]/30 bg-[var(--kn-info)]/10 text-[var(--kn-info)] hover:bg-[var(--kn-info)]/20 transition"
+            className="font-mono text-[10px] font-black tracking-widest px-6 py-2.5 rounded-xl border border-[#ff0040]/30 bg-[#ff0040]/10 text-[#ff0040] hover:bg-[#ff0040]/20 transition-all shadow-[0_0_15px_-5px_rgba(255,0,64,0.2)] uppercase"
           >
-            RESET ONBOARDING
+            RESET_INDUCTION_SEQUENCE
           </button>
         </div>
       </div>
