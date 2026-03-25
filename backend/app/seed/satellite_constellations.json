@@ -1,0 +1,52 @@
+[
+  {
+    "name": "AEHF (Advanced Extremely High Frequency)",
+    "country": "USA",
+    "constellation_size": 6,
+    "orbit": "GEO",
+    "primary_role": "Secure Strategic Comms",
+    "status": "Operational",
+    "jamming_resistance": "highest",
+    "key_features": ["Nuclear hardened", "Low probability of intercept"]
+  },
+  {
+    "name": "GLONASS",
+    "country": "RUS",
+    "constellation_size": 24,
+    "orbit": "MEO",
+    "primary_role": "PNT (Position, Navigation, Timing)",
+    "status": "Operational / Partially Degraded",
+    "jamming_resistance": "medium",
+    "key_features": ["Global coverage", "Dual-use (Military/Civil)"]
+  },
+  {
+    "name": "BeiDou-3",
+    "country": "CHN",
+    "constellation_size": 35,
+    "orbit": "MEO/IGSO/GEO",
+    "primary_role": "Global Navigation / Short Message Relay",
+    "status": "Operational",
+    "jamming_resistance": "high",
+    "key_features": ["High-precision PNT", "Regional messaging"]
+  },
+  {
+    "name": "Starshield",
+    "country": "USA",
+    "constellation_size": 12000,
+    "orbit": "LEO",
+    "primary_role": "Tactical Low-Latency Comms / Earth Observation",
+    "status": "Surging",
+    "jamming_resistance": "high (via density)",
+    "key_features": ["Low latency", "High throughput", "In-theater persistence"]
+  },
+  {
+    "name": "Galileo (PRS Edition)",
+    "country": "EU",
+    "constellation_size": 26,
+    "orbit": "MEO",
+    "primary_role": "Secure Civil / Governmental PNT",
+    "status": "Operational",
+    "jamming_resistance": "high",
+    "key_features": ["Encrypted PRS signal", "Sovereign EU asset"]
+  }
+]

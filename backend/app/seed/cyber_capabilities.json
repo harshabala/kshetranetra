@@ -1,439 +1,47 @@
 [
   {
-    "country_code": "USA",
-    "country_name": "United States",
-    "tier": 1,
-    "cyber_command_name": "US Cyber Command (USCYBERCOM) / NSA",
-    "established_year": 2010,
-    "estimated_personnel": 13300,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "Equation Group",
-          "known_aliases": "Tilded Team, APT-C-01",
-          "primary_targets": "Global telecommunications, aerospace, energy, banking, IRN nuclear program",
-          "notable_operations": "Stuxnet (collaborative), Flame, Duku, overarching global surveillance operations disclosed by Snowden."
-        }
-      ],
-      "known_malware_families": ["Stuxnet", "Flame", "Project Sauron", "Sling"],
-      "capability_areas": ["espionage", "sabotage", "critical_infrastructure"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "CISA",
-      "cyber_defense_budget_estimate": 15000000000,
-      "critical_infrastructure_protection_level": "advanced",
-      "international_partnerships": ["Five Eyes (FVEY)"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2010,
-        "name": "Operation Olympic Games",
-        "description": "Collaborative US/Israel creation of the Stuxnet worm physically destroying Iranian nuclear centrifuges at Natanz.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Defend Forward / Persistent Engagement. Seeks to discover and disrupt adversary cyber actions before they reach US networks.",
-    "strengths": ["Unmatched integration of Signals Intelligence (SIGINT) with offensive operations", "Massive budget and global telecommunications dominance", "Ability to conduct highly sophisticated, stealthy, long-term operations"],
-    "weaknesses": ["Vast attack surface due to hyper-connected civilian infrastructure", "Difficulty recruiting top talent due to competition with private sector", "Fragmented defensive responsibilities"]
+    "country": "USA",
+    "cyber_command": "USCYBERCOM",
+    "offensive_capability": 0.95,
+    "defensive_capability": 0.90,
+    "key_units": ["780th Military Intelligence Brigade", "Cyber National Mission Force"],
+    "specializations": ["Cloud Warfare", "Critical Infrastructure Disruption", "AI-Driven CNE"],
+    "budget_est_billion": 13.5
   },
   {
-    "country_code": "CHN",
-    "country_name": "China",
-    "tier": 1,
-    "cyber_command_name": "PLA Strategic Support Force / MSS",
-    "established_year": 2015,
-    "estimated_personnel": 100000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "APT41",
-          "known_aliases": "Barium, Double Dragon",
-          "primary_targets": "Healthcare, telecom, high-tech (espionage and profit)",
-          "notable_operations": "Massive supply chain compromises."
-        }
-      ],
-      "known_malware_families": ["PlugX", "Cobalt Strike", "Derusbi"],
-      "capability_areas": ["espionage", "sabotage", "influence", "financial"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "CNCERT/CC",
-      "cyber_defense_budget_estimate": 8000000000,
-      "critical_infrastructure_protection_level": "advanced",
-      "international_partnerships": ["SCO Cyber working groups"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2015,
-        "name": "OPM Data Breach",
-        "description": "Theft of 22 million highly sensitive background investigation records of US government employees.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Informationized Warfare. Civil-Military Fusion mandates private sector cooperation. Uses massive scale to steal intellectual property.",
-    "strengths": ["Massive scale of personnel allowing simultaneous global campaigns", "Near-monopoly on hardware supply chains", "Mandatory zero-day vulnerability reporting by researchers to state"],
-    "weaknesses": ["Operations are often 'noisy' and easily detected", "Internal fragmentation and rivalry between PLA and MSS", "Heavy reliance on Western-developed operating systems"]
+    "country": "RUS",
+    "cyber_command": "GRU / FSB Unit 26165 & 74455",
+    "offensive_capability": 0.92,
+    "defensive_capability": 0.75,
+    "key_units": ["Fancy Bear (APT28)", "Sandworm"],
+    "specializations": ["Influence Operations", "Power Grid Disruption", "Zero-Day Exploitation"],
+    "budget_est_billion": 4.0
   },
   {
-    "country_code": "RUS",
-    "country_name": "Russian Federation",
-    "tier": 1,
-    "cyber_command_name": "FSB / GRU",
-    "established_year": 1990,
-    "estimated_personnel": 15000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "Sandworm",
-          "known_aliases": "Voodoo Bear",
-          "primary_targets": "Ukrainian critical infrastructure, Western elections",
-          "notable_operations": "NotPetya, Ukraine power grid hacks."
-        }
-      ],
-      "known_malware_families": ["NotPetya", "Industroyer", "BlackEnergy"],
-      "capability_areas": ["sabotage", "influence", "espionage"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "GOSTKA",
-      "cyber_defense_budget_estimate": 4000000000,
-      "critical_infrastructure_protection_level": "moderate",
-      "international_partnerships": ["CSTO", "Bilateral with China"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2017,
-        "name": "NotPetya",
-        "description": "Devastating wiper malware masquerading as ransomware targeting Ukraine but spreading globally.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Information Confrontation. Blends psychological operations with destructive technical attacks.",
-    "strengths": ["Willingness to execute highly disruptive wiper attacks on critical networks", "Brilliant use of criminal ransomware gangs as state proxies", "Mastery of combining cyber operations with disinformation"],
-    "weaknesses": ["Defensive capabilities are porous due to widespread use of pirated software", "Increasingly predictable target selection", "Vulnerable to tech sanctions"]
+    "country": "CHN",
+    "cyber_command": "PLA Strategic Support Force",
+    "offensive_capability": 0.90,
+    "defensive_capability": 0.88,
+    "key_units": ["SSB Unit 61398", "APT41"],
+    "specializations": ["Industrial Espionage", "Satellite Interference", "Quantum Decryption Readiness"],
+    "budget_est_billion": 9.0
   },
   {
-    "country_code": "ISR",
-    "country_name": "Israel",
-    "tier": 1,
-    "cyber_command_name": "Unit 8200 / Shin Bet",
-    "established_year": 1952,
-    "estimated_personnel": 5000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "Unit 8200 Elements",
-          "known_aliases": "Animals",
-          "primary_targets": "Iranian nuclear infrastructure, hostile regional actors",
-          "notable_operations": "Stuxnet (collaborative), attacks on Bandar Abbas port."
-        }
-      ],
-      "known_malware_families": ["Pegasus", "Duqu 2.0"],
-      "capability_areas": ["sabotage", "espionage", "kinetic_support"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "INCD",
-      "cyber_defense_budget_estimate": 2500000000,
-      "critical_infrastructure_protection_level": "advanced",
-      "international_partnerships": ["USA", "Strategic partnerships with European/Arab states"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2020,
-        "name": "Shahid Rajaee Port Attack",
-        "description": "Massive cyberattack attributing to Israel that completely paralyzed traffic at a major Iranian port.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Preemptive Cyber Defense. Views cyber as a critical domain for maintaining qualitative edge.",
-    "strengths": ["Tight pipeline between military intelligence and civilian startup ecosystem", "World leaders in mobile device exploitation", "Demonstrated capability to quickly respond to cyber aggression kinetically"],
-    "weaknesses": ["Small absolute numbers of personnel", "Heavy reliance on proprietary software platforms", "Reputational damage from unregulated private sector spyware sales"]
+    "country": "ISR",
+    "cyber_command": "Unit 8200",
+    "offensive_capability": 0.94,
+    "defensive_capability": 0.92,
+    "key_units": ["Cyber Directorate"],
+    "specializations": ["Mobile Surveillance", "SCADA Vulnerability", "Signal Intelligence"],
+    "budget_est_billion": 2.5
   },
   {
-    "country_code": "GBR",
-    "country_name": "United Kingdom",
-    "tier": 1,
-    "cyber_command_name": "National Cyber Force / GCHQ",
-    "established_year": 2020,
-    "estimated_personnel": 6000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "GCHQ Operational Elements",
-          "known_aliases": "Unknown",
-          "primary_targets": "Counter-terrorism networks, peer adversary intelligence networks",
-          "notable_operations": "Operation Awen, widespread cable tapping."
-        }
-      ],
-      "known_malware_families": ["Regin"],
-      "capability_areas": ["espionage", "influence", "sabotage"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "NCSC",
-      "cyber_defense_budget_estimate": 3500000000,
-      "critical_infrastructure_protection_level": "advanced",
-      "international_partnerships": ["Five Eyes (FVEY)"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2013,
-        "name": "Belgacom Hack",
-        "description": "GCHQ penetrated the Belgian telecom operator to monitor cellular communications.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Responsible Cyber Power. Emphasizes upholding international law while conducting covert disruption.",
-    "strengths": ["Exceptional SIGINT capabilities heavily integrated with global undersea cable monitoring", "World-class protective organization in the NCSC", "Tight integration with the US NSA/CYBERCOM"],
-    "weaknesses": ["Smaller budget and personnel pool than US or China", "Legal frameworks often hamper rapid offensive deployments", "Vulnerability of critical infrastructure (e.g., NHS hit by Wannacry)"]
-  },
-  {
-    "country_code": "IND",
-    "country_name": "India",
-    "tier": 2,
-    "cyber_command_name": "Defence Cyber Agency / NTRO",
-    "established_year": 2019,
-    "estimated_personnel": 4000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "SideWinder",
-          "known_aliases": "Rattlesnake",
-          "primary_targets": "Pakistan military, defense contractors in Asia",
-          "notable_operations": "Prolific use of Android malware."
-        }
-      ],
-      "known_malware_families": ["BADNEWS"],
-      "capability_areas": ["espionage", "influence"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "CERT-In",
-      "cyber_defense_budget_estimate": 1000000000,
-      "critical_infrastructure_protection_level": "moderate",
-      "international_partnerships": ["QUAD", "Bilateral with US and Israel"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2020,
-        "name": "Mumbai Power Outage",
-        "description": "Grid failure in Mumbai suspected to be a warning shot from Chinese actors (RedEcho).",
-        "attribution_confidence": "Moderate"
-      }
-    ],
-    "doctrine_summary": "Evolving towards active deterrence. Focused heavily on regional espionage.",
-    "strengths": ["Massive domestic IT talent pool", "Increasing access to advanced Western and Israeli cyber weaponry", "Strong capabilities in localized social media manipulation"],
-    "weaknesses": ["Fragmented architecture between civilian, intelligence, and military cyber bodies", "Highly vulnerable critical infrastructure", "Offensive tools often rely on easily detected techniques"]
-  },
-  {
-    "country_code": "IRN",
-    "country_name": "Iran",
-    "tier": 2,
-    "cyber_command_name": "IRGC Electronic Warfare Organization",
-    "established_year": 2010,
-    "estimated_personnel": 8000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "APT33",
-          "known_aliases": "Elfin",
-          "primary_targets": "Aviation, energy sectors in Saudi Arabia, USA, and Israel",
-          "notable_operations": "Shamoon wiper deployment."
-        }
-      ],
-      "known_malware_families": ["Shamoon", "ZeroCleare"],
-      "capability_areas": ["sabotage", "espionage"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "Iran CERT",
-      "cyber_defense_budget_estimate": 1200000000,
-      "critical_infrastructure_protection_level": "moderate",
-      "international_partnerships": ["Russia", "China"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2012,
-        "name": "Shamoon Attack",
-        "description": "Devastating wiper attack that destroyed data on 30,000 computers at Saudi Aramco.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Asymmetric Retaliation. Utilizes cyberattacks to project power.",
-    "strengths": ["High willingness to execute devastating wiper attacks against civilian targets", "Effective use of front companies", "Strong capability in social engineering"],
-    "weaknesses": ["Lags behind Tier 1 powers in technical sophistication", "Highly vulnerable domestic networks", "Brain drain of technical talent"]
-  },
-  {
-    "country_code": "PRK",
-    "country_name": "North Korea",
-    "tier": 2,
-    "cyber_command_name": "Reconnaissance General Bureau",
-    "established_year": 1998,
-    "estimated_personnel": 6000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "Lazarus Group",
-          "known_aliases": "Hidden Cobra",
-          "primary_targets": "Banks, cryptocurrency exchanges",
-          "notable_operations": "Sony Pictures hack, WannaCry, Bangladesh Bank heist."
-        }
-      ],
-      "known_malware_families": ["WannaCry", "Dtrack"],
-      "capability_areas": ["financial", "sabotage", "espionage"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "N/A",
-      "cyber_defense_budget_estimate": 400000000,
-      "critical_infrastructure_protection_level": "basic",
-      "international_partnerships": ["Implicit shelter in China"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2017,
-        "name": "WannaCry",
-        "description": "Global ransomware worm that exploited a leaked NSA vulnerability.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Economic Survival and Asymmetric Threat. Primary use of cyber is financial theft.",
-    "strengths": ["Extreme operational security from isolated state", "Highly effective state-sponsored cyber-criminal syndicate", "Zero reliance on Western internet infrastructure"],
-    "weaknesses": ["Lack of diverse technical innovation", "Operators suffer from poor OPSEC when moving stolen funds", "Extremely limited domestic infrastructure makes physical attacks devastating"]
-  },
-  {
-    "country_code": "FRA",
-    "country_name": "France",
-    "tier": 1,
-    "cyber_command_name": "COMCYBER",
-    "established_year": 2017,
-    "estimated_personnel": 4000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "Animal Farm",
-          "known_aliases": "Snowglobe",
-          "primary_targets": "Middle East, Francophone Africa",
-          "notable_operations": "Babar and Casper espionage."
-        }
-      ],
-      "known_malware_families": ["Babar", "Casper"],
-      "capability_areas": ["espionage", "sabotage"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "ANSSI",
-      "cyber_defense_budget_estimate": 2000000000,
-      "critical_infrastructure_protection_level": "advanced",
-      "international_partnerships": ["EU", "NATO"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2017,
-        "name": "Macron Campaign Hack",
-        "description": "French cyber defense successfully neutralized a Russian hack-and-leak operation.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Strategic Autonomy. France explicitly declared cyber weapons as conventional weapons.",
-    "strengths": ["Highly sophisticated indigenous malware", "Excellent defensive posture via ANSSI", "Strong capability in supporting expeditionary forces"],
-    "weaknesses": ["Militant defense of strategic autonomy isolates them from FVEY", "Smaller scale than US or Chinese entities", "Vulnerability to Russian info ops in Africa"]
-  },
-  {
-    "country_code": "AUS",
-    "country_name": "Australia",
-    "tier": 2,
-    "cyber_command_name": "ASD / REDSPICE",
-    "established_year": 1947,
-    "estimated_personnel": 3500,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "ASD Offensive Elements",
-          "known_aliases": "Unknown",
-          "primary_targets": "Indo-Pacific regional actors, offshore cyber-criminals",
-          "notable_operations": "Publicly admitted to offensive strikes on Russian ransomware gangs."
-        }
-      ],
-      "known_malware_families": ["FVEY tools"],
-      "capability_areas": ["espionage", "sabotage", "financial_disruption"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "ACSC",
-      "cyber_defense_budget_estimate": 6500000000,
-      "critical_infrastructure_protection_level": "advanced",
-      "international_partnerships": ["Five Eyes", "AUKUS"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2022,
-        "name": "Medibank Breach",
-        "description": "Massive breach by Russian-affiliated criminals, prompting a pivot to 'hack the hackers'.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Active Defense ('Hack the Hackers'). Leveraging military cyber capabilities to strike at offshore criminal networks.",
-    "strengths": ["Deep operational integration with FVEY", "Massive new funding expanding offensive capabilities", "Agile legal frameworks to strike offshore criminals"],
-    "weaknesses": ["Acute shortage of cleared cyber professionals", "High reliance on US platforms", "Severe exposure to Chinese state-sponsored espionage"]
-  },
-  {
-    "country_code": "JPN",
-    "country_name": "Japan",
-    "tier": 2,
-    "cyber_command_name": "SDF Cyber Defense Command",
-    "established_year": 2022,
-    "estimated_personnel": 1000,
-    "offensive_capabilities": {
-      "apt_groups": [],
-      "known_malware_families": [],
-      "capability_areas": ["espionage", "defense"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "NISC",
-      "cyber_defense_budget_estimate": 2000000000,
-      "critical_infrastructure_protection_level": "moderate",
-      "international_partnerships": ["USA", "NATO"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2023,
-        "name": "Nagoya Port Hack",
-        "description": "A Russian-affiliated ransomware group crippled Japan's largest port.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Active Cyber Defense. Historically constrained by pacifist constitution. 2022 strategy authorizes preemptive strikes.",
-    "strengths": ["Massive high-tech industrial base", "Deepening cooperative defense treaties", "Strong focus on securing advanced manufacturing"],
-    "weaknesses": ["Constitutional constraints hamper rapid offensive action", "Staggering deficit of cyber personnel", "Poor historical cybersecurity culture in corporate Japan"]
-  },
-  {
-    "country_code": "KOR",
-    "country_name": "South Korea",
-    "tier": 2,
-    "cyber_command_name": "Cyber Operations Command",
-    "established_year": 2010,
-    "estimated_personnel": 1000,
-    "offensive_capabilities": {
-      "apt_groups": [
-        {
-          "name": "DarkHotel",
-          "known_aliases": "APT-C-06",
-          "primary_targets": "North Korean leadership",
-          "notable_operations": "Deep penetration of DPRK systems."
-        }
-      ],
-      "known_malware_families": ["Inexsmar"],
-      "capability_areas": ["espionage", "sabotage"]
-    },
-    "defensive_capabilities": {
-      "national_cert_name": "KrCERT",
-      "cyber_defense_budget_estimate": 1500000000,
-      "critical_infrastructure_protection_level": "advanced",
-      "international_partnerships": ["USA"]
-    },
-    "notable_incidents": [
-      {
-        "year": 2013,
-        "name": "Dark Seoul Attack",
-        "description": "Massive coordinated wiper attack by North Korea.",
-        "attribution_confidence": "High"
-      }
-    ],
-    "doctrine_summary": "Hyper-focused deterrence aimed at monitoring and preparing disruptive attacks on North Korean nodes.",
-    "strengths": ["High-speed national internet infrastructure", "World-class capabilities specific to penetrating air-gapped systems", "Advanced private sector cyber talent pool"],
-    "weaknesses": ["Relentless daily barrage strains defensive resources", "Geopolitically surrounded by Tier 1 cyber powers", "Historical domestic political scandals damaged trust"]
+    "country": "PRK",
+    "cyber_command": "Bureau 121",
+    "offensive_capability": 0.82,
+    "defensive_capacity": 0.40,
+    "key_units": ["Lazarus Group (APT38)"],
+    "specializations": ["Financial Theft / Crypto", "Ransomware", "Disruptive Malware"],
+    "budget_est_billion": 1.0
   }
 ]

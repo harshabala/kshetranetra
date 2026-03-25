@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Israel vs Hezbollah — Lebanon",
+    "conventional_force": { "country": "Israel (IDF)", "personnel": 170000, "equipment": ["Merkava Mk4", "F-35I Adir", "Iron Dome", "Trophy APS", "Spike NLOS", "Hermes 900 UAV"] },
+    "asymmetric_force": { "name": "Hezbollah", "personnel": 50000, "tactics": ["Tunnel networks", "Rocket saturation", "Anti-tank ambush", "Urban embed", "Cross-border raids", "Drone strikes"], "weapons": ["Kornet ATGM", "Fateh-110 SRBM", "Burkan rockets", "Ababil UAV", "Almas ATGM", "SA-22 SHORAD"] },
+    "terrain": "Urban/tunnel/mountainous — South Lebanon",
+    "conflict_type": "Hybrid warfare",
+    "historical_example": "2006 Lebanon War: Hezbollah's Kornet ATGMs destroyed 50+ Merkava tanks and IDF failed to suppress rocket fire despite 34-day campaign. Hezbollah's tunnel network proved nearly impossible to neutralize from the air.",
+    "asymmetric_advantages": ["Extensive tunnel and bunker network", "Embedded in civilian infrastructure", "150,000+ rocket/missile arsenal", "Precision-guided munitions from Iran", "Battle-hardened cadres from Syria"],
+    "conventional_vulnerabilities": ["Urban warfare casualty risk", "Civilian collateral damage", "International pressure timeline", "Rocket saturation overwhelming Iron Dome", "Multi-front threat (Gaza simultaneous)"],
+    "likely_outcome": "IDF can degrade Hezbollah capability significantly but cannot fully disarm. Political settlement likely required. Hezbollah reconstitutes within 5-10 years with Iranian support."
+  },
+  {
+    "name": "USA vs Taliban — Afghanistan",
+    "conventional_force": { "country": "United States (CENTCOM)", "personnel": 100000, "equipment": ["M1A2 Abrams", "Apache AH-64E", "F-16C/D", "MQ-9 Reaper", "JDAM/Hellfire", "MRAP vehicles"] },
+    "asymmetric_force": { "name": "Taliban / Afghan Insurgency", "personnel": 75000, "tactics": ["IED warfare", "Ambush attacks", "Night raids", "Suicide bombing", "Shadow governance", "Pakistan sanctuary"], "weapons": ["AK-47/PKM", "RPG-7", "IEDs/EFPs", "Recoilless rifles", "MANPADS (limited)", "VBIED"] },
+    "terrain": "Mountain/desert/rural — Afghanistan",
+    "conflict_type": "Counterinsurgency",
+    "historical_example": "20-year US campaign (2001-2021): Despite total air/tech superiority, Taliban maintained control of rural areas. $2.3T spent. Taliban ultimately retook Kabul in August 2021 as US withdrew.",
+    "asymmetric_advantages": ["Population support/coercion in rural areas", "Pakistan sanctuary for leadership", "IED lethality against patrols", "Willingness to absorb casualties indefinitely", "Cultural/tribal knowledge"],
+    "conventional_vulnerabilities": ["Inability to hold all territory simultaneously", "Political will erosion over time", "IED threat to mounted patrols", "Corrupt local government partners", "Rules of engagement limiting firepower"],
+    "likely_outcome": "Conventional force wins every engagement but loses strategic war. Insurgent patience and sanctuary access outlast political will for extended deployment."
+  },
+  {
+    "name": "Russia vs Ukraine — Eastern Europe",
+    "conventional_force": { "country": "Russia (Armed Forces)", "personnel": 360000, "equipment": ["T-72B3/T-90M", "Su-34/Su-35S", "Iskander-M", "S-400", "BM-30 Smerch", "Ka-52 Alligator"] },
+    "asymmetric_force": { "name": "Ukraine Armed Forces + Territorial Defense", "personnel": 700000, "tactics": ["Drone warfare", "ATGM ambush", "Electronic warfare", "Partisan operations", "Western ISR integration", "Decentralized defense"], "weapons": ["Javelin ATGM", "NLAW", "Bayraktar TB2", "HIMARS/GMLRS", "Stinger MANPAD", "FPV kamikaze drones"] },
+    "terrain": "Urban/steppe/forest — Eastern Ukraine",
+    "conflict_type": "Hybrid warfare",
+    "historical_example": "2022-present Russia-Ukraine War: Ukraine's use of Western ATGMs, drones, and HIMARS against Russian armor columns demonstrated how modern asymmetric tools can neutralize conventional advantages. Battle of Kyiv saw Russian armored advance stopped by distributed defense.",
+    "asymmetric_advantages": ["NATO intelligence/satellite support", "Western weapons supply pipeline", "Home territory defense motivation", "Innovative drone warfare tactics", "Information warfare superiority"],
+    "conventional_vulnerabilities": ["Logistics overextension", "Corruption degrading readiness", "Poor NCO/junior officer corps", "Vulnerability to precision strikes on supply lines", "Morale issues with conscript forces"],
+    "likely_outcome": "Protracted war of attrition. Russia's mass advantage vs Ukraine's technology/motivation. Neither side achieves decisive victory without major escalation or political change."
+  },
+  {
+    "name": "India vs Maoist Insurgents — Central India",
+    "conventional_force": { "country": "India (CRPF/Army)", "personnel": 100000, "equipment": ["MRAP Casspir", "Mi-17 helicopters", "UAV surveillance", "Night vision equipment", "Communication jammers", "APC Caiman"] },
+    "asymmetric_force": { "name": "CPI(Maoist) / Naxalites", "personnel": 8000, "tactics": ["Ambush in dense jungle", "IED/landmine warfare", "People's Liberation Guerrilla Army ops", "Mass mobilization", "Intelligence from locals", "Hit and run raids"], "weapons": ["AK-47/INSAS captured", "Improvised landmines", "Claymore-type IEDs", "SLR rifles", "Homemade mortars", "Bows and arrows"] },
+    "terrain": "Dense jungle/tribal highlands — Chhattisgarh, Jharkhand",
+    "conflict_type": "Jungle COIN",
+    "historical_example": "2010 Dantewada ambush: 76 CRPF personnel killed in single Maoist ambush. Demonstrated vulnerability of conventional forces in dense jungle terrain. Operation Green Hunt showed mixed results — territorial gains but persistent guerrilla activity.",
+    "asymmetric_advantages": ["Dense jungle terrain mastery", "Tribal population support base", "Rudimentary but effective IEDs", "Jungle canopy negates air assets", "Knowledge of escape routes"],
+    "conventional_vulnerabilities": ["Heavy equipment useless in jungle", "Long supply lines to remote areas", "Difficulty distinguishing combatants from civilians", "Local intelligence leaks", "Morale issues in remote postings"],
+    "likely_outcome": "Gradual degradation of Maoist strength through development + security approach. Complete elimination unlikely as long as socioeconomic grievances persist."
+  },
+  {
+    "name": "China vs Taiwan Guerrilla Resistance",
+    "conventional_force": { "country": "China (PLA)", "personnel": 400000, "equipment": ["Type 99A MBT", "Type 075 LHD", "Z-20 helicopter", "Type 055 destroyer", "J-20", "DF-17 hypersonic"] },
+    "asymmetric_force": { "name": "Taiwan Territorial Defense / Reserve Force", "personnel": 2500000, "tactics": ["Urban guerrilla warfare", "Beach denial", "Anti-ship missile defense", "Infrastructure demolition", "Cyber resistance", "Underground command networks"], "weapons": ["Javelin ATGM", "Stinger MANPAD", "Hsiung Feng anti-ship", "MANPADS", "Small arms cache", "IEDs"] },
+    "terrain": "Urban/coastal/mountainous — Taiwan Island",
+    "conflict_type": "Urban defense",
+    "historical_example": "Concept draws from Ukraine 2022 defense of cities and Finnish Winter War 1939. Taiwan's Overall Defense Concept (ODC) envisions making invasion prohibitively costly through distributed coastal defense and urban resistance.",
+    "asymmetric_advantages": ["100-mile strait crossing requirement", "Dense urban terrain favors defense", "2.3M reserve personnel", "Pre-positioned weapons caches", "Mountainous interior for guerrilla operations"],
+    "conventional_vulnerabilities": ["Amphibious assault is hardest military operation", "Limited beach landing sites", "Logistics across contested strait", "Urban warfare casualty rates", "International intervention risk"],
+    "likely_outcome": "Even if PLA achieves beachhead, sustained urban resistance makes occupation extremely costly. Political and economic costs likely deter full-scale invasion."
+  },
+  {
+    "name": "Saudi Arabia vs Houthi Rebels — Yemen",
+    "conventional_force": { "country": "Saudi Arabia / UAE Coalition", "personnel": 150000, "equipment": ["F-15SA", "Eurofighter Typhoon", "M1A2 Abrams", "AH-64 Apache", "Patriot PAC-3", "Leclerc MBT (UAE)"] },
+    "asymmetric_force": { "name": "Ansar Allah (Houthis)", "personnel": 30000, "tactics": ["Ballistic missile strikes", "Drone swarm attacks", "Anti-ship operations", "Guerrilla mountain warfare", "Maritime chokepoint control", "Underground tunnels"], "weapons": ["Burkan-2 SRBM", "Shahed-136 drones", "Anti-ship missiles", "Toophan ATGM", "Katyusha rockets", "Naval mines"] },
+    "terrain": "Mountain/desert/urban — Yemen",
+    "conflict_type": "Proxy war",
+    "historical_example": "2019 Aramco Abqaiq attack: Houthi/Iranian drones and cruise missiles struck Saudi oil facilities, temporarily halving Saudi crude output. Demonstrated vulnerability of high-value infrastructure to low-cost asymmetric strikes.",
+    "asymmetric_advantages": ["Iranian weapons supply pipeline", "Mountain terrain nullifies armor", "Low-cost drones vs expensive interceptors", "Control of Red Sea chokepoints", "Population support in northern Yemen"],
+    "conventional_vulnerabilities": ["Expensive precision munitions vs cheap targets", "Red Sea shipping vulnerability", "International criticism for civilian casualties", "Patriot missile cost asymmetry ($3M vs $20K drone)", "Inability to hold Yemeni territory"],
+    "likely_outcome": "Military stalemate. Coalition air power cannot defeat mountain guerrillas. Houthis cannot threaten Saudi sovereignty. Political settlement with Houthi autonomy most likely."
+  },
+  {
+    "name": "Turkey vs PKK — Southeast Turkey / Northern Iraq",
+    "conventional_force": { "country": "Turkey (TSK)", "personnel": 200000, "equipment": ["Leopard 2A4", "T-155 Fırtına SPH", "F-16C/D", "Bayraktar TB2/Akinci", "T-129 ATAK helicopter", "Kirpi MRAP"] },
+    "asymmetric_force": { "name": "PKK / HPG", "personnel": 25000, "tactics": ["Mountain guerrilla warfare", "IED/road ambush", "Urban Cell operations", "Cross-border sanctuary", "Propaganda/information warfare", "Tunnel complexes"], "weapons": ["DShK heavy MG", "RPG-7", "IEDs/mines", "Igla MANPAD", "Sniper rifles", "Homemade explosives"] },
+    "terrain": "Mountain/forest/cave — SE Turkey, N. Iraq, NE Syria",
+    "conflict_type": "Mountain COIN",
+    "historical_example": "40+ year conflict since 1984. Turkish 2019-2024 Operations Claw-Lock and Claw-Sword degraded PKK mountain bases in Iraq using drone-centric warfare. PKK adapted to cave/tunnel warfare but lost significant leadership to Turkish ISR.",
+    "asymmetric_advantages": ["Cross-border sanctuary in Iraq/Syria", "Sympathetic Kurdish population base", "Mountainous terrain expertise", "Decentralized cell structure", "International political support networks"],
+    "conventional_vulnerabilities": ["Politically sensitive Kurdish civilian population", "Cross-border operations require diplomatic management", "Turkey cannot eliminate sanctuaries in sovereign Iraq", "IED threat on mountain roads", "International criticism"],
+    "likely_outcome": "Turkey has significantly degraded PKK military capability through drone warfare but political roots remain. Without addressing Kurdish political grievances, insurgency continues at lower intensity."
+  },
+  {
+    "name": "Nigeria vs Boko Haram — Sahel / Lake Chad Basin",
+    "conventional_force": { "country": "Nigeria (Armed Forces) + MNJTF", "personnel": 120000, "equipment": ["T-72 MBT", "Alpha Jet attack aircraft", "Mi-35 Hind", "MRAP vehicles", "JF-17 (arriving)", "CH-3 UAV"] },
+    "asymmetric_force": { "name": "Boko Haram / ISWAP", "personnel": 15000, "tactics": ["Mass raids on towns", "Kidnapping for ransom/propaganda", "Vehicle-borne IED attacks", "Lake Chad island sanctuaries", "Religious indoctrination/recruitment", "Seasonal offensive campaigns"], "weapons": ["AK-47/PKM", "RPG-7", "Toyota technicals with DShK", "IEDs/VBIED", "Captured armored vehicles", "Small arms looted from bases"] },
+    "terrain": "Sahel/semi-arid/forest — NE Nigeria, Lake Chad Basin",
+    "conflict_type": "Counterinsurgency",
+    "historical_example": "2014 Chibok kidnapping of 276 schoolgirls highlighted global attention. Nigerian Army has repeatedly declared Boko Haram defeated but insurgency persisted through factional splits and ISWAP rebranding.",
+    "asymmetric_advantages": ["Population in ungoverned spaces", "Lake Chad islands as sanctuary", "Weak state infrastructure in NE Nigeria", "Cross-border movement across 4 countries", "Religious ideology recruitment"],
+    "conventional_vulnerabilities": ["Corruption and poor logistics in Nigerian military", "Equipment maintenance challenges", "Civilian displacement complicates operations", "Multi-national coordination difficulties", "Soldiers unwilling to deploy to conflict zone"],
+    "likely_outcome": "Conflict continues at reduced intensity. ISWAP may be degraded but not eliminated. Long-term solution requires economic development and governance improvement in Lake Chad region."
+  }
+]

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { memo, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import StatusBadge from "@/components/StatusBadge";
+import PageWrapper from "@/components/PageWrapper";
 import { getScenario, getScenarioPlayback, listScenarios } from "@/lib/api";
 import type { Scenario, ScenarioPlayback } from "@/lib/types";
 
@@ -487,37 +488,8 @@ function ComparePageInner() {
   );
 
   return (
-    <div className="hud-shell scanlines min-h-screen bg-kn-bg px-6 py-8 md:px-10">
+    <PageWrapper title="SCENARIO COMPARISON" subtitle="DIVERGENT STRATEGY AND OUTCOME ANALYSIS">
       <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-8">
-          <Link
-            href="/scenarios"
-            className="font-mono text-xs tracking-[0.22em] text-kn-info hover:text-white transition"
-          >
-            &larr; BACK TO LIBRARY
-          </Link>
-          <div className="mt-6 flex items-center gap-4">
-            <h1 className="font-sans text-2xl tracking-[0.15em] text-white md:text-3xl">
-              SCENARIO COMPARISON
-            </h1>
-            <span className="font-mono text-[10px] tracking-[0.3em] text-gray-600">
-              // KSHETRANETRA
-            </span>
-            <div className="ml-auto">
-              <Link
-                href="/alliances"
-                className="px-3 py-1.5 text-xs font-mono tracking-wider border border-white/10 rounded hover:border-[#00e5ff]/40 hover:text-[#00e5ff] transition-colors"
-              >
-                ALLIANCES
-              </Link>
-            </div>
-          </div>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-gray-400">
-            Compare side-by-side outcomes across multiple scenarios to identify
-            divergent strategies and outcome patterns.
-          </p>
-        </div>
 
         {/* Scenario selector when no IDs */}
         {scenarioIds.length === 0 && (
@@ -569,17 +541,8 @@ function ComparePageInner() {
           </>
         )}
 
-        {/* Footer */}
-        <div className="mt-8 flex items-center justify-between border-t border-white/5 pt-4">
-          <span className="font-mono text-[9px] text-gray-600 tracking-[0.2em]">
-            KSHETRANETRA MULTI-SCENARIO COMPARISON
-          </span>
-          <span className="font-mono text-[9px] text-gray-600 tracking-[0.2em]">
-            {datasets.length > 0 ? `${datasets.length} SCENARIOS LOADED` : "AWAITING SELECTION"}
-          </span>
-        </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }
 

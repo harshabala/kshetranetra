@@ -1,0 +1,95 @@
+'use client';
+import React from 'react';
+
+interface ComparisonItem {
+  label: string;
+  value: string | number;
+}
+
+interface ComparisonSide {
+  title: string;
+  color?: string;
+  items: ComparisonItem[];
+}
+
+interface ComparisonPanelProps {
+  sideA: ComparisonSide;
+  sideB: ComparisonSide;
+}
+
+export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) {
+  const getWinner = (valA: any, valB: any) => {
+    const numA = parseFloat(String(valA));
+    const numB = parseFloat(String(valB));
+    if (isNaN(numA) || isNaN(numB)) return null;
+    if (numA > numB) return 'A';
+    if (numB > numA) return 'B';
+    return 'DREW';
+  };
+
+  const itemsCount = Math.max(sideA.items.length, sideB.items.length);
+
+  return (
+    <div className="w-full bg-[#111] border border-white/10 rounded-lg overflow-hidden font-mono uppercase">
+      {/* Header */}
+      <div className="grid grid-cols-[1fr,60px,1fr] bg-white/5 border-b border-white/10">
+        <div className="p-4 text-center">
+          <div className="text-[10px] text-gray-500 font-bold mb-1 tracking-widest">FORCE_A</div>
+          <h3 className="text-2xl font-black italic tracking-tighter text-white" style={{ color: sideA.color }}>
+            {sideA.title}
+          </h3>
+        </div>
+        <div className="flex items-center justify-center text-gray-600 font-black italic text-xl border-x border-white/10">
+          VS
+        </div>
+        <div className="p-4 text-center">
+          <div className="text-[10px] text-gray-500 font-bold mb-1 tracking-widest">FORCE_B</div>
+          <h3 className="text-2xl font-black italic tracking-tighter text-white" style={{ color: sideB.color }}>
+            {sideB.title}
+          </h3>
+        </div>
+      </div>
+
+      {/* Comparison Rows */}
+      <div className="divide-y divide-white/5">
+        {Array.from({ length: itemsCount }).map((_, i) => {
+          const itemA = sideA.items[i];
+          const itemB = sideB.items[i];
+          const winner = getWinner(itemA?.value, itemB?.value);
+
+          return (
+            <div key={i} className="grid grid-cols-[1fr,120px,1fr] hover:bg-white/[0.02] transition-colors">
+              <div className="p-4 text-right flex items-center justify-end gap-3">
+                <span className={`text-xl font-black italic tracking-tighter ${winner === 'A' ? 'text-[#00ff41]' : 'text-white/60'}`}>
+                  {itemA?.value ?? 'N/A'}
+                </span>
+                {winner === 'A' && <span className="text-[#00ff41] text-[10px] animate-pulse">▲</span>}
+              </div>
+              
+              <div className="flex items-center justify-center text-[10px] text-gray-500 font-bold border-x border-white/10 text-center px-2">
+                {itemA?.label || itemB?.label}
+              </div>
+
+              <div className="p-4 text-left flex items-center justify-start gap-3">
+                {winner === 'B' && <span className="text-[#00ff41] text-[10px] animate-pulse">▲</span>}
+                <span className={`text-xl font-black italic tracking-tighter ${winner === 'B' ? 'text-[#00ff41]' : 'text-white/60'}`}>
+                  {itemB?.value ?? 'N/A'}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Advantage Banner */}
+      <div className="p-4 bg-black/40 border-t border-white/10 text-center">
+        <div className="text-[10px] text-gray-500 font-black mb-1 tracking-widest">STRATEGIC_EQUILIBRIUM</div>
+        <div className="text-xs font-black text-[#00e5ff] tracking-widest flex justify-center items-center gap-4">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#00e5ff]/30" />
+          CALCULATING ADVANTAGE...
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#00e5ff]/30" />
+        </div>
+      </div>
+    </div>
+  );
+}

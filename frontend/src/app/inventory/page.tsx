@@ -190,6 +190,9 @@ function EquipmentCard({
 /*  Main Page                                                          */
 /* ------------------------------------------------------------------ */
 
+import PageWrapper from "@/components/PageWrapper";
+import Link from "next/link";
+
 export default function InventoryPage() {
   const router = useRouter();
   const [overview, setOverview] = useState<CountryInventoryOverview[]>([]);
@@ -280,10 +283,9 @@ export default function InventoryPage() {
   }, [detail]);
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-gray-100">
-      {/* Header */}
-      <header className="border-b border-white/10 bg-[#0a0a0a]/95 backdrop-blur sticky top-0 z-40">
-        <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between">
+    <PageWrapper title="ARSENAL DATABASE" subtitle="GLOBAL MILITARY INVENTORY AND EQUIPMENT TRACKING">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => {
@@ -298,36 +300,16 @@ export default function InventoryPage() {
             >
               {selectedIso ? "\u2190 ALL COUNTRIES" : "\u2190 HOME"}
             </button>
-            <span className="text-white/20">|</span>
-            <h1 className="font-mono text-sm font-bold tracking-[0.25em] text-[#00ff41]">
-              ARSENAL DATABASE
-            </h1>
-            <span className="font-mono text-[10px] tracking-wider text-gray-600">
-              // KSHETRANETRA
-            </span>
           </div>
           <div className="flex items-center gap-3">
             <Link
               href="/orbat"
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold tracking-wider border border-[#ffbf00]/30 rounded text-[#ffbf00] hover:bg-[#ffbf00]/10 transition-colors"
             >
-              &#9876;&#65039; COMPARE FORCES
+              COMPARE FORCES
             </Link>
-            <Link
-              href="/alliances"
-              className="px-3 py-1.5 text-xs font-mono tracking-wider border border-white/10 rounded hover:border-[#00e5ff]/40 hover:text-[#00e5ff] transition-colors"
-            >
-              ALLIANCES
-            </Link>
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#00ff41] animate-pulse" />
-              <span className="font-mono text-[10px] text-gray-600 tracking-wider">
-                {overview.length} NATIONS INDEXED
-              </span>
-            </span>
           </div>
         </div>
-      </header>
 
       <div className="mx-auto max-w-7xl px-4 py-6">
         {/* -- Country Selector -- */}
@@ -519,6 +501,7 @@ export default function InventoryPage() {
           onClose={() => setSelectedItem(null)}
         />
       )}
-    </main>
+      </div>
+    </PageWrapper>
   );
 }

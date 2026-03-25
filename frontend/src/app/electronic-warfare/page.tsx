@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react';
+import PageWrapper from '@/components/PageWrapper';
 import { ElectronicWarfare } from '@/components/ElectronicWarfare';
 
 const spectrumData = [
@@ -32,41 +33,37 @@ const threats = [
 
 export default function EWPage() {
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
-      <div className="border-b border-slate-800 pb-6">
-        <div className="text-green-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Spectrum Operations</div>
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Electronic Warfare Operations</h1>
-        <p className="text-slate-500 text-sm mt-2 italic">Electromagnetic spectrum monitoring, jamming operations, and threat detection across all frequency bands.</p>
-      </div>
+    <PageWrapper title="ELECTRONIC WARFARE OPERATIONS" subtitle="ELECTROMAGNETIC SPECTRUM DOMINATION & JAMMING CONTROL">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20">
+        <ElectronicWarfare spectrum={spectrumData} ew_assets={ewAssets} threats={threats} />
 
-      <ElectronicWarfare spectrum={spectrumData} ew_assets={ewAssets} threats={threats} />
-
-      {/* Doctrine Brief */}
-      <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg p-6 space-y-4">
-        <h3 className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-2">
-          <span className="w-1 h-4 bg-green-500" /> Electromagnetic Spectrum Dominance Doctrine
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="space-y-2">
-            <h4 className="text-[10px] font-black text-green-400 uppercase">Electronic Attack (EA)</h4>
-            <p className="text-[10px] text-slate-400 leading-relaxed">
-              Employment of electromagnetic energy, directed energy, or anti-radiation weapons to attack personnel, facilities, or equipment with the intent of degrading, neutralizing, or destroying enemy combat capability. Includes jamming, electromagnetic pulse, and directed energy weapons.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <h4 className="text-[10px] font-black text-green-400 uppercase">Electronic Protection (EP)</h4>
-            <p className="text-[10px] text-slate-400 leading-relaxed">
-              Actions taken to protect personnel, facilities, and equipment from any effects of friendly or enemy employment of EW that degrade, neutralize, or destroy friendly combat capability. Includes frequency hopping, spread spectrum, and ECCM techniques.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <h4 className="text-[10px] font-black text-green-400 uppercase">Electronic Support (ES)</h4>
-            <p className="text-[10px] text-slate-400 leading-relaxed">
-              Actions tasked by or under the direct control of an operational commander to search for, intercept, identify, and locate sources of intentional and unintentional radiated electromagnetic energy for immediate threat recognition, targeting, and planning.
-            </p>
+        {/* Doctrine Brief */}
+        <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg p-8 space-y-6">
+          <h3 className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-3">
+            <span className="w-1.5 h-6 bg-green-500" /> Electromagnetic Spectrum Dominance Doctrine
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="space-y-3">
+              <h4 className="text-xs font-black text-green-400 uppercase tracking-wider">Electronic Attack (EA)</h4>
+              <p className="text-[11px] text-slate-400 leading-relaxed font-mono">
+                Employment of electromagnetic energy, directed energy, or anti-radiation weapons to attack personnel, facilities, or equipment. Includes jamming, EMP, and DEW systems.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <h4 className="text-xs font-black text-green-400 uppercase tracking-wider">Electronic Protection (EP)</h4>
+              <p className="text-[11px] text-slate-400 leading-relaxed font-mono">
+                Actions taken to protect personnel, facilities, and equipment from any effects of EW. Includes frequency hopping, spread spectrum, and advanced ECCM.
+              </p>
+            </div>
+            <div className="space-y-3">
+              <h4 className="text-xs font-black text-green-400 uppercase tracking-wider">Electronic Support (ES)</h4>
+              <p className="text-[11px] text-slate-400 leading-relaxed font-mono">
+                Passive monitoring of adversary emissions for threat recognition, targeting, and signal intelligence acquisition.
+              </p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }

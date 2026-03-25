@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import PageWrapper from "@/components/PageWrapper";
 import { getAnalyticsOverview, type AnalyticsOverview } from "@/lib/api";
 
 const EVENT_TYPE_COLORS: Record<string, string> = {
@@ -222,26 +223,8 @@ export default function AnalyticsPage() {
   );
 
   return (
-    <div className="min-h-screen px-6 py-10" style={{ background: "#0a0a0a", color: "#e5e7eb" }}>
+    <PageWrapper title="ANALYTICS DASHBOARD" subtitle="SYSTEM PERFORMANCE AND SIMULATION METRICS">
       <div className="mx-auto max-w-6xl">
-        {/* Header */}
-        <div className="mb-8 flex items-center gap-4">
-          <button
-            onClick={() => router.push("/")}
-            className="font-mono text-sm text-gray-500 hover:text-[#00ff41] transition-colors"
-          >
-            &larr; HOME
-          </button>
-          <div className="flex-1" />
-          <h1
-            className="font-mono text-xl uppercase tracking-[0.25em]"
-            style={{ color: "#00ff41" }}
-          >
-            Analytics Dashboard
-          </h1>
-          <div className="flex-1" />
-          <div className="w-20" /> {/* spacer */}
-        </div>
 
         {/* Stat Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
@@ -343,11 +326,7 @@ export default function AnalyticsPage() {
           )}
         </div>
 
-        {/* Footer */}
-        <div className="mt-8 text-center font-mono text-xs text-gray-700 tracking-wider">
-          KSHETRANETRA ANALYTICS // AVG EVENTS/RUN: {data.avg_events_per_run}
-        </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }

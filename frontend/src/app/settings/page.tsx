@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getLLMSettings } from "@/lib/api";
 import { useToasts } from "@/hooks/useToasts";
 import { useThemeContext } from "@/components/ThemeProvider";
+import PageWrapper from "@/components/PageWrapper";
 import Link from "next/link";
 
 export default function SettingsPage() {
@@ -16,10 +17,8 @@ export default function SettingsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[var(--kn-bg)] p-8">
-      <div className="max-w-2xl mx-auto">
-        <Link href="/" className="text-[var(--kn-info)] font-mono text-xs hover:underline">&larr; BACK TO GLOBE</Link>
-        <h1 className="text-[var(--kn-text)] text-xl font-bold mt-4 mb-6">Settings</h1>
+    <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL CONFIGURATION // LLM PROVIDER & INTERFACE CONTROL">
+      <div className="max-w-2xl mx-auto space-y-6">
 
         <div className="bg-[var(--kn-card)] border border-[var(--kn-border)] rounded-lg p-6">
           <h2 className="text-[var(--kn-info)] font-mono text-xs tracking-wider mb-4">APPEARANCE</h2>
@@ -56,16 +55,16 @@ export default function SettingsPage() {
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-[var(--kn-muted)]">Provider</span>
-                <span className="text-[var(--kn-text)] font-mono">{settings.provider}</span>
+                <span className="text-[var(--kn-text)] font-mono">{settings?.provider}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--kn-muted)]">Model</span>
-                <span className="text-[var(--kn-text)] font-mono">{settings.model}</span>
+                <span className="text-[var(--kn-text)] font-mono">{settings?.model}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--kn-muted)]">API Key</span>
-                <span className={`font-mono ${settings.api_key_set ? "text-[var(--kn-friendly)]" : "text-[var(--kn-warning)]"}`}>
-                  {settings.api_key_set ? "\u25CF SET" : "\u25CF NOT SET"}
+                <span className={`font-mono ${settings?.api_key_set ? "text-[var(--kn-friendly)]" : "text-[var(--kn-warning)]"}`}>
+                  {settings?.api_key_set ? "\u25CF SET" : "\u25CF NOT SET"}
                 </span>
               </div>
               <p className="text-[var(--kn-muted)] text-xs mt-4">
@@ -97,6 +96,6 @@ export default function SettingsPage() {
           </button>
         </div>
       </div>
-    </div>
+    </PageWrapper>
   );
 }

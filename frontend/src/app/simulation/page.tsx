@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react';
+import PageWrapper from '@/components/PageWrapper';
 import { SimulationEngine } from '@/components/SimulationEngine';
 import { OrderOfBattle } from '@/components/OrderOfBattle';
 import { LogisticsTracker } from '@/components/LogisticsTracker';
@@ -118,19 +119,8 @@ export default function SimulationPage() {
   const [activeTab, setActiveTab] = useState<TabName>('BATTLEFIELD');
 
   return (
-    <div className="min-h-screen bg-[#050508] font-mono">
-      {/* Header */}
-      <div className="p-8 pb-0">
-        <div className="border-b border-slate-800 pb-6">
-          <div className="text-red-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Operations Command</div>
-          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">
-            War Simulation Engine
-          </h1>
-          <p className="text-slate-500 text-sm mt-2 max-w-2xl italic">
-            Turn-based combat simulation with real-time force attrition, logistics modeling, and C2 communications.
-          </p>
-        </div>
-      </div>
+    <PageWrapper title="WAR SIMULATION ENGINE" subtitle="OPERATIONAL COMMAND // REAL-TIME ATTRITION & LOGISTICS MODELING">
+      <div className="max-w-7xl mx-auto space-y-8">
 
       {/* Tab Navigation */}
       <div className="px-8 pt-6">
@@ -171,6 +161,7 @@ export default function SimulationPage() {
           <CommunicationsPanel messages={commsMessages} />
         )}
       </div>
-    </div>
+      </div>
+    </PageWrapper>
   );
 }

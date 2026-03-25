@@ -1,139 +1,61 @@
-'use client'
+'use client';
 
-import React from 'react';
-import { DiplomacyPanel, Relationship } from '@/components/DiplomacyPanel';
-import { EscalationLadder } from '@/components/EscalationLadder';
+import React, { useMemo } from 'react';
+import DiplomaticRelations from '@/components/DiplomaticRelations';
 
-const relationships: Relationship[] = [
-  {
-    country_a: 'USA', country_b: 'CHN', relationship: 'rival', trade_volume_usd_billions: 664, diplomatic_channels: 'limited', treaties: ['WTO', 'Paris Agreement'],
-    recent_events: [{ date: '2023-11-15', event: 'San Francisco Summit', impact: 'positive' }, { date: '2024-01-10', event: 'Trade Restrictions on Chips', impact: 'negative' }]
-  },
-  {
-    country_a: 'USA', country_b: 'RUS', relationship: 'hostile', trade_volume_usd_billions: 5, diplomatic_channels: 'frozen', treaties: ['New START (Suspended)'],
-    recent_events: [{ date: '2024-02-15', event: 'Intelligence Asset Seizure', impact: 'negative' }]
-  },
-  {
-    country_a: 'IND', country_b: 'PAK', relationship: 'at_war', trade_volume_usd_billions: 0.5, diplomatic_channels: 'severed', treaties: ['Indus Waters Treaty'],
-    recent_events: [{ date: '2024-03-01', event: 'LoC Incursion Event', impact: 'negative' }]
-  },
-  {
-    country_a: 'IND', country_b: 'CHN', relationship: 'hostile', trade_volume_usd_billions: 118, diplomatic_channels: 'limited', treaties: ['Border Peace & Tranquility'],
-    recent_events: [{ date: '2023-12-10', event: 'Galwan Buffer Expansion', impact: 'negative' }]
-  },
-  {
-    country_a: 'USA', country_b: 'IND', relationship: 'friendly', trade_volume_usd_billions: 190, diplomatic_channels: 'open', treaties: ['iCET', 'QUAD'],
-    recent_events: [{ date: '2024-01-26', event: 'State Visit Defense Deal', impact: 'positive' }]
-  },
-  {
-    country_a: 'ISR', country_b: 'IRN', relationship: 'at_war', trade_volume_usd_billions: 0, diplomatic_channels: 'severed', treaties: ['None'],
-    recent_events: [{ date: '2024-04-01', event: 'Regional Proxy Escalation', impact: 'negative' }]
-  },
-  {
-    country_a: 'USA', country_b: 'ISR', relationship: 'allied', trade_volume_usd_billions: 50, diplomatic_channels: 'open', treaties: ['FMF Agreement', '10-Year MoU'],
-    recent_events: [{ date: '2024-04-10', event: 'Strategic Aid Package', impact: 'positive' }]
-  },
-  {
-    country_a: 'RUS', country_b: 'CHN', relationship: 'friendly', trade_volume_usd_billions: 240, diplomatic_channels: 'open', treaties: ['Comprehensive Strategic Partnership'],
-    recent_events: [{ date: '2024-03-20', event: 'Joint Arctic Exercises', impact: 'positive' }]
-  },
-  {
-    country_a: 'KOR', country_b: 'PRK', relationship: 'at_war', trade_volume_usd_billions: 0, diplomatic_channels: 'frozen', treaties: ['1953 Armistice'],
-    recent_events: [{ date: '2024-01-05', event: 'Artillery Drill Near NLL', impact: 'negative' }]
-  },
-  {
-    country_a: 'JPN', country_b: 'CHN', relationship: 'rival', trade_volume_usd_billions: 350, diplomatic_channels: 'limited', treaties: ['Treaty of Peace and Friendship'],
-    recent_events: [{ date: '2024-02-12', event: 'Senkaku Air Scramble', impact: 'negative' }]
-  },
-  {
-     country_a: 'USA', country_b: 'JPN', relationship: 'allied', trade_volume_usd_billions: 220, diplomatic_channels: 'open', treaties: ['Security Treaty', 'IPEF'],
-     recent_events: [{ date: '2024-04-10', event: 'Command Restructuring', impact: 'positive' }]
-  },
-  {
-     country_a: 'USA', country_b: 'GBR', relationship: 'allied', trade_volume_usd_billions: 150, diplomatic_channels: 'open', treaties: ['AUKUS', 'Special Relationship'],
-     recent_events: [{ date: '2024-03-15', event: 'Joint Strike Exercise', impact: 'positive' }]
-  },
-  {
-     country_a: 'FRA', country_b: 'DEU', relationship: 'allied', trade_volume_usd_billions: 180, diplomatic_channels: 'open', treaties: ['Avis de Paris', 'EU Treaties'],
-     recent_events: [{ date: '2024-02-28', event: 'Joint Defense Procurement Fund', impact: 'neutral' }]
-  },
-  {
-     country_a: 'TUR', country_b: 'GRE', relationship: 'rival', trade_volume_usd_billions: 6, diplomatic_channels: 'limited', treaties: ['NATO Partnership'],
-     recent_events: [{ date: '2023-12-07', event: 'Athens Declaration', impact: 'positive' }]
-  },
-  {
-     country_a: 'SAU', country_b: 'IRN', relationship: 'hostile', trade_volume_usd_billions: 0, diplomatic_channels: 'limited', treaties: ['Rapprochement Deal'],
-     recent_events: [{ date: '2023-03-10', event: 'Beijing Mediated Normalization', impact: 'positive' }]
-  },
-  {
-     country_a: 'TWN', country_b: 'CHN', relationship: 'at_war', trade_volume_usd_billions: 200, diplomatic_channels: 'severed', treaties: ['ECFA'],
-     recent_events: [{ date: '2024-01-13', event: 'National Election Counter-Measures', impact: 'negative' }]
-  },
-  {
-     country_a: 'AUS', country_b: 'CHN', relationship: 'neutral', trade_volume_usd_billions: 300, diplomatic_channels: 'open', treaties: ['ChAFTA'],
-     recent_events: [{ date: '2024-03-20', event: 'Wine Tariff Removals', impact: 'positive' }]
-  },
-  {
-     country_a: 'USA', country_b: 'SAU', relationship: 'friendly', trade_volume_usd_billions: 40, diplomatic_channels: 'open', treaties: ['Defense Cooperation'],
-     recent_events: [{ date: '2024-02-05', event: 'Security Guarantee Talks', impact: 'neutral' }]
-  },
-  {
-     country_a: 'FRA', country_b: 'GBR', relationship: 'allied', trade_volume_usd_billions: 100, diplomatic_channels: 'open', treaties: ['Lancaster House Treaties'],
-     recent_events: [{ date: '2024-04-08', event: 'Entente Cordiale Anniversary', impact: 'positive' }]
-  },
-  {
-     country_a: 'USA', country_b: 'KOR', relationship: 'allied', trade_volume_usd_billions: 185, diplomatic_channels: 'open', treaties: ['Mutual Defense Treaty'],
-     recent_events: [{ date: '2023-04-26', event: 'Washington Declaration', impact: 'positive' }]
-  }
+const RELATIONS = [
+  { country_a: 'USA', country_b: 'GBR', status: 'allied' as const, treaties: ['NATO', 'Five Eyes', 'AUKUS'], trade_volume_b: 273, key_issues: ['Ukraine support', 'Indo-Pacific strategy'] },
+  { country_a: 'USA', country_b: 'JPN', status: 'allied' as const, treaties: ['US-Japan Security Treaty', 'Quad'], trade_volume_b: 225, key_issues: ['Taiwan contingency', 'Okinawa bases'] },
+  { country_a: 'USA', country_b: 'KOR', status: 'allied' as const, treaties: ['Mutual Defense Treaty'], trade_volume_b: 169, key_issues: ['DPRK deterrence', 'THAAD deployment'] },
+  { country_a: 'USA', country_b: 'AUS', status: 'allied' as const, treaties: ['AUKUS', 'ANZUS', 'Five Eyes', 'Quad'], trade_volume_b: 48, key_issues: ['SSN transfer', 'China competition'] },
+  { country_a: 'USA', country_b: 'IND', status: 'friendly' as const, treaties: ['Quad', 'BECA', 'LEMOA', 'COMCASA'], trade_volume_b: 191, key_issues: ['Defense tech transfer', 'Russia sanctions'] },
+  { country_a: 'USA', country_b: 'ISR', status: 'allied' as const, treaties: ['MOU on Security Assistance'], trade_volume_b: 50, key_issues: ['Gaza conflict', 'Iran nuclear'] },
+  { country_a: 'USA', country_b: 'CHN', status: 'tense' as const, treaties: ['Phase 1 Trade Deal (partial)'], trade_volume_b: 758, key_issues: ['Taiwan', 'Tech decoupling', 'SCS', 'Tariffs'] },
+  { country_a: 'USA', country_b: 'RUS', status: 'hostile' as const, treaties: ['New START (suspended)'], trade_volume_b: 12, key_issues: ['Ukraine war', 'Nuclear arms control', 'NATO expansion'] },
+  { country_a: 'USA', country_b: 'IRN', status: 'hostile' as const, treaties: [], trade_volume_b: 0, key_issues: ['Nuclear program', 'Proxy wars', 'Sanctions'] },
+  { country_a: 'USA', country_b: 'PRK', status: 'hostile' as const, treaties: [], trade_volume_b: 0, key_issues: ['Nuclear weapons', 'ICBM tests', 'Sanctions'] },
+  { country_a: 'CHN', country_b: 'RUS', status: 'friendly' as const, treaties: ['Comprehensive Strategic Partnership'], trade_volume_b: 240, key_issues: ['Taiwan, Western sanctions circumvention', 'Military cooperation'] },
+  { country_a: 'CHN', country_b: 'PAK', status: 'allied' as const, treaties: ['CPEC', 'All-Weather Strategic Partnership'], trade_volume_b: 31, key_issues: ['CPEC security', 'Balochistan', 'India counter'] },
+  { country_a: 'CHN', country_b: 'IND', status: 'tense' as const, treaties: [], trade_volume_b: 136, key_issues: ['LAC standoff', 'Arunachal Pradesh', 'Trade imbalance'] },
+  { country_a: 'CHN', country_b: 'JPN', status: 'tense' as const, treaties: [], trade_volume_b: 318, key_issues: ['Senkaku/Diaoyu Islands', 'Taiwan contingency', 'EEZ disputes'] },
+  { country_a: 'CHN', country_b: 'TWN', status: 'hostile' as const, treaties: [], trade_volume_b: 166, key_issues: ['Reunification/independence', 'Military pressure', 'Semiconductors'] },
+  { country_a: 'IND', country_b: 'PAK', status: 'hostile' as const, treaties: ['Indus Waters Treaty', 'Simla Agreement'], trade_volume_b: 2, key_issues: ['Kashmir', 'Cross-border terrorism', 'Nuclear posture'] },
+  { country_a: 'IND', country_b: 'JPN', status: 'friendly' as const, treaties: ['Special Strategic Partnership', 'Quad', 'JIMEX'], trade_volume_b: 22, key_issues: ['Defense cooperation', 'Infrastructure', 'China counter'] },
+  { country_a: 'IND', country_b: 'RUS', status: 'friendly' as const, treaties: ['Special & Privileged Strategic Partnership'], trade_volume_b: 65, key_issues: ['S-400 purchase', 'Oil imports', 'Ukraine neutrality'] },
+  { country_a: 'RUS', country_b: 'UKR', status: 'at_war' as const, treaties: [], trade_volume_b: 0, key_issues: ['Active war since 2022', 'Territorial integrity', 'NATO aspirations'] },
+  { country_a: 'SAU', country_b: 'IRN', status: 'tense' as const, treaties: ['Beijing Agreement 2023'], trade_volume_b: 1, key_issues: ['Yemen proxy war', 'Oil competition', 'Sectarian rivalry'] },
+  { country_a: 'ISR', country_b: 'IRN', status: 'hostile' as const, treaties: [], trade_volume_b: 0, key_issues: ['Nuclear program', 'Proxy conflicts', 'Direct strikes 2024'] },
+  { country_a: 'TUR', country_b: 'GRC', status: 'tense' as const, treaties: ['NATO (both members)'], trade_volume_b: 5, key_issues: ['Aegean disputes', 'Cyprus', 'EEZ claims'] },
+  { country_a: 'GBR', country_b: 'FRA', status: 'allied' as const, treaties: ['NATO', 'Lancaster House Treaties'], trade_volume_b: 110, key_issues: ['Channel migration', 'Defense cooperation', 'Post-Brexit relations'] },
+  { country_a: 'JPN', country_b: 'KOR', status: 'friendly' as const, treaties: ['US-facilitated trilateral'], trade_volume_b: 73, key_issues: ['Historical grievances', 'DPRK cooperation', 'Dokdo/Takeshima'] },
+  { country_a: 'USA', country_b: 'SAU', status: 'friendly' as const, treaties: ['Petrodollar agreement', 'Arms sales MOU'], trade_volume_b: 45, key_issues: ['Oil production', 'OPEC+', 'Human rights', 'Iran containment'] },
 ];
 
 export default function DiplomacyPage() {
-  const alliedCount = relationships.filter(r => r.relationship === 'allied').length;
-  const hostileCount = relationships.filter(r => r.relationship === 'hostile' || r.relationship === 'at_war').length;
-  const frozenCount = relationships.filter(r => r.diplomatic_channels === 'frozen' || r.diplomatic_channels === 'severed').length;
+  const alliedCount = useMemo(() => RELATIONS.filter((r) => r.status === 'allied').length, []);
+  const hostileCount = useMemo(() => RELATIONS.filter((r) => r.status === 'hostile' || r.status === 'at_war').length, []);
 
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-8 font-mono">
-      <div className="border-b border-slate-800 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div>
-          <div className="text-cyan-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Global Coordination</div>
-          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">
-            Diplomatic Relations
-          </h1>
-          <p className="text-slate-500 text-sm mt-2 max-w-2xl italic">
-            Monitoring bilateral strategic frameworks, trade interdependencies, and diplomatic friction points.
-          </p>
-        </div>
+    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
+        DIPLOMATIC RELATIONS MATRIX
+      </h1>
+      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Bilateral relationship status, treaties, and key issues</p>
 
-        {/* Global Diplomacy HUD */}
-        <div className="flex gap-8 bg-slate-900/40 p-6 border border-slate-800 rounded-lg shadow-inner">
-          <StatMini label="Allied Pairs" value={alliedCount.toString()} color="text-green-500" />
-          <StatMini label="Hostile / At War" value={hostileCount.toString()} color="text-red-500" />
-          <StatMini label="Severed Channels" value={frozenCount.toString()} color="text-orange-500" />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-        <div className="xl:col-span-2 space-y-8">
-           <DiplomacyPanel relations={relationships} />
-        </div>
-
-        <div className="space-y-6">
-          <h3 className="text-xs font-bold text-slate-500 uppercase flex items-center gap-2">
-            <span className="w-1 h-3 bg-red-500" /> Current Escalation Ladder
-          </h3>
-          <div className="p-4 bg-slate-900/20 border border-slate-800 rounded">
-            <EscalationLadder levels={[]} currentLevel={3} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 32 }}>
+        {[
+          { label: 'RELATIONSHIPS', value: RELATIONS.length, color: '#00ff41' },
+          { label: 'ALLIED PAIRS', value: alliedCount, color: '#00e5ff' },
+          { label: 'HOSTILE/AT WAR', value: hostileCount, color: '#ff0040' },
+        ].map((s) => (
+          <div key={s.label} style={{ background: '#111', border: '1px solid #ffffff08', borderRadius: 8, padding: 16, textAlign: 'center' }}>
+            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
+            <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
-        </div>
+        ))}
       </div>
+
+      <DiplomaticRelations relations={RELATIONS} />
     </div>
   );
 }
-
-const StatMini: React.FC<{ label: string; value: string; color: string }> = ({ label, value, color }) => (
-  <div className="flex flex-col">
-    <span className="text-[10px] text-slate-500 uppercase font-black mb-1">{label}</span>
-    <span className={`text-2xl font-black ${color}`}>{value}</span>
-  </div>
-);

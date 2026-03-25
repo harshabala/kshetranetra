@@ -1,26 +1,30 @@
 from fastapi import APIRouter, HTTPException
 import json
-from pathlib import Path
+import os
 
-router = APIRouter(prefix="/api/cyber", tags=["cyber"])
+router = APIRouter(prefix="/api/cyber", tags=["Cyber Warfare"])
 
-def load_data():
-    seed_path = Path(__file__).parent.parent / "seed" / "cyber_capabilities.json"
-    if not seed_path.exists():
+SEED_FILE = "app/seed/cyber_capabilities.json"
+
+def load_capabilities():
+    if not os.path.exists(SEED_FILE):
         return []
-    with open(seed_path, "r", encoding="utf-8") as f:
+    with open(SEED_FILE, "r") as f:
         return json.load(f)
 
 @router.get("/")
-async def get_all_cyber_capabilities():
-    """Returns all global cyber warfare capabilities."""
-    return load_data()
+async def get_all_cyber():
+    return load_capabilities()
 
 @router.get("/{country_code}")
-async def get_cyber_capability(country_code: str):
-    """Returns a specific country's cyber capabilities."""
-    data = load_data()
-    for cap in data:
-        if cap.get("country_code", "").upper() == country_code.upper():
-            return cap
-    raise HTTPException(status_code=404, detail="Cyber capability not found for country")
+async def get_country_cyber(country_code: str):
+    caps = load_capabilities()
+    for c in caps:
+        if c.get("country") == country_code.upper():
+            return c
+    raise HTTPException(status_code=404, detail="Cyber capability for country not found")
+
+@router.get("/offensive/top")
+async def get_top_offensive():
+    caps = load_capabilities()
+    return sorted(caps, key=lambda x: x.get("offensive_capability", 0), reverse=True)[:3]

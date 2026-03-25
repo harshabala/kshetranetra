@@ -1,7 +1,24 @@
-'use client';
-
 import React from 'react';
-import SanctionsTracker, { SanctionRegime } from '@/components/SanctionsTracker';
+import PageWrapper from '@/components/PageWrapper';
+import SanctionsTracker, { Sanction } from '@/components/SanctionsTracker';
+
+interface SanctionRegime {
+  target_country: string;
+  imposing_bodies: Array<{
+    name: string;
+    type: string;
+    sectors_affected: string[];
+    key_measures: string[];
+    date_imposed: string;
+  }>;
+  impact_assessment: {
+    gdp_impact_percent: number;
+    trade_reduction_percent: number;
+    defense_procurement_impact: string;
+  };
+  evasion_methods: string[];
+  enforcement_gaps: string[];
+}
 
 const SANCTIONS_DATA: SanctionRegime[] = [
   {
@@ -316,26 +333,8 @@ export default function SanctionsPage() {
   const sortedSectors = Object.entries(sectorCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   return (
-    <main className="flex flex-col min-h-screen bg-[#0A0A0F] text-slate-300 font-mono p-4 sm:p-8 overflow-x-hidden">
-      <div className="max-w-[1400px] mx-auto w-full flex flex-col gap-12 animate-in fade-in duration-1000">
-        
-        <header className="flex flex-col gap-4 border-b border-white/5 pb-10 relative">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none"></div>
-          <div className="flex items-center gap-4">
-            <div className="flex flex-col gap-1">
-              <div className="h-1 w-12 bg-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.5)]"></div>
-              <div className="h-1 w-8 bg-cyan-500/50"></div>
-            </div>
-            <h1 className="text-5xl font-black tracking-tighter text-white flex flex-col">
-              <span className="text-xs text-cyan-500 tracking-[0.5em] font-bold mb-2">GEOPOLITICAL_ECONOMICS</span>
-              SANCTIONS & ECONOMIC WARFARE
-            </h1>
-          </div>
-          <p className="text-sm text-slate-400 tracking-wide max-w-2xl leading-relaxed italic border-l-2 border-white/5 pl-4">
-            Real-time monitoring of global economic coercion, trade restrictions, and targeted entity tracking. 
-            Automated assessment of GDP degradation, trade volume contraction, and military-industrial procurement bottlenecks.
-          </p>
-        </header>
+    <PageWrapper title="SANCTIONS & ECONOMIC WARFARE" subtitle="GEOPOLITICAL ECONOMICS // GLOBAL COMPLIANCE & COERCION MONITOR">
+      <div className="max-w-[1400px] mx-auto w-full flex flex-col gap-12">
 
         {/* Global Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -374,18 +373,20 @@ export default function SanctionsPage() {
         </div>
 
         <section className="flex-1 w-full pb-20">
-          <SanctionsTracker regimes={SANCTIONS_DATA} />
+          <SanctionsTracker sanctions={SANCTIONS_DATA.map(r => ({
+            target_entity: r.target_country === 'RUS' ? 'Russian Federation' : r.target_country,
+            target_country: r.target_country,
+            imposed_by: r.imposing_bodies.map(b => b.name),
+            type: 'economic',
+            sector: r.imposing_bodies[0]?.sectors_affected[0] || 'Multiple',
+            date_imposed: r.imposing_bodies[0]?.date_imposed || '2025',
+            status: 'active',
+            description: r.impact_assessment.defense_procurement_impact,
+            impact_level: 'high'
+          }))} />
         </section>
 
       </div>
-
-      {/* Background HUD Decor */}
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-20">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/5 blur-[150px] rounded-full"></div>
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-red-500/5 blur-[150px] rounded-full"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-[1px] bg-white/5"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1px] h-full bg-white/5"></div>
-      </div>
-    </main>
+    </PageWrapper>
   );
 }

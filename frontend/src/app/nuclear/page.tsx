@@ -1,69 +1,43 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import NuclearDeterrence, { NuclearForce } from '@/components/NuclearDeterrence';
+import React from 'react';
+import PageWrapper from '@/components/PageWrapper';
+import NukeDeterrenceSim from '@/components/NukeDeterrenceSim';
 
 export default function NuclearPage() {
-  const [forces, setForces] = useState<NuclearForce[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await fetch('/api/nuclear');
-        if (!res.ok) throw new Error('API not available');
-        const data = await res.json();
-        setForces(data);
-      } catch (err) {
-        // Fallback mock data
-        setForces([
-          {
-            country_code: 'USA',
-            estimated_warheads_total: 5100,
-            estimated_deployed: 1770,
-            no_first_use_policy: false,
-            delivery_systems: { icbm: [{name: 'Minuteman III'}], slbm: [{name: 'Trident D5'}], strategic_bombers: [{name: 'B-52H'}] },
-            nuclear_doctrine: 'Calculated ambiguity. Retains the right to use nuclear weapons first in extreme circumstances.'
-          },
-          {
-            country_code: 'CHN',
-            estimated_warheads_total: 500,
-            no_first_use_policy: true,
-            delivery_systems: { icbm: [{name: 'DF-41'}], slbm: [{name: 'JL-3'}], strategic_bombers: [{name: 'H-6N'}] },
-            nuclear_doctrine: 'Strict No First Use policy. Maintains a minimum credible deterrent.'
-          }
-        ]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
-  const totalWarheads = forces.reduce((acc, curr) => acc + curr.estimated_warheads_total, 0);
-  const nfuCount = forces.filter(f => f.no_first_use_policy).length;
-
   return (
-    <div className="p-8 max-w-7xl mx-auto font-mono text-gray-300">
-      <h1 className="text-4xl font-bold mb-6 text-[#ff0040] tracking-widest uppercase">NUCLEAR DETERRENCE STATUS</h1>
-      
-      {/* Summary Stats */}
-      <div className="flex gap-4 mb-8 bg-[#0a0a0a] border border-white/10 p-4 rounded-md">
-        <div className="flex flex-col border-r border-white/10 pr-6">
-          <span className="text-xs text-gray-500 uppercase">Est. Global Inventory</span>
-          <span className="text-2xl font-bold text-white">{totalWarheads.toLocaleString()}</span>
-        </div>
-        <div className="flex flex-col pl-2">
-          <span className="text-xs text-[#00ff41] uppercase">NFU Policy States</span>
-          <span className="text-2xl font-bold text-[#00ff41]">{nfuCount} / {forces.length}</span>
+    <PageWrapper title="NUCLEAR DOMAIN" subtitle="STRATEGIC ASSET READINESS & DETERRENCE STABILITY">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div className="lg:col-span-3">
+            <NukeDeterrenceSim />
+          </div>
+          <div className="space-y-6">
+            <section className="p-6 border border-white/10 bg-[#111]">
+              <h4 className="text-[10px] font-black text-white/40 mb-4 uppercase tracking-widest leading-none">Second-Strike Depth</h4>
+              <div className="space-y-4">
+                {[
+                  { region: 'Arctic Patrol', subs: 4, readiness: '100%' },
+                  { region: 'Pacific Transit', subs: 6, readiness: '84%' },
+                  { region: 'Atlantic Silent', subs: 3, readiness: '100%' }
+                ].map((s, i) => (
+                  <div key={i} className="flex justify-between items-center text-[10px]">
+                    <span className="text-white/60">{s.region}</span>
+                    <span className="text-[#00ff41] font-black">{s.readiness}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="p-6 border border-white/10 bg-[#111]">
+              <h4 className="text-[10px] font-black text-white/40 mb-4 uppercase tracking-widest leading-none">Warning Detection System</h4>
+              <div className="p-4 border border-[#ffbf00]/30 bg-[#ffbf00]/5 text-[#ffbf00] text-[9px] uppercase font-black italic">
+                BMEWS Node 4 reporting anomalous ionospheric signatures. Satellite IR-SCAN confirms no thermal plumes. False alert probability: 0.992.
+              </div>
+            </section>
+          </div>
         </div>
       </div>
-
-      {loading ? (
-        <div className="text-[#ff0040] animate-pulse">DECRYPTING STRATEGIC ASSET DATA...</div>
-      ) : (
-        <NuclearDeterrence forces={forces} />
-      )}
-    </div>
+    </PageWrapper>
   );
 }

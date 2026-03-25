@@ -1,0 +1,354 @@
+[
+  {
+    "name": "1st SFOD-D (Delta Force)",
+    "country": "USA",
+    "branch": "US Army",
+    "established": 1977,
+    "personnel_est": "~1,000",
+    "specializations": ["CT", "HVT", "DA", "hostage rescue"],
+    "notable_operations": [
+      { "name": "Operation Acid Gambit (Panama)", "year": 1989, "location": "Panama City", "outcome": "Success" },
+      { "name": "Battle of Mogadishu", "year": 1993, "location": "Mogadishu, Somalia", "outcome": "Partial Success" },
+      { "name": "Operation Iraqi Freedom HVT raids", "year": 2003, "location": "Iraq", "outcome": "Success" },
+      { "name": "Abu Bakr al-Baghdadi raid", "year": 2019, "location": "Idlib, Syria", "outcome": "Success" }
+    ],
+    "equipment": ["HK416", "M4A1 SOPMOD", "Glock 19", "MP7A1", "M110 SASS", "M3 Carl Gustaf", "Ground Mobility Vehicle", "MH-6 Little Bird"],
+    "motto": "Surprise, Speed, and Violence of Action",
+    "selection_rate_pct": 5
+  },
+  {
+    "name": "DEVGRU (SEAL Team Six)",
+    "country": "USA",
+    "branch": "US Navy",
+    "established": 1980,
+    "personnel_est": "~300 operators",
+    "specializations": ["CT", "HVT", "DA", "maritime", "hostage rescue"],
+    "notable_operations": [
+      { "name": "Operation Neptune Spear (Bin Laden)", "year": 2011, "location": "Abbottabad, Pakistan", "outcome": "Success" },
+      { "name": "Maersk Alabama rescue", "year": 2009, "location": "Indian Ocean", "outcome": "Success" },
+      { "name": "Operation Red Wings QRF", "year": 2005, "location": "Kunar, Afghanistan", "outcome": "Partial Success" },
+      { "name": "Boko Haram hostage rescue", "year": 2020, "location": "Nigeria", "outcome": "Success" }
+    ],
+    "equipment": ["HK416", "M4A1", "SIG P226 Navy", "MP7", "Mk 13 Mod 7 Sniper", "M79 Grenade Launcher", "SDV Mk 8", "Stealth Blackhawk"],
+    "motto": "The Only Easy Day Was Yesterday",
+    "selection_rate_pct": 10
+  },
+  {
+    "name": "US Army Green Berets (5th SFG)",
+    "country": "USA",
+    "branch": "US Army",
+    "established": 1952,
+    "personnel_est": "~7,000",
+    "specializations": ["UW", "COIN", "SR", "DA"],
+    "notable_operations": [
+      { "name": "Operation Enduring Freedom (Horse Soldiers)", "year": 2001, "location": "Northern Afghanistan", "outcome": "Success" },
+      { "name": "Operation Viking Hammer", "year": 2003, "location": "Kurdistan, Iraq", "outcome": "Success" },
+      { "name": "Tongo Tongo ambush", "year": 2017, "location": "Niger", "outcome": "Failure" },
+      { "name": "Syria Train & Advise mission", "year": 2015, "location": "NE Syria", "outcome": "Partial Success" }
+    ],
+    "equipment": ["M4A1 SOPMOD II", "M249 SAW", "M110 SASS", "MK47 Striker", "GMV 1.1", "Javelin ATGM", "AN/PRC-152 Radio", "Polaris MRZR"],
+    "motto": "De Oppresso Liber (To Free the Oppressed)",
+    "selection_rate_pct": 30
+  },
+  {
+    "name": "75th Ranger Regiment",
+    "country": "USA",
+    "branch": "US Army",
+    "established": 1974,
+    "personnel_est": "~3,600",
+    "specializations": ["DA", "SR", "HVT"],
+    "notable_operations": [
+      { "name": "Operation Urgent Fury (Grenada)", "year": 1983, "location": "Grenada", "outcome": "Success" },
+      { "name": "Battle of Mogadishu", "year": 1993, "location": "Somalia", "outcome": "Partial Success" },
+      { "name": "Haditha Dam seizure", "year": 2003, "location": "Iraq", "outcome": "Success" },
+      { "name": "Panjwai operations", "year": 2010, "location": "Kandahar, Afghanistan", "outcome": "Success" }
+    ],
+    "equipment": ["M4A1", "M240B GPMG", "M110 Sniper", "Carl Gustaf 84mm", "M3 MAAWS", "Stryker ICV", "AH/MH-6 Little Bird"],
+    "motto": "Rangers Lead the Way",
+    "selection_rate_pct": 40
+  },
+  {
+    "name": "MARSOC Raiders",
+    "country": "USA",
+    "branch": "US Marines",
+    "established": 2006,
+    "personnel_est": "~2,700",
+    "specializations": ["DA", "SR", "COIN", "UW"],
+    "notable_operations": [
+      { "name": "Afghanistan Village Stability Operations", "year": 2010, "location": "Helmand, Afghanistan", "outcome": "Partial Success" },
+      { "name": "Operation Inherent Resolve advisors", "year": 2016, "location": "Iraq/Syria", "outcome": "Success" },
+      { "name": "Philippines counter-terror advisory", "year": 2017, "location": "Mindanao, Philippines", "outcome": "Success" }
+    ],
+    "equipment": ["M4A1 CQBR", "M27 IAR", "M107 Barrett", "MK13 Mod 7", "Glock 19 Gen5", "MARSOF knife", "Polaris MRZR"],
+    "motto": "Spiritus Invictus (Unconquered Spirit)",
+    "selection_rate_pct": 25
+  },
+  {
+    "name": "Spetsnaz GRU",
+    "country": "RUS",
+    "branch": "Russian Military Intelligence",
+    "established": 1950,
+    "personnel_est": "~15,000",
+    "specializations": ["DA", "SR", "UW", "HVT"],
+    "notable_operations": [
+      { "name": "Storming of Amin Palace (Kabul)", "year": 1979, "location": "Kabul, Afghanistan", "outcome": "Success" },
+      { "name": "Crimea annexation operations", "year": 2014, "location": "Crimea, Ukraine", "outcome": "Success" },
+      { "name": "Syria SOF operations", "year": 2015, "location": "Palmyra, Syria", "outcome": "Success" },
+      { "name": "Ukraine sabotage operations", "year": 2022, "location": "Kyiv Oblast, Ukraine", "outcome": "Failure" }
+    ],
+    "equipment": ["AK-12", "AS Val", "VSS Vintorez", "RPG-29", "SVD Dragunov", "Tigr-M vehicle", "Kornet ATGM"],
+    "motto": "Any mission, any time, any place",
+    "selection_rate_pct": 15
+  },
+  {
+    "name": "Alpha Group (FSB)",
+    "country": "RUS",
+    "branch": "Federal Security Service",
+    "established": 1974,
+    "personnel_est": "~700",
+    "specializations": ["CT", "hostage rescue", "HVT"],
+    "notable_operations": [
+      { "name": "Moscow Theater siege (Dubrovka)", "year": 2002, "location": "Moscow, Russia", "outcome": "Partial Success" },
+      { "name": "Beslan school siege", "year": 2004, "location": "North Ossetia, Russia", "outcome": "Partial Success" },
+      { "name": "North Caucasus CT operations", "year": 2010, "location": "Dagestan, Russia", "outcome": "Success" }
+    ],
+    "equipment": ["AK-105", "PP-2000 SMG", "OSV-96 Sniper", "RPO-A Shmel", "Kordon-5 Shield", "BTR-80A APC"],
+    "motto": "Praemisso Milite (By Force of Arms)",
+    "selection_rate_pct": 8
+  },
+  {
+    "name": "Vympel (FSB)",
+    "country": "RUS",
+    "branch": "Federal Security Service",
+    "established": 1981,
+    "personnel_est": "~500",
+    "specializations": ["CT", "DA", "UW"],
+    "notable_operations": [
+      { "name": "Nuclear facility security exercise", "year": 2003, "location": "Russia", "outcome": "Success" },
+      { "name": "North Caucasus operations", "year": 2005, "location": "Chechnya, Russia", "outcome": "Success" },
+      { "name": "Critical infrastructure protection ops", "year": 2015, "location": "Syria", "outcome": "Classified" }
+    ],
+    "equipment": ["AK-12", "AS Val", "GM-94 Grenade Launcher", "SVD", "Stechkin APS", "AGS-40 AGL"],
+    "motto": "Protect the Motherland's Vital Assets",
+    "selection_rate_pct": 7
+  },
+  {
+    "name": "22 SAS Regiment",
+    "country": "GBR",
+    "branch": "British Army",
+    "established": 1941,
+    "personnel_est": "~500",
+    "specializations": ["CT", "DA", "SR", "hostage rescue", "UW"],
+    "notable_operations": [
+      { "name": "Iranian Embassy Siege", "year": 1980, "location": "London, UK", "outcome": "Success" },
+      { "name": "Bravo Two Zero", "year": 1991, "location": "Western Iraq", "outcome": "Partial Success" },
+      { "name": "Operation Barras (Sierra Leone)", "year": 2000, "location": "Sierra Leone", "outcome": "Success" },
+      { "name": "Afghanistan SR operations", "year": 2001, "location": "Helmand, Afghanistan", "outcome": "Success" }
+    ],
+    "equipment": ["C8 SFW", "HK MP5", "L115A3 Sniper", "Glock 17", "HK416", "Diemaco C8", "Supacat HMT Jackal", "Chinook HC.6"],
+    "motto": "Who Dares Wins",
+    "selection_rate_pct": 10
+  },
+  {
+    "name": "Special Boat Service (SBS)",
+    "country": "GBR",
+    "branch": "Royal Navy / Royal Marines",
+    "established": 1940,
+    "personnel_est": "~250",
+    "specializations": ["maritime", "CT", "DA", "SR"],
+    "notable_operations": [
+      { "name": "Falklands War beach recon", "year": 1982, "location": "Falkland Islands", "outcome": "Success" },
+      { "name": "MV Nisha boarding (post-9/11)", "year": 2001, "location": "English Channel", "outcome": "Success" },
+      { "name": "Iraq oil platform seizure", "year": 2003, "location": "Persian Gulf", "outcome": "Success" },
+      { "name": "Afghan riverine ops", "year": 2008, "location": "Helmand, Afghanistan", "outcome": "Success" }
+    ],
+    "equipment": ["C8 CQB", "L115A3", "Glock 17", "Klepper canoe", "SDV", "Zodiac CRRC", "Rebreather diving kit"],
+    "motto": "By Strength and Guile",
+    "selection_rate_pct": 12
+  },
+  {
+    "name": "MARCOS",
+    "country": "IND",
+    "branch": "Indian Navy",
+    "established": 1987,
+    "personnel_est": "~2,000",
+    "specializations": ["maritime", "CT", "DA", "SR"],
+    "notable_operations": [
+      { "name": "Operation Pawan (Sri Lanka)", "year": 1987, "location": "Jaffna, Sri Lanka", "outcome": "Partial Success" },
+      { "name": "Operation Cactus (Maldives)", "year": 1988, "location": "Maldives", "outcome": "Success" },
+      { "name": "Mumbai 26/11 response", "year": 2008, "location": "Mumbai, India", "outcome": "Success" },
+      { "name": "Surgical strikes support", "year": 2016, "location": "LoC, Kashmir", "outcome": "Success" }
+    ],
+    "equipment": ["SIG 716G2", "Tavor TAR-21", "AK-47/AK-103", "Heckler & Koch MP5", "Barrett M82", "SDV", "Gemini craft"],
+    "motto": "The Few, The Fearless",
+    "selection_rate_pct": 15
+  },
+  {
+    "name": "Para (Special Forces)",
+    "country": "IND",
+    "branch": "Indian Army",
+    "established": 1966,
+    "personnel_est": "~9,000",
+    "specializations": ["DA", "SR", "COIN", "UW", "CT"],
+    "notable_operations": [
+      { "name": "Operation Meghdoot (Siachen)", "year": 1984, "location": "Siachen Glacier", "outcome": "Success" },
+      { "name": "Operation Vijay (Kargil)", "year": 1999, "location": "Kargil, Kashmir", "outcome": "Success" },
+      { "name": "Surgical Strikes across LoC", "year": 2016, "location": "PoK, Kashmir", "outcome": "Success" },
+      { "name": "Counter-insurgency Manipur", "year": 2015, "location": "Myanmar border", "outcome": "Success" }
+    ],
+    "equipment": ["SIG 716", "Tavor", "AK-203", "M4A1 Carbine", "Karl Gustaf", "Dragunov SVD", "Dhruv ALH", "INSAS LMG"],
+    "motto": "Balidaan Parmo Dharma (Sacrifice is the Supreme Duty)",
+    "selection_rate_pct": 20
+  },
+  {
+    "name": "National Security Guard (NSG)",
+    "country": "IND",
+    "branch": "Ministry of Home Affairs",
+    "established": 1984,
+    "personnel_est": "~7,500",
+    "specializations": ["CT", "hostage rescue", "HVT"],
+    "notable_operations": [
+      { "name": "Operation Black Thunder (Golden Temple)", "year": 1988, "location": "Amritsar, India", "outcome": "Success" },
+      { "name": "Mumbai 26/11 operations", "year": 2008, "location": "Mumbai, India", "outcome": "Success" },
+      { "name": "Akshardham Temple siege", "year": 2002, "location": "Gujarat, India", "outcome": "Success" },
+      { "name": "Pathankot airbase attack", "year": 2016, "location": "Pathankot, India", "outcome": "Success" }
+    ],
+    "equipment": ["HK MP5A3", "SIG 552", "Glock 17", "Remington 870", "PSG-1 Sniper", "Flash-bang grenades", "Night vision goggles"],
+    "motto": "Sarvatra Sarvottam Suraksha",
+    "selection_rate_pct": null
+  },
+  {
+    "name": "COBRA (CoBRA)",
+    "country": "IND",
+    "branch": "CRPF",
+    "established": 2009,
+    "personnel_est": "~3,000",
+    "specializations": ["COIN", "DA"],
+    "notable_operations": [
+      { "name": "Operation Green Hunt", "year": 2009, "location": "Chhattisgarh, India", "outcome": "Partial Success" },
+      { "name": "Jiram Valley encounter", "year": 2013, "location": "Bastar, India", "outcome": "Partial Success" },
+      { "name": "Bijapur-Sukma operations", "year": 2021, "location": "Chhattisgarh, India", "outcome": "Partial Success" }
+    ],
+    "equipment": ["INSAS 5.56mm", "AK-47", "Under-barrel grenade launcher", "Night Vision Devices", "Mine Protected Vehicles", "GPS trackers"],
+    "motto": "Commando Battalion for Resolute Action",
+    "selection_rate_pct": null
+  },
+  {
+    "name": "Special Service Group (SSG)",
+    "country": "PAK",
+    "branch": "Pakistan Army",
+    "established": 1956,
+    "personnel_est": "~5,000",
+    "specializations": ["DA", "CT", "SR", "UW"],
+    "notable_operations": [
+      { "name": "Operation Zarb-e-Azb", "year": 2014, "location": "North Waziristan", "outcome": "Success" },
+      { "name": "Lal Masjid siege", "year": 2007, "location": "Islamabad, Pakistan", "outcome": "Success" },
+      { "name": "PNS Mehran base defense", "year": 2011, "location": "Karachi, Pakistan", "outcome": "Success" },
+      { "name": "Army Public School rescue attempt", "year": 2014, "location": "Peshawar, Pakistan", "outcome": "Partial Success" }
+    ],
+    "equipment": ["M4A1 Carbine", "HK MP5", "FN Minimi", "Barrett M82A1", "Steyr SSG 69", "M24 SWS"],
+    "motto": "Haq ke liye haar, koi baat nahi, lekin deen ke liye jeet zaroori hai",
+    "selection_rate_pct": null
+  },
+  {
+    "name": "Sayeret Matkal",
+    "country": "ISR",
+    "branch": "IDF General Staff",
+    "established": 1957,
+    "personnel_est": "~300",
+    "specializations": ["CT", "HVT", "DA", "SR", "hostage rescue"],
+    "notable_operations": [
+      { "name": "Operation Entebbe", "year": 1976, "location": "Entebbe, Uganda", "outcome": "Success" },
+      { "name": "Operation Spring of Youth", "year": 1973, "location": "Beirut, Lebanon", "outcome": "Success" },
+      { "name": "Operation Orchard (Syrian reactor)", "year": 2007, "location": "Deir ez-Zor, Syria", "outcome": "Success" },
+      { "name": "Gaza HVT operations", "year": 2023, "location": "Gaza Strip", "outcome": "Classified" }
+    ],
+    "equipment": ["Micro Tavor X95", "Negev NG7", "SR-25 Sniper", "Glock 17", "Corner Shot system", "Spike ATGM", "Skylark UAV"],
+    "motto": "Who Dares Wins (adapted from SAS)",
+    "selection_rate_pct": 6
+  },
+  {
+    "name": "Shayetet 13",
+    "country": "ISR",
+    "branch": "Israeli Navy",
+    "established": 1949,
+    "personnel_est": "~300",
+    "specializations": ["maritime", "CT", "DA", "SR"],
+    "notable_operations": [
+      { "name": "Green Island raid", "year": 1969, "location": "Gulf of Suez, Egypt", "outcome": "Success" },
+      { "name": "Operation Thunderbolt support", "year": 1976, "location": "Entebbe, Uganda", "outcome": "Success" },
+      { "name": "Karine A weapons ship seizure", "year": 2002, "location": "Red Sea", "outcome": "Success" },
+      { "name": "Mavi Marmara boarding", "year": 2010, "location": "Mediterranean Sea", "outcome": "Partial Success" }
+    ],
+    "equipment": ["Micro Tavor X95", "SIG Sauer P226 Navy", "Negev LMG", "M4A1 CQBR", "Zodiac CRRC", "Rebreather", "SDV"],
+    "motto": "As the Swiftness of an Eagle, as the Bravery of a Lion",
+    "selection_rate_pct": 7
+  },
+  {
+    "name": "1er RPIMa (DGSE Action Division)",
+    "country": "FRA",
+    "branch": "French Army / DGSE",
+    "established": 1940,
+    "personnel_est": "~1,000",
+    "specializations": ["DA", "SR", "UW", "HVT"],
+    "notable_operations": [
+      { "name": "Chad intervention operations", "year": 1986, "location": "Chad", "outcome": "Success" },
+      { "name": "Operation Licorne (Ivory Coast)", "year": 2004, "location": "Ivory Coast", "outcome": "Success" },
+      { "name": "Operation Serval (Mali)", "year": 2013, "location": "Northern Mali", "outcome": "Success" },
+      { "name": "Operation Barkhane", "year": 2014, "location": "Sahel, Africa", "outcome": "Partial Success" }
+    ],
+    "equipment": ["HK416F", "FN Minimi", "PGM Hecate II", "HK MP5", "FAMAS G2", "VAB armored vehicle", "Puma helicopter"],
+    "motto": "Qui ose gagne (Who Dares Wins)",
+    "selection_rate_pct": 10
+  },
+  {
+    "name": "GIGN",
+    "country": "FRA",
+    "branch": "National Gendarmerie",
+    "established": 1974,
+    "personnel_est": "~400",
+    "specializations": ["CT", "hostage rescue", "HVT"],
+    "notable_operations": [
+      { "name": "Air France Flight 8969 rescue", "year": 1994, "location": "Marseille, France", "outcome": "Success" },
+      { "name": "Grand Mosque of Mecca siege", "year": 1979, "location": "Mecca, Saudi Arabia", "outcome": "Success" },
+      { "name": "Bataclan theater response", "year": 2015, "location": "Paris, France", "outcome": "Success" },
+      { "name": "Charlie Hebdo manhunt", "year": 2015, "location": "Dammartin-en-Goele, France", "outcome": "Success" }
+    ],
+    "equipment": ["HK416", "FN P90", "SIG Pro 2022", "Remington 870", "PGM 338", "Armored Sherpa vehicle", "Fast-rope equipment"],
+    "motto": "S'engager pour la vie (Commit for Life)",
+    "selection_rate_pct": 8
+  },
+  {
+    "name": "SASR (Special Air Service Regiment)",
+    "country": "AUS",
+    "branch": "Australian Army",
+    "established": 1957,
+    "personnel_est": "~300",
+    "specializations": ["DA", "SR", "CT", "UW"],
+    "notable_operations": [
+      { "name": "Operation Anaconda", "year": 2002, "location": "Shah-i-Kot Valley, Afghanistan", "outcome": "Success" },
+      { "name": "Battle of Tarin Kowt", "year": 2001, "location": "Uruzgan, Afghanistan", "outcome": "Success" },
+      { "name": "East Timor operations", "year": 1999, "location": "East Timor", "outcome": "Success" },
+      { "name": "Iraq SR operations", "year": 2003, "location": "Western Iraq", "outcome": "Success" }
+    ],
+    "equipment": ["M4A5 Carbine", "HK416", "SR-25", "F89 Minimi", "Blaser R93 Tactical", "Bushmaster PMV", "Blackhawk helicopter"],
+    "motto": "Who Dares Wins",
+    "selection_rate_pct": 15
+  },
+  {
+    "name": "SAT (Underwater Offense)",
+    "country": "TUR",
+    "branch": "Turkish Navy",
+    "established": 1964,
+    "personnel_est": "~200",
+    "specializations": ["maritime", "DA", "CT", "SR"],
+    "notable_operations": [
+      { "name": "Cyprus Peace Operation recon", "year": 1974, "location": "Northern Cyprus", "outcome": "Success" },
+      { "name": "Aegean Sea intelligence ops", "year": 2000, "location": "Aegean Sea", "outcome": "Classified" },
+      { "name": "Mediterranean CT exercises", "year": 2019, "location": "Eastern Mediterranean", "outcome": "Success" }
+    ],
+    "equipment": ["MPT-76 Rifle", "MP5A3", "MKE JNG-90 Sniper", "SAR 109 Pistol", "Zodiac boats", "DPV underwater scooter", "Draeger LAR rebreather"],
+    "motto": "Every Place, Every Time, Every Condition",
+    "selection_rate_pct": 10
+  }
+]

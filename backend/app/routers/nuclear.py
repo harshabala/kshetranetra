@@ -1,26 +1,36 @@
 from fastapi import APIRouter, HTTPException
 import json
-from pathlib import Path
+import os
 
-router = APIRouter(prefix="/api/nuclear", tags=["nuclear"])
+router = APIRouter(prefix="/api/nuclear", tags=["Nuclear Strategy"])
 
-def load_data():
-    seed_path = Path(__file__).parent.parent / "seed" / "nuclear_forces.json"
-    if not seed_path.exists():
+SEED_FILE = "app/seed/nuclear_arsenals.json"
+
+def load_arsenals():
+    if not os.path.exists(SEED_FILE):
         return []
-    with open(seed_path, "r", encoding="utf-8") as f:
+    with open(SEED_FILE, "r") as f:
         return json.load(f)
 
 @router.get("/")
-async def get_all_nuclear_forces():
-    """Returns all nuclear forces data globally."""
-    return load_data()
+async def get_all_arsenals():
+    return load_arsenals()
 
 @router.get("/{country_code}")
-async def get_nuclear_force(country_code: str):
-    """Returns a single country's nuclear capability data."""
-    data = load_data()
-    for force in data:
-        if force.get("country_code", "").upper() == country_code.upper():
-            return force
-    raise HTTPException(status_code=404, detail="Nuclear data not found for country")
+async def get_country_arsenal(country_code: str):
+    arsenals = load_arsenals()
+    for a in arsenals:
+        if a.get("country") == country_code.upper():
+            return a
+    raise HTTPException(status_code=404, detail="Nuclear arsenal for country not found")
+
+@router.get("/stats/global")
+async def get_global_stats():
+    arsenals = load_arsenals()
+    total = sum(a.get("total_warheads", 0) for a in arsenals)
+    deployed = sum(a.get("deployed", 0) for a in arsenals)
+    return {
+        "nuclear_powers_count": len(arsenals),
+        "total_global_warheads": total,
+        "total_deployed_warheads": deployed
+    }

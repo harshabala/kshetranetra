@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import PageWrapper from '@/components/PageWrapper';
 
 const INTEL_AGENCIES = [
   {
@@ -75,12 +76,8 @@ const INTEL_AGENCIES = [
 
 export default function IntelPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-300 p-8 font-mono">
+    <PageWrapper title="INTELLIGENCE AGENCIES" subtitle="GLOBAL APPARATUS DATABASE // OPERATIONAL HISTORIES">
       <div className="max-w-7xl mx-auto space-y-12">
-        <header className="border-b border-white/10 pb-6">
-          <h1 className="text-3xl font-bold text-white mb-2 tracking-wider">INTELLIGENCE AGENCIES</h1>
-          <p className="text-gray-400">Global intelligence apparatus database and operational histories.</p>
-        </header>
 
         <div className="space-y-12">
           {INTEL_AGENCIES.map((group) => (
@@ -128,7 +125,7 @@ export default function IntelPage() {
             </div>
           ))}
         </div>
-      </div>
     </div>
+    </PageWrapper>
   );
 }

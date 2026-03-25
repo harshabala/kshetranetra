@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import PageWrapper from '@/components/PageWrapper';
 import DoctrineViewer, { Doctrine } from '@/components/DoctrineViewer';
 
 export default function DoctrinesPage() {
@@ -37,31 +38,31 @@ export default function DoctrinesPage() {
   }, [domain]);
 
   return (
-    <div className="p-8 max-w-7xl mx-auto font-mono text-gray-300">
-      <h1 className="text-4xl font-bold mb-6 text-[#ffbf00] tracking-widest uppercase">MILITARY DOCTRINES</h1>
-      
-      {/* Three tabs at top */}
-      <div className="flex gap-4 mb-8">
-        {(['land', 'naval', 'air'] as const).map(d => (
-          <button
-            key={d}
-            onClick={() => setDomain(d)}
-            className={`px-6 py-2 border rounded uppercase tracking-widest font-bold transition-colors ${
-              domain === d 
-                ? 'bg-[#ffbf00]/20 border-[#ffbf00] text-[#ffbf00]' 
-                : 'bg-transparent border-gray-700 text-gray-500 hover:border-gray-500'
-            }`}
-          >
-            {d} DOMAIN
-          </button>
-        ))}
-      </div>
+    <PageWrapper title="MILITARY DOCTRINES" subtitle="DOWNLOADING DOCTRINAL MANUALS // STRATEGIC FRAMEWORKS">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Three tabs at top */}
+        <div className="flex gap-4 mb-8">
+          {(['land', 'naval', 'air'] as const).map(d => (
+            <button
+              key={d}
+              onClick={() => setDomain(d)}
+              className={`px-6 py-2 border rounded uppercase tracking-widest font-bold transition-colors ${
+                domain === d 
+                  ? 'bg-[#ffbf00]/20 border-[#ffbf00] text-[#ffbf00]' 
+                  : 'bg-transparent border-gray-700 text-gray-500 hover:border-gray-500'
+              }`}
+            >
+              {d} DOMAIN
+            </button>
+          ))}
+        </div>
 
-      {loading ? (
-        <div className="text-[#ffbf00] animate-pulse">DOWNLOADING DOCTRINAL MANUALS...</div>
-      ) : (
-        <DoctrineViewer doctrines={doctrines} />
-      )}
-    </div>
+        {loading ? (
+          <div className="text-[#ffbf00] animate-pulse">DOWNLOADING DOCTRINAL MANUALS...</div>
+        ) : (
+          <DoctrineViewer doctrines={doctrines} />
+        )}
+      </div>
+    </PageWrapper>
   );
 }

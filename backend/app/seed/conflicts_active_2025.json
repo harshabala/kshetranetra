@@ -1,0 +1,194 @@
+[
+  {
+    "id": "ukraine-russia",
+    "name": "Russia-Ukraine War",
+    "start_year": 2022,
+    "parties": [
+      {"name": "Russia", "type": "state", "backers": ["BLR", "IRN", "PRK"]},
+      {"name": "Ukraine", "type": "state", "backers": ["USA", "NATO", "EU"]}
+    ],
+    "casualties_est": { "military": 500000, "civilian": 30000 },
+    "displaced": 14000000,
+    "territory_affected_km2": 160000,
+    "intensity": "high",
+    "international_involvement": ["Sanctions", "Military Aid", "Intelligence sharing"],
+    "peace_process": "Stalled (Istanbul 2022 was last major)",
+    "humanitarian_crisis_level": 10
+  },
+  {
+    "id": "israel-gaza",
+    "name": "Israel-Gaza War",
+    "start_year": 2023,
+    "parties": [
+      {"name": "Israel", "type": "state", "backers": ["USA", "DEU"]},
+      {"name": "Hamas", "type": "non-state", "backers": ["IRN"]}
+    ],
+    "casualties_est": { "military": 15000, "civilian": 35000 },
+    "displaced": 2000000,
+    "territory_affected_km2": 365,
+    "intensity": "high",
+    "international_involvement": ["Mediations", "Humanitarian Aid", "Naval deployments"],
+    "peace_process": "Ongoing negotiations (QAT-EGY-USA)",
+    "humanitarian_crisis_level": 10
+  },
+  {
+    "id": "sudan-civil-war",
+    "name": "Sudan Civil War",
+    "start_year": 2023,
+    "parties": [
+      {"name": "SAF", "type": "state", "backers": ["EGY"]},
+      {"name": "RSF", "type": "non-state", "backers": ["ARE"]}
+    ],
+    "casualties_est": { "military": 15000, "civilian": 15000 },
+    "displaced": 9000000,
+    "territory_affected_km2": 700000,
+    "intensity": "high",
+    "international_involvement": ["Arms embargo", "Diplomatic pressure"],
+    "peace_process": "Jeddah talks (suspended)",
+    "humanitarian_crisis_level": 9
+  },
+  {
+    "id": "myanmar-civil-war",
+    "name": "Myanmar Civil War",
+    "start_year": 2021,
+    "parties": [
+      {"name": "Tatmadaw", "type": "state", "backers": ["RUS", "CHN"]},
+      {"name": "PDF/EAOs", "type": "non-state", "backers": []}
+    ],
+    "casualties_est": { "military": 30000, "civilian": 10000 },
+    "displaced": 2500000,
+    "territory_affected_km2": 450000,
+    "intensity": "medium",
+    "international_involvement": ["ASEAN 5-point consensus"],
+    "peace_process": null,
+    "humanitarian_crisis_level": 8
+  },
+  {
+    "id": "yemen-houthi",
+    "name": "Yemen Conflict (Houthi Phase)",
+    "start_year": 2014,
+    "parties": [
+      {"name": "PLC", "type": "state", "backers": ["SAU", "ARE"]},
+      {"name": "Houthis", "type": "non-state", "backers": ["IRN"]}
+    ],
+    "casualties_est": { "military": 150000, "civilian": 220000 },
+    "displaced": 4500000,
+    "territory_affected_km2": 527000,
+    "intensity": "medium",
+    "international_involvement": ["Red Sea security coalition", "UN mediation"],
+    "peace_process": "Fragile truce (UN-led)",
+    "humanitarian_crisis_level": 9
+  },
+  {
+    "id": "sahel-insurgency",
+    "name": "Sahel Insurgency",
+    "start_year": 2012,
+    "parties": [
+      {"name": "AES (MLI, NER, BFA)", "type": "state", "backers": ["RUS"]},
+      {"name": "JNIM/ISGS", "type": "non-state", "backers": []}
+    ],
+    "casualties_est": { "military": 10000, "civilian": 20000 },
+    "displaced": 3000000,
+    "territory_affected_km2": 1500000,
+    "intensity": "medium",
+    "international_involvement": ["Wagner Group", "US counter-terrorism (reducing)"],
+    "peace_process": null,
+    "humanitarian_crisis_level": 8
+  },
+  {
+    "id": "somalia-shabaab",
+    "name": "Somalia War (Al-Shabaab)",
+    "start_year": 2006,
+    "parties": [
+      {"name": "FGS", "type": "state", "backers": ["USA", "TUR", "ATM"] },
+      {"name": "Al-Shabaab", "type": "non-state", "backers": []}
+    ],
+    "casualties_est": { "military": 40000, "civilian": 30000 },
+    "displaced": 4000000,
+    "territory_affected_km2": 637000,
+    "intensity": "medium",
+    "international_involvement": ["ATMIS", "US air strikes"],
+    "peace_process": "Direct talks proposed",
+    "humanitarian_crisis_level": 8
+  },
+  {
+    "id": "ethiopia-internal",
+    "name": "Ethiopia Internal Conflicts (Amhara/Oromia)",
+    "start_year": 2023,
+    "parties": [
+      {"name": "ENDF", "type": "state", "backers": []},
+      {"name": "Fano/OLA", "type": "non-state", "backers": []}
+    ],
+    "casualties_est": { "military": 5000, "civilian": 5000 },
+    "displaced": 1000000,
+    "territory_affected_km2": 200000,
+    "intensity": "low",
+    "international_involvement": ["Diplomatic monitoring"],
+    "peace_process": "Pretoria Agreement (Tigray only)",
+    "humanitarian_crisis_level": 7
+  },
+  {
+    "id": "drc-m23",
+    "name": "DRC Conflict (M23 Insurgency)",
+    "start_year": 2022,
+    "parties": [
+      {"name": "FARDC", "type": "state", "backers": ["SADC", "BDI"]},
+      {"name": "M23", "type": "non-state", "backers": ["RWA"]}
+    ],
+    "casualties_est": { "military": 2000, "civilian": 4000 },
+    "displaced": 1500000,
+    "territory_affected_km2": 50000,
+    "intensity": "medium",
+    "international_involvement": ["SAMIDRC", "MONUSCO"],
+    "peace_process": "Luanda/Nairobi processes",
+    "humanitarian_crisis_level": 8
+  },
+  {
+    "id": "haiti-violence",
+    "name": "Haiti Gang Violence",
+    "start_year": 2021,
+    "parties": [
+      {"name": "PNH/MSS", "type": "state", "backers": ["USA", "KEN"]},
+      {"name": "G9/GPèp", "type": "non-state", "backers": []}
+    ],
+    "casualties_est": { "military": 500, "civilian": 8000 },
+    "displaced": 400000,
+    "territory_affected_km2": 5000,
+    "intensity": "low",
+    "international_involvement": ["MSS Mission (Kenya led)"],
+    "peace_process": "Transitional Presidential Council",
+    "humanitarian_crisis_level": 9
+  },
+  {
+    "id": "colombia-eln",
+    "name": "Colombia Internal Conflict (ELN)",
+    "start_year": 1964,
+    "parties": [
+      {"name": "Colombia", "type": "state", "backers": ["USA"]},
+      {"name": "ELN", "type": "non-state", "backers": ["VEN"]}
+    ],
+    "casualties_est": { "military": 50000, "civilian": 200000 },
+    "displaced": 8000000,
+    "territory_affected_km2": 1141000,
+    "intensity": "low",
+    "international_involvement": ["Total Peace policy"],
+    "peace_process": "Active negotiations",
+    "humanitarian_crisis_level": 6
+  },
+  {
+    "id": "israel-lebanon",
+    "name": "Israel-Lebanon Border Conflict",
+    "start_year": 2023,
+    "parties": [
+      {"name": "Israel", "type": "state", "backers": ["USA"]},
+      {"name": "Hezbollah", "type": "non-state", "backers": ["IRN"]}
+    ],
+    "casualties_est": { "military": 600, "civilian": 200 },
+    "displaced": 200000,
+    "territory_affected_km2": 2000,
+    "intensity": "medium",
+    "international_involvement": ["UNIFIL", "US diplomacy"],
+    "peace_process": "1701 implementation talks",
+    "humanitarian_crisis_level": 6
+  }
+]

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import PageWrapper from '@/components/PageWrapper';
 import WarRoom from '@/components/WarRoom';
 import SimulationControls from '@/components/SimulationControls';
 
@@ -67,12 +68,8 @@ export default function WarRoomPage() {
   };
 
   return (
-    <div className="h-screen w-full flex flex-col bg-black overflow-hidden font-mono min-h-0">
-      <head>
-        <title>WAR ROOM</title>
-      </head>
-      
-      <div className="flex-1 overflow-hidden min-h-0 border-b border-white/10">
+    <PageWrapper title="WAR ROOM" subtitle="OPERATIONAL COMMAND & CONTROL // REAL-TIME SIMULATION">
+      <div className="flex flex-col h-[calc(100vh-12rem)] space-y-4">
         <WarRoom 
           scenario={DEMO_SCENARIO} 
           turns={DEMO_TURNS} 
@@ -93,6 +90,6 @@ export default function WarRoomPage() {
           onStepForward={handleStepForward}
         />
       </div>
-    </div>
+    </PageWrapper>
   );
 }

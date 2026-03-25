@@ -1,48 +1,69 @@
 'use client';
 
 import React from 'react';
-import SupplyChainPanel from '@/components/SupplyChainPanel';
+import PageWrapper from '@/components/PageWrapper';
+import SupplyChainGraph from '@/components/SupplyChainGraph';
 
-const SUPPLY_CHAIN_DATA = [
-  { id: "USA", name: "United States", budget: 877000000000, indigenous_capability: 95, top_suppliers: ["Domestic"] },
-  { id: "CHN", name: "China", budget: 292000000000, indigenous_capability: 85, top_suppliers: ["Domestic", "RUS"] },
-  { id: "RUS", name: "Russia", budget: 86400000000, indigenous_capability: 80, top_suppliers: ["Domestic", "CHN", "IRN"] },
-  { id: "IND", name: "India", budget: 81400000000, indigenous_capability: 60, top_suppliers: ["RUS", "FRA", "USA", "Domestic"] },
-  { id: "ISR", name: "Israel", budget: 23400000000, indigenous_capability: 85, top_suppliers: ["USA", "Domestic", "GER"] },
-  { id: "PAK", name: "Pakistan", budget: 10300000000, indigenous_capability: 30, top_suppliers: ["CHN", "USA", "TUR"] },
-  { id: "GBR", name: "United Kingdom", budget: 68500000000, indigenous_capability: 75, top_suppliers: ["Domestic", "USA", "EU"] },
-  { id: "FRA", name: "France", budget: 53600000000, indigenous_capability: 90, top_suppliers: ["Domestic", "EU", "USA"] }
+const hubsData = [
+  {
+    "region": "Indo-Pacific",
+    "primary_hub": "SGP",
+    "throughput_index": 0.92,
+    "routes": [
+      { "from": "West Coast USA", "mode": "Sea", "latency_days": 18 },
+      { "from": "Australia", "mode": "Sea", "latency_days": 8 },
+      { "from": "India", "mode": "Sea", "latency_days": 5 }
+    ]
+  },
+  {
+    "region": "Europe",
+    "primary_hub": "NLD",
+    "throughput_index": 0.88,
+    "routes": [
+      { "from": "East Coast USA", "mode": "Sea", "latency_days": 10 },
+      { "from": "Middle East", "mode": "Pipe/Sea", "latency_days": 12 }
+    ]
+  },
+  {
+    "region": "Middle East",
+    "primary_hub": "ARE",
+    "throughput_index": 0.85,
+    "routes": [
+      { "from": "Europe", "mode": "Sea", "latency_days": 7 },
+      { "from": "Asia", "mode": "Sea", "latency_days": 14 }
+    ]
+  }
 ];
 
-export default function SupplyChainsPage() {
-  const totalBudget = SUPPLY_CHAIN_DATA.reduce((acc, curr) => acc + curr.budget, 0);
-  const avgIndigenous = Math.round(SUPPLY_CHAIN_DATA.reduce((acc, curr) => acc + curr.indigenous_capability, 0) / SUPPLY_CHAIN_DATA.length);
-
+export default function SupplyChainPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-300 p-8 font-mono">
+    <PageWrapper title="GLOBAL LOGISTICS" subtitle="SUPPLY CHAIN TOPOLOGY // SUSTAINMENT & RESUPPLY NETWORKS">
       <div className="max-w-7xl mx-auto space-y-8">
-        <header className="border-b border-white/10 pb-6">
-          <h1 className="text-3xl font-bold text-white mb-4 tracking-wider">DEFENSE SUPPLY CHAINS</h1>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white/5 p-4 rounded border border-white/10">
-              <div className="text-sm text-gray-400 mb-1">TOTAL BUDGET</div>
-              <div className="text-xl font-bold text-white">${(totalBudget / 1e9).toFixed(1)}B</div>
-            </div>
-            <div className="bg-white/5 p-4 rounded border border-white/10">
-              <div className="text-sm text-gray-400 mb-1">AVG INDIGENOUS CAPABILITY</div>
-              <div className="text-xl font-bold text-white">{avgIndigenous}%</div>
-            </div>
-            <div className="bg-white/5 p-4 rounded border border-white/10">
-              <div className="text-sm text-gray-400 mb-1">TRACKED COUNTRIES</div>
-              <div className="text-xl font-bold text-white">{SUPPLY_CHAIN_DATA.length}</div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 bg-white/5 border border-white/10 text-[10px] uppercase text-white/60 leading-relaxed italic">
+            <span className="text-[#00e5ff] font-bold block mb-1">Intelligence Advisory</span>
+            Supply chain nodes are currently vulnerable to regional choke point blockades. "Latency Days" are projected based on current maritime density and avoid-zones.
+          </div>
+          <div className="p-4 bg-[#ffbf00]/5 border border-[#ffbf00]/20 text-[10px] uppercase text-[#ffbf00] leading-relaxed italic">
+            <span className="font-bold block mb-1">Resupply Bottleneck</span>
+            Extended transit times (GT 12 Days) detected in 40% of trans-pacific routes. Alternate air-bridge protocols suggested for high-priority munitions.
+          </div>
+        </div>
+
+        <SupplyChainGraph hubs={hubsData} />
+
+        <div className="pt-8 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-white uppercase tracking-widest leading-none">Throughput Definitions</h4>
+            <div className="space-y-1 text-[9px] text-white/40 uppercase">
+              <div>Optimal: GT 90% (Zero Hub Saturation)</div>
+              <div>Constrained: 70-90% (Active Delay Buffering)</div>
+              <div>Critical: LT 70% (Network Segmentation Imminent)</div>
             </div>
           </div>
-        </header>
-
-        <section>
-          <SupplyChainPanel data={SUPPLY_CHAIN_DATA} />
-        </section>
-      </div>
+        </div>
     </div>
+    </PageWrapper>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import PageWrapper from '@/components/PageWrapper';
 
 const WARGAME_SCENARIOS = [
   {
@@ -49,12 +50,8 @@ export default function WargamesPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-300 p-8 font-mono">
+    <PageWrapper title="WARGAME SCENARIOS" subtitle="OPERATIONAL DATA LOADING // STRATEGIC PARAMETERS">
       <div className="max-w-7xl mx-auto space-y-8">
-        <header className="border-b border-white/10 pb-6">
-          <h1 className="text-3xl font-bold text-white mb-2 tracking-wider">WARGAME SCENARIOS</h1>
-          <p className="text-gray-400">Select a scenario to view detailed parameters and load operational data.</p>
-        </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {WARGAME_SCENARIOS.map((scenario) => (
@@ -111,7 +108,7 @@ export default function WargamesPage() {
             </div>
           ))}
         </div>
-      </div>
     </div>
+    </PageWrapper>
   );
 }

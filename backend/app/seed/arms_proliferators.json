@@ -1,0 +1,29 @@
+[
+  {
+    "id": "v-12",
+    "entity": "Classified State Entity",
+    "origin": "Reserved",
+    "primary_market": "Middle East / South Asia",
+    "status": "High Frequency",
+    "suspected_routes": ["Caspian Sea Relay", "Trans-Siberian Log"],
+    "alert_level": "Critical"
+  },
+  {
+    "id": "arms-x",
+    "entity": "Black-Market Consortium",
+    "origin": "Eastern Europe",
+    "primary_market": "Sub-Saharan Africa",
+    "status": "Opportunistic",
+    "suspected_routes": ["Mediterranean Skip-Shipping"],
+    "alert_level": "Medium"
+  },
+  {
+    "id": "tech-pro",
+    "entity": "Dual-Use Tech Broker",
+    "origin": "East Asia",
+    "primary_market": "Global (Sanctioned States)",
+    "status": "Persistent",
+    "suspected_routes": ["Free Trade Zone Re-labeling"],
+    "alert_level": "High"
+  }
+]

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import PageWrapper from '@/components/PageWrapper';
 import HeadToHead, { Matchup } from '@/components/HeadToHead';
 
 export default function HeadToHeadPage() {
@@ -53,8 +54,8 @@ export default function HeadToHeadPage() {
   });
 
   return (
-    <div className="p-8 max-w-7xl mx-auto font-mono text-gray-300">
-      <h1 className="text-4xl font-bold mb-6 text-white tracking-widest uppercase">EQUIPMENT HEAD-TO-HEAD</h1>
+    <PageWrapper title="EQUIPMENT HEAD-TO-HEAD" subtitle="TECHNICAL SPECIFICATIONS & PERFORMANCE ANALYTICS">
+      <div className="max-w-7xl mx-auto space-y-8">
       
       {/* Category Filter */}
       <div className="flex flex-wrap gap-4 mb-8">
@@ -78,6 +79,7 @@ export default function HeadToHeadPage() {
       ) : (
         <HeadToHead matchups={filteredMatchups} />
       )}
-    </div>
+      </div>
+    </PageWrapper>
   );
 }

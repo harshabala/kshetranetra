@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import PageWrapper from "@/components/PageWrapper";
 import { getTemplates, useTemplate, deleteTemplate, createTemplate } from "@/lib/api";
 import type { ScenarioTemplate } from "@/lib/types";
 
@@ -305,22 +306,12 @@ export default function TemplatesPage() {
   };
 
   return (
-    <main className="hud-shell scanlines min-h-screen px-6 py-8 md:px-10">
-      {/* Header */}
+    <PageWrapper title="SCENARIO TEMPLATES" subtitle="REUSABLE CONFIGURATIONS FOR INSTANT DEPLOYMENT">
       <div className="mx-auto max-w-6xl">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-8">
           <div>
-            <Link
-              href="/"
-              className="font-mono text-[10px] tracking-[0.24em] text-kn-info hover:text-white transition"
-            >
-              &larr; COMMAND CENTER
-            </Link>
-            <h1 className="mt-3 text-2xl font-semibold tracking-[0.1em] text-white">
-              SCENARIO TEMPLATES
-            </h1>
             <p className="mt-2 text-sm text-gray-400">
-              Reusable scenario configurations. Launch a template to instantly create a new simulation.
+              Browse pre-configured strategic contexts or create custom operational templates.
             </p>
           </div>
 
@@ -393,13 +384,12 @@ export default function TemplatesPage() {
         )}
       </div>
 
-      {/* Save Template Modal */}
       {showModal && (
         <SaveTemplateModal
           onClose={() => setShowModal(false)}
           onSaved={fetchTemplates}
         />
       )}
-    </main>
+    </PageWrapper>
   );
 }

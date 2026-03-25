@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ApiMapLayerData, CreateAnnotation, CreateDrawing, EventDetail, MapAnnotation, MapDrawing, SimulationEvent } from "@/lib/types";
-import { createAnnotation as createAnnotationApi, deleteAnnotation as deleteAnnotationApi, deleteDrawing as deleteDrawingApi, fetchMapLayers, getAnnotations, getDrawings } from "@/lib/api";
+import { 
+  createAnnotation as createAnnotationApi, 
+  deleteAnnotation as deleteAnnotationApi, 
+  deleteDrawing as deleteDrawingApi, 
+  fetchMapLayers, 
+  getAnnotations, 
+  getDrawings,
+  createDrawing as createDrawingApi
+} from "@/lib/api";
 import AnnotationLayer from "@/components/AnnotationLayer";
 import BasesLayer from "@/components/BasesLayer";
 import DrawingLayer from "@/components/DrawingLayer";
@@ -290,14 +298,11 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
       color: drawingFormColor,
       step_number: currentStep !== undefined ? currentStep : null,
     };
-    // Use REST to create drawing
-    import("@/lib/api").then(({ createDrawing: createDrawingApi }) => {
-      createDrawingApi(runId, data)
-        .then((drawing) => {
-          setDrawings((prev) => [...prev, drawing]);
-        })
-        .catch(() => {});
-    });
+    createDrawingApi(runId, data)
+      .then((drawing) => {
+        setDrawings((prev) => [...prev, drawing]);
+      })
+      .catch(() => {});
     setShowDrawingForm(false);
     setDrawingFormLabel("");
     setPendingDrawingCoords(null);

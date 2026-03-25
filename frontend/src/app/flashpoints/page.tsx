@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import PageWrapper from '@/components/PageWrapper';
 import FlashpointMap, { Flashpoint } from '@/components/FlashpointMap';
 
 export default function FlashpointsPage() {
@@ -66,8 +67,8 @@ export default function FlashpointsPage() {
   const escalatingCount = flashpoints.filter(f => f.severity >= 8 || f.status.toLowerCase().includes('escalating')).length;
 
   return (
-    <div className="p-8 max-w-7xl mx-auto font-mono text-gray-300">
-      <h1 className="text-4xl font-bold mb-6 text-[#00e5ff] tracking-widest uppercase">GLOBAL FLASHPOINTS</h1>
+    <PageWrapper title="GLOBAL FLASHPOINTS" subtitle="SATELLITE TELEMETRY // PERSISTENT CONFLICT MONITORING">
+      <div className="max-w-7xl mx-auto space-y-6">
       
       {/* Summary Stats Bar */}
       <div className="flex gap-4 mb-8 bg-[#0a0a0a] border border-white/10 p-4 rounded-md">
@@ -118,6 +119,7 @@ export default function FlashpointsPage() {
       ) : (
         <FlashpointMap flashpoints={filtered} />
       )}
-    </div>
+      </div>
+    </PageWrapper>
   );
 }

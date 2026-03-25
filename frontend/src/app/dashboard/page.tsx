@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import PageWrapper from '@/components/PageWrapper';
 
 export default function DashboardPage() {
   const [time, setTime] = useState("");
@@ -13,6 +14,13 @@ export default function DashboardPage() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const stats = [
+    { label: 'ACTIVE FLASHPOINTS', value: 12, color: 'text-[#ffbf00]' },
+    { label: 'NUCLEAR STATUS', value: '12,121', color: 'text-[#00e5ff]' },
+    { label: 'CYBER TIERS', value: 'TIER 2', color: 'text-[#ff0040]' },
+    { label: 'UPTIME', value: '99.9%', color: 'text-[#00ff41]' },
+  ];
 
   const quickNav = [
     { path: '/scenarios', label: 'Scenarios', desc: 'Active game states', icon: '🎮' },
@@ -33,7 +41,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-300 p-8 font-mono">
+    <PageWrapper title="COMMAND CENTER" subtitle="GEOPOLITICAL STRATEGIC DASHBOARD" stats={stats}>
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Top bar */}
@@ -134,6 +142,6 @@ export default function DashboardPage() {
         </div>
 
       </div>
-    </div>
+    </PageWrapper>
   );
 }

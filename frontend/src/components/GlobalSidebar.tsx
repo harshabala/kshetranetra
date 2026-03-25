@@ -7,7 +7,18 @@ export interface GlobalSidebarProps {
   currentPath: string;
 }
 
-const navGroups = [
+interface NavLink {
+  path: string;
+  label: string;
+  icon: string | React.ReactNode;
+}
+
+interface NavGroup {
+  title: string;
+  links: NavLink[];
+}
+
+const navGroups: NavGroup[] = [
   {
     title: 'OPERATIONS',
     links: [

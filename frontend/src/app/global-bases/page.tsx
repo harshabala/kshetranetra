@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react';
+import PageWrapper from '@/components/PageWrapper';
 import { GlobalBasesPanel } from '@/components/GlobalBasesPanel';
 
 const globalBases = [
@@ -161,17 +162,8 @@ export default function BasesPage() {
   const expandingCount = globalBases.filter(b => b.status === 'expanding').length;
 
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-8 font-mono">
-      <div className="border-b border-slate-800 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div>
-          <div className="text-cyan-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Installation Registry</div>
-          <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">
-            Global Military Bases
-          </h1>
-          <p className="text-slate-500 text-sm mt-2 max-w-2xl italic">
-            Monitoring major military installations and forward-deployment hubs. Real-time personnel and capacity tracking.
-          </p>
-        </div>
+    <PageWrapper title="GLOBAL MILITARY BASES" subtitle="INSTALLATION REGISTRY // FORWARD-DEPLOYMENT HUBS & ASSET TRACKING">
+      <div className="max-w-7xl mx-auto space-y-8">
 
         <div className="flex gap-8 bg-slate-900/40 p-6 border border-slate-800 rounded-lg shadow-inner">
            <div className="flex flex-col">
@@ -188,6 +180,6 @@ export default function BasesPage() {
       <div className="h-[calc(100vh-250px)]">
          <GlobalBasesPanel bases={globalBases as any} />
       </div>
-    </div>
+    </PageWrapper>
   );
 }

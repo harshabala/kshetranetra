@@ -10,6 +10,8 @@ import { useToasts } from "@/hooks/useToasts";
 import { cloneScenario, deleteScenario, listScenarios } from "@/lib/api";
 import type { Scenario } from "@/lib/types";
 
+import PageWrapper from "@/components/PageWrapper";
+
 export default function ScenarioLibraryPage() {
   const router = useRouter();
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
@@ -94,15 +96,11 @@ export default function ScenarioLibraryPage() {
   };
 
   return (
-    <div className="hud-shell scanlines min-h-screen bg-[var(--kn-bg)] px-6 py-8 md:px-10">
+    <PageWrapper title="SCENARIO LIBRARY" subtitle="PERSISTED RUNS AND BRANCH HISTORY">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Link href="/" className="font-mono text-xs tracking-[0.22em] text-kn-info hover:text-white">
-              &larr; BACK TO GLOBE
-            </Link>
-            <p className="hud-kicker mt-6 text-kn-warning">Scenario Library</p>
-            <h1 className="mt-4 text-3xl font-semibold text-[var(--kn-text)] md:text-5xl">Persisted runs and branch history</h1>
+            <p className="hud-kicker text-kn-warning uppercase tracking-widest text-[10px]">Strategic Assets</p>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--kn-muted)]">
               Browse all scenarios, reopen completed playbacks, inspect forked branches, and clean up stale runs.
             </p>
@@ -122,12 +120,6 @@ export default function ScenarioLibraryPage() {
               className="rounded-full border border-kn-info/30 px-4 py-2 text-[10px] font-mono tracking-[0.24em] text-kn-info transition hover:border-kn-info/60 hover:text-white"
             >
               COMPARE
-            </Link>
-            <Link
-              href="/settings"
-              className="rounded-full border border-kn-warning/30 px-4 py-2 text-[10px] font-mono tracking-[0.24em] text-kn-warning transition hover:border-kn-highlight/40 hover:text-kn-highlight"
-            >
-              OPEN SETTINGS
             </Link>
             <ThemeToggle />
           </div>
@@ -256,6 +248,6 @@ export default function ScenarioLibraryPage() {
         }}
         onConfirm={handleDelete}
       />
-    </div>
+    </PageWrapper>
   );
 }

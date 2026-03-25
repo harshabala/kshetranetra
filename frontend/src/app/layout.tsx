@@ -24,15 +24,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
         <ThemeScript />
       </head>
-      <body className="bg-[var(--kn-bg)] text-[var(--kn-text)] font-sans antialiased overflow-x-hidden">
+      <body className="bg-[#0a0a0a] text-gray-200 font-sans antialiased overflow-x-hidden">
         <ThemeProvider>
           <ErrorBoundary label="APPLICATION">
-            <ToastRoot>
-              <LayoutShell>{children}</LayoutShell>
-            </ToastRoot>
+            <LayoutShell>{children}</LayoutShell>
           </ErrorBoundary>
-          <CommandPalette />
-          <KeyboardHints />
         </ThemeProvider>
       </body>
     </html>

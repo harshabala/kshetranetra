@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import PageWrapper from '@/components/PageWrapper';
 
 const THEATERS_DATA = [
   {
@@ -43,12 +44,8 @@ const THEATERS_DATA = [
 
 export default function TheatersPage() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-300 p-8 font-mono">
+    <PageWrapper title="THEATERS OF OPERATIONS" subtitle="STRATEGIC ZONES // KEY GEOGRAPHIC FEATURES & CRITICAL INSTALLATIONS">
       <div className="max-w-7xl mx-auto space-y-8">
-        <header className="border-b border-white/10 pb-6">
-          <h1 className="text-3xl font-bold text-white mb-2 tracking-wider">THEATERS OF OPERATIONS</h1>
-          <p className="text-gray-400">Strategic zones, key geographic features, and critical installations.</p>
-        </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {THEATERS_DATA.map((theater) => (
@@ -103,7 +100,7 @@ export default function TheatersPage() {
             </div>
           ))}
         </div>
-      </div>
     </div>
+    </PageWrapper>
   );
 }

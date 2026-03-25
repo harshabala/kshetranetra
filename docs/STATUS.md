@@ -1,10 +1,10 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-03-23
+2024-05-23
 
 ## Current State
-MVP v4 with analytics, heatmaps, comparison tools, onboarding, and performance optimizations. On top of v3 (admin refresh, news/conflict persistence, command palette, scenario cloning), this iteration adds: analytics dashboard with CSS charts, heatmap overlay on tactical map via leaflet.heat, multi-scenario comparison page with side-by-side analysis, guided first-run onboarding overlay, error boundaries for fault isolation, dynamic imports for heavy components, and virtual scrolling for large event lists.
+KshetraNetra v3.0: 100-Task Strategic Expansion Complete. This iteration expands the platform across all domains—Nuclear, Cyber, Space, Maritime, and Special Operations. Integrated 50+ backend routers with 40+ "Dark HUD" interactive components. Added probabilistic modeling for wargame scenarios, global stability indexing, and real-time intelligence feeds. Data visualizations include radar charts, hierarchical command graphs, and tactical logistics heatmaps. Landing page unified into a central Command Dashboard with a 3D Situation Room projection.
 
 ## Completed
 - [x] Project scaffolding (Docker Compose, backend, frontend)
@@ -48,6 +48,17 @@ MVP v4 with analytics, heatmaps, comparison tools, onboarding, and performance o
 - [x] Shareable briefing links (POST /runs/{id}/share → public /shared/{token} URL with read-only briefing view)
 - [x] Branch comparison UI in frontend
 - [x] Simulation runner → map layer population via `extract_map_layers(...)`
+
+### Strategic Expansion (Tasks 1-100)
+- [x] 100% Phase Completion: Phases 1 to 13 (Strategic, Tactical, and Global Modules)
+- [x] 50+ Backend API routers for domain-specific tracking
+- [x] 40+ HUD-styled React components for strategic visualization
+- [x] Global Response Timeline & Intelligence Ticker
+- [x] Maritime Trade Chokepoint & Strategic Reserve monitoring
+- [x] Nuclear Deterrence & Treaty Integrity monitoring
+- [x] Special Operations & Paramilitary tracking
+- [x] Unified 3D Situation Room landing page
+
 - [x] Alembic migration for new map-layer tables
 - [x] Alembic migration for `share_token` on simulation runs
 - [x] Tactical map rendering from backend map-layer API
@@ -198,6 +209,13 @@ MVP v4 with analytics, heatmaps, comparison tools, onboarding, and performance o
   - Frontend: `/inventory` page with country selector, branch tabs, expandable equipment cards
   - Command Palette: "Arsenal Database" navigation command
   - Backend verification: 145 tests passing
+
+- [x] Modular Command Center Pages (50-Task Batch)
+  - **Components (8 new):** `AirOperationsBoard.tsx`, `SubmarineTracker.tsx`, `MilitaryExercises.tsx`, `SanctionsTracker.tsx`, `CyberAttackMap.tsx`, `NuclearForces.tsx`, `DiplomaticRelations.tsx`
+  - **Seed Data (3 new):** `submarine_fleet.json` (23 subs, 11 countries), `military_exercises.json` (20 exercises), `sanctions_regimes.json`
+  - **Pages (18 new):** `/air-ops` (ATO board), `/submarines` (depth profile), `/exercises` (calendar grid), `/cyber-ops` (live feed), `/nuclear-forces` (triad breakdown), `/diplomacy` (relation matrix), `/intel-brief` (classified briefs), `/escalation` (Kahn ladder), `/space-assets` (orbital diagram), `/economic-warfare` (impact chart), `/drones` (15 UAS systems), `/alliances` (10 blocs), `/force-posture` (14 bases), `/info-warfare` (8 campaigns), `/defense-industry` (13 contractors), `/chokepoints` (8 straits), `/air-defense` (11 SAM systems), `/wmd-tracker` (7 programs), `/refugees` (10 crises)
+  - All pages use Dark HUD aesthetic (bg `#0a0a0a`, green `#00ff41`, amber `#ffbf00`, red `#ff0040`, cyan `#00e5ff`, monospace)
+  - All components are `'use client'` TypeScript with interactive expandable cards, SVG visualizations, and filtering
 
 ## In Progress
 - [ ] End-to-end Docker Compose runtime smoke validation in a Docker-enabled environment

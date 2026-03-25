@@ -8,6 +8,7 @@ import type {
   ForceComparisonCountry,
   ForceComparisonResponse,
 } from "@/lib/types";
+import PageWrapper from "@/components/PageWrapper";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
@@ -500,35 +501,8 @@ export default function OrbatPage() {
   );
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] text-gray-100">
-      {/* Header */}
-      <header className="border-b border-white/10 bg-[#0a0a0a]/95 backdrop-blur sticky top-0 z-40">
-        <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.push("/")}
-              className="text-gray-600 hover:text-gray-300 font-mono text-xs tracking-wider transition-colors"
-            >
-              &larr; HOME
-            </button>
-            <span className="text-white/20">|</span>
-            <h1 className="font-mono text-sm font-bold tracking-[0.25em] text-[#00ff41]">
-              ORDER OF BATTLE
-            </h1>
-            <span className="font-mono text-[10px] tracking-wider text-gray-600">
-              // FORCE COMPARISON
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#ffbf00] animate-pulse" />
-            <span className="font-mono text-[10px] text-gray-600 tracking-wider">
-              ORBAT ANALYSIS
-            </span>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl px-4 py-6">
+    <PageWrapper title="ORDER OF BATTLE" subtitle="GLOBAL FORCE COMPARISON AND READINESS ANALYSIS">
+      <div className="mx-auto max-w-7xl">
         {/* ── Country Selector ─────────────────────────────────── */}
         <div className="mb-6 rounded-lg border border-white/10 bg-[#111] p-5">
           <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -879,6 +853,6 @@ export default function OrbatPage() {
           </div>
         )}
       </div>
-    </main>
+    </PageWrapper>
   );
 }
