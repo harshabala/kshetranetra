@@ -25,7 +25,7 @@ export default function DiplomaticRelations({ relations }: DiplomaticRelationsPr
   const countries = useMemo(() => {
     const set = new Set<string>();
     relations.forEach((r) => { set.add(r.country_a); set.add(r.country_b); });
-    return [...set].sort();
+    return Array.from(set).sort();
   }, [relations]);
 
   const filtered = useMemo(() => {

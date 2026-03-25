@@ -3,7 +3,7 @@
 import React from 'react';
 import { SatelliteTracker } from '@/components/SatelliteTracker';
 
-import satellitesData from '../../../../backend/app/seed/military_satellites.json';
+const satellitesData = require('@/data/seed/military_satellites.json') as any[];
 
 export default function SpacePage() {
   const operational = satellitesData.filter((s: any) => s.status === 'operational').length;

@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react';
-import { ReconFeed } from '@/components/ReconFeed';
+import { ReconFeed, type ReconEntry } from '@/components/ReconFeed';
 import { AirDefenseOverlay } from '@/components/AirDefenseOverlay';
 import { IntelligenceBrief } from '@/components/IntelligenceBrief';
 
@@ -26,7 +26,7 @@ const reconFeeds = [
   { id: "r18", source: "AIRCRAFT" as const, timestamp: "2024-03-15T03:45Z", location: "Norwegian Sea", observation: "Russian submarine transiting GIUK gap. Oscar-class SSGN heading southwest.", confidence: 70, image_available: false, threat_level: "high" as const },
   { id: "r19", source: "CYBER" as const, timestamp: "2024-03-15T03:30Z", location: "Pyongyang, DPRK", observation: "North Korean state media uploading encrypted files to known intelligence drop servers.", confidence: 50, image_available: false, threat_level: "low" as const },
   { id: "r20", source: "GROUND_SENSOR" as const, timestamp: "2024-03-15T03:15Z", location: "Siachen Glacier", observation: "Acoustic sensors detect helicopter activity at Pakistani Gayari sector post.", confidence: 65, image_available: false, threat_level: "low" as const }
-];
+] as ReconEntry[];
 
 const airDefenseSystems = [
   { name: "S-400 Triumph", type: "Long-Range SAM", country: "RUS", lat: 55.7, lng: 37.6, range_km: 400, altitude_ceiling_m: 30000, targets_tracked: 80, missiles_ready: 384, status: "active" as const },
@@ -87,7 +87,7 @@ export default function ReconPage() {
       <div className="flex gap-6 h-[calc(100vh-200px)]">
         {/* Left: Recon Feed */}
         <div className="w-[30%] shrink-0">
-          <ReconFeed feeds={reconFeeds} />
+          <ReconFeed feeds={reconFeeds as ReconEntry[]} />
         </div>
 
         {/* Right: AD Overlay + Intel Brief */}

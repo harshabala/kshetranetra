@@ -231,7 +231,7 @@ export default function EquipmentViewer({
       {modelUrl && modelViewerLoaded ? (
         /* ---------- 3D Model Viewer ---------- */
         <div className="relative w-full h-full">
-          {/* @ts-expect-error model-viewer is a web component */}
+          {/* model-viewer is a web component */}
           <model-viewer
             src={modelUrl}
             alt={name}

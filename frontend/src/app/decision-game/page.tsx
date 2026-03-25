@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { DecisionTree } from '@/components/DecisionTree';
 
-import treesData from '../../../../backend/app/seed/decision_trees.json';
+const treesData = require('@/data/seed/decision_trees.json') as any[];
 
 const SCENARIO_ICONS: Record<string, string> = {
   taiwan_crisis: '🇹🇼',

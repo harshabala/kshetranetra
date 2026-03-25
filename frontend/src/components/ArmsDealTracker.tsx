@@ -42,8 +42,8 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const sellers = useMemo(() => [...new Set(deals.map((d) => d.seller))].sort(), [deals]);
-  const buyers = useMemo(() => [...new Set(deals.map((d) => d.buyer))].sort(), [deals]);
+  const sellers = useMemo(() => Array.from(new Set(deals.map((d) => d.seller))).sort(), [deals]);
+  const buyers = useMemo(() => Array.from(new Set(deals.map((d) => d.buyer))).sort(), [deals]);
 
   const filtered = useMemo(() => {
     let result = [...deals];

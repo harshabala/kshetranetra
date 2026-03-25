@@ -3,9 +3,9 @@
 import React from 'react';
 import { ForceInventoryBrowser } from '@/components/ForceInventoryBrowser';
 
-import airForcesData from '../../../../backend/app/seed/air_forces.json';
-import navalForcesData from '../../../../backend/app/seed/naval_forces.json';
-import armyForcesData from '../../../../backend/app/seed/army_forces.json';
+const airForcesData = require('@/data/seed/air_forces.json') as any[];
+const navalForcesData = require('@/data/seed/naval_forces.json') as any[];
+const armyForcesData = require('@/data/seed/army_forces.json') as any[];
 
 const FLAGS: Record<string, string> = {
   USA: '🇺🇸', CHN: '🇨🇳', RUS: '🇷🇺', IND: '🇮🇳', PAK: '🇵🇰',

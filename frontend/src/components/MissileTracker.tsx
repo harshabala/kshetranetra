@@ -39,8 +39,8 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
   const [filterStatus, setFilterStatus] = useState('');
   const [selectedMissile, setSelectedMissile] = useState<Missile | null>(null);
 
-  const countries = useMemo(() => [...new Set(missiles.map((m) => m.country))].sort(), [missiles]);
-  const types = useMemo(() => [...new Set(missiles.map((m) => m.type))].sort(), [missiles]);
+  const countries = useMemo(() => Array.from(new Set(missiles.map((m) => m.country))).sort(), [missiles]);
+  const types = useMemo(() => Array.from(new Set(missiles.map((m) => m.type))).sort(), [missiles]);
 
   const filtered = useMemo(() => {
     let result = [...missiles];

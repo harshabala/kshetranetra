@@ -161,7 +161,7 @@ export default function NationalPowerIndex({ countries }: NationalPowerIndexProp
                 fill="#00ff41"
                 fontSize={11}
                 fontFamily="monospace"
-                textAnchor={anchor}
+                textAnchor={anchor as 'start' | 'middle' | 'end'}
                 dominantBaseline="middle"
               >
                 {label.toUpperCase()}

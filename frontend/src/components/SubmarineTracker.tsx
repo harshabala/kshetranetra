@@ -40,8 +40,8 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
   const [filterStatus, setFilterStatus] = useState('');
   const [selectedSub, setSelectedSub] = useState<Submarine | null>(null);
 
-  const countries = useMemo(() => [...new Set(submarines.map((s) => s.country))].sort(), [submarines]);
-  const types = useMemo(() => [...new Set(submarines.map((s) => s.type))].sort(), [submarines]);
+  const countries = useMemo(() => Array.from(new Set(submarines.map((s) => s.country))).sort(), [submarines]);
+  const types = useMemo(() => Array.from(new Set(submarines.map((s) => s.type))).sort(), [submarines]);
 
   const filtered = useMemo(() => {
     let result = [...submarines];

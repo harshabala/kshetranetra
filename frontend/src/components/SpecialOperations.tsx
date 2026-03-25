@@ -47,8 +47,8 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
   const [sortBy, setSortBy] = useState<'established' | 'name'>('established');
   const [expandedEquip, setExpandedEquip] = useState<string | null>(null);
 
-  const countries = useMemo(() => [...new Set(units.map((u) => u.country))].sort(), [units]);
-  const allSpecs = useMemo(() => [...new Set(units.flatMap((u) => u.specializations))].sort(), [units]);
+  const countries = useMemo(() => Array.from(new Set(units.map((u) => u.country))).sort(), [units]);
+  const allSpecs = useMemo(() => Array.from(new Set(units.flatMap((u) => u.specializations))).sort(), [units]);
 
   const filtered = useMemo(() => {
     let result = [...units];

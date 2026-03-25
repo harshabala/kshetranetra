@@ -26,7 +26,7 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({ code, size = 'md' }) =
     if (!iso2) return null;
     
     const base = 127397;
-    return [...iso2].map(c => String.fromCodePoint(c.charCodeAt(0) + base)).join('');
+    return iso2.split('').map(c => String.fromCodePoint(c.charCodeAt(0) + base)).join('');
   };
 
   const emoji = useMemo(() => getFlagEmoji(code), [code]);

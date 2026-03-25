@@ -111,7 +111,7 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
                 <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden mb-3">
                   <div 
                     className={`h-full transition-all duration-1000 ${getProgressBarColor(branchAttrition)}`}
-                    style={{ width: \`\${Math.max(0, branchRemaining)}%\` }}
+                    style={{ width: `${Math.max(0, branchRemaining)}%` }}
                   />
                 </div>
 

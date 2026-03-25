@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ConflictTimeline, Conflict } from '@/components/ConflictTimeline';
-import historicalConflictsData from '@/../../backend/app/seed/historical_conflicts.json';
+const historicalConflictsData = require('@/data/seed/historical_conflicts.json') as any[];
 
 // In a real app, this would be fetched from an API. 
 // For this module, we'll use the seed data directly.

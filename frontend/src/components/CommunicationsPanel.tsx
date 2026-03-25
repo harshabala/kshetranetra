@@ -78,7 +78,7 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
         <div className="flex items-center gap-2">
           <span className="text-[8px] text-slate-600 font-bold uppercase">Comms Status:</span>
           {Object.keys(CHANNEL_ICONS).map(ch => (
-            <span key={ch} className={`text-sm ${activeChannels.has(ch) ? 'opacity-100' : 'opacity-20'}`} title={ch}>
+            <span key={ch} className={`text-sm ${activeChannels.has(ch as Message['channel']) ? 'opacity-100' : 'opacity-20'}`} title={ch}>
               {CHANNEL_ICONS[ch]}
             </span>
           ))}

@@ -5,7 +5,7 @@ import { EventFeed } from '@/components/EventFeed';
 import { ThreatAssessment } from '@/components/ThreatAssessment';
 import { WorldClock } from '@/components/WorldClock';
 
-import eventsData from '../../../../backend/app/seed/geopolitical_events_2024_2025.json';
+const eventsData = require('@/data/seed/geopolitical_events_2024_2025.json') as any[];
 
 const threatAssessments = [
   { region: "Indo-Pacific", overall_threat: "HIGH" as const, conventional: 75, nuclear: 45, cyber: 80, terrorism: 30, economic: 60, trend: "increasing" as const, key_drivers: ["Taiwan Strait exercises", "SCS territorial clashes", "DPRK missile tests"], last_updated: "2025-03-24T00:00:00Z" },

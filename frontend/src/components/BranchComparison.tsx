@@ -74,13 +74,13 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
     setLoading(true);
     setError(null);
 
-    compareRuns(runA, runB)
-      .then((result) => {
+    compareRuns([runA, runB])
+      .then((result: any) => {
         if (!cancelled) {
           setData(result);
         }
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Comparison failed");
         }

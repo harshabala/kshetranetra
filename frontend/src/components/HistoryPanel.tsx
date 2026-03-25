@@ -48,10 +48,10 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
     setError(null);
 
     getScenarioHistory(scenarioId)
-      .then((data) => {
+      .then((data: any[]) => {
         if (!cancelled) setEntries(data);
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load history");
       })
       .finally(() => {

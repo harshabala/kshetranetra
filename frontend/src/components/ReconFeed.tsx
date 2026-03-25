@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 
-interface ReconEntry {
+export interface ReconEntry {
   id: string;
-  source: 'SATELLITE' | 'DRONE' | 'AIRCRAFT' | 'GROUND_SENSOR' | 'CYBER';
+  source: 'SATELLITE' | 'DRONE' | 'AIRCRAFT' | 'GROUND_SENSOR' | 'CYBER' | 'SIGINT' | 'HUMINT' | 'OSINT' | 'ELINT' | 'MASINT';
   timestamp: string;
   location: string;
   observation: string;
@@ -22,7 +22,12 @@ const SOURCE_ICONS: Record<string, string> = {
   DRONE: '🛸',
   AIRCRAFT: '✈️',
   GROUND_SENSOR: '📡',
-  CYBER: '💻'
+  CYBER: '💻',
+  SIGINT: '📡',
+  HUMINT: '🕵️',
+  OSINT: '🌐',
+  ELINT: '📻',
+  MASINT: '🔬'
 };
 
 const THREAT_COLORS: Record<string, string> = {
@@ -81,7 +86,7 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
         <select value={filters.source} onChange={e => setFilters(f => ({ ...f, source: e.target.value }))}
           className="bg-slate-950 border border-slate-800 text-[9px] uppercase font-bold text-slate-400 px-2 py-1 rounded">
           <option value="all">ALL SOURCES</option>
-          {['SATELLITE', 'DRONE', 'AIRCRAFT', 'GROUND_SENSOR', 'CYBER'].map(s => <option key={s} value={s}>{s}</option>)}
+          {['SATELLITE', 'DRONE', 'AIRCRAFT', 'GROUND_SENSOR', 'CYBER', 'SIGINT', 'HUMINT', 'OSINT', 'ELINT', 'MASINT'].map(s => <option key={s} value={s}>{s}</option>)}
         </select>
         <select value={filters.threat} onChange={e => setFilters(f => ({ ...f, threat: e.target.value }))}
           className="bg-slate-950 border border-slate-800 text-[9px] uppercase font-bold text-slate-400 px-2 py-1 rounded">

@@ -26,7 +26,7 @@ const BASES: Base[] = [
 export default function ForcePosturePage() {
   const [selectedBase, setSelectedBase] = useState<Base | null>(null);
   const [filterCountry, setFilterCountry] = useState('');
-  const countries = [...new Set(BASES.map((b) => b.country))].sort();
+  const countries = Array.from(new Set(BASES.map((b) => b.country))).sort();
   const filtered = filterCountry ? BASES.filter((b) => b.country === filterCountry) : BASES;
 
   return (

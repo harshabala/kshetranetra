@@ -1,0 +1,218 @@
+[
+  {
+    "country_code": "IND",
+    "doctrine_name": "Maritime Capability Perspective Plan (MCPP)",
+    "description": "India's naval doctrine focuses on controlling the vital sea lanes of the Indian Ocean Region (IOR). The strategy revolves around sea control, choke point dominance (Malacca, Hormuz, Bab-el-Mandeb), and maintaining a credible second-strike nuclear capability via SSBNs.",
+    "key_principles": [
+      "Sea control in the IOR to protect energy lifelines and trade",
+      "Carrier battle group-centric power projection",
+      "Choke point monitoring and interdiction capability",
+      "Net-centric operations using dedicated naval satellites (e.g., Rukmini)",
+      "Continuous SSBN patrols for nuclear deterrence"
+    ],
+    "force_structure": "A blue-water navy structured around two aircraft carrier battle groups, a growing fleet of nuclear submarines (SSBNs/SSNs), and advanced guided-missile destroyers (Project 15B).",
+    "combat_philosophy": "Establish unchallengeable dominance in the Indian Ocean, deter extra-regional powers (specifically China) from operating freely in India's maritime backyard, and ensure open Sea Lines of Communication (SLOCs).",
+    "notable_operations": [
+      {
+        "name": "Operation Trident",
+        "year": "1971",
+        "outcome": "Devastating missile boat attack on Karachi harbor, demonstrating aggressive offensive naval capabilities."
+      },
+      {
+        "name": "Anti-Piracy Deployments (Gulf of Aden)",
+        "year": "2008-present",
+        "outcome": "Established the Indian Navy as a net security provider in the Western Indian Ocean."
+      }
+    ],
+    "strengths": [
+      "Geographic advantage jutting into the center of the Indian Ocean",
+      "Operating experience with aircraft carriers exceeding most Asian peers",
+      "Strong maritime reconnaissance network (P-8I Poseidons)"
+    ],
+    "weaknesses": [
+      "Slow procurement process causing delays in submarine and minesweeper acquisitions",
+      "Limited capability for expeditionary operations far outside the IOR",
+      "Over-reliance on foreign components for critical propulsion and sensor systems"
+    ]
+  },
+  {
+    "country_code": "CHN",
+    "doctrine_name": "Near Seas Defense and Far Seas Protection",
+    "description": "The PLAN has shifted from a coastal defense force to a blue-water navy. The doctrine focuses on Anti-Access/Area Denial (A2/AD) within the First and Second Island Chains to deter US intervention, while expanding capabilities to protect overseas interests and trade routes globally.",
+    "key_principles": [
+      "Anti-Access/Area Denial (A2/AD) to keep adversarial carrier groups at bay",
+      "Sea control within the First Island Chain (Taiwan, South China Sea)",
+      "Militarization of artificial islands for extended sensor and missile ranges",
+      "Development of Carrier Strike Groups for power projection beyond the First Island Chain",
+      "Integration of maritime militia and coast guard into military operations (Gray Zone warfare)"
+    ],
+    "force_structure": "World's largest navy by hull count. Expanding fleet of aircraft carriers (Type 003), advanced cruisers/destroyers (Type 055), and a massive fleet of diesel-electric and nuclear submarines, augmented by a vast maritime militia.",
+    "combat_philosophy": "Overwhelm adversaries in the near seas using a combination of land-based anti-ship ballistic missiles (ASBMs), saturation cruise missile attacks, and numerical superiority, while gradually building expeditionary capabilities.",
+    "notable_operations": [
+      {
+        "name": "Spratly Islands Skirmishes",
+        "year": "1988",
+        "outcome": "Secured strategic outposts in the South China Sea, laying groundwork for future militarization."
+      },
+      {
+        "name": "Gulf of Aden Escort Missions",
+        "year": "2008-present",
+        "outcome": "Provided crucial blue-water operational experience and logistics testing, culminating in the Djibouti naval base."
+      }
+    ],
+    "strengths": [
+      "Unmatched shipbuilding capacity and rapid fleet expansion",
+      "Massive arsenal of long-range anti-ship cruise and ballistic missiles",
+      "Strong position in the South China Sea due to artificial island fortresses"
+    ],
+    "weaknesses": [
+      "Relatively inexperienced in complex, multi-carrier task force operations",
+      "Geographic constraint by the First Island Chain chokepoints (Ryukyu, Miyako)",
+      "Anti-submarine warfare (ASW) capabilities lag behind those of Western peers"
+    ]
+  },
+  {
+    "country_code": "PAK",
+    "doctrine_name": "Sea Denial and Coastal Defense",
+    "description": "Due to a smaller economy and coastline, Pakistan's naval doctrine does not aim for sea control against the much larger Indian Navy. Instead, it aims for 'sea denial' using submarines, fast attack craft, and land-based anti-ship missiles to make India's operations unacceptably costly.",
+    "key_principles": [
+      "Sea denial using stealthy diesel-electric submarines (AIP capable)",
+      "Protection of maritime trade routes leading to Karachi and Gwadar port",
+      "Deployment of naval strategic platforms for nuclear second-strike capability (Babur-3 SLCM)",
+      "Extensive use of fast attack craft equipped with anti-ship missiles for coastal defense",
+      "Close interoperability with the Chinese PLAN"
+    ],
+    "force_structure": "Submarine-heavy fleet (Hangor-class on order from China), supported by frigates, corvettes, and land-based maritime patrol aircraft carrying anti-ship missiles.",
+    "combat_philosophy": "Avoid major surface engagements. Use Agosta 90B and new Chinese submarines to threaten Indian carrier groups and shipping, employing asymmetric naval tactics to deny India command of the sea.",
+    "notable_operations": [
+      {
+        "name": "PNS Ghazi deployment",
+        "year": "1971",
+        "outcome": "Attempted to block the Indian eastern fleet but sank under mysterious circumstances off Visakhapatnam, highlighting submarine risks."
+      },
+      {
+        "name": "Operation Dwarka",
+        "year": "1965",
+        "outcome": "A brief naval bombardment demonstrating an attempt to take offensive action, though structurally remained a defensive force."
+      }
+    ],
+    "strengths": [
+      "Highly professional submarine force with Air Independent Propulsion (AIP)",
+      "Geographic advantage of concentrated operational areas near home ports",
+      "Strong integration of shore-based aviation and anti-ship missile batteries"
+    ],
+    "weaknesses": [
+      "Severely outgunned in surface combatant tonnage compared to regional rival",
+      "Lack of organic at-sea air cover or aircraft carriers",
+      "Vulnerability of major naval bases (Karachi) to blockade or strike"
+    ]
+  },
+  {
+    "country_code": "USA",
+    "doctrine_name": "Distributed Maritime Operations (DMO)",
+    "description": "The US Navy doctrine focuses on dispersing forces to complicate adversary targeting while massing highly networked combat power. It aims to project power globally, secure sea lines of communication, and defeat peer A2/AD systems.",
+    "key_principles": [
+      "Distributed lethality: every ship is a shooter",
+      "Carrier Strike Group (CSG) centrality for supreme air cover and power projection",
+      "Unmatched undersea dominance via a purely nuclear-powered submarine fleet",
+      "Network-centric warfare linking all surface, subsurface, and air assets",
+      "Amphibious operations capability to project Marine forces ashore"
+    ],
+    "force_structure": "11 Nuclear-powered supercarriers, over 70 Aegis destroyers/cruisers, roughly 50 nuclear attack submarines (SSNs), and large amphibious assault ships.",
+    "combat_philosophy": "Maintain global maritime supremacy. In contested environments like the Pacific, operate distributed but connected, striking from long ranges, penetrating A2/AD bubbles, and ensuring sea control anywhere on the globe.",
+    "notable_operations": [
+      {
+        "name": "Battle of Leyte Gulf (Historical context)",
+        "year": "1944",
+        "outcome": "Set the cultural foundation for overwhelming carrier-based naval supremacy."
+      },
+      {
+        "name": "Operation Praying Mantis",
+        "year": "1988",
+        "outcome": "Decisive surface engagement in the Persian Gulf demonstrating overwhelming technological and doctrinal superiority."
+      }
+    ],
+    "strengths": [
+      "The only navy capable of true sustained global power projection",
+      "Unparalleled carrier aviation capabilities and experience",
+      "Acoustic superiority of the nuclear attack submarine force (Virginia and Seawolf classes)"
+    ],
+    "weaknesses": [
+      "Stretched thin by global commitments",
+      "Aging fleets and maintenance backlogs in domestic shipyards",
+      "Vulnerability of large, expensive carriers to advanced hypersonic and ASBM threats"
+    ]
+  },
+  {
+    "country_code": "RUS",
+    "doctrine_name": "Bastion Defense & Submarine Asymmetry",
+    "description": "Russian naval doctrine prioritizes the defense of its SSBN 'bastions' (Barents Sea, Sea of Okhotsk) to ensure nuclear deterrence. While its surface fleet has declined, it maintains a formidable submarine force designed for sea denial, striking adversary carrier groups, and long-range land strikes.",
+    "key_principles": [
+      "Protection of SSBN sanctuaries (Bastion concept) using layered sea and air defenses",
+      "Sea denial and commerce raiding using SSNs and SSGNs against adversary fleets",
+      "Integration of Kalibr cruise missiles and Zircon hypersonics across all vessel types (even corvettes) for land-attack and anti-ship roles",
+      "Coastal defense utilizing Bastion-P and Bal shore-based missile batteries",
+      "Operations largely confined to regional waters (Black Sea, Baltic, Arctic) with limited global projection"
+    ],
+    "force_structure": "Geographically split into four fleets (Northern, Pacific, Baltic, Black Sea) and the Caspian Flotilla. Heavy emphasis on nuclear and diesel submarines (Yasen, Kilo) and small, heavily armed surface combatants (corvettes/frigates). Admiral Kuznetsov carrier rarely operational.",
+    "combat_philosophy": "Deny NATO control of maritime approaches to Russia. Counter US carrier superiority using stealthy submarines armed with extremely fast, long-range anti-ship missiles. Maintain survivable second-strike nuclear forces.",
+    "notable_operations": [
+      {
+        "name": "Syrian Civil War Interventions",
+        "year": "2015-present",
+        "outcome": "Demonstrated capability to launch Kalibr cruise missiles from the Caspian Sea and Mediterranean submarines, proving long-range strike capabilities."
+      },
+      {
+        "name": "Black Sea blockades (Ukraine conflict)",
+        "year": "2022-present",
+        "outcome": "Showed vulnerability of the surface fleet to asymmetric drone and missile attacks (sinking of the Moskva), limiting operations near hostile coasts."
+      }
+    ],
+    "strengths": [
+      "World-class submarine design and operations, particularly high-speed titanium hulls and quiet SSNs/SSGNs",
+      "Integration of advanced hypersonic anti-ship missiles across the fleet",
+      "Unmatched icebreaker fleet allowing dominance in the Arctic theater"
+    ],
+    "weaknesses": [
+      "Inability to project sustained blue-water surface power due to lack of carriers and modern cruisers",
+      "Geographic fragmentation of fleets (cannot easily reinforce one fleet with another)",
+      "Severe shipbuilding limitations for large surface vessels and chronic maintenance issues"
+    ]
+  },
+  {
+    "country_code": "ISR",
+    "doctrine_name": "Coastal Defense and Strategic Depth",
+    "description": "The Israeli Sea Corps is small but highly advanced. Historically focused on coastal defense against regional navies and terrorist infiltrations, it has recently expanded its role to protect offshore natural gas rigs and provide a secure second-strike nuclear capability via custom submarines.",
+    "key_principles": [
+      "Protection of the Exclusive Economic Zone (EEZ), particularly offshore gas platforms",
+      "Absolute sea control in immediate coastal waters (Mediterranean and Red Sea)",
+      "Covert special operations and intelligence gathering using Shayetet 13 (naval commandos) and submarines",
+      "Strategic deterrence via Dolphin-class submarines armed with cruise missiles",
+      "High integration of anti-missile defense systems on all surface vessels"
+    ],
+    "force_structure": "Heavily reliant on fast attack craft, advanced Sa'ar class corvettes (equipped with Barak 8 and Iron Dome naval dual-systems), and Dolphin-class diesel-electric submarines.",
+    "combat_philosophy": "Maintain immediate coastal superiority, utilize precision guided munitions for shore bombardment, and ensure a stealthy, survivable arm of the nuclear triad offshore.",
+    "notable_operations": [
+      {
+        "name": "Battle of Latakia",
+        "year": "1973",
+        "outcome": "First naval battle using electronic warfare and surface-to-surface missiles, resulting in a decisive Israeli victory over the Syrian navy."
+      },
+      {
+        "name": "Operation Full Disclosure",
+        "year": "2014",
+        "outcome": "Interception of the Klos C ship in the Red Sea, demonstrating long-range intelligence and maritime interdiction capabilities."
+      }
+    ],
+    "strengths": [
+      "Technologically advanced electronic warfare and naval missile defense systems",
+      "Highly effective and stealthy submarine force (Dolphin-class)",
+      "Excellent integration of naval operations with air force and intelligence units"
+    ],
+    "weaknesses": [
+      "Very small surface fleet, susceptible to massive saturation attacks",
+      "Limited operational range and endurance of surface vessels",
+      "Vulnerability of ports in a geographically constrained environment"
+    ]
+  }
+]

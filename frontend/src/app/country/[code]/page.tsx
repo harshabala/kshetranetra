@@ -4,14 +4,15 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { CountryFlag } from '@/components/CountryFlag';
 
-import supplyChainsData from '../../../../../../backend/app/seed/supply_chains.json';
-import doctrineLandData from '../../../../../../backend/app/seed/doctrine_land_warfare.json';
-import doctrineNavalData from '../../../../../../backend/app/seed/doctrine_naval_warfare.json';
-import doctrineAirData from '../../../../../../backend/app/seed/doctrine_air_warfare.json';
-import nuclearData from '../../../../../../backend/app/seed/nuclear_forces.json';
-import cyberData from '../../../../../../backend/app/seed/cyber_capabilities.json';
-import flashpointsData from '../../../../../../backend/app/seed/flashpoint_briefings.json';
-import intelData from '../../../../../../backend/app/seed/intelligence_agencies.json';
+/* eslint-disable @typescript-eslint/no-var-requires */
+const supplyChainsData = require('@/data/seed/supply_chains.json') as any[];
+const doctrineLandData = require('@/data/seed/doctrine_land_warfare.json') as any[];
+const doctrineNavalData = require('@/data/seed/doctrine_naval_warfare.json') as any[];
+const doctrineAirData = require('@/data/seed/doctrine_air_warfare.json') as any[];
+const nuclearData = require('@/data/seed/nuclear_forces.json') as any[];
+const cyberData = require('@/data/seed/cyber_capabilities.json') as any[];
+const flashpointsData = require('@/data/seed/flashpoint_briefings.json') as any[];
+const intelData = require('@/data/seed/intelligence_agencies.json') as any[];
 
 const COUNTRIES_MAP: Record<string, string> = {
   IND: 'India', CHN: 'China', USA: 'United States', RUS: 'Russia',

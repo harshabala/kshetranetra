@@ -176,6 +176,22 @@ export const useTemplate = (id: string) =>
 export const deleteTemplate = (id: string) => 
   deleteApi<void>(`/api/templates/${id}`);
 
+// Shared Briefings
+export const fetchSharedBriefing = (token: string) =>
+  fetchApi<any>(`/api/shared/${token}`);
+
+// Bases
+export const getBases = () =>
+  fetchApi<any[]>('/api/bases');
+
+// Comparison
+export const compareRuns = (runIds: string[]) =>
+  fetchApi<any>(`/api/runs/compare?ids=${runIds.join(',')}`);
+
+// Scenario History
+export const getScenarioHistory = (scenarioId: string) =>
+  fetchApi<any[]>(`/api/scenarios/${scenarioId}/history`);
+
 // Backward Compatibility Aliases
 export const fetchScenarios = listScenarios;
 export const fetchPlayback = getScenarioPlayback;

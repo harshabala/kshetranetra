@@ -56,12 +56,47 @@ export interface SimulationEvent {
 }
 
 export interface EventDetail {
+  id?: string;
   event_type: string;
+  action_type?: string;
   description: string;
   location: { lat: number; lng: number } | null;
   actors: string[];
   outcome: Record<string, unknown> | null;
   significance: "low" | "medium" | "high" | "critical";
+  severity?: number;
+  details?: {
+    narrative?: string;
+    actors?: string[];
+    [key: string]: unknown;
+  };
+}
+
+export interface BranchComparisonResponse {
+  runA: string;
+  runB: string;
+  divergence_step: number;
+  events_a: ComparisonEvent[];
+  events_b: ComparisonEvent[];
+}
+
+export interface ComparisonEvent {
+  step_number: number;
+  event_type: string;
+  description: string;
+  significance: string;
+}
+
+export interface MilitaryBase {
+  id: string;
+  name: string;
+  country: string;
+  base_type: string;
+  lat: number;
+  lng: number;
+  branch: string;
+  status: string;
+  capacity?: number;
 }
 
 export interface WSMessage {
@@ -315,16 +350,6 @@ export interface CountryInventoryDetail {
     navy: EquipmentItem[];
     air_force: EquipmentItem[];
   };
-}
-
-export interface MilitaryBase {
-  id: string;
-  name: string;
-  lat: number;
-  lng: number;
-  country: string;
-  base_type: "naval" | "air";
-  capacity: number;
 }
 
 // ── Force Comparison / ORBAT ──────────────────────────────────────

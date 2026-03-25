@@ -22,7 +22,7 @@ export default function BasesLayer({ mapInstance, showNaval, showAir, countryFil
   // Fetch all bases once on mount
   useEffect(() => {
     let cancelled = false;
-    getBases("all").then((data) => {
+    getBases().then((data: any[]) => {
       if (!cancelled) setBases(data);
     }).catch(() => {});
     return () => { cancelled = true; };

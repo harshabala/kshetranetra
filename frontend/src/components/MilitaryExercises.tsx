@@ -33,7 +33,7 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
   const allParticipants = useMemo(() => {
     const set = new Set<string>();
     exercises.forEach((e) => e.participants.forEach((p) => set.add(p)));
-    return [...set].sort();
+    return Array.from(set).sort();
   }, [exercises]);
 
   const filtered = useMemo(() => {

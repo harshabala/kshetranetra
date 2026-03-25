@@ -51,12 +51,12 @@ export default function CausalityGraph({ steps }: { steps: SimulationEvent[] }) 
         }
 
         if (linkFound && causes.length < 2) {
-          causes.push(prev.id);
+          causes.push(prev.id || `event-${i}`);
         }
       }
 
       parsedNodes.push({
-        id: ev.id,
+        id: ev.id || `event-${idx}`,
         x: (ev.stepNum * 120) + 50,
         y: 100 + ((idx % 3) * 60) + (Math.random() * 20 - 10), // Jitter
         type: ev.action_type || "UNKNOWN",

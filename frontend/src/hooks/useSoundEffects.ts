@@ -30,7 +30,7 @@ export function useSoundEffects(activeSteps: SimulationEvent[]) {
       const latestEvent = latestStep?.events[latestStep.events.length - 1];
       
       if (latestEvent && !isMuted()) {
-        const t = latestEvent.action_type?.toLowerCase() || "";
+        const t = (latestEvent.action_type || latestEvent.event_type || "").toLowerCase();
         const sev = latestEvent.severity || 0;
         
         if (sev >= 4) {

@@ -198,6 +198,7 @@ export default function ActiveConflictsPage() {
             </p>
           </div>
         </footer>
+      </div>
     </PageWrapper>
   );
 }

@@ -35,7 +35,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
   const [filterRegion, setFilterRegion] = useState('');
   const [selectedConflict, setSelectedConflict] = useState<ProxyConflict | null>(null);
 
-  const regions = useMemo(() => [...new Set(conflicts.map((c) => c.region))].sort(), [conflicts]);
+  const regions = useMemo(() => Array.from(new Set(conflicts.map((c) => c.region))).sort(), [conflicts]);
 
   const filtered = useMemo(() => {
     let result = [...conflicts];

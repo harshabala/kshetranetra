@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import BattlefieldView from './BattlefieldView';
+import { BattlefieldView } from './BattlefieldView';
 
 // Inline mock components for the WarRoom panels that may not exist natively
 const CasualtyTracker = ({ turns, currentTurn }: { turns: any[], currentTurn: number }) => (
@@ -89,7 +89,14 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
           </div>
           <div className="flex-1 relative pt-8">
             {/* If BattlefieldView is empty/unconfigured it might just take normal space */}
-            <BattlefieldView />
+            <BattlefieldView scenario={{
+              title: scenario.title || 'Active Theater',
+              terrain: (scenario.terrain?.toLowerCase() as any) || 'desert',
+              weather: (scenario.weather?.toLowerCase() as any) || 'clear',
+              time_of_day: (scenario.time?.toLowerCase() as any) || 'day',
+              forces_a: [],
+              forces_b: []
+            }} />
           </div>
         </div>
 
