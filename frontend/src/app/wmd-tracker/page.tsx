@@ -2,13 +2,14 @@
 
 import React, { useState, useMemo } from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
 interface WMDProgram { country: string; nuclear_status: string; chemical_status: string; biological_status: string; treaty_compliance: string[]; threat_level: 'critical' | 'high' | 'medium' | 'low'; description: string; }
 
 const THREAT_COLORS: Record<string, string> = { critical: '#ff0040', high: '#ff8800', medium: '#ffbf00', low: '#00ff41' };
 const FLAG: Record<string, string> = { IRN: '🇮🇷', PRK: '🇰🇵', SYR: '🇸🇾', MYR: '🇲🇲', PAK: '🇵🇰', LBY: '🇱🇾', EGY: '🇪🇬', ISR: '🇮🇱' };
 
-const PROGRAMS: WMDProgram[] = [
+const FALLBACK_PROGRAMS: WMDProgram[] = [
   { country: 'IRN', nuclear_status: 'Enriching to 60% (90% weapons-grade threshold). Breakout time: ~2 weeks. Fordow underground facility.', chemical_status: 'Declared stocks destroyed. CWC member. Residual capability suspected.', biological_status: 'BWC signatory. Defensive research. No confirmed offensive program.', treaty_compliance: ['NPT member (non-compliance)', 'CWC member', 'BWC signatory', 'JCPOA withdrawn (US 2018)'], threat_level: 'critical', description: 'Most pressing nuclear proliferation concern. IAEA access restricted. Israel-Iran escalation could trigger breakout decision.' },
   { country: 'PRK', nuclear_status: '50+ warheads estimated. Tested 6 times (2006-2017). HEU and Pu routes. ICBM capable (Hwasong-17/18).', chemical_status: '2,500-5,000 tons estimated. Largest CW stockpile outside P5. VX agent confirmed (Kim Jong-nam assassination).', biological_status: 'Suspected biological weapons program. 13+ pathogen types. Limited BWC compliance.', treaty_compliance: ['Withdrew NPT 2003', 'Not CWC member', 'BWC acceded', 'No IAEA inspections since 2009'], threat_level: 'critical', description: 'Only country to test nuclear weapons in 21st century. Proliferation risk to state and non-state actors.' },
   { country: 'SYR', nuclear_status: 'Covert reactor destroyed by Israeli airstrike (2007). No current program known.', chemical_status: 'Declared CW program "destroyed" under OPCW. Confirmed sarin use (Ghouta 2013). Chlorine barrel bombs 2014-2018.', biological_status: 'Suspected defensive research. BWC signatory. Post-civil war status unknown.', treaty_compliance: ['NPT member', 'CWC member (violations)', 'BWC signatory', 'OPCW sanctions'], threat_level: 'high', description: 'Confirmed chemical weapons use against civilians. OPCW Investigation and Identification Team attributed attacks to Assad regime.' },
@@ -20,9 +21,13 @@ const PROGRAMS: WMDProgram[] = [
 
 export default function WMDPage() {
   const [selectedProgram, setSelectedProgram] = useState<WMDProgram | null>(null);
+  const { data: programs, loading, error } = useApiData<WMDProgram[]>('/api/nuclear', FALLBACK_PROGRAMS);
+  const PROGRAMS = programs || FALLBACK_PROGRAMS;
 
   return (
     <PageWrapper title="WMD PROLIFERATION" subtitle="NUCLEAR, CHEMICAL & BIOLOGICAL WEAPONS TRACKER">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[

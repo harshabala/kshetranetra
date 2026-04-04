@@ -2,8 +2,9 @@
 
 import React, { useMemo } from 'react';
 import NuclearForces from '@/components/NuclearForces';
+import { useApiData } from '@/hooks/useApiData';
 
-const ARSENALS = [
+const FALLBACK_ARSENALS = [
   { country: 'USA', total_warheads: 5244, deployed: 1770, reserve: 1938, retired_awaiting_dismantlement: 1536, delivery_systems: { icbm: 400, slbm: 280, bomber: 60 }, first_test_year: 1945, policy: 'Calculated Ambiguity', npt_status: 'NWS (P5)' },
   { country: 'RUS', total_warheads: 5889, deployed: 1674, reserve: 2815, retired_awaiting_dismantlement: 1400, delivery_systems: { icbm: 310, slbm: 160, bomber: 67 }, first_test_year: 1949, policy: 'Escalate to De-escalate', npt_status: 'NWS (P5)' },
   { country: 'CHN', total_warheads: 500, deployed: 24, reserve: 476, retired_awaiting_dismantlement: 0, delivery_systems: { icbm: 234, slbm: 72, bomber: 20 }, first_test_year: 1964, policy: 'No First Use', npt_status: 'NWS (P5)' },
@@ -16,8 +17,10 @@ const ARSENALS = [
 ];
 
 export default function NuclearForcesPage() {
-  const totalWarheads = useMemo(() => ARSENALS.reduce((s, a) => s + a.total_warheads, 0), []);
-  const totalDeployed = useMemo(() => ARSENALS.reduce((s, a) => s + a.deployed, 0), []);
+  const { data: arsenals, loading, error } = useApiData('/api/nuclear', FALLBACK_ARSENALS);
+  const ARSENALS = arsenals || FALLBACK_ARSENALS;
+  const totalWarheads = useMemo(() => ARSENALS.reduce((s, a) => s + a.total_warheads, 0), [ARSENALS]);
+  const totalDeployed = useMemo(() => ARSENALS.reduce((s, a) => s + a.deployed, 0), [ARSENALS]);
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
@@ -25,6 +28,8 @@ export default function NuclearForcesPage() {
         ☢ NUCLEAR FORCES STATUS
       </h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Global nuclear arsenals, delivery systems, and policy postures</p>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 32 }}>
         {[

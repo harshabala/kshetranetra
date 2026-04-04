@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useApiData } from '@/hooks/useApiData';
 
 interface IntelBrief {
   id: string;
@@ -20,7 +21,7 @@ const CLASS_COLORS: Record<string, string> = {
 };
 const CONF_COLORS: Record<string, string> = { high: '#00ff41', moderate: '#ffbf00', low: '#ff0040' };
 
-const BRIEFS: IntelBrief[] = [
+const FALLBACK_BRIEFS: IntelBrief[] = [
   { id: 'INTEL-001', classification: 'TOP_SECRET', source: 'SIGINT/HUMINT', region: 'Indo-Pacific', date: '2024-12-18', subject: 'PLA Naval Buildup Near Taiwan Strait', summary: 'Unusual concentration of PLA Navy assets detected in Fujian Province ports. SIGINT intercepts indicate possible large-scale amphibious exercise.', key_judgments: ['3 PLAN Amphibious Assault Groups repositioned from South Sea Fleet', 'DF-21D TELs detected by satellite moving to coastal positions', 'Communication patterns suggest command-level coordination'], confidence: 'high', implications: ['Recommend elevating INDOPACOM readiness posture', 'Brief allied partners Japan, Australia, Philippines'] },
   { id: 'INTEL-002', classification: 'SECRET', source: 'OSINT/SIGINT', region: 'Europe', date: '2024-12-15', subject: 'Russian Strategic Bomber Surge Activity', summary: 'Russian Long-Range Aviation has conducted unprecedented surge of Tu-95MS and Tu-160 flights near NATO airspace.', key_judgments: ['12 Tu-95MS sorties in 72 hours (3x normal rate)', 'Nuclear-capable Kh-101 cruise missiles observed on pylons', 'Coordinated with Iskander-M deployments to Kaliningrad'], confidence: 'high', implications: ['NATO air policing alert level increased', 'Signal potential nuclear signaling linked to Ukraine negotiations'] },
   { id: 'INTEL-003', classification: 'TOP_SECRET', source: 'HUMINT', region: 'Middle East', date: '2024-12-12', subject: 'Iranian Underground Enrichment Facility', summary: 'HUMINT source reports construction of new centrifuge cascade hall at previously unmapped facility near Natanz complex.', key_judgments: ['New facility estimated 65% complete', 'IR-9 advanced centrifuges being installed', 'Breakout time potentially reduced to less than 2 weeks with full operation'], confidence: 'moderate', implications: ['Recommend satellite tasking for confirmation', 'Brief IAEA Director General through diplomatic channels'] },
@@ -31,6 +32,8 @@ const BRIEFS: IntelBrief[] = [
 
 export default function IntelligenceBrief() {
   const [selectedBrief, setSelectedBrief] = useState<IntelBrief | null>(null);
+  const { data: briefs, loading, error } = useApiData<IntelBrief[]>('/api/intel', FALLBACK_BRIEFS);
+  const BRIEFS = briefs || FALLBACK_BRIEFS;
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
@@ -38,6 +41,8 @@ export default function IntelligenceBrief() {
         INTELLIGENCE BRIEF — DAILY DIGEST
       </h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Classified threat assessments and strategic intelligence summaries</p>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
 
       <div style={{ display: 'grid', gap: 12 }}>
         {BRIEFS.map((brief) => {

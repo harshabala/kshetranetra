@@ -23,6 +23,7 @@ from app.routers import (
 )
 from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
+from app.seed.seed_loader import seed_all
 from app.services.enrichment_scheduler import run_refresh
 from app.ws.annotation_ws import annotation_websocket
 from app.ws.simulation_ws import simulation_websocket
@@ -62,6 +63,8 @@ async def lifespan(app_instance):
                 await asyncio.sleep(1)
         seed_countries(db)
         seed_builtin_templates(db)
+        seed_results = seed_all(db)
+        logger.info("Seed loader results: %s", seed_results)
     finally:
         db.close()
 

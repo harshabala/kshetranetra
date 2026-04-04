@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { compareForces, getInventoryOverview } from "@/lib/api";
+import { useApiData } from "@/hooks/useApiData";
 import type {
   CountryInventoryOverview,
   ForceComparisonCountry,
@@ -412,24 +413,18 @@ function EquipmentAccordion({
 /*  Main Page                                                          */
 /* ------------------------------------------------------------------ */
 
+const FALLBACK_OVERVIEW: CountryInventoryOverview[] = [];
+
 export default function OrbatPage() {
   const router = useRouter();
-  const [overview, setOverview] = useState<CountryInventoryOverview[]>([]);
+  const { data: overviewData, loading: overviewLoading, error: overviewError } = useApiData<CountryInventoryOverview[]>('/api/forces', FALLBACK_OVERVIEW);
+  const overview = overviewData || FALLBACK_OVERVIEW;
   const [selected, setSelected] = useState<string[]>([]);
   const [comparison, setComparison] = useState<ForceComparisonResponse | null>(
     null
   );
   const [loading, setLoading] = useState(false);
-  const [overviewLoading, setOverviewLoading] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  // Load available countries
-  useEffect(() => {
-    getInventoryOverview()
-      .then(setOverview)
-      .catch(() => {})
-      .finally(() => setOverviewLoading(false));
-  }, []);
 
   // Fetch comparison when selection changes (2+ countries)
   const fetchComparison = useCallback(async (codes: string[]) => {
@@ -502,6 +497,8 @@ export default function OrbatPage() {
 
   return (
     <PageWrapper title="ORDER OF BATTLE" subtitle="GLOBAL FORCE COMPARISON AND READINESS ANALYSIS">
+      {overviewLoading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {overviewError && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {overviewError}</div>}
       <div className="mx-auto max-w-7xl">
         {/* ── Country Selector ─────────────────────────────────── */}
         <div className="mb-6 rounded-lg border border-white/10 bg-[#111] p-5">

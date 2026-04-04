@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { MissionPlanner } from '@/components/MissionPlanner';
+import { useApiData } from '@/hooks/useApiData';
 
 interface PastMission {
   id: string;
@@ -13,7 +14,7 @@ interface PastMission {
   summary: string;
 }
 
-const pastMissions: PastMission[] = [
+const FALLBACK_MISSIONS: PastMission[] = [
   {
     id: "op1", name: "Operation Crimson Dawn", type: "STRIKE", date: "2024-03-10",
     result: "SUCCESS",
@@ -54,9 +55,13 @@ const RESULT_COLORS: Record<string, string> = {
 
 export default function MissionsPage() {
   const [selectedMission, setSelectedMission] = useState<string | null>(null);
+  const { data: missions, loading, error } = useApiData<PastMission[]>('/api/scenarios', FALLBACK_MISSIONS);
+  const pastMissions = missions || FALLBACK_MISSIONS;
 
   return (
     <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="border-b border-slate-800 pb-6">
         <div className="text-amber-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Operations Command</div>
         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Mission Planning Center</h1>

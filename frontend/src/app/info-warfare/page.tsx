@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useApiData } from '@/hooks/useApiData';
 
 interface InfoOp { name: string; actor: string; target: string; type: 'disinformation' | 'propaganda' | 'psyop' | 'election_interference' | 'deep_fake'; platform: string; reach_est: string; status: 'active' | 'countered' | 'ongoing'; description: string; }
 
 const TYPE_COLORS: Record<string, string> = { disinformation: '#ff0040', propaganda: '#ff8800', psyop: '#ffbf00', election_interference: '#aa66ff', deep_fake: '#00e5ff' };
 
-const OPS: InfoOp[] = [
+const FALLBACK_OPS: InfoOp[] = [
   { name: 'Russian IRA Operations', actor: 'RUS', target: 'USA/EU', type: 'disinformation', platform: 'Twitter, Facebook, Reddit', reach_est: '126M+ US users', status: 'ongoing', description: 'Internet Research Agency troll farm operations. Divisive content on race, politics, vaccines. Multiple sock puppet networks.' },
   { name: 'Chinese Wolf Warrior Diplomacy', actor: 'CHN', target: 'Global', type: 'propaganda', platform: 'Twitter, WeChat, TikTok', reach_est: '500M+ accounts', status: 'active', description: 'Aggressive state media and diplomat social media campaigns promoting CCP narratives. COVID origin obfuscation.' },
   { name: 'Operation Ghostwriter', actor: 'BLR/RUS', target: 'POL/LTU/LVA', type: 'election_interference', platform: 'Compromised news sites', reach_est: '10M+ readers', status: 'countered', description: 'GRU-linked campaign using hacked news sites to publish anti-NATO articles. Targeted Baltic and Polish audiences.' },
@@ -18,10 +19,13 @@ const OPS: InfoOp[] = [
 ];
 
 export default function InfoWarPage() {
+  const { data: OPS, loading, error } = useApiData('/api/cyber', FALLBACK_OPS);
   const [selectedOp, setSelectedOp] = useState<InfoOp | null>(null);
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <h1 style={{ color: '#ff8800', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>INFORMATION WARFARE CENTER</h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>State-sponsored disinformation, PSYOPs, and influence operations</p>
 

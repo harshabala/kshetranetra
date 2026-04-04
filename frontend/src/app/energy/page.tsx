@@ -2,8 +2,9 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const regions = [
+const FALLBACK_REGIONS = [
   { name: 'European Grid', status: 'Stable', capacity: 0.88, frequency: '50.01Hz' },
   { name: 'North American Interconnect', status: 'Strained', capacity: 0.62, frequency: '59.92Hz' },
   { name: 'Eurasian Pipeline Network', status: 'Critical', capacity: 0.24, frequency: 'N/A' },
@@ -11,11 +12,15 @@ const regions = [
 ];
 
 export default function EnergyPage() {
+  const { data: regions, loading, error } = useApiData('/api/infrastructure', FALLBACK_REGIONS);
+
   return (
     <PageWrapper title="ENERGY INFRASTRUCTURE" subtitle="GLOBAL GRID STABILITY & PETROCHEMICAL FLOWS">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {regions.map((r) => (
+          {(regions || []).map((r) => (
             <div key={r.name} className="hud-panel p-6 border border-white/5 bg-black/40 space-y-4">
               <div className="flex justify-between items-start">
                 <span className="text-[9px] text-gray-500 font-black uppercase tracking-widest">{r.name}</span>

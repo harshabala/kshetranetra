@@ -3,8 +3,9 @@
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import NationalPowerIndex from '@/components/NationalPowerIndex';
+import { useApiData } from '@/hooks/useApiData';
 
-const COUNTRIES = [
+const FALLBACK_COUNTRIES = [
   { code: 'USA', name: 'United States', scores: { military: 95, economic: 92, diplomatic: 88, informational: 93, technological: 96, geographic: 78 } },
   { code: 'CHN', name: 'China', scores: { military: 88, economic: 90, diplomatic: 75, informational: 82, technological: 88, geographic: 85 } },
   { code: 'RUS', name: 'Russia', scores: { military: 82, economic: 48, diplomatic: 65, informational: 70, technological: 62, geographic: 90 } },
@@ -21,7 +22,7 @@ const COUNTRIES = [
 
 const WEIGHTS = { military: 0.25, economic: 0.20, diplomatic: 0.15, informational: 0.15, technological: 0.15, geographic: 0.10 };
 
-function compositeScore(scores: typeof COUNTRIES[0]['scores']): number {
+function compositeScore(scores: typeof FALLBACK_COUNTRIES[0]['scores']): number {
   return Math.round(
     scores.military * WEIGHTS.military +
     scores.economic * WEIGHTS.economic +
@@ -31,10 +32,6 @@ function compositeScore(scores: typeof COUNTRIES[0]['scores']): number {
     scores.geographic * WEIGHTS.geographic
   );
 }
-
-const rankedCountries = [...COUNTRIES]
-  .map((c) => ({ ...c, composite: compositeScore(c.scores) }))
-  .sort((a, b) => b.composite - a.composite);
 
 const FLAG_EMOJIS: Record<string, string> = {
   USA: '🇺🇸', CHN: '🇨🇳', RUS: '🇷🇺', IND: '🇮🇳', GBR: '🇬🇧', FRA: '🇫🇷',
@@ -51,8 +48,16 @@ const DIM_COLORS: Record<string, string> = {
 };
 
 export default function NationalPowerPage() {
+  const { data: COUNTRIES, loading, error } = useApiData('/api/military-balance', FALLBACK_COUNTRIES);
+
+  const rankedCountries = [...COUNTRIES]
+    .map((c) => ({ ...c, composite: compositeScore(c.scores) }))
+    .sort((a, b) => b.composite - a.composite);
+
   return (
     <PageWrapper title="NATIONAL POWER INDEX" subtitle="COMPOSITE NATIONAL POWER ASSESSMENT ACROSS 6 MIDGET DIMENSIONS">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8">
 
       <NationalPowerIndex countries={COUNTRIES} />

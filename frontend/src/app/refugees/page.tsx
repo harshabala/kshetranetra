@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useApiData } from '@/hooks/useApiData';
 
 interface RefugeeCrisis { name: string; origin_country: string; refugees_m: number; idps_m: number; main_destinations: string[]; cause: string; start_year: number; status: 'active' | 'protracted' | 'stabilizing'; humanitarian_needs: string[]; }
 
 const STATUS_COLORS: Record<string, string> = { active: '#ff0040', protracted: '#ff8800', stabilizing: '#00ff41' };
 
-const CRISES: RefugeeCrisis[] = [
+const FALLBACK_CRISES: RefugeeCrisis[] = [
   { name: 'Ukraine Crisis', origin_country: 'UKR', refugees_m: 6.5, idps_m: 3.7, main_destinations: ['POL', 'DEU', 'CZE', 'GBR', 'ESP', 'ITA'], cause: 'Russian invasion (Feb 2022)', start_year: 2022, status: 'active', humanitarian_needs: ['Winterization', 'MHPSS', 'Education', 'Housing', 'Mine action'] },
   { name: 'Syrian Refugee Crisis', origin_country: 'SYR', refugees_m: 6.5, idps_m: 6.9, main_destinations: ['TUR', 'LBN', 'JOR', 'DEU', 'IRQ'], cause: 'Civil war (2011-present)', start_year: 2011, status: 'protracted', humanitarian_needs: ['Food security', 'Healthcare', 'Education', 'Resettlement'] },
   { name: 'Afghan Displacement', origin_country: 'AFG', refugees_m: 6.1, idps_m: 3.2, main_destinations: ['PAK', 'IRN', 'DEU', 'TUR'], cause: 'Taliban takeover (2021), decades of conflict', start_year: 2001, status: 'protracted', humanitarian_needs: ['Food crisis', 'Womens rights', 'Healthcare', 'Economic collapse'] },
@@ -20,13 +21,17 @@ const CRISES: RefugeeCrisis[] = [
 ];
 
 export default function RefugeePage() {
+  const { data: crises, loading, error } = useApiData<RefugeeCrisis[]>('/api/infrastructure', FALLBACK_CRISES);
   const [selectedCrisis, setSelectedCrisis] = useState<RefugeeCrisis | null>(null);
-  const totalRefugees = useMemo(() => CRISES.reduce((s, c) => s + c.refugees_m, 0), []);
-  const totalIDPs = useMemo(() => CRISES.reduce((s, c) => s + c.idps_m, 0), []);
-  const maxPop = useMemo(() => Math.max(...CRISES.map((c) => c.refugees_m + c.idps_m)), []);
+  const crisesData = crises || [];
+  const totalRefugees = useMemo(() => crisesData.reduce((s, c) => s + c.refugees_m, 0), [crisesData]);
+  const totalIDPs = useMemo(() => crisesData.reduce((s, c) => s + c.idps_m, 0), [crisesData]);
+  const maxPop = useMemo(() => Math.max(...crisesData.map((c) => c.refugees_m + c.idps_m)), [crisesData]);
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <h1 style={{ color: '#ffbf00', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>DISPLACEMENT & REFUGEE TRACKER</h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>Global forced displacement crises and humanitarian needs</p>
 
@@ -34,7 +39,7 @@ export default function RefugeePage() {
         {[
           { label: 'TOTAL REFUGEES', value: `${totalRefugees.toFixed(1)}M`, color: '#ff0040' },
           { label: 'TOTAL IDPs', value: `${totalIDPs.toFixed(1)}M`, color: '#ff8800' },
-          { label: 'ACTIVE CRISES', value: CRISES.filter((c) => c.status === 'active').length, color: '#ffbf00' },
+          { label: 'ACTIVE CRISES', value: crisesData.filter((c) => c.status === 'active').length, color: '#ffbf00' },
         ].map((s) => (
           <div key={s.label} style={{ background: '#111', border: '1px solid #ffbf0015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
             <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
@@ -44,7 +49,7 @@ export default function RefugeePage() {
       </div>
 
       <div style={{ display: 'grid', gap: 10 }}>
-        {CRISES.sort((a, b) => (b.refugees_m + b.idps_m) - (a.refugees_m + a.idps_m)).map((crisis) => {
+        {[...crisesData].sort((a, b) => (b.refugees_m + b.idps_m) - (a.refugees_m + a.idps_m)).map((crisis) => {
           const isSelected = selectedCrisis?.name === crisis.name;
           const totalPop = crisis.refugees_m + crisis.idps_m;
           const refPct = (crisis.refugees_m / maxPop) * 100;

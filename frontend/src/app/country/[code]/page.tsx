@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { CountryFlag } from '@/components/CountryFlag';
+import { useApiData } from '@/hooks/useApiData';
 
 /* eslint-disable @typescript-eslint/no-var-requires */
 const supplyChainsData = require('@/data/seed/supply_chains.json') as any[];
@@ -14,14 +16,14 @@ const cyberData = require('@/data/seed/cyber_capabilities.json') as any[];
 const flashpointsData = require('@/data/seed/flashpoint_briefings.json') as any[];
 const intelData = require('@/data/seed/intelligence_agencies.json') as any[];
 
-const COUNTRIES_MAP: Record<string, string> = {
+const FALLBACK_COUNTRIES_MAP: Record<string, string> = {
   IND: 'India', CHN: 'China', USA: 'United States', RUS: 'Russia',
   PAK: 'Pakistan', ISR: 'Israel', GBR: 'United Kingdom', FRA: 'France',
   PRK: 'North Korea', IRN: 'Iran'
 };
 
 // Extremely simplified mock since the real data is in a python dictionary
-const MOCK_ARSENAL: Record<string, any> = {
+const FALLBACK_ARSENAL: Record<string, any> = {
   USA: {
     Land: ['M1A2 Abrams', 'M2 Bradley', 'HIMARS', 'AH-64 Apache', 'Patriot PAC-3'],
     Naval: ['Nimitz-class Carrier', 'Virginia-class SSN', 'Arleigh Burke-class DDG', 'Ohio-class SSBN', 'Los Angeles-class SSN'],
@@ -60,9 +62,19 @@ const SectionCard = ({ title, children, defaultOpen = false }: { title: string, 
   );
 };
 
-export default function CountryProfile({ params }: { params: { code: string } }) {
-  const code = params.code.toUpperCase();
-  const fullName = COUNTRIES_MAP[code] || code;
+export default function CountryProfile() {
+  const params = useParams();
+  const code = (params.code as string).toUpperCase();
+
+  const FALLBACK_DATA = {
+    code,
+    name: FALLBACK_COUNTRIES_MAP[code] || code,
+    arsenal: FALLBACK_ARSENAL[code] || { Land: ['Classified / Unknown'], Naval: ['Classified / Unknown'], Air: ['Classified / Unknown'] },
+  };
+
+  const { data: countryData, loading, error } = useApiData(`/api/countries/${code}`, FALLBACK_DATA);
+
+  const fullName = countryData?.name || FALLBACK_COUNTRIES_MAP[code] || code;
 
   // Extract from JSON
   const supply = (supplyChainsData as any[]).find(c => c.country_code === code);
@@ -76,7 +88,7 @@ export default function CountryProfile({ params }: { params: { code: string } })
   const flashpoints = (flashpointsData as any[]).filter(f => f.parties_involved?.includes(code));
   const intels = (intelData as any[]).filter(i => i.country_code === code);
 
-  const arsenal = MOCK_ARSENAL[code] || { Land: ['Classified / Unknown'], Naval: ['Classified / Unknown'], Air: ['Classified / Unknown'] };
+  const arsenal = countryData?.arsenal || FALLBACK_ARSENAL[code] || { Land: ['Classified / Unknown'], Naval: ['Classified / Unknown'], Air: ['Classified / Unknown'] };
 
   const [activeDocTab, setActiveDocTab] = useState<'land' | 'naval' | 'air'>('land');
 
@@ -112,6 +124,9 @@ export default function CountryProfile({ params }: { params: { code: string } })
             </div>
           )}
         </header>
+
+        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
 
         {/* 1. Overview / Status Card was handled in Header (Budget, GDP, Ind. Prod) */}
 

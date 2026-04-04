@@ -3,8 +3,9 @@
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import ResourceSecurityDashboard from '@/components/ResourceSecurityDashboard';
+import { useApiData } from '@/hooks/useApiData';
 
-const reservesData = [
+const FALLBACK_RESERVES = [
   {
     "country": "USA",
     "reserves": {
@@ -85,10 +86,14 @@ const reservesData = [
 ];
 
 export default function ResourcesPage() {
-  const mostVulnerable = reservesData.reduce((prev, curr) => (prev.vulnerability_score > curr.vulnerability_score) ? prev : curr).country;
+  const { data: reservesData, loading, error } = useApiData('/api/infrastructure', FALLBACK_RESERVES);
+  const reserves = reservesData || [];
+  const mostVulnerable = reserves.length > 0 ? reserves.reduce((prev, curr) => (prev.vulnerability_score > curr.vulnerability_score) ? prev : curr).country : 'N/A';
 
   return (
     <PageWrapper title="RESOURCE SECURITY" subtitle="STRATEGIC COMMODITY RESERVES & ENERGY INDEPENDENCE TRACKER">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20 text-[#00e5ff]">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="p-4 bg-black/40 border border-[#00ff41]/20 text-[11px] leading-relaxed text-gray-400 font-mono">
@@ -101,7 +106,7 @@ export default function ResourcesPage() {
           </div>
         </div>
 
-        <ResourceSecurityDashboard reserves={reservesData} />
+        <ResourceSecurityDashboard reserves={reserves} />
 
         <div className="pt-8 border-t border-white/10 space-y-4">
           <div className="text-[10px] text-white/40 uppercase font-black tracking-widest leading-none text-right">Node Impact: {mostVulnerable}</div>

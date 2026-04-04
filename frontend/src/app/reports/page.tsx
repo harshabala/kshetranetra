@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import IntelReport from '@/components/IntelReport';
+import { useApiData } from '@/hooks/useApiData';
 
 type Classification = 'UNCLASSIFIED' | 'CONFIDENTIAL' | 'SECRET' | 'TOP_SECRET';
 
-const MOCK_REPORTS = [
+const FALLBACK_REPORTS = [
   {
     id: 1,
     title: "PLA Force Posture Assessment — Taiwan Strait",
@@ -101,8 +102,10 @@ const BADGE_COLORS = {
 
 export default function ReportsPage() {
   const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
+  const { data: reports, loading, error } = useApiData('/api/scenarios', FALLBACK_REPORTS);
+  const allReports = reports ?? FALLBACK_REPORTS;
 
-  const selectedReport = MOCK_REPORTS.find(r => r.id === selectedReportId);
+  const selectedReport = allReports.find(r => r.id === selectedReportId);
 
   return (
     <div className="h-screen w-full flex flex-col bg-slate-950 font-mono text-slate-300">
@@ -117,14 +120,16 @@ export default function ReportsPage() {
           INTELLIGENCE REPORTS
         </h1>
         <div className="text-xs text-white/40 tracking-widest border border-white/10 px-3 py-1 bg-black rounded">
-          {MOCK_REPORTS.length} FILES AVAILABLE
+          {allReports.length} FILES AVAILABLE
         </div>
       </div>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
 
       <div className="flex-1 overflow-hidden flex relative">
         {/* Left Side: Document List Grid */}
         <div className={`flex flex-col border-r border-white/10 overflow-y-auto w-full md:w-[400px] shrink-0 bg-slate-900/30 transition-all ${selectedReportId ? 'hidden md:flex' : 'flex'}`}>
-          {MOCK_REPORTS.map(r => (
+          {allReports.map(r => (
             <button key={r.id} onClick={() => setSelectedReportId(r.id)} 
               className={`text-left p-5 hover:bg-white/5 border-b border-white/5 transition-all text-sm group ${selectedReportId === r.id ? 'bg-cyan-950/20 border-l-[3px] border-l-cyan-500 border-r-4 border-r-transparent' : 'border-l-[3px] border-l-transparent'}`}
             >

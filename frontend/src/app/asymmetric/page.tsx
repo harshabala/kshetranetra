@@ -2,8 +2,9 @@
 
 import React, { useState, useMemo } from 'react';
 import AsymmetricWarfare from '@/components/AsymmetricWarfare';
+import { useApiData } from '@/hooks/useApiData';
 
-const SCENARIOS = [
+const FALLBACK_SCENARIOS = [
   {
     name: "Israel vs Hezbollah — Lebanon",
     conventional_force: { country: "Israel (IDF)", personnel: 170000, equipment: ["Merkava Mk4", "F-35I Adir", "Iron Dome", "Trophy APS", "Spike NLOS", "Hermes 900 UAV"] },
@@ -98,14 +99,18 @@ const CONFLICT_TYPES = ['All', 'Insurgency', 'Hybrid warfare', 'Proxy war', 'Gue
 
 export default function AsymmetricPage() {
   const [filterType, setFilterType] = useState('All');
+  const { data: scenarios, loading, error } = useApiData('/api/asymmetric', FALLBACK_SCENARIOS);
+  const allScenarios = scenarios ?? FALLBACK_SCENARIOS;
 
   const filtered = useMemo(() => {
-    if (filterType === 'All') return SCENARIOS;
-    return SCENARIOS.filter((s) => s.conflict_type.toLowerCase() === filterType.toLowerCase());
-  }, [filterType]);
+    if (filterType === 'All') return allScenarios;
+    return allScenarios.filter((s) => s.conflict_type.toLowerCase() === filterType.toLowerCase());
+  }, [filterType, allScenarios]);
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         ASYMMETRIC WARFARE ANALYSIS
       </h1>

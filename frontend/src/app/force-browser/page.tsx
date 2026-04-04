@@ -2,10 +2,11 @@
 
 import React from 'react';
 import { ForceInventoryBrowser } from '@/components/ForceInventoryBrowser';
+import { useApiData } from '@/hooks/useApiData';
 
-const airForcesData = require('@/data/seed/air_forces.json') as any[];
-const navalForcesData = require('@/data/seed/naval_forces.json') as any[];
-const armyForcesData = require('@/data/seed/army_forces.json') as any[];
+const FALLBACK_AIR_FORCES = require('@/data/seed/air_forces.json') as any[];
+const FALLBACK_NAVAL_FORCES = require('@/data/seed/naval_forces.json') as any[];
+const FALLBACK_ARMY_FORCES = require('@/data/seed/army_forces.json') as any[];
 
 const FLAGS: Record<string, string> = {
   USA: '🇺🇸', CHN: '🇨🇳', RUS: '🇷🇺', IND: '🇮🇳', PAK: '🇵🇰',
@@ -13,6 +14,11 @@ const FLAGS: Record<string, string> = {
 };
 
 export default function ForceBrowserPage() {
+  const { data: forcesData, loading, error } = useApiData<{ air: any[]; naval: any[]; army: any[] }>('/api/forces', { air: FALLBACK_AIR_FORCES, naval: FALLBACK_NAVAL_FORCES, army: FALLBACK_ARMY_FORCES });
+  const airForcesData = forcesData?.air || FALLBACK_AIR_FORCES;
+  const navalForcesData = forcesData?.naval || FALLBACK_NAVAL_FORCES;
+  const armyForcesData = forcesData?.army || FALLBACK_ARMY_FORCES;
+
   const totalAircraft = airForcesData.reduce((a: number, c: any) => a + c.total_aircraft, 0);
   const totalVessels = navalForcesData.reduce((a: number, c: any) => a + c.total_vessels, 0);
   const totalTanks = armyForcesData.reduce((a: number, c: any) =>
@@ -22,6 +28,8 @@ export default function ForceBrowserPage() {
 
   return (
     <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="border-b border-slate-800 pb-6">
         <div className="text-cyan-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Strategic Intelligence</div>
         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Global Force Inventory</h1>

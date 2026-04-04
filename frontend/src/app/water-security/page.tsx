@@ -2,8 +2,9 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const watersheds = [
+const FALLBACK_WATERSHEDS = [
   { name: 'Nile Basin', status: 'Conflict Risk', stress: 0.92, shared_by: ['ETH', 'EGY', 'SDN'] },
   { name: 'Indus River System', status: 'Tension', stress: 0.78, shared_by: ['IND', 'PAK'] },
   { name: 'Mekong Delta', status: 'Flow Reduced', stress: 0.84, shared_by: ['CHN', 'LAO', 'VNM', 'THA'] },
@@ -11,11 +12,15 @@ const watersheds = [
 ];
 
 export default function WaterSecurityPage() {
+  const { data: watersheds, loading, error } = useApiData('/api/infrastructure', FALLBACK_WATERSHEDS);
+
   return (
     <PageWrapper title="WATER SECURITY" subtitle="HYDRO-POLITICAL TENSION & AQUIFER STRESS MONITORING">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {watersheds.map((w) => (
+          {(watersheds || []).map((w) => (
             <div key={w.name} className="hud-panel p-6 border border-white/5 bg-black/40 space-y-4">
               <div className="flex justify-between items-start">
                 <span className="text-[9px] text-gray-500 font-black uppercase tracking-widest">{w.name}</span>

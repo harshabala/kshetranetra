@@ -3,8 +3,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { CountryFlag } from '@/components/CountryFlag';
+import { useApiData } from '@/hooks/useApiData';
 
-const COUNTRIES = [
+const FALLBACK_COUNTRIES = [
   { code: 'USA', name: 'United States', budget: '$886.0B', tier: 1 },
   { code: 'CHN', name: 'China', budget: '$296.0B', tier: 1 },
   { code: 'RUS', name: 'Russian Federation', budget: '$109.0B', tier: 1 },
@@ -18,6 +19,8 @@ const COUNTRIES = [
 ];
 
 export default function CountryIndexPage() {
+  const { data: countries, loading, error } = useApiData('/api/countries', FALLBACK_COUNTRIES);
+
   return (
     <div className="min-h-screen bg-zinc-950 text-cyan-50 p-6 md:p-12 font-sans selection:bg-cyan-900 selection:text-cyan-50">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -32,9 +35,12 @@ export default function CountryIndexPage() {
           </p>
         </header>
 
+        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+
         {/* Grid section */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {COUNTRIES.map((country) => (
+          {(countries || []).map((country) => (
             <Link 
               key={country.code} 
               href={`/country/${country.code}`}

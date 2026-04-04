@@ -4,7 +4,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 from app.models.user import User
 from app.services.auth_service import AuthService
-from app.db import get_db
+from app.database import get_db
 
 security = HTTPBearer()
 

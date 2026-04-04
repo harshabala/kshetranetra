@@ -2,8 +2,9 @@
 
 import React from 'react';
 import FutureWarfareBrief from '@/components/FutureWarfareBrief';
+import { useApiData } from '@/hooks/useApiData';
 
-const hypersonics = [
+const FALLBACK_HYPERSONICS = [
   {
     "name": "DF-ZF (WU-14)",
     "country": "CHN",
@@ -27,7 +28,7 @@ const hypersonics = [
   }
 ];
 
-const directedEnergy = [
+const FALLBACK_DIRECTED_ENERGY = [
   {
     "name": "Iron Beam",
     "country": "ISR",
@@ -52,8 +53,15 @@ const directedEnergy = [
 ];
 
 export default function FuturePage() {
+  const { data: hypersonics, loading: loadingH, error: errorH } = useApiData('/api/doctrines', FALLBACK_HYPERSONICS);
+  const { data: directedEnergy, loading: loadingD, error: errorD } = useApiData('/api/doctrines', FALLBACK_DIRECTED_ENERGY);
+  const loading = loadingH || loadingD;
+  const error = errorH || errorD;
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] p-8 font-mono">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 text-white">
         <header className="border-b border-white/20 pb-4 flex justify-between items-end">
           <div>

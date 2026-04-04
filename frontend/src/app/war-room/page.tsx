@@ -4,8 +4,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import WarRoom from '@/components/WarRoom';
 import SimulationControls from '@/components/SimulationControls';
+import { useApiData } from '@/hooks/useApiData';
 
-const DEMO_SCENARIO = {
+const FALLBACK_SCENARIO = {
   title: "Taiwan Strait Crisis 2027",
   terrain: "NAVAL/LITTORAL",
   weather: "CLEAR",
@@ -16,7 +17,7 @@ const DEMO_SCENARIO = {
   }
 };
 
-const DEMO_TURNS = Array.from({ length: 10 }, (_, i) => ({
+const FALLBACK_TURNS = Array.from({ length: 10 }, (_, i) => ({
   turnNumber: i + 1,
   events: [
     { type: 'INTELLIGENCE', description: `Turn ${i + 1} initiated. Satellite reconnaissance updated along the strait.` },
@@ -25,12 +26,26 @@ const DEMO_TURNS = Array.from({ length: 10 }, (_, i) => ({
   ]
 }));
 
+interface WarRoomData {
+  scenario: typeof FALLBACK_SCENARIO;
+  turns: typeof FALLBACK_TURNS;
+}
+
+const FALLBACK_WAR_ROOM: WarRoomData = {
+  scenario: FALLBACK_SCENARIO,
+  turns: FALLBACK_TURNS,
+};
+
 export default function WarRoomPage() {
+  const { data: warRoomData, loading, error } = useApiData<WarRoomData>('/api/scenarios/active', FALLBACK_WAR_ROOM);
+  const scenario = warRoomData?.scenario ?? FALLBACK_SCENARIO;
+  const turns = warRoomData?.turns ?? FALLBACK_TURNS;
+
   const [isRunning, setIsRunning] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [turn, setTurn] = useState(0);
 
-  const maxTurns = DEMO_TURNS.length;
+  const maxTurns = turns.length;
 
   const handleNextTurn = useCallback(() => {
     setTurn(t => {
@@ -69,11 +84,23 @@ export default function WarRoomPage() {
 
   return (
     <PageWrapper title="WAR ROOM" subtitle="OPERATIONAL COMMAND & CONTROL // REAL-TIME SIMULATION">
+      {loading && (
+        <div className="text-center py-4">
+          <div className="text-xs text-cyan-400 animate-pulse tracking-widest">LOADING SCENARIO DATA...</div>
+        </div>
+      )}
+
+      {error && (
+        <div className="text-center py-2">
+          <div className="text-xs text-yellow-500 tracking-widest">USING DEMO SCENARIO // API: {error}</div>
+        </div>
+      )}
+
       <div className="flex flex-col h-[calc(100vh-12rem)] space-y-4">
-        <WarRoom 
-          scenario={DEMO_SCENARIO} 
-          turns={DEMO_TURNS} 
-          currentTurn={turn === 0 ? 1 : turn} 
+        <WarRoom
+          scenario={scenario}
+          turns={turns}
+          currentTurn={turn === 0 ? 1 : turn}
         />
       </div>
       

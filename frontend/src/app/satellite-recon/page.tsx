@@ -2,11 +2,12 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 import { ReconFeed } from '@/components/ReconFeed';
 import { AirDefenseOverlay } from '@/components/AirDefenseOverlay';
 import { IntelligenceBrief } from '@/components/IntelligenceBrief';
 
-const reconFeeds = [
+const FALLBACK_RECON_FEEDS = [
   { id: "r1", source: "SATELLITE" as const, timestamp: "2024-03-15T08:00Z", location: "Taiwan Strait", observation: "PLA naval exercise detected — 12 surface combatants and 3 submarine contacts moving southeast from Fujian coast.", confidence: 92, image_available: true, threat_level: "critical" as const },
   { id: "r2", source: "DRONE" as const, timestamp: "2024-03-15T07:45Z", location: "Donbas, Ukraine", observation: "New trench system under construction along T-0504 highway. Estimated battalion-sized defensive position.", confidence: 88, image_available: true, threat_level: "high" as const },
   { id: "r3", source: "SIGINT" as const, timestamp: "2024-03-15T07:30Z", location: "Kaliningrad", observation: "Increased encrypted radio traffic from Baltiysk naval base. Pattern consistent with fleet sortie preparation.", confidence: 75, image_available: false, threat_level: "high" as const },
@@ -14,13 +15,13 @@ const reconFeeds = [
   { id: "r5", source: "AIRCRAFT" as const, timestamp: "2024-03-15T07:00Z", location: "South China Sea", observation: "P-8A Poseidon detected Chinese submarine surfacing near Mischief Reef. Type 094 SSBN confirmed.", confidence: 95, image_available: true, threat_level: "critical" as const },
 ];
 
-const airDefenseSystems = [
+const FALLBACK_AIR_DEFENSE = [
   { name: "S-400 Triumph", type: "Long-Range SAM", country: "RUS", lat: 55.7, lng: 37.6, range_km: 400, altitude_ceiling_m: 30000, targets_tracked: 80, missiles_ready: 384, status: "active" as const },
   { name: "Patriot PAC-3", type: "Long-Range SAM", country: "USA", lat: 24.7, lng: 46.7, range_km: 160, altitude_ceiling_m: 24000, targets_tracked: 50, missiles_ready: 64, status: "active" as const },
   { name: "Iron Dome", type: "Short-Range C-RAM", country: "ISR", lat: 32.0, lng: 34.8, range_km: 70, altitude_ceiling_m: 10000, targets_tracked: 200, missiles_ready: 60, status: "active" as const },
 ];
 
-const taiwanBrief = {
+const FALLBACK_BRIEF = {
   classification: "TOP SECRET//SCI",
   date: "152300Z MAR 2024",
   theater: "TAIWAN STRAIT / WESTERN PACIFIC",
@@ -46,9 +47,18 @@ const taiwanBrief = {
   ]
 };
 
+const FALLBACK_SATELLITES = { reconFeeds: FALLBACK_RECON_FEEDS, airDefenseSystems: FALLBACK_AIR_DEFENSE, brief: FALLBACK_BRIEF };
+
 export default function SatelliteReconPage() {
+  const { data: satData, loading, error } = useApiData('/api/satellites', FALLBACK_SATELLITES);
+  const reconFeeds = satData?.reconFeeds || FALLBACK_RECON_FEEDS;
+  const airDefenseSystems = satData?.airDefenseSystems || FALLBACK_AIR_DEFENSE;
+  const taiwanBrief = satData?.brief || FALLBACK_BRIEF;
+
   return (
     <PageWrapper title="RECONNAISSANCE & SURVEILLANCE" subtitle="NRO/COMMERCIAL IMAGERY FEEDS & SENSOR FUSION">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex flex-col lg:flex-row gap-8">
           <div className="w-full lg:w-[400px] shrink-0">

@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
 interface EconWeapon {
   name: string;
@@ -18,7 +19,7 @@ interface EconWeapon {
 const TYPE_COLORS: Record<string, string> = { sanctions: '#ff0040', trade_war: '#ffbf00', currency_war: '#00e5ff', energy_weapon: '#ff8800', tech_embargo: '#aa66ff', debt_trap: '#00ff41' };
 const STATUS_COLORS: Record<string, string> = { active: '#ff0040', escalating: '#ff8800', resolved: '#00ff41' };
 
-const WEAPONS: EconWeapon[] = [
+const FALLBACK_WEAPONS: EconWeapon[] = [
   { name: 'US-China Tech War', wielder: 'USA', target: 'CHN', type: 'tech_embargo', sector_affected: 'Semiconductors & AI', estimated_impact_b: 620, start_year: 2019, status: 'escalating', description: 'Export controls on advanced chips, EDA tools, and AI accelerators. CHIPS Act funding for reshoring. ASML restricted from selling EUV to China.' },
   { name: 'Russia SWIFT Sanctions', wielder: 'USA/EU', target: 'RUS', type: 'sanctions', sector_affected: 'Financial Services', estimated_impact_b: 300, start_year: 2022, status: 'active', description: 'Major Russian banks disconnected from SWIFT. Central bank assets frozen ($300B+). Triggered pivot to yuan-denominated trade.' },
   { name: 'EU Energy Embargo on Russia', wielder: 'EU', target: 'RUS', type: 'energy_weapon', sector_affected: 'Oil & Gas', estimated_impact_b: 180, start_year: 2022, status: 'active', description: 'Russian oil price cap at $60/bbl. Embargo on Russian coal, pipeline gas phased reduction. Nord Stream sabotage accelerated cut.' },
@@ -34,19 +35,23 @@ const WEAPONS: EconWeapon[] = [
 export default function EconomicWarfarePage() {
   const [filterType, setFilterType] = useState('');
   const [selectedWeapon, setSelectedWeapon] = useState<EconWeapon | null>(null);
+  const { data: weapons, loading, error } = useApiData<EconWeapon[]>('/api/asymmetric', FALLBACK_WEAPONS);
+  const allWeapons = weapons ?? FALLBACK_WEAPONS;
 
-  const filtered = useMemo(() => filterType ? WEAPONS.filter((w) => w.type === filterType) : WEAPONS, [filterType]);
-  const totalImpact = useMemo(() => WEAPONS.reduce((s, w) => s + w.estimated_impact_b, 0), []);
+  const filtered = useMemo(() => filterType ? allWeapons.filter((w) => w.type === filterType) : allWeapons, [filterType, allWeapons]);
+  const totalImpact = useMemo(() => allWeapons.reduce((s, w) => s + w.estimated_impact_b, 0), [allWeapons]);
 
   return (
     <PageWrapper title="ECONOMIC WARFARE" subtitle="SANCTIONS, TRADE WARS, & GEO-ECONOMIC COERCION MONITORING">
       <div className="max-w-7xl mx-auto space-y-8">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
-          { label: 'ACTIVE CAMPAIGNS', value: WEAPONS.filter((w) => w.status !== 'resolved').length, color: '#ff0040' },
+          { label: 'ACTIVE CAMPAIGNS', value: allWeapons.filter((w) => w.status !== 'resolved').length, color: '#ff0040' },
           { label: 'EST. TOTAL IMPACT', value: `$${totalImpact}B`, color: '#ffbf00' },
-          { label: 'TYPES', value: new Set(WEAPONS.map((w) => w.type)).size, color: '#00e5ff' },
+          { label: 'TYPES', value: new Set(allWeapons.map((w) => w.type)).size, color: '#00e5ff' },
         ].map((s) => (
           <div key={s.label} style={{ background: '#111', border: '1px solid #ffbf0015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
             <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>

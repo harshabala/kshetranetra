@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import NavalTaskForce from '@/components/NavalTaskForce';
+import { useApiData } from '@/hooks/useApiData';
 
-const TASK_FORCES = [
+const FALLBACK_TASK_FORCES = [
   {
     name: 'US Carrier Strike Group 11',
     flag_country: 'USA',
@@ -56,9 +57,13 @@ const TASK_FORCES = [
 
 export default function TaskForcePage() {
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const { data: taskForces, loading, error } = useApiData('/api/units', FALLBACK_TASK_FORCES);
+  const forces = taskForces ?? FALLBACK_TASK_FORCES;
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         NAVAL TASK FORCE COMPOSER
       </h1>
@@ -68,7 +73,7 @@ export default function TaskForcePage() {
 
       {/* Task Force Selector */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 32, flexWrap: 'wrap' }}>
-        {TASK_FORCES.map((tf, i) => (
+        {forces.map((tf, i) => (
           <button
             key={i}
             onClick={() => setSelectedIdx(i)}
@@ -85,7 +90,7 @@ export default function TaskForcePage() {
         ))}
       </div>
 
-      <NavalTaskForce taskForce={TASK_FORCES[selectedIdx]} />
+      <NavalTaskForce taskForce={forces[selectedIdx]} />
     </div>
   );
 }

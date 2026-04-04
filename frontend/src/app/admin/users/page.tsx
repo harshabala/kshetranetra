@@ -2,11 +2,22 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
+
+const FALLBACK_USERS = [
+  { id: 'ALPHA-1', clearance: 'Level 5 (ADMIN)', status: 'ACTIVE' },
+  { id: 'BRAVO-2', clearance: 'Level 3 (ANALYST)', status: 'ACTIVE' },
+  { id: 'GHOST-9', clearance: 'Level 1 (GUEST)', status: 'LOCKED' }
+];
 
 export default function AdminUsers() {
+  const { data: users, loading, error } = useApiData('/api/admin/users', FALLBACK_USERS);
+
   return (
     <PageWrapper title="USER MANAGEMENT" subtitle="ACCESS CONTROL & CLEARANCE HIERARCHY">
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
+        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
         <table className="w-full border-collapse font-mono text-[11px]">
           <thead>
             <tr className="border-b border-white/10 text-gray-500 uppercase tracking-widest">
@@ -17,11 +28,7 @@ export default function AdminUsers() {
             </tr>
           </thead>
           <tbody>
-            {[
-              { id: 'ALPHA-1', clearance: 'Level 5 (ADMIN)', status: 'ACTIVE' },
-              { id: 'BRAVO-2', clearance: 'Level 3 (ANALYST)', status: 'ACTIVE' },
-              { id: 'GHOST-9', clearance: 'Level 1 (GUEST)', status: 'LOCKED' }
-            ].map((u) => (
+            {(users ?? FALLBACK_USERS).map((u) => (
               <tr key={u.id} className="border-b border-white/5 hover:bg-white/5 transition-all group">
                 <td className="py-4 text-white font-bold">{u.id}</td>
                 <td className="py-4 text-gray-400">{u.clearance}</td>

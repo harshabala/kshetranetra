@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
 interface EscalationStep {
   level: number;
@@ -12,7 +13,7 @@ interface EscalationStep {
   response_options: string[];
 }
 
-const STEPS: EscalationStep[] = [
+const FALLBACK_STEPS: EscalationStep[] = [
   { level: 1, name: 'PEACETIME COMPETITION', description: 'Normal diplomatic and economic competition between states', examples: ['Trade negotiations', 'Diplomatic exchanges', 'Intelligence collection', 'Economic sanctions threats'], color: '#00ff41', response_options: ['Diplomatic engagement', 'Economic incentives', 'Confidence-building measures'] },
   { level: 2, name: 'POLITICAL CRISIS', description: 'Diplomatic breakdown with increased hostile rhetoric', examples: ['Ambassador recall', 'UN Security Council emergency session', 'Propaganda campaigns', 'Cyber espionage escalation'], color: '#00e5ff', response_options: ['Backchannel communications', 'Third-party mediation', 'Economic sanctions'] },
   { level: 3, name: 'MILITARY POSTURING', description: 'Force repositioning and heightened readiness without direct confrontation', examples: ['Naval fleet movements', 'Troop mobilization to borders', 'Air defense activation', 'DEFCON elevation', 'Military exercises near adversary'], color: '#ffbf00', response_options: ['Mirror force posturing', 'Intelligence surge', 'Allied coordination', 'Public signaling'] },
@@ -25,9 +26,13 @@ const STEPS: EscalationStep[] = [
 export default function EscalationLadder() {
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [currentLevel, setCurrentLevel] = useState(3);
+  const { data: stepsData, loading, error } = useApiData<EscalationStep[]>('/api/active-conflicts', FALLBACK_STEPS);
+  const STEPS = stepsData || FALLBACK_STEPS;
 
   return (
     <PageWrapper title="ESCALATION LADDER" subtitle="KAHN-STYLE ESCALATION FRAMEWORK & CRISIS MANAGEMENT">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex justify-center items-center gap-6 mb-8 p-6 bg-black/40 border border-white/10 rounded">
           <span className="text-gray-500 font-mono text-xs uppercase tracking-widest">Global Threat Index:</span>

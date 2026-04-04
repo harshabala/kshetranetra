@@ -2,8 +2,9 @@
 
 import React from 'react';
 import { PoliticalMap } from '@/components/PoliticalMap';
+import { useApiData } from '@/hooks/useApiData';
 
-const countriesData = [
+const FALLBACK_COUNTRIES = [
   { code: "USA", name: "United States", alliance: "NATO", threat_level: "LOW", military_strength_rank: 1 },
   { code: "RUS", name: "Russia", alliance: "CSTO", threat_level: "SEVERE", military_strength_rank: 2 },
   { code: "CHN", name: "China", alliance: "SCO", threat_level: "HIGH", military_strength_rank: 3 },
@@ -36,13 +37,13 @@ const countriesData = [
   { code: "ZAF", name: "South Africa", alliance: "Non-Aligned", threat_level: "LOW", military_strength_rank: 30 }
 ];
 
-const alliances = [
-  { name: "NATO", members: countriesData.filter(c => c.alliance === 'NATO').length, budget_b: 1200, personnel_m: 3.5 },
-  { name: "CSTO", members: countriesData.filter(c => c.alliance === 'CSTO').length, budget_b: 75, personnel_m: 1.4 },
-  { name: "SCO", members: countriesData.filter(c => c.alliance === 'SCO').length, budget_b: 340, personnel_m: 3.8 },
-  { name: "Quad", members: countriesData.filter(c => c.alliance === 'Quad').length, budget_b: 130, personnel_m: 1.6 },
-  { name: "AUKUS", members: countriesData.filter(c => c.alliance === 'AUKUS').length, budget_b: 30, personnel_m: 0.08 },
-  { name: "Non-Aligned", members: countriesData.filter(c => c.alliance === 'Non-Aligned').length, budget_b: 210, personnel_m: 2.5 }
+const FALLBACK_ALLIANCES = [
+  { name: "NATO", members: FALLBACK_COUNTRIES.filter(c => c.alliance === 'NATO').length, budget_b: 1200, personnel_m: 3.5 },
+  { name: "CSTO", members: FALLBACK_COUNTRIES.filter(c => c.alliance === 'CSTO').length, budget_b: 75, personnel_m: 1.4 },
+  { name: "SCO", members: FALLBACK_COUNTRIES.filter(c => c.alliance === 'SCO').length, budget_b: 340, personnel_m: 3.8 },
+  { name: "Quad", members: FALLBACK_COUNTRIES.filter(c => c.alliance === 'Quad').length, budget_b: 130, personnel_m: 1.6 },
+  { name: "AUKUS", members: FALLBACK_COUNTRIES.filter(c => c.alliance === 'AUKUS').length, budget_b: 30, personnel_m: 0.08 },
+  { name: "Non-Aligned", members: FALLBACK_COUNTRIES.filter(c => c.alliance === 'Non-Aligned').length, budget_b: 210, personnel_m: 2.5 }
 ];
 
 const ALLIANCE_COLORS: Record<string, string> = {
@@ -51,8 +52,14 @@ const ALLIANCE_COLORS: Record<string, string> = {
 };
 
 export default function WorldMapPage() {
+  const { data: apiData, loading, error } = useApiData('/api/active-conflicts', { countries: FALLBACK_COUNTRIES, alliances: FALLBACK_ALLIANCES });
+  const countriesData = apiData?.countries ?? FALLBACK_COUNTRIES;
+  const alliances = apiData?.alliances ?? FALLBACK_ALLIANCES;
+
   return (
     <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="border-b border-slate-800 pb-6">
         <div className="text-blue-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Geopolitical Intelligence</div>
         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Strategic World Map</h1>

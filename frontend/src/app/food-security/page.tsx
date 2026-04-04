@@ -2,8 +2,9 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const regions = [
+const FALLBACK_REGIONS = [
   { name: 'East African Buffer', status: 'Crisis', caloric_index: 0.38, grain_reserve: '12 Days' },
   { name: 'Central Asian Grain Belt', status: 'Strained', caloric_index: 0.72, grain_reserve: '45 Days' },
   { name: 'South American Soy Corridor', status: 'Stable', caloric_index: 0.94, grain_reserve: '180 Days' },
@@ -11,11 +12,15 @@ const regions = [
 ];
 
 export default function FoodSecurityPage() {
+  const { data: regions, loading, error } = useApiData('/api/infrastructure', FALLBACK_REGIONS);
+
   return (
     <PageWrapper title="FOOD SECURITY" subtitle="GLOBAL CALORIC STABILITY & GRAIN RESERVE TRACKING">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {regions.map((r) => (
+          {(regions || []).map((r) => (
             <div key={r.name} className="hud-panel p-6 border border-white/5 bg-black/40 space-y-4">
               <div className="flex justify-between items-start">
                 <span className="text-[9px] text-gray-500 font-black uppercase tracking-widest leading-none">{r.name}</span>

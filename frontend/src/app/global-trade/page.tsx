@@ -2,8 +2,9 @@
 
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
 
-const TRADE_FLOWS = [
+const FALLBACK_TRADE_FLOWS = [
   { item: 'Semiconductors', value: 580, source: 'Taiwan', destination: 'Global', disruption: 15 },
   { item: 'Crude Oil', value: 420, source: 'Middle East', destination: 'East Asia', disruption: 45 },
   { item: 'Natural Gas', value: 310, source: 'Russia', destination: 'Europe', disruption: 85 },
@@ -12,8 +13,12 @@ const TRADE_FLOWS = [
 ];
 
 export default function GlobalTradePage() {
+  const { data: TRADE_FLOWS, loading, error } = useApiData('/api/shipping', FALLBACK_TRADE_FLOWS);
+
   return (
     <PageWrapper title="GLOBAL TRADE DISRUPTION" subtitle="SUPPLY CHAIN VOLATILITY AND MARITIME CHOKEPOINT ANALYSIS">
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="hud-panel p-8 border border-[#ffbf00]/20">

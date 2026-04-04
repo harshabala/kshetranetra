@@ -3,9 +3,46 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
+
+const FALLBACK_STATS = [
+  { label: 'ACTIVE FLASHPOINTS', value: 12, color: 'text-[#ffbf00]' },
+  { label: 'NUCLEAR STATUS', value: '12,121', color: 'text-[#00e5ff]' },
+  { label: 'CYBER TIERS', value: 'TIER 2', color: 'text-[#ff0040]' },
+  { label: 'UPTIME', value: '99.9%', color: 'text-[#00ff41]' },
+];
+
+const FALLBACK_WARGAMES = [
+  { name: 'South China Sea Blockade', difficulty: 'HARD', difficultyColor: 'text-orange-400', difficultyBg: 'bg-orange-900/30' },
+  { name: 'Baltic Incursion', difficulty: 'MEDIUM', difficultyColor: 'text-yellow-400', difficultyBg: 'bg-yellow-900/30' },
+  { name: 'Himalayan Standoff', difficulty: 'EXTREME', difficultyColor: 'text-red-400', difficultyBg: 'bg-red-900/30' },
+];
+
+const FALLBACK_BUDGETS = [
+  { country: "USA", val: 877, pct: 100 },
+  { country: "CHN", val: 292, pct: 33 },
+  { country: "RUS", val: 86, pct: 10 },
+  { country: "IND", val: 81, pct: 9 },
+  { country: "GBR", val: 68, pct: 8 },
+];
+
+interface DashboardData {
+  stats: typeof FALLBACK_STATS;
+  wargames: typeof FALLBACK_WARGAMES;
+  budgets: typeof FALLBACK_BUDGETS;
+  flashpoints: { critical: number; high: number; elevated: number };
+}
+
+const FALLBACK_DASHBOARD: DashboardData = {
+  stats: FALLBACK_STATS,
+  wargames: FALLBACK_WARGAMES,
+  budgets: FALLBACK_BUDGETS,
+  flashpoints: { critical: 3, high: 5, elevated: 4 },
+};
 
 export default function DashboardPage() {
   const [time, setTime] = useState("");
+  const { data: dashboard, loading, error } = useApiData<DashboardData>('/api/admin/dashboard', FALLBACK_DASHBOARD);
 
   useEffect(() => {
     setTime(new Date().toLocaleTimeString());
@@ -15,12 +52,10 @@ export default function DashboardPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const stats = [
-    { label: 'ACTIVE FLASHPOINTS', value: 12, color: 'text-[#ffbf00]' },
-    { label: 'NUCLEAR STATUS', value: '12,121', color: 'text-[#00e5ff]' },
-    { label: 'CYBER TIERS', value: 'TIER 2', color: 'text-[#ff0040]' },
-    { label: 'UPTIME', value: '99.9%', color: 'text-[#00ff41]' },
-  ];
+  const stats = dashboard?.stats ?? FALLBACK_STATS;
+  const wargames = dashboard?.wargames ?? FALLBACK_WARGAMES;
+  const budgets = dashboard?.budgets ?? FALLBACK_BUDGETS;
+  const flashpoints = dashboard?.flashpoints ?? FALLBACK_DASHBOARD.flashpoints;
 
   const quickNav = [
     { path: '/scenarios', label: 'Scenarios', desc: 'Active game states', icon: '🎮' },
@@ -43,7 +78,19 @@ export default function DashboardPage() {
   return (
     <PageWrapper title="COMMAND CENTER" subtitle="GEOPOLITICAL STRATEGIC DASHBOARD" stats={stats}>
       <div className="max-w-7xl mx-auto space-y-8">
-        
+
+        {loading && (
+          <div className="text-center py-4">
+            <div className="text-xs text-cyan-400 animate-pulse tracking-widest">LOADING DASHBOARD DATA...</div>
+          </div>
+        )}
+
+        {error && (
+          <div className="text-center py-2">
+            <div className="text-xs text-yellow-500 tracking-widest">USING CACHED DATA // API: {error}</div>
+          </div>
+        )}
+
         {/* Top bar */}
         <header className="flex flex-col md:flex-row items-center justify-between border-b border-white/10 pb-6 gap-4">
           <h1 className="text-3xl font-bold text-white tracking-wider">KSHETRANETRA COMMAND CENTER</h1>
@@ -60,23 +107,23 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white/5 border border-white/10 rounded-lg p-6">
             <h2 className="text-sm text-gray-500 font-bold mb-4 tracking-widest">ACTIVE FLASHPOINTS</h2>
-            <div className="text-4xl font-bold text-white mb-2">12</div>
+            <div className="text-4xl font-bold text-white mb-2">{flashpoints.critical + flashpoints.high + flashpoints.elevated}</div>
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="text-red-400">3 CRITICAL</span>
-              <span className="text-orange-400">5 HIGH</span>
-              <span className="text-yellow-400">4 ELEVATED</span>
+              <span className="text-red-400">{flashpoints.critical} CRITICAL</span>
+              <span className="text-orange-400">{flashpoints.high} HIGH</span>
+              <span className="text-yellow-400">{flashpoints.elevated} ELEVATED</span>
             </div>
           </div>
-          
+
           <div className="bg-white/5 border border-white/10 rounded-lg p-6">
             <h2 className="text-sm text-gray-500 font-bold mb-4 tracking-widest">NUCLEAR ARSENAL STATUS</h2>
-            <div className="text-4xl font-bold text-white mb-2">12,121</div>
+            <div className="text-4xl font-bold text-white mb-2">{stats.find(s => s.label === 'NUCLEAR STATUS')?.value ?? '12,121'}</div>
             <div className="text-xs text-gray-400">TOTAL GLOBAL WARHEADS ESTIMATED</div>
           </div>
 
           <div className="bg-white/5 border border-white/10 rounded-lg p-6">
             <h2 className="text-sm text-gray-500 font-bold mb-4 tracking-widest">CYBER THREAT LEVEL</h2>
-            <div className="text-4xl font-bold text-white mb-2 text-orange-500">TIER 2</div>
+            <div className="text-4xl font-bold text-white mb-2 text-orange-500">{stats.find(s => s.label === 'CYBER TIERS')?.value ?? 'TIER 2'}</div>
             <div className="text-xs text-red-400">ELEVATED ESPIONAGE ACTIVITY</div>
           </div>
         </div>
@@ -86,31 +133,19 @@ export default function DashboardPage() {
           <div className="bg-white/5 border border-white/10 rounded-lg p-6">
             <h2 className="text-sm text-gray-500 font-bold mb-4 tracking-widest">RECENT WARGAME SCENARIOS</h2>
             <ul className="space-y-4">
-              <li className="flex justify-between items-center border-b border-white/5 pb-2">
-                <span className="text-white font-bold text-sm sm:text-base">South China Sea Blockade</span>
-                <span className="text-xs font-bold text-orange-400 bg-orange-900/30 px-2 py-1 rounded">HARD</span>
-              </li>
-              <li className="flex justify-between items-center border-b border-white/5 pb-2">
-                <span className="text-white font-bold text-sm sm:text-base">Baltic Incursion</span>
-                <span className="text-xs font-bold text-yellow-400 bg-yellow-900/30 px-2 py-1 rounded">MEDIUM</span>
-              </li>
-              <li className="flex justify-between items-center">
-                <span className="text-white font-bold text-sm sm:text-base">Himalayan Standoff</span>
-                <span className="text-xs font-bold text-red-400 bg-red-900/30 px-2 py-1 rounded">EXTREME</span>
-              </li>
+              {wargames.map((wg, i) => (
+                <li key={wg.name} className={`flex justify-between items-center ${i < wargames.length - 1 ? 'border-b border-white/5 pb-2' : ''}`}>
+                  <span className="text-white font-bold text-sm sm:text-base">{wg.name}</span>
+                  <span className={`text-xs font-bold ${wg.difficultyColor} ${wg.difficultyBg} px-2 py-1 rounded`}>{wg.difficulty}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="bg-white/5 border border-white/10 rounded-lg p-6">
             <h2 className="text-sm text-gray-500 font-bold mb-4 tracking-widest">TOP DEFENSE BUDGETS</h2>
             <div className="space-y-3">
-              {[
-                { country: "USA", val: 877, pct: 100 },
-                { country: "CHN", val: 292, pct: 33 },
-                { country: "RUS", val: 86, pct: 10 },
-                { country: "IND", val: 81, pct: 9 },
-                { country: "GBR", val: 68, pct: 8 }
-              ].map(item => (
+              {budgets.map(item => (
                 <div key={item.country} className="flex items-center gap-4">
                   <div className="w-8 flex-shrink-0 font-bold text-sm text-gray-400">{item.country}</div>
                   <div className="flex-1 h-3 bg-white/5 rounded overflow-hidden">
