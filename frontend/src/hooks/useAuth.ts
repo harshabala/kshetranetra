@@ -1,99 +1,181 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import {
-  AuthUser,
-  getToken,
-  getStoredUser,
-  loginApi,
-  registerApi,
-  fetchCurrentUser,
-  logout as logoutUtil,
-  removeToken,
-} from '@/lib/auth';
+import { useState, useCallback, useEffect } from 'react';
+import { AuthManager, AuthUser } from '@/lib/auth';
+import { fetchApi } from '@/lib/api';
 
-interface UseAuthReturn {
+interface LoginCredentials {
+  email: string;
+  password: string;
+}
+
+interface RegisterData extends LoginCredentials {
+  display_name?: string;
+  password_confirm?: string;
+}
+
+interface AuthState {
   user: AuthUser | null;
   loading: boolean;
   error: string | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, displayName: string) => Promise<void>;
-  logout: () => void;
-  clearError: () => void;
 }
 
-export function useAuth(): UseAuthReturn {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export function useAuth() {
+  const [state, setState] = useState<AuthState>({
+    user: null,
+    loading: true,
+    error: null,
+    isAuthenticated: false,
+  });
 
+  // Check authentication on mount
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
+    const checkAuth = async () => {
+      const token = AuthManager.getToken();
+      if (!token) {
+        setState({
+          user: null,
+          loading: false,
+          error: null,
+          isAuthenticated: false,
+        });
+        return;
+      }
 
-    const stored = getStoredUser();
-    if (stored) setUser(stored);
+      try {
+        const response = await fetch('/api/auth/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
 
-    fetchCurrentUser()
-      .then((serverUser) => {
-        setUser(serverUser);
-      })
-      .catch(() => {
-        removeToken();
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
+        if (response.ok) {
+          const user = await response.json();
+          AuthManager.setUser(user);
+          setState({
+            user,
+            loading: false,
+            error: null,
+            isAuthenticated: true,
+          });
+        } else {
+          AuthManager.removeToken();
+          setState({
+            user: null,
+            loading: false,
+            error: 'Session expired',
+            isAuthenticated: false,
+          });
+        }
+      } catch (err) {
+        AuthManager.removeToken();
+        setState({
+          user: null,
+          loading: false,
+          error: err instanceof Error ? err.message : 'Failed to verify session',
+          isAuthenticated: false,
+        });
+      }
+    };
+
+    checkAuth();
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    setError(null);
-    setLoading(true);
+  const login = useCallback(async (credentials: LoginCredentials) => {
+    setState((prev) => ({ ...prev, loading: true, error: null }));
     try {
-      const res = await loginApi(email, password);
-      setUser(res.user);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Login failed';
-      setError(message);
-      throw err;
-    } finally {
-      setLoading(false);
+      const response = await fetchApi<{
+        access_token: string;
+        user_id: string;
+        email: string;
+      }>('/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
+      });
+
+      AuthManager.setToken(response.access_token);
+      const user: AuthUser = {
+        id: response.user_id,
+        email: response.email,
+        role: 'user',
+      };
+      AuthManager.setUser(user);
+
+      setState({
+        user,
+        loading: false,
+        error: null,
+        isAuthenticated: true,
+      });
+
+      return true;
+    } catch (err) {
+      const error = err instanceof Error ? err.message : 'Login failed';
+      setState((prev) => ({ ...prev, loading: false, error }));
+      return false;
     }
   }, []);
 
-  const register = useCallback(async (email: string, password: string, displayName: string) => {
-    setError(null);
-    setLoading(true);
+  const register = useCallback(async (data: RegisterData) => {
+    setState((prev) => ({ ...prev, loading: true, error: null }));
     try {
-      const res = await registerApi(email, password, displayName);
-      setUser(res.user);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Registration failed';
-      setError(message);
-      throw err;
-    } finally {
-      setLoading(false);
+      const response = await fetchApi<{
+        access_token: string;
+        user_id: string;
+        email: string;
+      }>('/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+          display_name: data.display_name,
+        }),
+      });
+
+      AuthManager.setToken(response.access_token);
+      const user: AuthUser = {
+        id: response.user_id,
+        email: response.email,
+        role: 'user',
+      };
+      AuthManager.setUser(user);
+
+      setState({
+        user,
+        loading: false,
+        error: null,
+        isAuthenticated: true,
+      });
+
+      return true;
+    } catch (err) {
+      const error = err instanceof Error ? err.message : 'Registration failed';
+      setState((prev) => ({ ...prev, loading: false, error }));
+      return false;
     }
   }, []);
 
   const logout = useCallback(() => {
-    setUser(null);
-    logoutUtil();
+    AuthManager.removeToken();
+    setState({
+      user: null,
+      loading: false,
+      error: null,
+      isAuthenticated: false,
+    });
   }, []);
 
-  const clearError = useCallback(() => setError(null), []);
-
   return {
-    user,
-    loading,
-    error,
-    isAuthenticated: !!user,
+    ...state,
     login,
     register,
     logout,
-    clearError,
   };
 }

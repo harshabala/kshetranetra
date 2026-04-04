@@ -2,129 +2,106 @@
 
 import React, { useEffect, useState } from 'react';
 
-interface LoadingScreenProps {
-  message?: string;
-  subtitle?: string;
-}
+export default function LoadingScreen() {
+  const [bootSequence, setBootSequence] = useState<string[]>([]);
 
-const BOOT_SEQUENCE = [
-  '[SYS] Kernel initialized',
-  '[NET] Secure channel established',
-  '[DB] Database connection verified',
-  '[AUTH] Authentication module loaded',
-  '[MAP] Geospatial engine ready',
-  '[LLM] AI advisor connected',
-  '[SAT] Satellite feed synchronized',
-  '[C4ISR] Command systems online',
-];
-
-export default function LoadingScreen({
-  message = 'INITIALIZING SYSTEMS',
-  subtitle = 'Establishing secure connection...',
-}: LoadingScreenProps) {
-  const [dots, setDots] = useState('');
-  const [scanLine, setScanLine] = useState(0);
-  const [bootMessages, setBootMessages] = useState<string[]>([]);
+  const bootMessages = [
+    'INITIALIZING KSHETRANETRA DEFENSE SYSTEM v2.0',
+    'ESTABLISHING SECURE COMMS CHANNEL...',
+    'LOADING STRATEGIC DATABASE...',
+    'CONNECTING TO GEOPOLITICAL INTELLIGENCE NETWORK...',
+    'SYNCHRONIZING SATELLITE TELEMETRY...',
+    'CALIBRATING PREDICTIVE ALGORITHMS...',
+    'VERIFYING CLASSIFIED CLEARANCE...',
+    'SYSTEM READY FOR OPERATION',
+  ];
 
   useEffect(() => {
-    const dotInterval = setInterval(() => {
-      setDots((prev) => (prev.length >= 3 ? '' : prev + '.'));
-    }, 500);
+    let currentIndex = 0;
+    const intervals: NodeJS.Timeout[] = [];
 
-    const scanInterval = setInterval(() => {
-      setScanLine((prev) => (prev + 1) % 100);
-    }, 30);
+    const displayNextMessage = () => {
+      if (currentIndex < bootMessages.length) {
+        setBootSequence((prev) => [...prev, bootMessages[currentIndex]]);
+        currentIndex++;
+        intervals.push(setTimeout(displayNextMessage, 400 + Math.random() * 200));
+      }
+    };
 
-    BOOT_SEQUENCE.forEach((msg, i) => {
-      setTimeout(() => {
-        setBootMessages((prev) => [...prev, msg]);
-      }, 300 + i * 400);
-    });
+    displayNextMessage();
 
     return () => {
-      clearInterval(dotInterval);
-      clearInterval(scanInterval);
+      intervals.forEach((interval) => clearTimeout(interval));
     };
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-[#0a0a0a] z-50 flex items-center justify-center font-mono overflow-hidden">
-      <div
-        className="absolute left-0 w-full h-[2px] bg-[#00ff41]/10 pointer-events-none"
-        style={{ top: `${scanLine}%`, transition: 'top 0.03s linear' }}
-      />
-      <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-[#00ff41]/40" />
-      <div className="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-[#00ff41]/40" />
-      <div className="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-[#00ff41]/40" />
-      <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-[#00ff41]/40" />
-      <div
-        className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage:
-            'linear-gradient(#00ff41 1px, transparent 1px), linear-gradient(90deg, #00ff41 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
-      />
+    <div className="w-full h-screen bg-black flex items-center justify-center font-mono relative overflow-hidden">
+      {/* Scanlines effect */}
+      <div className="absolute inset-0 pointer-events-none bg-[repeating-linear-gradient(0deg,rgba(0,255,65,0.03)_0px,rgba(0,255,65,0.03)_1px,transparent_1px,transparent_2px)] animate-pulse" />
 
-      <div className="relative text-center space-y-8 max-w-lg px-8">
-        <div className="mx-auto w-24 h-24 relative">
-          <div className="absolute inset-0 border-2 border-[#00ff41]/20 rounded-full" />
-          <div className="absolute inset-3 border border-[#00ff41]/15 rounded-full" />
-          <div className="absolute inset-6 border border-[#00ff41]/10 rounded-full" />
-          <div className="absolute inset-0 rounded-full overflow-hidden">
-            <div className="w-full h-full animate-spin" style={{ animationDuration: '2s' }}>
-              <div
-                className="w-1/2 h-1/2 bg-gradient-to-br from-[#00ff41]/30 to-transparent"
-                style={{ transformOrigin: 'bottom right' }}
-              />
-            </div>
+      {/* Vignette effect */}
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.7)_100%)]" />
+
+      <div className="relative z-10 max-w-2xl px-8">
+        {/* Title */}
+        <div className="text-center mb-12">
+          <div className="text-3xl font-bold text-[#00ff41] tracking-widest mb-2 animate-pulse">
+            ⚠ KSHETRANETRA ⚠
           </div>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-2 h-2 bg-[#00ff41] rounded-full animate-pulse" />
+          <div className="text-sm text-[#ffbf00] tracking-wider uppercase">
+            DEFENSE INTELLIGENCE PLATFORM
           </div>
         </div>
 
-        <div>
-          <h1 className="text-2xl font-black text-[#00ff41] tracking-[0.3em] uppercase">
-            {message}
-            {dots}
-          </h1>
-          <p className="text-xs text-white/30 mt-2 tracking-widest uppercase">{subtitle}</p>
-        </div>
-
-        <div className="w-full">
-          <div className="h-1 bg-white/5 rounded-full overflow-hidden">
+        {/* Boot sequence */}
+        <div className="bg-black border border-[#00ff41]/30 p-6 space-y-3 min-h-48">
+          {bootSequence.map((msg, idx) => (
             <div
-              className="h-full bg-gradient-to-r from-[#00ff41]/50 to-[#00ff41] rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(100, (bootMessages.length / BOOT_SEQUENCE.length) * 100)}%` }}
-            />
-          </div>
-          <div className="flex justify-between mt-1">
-            <span className="text-[9px] text-white/20">
-              {bootMessages.length}/{BOOT_SEQUENCE.length} MODULES
-            </span>
-            <span className="text-[9px] text-[#00ff41]/50">
-              {Math.round((bootMessages.length / BOOT_SEQUENCE.length) * 100)}%
-            </span>
-          </div>
-        </div>
-
-        <div className="text-left bg-black/40 border border-white/5 p-3 rounded max-h-40 overflow-y-auto">
-          {bootMessages.map((msg, i) => (
-            <div key={i} className="text-[10px] text-[#00ff41]/60 leading-relaxed">
-              <span className="text-white/20 mr-2">{String(i + 1).padStart(2, '0')}</span>
-              {msg}
+              key={idx}
+              className="text-[#00ff41] text-sm leading-relaxed animate-fadeIn"
+            >
+              <span className="text-[#ffbf00]">{'>'}</span> {msg}
             </div>
           ))}
-          {bootMessages.length < BOOT_SEQUENCE.length && (
-            <div className="text-[10px] text-[#ffbf00]/40 animate-pulse mt-1">&#9608;</div>
+
+          {/* Blinking cursor */}
+          {bootSequence.length < bootMessages.length && (
+            <div className="flex items-center gap-2 text-[#00ff41]">
+              <span>{'>'}</span>
+              <span className="w-2 h-4 bg-[#00ff41] animate-pulse" />
+            </div>
           )}
         </div>
 
-        <div className="text-[8px] text-white/15 tracking-[0.5em] uppercase">
-          KshetraNetra &bull; Geopolitical Intelligence Platform
+        {/* Progress bar */}
+        <div className="mt-6 border border-[#00ff41]/30 p-2 bg-black/50">
+          <div
+            className="h-1 bg-[#00ff41] transition-all duration-300"
+            style={{
+              width: `${(bootSequence.length / bootMessages.length) * 100}%`,
+            }}
+          />
+        </div>
+
+        <div className="mt-4 text-center text-[10px] text-[#00ff41]/50 tracking-widest">
+          {Math.round((bootSequence.length / bootMessages.length) * 100)}% COMPLETE
         </div>
       </div>
+
+      <style jsx>{`
+        @keyframes fadeIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.3s ease-in;
+        }
+      `}</style>
     </div>
   );
 }

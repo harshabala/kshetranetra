@@ -1,66 +1,61 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 
-type Status = 'connected' | 'disconnected' | 'checking';
+type ConnectionState = 'connected' | 'disconnected' | 'checking';
 
 export default function ConnectionStatus() {
-  const [status, setStatus] = useState<Status>('checking');
-  const [latency, setLatency] = useState<number | null>(null);
-  const [lastCheck, setLastCheck] = useState<string>('--:--:--');
-
-  const checkConnection = useCallback(async () => {
-    setStatus('checking');
-    const start = Date.now();
-    try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/admin/health`,
-        { cache: 'no-store', signal: AbortSignal.timeout(5000) }
-      );
-      if (res.ok) {
-        setStatus('connected');
-        setLatency(Date.now() - start);
-      } else {
-        setStatus('disconnected');
-        setLatency(null);
-      }
-    } catch {
-      setStatus('disconnected');
-      setLatency(null);
-    }
-    setLastCheck(new Date().toLocaleTimeString('en-US', { hour12: false }));
-  }, []);
+  const [status, setStatus] = useState<ConnectionState>('checking');
 
   useEffect(() => {
-    checkConnection();
-    const interval = setInterval(checkConnection, 30000);
-    return () => clearInterval(interval);
-  }, [checkConnection]);
+    const checkConnection = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000'}/health`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(3000),
+        });
+        if (response.ok) {
+          setStatus('connected');
+        } else {
+          setStatus('disconnected');
+        }
+      } catch {
+        setStatus('disconnected');
+      }
+    };
 
-  const statusConfig = {
-    connected: { color: '#00ff41', label: 'ONLINE', dotClass: 'bg-[#00ff41]' },
-    disconnected: { color: '#ff0040', label: 'OFFLINE', dotClass: 'bg-[#ff0040]' },
-    checking: { color: '#ffbf00', label: 'SYNC', dotClass: 'bg-[#ffbf00] animate-pulse' },
+    checkConnection();
+    const interval = setInterval(checkConnection, 10000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const getStatusColor = () => {
+    switch (status) {
+      case 'connected':
+        return 'text-[#00ff41] bg-[#00ff41]/10 border-[#00ff41]/30';
+      case 'disconnected':
+        return 'text-[#ff0040] bg-[#ff0040]/10 border-[#ff0040]/30';
+      case 'checking':
+        return 'text-[#ffbf00] bg-[#ffbf00]/10 border-[#ffbf00]/30 animate-pulse';
+    }
   };
 
-  const cfg = statusConfig[status];
+  const getStatusText = () => {
+    switch (status) {
+      case 'connected':
+        return 'BACKEND ONLINE';
+      case 'disconnected':
+        return 'BACKEND OFFLINE';
+      case 'checking':
+        return 'VERIFYING CONNECTION...';
+    }
+  };
 
   return (
-    <div
-      className="flex items-center gap-2 px-2.5 py-1.5 bg-black/40 border border-white/5 rounded font-mono cursor-pointer hover:border-white/10 transition-colors"
-      onClick={checkConnection}
-      title={`Last check: ${lastCheck}${latency ? ` • ${latency}ms` : ''}\nClick to refresh`}
-    >
-      <div className="relative">
-        <div className={`w-2 h-2 rounded-full ${cfg.dotClass}`} />
-        {status === 'connected' && (
-          <div className="absolute inset-0 w-2 h-2 rounded-full bg-[#00ff41] animate-ping opacity-30" />
-        )}
-      </div>
-      <span className="text-[9px] tracking-widest uppercase" style={{ color: cfg.color }}>
-        {cfg.label}
-      </span>
-      {latency !== null && <span className="text-[8px] text-white/20">{latency}ms</span>}
+    <div className={`fixed top-4 right-4 px-4 py-2 border rounded-sm font-mono text-xs uppercase tracking-widest ${getStatusColor()} z-50 flex items-center gap-2`}>
+      <div className={`w-2 h-2 rounded-full ${status === 'connected' ? 'bg-[#00ff41]' : status === 'disconnected' ? 'bg-[#ff0040]' : 'bg-[#ffbf00]'} ${status === 'checking' ? 'animate-pulse' : ''}`} />
+      {getStatusText()}
     </div>
   );
 }

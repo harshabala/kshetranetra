@@ -1,38 +1,41 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
-from datetime import datetime
-
 
 class UserCreate(BaseModel):
     email: EmailStr
-    password: str = Field(..., min_length=8, max_length=128)
-    display_name: str = Field(..., min_length=1, max_length=100)
-
+    password: str = Field(..., min_length=8)
+    display_name: Optional[str] = None
 
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user_id: str
+    email: str
 
 class UserResponse(BaseModel):
     id: str
     email: str
-    display_name: str
-    role: str
+    display_name: Optional[str]
     is_active: bool
-    created_at: datetime
-    last_login: Optional[datetime] = None
+    role: str
 
     class Config:
         from_attributes = True
 
-
-class TokenResponse(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
-    user: UserResponse
-
-
-class PasswordChange(BaseModel):
+class ChangePasswordRequest(BaseModel):
     current_password: str
-    new_password: str = Field(..., min_length=8, max_length=128)
+    new_password: str = Field(..., min_length=8)
+
+class CurrentUserResponse(BaseModel):
+    id: str
+    email: str
+    display_name: Optional[str]
+    is_active: bool
+    role: str
+
+    class Config:
+        from_attributes = True

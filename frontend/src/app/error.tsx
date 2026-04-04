@@ -10,93 +10,62 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[SYSTEM ERROR]', error);
+    console.error(error);
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center font-mono relative overflow-hidden">
-      <div className="absolute top-[20%] left-0 w-full h-[1px] bg-[#ff0040]/20" />
-      <div className="absolute top-[45%] left-0 w-full h-[1px] bg-[#ff0040]/15" />
-      <div className="absolute top-[73%] left-0 w-full h-[1px] bg-[#ff0040]/10" />
+    <div className="w-full h-screen bg-black flex items-center justify-center font-mono relative overflow-hidden">
+      {/* Scanlines */}
+      <div className="absolute inset-0 pointer-events-none bg-[repeating-linear-gradient(0deg,rgba(255,0,64,0.05)_0px,rgba(255,0,64,0.05)_1px,transparent_1px,transparent_2px)]" />
 
-      <div className="absolute top-6 left-6 w-12 h-12 border-t-2 border-l-2 border-[#ff0040]/40" />
-      <div className="absolute top-6 right-6 w-12 h-12 border-t-2 border-r-2 border-[#ff0040]/40" />
-      <div className="absolute bottom-6 left-6 w-12 h-12 border-b-2 border-l-2 border-[#ff0040]/40" />
-      <div className="absolute bottom-6 right-6 w-12 h-12 border-b-2 border-r-2 border-[#ff0040]/40" />
+      {/* Vignette */}
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]" />
 
-      <div className="relative text-center space-y-8 max-w-2xl px-8">
-        <div className="space-y-2">
-          <div className="inline-block px-4 py-1 bg-[#ff0040]/10 border border-[#ff0040]/30">
-            <span className="text-[10px] text-[#ff0040] tracking-[0.5em] uppercase font-bold animate-pulse">
-              Critical System Error
-            </span>
-          </div>
-          <h1 className="text-4xl font-black text-white/90 tracking-tighter uppercase">
-            System Malfunction
-          </h1>
-          <p className="text-sm text-white/30">
-            An unexpected error has been detected in the operational systems.
-          </p>
+      <div className="relative z-10 text-center max-w-xl">
+        <div className="text-6xl font-bold text-[#ff0040] mb-4 tracking-widest animate-pulse">
+          ⚠ SYSTEM ERROR ⚠
+        </div>
+        <div className="text-lg text-[#ffbf00] mb-4 tracking-wider uppercase">
+          CRITICAL MALFUNCTION DETECTED
         </div>
 
-        <div className="text-left bg-black/60 border border-[#ff0040]/20 p-4 space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-[#ff0040] rounded-full animate-pulse" />
-            <span className="text-[9px] text-[#ff0040] tracking-widest uppercase font-bold">
-              Error Log
-            </span>
-          </div>
-          <div className="bg-black/40 p-3 border border-white/5 overflow-x-auto">
-            <pre className="text-[11px] text-[#ff0040]/70 whitespace-pre-wrap break-all">
-              {error.message || 'Unknown system error'}
-            </pre>
+        {/* Error details box */}
+        <div className="bg-black border border-[#ff0040]/50 p-6 mb-6 text-left">
+          <div className="text-[#ff0040] text-xs font-mono mb-2 uppercase tracking-wider">Error Message</div>
+          <div className="text-white/70 text-sm font-mono break-words mb-4">
+            {error.message || 'An unknown error occurred'}
           </div>
           {error.digest && (
-            <div className="text-[9px] text-white/20">
-              <span className="text-white/30">Error ID:</span> {error.digest}
-            </div>
+            <>
+              <div className="text-[#ff0040] text-xs font-mono mb-2 uppercase tracking-wider">Error ID</div>
+              <div className="text-white/50 text-xs font-mono">{error.digest}</div>
+            </>
           )}
-          <div className="text-[9px] text-white/20">
-            <span className="text-white/30">Timestamp:</span> {new Date().toISOString()}
-          </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-3">
-          <div className="bg-black/40 border border-white/5 p-2 text-center">
-            <div className="text-[7px] text-white/20 tracking-widest uppercase">Core</div>
-            <div className="text-xs text-[#ff0040] font-bold mt-1">FAULT</div>
-          </div>
-          <div className="bg-black/40 border border-white/5 p-2 text-center">
-            <div className="text-[7px] text-white/20 tracking-widest uppercase">Network</div>
-            <div className="text-xs text-[#00ff41] font-bold mt-1">OK</div>
-          </div>
-          <div className="bg-black/40 border border-white/5 p-2 text-center">
-            <div className="text-[7px] text-white/20 tracking-widest uppercase">Database</div>
-            <div className="text-xs text-[#00ff41] font-bold mt-1">OK</div>
-          </div>
-          <div className="bg-black/40 border border-white/5 p-2 text-center">
-            <div className="text-[7px] text-white/20 tracking-widest uppercase">Recovery</div>
-            <div className="text-xs text-[#ffbf00] font-bold mt-1">READY</div>
-          </div>
+        <div className="text-white/50 text-xs mb-8 leading-relaxed">
+          A critical system failure has occurred. Please contact your intelligence officer for assistance.
         </div>
 
-        <div className="flex items-center justify-center gap-4">
+        <div className="space-y-3">
           <button
-            onClick={reset}
-            className="px-6 py-3 bg-[#00ff41]/10 border border-[#00ff41]/30 text-[#00ff41] text-sm font-bold uppercase tracking-widest hover:bg-[#00ff41]/20 transition-colors"
+            onClick={() => reset()}
+            className="block w-full px-6 py-3 bg-[#ff0040]/10 border border-[#ff0040]/50 text-[#ff0040] hover:bg-[#ff0040]/20 transition-colors uppercase text-sm tracking-wider"
           >
             Reinitialize System
           </button>
           <a
             href="/dashboard"
-            className="px-6 py-3 bg-white/5 border border-white/10 text-white/50 text-sm font-bold uppercase tracking-widest hover:bg-white/10 transition-colors"
+            className="block px-6 py-3 bg-[#00ff41]/10 border border-[#00ff41]/50 text-[#00ff41] hover:bg-[#00ff41]/20 transition-colors uppercase text-sm tracking-wider"
           >
-            Return to Base
+            Return to Dashboard
           </a>
         </div>
 
-        <div className="text-[8px] text-white/10 tracking-[0.5em] uppercase">
-          KshetraNetra Error Recovery Protocol
+        <div className="mt-8 text-[10px] text-white/20 space-y-1">
+          <div>TIMESTAMP: {new Date().toISOString()}</div>
+          <div>STATUS: CRITICAL</div>
+          <div>ACTION: MANUAL INTERVENTION REQUIRED</div>
         </div>
       </div>
     </div>
