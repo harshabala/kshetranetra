@@ -1,7 +1,7 @@
 """add scenario_change_logs table
 
 Revision ID: 20260322_0009
-Revises: 20260322_0007
+Revises: 20260322_0008
 Create Date: 2026-03-22 00:09:00.000000
 """
 
@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 # revision identifiers, used by Alembic.
 revision = "20260322_0009"
-down_revision = "20260322_0007"
+down_revision = "20260322_0008"
 branch_labels = None
 depends_on = None
 
