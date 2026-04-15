@@ -9,7 +9,9 @@ from app.config import settings
 from app.database import SessionLocal
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
+from app.models.user import User
 from app.schemas.simulation import SimulationStartControl
+from app.services.auth_service import AuthService
 from app.services.map_layer_extractor import extract_map_layers
 from app.services.simulation_runner import normalize_run_profile
 from app.services.playback import normalize_step_payload
@@ -19,15 +21,71 @@ from app.services.changelog import record_change
 from app.services.world_state_builder import WorldStateBuilder
 
 
+async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | None:
+    token = websocket.query_params.get("token")
+    if not token:
+        await websocket.send_json(
+            {"type": "error", "message": "Authentication required"}
+        )
+        await websocket.close(code=4001)
+        return None
+
+    payload = AuthService.decode_access_token(token)
+    if not payload:
+        await websocket.send_json({"type": "error", "message": "Invalid token"})
+        await websocket.close(code=4001)
+        return None
+
+    user_id = payload.get("sub")
+    if not user_id:
+        await websocket.send_json({"type": "error", "message": "Invalid token payload"})
+        await websocket.close(code=4001)
+        return None
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user or not user.is_active:
+        await websocket.send_json(
+            {"type": "error", "message": "User not found or inactive"}
+        )
+        await websocket.close(code=4001)
+        return None
+
+    return user
+
+
 async def simulation_websocket(websocket: WebSocket, scenario_id: str):
     await websocket.accept()
     db = SessionLocal()
 
     try:
-        scenario = db.get(Scenario, uuid.UUID(scenario_id))
+        user = await _authenticate_websocket(websocket, db)
+        if not user:
+            return
+
+        try:
+            scenario_uuid = uuid.UUID(scenario_id)
+        except ValueError:
+            await websocket.send_json(
+                {"type": "error", "message": "Invalid scenario id"}
+            )
+            await websocket.close(code=4400)
+            return
+
+        scenario = db.get(Scenario, scenario_uuid)
         if not scenario:
-            await websocket.send_json({"type": "error", "message": "Scenario not found"})
-            await websocket.close()
+            await websocket.send_json(
+                {"type": "error", "message": "Scenario not found"}
+            )
+            await websocket.close(code=4004)
+            return
+
+        if (
+            scenario.user_id
+            and str(scenario.user_id) != str(user.id)
+            and user.role != "admin"
+        ):
+            await websocket.send_json({"type": "error", "message": "Not authorized"})
+            await websocket.close(code=4003)
             return
 
         stored_snapshot = dict(scenario.world_state_snapshot or {})
@@ -37,22 +95,56 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
 
         if config and scenario.status in {"ready", "running"}:
             world_state = _strip_snapshot_metadata(stored_snapshot)
-            await websocket.send_json({"type": "enrichment_complete", "world_state_summary": {
-                "actors": [a["country"]["name"] for a in world_state.get("actors", [])],
-                "total_forces": sum(len(a.get("forces", [])) for a in world_state.get("actors", [])),
-            }})
+            await websocket.send_json(
+                {
+                    "type": "enrichment_complete",
+                    "world_state_summary": {
+                        "actors": [
+                            a["country"]["name"] for a in world_state.get("actors", [])
+                        ],
+                        "total_forces": sum(
+                            len(a.get("forces", []))
+                            for a in world_state.get("actors", [])
+                        ),
+                    },
+                }
+            )
         else:
-            await websocket.send_json({"type": "enrichment_step", "step": "parsing", "detail": "Parsing scenario prompt..."})
+            await websocket.send_json(
+                {
+                    "type": "enrichment_step",
+                    "step": "parsing",
+                    "detail": "Parsing scenario prompt...",
+                }
+            )
             config = parser.parse(scenario.prompt_text)
 
             if not config.get("valid", True):
-                await websocket.send_json({"type": "error", "message": config.get("reason", "Invalid scenario"), "recoverable": False})
+                await websocket.send_json(
+                    {
+                        "type": "error",
+                        "message": config.get("reason", "Invalid scenario"),
+                        "recoverable": False,
+                    }
+                )
                 await websocket.close()
                 return
 
-            await websocket.send_json({"type": "enrichment_step", "step": "parsed", "detail": f"{len(config['countries'])} actors identified"})
+            await websocket.send_json(
+                {
+                    "type": "enrichment_step",
+                    "step": "parsed",
+                    "detail": f"{len(config['countries'])} actors identified",
+                }
+            )
 
-            await websocket.send_json({"type": "enrichment_step", "step": "building_world_state", "detail": "Loading forces and geography..."})
+            await websocket.send_json(
+                {
+                    "type": "enrichment_step",
+                    "step": "building_world_state",
+                    "detail": "Loading forces and geography...",
+                }
+            )
             builder = WorldStateBuilder(db)
             world_state = builder.build(config)
 
@@ -64,14 +156,21 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
             scenario.status = "ready"
             db.commit()
 
-        world_state = _strip_snapshot_metadata(dict(scenario.world_state_snapshot or world_state))
+        world_state = _strip_snapshot_metadata(
+            dict(scenario.world_state_snapshot or world_state)
+        )
         branch_context = (scenario.world_state_snapshot or {}).get("_branch")
 
         # Phase 3: Send briefing
-        await websocket.send_json({"type": "briefing", "data": {
-            "config": config,
-            "world_state": world_state,
-        }})
+        await websocket.send_json(
+            {
+                "type": "briefing",
+                "data": {
+                    "config": config,
+                    "world_state": world_state,
+                },
+            }
+        )
 
         # Wait for client to send "start" command
         run_profile = {"tempo": "balanced", "intensity": "balanced"}
@@ -100,24 +199,35 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
         db.refresh(run)
 
         runner = SimulationRunner()
-        total_steps = _scaled_time_horizon(config.get("time_horizon_days", 30), run_profile["tempo"])
-        previous_events = [normalize_step_payload(step) for step in (branch_context or {}).get("previous_steps", [])]
+        total_steps = _scaled_time_horizon(
+            config.get("time_horizon_days", 30), run_profile["tempo"]
+        )
+        previous_events = [
+            normalize_step_payload(step)
+            for step in (branch_context or {}).get("previous_steps", [])
+        ]
         branch_from_step = int((branch_context or {}).get("branch_from_step", 0))
         start_step = branch_from_step + 1 if previous_events else 1
 
         if previous_events:
             for step in previous_events:
-                await websocket.send_json({"type": "simulation_event", "data": step, "historical": True})
+                await websocket.send_json(
+                    {"type": "simulation_event", "data": step, "historical": True}
+                )
 
         if total_steps < start_step:
             total_steps = start_step + 5
 
         for step in range(start_step, total_steps + 1):
-            step_result = runner.run_step(world_state, step, previous_events, run_profile)
+            step_result = runner.run_step(
+                world_state, step, previous_events, run_profile
+            )
 
             for event_data in step_result.get("events", []):
                 location = event_data.get("location")
-                location_wkt = f"POINT({location['lng']} {location['lat']})" if location else None
+                location_wkt = (
+                    f"POINT({location['lng']} {location['lat']})" if location else None
+                )
 
                 db_event = SimulationEvent(
                     run_id=run.id,
@@ -141,16 +251,32 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
         run.completed_at = datetime.now(timezone.utc)
         run.outcome_summary = step_result.get("state_update", {})
         scenario.status = "complete"
-        event_count = db.query(SimulationEvent).filter(SimulationEvent.run_id == run.id).count()
-        record_change(db, scenario.id, "simulation_completed", f"Simulation completed with {event_count} events", {"run_id": str(run.id), "total_steps": total_steps})
+        event_count = (
+            db.query(SimulationEvent).filter(SimulationEvent.run_id == run.id).count()
+        )
+        record_change(
+            db,
+            scenario.id,
+            "simulation_completed",
+            f"Simulation completed with {event_count} events",
+            {"run_id": str(run.id), "total_steps": total_steps},
+        )
         db.commit()
 
-        await websocket.send_json({"type": "simulation_complete", "outcome_summary": run.outcome_summary, "run_id": str(run.id)})
+        await websocket.send_json(
+            {
+                "type": "simulation_complete",
+                "outcome_summary": run.outcome_summary,
+                "run_id": str(run.id),
+            }
+        )
 
     except WebSocketDisconnect:
         pass
     except Exception as e:
-        await websocket.send_json({"type": "error", "message": str(e), "recoverable": False})
+        await websocket.send_json(
+            {"type": "error", "message": str(e), "recoverable": False}
+        )
     finally:
         db.close()
 

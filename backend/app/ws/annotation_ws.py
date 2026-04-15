@@ -2,15 +2,65 @@ import json
 import uuid
 from collections import defaultdict
 
-from fastapi import WebSocket, WebSocketDisconnect
+from fastapi import WebSocket, WebSocketDisconnect, WebSocketException
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.models.annotation import MapAnnotation
 from app.models.drawing import MapDrawing
+from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
+from app.models.user import User
 from app.schemas.annotation import AnnotationResponse
 from app.schemas.drawing import DrawingResponse
+from app.services.auth_service import AuthService
+
+
+async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | None:
+    token = websocket.query_params.get("token")
+    if not token:
+        await websocket.send_json(
+            {"type": "error", "message": "Authentication required"}
+        )
+        await websocket.close(code=4001)
+        return None
+
+    payload = AuthService.decode_access_token(token)
+    if not payload:
+        await websocket.send_json({"type": "error", "message": "Invalid token"})
+        await websocket.close(code=4001)
+        return None
+
+    user_id = payload.get("sub")
+    if not user_id:
+        await websocket.send_json({"type": "error", "message": "Invalid token payload"})
+        await websocket.close(code=4001)
+        return None
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user or not user.is_active:
+        await websocket.send_json(
+            {"type": "error", "message": "User not found or inactive"}
+        )
+        await websocket.close(code=4001)
+        return None
+
+    return user
+
+
+def _check_run_ownership_for_websocket(
+    run: SimulationRun, user: User, db: Session
+) -> bool:
+    scenario = db.get(Scenario, run.scenario_id)
+    if not scenario:
+        return False
+    if (
+        scenario.user_id
+        and str(scenario.user_id) != str(user.id)
+        and user.role != "admin"
+    ):
+        return False
+    return True
 
 
 class AnnotationConnectionManager:
@@ -33,7 +83,9 @@ class AnnotationConnectionManager:
     def client_count(self, run_id: str) -> int:
         return len(self.rooms.get(run_id, []))
 
-    async def broadcast(self, run_id: str, message: dict, exclude: WebSocket | None = None):
+    async def broadcast(
+        self, run_id: str, message: dict, exclude: WebSocket | None = None
+    ):
         clients = list(self.rooms.get(run_id, []))
         payload = json.dumps(message)
         disconnected: list[WebSocket] = []
@@ -73,16 +125,43 @@ VALID_DRAWING_TYPES = {"polygon", "polyline", "rectangle", "circle"}
 
 async def annotation_websocket(websocket: WebSocket, run_id: str):
     """Handle annotation WebSocket connections for real-time sync."""
-    await annotation_manager.connect(run_id, websocket)
     db: Session = SessionLocal()
 
     try:
-        # Notify all clients about the new user
+        user = await _authenticate_websocket(websocket, db)
+        if not user:
+            return
+
+        try:
+            run_uuid = uuid.UUID(run_id)
+        except ValueError:
+            await websocket.send_json(
+                {"type": "error", "message": "Invalid run id"}
+            )
+            await websocket.close(code=4400)
+            return
+
+        run = db.get(SimulationRun, run_uuid)
+        if not run:
+            await websocket.send_json({"type": "error", "message": "Run not found"})
+            await websocket.close(code=4004)
+            return
+
+        if not _check_run_ownership_for_websocket(run, user, db):
+            await websocket.send_json({"type": "error", "message": "Not authorized"})
+            await websocket.close(code=4003)
+            return
+
+        await annotation_manager.connect(run_id, websocket)
+
         count = annotation_manager.client_count(run_id)
-        await annotation_manager.broadcast(run_id, {
-            "type": "user_joined",
-            "count": count,
-        })
+        await annotation_manager.broadcast(
+            run_id,
+            {
+                "type": "user_joined",
+                "count": count,
+            },
+        )
 
         while True:
             raw = await websocket.receive_text()
@@ -92,12 +171,7 @@ async def annotation_websocket(websocket: WebSocket, run_id: str):
             if msg_type == "add_annotation":
                 data = msg.get("data", {})
 
-                # Validate run exists
-                run = db.get(SimulationRun, uuid.UUID(run_id))
-                if not run:
-                    await websocket.send_json({"type": "error", "message": "Run not found"})
-                    continue
-
+                # run_id already validated as a UUID at the top of this handler
                 annotation = MapAnnotation(
                     run_id=uuid.UUID(run_id),
                     latitude=data.get("lat", 0),
@@ -115,42 +189,51 @@ async def annotation_websocket(websocket: WebSocket, run_id: str):
 
                 annotation_dict = _annotation_to_dict(annotation)
 
-                # Broadcast to all clients including sender
-                await annotation_manager.broadcast(run_id, {
-                    "type": "annotation_added",
-                    "annotation": annotation_dict,
-                })
+                await annotation_manager.broadcast(
+                    run_id,
+                    {
+                        "type": "annotation_added",
+                        "annotation": annotation_dict,
+                    },
+                )
 
             elif msg_type == "delete_annotation":
                 annotation_id = msg.get("annotation_id")
                 if not annotation_id:
                     continue
 
-                annotation = db.get(MapAnnotation, uuid.UUID(annotation_id))
+                try:
+                    annotation_uuid = uuid.UUID(annotation_id)
+                except ValueError:
+                    await websocket.send_json(
+                        {"type": "error", "message": "Invalid annotation id"}
+                    )
+                    continue
+
+                annotation = db.get(MapAnnotation, annotation_uuid)
                 if annotation and str(annotation.run_id) == run_id:
                     db.delete(annotation)
                     db.commit()
 
-                    # Broadcast to all clients including sender
-                    await annotation_manager.broadcast(run_id, {
-                        "type": "annotation_deleted",
-                        "annotation_id": annotation_id,
-                    })
+                    await annotation_manager.broadcast(
+                        run_id,
+                        {
+                            "type": "annotation_deleted",
+                            "annotation_id": annotation_id,
+                        },
+                    )
 
             elif msg_type == "add_drawing":
                 data = msg.get("data", {})
 
-                # Validate run exists
-                run = db.get(SimulationRun, uuid.UUID(run_id))
-                if not run:
-                    await websocket.send_json({"type": "error", "message": "Run not found"})
-                    continue
-
                 drawing_type = data.get("drawing_type", "")
                 if drawing_type not in VALID_DRAWING_TYPES:
-                    await websocket.send_json({"type": "error", "message": "Invalid drawing_type"})
+                    await websocket.send_json(
+                        {"type": "error", "message": "Invalid drawing_type"}
+                    )
                     continue
 
+                # run_id already validated as a UUID at the top of this handler
                 drawing = MapDrawing(
                     run_id=uuid.UUID(run_id),
                     drawing_type=drawing_type,
@@ -167,25 +250,39 @@ async def annotation_websocket(websocket: WebSocket, run_id: str):
 
                 drawing_dict = _drawing_to_dict(drawing)
 
-                await annotation_manager.broadcast(run_id, {
-                    "type": "drawing_added",
-                    "drawing": drawing_dict,
-                })
+                await annotation_manager.broadcast(
+                    run_id,
+                    {
+                        "type": "drawing_added",
+                        "drawing": drawing_dict,
+                    },
+                )
 
             elif msg_type == "delete_drawing":
                 drawing_id = msg.get("drawing_id")
                 if not drawing_id:
                     continue
 
-                drawing = db.get(MapDrawing, uuid.UUID(drawing_id))
+                try:
+                    drawing_uuid = uuid.UUID(drawing_id)
+                except ValueError:
+                    await websocket.send_json(
+                        {"type": "error", "message": "Invalid drawing id"}
+                    )
+                    continue
+
+                drawing = db.get(MapDrawing, drawing_uuid)
                 if drawing and str(drawing.run_id) == run_id:
                     db.delete(drawing)
                     db.commit()
 
-                    await annotation_manager.broadcast(run_id, {
-                        "type": "drawing_deleted",
-                        "drawing_id": drawing_id,
-                    })
+                    await annotation_manager.broadcast(
+                        run_id,
+                        {
+                            "type": "drawing_deleted",
+                            "drawing_id": drawing_id,
+                        },
+                    )
 
     except WebSocketDisconnect:
         pass
@@ -195,9 +292,11 @@ async def annotation_websocket(websocket: WebSocket, run_id: str):
         annotation_manager.disconnect(run_id, websocket)
         db.close()
 
-        # Notify remaining clients about the departure
         count = annotation_manager.client_count(run_id)
-        await annotation_manager.broadcast(run_id, {
-            "type": "user_left",
-            "count": count,
-        })
+        await annotation_manager.broadcast(
+            run_id,
+            {
+                "type": "user_left",
+                "count": count,
+            },
+        )
