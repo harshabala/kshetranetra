@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -14,12 +14,19 @@ VALID_DRAWING_TYPES = {"polygon", "polyline", "rectangle", "circle"}
 
 
 @router.get("/runs/{run_id}/drawings", response_model=list[DrawingResponse])
-def list_drawings(run_id: UUID, db: Session = Depends(get_db)):
+def list_drawings(
+    run_id: UUID,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
     """List all drawings for a simulation run."""
     drawings = (
         db.query(MapDrawing)
         .filter(MapDrawing.run_id == run_id)
         .order_by(MapDrawing.created_at)
+        .offset(skip)
+        .limit(limit)
         .all()
     )
     return drawings

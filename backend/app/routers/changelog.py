@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -38,7 +38,11 @@ class ChangeLogEntryResponse(BaseModel):
     "/scenarios/{scenario_id}/history",
     response_model=list[ChangeLogEntryResponse],
 )
-def get_history(scenario_id: UUID, limit: int = 50, db: Session = Depends(get_db)):
+def get_history(
+    scenario_id: UUID,
+    limit: int = Query(50, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
     """Return the change history for a scenario, newest first."""
     scenario = db.get(Scenario, scenario_id)
     if not scenario:

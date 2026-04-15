@@ -3,7 +3,7 @@ import json
 import re
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
@@ -148,11 +148,21 @@ def get_run(run_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/runs/{run_id}/events", response_model=list[SimulationEventResponse])
-def get_events(run_id: UUID, from_step: int = 0, db: Session = Depends(get_db)):
+def get_events(
+    run_id: UUID,
+    from_step: int = 0,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
     events = (
         db.query(SimulationEvent)
-        .filter(SimulationEvent.run_id == run_id, SimulationEvent.step_number >= from_step)
+        .filter(
+            SimulationEvent.run_id == run_id, SimulationEvent.step_number >= from_step
+        )
         .order_by(SimulationEvent.step_number)
+        .offset(skip)
+        .limit(limit)
         .all()
     )
     return [serialize_simulation_event(event) for event in events]
@@ -514,7 +524,9 @@ def export_run_replay(run_id: UUID, db: Session = Depends(get_db)):
         for actor in actors:
             if isinstance(actor, dict):
                 country_info = actor.get("country", {})
-                name = country_info.get("name") if isinstance(country_info, dict) else None
+                name = (
+                    country_info.get("name") if isinstance(country_info, dict) else None
+                )
                 if name:
                     countries.append(name)
 
@@ -522,13 +534,15 @@ def export_run_replay(run_id: UUID, db: Session = Depends(get_db)):
     replay_events = []
     for ev in events:
         data = ev.data or {}
-        replay_events.append({
-            "step_number": ev.step_number,
-            "sim_time": ev.sim_time,
-            "event_type": ev.event_type,
-            "description": ev.description,
-            "actors": data.get("actors", []),
-        })
+        replay_events.append(
+            {
+                "step_number": ev.step_number,
+                "sim_time": ev.sim_time,
+                "event_type": ev.event_type,
+                "description": ev.description,
+                "actors": data.get("actors", []),
+            }
+        )
 
     events_json = json.dumps(replay_events, default=str)
     slug = _slugify(scenario.prompt_text)
