@@ -1,7 +1,7 @@
 """add users table for authentication
 
 Revision ID: 20260405_0002
-Revises: 20260322_0001
+Revises: 20260322_0009
 Create Date: 2026-04-05 00:00:00.000000
 """
 
