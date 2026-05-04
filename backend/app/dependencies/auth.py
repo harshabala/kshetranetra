@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from typing import Optional
 from sqlalchemy.orm import Session
@@ -48,23 +48,27 @@ async def get_current_user(
     return user
 
 async def get_optional_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security) if False else None,
+    request: Request = Depends(),
     db: Session = Depends(get_db)
 ) -> Optional[User]:
     """Get the current user if authenticated, otherwise return None."""
-    if credentials is None:
+    authorization = request.headers.get("Authorization")
+    if not authorization:
         return None
-    
-    token = credentials.credentials
+
+    parts = authorization.split(None, 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1]:
+        return None
+
+    token = parts[1]
     payload = AuthService.decode_access_token(token)
-    
     if payload is None:
         return None
-    
+
     user_id: str = payload.get("sub")
     if user_id is None:
         return None
-    
+
     user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
     return user
 

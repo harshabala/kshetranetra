@@ -21,8 +21,9 @@ class DrawingCreate(BaseModel):
     def validate_coords(self):
         if self.drawing_type in ("polygon", "polyline"):
             coords = self.coordinates
-            if not isinstance(coords, list) or len(coords) < 2:
-                raise ValueError("Polygon/polyline requires at least 2 points")
+            min_points = 3 if self.drawing_type == "polygon" else 2
+            if not isinstance(coords, list) or len(coords) < min_points:
+                raise ValueError(f"{self.drawing_type} requires at least {min_points} points")
             for point in coords:
                 if not isinstance(point, list) or len(point) != 2:
                     raise ValueError("Each point must be [lat, lng]")

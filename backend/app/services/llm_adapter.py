@@ -50,8 +50,9 @@ class LLMAdapter:
             content = response.choices[0].message.content
             return json.loads(content)
         except json.JSONDecodeError as e:
+            content_str = content if 'content' in locals() else "<no response>"
             raise ValueError(
-                f"Failed to get valid JSON from LLM. Raw response: {content[:200]}"
+                f"Failed to get valid JSON from LLM. Raw response: {content_str[:200]}"
             )
         except litellm.exceptions.Timeout as e:
             raise TimeoutError(f"LLM request timed out after {self.timeout}s: {e}")

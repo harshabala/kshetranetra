@@ -42,13 +42,19 @@ export async function fetchApi<T>(
   }
 }
 
-export async function postApi<T>(endpoint: string, body: any): Promise<T> {
+export async function postApi<T>(endpoint: string, body: any, options: RequestInit = {}): Promise<T> {
   try {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
     const res = await fetch(`${API_BASE}${endpoint}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
       body: JSON.stringify(body || {}),
       cache: 'no-store',
+      ...options,
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
     return res.json();
@@ -58,11 +64,17 @@ export async function postApi<T>(endpoint: string, body: any): Promise<T> {
   }
 }
 
-export async function deleteApi<T>(endpoint: string): Promise<T> {
+export async function deleteApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   try {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
     const res = await fetch(`${API_BASE}${endpoint}`, {
       method: 'DELETE',
+      headers: {
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
       cache: 'no-store',
+      ...options,
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
     return res.json();
@@ -197,8 +209,12 @@ export const getBases = () =>
   fetchApi<MilitaryBase[]>('/api/bases');
 
 // Comparison
-export const compareRuns = (runIds: string[]) =>
-  fetchApi<BranchComparisonResponse>(`/api/runs/compare?run_a=${runIds[0]}&run_b=${runIds[1]}`);
+export const compareRuns = (runIds: string[]) => {
+  if (!runIds || runIds.length < 2) {
+    throw new Error('compareRuns requires at least 2 run IDs');
+  }
+  return fetchApi<BranchComparisonResponse>(`/api/runs/compare?run_a=${runIds[0]}&run_b=${runIds[1]}`);
+};
 
 // Scenario History
 export const getScenarioHistory = (scenarioId: string) =>
