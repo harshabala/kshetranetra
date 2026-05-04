@@ -40,7 +40,7 @@ const TurnTimeline = ({ turns, currentTurn }: { turns: any[], currentTurn: numbe
             key={i} 
             className={`h-8 flex-1 flex items-center justify-center text-xs border transition-colors ${
               isPast ? 'bg-cyan-900/30 border-cyan-500/30 text-cyan-500/50' :
-              isCurrent ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-[0_0_10px_theme(colors.cyan.500/20)]' :
+              isCurrent ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300 border border-cyan-500/30' :
               'bg-black/20 border-white/5 text-white/20'
             }`}
           >
@@ -68,7 +68,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
       {/* Top bar */}
       <div className="flex justify-between items-center p-3 border-b border-white/10 bg-black text-sm shrink-0">
         <div className="font-bold text-cyan-500 tracking-widest uppercase flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse" />
+          <div className="w-2 h-2 bg-cyan-500 animate-pulse" />
           {scenario.title || 'UNKNOWN SCENARIO'}
         </div>
         <div className="text-white/40 flex items-center gap-6 text-xs uppercase tracking-widest">

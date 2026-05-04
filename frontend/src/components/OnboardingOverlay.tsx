@@ -89,7 +89,7 @@ export default function OnboardingOverlay() {
             <button
               key={i}
               onClick={() => goTo(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
+              className={`h-1.5 transition-all duration-300 ${
                 i === step
                   ? "w-6 bg-kn-info"
                   : i < step

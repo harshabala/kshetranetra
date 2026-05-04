@@ -11,12 +11,14 @@ from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal, get_db
+from app.dependencies.auth import get_admin_user
 from app.models.annotation import MapAnnotation
 from app.models.chat import ChatMessage, UserNote
 from app.models.ingestion import DataIngestionLog
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
+from app.models.user import User
 from app.services.enrichment_scheduler import VALID_SOURCES, run_refresh
 from fastapi import Response
 from uuid import UUID
@@ -57,7 +59,10 @@ def _run_refresh_in_background(source: str | None) -> None:
 
 
 @router.post("/refresh", response_model=RefreshResponse)
-def trigger_full_refresh(background_tasks: BackgroundTasks):
+def trigger_full_refresh(
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_admin_user),
+):
     """Queue a full enrichment refresh (World Bank + news + conflict)."""
     now = datetime.now(UTC).isoformat()
     background_tasks.add_task(_run_refresh_in_background, None)
@@ -65,7 +70,11 @@ def trigger_full_refresh(background_tasks: BackgroundTasks):
 
 
 @router.post("/refresh/{source}", response_model=RefreshResponse)
-def trigger_source_refresh(source: str, background_tasks: BackgroundTasks):
+def trigger_source_refresh(
+    source: str,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_admin_user),
+):
     """Queue an enrichment refresh for a specific source."""
     if source not in VALID_SOURCES:
         raise HTTPException(
@@ -78,9 +87,11 @@ def trigger_source_refresh(source: str, background_tasks: BackgroundTasks):
 
 
 @router.get("/ingestion-status", response_model=list[IngestionLogEntry])
-def get_ingestion_status(db: Session = Depends(get_db)):
+def get_ingestion_status(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_admin_user),
+):
     """Return the latest ingestion log entry per source."""
-    # Get the most recent log entries, up to 50
     logs = (
         db.query(DataIngestionLog)
         .order_by(desc(DataIngestionLog.last_pulled_at))
@@ -88,7 +99,6 @@ def get_ingestion_status(db: Session = Depends(get_db)):
         .all()
     )
 
-    # Deduplicate to latest per source
     seen: dict[str, DataIngestionLog] = {}
     for log in logs:
         if log.source not in seen:
@@ -108,7 +118,11 @@ def get_ingestion_status(db: Session = Depends(get_db)):
 
 
 @router.post("/scenarios/bulk-delete", status_code=204)
-def bulk_delete_scenarios(body: BulkDeleteScenarios, db: Session = Depends(get_db)):
+def bulk_delete_scenarios(
+    body: BulkDeleteScenarios,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_admin_user),
+):
     """Bulk delete scenarios and their cascaded dependencies.
 
     Cascade order (children first):
@@ -126,23 +140,45 @@ def bulk_delete_scenarios(body: BulkDeleteScenarios, db: Session = Depends(get_d
 
         if run_ids:
             # Delete all tables with FK to simulation_runs.id
-            db.query(MapAnnotation).filter(MapAnnotation.run_id.in_(run_ids)).delete(synchronize_session=False)
-            db.query(ForcePosition).filter(ForcePosition.run_id.in_(run_ids)).delete(synchronize_session=False)
-            db.query(SupplyLine).filter(SupplyLine.run_id.in_(run_ids)).delete(synchronize_session=False)
-            db.query(AirDefenseZone).filter(AirDefenseZone.run_id.in_(run_ids)).delete(synchronize_session=False)
-            db.query(SimulationEvent).filter(SimulationEvent.run_id.in_(run_ids)).delete(synchronize_session=False)
-            db.query(ChatMessage).filter(ChatMessage.run_id.in_(run_ids)).delete(synchronize_session=False)
+            db.query(MapAnnotation).filter(MapAnnotation.run_id.in_(run_ids)).delete(
+                synchronize_session=False
+            )
+            db.query(ForcePosition).filter(ForcePosition.run_id.in_(run_ids)).delete(
+                synchronize_session=False
+            )
+            db.query(SupplyLine).filter(SupplyLine.run_id.in_(run_ids)).delete(
+                synchronize_session=False
+            )
+            db.query(AirDefenseZone).filter(AirDefenseZone.run_id.in_(run_ids)).delete(
+                synchronize_session=False
+            )
+            db.query(SimulationEvent).filter(
+                SimulationEvent.run_id.in_(run_ids)
+            ).delete(synchronize_session=False)
+            db.query(ChatMessage).filter(ChatMessage.run_id.in_(run_ids)).delete(
+                synchronize_session=False
+            )
             # UserNote has nullable run_id FK — clean those up before deleting runs
-            db.query(UserNote).filter(UserNote.run_id.in_(run_ids)).delete(synchronize_session=False)
-            db.query(SimulationRun).filter(SimulationRun.scenario_id.in_(body.scenario_ids)).delete(synchronize_session=False)
+            db.query(UserNote).filter(UserNote.run_id.in_(run_ids)).delete(
+                synchronize_session=False
+            )
+            db.query(SimulationRun).filter(
+                SimulationRun.scenario_id.in_(body.scenario_ids)
+            ).delete(synchronize_session=False)
 
         # Delete remaining scenario-level children
-        db.query(UserNote).filter(UserNote.scenario_id.in_(body.scenario_ids)).delete(synchronize_session=False)
-        db.query(Scenario).filter(Scenario.id.in_(body.scenario_ids)).delete(synchronize_session=False)
+        db.query(UserNote).filter(UserNote.scenario_id.in_(body.scenario_ids)).delete(
+            synchronize_session=False
+        )
+        db.query(Scenario).filter(Scenario.id.in_(body.scenario_ids)).delete(
+            synchronize_session=False
+        )
         db.commit()
     except Exception:
         db.rollback()
         logger.exception("bulk-delete failed")
-        raise HTTPException(status_code=500, detail="Bulk delete failed due to an internal error.")
+        raise HTTPException(
+            status_code=500, detail="Bulk delete failed due to an internal error."
+        )
 
     return Response(status_code=204)

@@ -57,7 +57,7 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
   const healthColors = { GREEN: 'text-green-400', AMBER: 'text-amber-400', RED: 'text-red-400' };
 
   return (
-    <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden font-mono">
+    <div className="bg-[#0A0A0F] border border-slate-800 overflow-hidden font-mono">
       {/* Header */}
       <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex items-center justify-between">
         <div>
@@ -108,7 +108,7 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
               return (
                 <g key={i}>
                   <text x={0} y={y + 14} fill={phase.status === 'active' ? '#06b6d4' : '#64748b'} fontSize="8" fontFamily="monospace" fontWeight="bold">{phase.name}</text>
-                  <rect x={x} y={y} width={w} height={20} rx={3} fill={PHASE_COLORS[phase.status]} opacity={phase.status === 'planned' ? 0.3 : 0.6}
+                  <rect x={x} y={y} width={w} height={20} fill={PHASE_COLORS[phase.status]} opacity={phase.status === 'planned' ? 0.3 : 0.6}
                     stroke={phase.status === 'active' ? '#06b6d4' : 'none'} strokeWidth="1" />
                   <text x={x + w / 2} y={y + 13} textAnchor="middle" fill="#e2e8f0" fontSize="7" fontFamily="monospace" fontWeight="bold">
                     D{phase.start_day}-D{phase.end_day}
@@ -124,7 +124,7 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
           <span className="text-[8px] text-slate-600 font-black uppercase tracking-widest block mb-2">Phase Objectives</span>
           <div className="space-y-2">
             {campaign.phases.map((phase, i) => (
-              <div key={i} className={`p-2 border rounded ${phase.status === 'active' ? 'border-cyan-800/50 bg-cyan-950/10' : 'border-slate-800'}`}>
+              <div key={i} className={`p-2 border hud-panel ${phase.status === 'active' ? 'border-cyan-800/50 bg-cyan-950/10' : 'border-slate-800'}`}>
                 <span className={`text-[8px] font-black uppercase block mb-1 ${phase.status === 'active' ? 'text-cyan-400' : 'text-slate-600'}`}>{phase.name}</span>
                 <div className="space-y-0.5">
                   {phase.objectives.map((obj, j) => (
@@ -155,7 +155,7 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
           <span className="text-[8px] text-slate-600 font-black uppercase tracking-widest block mb-2">Daily Log</span>
           <div className="max-h-48 overflow-y-auto space-y-1">
             {campaign.daily_log.slice().reverse().map((entry, i) => (
-              <div key={i} className="flex gap-2 text-[8px] p-1.5 bg-slate-900/20 rounded">
+              <div key={i} className="flex gap-2 text-[8px] p-1.5 bg-slate-900/20 hud-data">
                 <span className="text-cyan-600 font-black shrink-0 w-8">D{entry.day}</span>
                 <span className="text-slate-400">{entry.entry}</span>
               </div>

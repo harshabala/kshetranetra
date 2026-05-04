@@ -1,11 +1,30 @@
-from pydantic import ConfigDict
+import os
+from pydantic import ConfigDict, field_validator
 from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
     model_config = ConfigDict(env_file=".env")
 
-    database_url: str = "postgresql://kn_user:kn_dev_password@localhost:5432/kshetranetra"
+    database_url: str | None = None
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def validate_database_url(cls, v):
+        if v:
+            return v
+        user = os.getenv("DB_USER", "")
+        password = os.getenv("DB_PASSWORD", "")
+        host = os.getenv("DB_HOST", "localhost")
+        port = os.getenv("DB_PORT", "5432")
+        name = os.getenv("DB_NAME", "kshetranetra")
+        if not user or not password:
+            raise ValueError(
+                "Database credentials required. Set DB_USER, DB_PASSWORD environment variables, "
+                "or provide DATABASE_URL directly."
+            )
+        return f"postgresql://{user}:{password}@{host}:{port}/{name}"
+
     llm_provider: str = "ollama"
     llm_model: str = "llama3.1"
     llm_api_key: str = ""

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WSMessage } from "@/lib/types";
+import { AuthManager } from "@/lib/auth";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
 
@@ -13,7 +14,13 @@ export function useWebSocket(scenarioId: string | null) {
   useEffect(() => {
     if (!scenarioId) return;
 
-    const socket = new WebSocket(`${WS_URL}/ws/runs/${scenarioId}`);
+    const token = AuthManager.getToken();
+    if (!token) {
+      console.error("No auth token for WebSocket connection");
+      return;
+    }
+
+    const socket = new WebSocket(`${WS_URL}/ws/simulation/${scenarioId}?token=${encodeURIComponent(token)}`);
     ws.current = socket;
 
     socket.onopen = () => setIsConnected(true);

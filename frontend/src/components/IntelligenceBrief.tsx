@@ -64,7 +64,7 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
   const confPct = brief.assessment.confidence === 'high' ? 85 : brief.assessment.confidence === 'moderate' ? 55 : 25;
 
   return (
-    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl">
+    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 overflow-hidden shadow-2xl">
       {/* Top Classification Banner */}
       <div className={`py-1.5 text-center text-[10px] font-black uppercase tracking-[0.5em] ${classColor}`}>
         {brief.classification}
@@ -106,18 +106,18 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
 
             {/* MLCOA / MDCOA Callout Boxes */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 bg-amber-950/15 border-2 border-amber-700 rounded">
+              <div className="p-4 bg-amber-950/15 border-2 border-amber-700">
                 <span className="text-[9px] font-black text-amber-500 uppercase tracking-widest block mb-2">MLCOA — Most Likely Course of Action</span>
                 <p className="text-[11px] text-amber-200 leading-relaxed">{brief.assessment.most_likely_course_of_action}</p>
               </div>
-              <div className="p-4 bg-red-950/15 border-2 border-red-700 rounded">
+              <div className="p-4 bg-red-950/15 border-2 border-red-700">
                 <span className="text-[9px] font-black text-red-500 uppercase tracking-widest block mb-2">MDCOA — Most Dangerous Course of Action</span>
                 <p className="text-[11px] text-red-200 leading-relaxed">{brief.assessment.most_dangerous_course_of_action}</p>
               </div>
             </div>
 
             {/* Confidence Gauge */}
-            <div className="flex items-center gap-4 p-3 bg-slate-900/30 border border-slate-800 rounded">
+            <div className="flex items-center gap-4 p-3 bg-slate-900/30 border border-slate-800">
               <span className="text-[9px] font-black text-slate-500 uppercase">Assessment Confidence</span>
               <div className="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden">
                 <div className={`h-full transition-all duration-1000 ${brief.assessment.confidence === 'high' ? 'bg-green-500' : brief.assessment.confidence === 'moderate' ? 'bg-amber-500' : 'bg-red-500'}`}
@@ -133,7 +133,7 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
           <SectionHeader number="3" title="COLLECTION SOURCES" />
           <div className="mt-4 space-y-2">
             {brief.collection_sources.map((src, i) => (
-              <div key={i} className="flex items-start gap-3 p-3 bg-slate-900/20 border border-slate-800 rounded">
+              <div key={i} className="flex items-start gap-3 p-3 bg-slate-900/20 border border-slate-800 hud-panel">
                 <span className="text-lg shrink-0">{SOURCE_ICONS[src.type]}</span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
@@ -177,7 +177,7 @@ const SectionHeader: React.FC<{ number: string; title: string }> = ({ number, ti
 const SitCard: React.FC<{ label: string; text: string; color: string }> = ({ label, text, color }) => {
   const borderColor = color === 'blue' ? 'border-blue-800' : color === 'red' ? 'border-red-800' : 'border-slate-700';
   return (
-    <div className={`p-3 border ${borderColor} rounded bg-slate-900/20`}>
+    <div className={`p-3 border ${borderColor} hud-panel bg-slate-900/20`}>
       <span className="text-[8px] font-black text-slate-500 uppercase block mb-2">{label}</span>
       <p className="text-[10px] text-slate-400 leading-relaxed">{text}</p>
     </div>
@@ -185,7 +185,7 @@ const SitCard: React.FC<{ label: string; text: string; color: string }> = ({ lab
 };
 
 const AssessmentItem: React.FC<{ label: string; text: string }> = ({ label, text }) => (
-  <div className="p-3 bg-slate-900/20 border border-slate-800 rounded">
+  <div className="p-3 bg-slate-900/20 border border-slate-800 hud-panel">
     <span className="text-[8px] font-black text-slate-500 uppercase block mb-1">{label}</span>
     <p className="text-[10px] text-slate-400 leading-relaxed">{text}</p>
   </div>

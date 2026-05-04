@@ -84,7 +84,7 @@ export const AIAdvisor = () => {
       {/* Header */}
       <div className="p-3 bg-slate-900/80 border-b border-slate-800 flex justify-between items-center whitespace-nowrap overflow-x-auto z-10 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+          <div className="w-2 h-2 bg-green-500 animate-pulse" />
           <span className="text-xs font-black text-slate-300 tracking-[0.2em] uppercase">Advisor Link: Active</span>
         </div>
         <div className="flex gap-2">
@@ -98,7 +98,7 @@ export const AIAdvisor = () => {
         {messages.map(m => (
           <div key={m.id} className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}>
             <div className={`
-              max-w-[85%] px-4 py-2 rounded text-xs leading-relaxed
+              max-w-[85%] px-4 py-2 text-xs leading-relaxed
               ${m.sender === 'user' ? 'bg-blue-600/20 text-blue-100 border border-blue-900/50' : 'bg-slate-900/80 text-emerald-100 border border-slate-800'}
             `}>
               <div className="flex justify-between items-center gap-4 mb-1">
@@ -115,9 +115,9 @@ export const AIAdvisor = () => {
           <div className="flex flex-col items-start px-4 italic text-[10px] text-emerald-600 gap-1">
             <span>Advisor processing tactical stream...</span>
             <div className="flex gap-1 mt-1">
-              <div className="w-1.5 h-1.5 bg-emerald-700 rounded-full animate-bounce" />
-              <div className="w-1.5 h-1.5 bg-emerald-700 rounded-full animate-bounce [animation-delay:0.2s]" />
-              <div className="w-1.5 h-1.5 bg-emerald-700 rounded-full animate-bounce [animation-delay:0.4s]" />
+              <div className="w-1.5 h-1.5 bg-emerald-700" />
+              <div className="w-1.5 h-1.5 bg-emerald-700 [animation-delay:0.2s]" />
+              <div className="w-1.5 h-1.5 bg-emerald-700 [animation-delay:0.4s]" />
             </div>
           </div>
         )}

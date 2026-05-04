@@ -32,7 +32,7 @@ const LogisticsHeatmap: React.FC<Props> = ({ bases }) => {
             
             <div className="flex justify-center items-center h-12">
               <div 
-                className={`w-8 h-8 rounded-full blur-md opacity-60 animate-pulse ${
+                className={`w-8 h-8 blur-md opacity-60 animate-pulse ${
                   base.surge_capacity >= 0.9 ? 'bg-[#ff0040]' :
                   base.surge_capacity >= 0.7 ? 'bg-[#ffbf00]' : 'bg-[#00ff41]'
                 }`}
@@ -53,15 +53,15 @@ const LogisticsHeatmap: React.FC<Props> = ({ bases }) => {
         <div className="text-[9px] text-white/30 italic normal-case">Heatmap reflects depletion rates relative to active sortie requirements. High-intensity theater operations will result in rapid saturation.</div>
         <div className="flex gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-[#00ff41] rounded-full" />
+            <div className="w-2 h-2 bg-[#00ff41]" />
             <span className="text-[8px] text-white/40">Surplus</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-[#ffbf00] rounded-full" />
+            <div className="w-2 h-2 bg-[#ffbf00]" />
             <span className="text-[8px] text-white/40">Moderate</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 bg-[#ff0040] rounded-full" />
+            <div className="w-2 h-2 bg-[#ff0040]" />
             <span className="text-[8px] text-white/40">Critical</span>
           </div>
         </div>

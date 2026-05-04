@@ -38,7 +38,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
   const gaps = systems.filter(s => s.status === 'destroyed' || s.status === 'degraded').length;
 
   return (
-    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl">
+    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 overflow-hidden">
       <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex justify-between items-center">
         <div>
           <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">Integrated Air Defense System</span>
@@ -53,7 +53,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
           <div className="flex gap-3">
             {['active', 'degraded', 'destroyed'].map(s => (
               <div key={s} className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[s].ring }} />
+                <div className="w-2 h-2" style={{ backgroundColor: STATUS_COLORS[s].ring }} />
                 <span className="text-[8px] text-slate-500 uppercase font-bold">{s}</span>
               </div>
             ))}

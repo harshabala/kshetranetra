@@ -19,12 +19,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500;700&family=Barlow+Condensed:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
         <ThemeScript />
       </head>
-      <body className="bg-[#0a0a0a] text-gray-200 font-sans antialiased overflow-x-hidden">
+      <body className="bg-kn-bg text-kn-text antialiased overflow-x-hidden">
         <ThemeProvider>
           <ErrorBoundary label="APPLICATION">
             <LayoutShell>{children}</LayoutShell>

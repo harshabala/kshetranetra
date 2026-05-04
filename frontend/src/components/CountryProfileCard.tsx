@@ -32,7 +32,7 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
 
   if (!data) {
     return (
-      <div className="rounded-[22px] border border-white/10 bg-white/[0.03] p-6 text-center animate-pulse">
+      <div className="hud-panel border border-[#223041] p-6 text-center animate-pulse">
         <div className="h-6 w-1/3 bg-white/10 rounded mx-auto mb-4"></div>
         <div className="h-4 w-1/2 bg-white/10 rounded mx-auto"></div>
       </div>
@@ -57,14 +57,14 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
   const persM = (total_personnel / 1_000_000).toFixed(1);
 
   return (
-    <div className="relative overflow-hidden rounded-[26px] border border-kn-friendly/20 bg-[#14151a] p-5 font-mono">
+    <div className="relative overflow-hidden hud-panel border border-[#223041] p-5 font-mono">
       {/* Background glow based on role */}
-      <div className={`absolute -right-20 -top-20 h-40 w-40 rounded-full blur-[80px] ${role === 'aggressor' ? 'bg-kn-hostile/20' : 'bg-kn-friendly/20'}`} />
+      <div className={`absolute -right-20 -top-20 h-40 w-40 blur-[80px] ${role === 'aggressor' ? 'bg-kn-hostile/20' : 'bg-kn-friendly/20'}`} />
 
       {/* Header */}
       <div className="flex items-start justify-between relative z-10">
         <div className="flex items-center gap-3">
-          <div className="relative h-10 w-14 overflow-hidden rounded border border-white/10 shadow-sm">
+          <div className="relative h-10 w-14 overflow-hidden border border-white/10 shadow-sm">
             {country.flag ? (
               <Image src={country.flag} alt={`${country.name} flag`} fill className="object-cover" />
             ) : (
@@ -74,14 +74,14 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
           <div>
             <h3 className="text-xl font-bold tracking-tight text-white">{country.name}</h3>
             <div className="mt-1 flex items-center gap-2">
-              <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] tracking-widest text-gray-300">
+              <span className="hud-kicker px-1.5 py-0.5 text-[10px] tracking-widest text-gray-300">
                 {country.iso_code}
               </span>
               <span className="text-[10px] tracking-widest text-gray-500 uppercase">{country.region}</span>
             </div>
           </div>
         </div>
-        <div className={`rounded border px-2 py-1 text-[10px] tracking-widest uppercase ${role === 'aggressor' ? 'border-kn-hostile/40 text-kn-hostile bg-kn-hostile/10' : 'border-kn-info/40 text-kn-info bg-kn-info/10'}`}>
+        <div className={`hud-kicker border px-2 py-1 text-[10px] tracking-widest uppercase ${role === 'aggressor' ? 'border-kn-hostile/40 text-kn-hostile bg-kn-hostile/10' : 'border-kn-info/40 text-kn-info bg-kn-info/10'}`}>
           {role}
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
       {/* Branch Breakdown Bar */}
       <div className="mt-5 relative z-10">
         <p className="mb-2 text-[10px] tracking-widest text-gray-500">FORCE DISTRIBUTION</p>
-        <div className="flex h-2 w-full overflow-hidden rounded-full bg-black/40">
+        <div className="flex h-2 w-full overflow-hidden bg-black/40">
           <div className="bg-[#4ade80]" style={{ width: `${(armyCount / Math.max(1, totalEq)) * 100}%` }} title="Army" />
           <div className="bg-[#60a5fa]" style={{ width: `${(navyCount / Math.max(1, totalEq)) * 100}%` }} title="Navy" />
           <div className="bg-[#94a3b8]" style={{ width: `${(airCount / Math.max(1, totalEq)) * 100}%` }} title="Air Force" />
@@ -122,9 +122,9 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
         <p className="mb-3 text-[10px] tracking-widest text-gray-500">KEY CAPABILITIES</p>
         <div className="space-y-2">
           {allSystems.map((sys, i) => (
-            <div key={i} className="flex items-center justify-between rounded border border-white/5 bg-white/[0.02] px-3 py-2">
+            <div key={i} className="flex items-center justify-between border border-white/5 bg-white/[0.02] px-3 py-2">
               <span className="text-xs text-gray-300">{sys.item_name || sys.name}</span>
-              <span className="text-[10px] text-gray-500 bg-black/30 px-1.5 py-0.5 rounded">{sys.quantity} units</span>
+              <span className="text-[10px] text-gray-500 bg-black/30 px-1.5 py-0.5">{sys.quantity} units</span>
             </div>
           ))}
         </div>

@@ -20,7 +20,7 @@ export const TabNavigation: React.FC<Props> = ({ tabs, activeTab, onChange }) =>
                 {tab.icon && <span className="text-xs">{tab.icon}</span>}
                 {tab.label}
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className={`text-[6px] px-1.5 py-0.5 rounded-full font-black ${
+                  <span className={`text-[6px] px-1.5 py-0.5 font-black ${
                     isActive ? 'bg-cyan-900 text-cyan-300' : 'bg-slate-800 text-slate-500'
                   }`}>{tab.badge}</span>
                 )}

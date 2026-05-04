@@ -103,7 +103,7 @@ export function ThreatMatrix({ threats }: ThreatMatrixProps) {
       
       {/* Matrix Section */}
       <div className="flex-1 overflow-hidden flex flex-col min-w-0">
-        <h2 className="text-xl font-bold tracking-widest text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)] uppercase mb-4 shrink-0 flex items-center justify-between">
+          <h2 className="text-xl font-bold tracking-widest text-cyan-400 uppercase mb-4 shrink-0 flex items-center justify-between">
           Threat Matrix Map
           <span className="text-xs text-zinc-500 font-mono font-normal">SOURCE → TARGET</span>
         </h2>
@@ -151,7 +151,7 @@ export function ThreatMatrix({ threats }: ThreatMatrixProps) {
                               <span 
                                 key={idx} 
                                 title={t.type} 
-                                className={`text-[10px] sm:text-xs md:text-sm ${getThreatColor(t.type)} drop-shadow-md`}
+                                className={`text-[10px] sm:text-xs md:text-sm ${getThreatColor(t.type)}`}
                               >
                                 {getThreatIcon(t.type)}
                               </span>

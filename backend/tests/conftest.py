@@ -1,3 +1,4 @@
+import json
 import os
 import sqlite3
 import uuid
@@ -6,7 +7,10 @@ import pytest
 from sqlalchemy import JSON, String, Text, TypeDecorator, event
 from sqlalchemy.orm import sessionmaker
 
-os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
+os.environ["JWT_SECRET"] = "test_secret_for_pytest"
+os.environ["PASSLIB_BUILTIN_BCRYPT"] = "enabled"
+os.environ["TESTING"] = "true"
 
 # Register uuid.UUID adapter so SQLite can bind UUID values as strings.
 sqlite3.register_adapter(uuid.UUID, lambda u: str(u))
@@ -30,26 +34,49 @@ class SQLiteUUID(TypeDecorator):
         return value
 
 
-from app.database import Base, engine as db_engine  # noqa: E402
-import app.models  # noqa: F401, E402
+class SQLiteArrayString(TypeDecorator):
+    """An ARRAY(String) type that stores as JSON in SQLite and auto-coerces list to/from JSON."""
 
-# Replace PostgreSQL-specific column types with SQLite-compatible ones.
-for table in Base.metadata.tables.values():
-    for column in table.columns:
-        column_type_name = type(column.type).__name__
-        if column_type_name == "Geography":
-            column.type = Text()
-        elif column_type_name == "UUID":
-            column.type = SQLiteUUID()
-        elif column_type_name in ("JSONB", "JSON"):
-            column.type = JSON()
+    impl = JSON
+    cache_ok = True
 
-Base.metadata.create_all(db_engine)
+    def process_bind_param(self, value, dialect):
+        if value is not None:
+            return json.dumps(value)
+        return value
+
+    def process_result_value(self, value, dialect):
+        if value is not None:
+            return json.loads(value) if isinstance(value, str) else value
+        return value
+
+
+def _setup_sqlite_tables(engine):
+    from app.database import Base
+    import app.models  # noqa: F401
+
+    # Replace PostgreSQL-specific column types with SQLite-compatible ones.
+    for table in Base.metadata.tables.values():
+        for column in table.columns:
+            column_type_name = type(column.type).__name__
+            if column_type_name == "Geography":
+                column.type = Text()
+            elif column_type_name == "UUID":
+                column.type = SQLiteUUID()
+            elif column_type_name in ("JSONB", "JSON"):
+                column.type = JSON()
+            elif column_type_name == "ARRAY":
+                column.type = SQLiteArrayString()
+
+    Base.metadata.create_all(engine)
 
 
 @pytest.fixture(scope="session")
 def engine():
+    from app.database import engine as db_engine
+    _setup_sqlite_tables(db_engine)
     yield db_engine
+    from app.database import Base
     Base.metadata.drop_all(db_engine)
 
 

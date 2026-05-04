@@ -86,7 +86,7 @@ export const DataExporter: React.FC<Props> = ({ data, filename, formats }) => {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 bg-[#0A0A0F] border border-slate-800 rounded shadow-xl z-50 min-w-[120px]">
+        <div className="absolute right-0 top-full mt-1 bg-[#0A0A0F] border border-slate-800 shadow-xl z-50 min-w-[120px]">
           {formats.map(f => (
             <button key={f} onClick={() => handleExport(f)}
               className="w-full text-left px-3 py-1.5 text-[8px] text-slate-400 hover:text-white hover:bg-slate-800 transition-colors uppercase font-bold">

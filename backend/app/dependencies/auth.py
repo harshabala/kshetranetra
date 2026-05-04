@@ -1,5 +1,5 @@
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthCredentials
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from typing import Optional
 from sqlalchemy.orm import Session
 from app.models.user import User
@@ -9,7 +9,7 @@ from app.database import get_db
 security = HTTPBearer()
 
 async def get_current_user(
-    credentials: HTTPAuthCredentials = Depends(security),
+    credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
 ) -> User:
     """Get the current authenticated user from JWT token."""
@@ -48,7 +48,7 @@ async def get_current_user(
     return user
 
 async def get_optional_user(
-    credentials: Optional[HTTPAuthCredentials] = Depends(security) if False else None,
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security) if False else None,
     db: Session = Depends(get_db)
 ) -> Optional[User]:
     """Get the current user if authenticated, otherwise return None."""

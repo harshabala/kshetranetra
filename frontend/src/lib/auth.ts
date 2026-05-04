@@ -10,6 +10,15 @@ export interface AuthUser {
   role: string;
 }
 
+const WS_BASE = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000';
+
+export function getWebSocketUrl(path: string, token: string | null): string {
+  if (!token) {
+    throw new Error('No authentication token found');
+  }
+  return `${WS_BASE}${path}?token=${encodeURIComponent(token)}`;
+}
+
 export class AuthManager {
   static getToken(): string | null {
     if (typeof window === 'undefined') return null;
@@ -58,13 +67,11 @@ export async function authFetchApi<T>(
     throw new Error('No authentication token found');
   }
 
-  const headers = {
-    ...options.headers,
-    'Authorization': `Bearer ${token}`,
-  };
-
   return fetchApi<T>(endpoint, {
     ...options,
-    headers,
+    headers: {
+      ...options.headers,
+      'Authorization': `Bearer ${token}`,
+    },
   });
 }

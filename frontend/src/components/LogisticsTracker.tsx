@@ -59,7 +59,7 @@ export const LogisticsTracker: React.FC<Props> = ({ logistics }) => {
   const hasCritical = stockpileEntries.some(([, d]) => d < 7);
 
   return (
-    <div className={`w-full bg-[#0A0A0F] text-slate-300 font-mono border rounded-lg overflow-hidden shadow-2xl ${hasCritical ? 'border-red-600 animate-pulse' : 'border-slate-800'}`}>
+    <div className={`w-full bg-[#0A0A0F] text-slate-300 font-mono border overflow-hidden ${hasCritical ? 'border-red-600 animate-pulse' : 'border-slate-800'}`}>
       {/* Alert Banner */}
       {hasCritical && (
         <div className="p-2 bg-red-950/30 border-b border-red-800 text-center">
@@ -84,7 +84,7 @@ export const LogisticsTracker: React.FC<Props> = ({ logistics }) => {
                   <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 border rounded">{line.status}</span>
                 </div>
                 <div className="text-[9px] opacity-70 mb-2">Carrying: {line.carrying}</div>
-                <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                <div className="h-1.5 bg-slate-900 overflow-hidden">
                   <div className={`h-full ${line.capacity_pct > 70 ? 'bg-green-500' : line.capacity_pct > 40 ? 'bg-amber-500' : 'bg-red-500'}`}
                     style={{ width: `${line.capacity_pct}%` }} />
                 </div>

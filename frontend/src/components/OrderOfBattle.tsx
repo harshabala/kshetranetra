@@ -60,7 +60,7 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
   };
 
   return (
-    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl">
+    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 hud-panel">
       {/* Header */}
       <div className="p-4 bg-slate-900/50 border-b border-slate-800">
         <div className="flex justify-between items-end">
@@ -90,7 +90,7 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
         {orbat.corps.map((corps, ci) => {
           const isExpanded = expandedCorps.has(corps.name);
           return (
-            <div key={ci} className="border border-slate-800 rounded overflow-hidden">
+            <div key={ci} className="border border-slate-800 hud-panel">
               <button
                 onClick={() => toggleCorps(corps.name)}
                 className="w-full p-3 flex items-center justify-between bg-slate-900/30 hover:bg-slate-900/60 transition-colors text-left"
@@ -134,12 +134,12 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
                               <div className="flex justify-between text-[8px] text-slate-500 mb-0.5">
                                 <span>STR</span><span>{div.strength}%</span>
                               </div>
-                              <div className="h-1 bg-slate-900 rounded-full overflow-hidden">
+                              <div className="h-1 bg-slate-900 overflow-hidden">
                                 <div className={`h-full ${div.strength > 70 ? 'bg-green-500' : div.strength > 40 ? 'bg-amber-500' : 'bg-red-500'}`}
                                   style={{ width: `${div.strength}%` }} />
                               </div>
                             </div>
-                            <span className={`text-[8px] uppercase font-black px-1.5 py-0.5 border rounded ${STATUS_COLORS[div.status]}`}>
+                            <span className={`text-[8px] uppercase font-black px-1.5 py-0.5 border ${STATUS_COLORS[div.status]}`}>
                               {div.status.replace('_', ' ')}
                             </span>
                             <span className="text-slate-700 text-xs">{isDivExpanded ? '▾' : '▸'}</span>
@@ -148,7 +148,7 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
                         {isDivExpanded && (
                           <div className="pl-20 pr-4 pb-3 flex flex-wrap gap-2">
                             {div.equipment.map((eq, ei) => (
-                              <span key={ei} className="px-2 py-0.5 bg-slate-900 border border-slate-700 rounded text-[9px] text-slate-400">{eq}</span>
+                              <span key={ei} className="px-2 py-0.5 bg-slate-900 border border-slate-700 text-[9px] text-slate-400">{eq}</span>
                             ))}
                           </div>
                         )}

@@ -94,7 +94,7 @@ export const AfterActionReport: React.FC<Props> = ({ report }) => {
           {report.key_events.map((evt, i) => (
             <div key={i} className="flex gap-3 relative">
               <div className="flex flex-col items-center shrink-0">
-                <div className="w-2 h-2 rounded-full bg-cyan-500 mt-1" />
+                <div className="w-2 h-2 bg-cyan-500 mt-1" />
                 {i < report.key_events.length - 1 && <div className="w-[1px] flex-1 bg-slate-800" />}
               </div>
               <div className="pb-3">

@@ -182,10 +182,10 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
   const getYPos = (val: number, h: number) => h - 30 - ((val / yMax) * (h - 50));
 
   return (
-    <div className="w-full bg-zinc-950 border border-cyan-900/40 p-4 md:p-6 rounded-xl font-sans text-cyan-50 shadow-2xl flex flex-col h-full">
+    <div className="w-full bg-zinc-950 border border-cyan-900/40 p-4 md:p-6 font-sans text-cyan-50 flex flex-col h-full">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b border-cyan-900/30 pb-4 shrink-0">
         <div>
-          <h2 className="text-xl font-bold tracking-widest text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)] uppercase">
+          <h2 className="text-xl font-bold tracking-widest text-cyan-400 uppercase">
             Defense Spending
           </h2>
           <p className="text-xs text-zinc-500 font-mono mt-1">HISTORICAL TIMELINE (2015-2025)</p>
@@ -263,7 +263,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
                 strokeWidth="3" 
                 strokeLinejoin="round" 
                 strokeLinecap="round"
-                className="transition-all duration-500 drop-shadow-[0_0_5px_rgba(255,255,255,0.2)]"
+                className="transition-all duration-500"
                 opacity={hoverData.visible ? 0.3 : 1}
               />
             );
@@ -303,7 +303,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
         {/* Hover Tooltip HTML Layer */}
         {hoverData.visible && (
           <div 
-            className="absolute z-10 pointer-events-none bg-zinc-900 border border-cyan-900/50 shadow-xl rounded p-3 min-w-[120px] transition-all duration-75"
+            className="absolute z-10 pointer-events-none bg-zinc-900 border border-cyan-900/50 p-3 min-w-[120px] transition-all duration-75"
             style={{ 
               left: hoverData.x > 150 ? hoverData.x - 130 : hoverData.x + 10, 
               top: Math.max(10, Math.min(hoverData.y - 50, 200)) 
@@ -314,7 +314,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
                {hoverData.stats.map((s, i) => (
                  <div key={i} className="flex justify-between items-center text-xs font-mono">
                    <div className="flex items-center gap-1.5">
-                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: s.color }} />
+                      <span className="w-2 h-2" style={{ backgroundColor: s.color }} />
                      <span className="text-zinc-300">{s.country}</span>
                    </div>
                    <span className="text-zinc-100 font-bold ml-4">
@@ -338,7 +338,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
                onClick={() => toggleLine(d.country_code)}
                className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-mono transition-colors border ${hidden ? 'bg-zinc-900/50 text-zinc-500 border-zinc-800 hover:border-zinc-600' : 'bg-zinc-900 text-zinc-200 border-zinc-700 shadow-sm'}`}
              >
-               <span className={`w-3 h-0.5 rounded-full ${hidden ? 'bg-zinc-600' : ''}`} style={{ backgroundColor: hidden ? undefined : color }} />
+                <span className={`w-3 h-0.5 ${hidden ? 'bg-zinc-600' : ''}`} style={{ backgroundColor: hidden ? undefined : color }} />
                {d.country_code}
              </button>
            );

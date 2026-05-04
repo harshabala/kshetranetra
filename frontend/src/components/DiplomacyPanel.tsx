@@ -90,7 +90,7 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
                   <span className="text-slate-700 font-bold">vs</span>
                   <span className="text-2xl font-black text-white italic">{activeRelation.country_b}</span>
                 </div>
-                <div className={`px-4 py-1 rounded text-xs uppercase tracking-widest border ${REL_COLORS[activeRelation.relationship]}`}>
+                <div className={`px-4 py-1 text-xs uppercase tracking-widest border ${REL_COLORS[activeRelation.relationship]}`}>
                   {activeRelation.relationship.replace('_', ' ')}
                 </div>
               </div>
@@ -103,7 +103,7 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
                       <span className="text-[10px] text-slate-500 uppercase font-bold">Trade Volume (Annual)</span>
                       <span className="text-xs font-black text-white">${activeRelation.trade_volume_usd_billions}B</span>
                     </div>
-                    <div className="h-1.5 bg-slate-950 rounded-full overflow-hidden">
+                    <div className="h-1.5 bg-slate-950 overflow-hidden">
                       <div 
                         className="h-full bg-cyan-500 opacity-60 transition-all duration-1000" 
                         style={{ width: `${Math.min(100, activeRelation.trade_volume_usd_billions / 10)}%` }}

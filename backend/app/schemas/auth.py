@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from typing import Optional
 
 class UserCreate(BaseModel):
@@ -23,8 +23,7 @@ class UserResponse(BaseModel):
     is_active: bool
     role: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ChangePasswordRequest(BaseModel):
     current_password: str
@@ -37,5 +36,4 @@ class CurrentUserResponse(BaseModel):
     is_active: bool
     role: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

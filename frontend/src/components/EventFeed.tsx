@@ -71,7 +71,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
   return (
     <div className="flex h-full gap-4 font-mono text-slate-300">
       {/* Filter Sidebar */}
-      <div className="w-52 shrink-0 space-y-4 bg-[#0A0A0F] border border-slate-800 rounded-lg p-3 overflow-y-auto">
+      <div className="w-52 shrink-0 space-y-4 hud-panel p-3 overflow-y-auto">
         <div>
           <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-2">Category</span>
           {ALL_CATEGORIES.map(cat => (
@@ -86,7 +86,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
         <div>
           <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-1">Region</span>
           <select value={regionFilter} onChange={e => setRegionFilter(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 text-[9px] text-white px-2 py-1 rounded">
+            className="w-full bg-slate-950 border border-slate-800 text-[9px] text-white px-2 py-1">
             {regions.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
         </div>
@@ -99,7 +99,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
           <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-1">Sort By</span>
           {(['newest','severity','region'] as SortBy[]).map(s => (
             <button key={s} onClick={() => setSortBy(s)}
-              className={`block w-full text-left text-[9px] px-2 py-1 rounded mb-0.5 ${sortBy === s ? 'bg-cyan-900/30 text-cyan-400' : 'text-slate-600 hover:text-white'}`}>
+              className={`block w-full text-left text-[9px] px-2 py-1 mb-0.5 ${sortBy === s ? 'bg-cyan-900/30 text-cyan-400' : 'text-slate-600 hover:text-white'}`}>
               {s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
@@ -110,8 +110,8 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
           {ALL_CATEGORIES.map(cat => (
             <div key={cat} className="flex items-center gap-1 mb-1">
               <span className="text-[7px] w-16 truncate text-slate-600 capitalize">{cat.replace(/_/g,' ')}</span>
-              <div className="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden">
-                <div className="h-full rounded-full" style={{ width: `${((catCounts[cat] || 0) / maxCatCount) * 100}%`, backgroundColor: CAT_COLORS[cat] }} />
+              <div className="flex-1 h-1.5 bg-slate-900 overflow-hidden">
+                <div className="h-full" style={{ width: `${((catCounts[cat] || 0) / maxCatCount) * 100}%`, backgroundColor: CAT_COLORS[cat] }} />
               </div>
             </div>
           ))}
@@ -126,7 +126,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
           const isExpanded = expanded === evt.id;
           return (
             <div key={evt.id} onClick={() => { setExpanded(isExpanded ? null : evt.id); setImpactTab('military'); }}
-              className={`p-3 bg-[#0A0A0F] border rounded-lg cursor-pointer transition-all hover:border-slate-600 ${isBreaking ? 'border-red-800/60' : 'border-slate-800/60'}`}>
+              className={`p-3 hud-panel border cursor-pointer transition-all hover:border-slate-600 ${isBreaking ? 'border-red-800/60' : 'border-slate-800/60'}`}>
               <div className="flex items-start gap-3">
                 <div className="text-center shrink-0">
                   <span className="text-[8px] text-slate-600 block">{new Date(evt.date).toLocaleDateString('en-US', { month: 'short' })}</span>
@@ -137,7 +137,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm">{CAT_ICONS[evt.category]}</span>
                     {isBreaking && (
-                      <span className="text-[7px] font-black text-red-400 bg-red-950/30 border border-red-800 px-1.5 py-0.5 rounded animate-pulse">BREAKING</span>
+                      <span className="text-[7px] font-black text-red-400 bg-red-950/30 border border-red-800 px-1.5 py-0.5 animate-pulse">BREAKING</span>
                     )}
                     <span className="text-[7px] text-slate-600 uppercase">{evt.region}</span>
                   </div>
@@ -145,7 +145,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
                   <p className={`text-[9px] text-slate-500 leading-relaxed ${isExpanded ? '' : 'line-clamp-2'}`}>{evt.summary}</p>
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
                     {evt.countries_involved.slice(0, 6).map(c => (
-                      <span key={c} className="text-[8px] bg-slate-900 px-1 py-0.5 rounded">{FLAGS[c] || c} {c}</span>
+                      <span key={c} className="text-[8px] bg-slate-900 px-1 py-0.5">{FLAGS[c] || c} {c}</span>
                     ))}
                     {evt.countries_involved.length > 6 && <span className="text-[7px] text-slate-700">+{evt.countries_involved.length - 6}</span>}
                   </div>
@@ -164,7 +164,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
                   <div className="flex gap-1 mb-2">
                     {(['military','diplomatic','economic'] as const).map(tab => (
                       <button key={tab} onClick={e => { e.stopPropagation(); setImpactTab(tab); }}
-                        className={`px-2 py-1 text-[8px] font-black uppercase rounded ${impactTab === tab ? 'bg-cyan-900/30 text-cyan-400 border border-cyan-800' : 'text-slate-600 border border-slate-800'}`}>
+                        className={`px-2 py-1 text-[8px] font-black uppercase ${impactTab === tab ? 'bg-cyan-900/30 text-cyan-400 border border-cyan-800' : 'text-slate-600 border border-slate-800'}`}>
                         {tab}
                       </button>
                     ))}
@@ -172,7 +172,7 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
                   <p className="text-[9px] text-slate-400 leading-relaxed">{evt.impact_assessment[impactTab]}</p>
                   <div className="flex gap-1 mt-2 flex-wrap">
                     {evt.related_flashpoints.map(fp => (
-                      <span key={fp} className="text-[7px] text-amber-600 bg-amber-950/20 border border-amber-900/30 px-1.5 py-0.5 rounded">{fp}</span>
+                      <span key={fp} className="text-[7px] text-amber-600 bg-amber-950/20 border border-amber-900/30 px-1.5 py-0.5">{fp}</span>
                     ))}
                   </div>
                   <div className="flex gap-1 mt-1">

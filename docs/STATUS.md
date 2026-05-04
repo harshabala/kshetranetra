@@ -1,10 +1,26 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-03-25
+2026-04-15
 
 ## Current State
-KshetraNetra v3.2: 220-Task Strategic Infrastructure & Diplomacy Expansion Complete. Sections C (Logistics/Infrastructure) and D (Diplomacy/Treaties) have been fully integrated. All 154 backend tests are passing, and the frontend build is verified. Final WebSocket route registration and test suite stabilization completed.
+KshetraNetra v3.3: Security Hardening Complete. All critical authentication vulnerabilities have been fixed:
+- JWT secret now required (no hardcoded fallback)
+- All routers (scenarios, admin, chat) require JWT authentication
+- WebSocket endpoints now validate JWT tokens
+- Ownership checks prevent unauthorized access to scenarios/runs
+- Database credentials now required via environment variables
+- Auth headers properly passed through frontend API layer
+
+## Security Fixes (2026-04-15)
+- [x] #2 Core APIs now require auth: scenarios create/clone/delete, admin refresh/bulk-delete, chat endpoints
+- [x] #3 Hardcoded JWT secret removed - now raises error if JWT_SECRET env var is not set
+- [x] #5 authFetchApi fixed - now correctly passes Authorization header to fetchApi
+- [x] #6 localStorage token documented with tradeoff note (XSS risk)
+- [x] #7 Hardcoded DB credentials removed - now requires DB_USER/DB_PASSWORD env vars
+- [x] WebSocket auth: annotation and simulation WS now require valid JWT via query param
+- [x] Ownership checks: users can only access their own scenarios/runs (admins bypass)
+- [x] Frontend WebSocket hooks updated to include auth tokens
 
 ## Completed
 - [x] Project scaffolding (Docker Compose, backend, frontend)
@@ -240,9 +256,13 @@ KshetraNetra v3.2: 220-Task Strategic Infrastructure & Diplomacy Expansion Compl
 - `npm run build` emits a non-fatal Google Fonts optimization warning when network access is restricted
 - Scenario deletion is exposed in both the scenario workspace and library; there is no bulk-admin cleanup UI yet
 - Background enrichment scheduler is implemented but requires `enable_external_enrichment=true` to activate
+- 2026-04-15: localStorage tokens have XSS risk - HttpOnly cookies would be more secure but require additional backend changes for cookie-based auth
+- 2026-04-05 review: Alembic revisions currently have multiple heads and duplicate `users` table migrations, so `alembic upgrade head` needs reconciliation
+- 2026-04-05 review: backend pytest is currently broken in the local test harness because SQLite compatibility shims do not cover the new PostgreSQL `ARRAY` columns
 
 ## Next Up
 - End-to-end Docker Compose smoke test with Docker Desktop
+- HttpOnly cookie-based auth for token storage
 - Bulk scenario archive/cleanup admin UI
 - Real-time multiplayer (multiple users in same scenario)
 - SIPRI/IISS military data import adapters
@@ -260,4 +280,7 @@ KshetraNetra v3.2: 220-Task Strategic Infrastructure & Diplomacy Expansion Compl
 - PDF export uses reportlab (`GET /runs/{id}/report/pdf`)
 - Branch comparison at `GET /runs/compare?run_a=X&run_b=Y`
 - Shareable briefings at `POST /runs/{id}/share` and `GET /api/shared/{token}`
+- **Required Environment Variables:** DB_USER, DB_PASSWORD (required), DB_NAME, JWT_SECRET (required), LLM_PROVIDER, LLM_MODEL
+- **Docker Compose:** Uses `.env` file in project root; see `.env.example` for template
+- **WebSocket Auth:** Pass token as query param: `/ws/annotations/{run_id}?token={jwt}`
 - Use [`docs/HANDOFF.md`](./HANDOFF.md) as the primary pickup document for the next agent

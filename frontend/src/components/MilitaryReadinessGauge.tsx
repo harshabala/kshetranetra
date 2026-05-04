@@ -87,7 +87,7 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
   const usableLength = (usableAngle / 360) * circumference;
 
   return (
-    <div className="w-full max-w-sm mx-auto bg-zinc-950 border border-cyan-900/40 p-4 md:p-6 rounded-xl font-sans shadow-[0_0_20px_rgba(8,145,178,0.1)] flex flex-col items-center">
+    <div className="w-full max-w-sm mx-auto hud-panel p-4 md:p-6 font-mono flex flex-col items-center">
       <div className="w-full mb-4 text-center">
         <h2 className="text-xl font-bold tracking-widest text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)] uppercase">
           Readiness Gauge
@@ -188,10 +188,10 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
       
       {/* Legend / Key */}
       <div className="w-full mt-6 flex justify-center gap-4 text-[10px] font-mono uppercase text-zinc-500 border-t border-cyan-900/30 pt-4">
-        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> &gt;80</div>
-        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" /> 60-80</div>
-        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-500" /> 40-60</div>
-        <div className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500" /> &lt;40</div>
+        <div className="flex items-center gap-1"><span className="w-2 h-2 bg-emerald-500" /> &gt;80</div>
+        <div className="flex items-center gap-1"><span className="w-2 h-2 bg-amber-500" /> 60-80</div>
+        <div className="flex items-center gap-1"><span className="w-2 h-2 bg-orange-500" /> 40-60</div>
+        <div className="flex items-center gap-1"><span className="w-2 h-2 bg-rose-500" /> &lt;40</div>
       </div>
     </div>
   );

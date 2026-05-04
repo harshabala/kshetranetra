@@ -1,11 +1,11 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ScenarioCreate(BaseModel):
-    prompt: str
+    prompt: str = Field(..., min_length=1, max_length=10000)
 
 
 class ScenarioResponse(BaseModel):
@@ -21,6 +21,7 @@ class ScenarioResponse(BaseModel):
 
 class ScenarioConfig(BaseModel):
     """Output schema for the Scenario Parser LLM agent."""
+
     countries: list[dict]
     trigger_event: str
     conflict_type: str
@@ -32,6 +33,7 @@ class ScenarioConfig(BaseModel):
 
 class WorldState(BaseModel):
     """Frozen world state snapshot."""
+
     as_of: str
     actors: list[dict]
     relationships: list[dict]

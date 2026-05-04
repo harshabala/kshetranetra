@@ -4,15 +4,15 @@ services:
   db:
     image: postgis/postgis:16-3.4
     environment:
-      POSTGRES_DB: kshetranetra
-      POSTGRES_USER: kn_user
-      POSTGRES_PASSWORD: kn_dev_password
+      POSTGRES_DB: ${DB_NAME:-kshetranetra}
+      POSTGRES_USER: ${DB_USER:?DB_USER required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kn_user -d kshetranetra"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME:-kshetranetra}"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -23,10 +23,15 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://kn_user:kn_dev_password@db:5432/kshetranetra
-      LLM_PROVIDER: ollama
-      LLM_MODEL: llama3.1
-      LLM_API_KEY: ""
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:?DB_USER required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
+      DB_NAME: ${DB_NAME:-kshetranetra}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-llama3.1}
+      LLM_API_KEY: ${LLM_API_KEY:-""}
     depends_on:
       db:
         condition: service_healthy

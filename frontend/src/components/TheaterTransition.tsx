@@ -33,7 +33,7 @@ export default function TheaterTransition({ label }: { label: string }) {
       </div>
 
       {/* Reticle */}
-      <div className="absolute left-1/2 top-1/2 flex h-[14rem] w-[14rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-kn-info/20 bg-black/10">
+      <div className="absolute left-1/2 top-1/2 flex h-[14rem] w-[14rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-kn-info/20 bg-black/10">
         <div className="hud-reticle h-[9rem] w-[9rem] animate-kn-pulse">
           <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-kn-highlight/40 to-transparent" />
           <div className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-gradient-to-r from-transparent via-kn-highlight/40 to-transparent" />

@@ -31,7 +31,7 @@ const GlobalResponseTimeline: React.FC<GlobalResponseTimelineProps> = ({ events 
       <div className="relative pl-4 space-y-6 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-px before:bg-white/10">
         {displayEvents.map((event, i) => (
           <div key={i} className="relative group">
-            <div className={`absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full border border-[#0a0a0a] z-10 ${
+            <div className={`absolute -left-[21px] top-1 w-2.5 h-2.5 border border-[#0a0a0a] z-10 ${
               event.severity === 'critical' ? 'bg-[#ff0040]' :
               event.severity === 'high' ? 'bg-[#ffbf00]' :
               event.severity === 'medium' ? 'bg-[#00e5ff]' : 'bg-[#00ff41]'

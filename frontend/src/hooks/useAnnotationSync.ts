@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CreateAnnotation, MapAnnotation } from "@/lib/types";
+import { AuthManager } from "@/lib/auth";
 
 const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
 const RECONNECT_DELAY_MS = 3000;
@@ -25,7 +26,13 @@ export function useAnnotationSync(runId: string | null) {
   const connect = useCallback((rid: string) => {
     if (!mountedRef.current) return;
 
-    const socket = new WebSocket(`${WS_URL}/ws/annotations/${rid}`);
+    const token = AuthManager.getToken();
+    if (!token) {
+      console.error("No auth token for WebSocket connection");
+      return;
+    }
+
+    const socket = new WebSocket(`${WS_URL}/ws/annotations/${rid}?token=${encodeURIComponent(token)}`);
     ws.current = socket;
 
     socket.onopen = () => {

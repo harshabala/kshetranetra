@@ -10,16 +10,90 @@ from sqlalchemy.exc import OperationalError
 from app.config import settings as app_settings
 from app.database import SessionLocal
 from app.routers import (
-    active_conflicts, admin, aar, academies, air_defense, air_ops, airfields, alerts, alliances_data, alliances_deep, alliances_detailed,
-    analytics, annotations, arms_deals, asymmetric, auth, bases, bases_global,
-    calculator, changelog, chat, chokepoints, command_control, countries, cyber,
-    decision_game, defense_budget, defense_companies, dew, diplomacy, doctrines, drawings, ew, exercises,
-    flashpoints, forces, global_response, head_to_head, history, hypersonic, infrastructure, intel, intel_agencies, inventory, logistics, nc2,
-    map_layers, military_balance, missiles, nuclear, peacekeeping, recon,
-    proliferation, proxy_wars, reserves, runs, sanctions, satellites,
-    scenarios, settings, shared, shipping, spec_ops, units,
-    special_forces, submarines, supply_chain, supply_chains, paramilitary,
-    templates, terrain, theaters, training, treaties, uavs, wargames, arctic_infra, undersea_cables, pipelines, power_grids, sat_comms, pnt, rare_earth, semiconductors
+    active_conflicts,
+    admin,
+    aar,
+    academies,
+    air_defense,
+    air_ops,
+    airfields,
+    alerts,
+    alliances_data,
+    alliances_deep,
+    alliances_detailed,
+    analytics,
+    annotations,
+    arms_deals,
+    asymmetric,
+    auth,
+    bases,
+    bases_global,
+    calculator,
+    changelog,
+    chat,
+    chokepoints,
+    command_control,
+    countries,
+    cyber,
+    decision_game,
+    defense_budget,
+    defense_companies,
+    dew,
+    diplomacy,
+    doctrines,
+    drawings,
+    ew,
+    exercises,
+    flashpoints,
+    forces,
+    global_response,
+    head_to_head,
+    history,
+    hypersonic,
+    infrastructure,
+    intel,
+    intel_agencies,
+    inventory,
+    logistics,
+    nc2,
+    map_layers,
+    military_balance,
+    missiles,
+    nuclear,
+    peacekeeping,
+    recon,
+    proliferation,
+    proxy_wars,
+    reserves,
+    runs,
+    sanctions,
+    satellites,
+    scenarios,
+    settings,
+    shared,
+    shipping,
+    spec_ops,
+    units,
+    special_forces,
+    submarines,
+    supply_chain,
+    supply_chains,
+    paramilitary,
+    templates,
+    terrain,
+    theaters,
+    training,
+    treaties,
+    uavs,
+    wargames,
+    arctic_infra,
+    undersea_cables,
+    pipelines,
+    power_grids,
+    sat_comms,
+    pnt,
+    rare_earth,
+    semiconductors,
 )
 from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
@@ -51,14 +125,16 @@ async def _enrichment_loop() -> None:
 async def lifespan(app_instance):
     db = SessionLocal()
     try:
-        for attempt in range(30):
+        import os
+        max_attempts = 1 if os.getenv("TESTING") == "true" else 30
+        for attempt in range(max_attempts):
             try:
                 db.execute(text("SELECT 1"))
                 db.commit()
                 break
             except OperationalError:
                 db.rollback()
-                if attempt == 29:
+                if attempt == max_attempts - 1:
                     raise
                 await asyncio.sleep(1)
         seed_countries(db)
@@ -94,14 +170,16 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
 
 # WebSocket routes
 @app.websocket("/ws/annotations/{run_id}")
 async def ws_annotations(websocket: WebSocket, run_id: str):
     await annotation_websocket(websocket, run_id)
+
 
 @app.websocket("/ws/simulation/{run_id}")
 async def ws_simulation(websocket: WebSocket, run_id: str):

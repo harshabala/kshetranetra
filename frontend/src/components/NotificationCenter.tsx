@@ -71,14 +71,14 @@ export default function NotificationCenter() {
       {/* Bell Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`relative p-2 rounded-lg border transition-all duration-300 ${isOpen ? 'bg-cyan-900/40 border-cyan-500 text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.3)]' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-100'}`}
+        className={`relative p-2 border transition-all duration-300 ${isOpen ? 'bg-cyan-900/40 border-cyan-500 text-cyan-400' : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-slate-100'}`}
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
         
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white animate-pulse">
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center bg-red-600 text-[10px] font-bold text-white animate-pulse">
             {unreadCount}
           </span>
         )}
@@ -86,7 +86,7 @@ export default function NotificationCenter() {
 
       {/* Notifications Panel */}
       <div 
-        className={`absolute top-14 right-0 w-80 max-h-[400px] bg-slate-950/95 border border-slate-800 rounded-lg shadow-2xl backdrop-blur-md overflow-hidden transition-all duration-300 transform origin-top-right ${isOpen ? 'scale-100 opacity-100 translate-x-0' : 'scale-95 opacity-0 translate-x-4 pointer-events-none'}`}
+        className={`absolute top-14 right-0 w-80 max-h-[400px] bg-slate-950/95 border border-slate-800 backdrop-blur-md overflow-hidden transition-all duration-300 transform origin-top-right ${isOpen ? 'scale-100 opacity-100 translate-x-0' : 'scale-95 opacity-0 translate-x-4 pointer-events-none'}`}
       >
         {/* Header */}
         <div className="p-3 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
@@ -113,7 +113,7 @@ export default function NotificationCenter() {
                 </div>
                 <div className="flex flex-col gap-1 overflow-hidden">
                   <div className="flex justify-between items-start gap-2">
-                    <span className={`text-[9px] font-black tracking-widest px-1 rounded bg-slate-800 ${TYPE_CONFIG[notification.type].color}`}>
+                    <span className={`text-[9px] font-black tracking-widest px-1 bg-slate-800 ${TYPE_CONFIG[notification.type].color}`}>
                       {notification.type}
                     </span>
                     <span className="text-[9px] text-slate-500 whitespace-nowrap">{notification.timestamp}</span>

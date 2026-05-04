@@ -67,7 +67,7 @@ export default function WeaponRangeOverlay({ weapons }: WeaponRangeOverlayProps)
                 </div>
                 
                 {/* Visual Bar */}
-                <div className="w-full h-1.5 bg-black rounded-full mt-2 overflow-hidden border border-white/5 relative">
+                <div className="w-full h-1.5 bg-black mt-2 overflow-hidden border border-white/5 relative">
                   <div 
                     className={`absolute left-0 top-0 bottom-0 ${style.bg} shadow-[0_0_8px_currentColor] opacity-80`}
                     style={{ width: `${widthPercent}%` }}

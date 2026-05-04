@@ -33,11 +33,11 @@ const SituationRoom3D: React.FC = () => {
           >
             <div className="relative">
               <div 
-                className="w-2 h-2 rounded-full absolute inset-0 animate-ping opacity-75"
+                className="w-2 h-2 absolute inset-0 animate-ping opacity-75"
                 style={{ backgroundColor: node.color }}
               />
               <div 
-                className="w-2 h-2 rounded-full relative z-10"
+                className="w-2 h-2 relative z-10"
                 style={{ backgroundColor: node.color }}
               />
               <div className="absolute top-4 left-4 whitespace-nowrap font-mono text-[8px] font-black tracking-widest text-white/40 group-hover:text-white transition-colors">

@@ -38,14 +38,14 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
   const gl = LEVEL_COLORS[globalLevel];
 
   return (
-    <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden font-mono">
+    <div className="bg-[#0A0A0F] border border-slate-800 hud-panel font-mono">
       {/* Global Threat Banner */}
       <div className={`p-3 ${gl.bg} border-b ${gl.border} flex items-center justify-between`}>
         <div>
           <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Global Threat Level</span>
           <span className={`text-lg font-black ${gl.text} uppercase`}>{globalLevel}</span>
         </div>
-        <div className={`w-3 h-3 rounded-full`} style={{ backgroundColor: gl.fill, boxShadow: `0 0 12px ${gl.fill}` }} />
+        <div className={`w-3 h-3`} style={{ backgroundColor: gl.fill, boxShadow: `0 0 12px ${gl.fill}` }} />
       </div>
 
       {/* Regional Cards */}
@@ -54,11 +54,11 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
           const lc = LEVEL_COLORS[a.overall_threat];
           const tr = TREND_ARROWS[a.trend];
           return (
-            <div key={a.region} className={`p-2.5 border rounded ${lc.border} ${lc.bg}`}>
+            <div key={a.region} className={`p-2.5 border ${lc.border} ${lc.bg}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-black text-white uppercase">{a.region}</span>
                 <div className="flex items-center gap-2">
-                  <span className={`text-[8px] font-black ${lc.text} uppercase px-1.5 py-0.5 border rounded ${lc.border}`}>{a.overall_threat}</span>
+                  <span className={`text-[8px] font-black ${lc.text} uppercase px-1.5 py-0.5 border ${lc.border}`}>{a.overall_threat}</span>
                   <span className={`text-sm ${tr.color}`} title={a.trend}>{tr.symbol}</span>
                 </div>
               </div>
@@ -69,8 +69,8 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
                   const color = val >= 80 ? '#ef4444' : val >= 60 ? '#f97316' : val >= 40 ? '#eab308' : val >= 20 ? '#3b82f6' : '#22c55e';
                   return (
                     <div key={cat} className="text-center">
-                      <div className="h-1 bg-slate-900 rounded-full overflow-hidden mb-0.5">
-                        <div className="h-full rounded-full transition-all" style={{ width: `${val}%`, backgroundColor: color }} />
+                      <div className="h-1 bg-slate-900 overflow-hidden mb-0.5">
+                        <div className="h-full transition-all" style={{ width: `${val}%`, backgroundColor: color }} />
                       </div>
                       <span className="text-[6px] text-slate-600 uppercase">{cat.slice(0, 4)}</span>
                     </div>
@@ -80,7 +80,7 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
               {/* Key drivers */}
               <div className="flex flex-wrap gap-1">
                 {a.key_drivers.slice(0, 3).map((d, i) => (
-                  <span key={i} className="text-[7px] text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">• {d}</span>
+                  <span key={i} className="text-[7px] text-slate-500 bg-slate-900 px-1.5 py-0.5">• {d}</span>
                 ))}
               </div>
             </div>

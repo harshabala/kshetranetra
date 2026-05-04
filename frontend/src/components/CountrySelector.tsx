@@ -87,7 +87,7 @@ export default function CountrySelector({
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 w-full bg-[#111] border border-[#00ff41]/30 shadow-2xl p-2 rounded">
+        <div className="absolute z-50 mt-1 w-full bg-[#111] border border-[#00ff41]/30 shadow-2xl p-2">
           <input
             type="text"
             placeholder="FILTER NODES..."

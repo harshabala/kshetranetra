@@ -15,10 +15,15 @@ export default function ScenarioDetailPage() {
 
   useEffect(() => {
     if (id) {
-      fetchApi<Scenario>(`/api/scenarios/${id}`).then(data => {
-        setScenario(data);
-        setLoading(false);
-      });
+      fetchApi<Scenario>(`/api/scenarios/${id}`)
+        .then(data => {
+          setScenario(data);
+          setLoading(false);
+        })
+        .catch(() => {
+          setScenario(null);
+          setLoading(false);
+        });
     }
   }, [id]);
 

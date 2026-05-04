@@ -65,14 +65,14 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
   const selectedConflict = conflicts.find(c => c.id === selectedId);
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#0A0A0F] text-slate-300 font-mono relative overflow-hidden border border-slate-800 rounded-lg shadow-2xl">
+    <div className="flex flex-col h-full w-full bg-[#0A0A0F] text-slate-300 font-mono relative overflow-hidden border border-slate-800">
       {/* HUD Scanlines Effect */}
       <div className="absolute inset-0 pointer-events-none opacity-5 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]" />
       
       {/* Header / Filters */}
       <div className="flex flex-wrap items-center justify-between p-4 bg-slate-900/50 border-b border-slate-800 gap-4">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+          <div className="w-2 h-2 bg-red-500 animate-pulse" />
           <h2 className="text-sm font-bold tracking-widest uppercase text-slate-400">Tactical Historical Log</h2>
         </div>
         
@@ -80,7 +80,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
           <div className="flex flex-col gap-1">
             <span className="text-[10px] text-slate-500 uppercase">Theater</span>
             <select 
-              className="bg-slate-950 border border-slate-700 px-2 py-1 rounded outline-none focus:border-red-500 transition-colors"
+              className="bg-slate-950 border border-slate-700 px-2 py-1 outline-none focus:border-red-500 transition-colors"
               value={filters.theater}
               onChange={(e) => setFilters(f => ({ ...f, theater: e.target.value }))}
             >
@@ -90,7 +90,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
           <div className="flex flex-col gap-1">
             <span className="text-[10px] text-slate-500 uppercase">Terrain</span>
             <select 
-              className="bg-slate-950 border border-slate-700 px-2 py-1 rounded outline-none focus:border-red-500 transition-colors"
+              className="bg-slate-950 border border-slate-700 px-2 py-1 outline-none focus:border-red-500 transition-colors"
               value={filters.terrain}
               onChange={(e) => setFilters(f => ({ ...f, terrain: e.target.value }))}
             >
@@ -119,7 +119,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
               >
                 {/* Year Marker */}
                 <div 
-                  className="absolute left-[-5px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full shadow-[0_0_10px_rgba(255,255,255,0.3)]"
+                  className="absolute left-[-5px] top-1/2 -translate-y-1/2 w-2 h-2"
                   style={{ backgroundColor: markerColor }}
                 />
                 
@@ -146,9 +146,9 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
                   {selectedConflict.name}
                 </h1>
                 <div className="flex flex-wrap gap-4 text-xs">
-                  <span className="px-2 py-1 bg-slate-800 rounded border border-slate-700">Theater: {selectedConflict.theater}</span>
-                  <span className="px-2 py-1 bg-slate-800 rounded border border-slate-700">Terrain: {selectedConflict.terrain}</span>
-                  <span className="px-2 py-1 bg-slate-800 rounded border border-slate-700">Duration: {selectedConflict.duration_days} Days</span>
+                  <span className="px-2 py-1 bg-slate-800 border border-slate-700">Theater: {selectedConflict.theater}</span>
+                  <span className="px-2 py-1 bg-slate-800 border border-slate-700">Terrain: {selectedConflict.terrain}</span>
+                  <span className="px-2 py-1 bg-slate-800 border border-slate-700">Duration: {selectedConflict.duration_days} Days</span>
                 </div>
               </div>
 
@@ -156,13 +156,13 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
               <div className="grid grid-cols-2 gap-8">
                 <div className="space-y-6">
                   {/* Outcome */}
-                  <div className="p-4 bg-slate-900/30 border border-slate-800 rounded">
+                  <div className="p-4 bg-slate-900/30 border border-slate-800">
                     <h3 className="text-xs font-bold text-slate-500 uppercase mb-2">Operational Outcome</h3>
                     <p className="text-sm text-friendly font-bold italic">"{selectedConflict.outcome}"</p>
                   </div>
 
                   {/* Casualties Gauge */}
-                  <div className="p-4 bg-slate-900/30 border border-slate-800 rounded">
+                  <div className="p-4 bg-slate-900/30 border border-slate-800">
                     <h3 className="text-xs font-bold text-slate-500 uppercase mb-4">Casualty Matrix</h3>
                     <div className="space-y-3">
                       <CasualtyBar label="Coalition/Aggressor" value={selectedConflict.casualties.side_a} color="text-info" />
@@ -200,7 +200,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
                 <h3 className="text-xs font-bold text-slate-500 uppercase">Kinetic Turning Points</h3>
                 <div className="space-y-4">
                   {selectedConflict.turning_points.map((tp, i) => (
-                    <div key={i} className="flex gap-4 p-4 bg-slate-800/40 border border-slate-700 rounded relative group">
+                    <div key={i} className="flex gap-4 p-4 bg-slate-800/40 border border-slate-700 relative group">
                       <div className="text-[10px] font-bold text-highlight w-20 pt-1">{tp.date}</div>
                       <div className="flex-1">
                         <div className="text-sm font-bold text-slate-200 uppercase">{tp.event}</div>
@@ -216,7 +216,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
                 <h3 className="text-xs font-bold text-slate-500 uppercase mb-4">Decisive Weapons Systems</h3>
                 <div className="flex flex-wrap gap-2">
                   {selectedConflict.weapons_systems_decisive.map((w, i) => (
-                    <span key={i} className="px-3 py-1 bg-red-950/20 text-red-500 border border-red-900/50 rounded-full text-[10px] font-bold tracking-widest uppercase hover:bg-red-500 hover:text-black transition-all cursor-crosshair">
+                    <span key={i} className="px-3 py-1 bg-red-950/20 text-red-500 border border-red-900/50 text-[10px] font-bold tracking-widest uppercase hover:bg-red-500 hover:text-black transition-all cursor-crosshair">
                       {w}
                     </span>
                   ))}
@@ -224,7 +224,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
               </div>
 
               {/* Modern Parallels */}
-              <div className="p-4 bg-blue-900/10 border border-blue-900/30 rounded">
+              <div className="p-4 bg-blue-900/10 border border-blue-900/30">
                 <h3 className="text-[10px] font-bold text-blue-500 uppercase mb-2">Modern Strategic Parallels</h3>
                 <div className="flex flex-col gap-1">
                   {selectedConflict.parallels_to_current.map((p, i) => (
@@ -253,7 +253,7 @@ const CasualtyBar: React.FC<{ label: string; value: number; color: string }> = (
       <span className="text-slate-500">{label}</span>
       <span className={color}>{value.toLocaleString()}</span>
     </div>
-    <div className="h-1 bg-slate-900 rounded-full overflow-hidden">
+    <div className="h-1 bg-slate-900 overflow-hidden">
       <div 
         className={`h-full opacity-60 ${color.replace('text-', 'bg-')}`}
         style={{ width: `${Math.min(100, Math.log10(value + 1) * 20)}%` }} // Logarithmic scale for better viz

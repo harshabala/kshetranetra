@@ -174,8 +174,8 @@ export default function CommandPalette() {
         {/* Command Helper Footer */}
         <div className="px-4 py-3 bg-slate-950/50 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-600 font-bold uppercase tracking-widest">
            <div className="flex gap-4">
-             <span className="flex items-center gap-1.5"><span className="px-1 py-0.5 bg-slate-800 rounded text-slate-400">↑↓</span> NAVIGATE</span>
-             <span className="flex items-center gap-1.5"><span className="px-1 py-0.5 bg-slate-800 rounded text-slate-400">ENTER</span> OPEN</span>
+              <span className="flex items-center gap-1.5"><span className="px-1 py-0.5 bg-slate-800 text-slate-400">↑↓</span> NAVIGATE</span>
+              <span className="flex items-center gap-1.5"><span className="px-1 py-0.5 bg-slate-800 text-slate-400">ENTER</span> OPEN</span>
            </div>
            <span className="text-cyan-900/40">KSHETRANETRA OS v1.0</span>
         </div>

@@ -34,7 +34,7 @@ export default function DoctrineViewer({ doctrines }: DoctrineViewerProps) {
   const activeDoctrine = doctrines.find(d => d.country_code === activeTab) || doctrines[0];
 
   return (
-    <div className="bg-[#0a0a0a] text-gray-300 font-mono w-full max-w-5xl mx-auto border border-white/10 rounded-md overflow-hidden flex flex-col h-[700px]">
+    <div className="bg-[#0a0a0a] text-gray-300 font-mono w-full max-w-5xl mx-auto border border-white/10 overflow-hidden flex flex-col h-[700px]">
       {/* Header & Tabs */}
       <div className="border-b border-white/10 bg-black/60 pt-4 px-4 sticky top-0 z-10">
         <h2 className="text-xl font-bold mb-4 text-[#ffbf00] tracking-widest flex items-center gap-2">
@@ -72,7 +72,7 @@ export default function DoctrineViewer({ doctrines }: DoctrineViewerProps) {
             {activeDoctrine.combat_philosophy && (
                <div className="text-right ml-4 hidden md:block">
                   <span className="text-xs text-[#ff0040] block uppercase tracking-widest mb-1">Philosophy</span>
-                  <span className="text-sm border border-white/10 bg-black/40 px-3 py-1 rounded inline-block">
+                   <span className="text-sm border border-white/10 bg-black/40 px-3 py-1 inline-block">
                     {activeDoctrine.combat_philosophy}
                   </span>
                </div>
@@ -95,7 +95,7 @@ export default function DoctrineViewer({ doctrines }: DoctrineViewerProps) {
               {activeDoctrine.force_structure && (
                 <div>
                   <h4 className="text-white font-bold text-sm tracking-widest mb-2 border-l-2 border-white pl-2 uppercase">Force Structure</h4>
-                  <p className="text-sm text-gray-400 leading-relaxed bg-black/30 p-3 rounded border border-white/5">
+                  <p className="text-sm text-gray-400 leading-relaxed bg-black/30 p-3 border border-white/5">
                     {activeDoctrine.force_structure}
                   </p>
                 </div>
@@ -104,7 +104,7 @@ export default function DoctrineViewer({ doctrines }: DoctrineViewerProps) {
 
             {/* Right Column (Strengths/Weaknesses) */}
             <div className="space-y-6">
-              <div className="bg-[#00ff41]/5 border border-[#00ff41]/20 p-4 rounded">
+              <div className="bg-[#00ff41]/5 border border-[#00ff41]/20 p-4">
                 <h4 className="text-[#00ff41] font-bold text-sm tracking-widest mb-3 flex items-center gap-2">
                   <span className="text-lg">+</span> TACTICAL STRENGTHS
                 </h4>
@@ -117,7 +117,7 @@ export default function DoctrineViewer({ doctrines }: DoctrineViewerProps) {
                 </ul>
               </div>
 
-              <div className="bg-[#ff0040]/5 border border-[#ff0040]/20 p-4 rounded">
+              <div className="bg-[#ff0040]/5 border border-[#ff0040]/20 p-4">
                 <h4 className="text-[#ff0040] font-bold text-sm tracking-widest mb-3 flex items-center gap-2">
                   <span className="text-lg">-</span> VULNERABILITIES
                 </h4>
@@ -145,11 +145,11 @@ export default function DoctrineViewer({ doctrines }: DoctrineViewerProps) {
                 {activeDoctrine.notable_operations.map((op, idx) => (
                   <div key={idx} className="relative">
                     {/* Timeline dot */}
-                    <div className="absolute w-3 h-3 bg-[#ffbf00] rounded-full -left-[31px] top-1.5 shadow-[0_0_10px_#ffbf00]" />
-                    <div className="bg-black/40 border border-white/5 p-3 rounded">
+                    <div className="absolute w-3 h-3 bg-[#ffbf00] -left-[31px] top-1.5" />
+                    <div className="bg-black/40 border border-white/5 p-3">
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold text-white">{op.name}</span>
-                        <span className="text-xs bg-[#ffbf00]/10 text-[#ffbf00] px-2 py-0.5 rounded border border-[#ffbf00]/20 font-bold">{op.year}</span>
+                        <span className="text-xs bg-[#ffbf00]/10 text-[#ffbf00] px-2 py-0.5 border border-[#ffbf00]/20 font-bold">{op.year}</span>
                       </div>
                       <p className="text-sm text-gray-400 mt-2 italic">&quot;{op.outcome}&quot;</p>
                     </div>

@@ -11,16 +11,28 @@ import {
   ScenarioPlayback,
   ForceComparisonResponse,
   CountryInventoryOverview,
-  CountryInventoryDetail
+  CountryInventoryDetail,
+  SharedBriefing,
+  MilitaryBase,
+  BranchComparisonResponse,
+  ChangeLogEntry
 } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
-export async function fetchApi<T>(endpoint: string): Promise<T> {
+export async function fetchApi<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
   try {
     const res = await fetch(`${API_BASE}${endpoint}`, {
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
       cache: 'no-store',
+      credentials: 'include',
+      ...options,
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
     return res.json();
@@ -93,7 +105,7 @@ export const deleteScenario = (id: string) =>
   deleteApi<void>(`/api/scenarios/${id}`);
 
 export const bulkDeleteScenarios = (ids: string[]) => 
-  postApi<void>('/api/scenarios/bulk-delete', { ids });
+  postApi<void>('/api/admin/scenarios/bulk-delete', { scenario_ids: ids });
 
 export const cloneScenario = (id: string) => 
   postApi<Scenario>(`/api/scenarios/${id}/clone`, {});
@@ -146,7 +158,7 @@ export const getIngestionStatus = () =>
   fetchApi<IngestionStatusEntry[]>('/api/admin/ingestion-status');
 
 export const getHealthStatus = () => 
-  fetchApi<{ status: string; database?: string }>('/api/admin/health');
+  fetchApi<{ status: string; database?: string }>('/api/health');
 
 export const triggerRefresh = (source?: string) => 
   postApi<void>('/api/admin/refresh', { source });
@@ -171,26 +183,26 @@ export const createTemplate = (data: Partial<ScenarioTemplate>) =>
   postApi<ScenarioTemplate>('/api/templates', data);
 
 export const useTemplate = (id: string) => 
-  postApi<Scenario>('/api/templates/use', { id });
+  postApi<Scenario>(`/api/templates/${id}/use`, {});
 
 export const deleteTemplate = (id: string) => 
   deleteApi<void>(`/api/templates/${id}`);
 
 // Shared Briefings
 export const fetchSharedBriefing = (token: string) =>
-  fetchApi<any>(`/api/shared/${token}`);
+  fetchApi<SharedBriefing>(`/api/shared/${token}`);
 
 // Bases
 export const getBases = () =>
-  fetchApi<any[]>('/api/bases');
+  fetchApi<MilitaryBase[]>('/api/bases');
 
 // Comparison
 export const compareRuns = (runIds: string[]) =>
-  fetchApi<any>(`/api/runs/compare?ids=${runIds.join(',')}`);
+  fetchApi<BranchComparisonResponse>(`/api/runs/compare?run_a=${runIds[0]}&run_b=${runIds[1]}`);
 
 // Scenario History
 export const getScenarioHistory = (scenarioId: string) =>
-  fetchApi<any[]>(`/api/scenarios/${scenarioId}/history`);
+  fetchApi<ChangeLogEntry[]>(`/api/scenarios/${scenarioId}/history`);
 
 // Backward Compatibility Aliases
 export const fetchScenarios = listScenarios;

@@ -52,7 +52,7 @@ const DefconResponsePanel: React.FC<Props> = ({ systems }) => {
                   <div 
                     key={index}
                     className={`p-3 border flex items-center justify-between transition-all ${
-                      isCurrent ? 'border-white shadow-[0_0_15px_rgba(255,255,255,0.1)]' : 'border-white/5 opacity-40'
+                      isCurrent ? 'border-white border-[#223041]' : 'border-white/5 opacity-40'
                     }`}
                     style={{ borderLeftColor: lvl.color, borderLeftWidth: '4px' }}
                   >

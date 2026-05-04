@@ -114,7 +114,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
                 {/* Level Marker Bar */}
                 <div 
                   className={`
-                    w-12 h-2 rounded-full transition-all duration-1000 relative
+                    w-12 h-2 transition-all duration-1000 relative
                     ${isActive ? 'shadow-[0_0_20px_var(--glow)] border border-white/20' : 'bg-slate-800'}
                   `}
                   style={{ 
@@ -123,7 +123,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
                   } as React.CSSProperties}
                 >
                   {isActive && (
-                    <div className="absolute inset-0 rounded-full animate-ping opacity-30" style={{ backgroundColor: color }} />
+                    <div className="absolute inset-0 opacity-30" style={{ backgroundColor: color }} />
                   )}
                 </div>
 

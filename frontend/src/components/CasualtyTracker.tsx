@@ -56,9 +56,9 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
   };
 
   const getProgressBarColor = (attritionPct: number) => {
-    if (attritionPct < 10) return 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]';
-    if (attritionPct < 30) return 'bg-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]';
-    return 'bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]';
+    if (attritionPct < 10) return 'bg-emerald-500';
+    if (attritionPct < 30) return 'bg-amber-500';
+    return 'bg-rose-500';
   };
 
   const renderForceColumn = (title: string, sideForces: ForceData[], themeColor: string) => {
@@ -67,14 +67,14 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
     return (
       <div className="flex-1 flex flex-col gap-4">
         {/* Header */}
-        <div className={`p-4 rounded-t-lg border-b-2 bg-zinc-900/50 ${themeColor === 'blue' ? 'border-blue-500' : 'border-rose-500'}`}>
+        <div className={`p-4 border-b-2 bg-zinc-900/50 ${themeColor === 'blue' ? 'border-blue-500' : 'border-rose-500'}`}>
           <h2 className={`text-xl font-bold tracking-widest ${themeColor === 'blue' ? 'text-blue-400' : 'text-rose-400'}`}>
             {title}
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-4">
             <div>
               <span className="text-zinc-500 text-[10px] uppercase block">Combat Effectiveness</span>
-              <div className={`mt-1 inline-block px-2 py-0.5 rounded text-xs font-bold border ${getEffectivenessColorClass(totals.effectiveness)}`}>
+              <div className={`mt-1 inline-block px-2 py-0.5 text-xs font-bold border ${getEffectivenessColorClass(totals.effectiveness)}`}>
                 {totals.effectiveness}
               </div>
             </div>
@@ -94,7 +94,7 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
             const branchRemaining = 100 - branchAttrition;
             
             return (
-              <div key={idx} className="bg-zinc-900/40 p-3 rounded border border-cyan-900/30">
+              <div key={idx} className="bg-zinc-900/40 p-3 border border-cyan-900/30">
                 <div className="flex justify-between items-end mb-2">
                   <span className="font-bold text-cyan-50">{force.branch.toUpperCase()}</span>
                   <div className="text-right text-xs font-mono">
@@ -108,7 +108,7 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
                 </div>
 
                 {/* Progress Bar */}
-                <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden mb-3">
+                <div className="h-1.5 w-full bg-zinc-800 overflow-hidden mb-3">
                   <div 
                     className={`h-full transition-all duration-1000 ${getProgressBarColor(branchAttrition)}`}
                     style={{ width: `${Math.max(0, branchRemaining)}%` }}
@@ -121,7 +121,7 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
                     <span className="text-[10px] text-zinc-500 tracking-wider mb-2 block uppercase">Equipment Losses</span>
                     <div className="flex flex-wrap gap-2">
                       {force.destroyed_equipment.map((eq, i) => (
-                        <div key={i} className="flex items-center text-xs bg-zinc-950 border border-zinc-800 rounded overflow-hidden">
+                        <div key={i} className="flex items-center text-xs bg-zinc-950 border border-zinc-800 overflow-hidden">
                           <span className="px-2 py-1 text-zinc-300">{eq.name}</span>
                           <span className="px-2 py-1 bg-red-950/40 text-rose-400 font-mono border-l border-zinc-800/50">
                             {eq.count}
@@ -140,13 +140,13 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
   };
 
   return (
-    <div className="w-full bg-zinc-950 p-4 md:p-6 rounded-xl border border-cyan-900/40 font-sans shadow-2xl">
+    <div className="w-full bg-zinc-950 p-4 md:p-6 border border-cyan-900/40 font-sans">
       <div className="flex items-center justify-between mb-6 pb-4 border-b border-cyan-900/30">
-        <h1 className="text-2xl font-bold tracking-widest text-cyan-500 drop-shadow-[0_0_8px_rgba(6,182,212,0.5)]">
+        <h1 className="text-2xl font-bold tracking-widest text-cyan-500">
           CASUALTY TRACKER
         </h1>
-        <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 bg-zinc-900/80 px-3 py-1.5 rounded border border-zinc-800">
-          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+        <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 bg-zinc-900/80 px-3 py-1.5 border border-zinc-800">
+          <span className="w-2 h-2 bg-rose-500 animate-pulse" />
           LIVE ATTRITION INTEL
         </div>
       </div>

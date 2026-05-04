@@ -81,17 +81,17 @@ export function TurnTimeline({ turns, currentTurn }: TurnTimelineProps) {
   const selectedTurnData = turns.find(t => t.turn_number === selectedTurnNum) || turns[turns.length - 1];
 
   return (
-    <div className="w-full bg-zinc-950 border border-cyan-900/30 rounded-xl overflow-hidden font-sans shadow-2xl flex flex-col">
+    <div className="w-full bg-zinc-950 border border-cyan-900/30 overflow-hidden font-sans flex flex-col">
       {/* Header */}
       <div className="bg-zinc-900/50 p-4 border-b border-cyan-900/50 flex justify-between items-center">
-        <h2 className="text-xl font-bold tracking-widest text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.3)]">
+        <h2 className="text-xl font-bold tracking-widest text-cyan-400">
           TIMELINE
         </h2>
         <div className="flex gap-4 font-mono text-xs">
-          <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-blue-500" /> MOVEMENT</div>
-          <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-rose-500" /> ENGAGEMENT</div>
-          <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-cyan-500" /> INTEL</div>
-          <div className="flex items-center gap-2 hidden sm:flex"><span className="w-2 h-2 rounded-full bg-amber-500" /> LOGISTICS</div>
+          <div className="flex items-center gap-2"><span className="w-2 h-2 bg-blue-500" /> MOVEMENT</div>
+          <div className="flex items-center gap-2"><span className="w-2 h-2 bg-rose-500" /> ENGAGEMENT</div>
+          <div className="flex items-center gap-2"><span className="w-2 h-2 bg-cyan-500" /> INTEL</div>
+          <div className="flex items-center gap-2 hidden sm:flex"><span className="w-2 h-2 bg-amber-500" /> LOGISTICS</div>
         </div>
       </div>
 
@@ -120,7 +120,7 @@ export function TurnTimeline({ turns, currentTurn }: TurnTimelineProps) {
                 <button
                   ref={isCurrent ? activeNodeRef : null}
                   onClick={() => setSelectedTurnNum(turn.turn_number)}
-                  className={`relative w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300 ${
+                  className={`relative w-8 h-8 border-2 flex items-center justify-center transition-all duration-300 ${
                     isSelected ? 'bg-cyan-900 border-cyan-400 scale-125 shadow-[0_0_15px_rgba(34,211,238,0.5)]' :
                     isCurrent ? 'bg-zinc-800 border-cyan-500 animate-[pulse_2s_ease-in-out_infinite]' :
                     isPast ? 'bg-zinc-800 border-zinc-500 hover:border-cyan-600' :
@@ -160,9 +160,9 @@ export function TurnTimeline({ turns, currentTurn }: TurnTimelineProps) {
               <div className="text-zinc-500 italic text-center py-8">No significant events recorded for this turn.</div>
             ) : (
               selectedTurnData.events.map((event, idx) => (
-                <div key={idx} className={`p-4 rounded border ${getEventColor(event.type)} transition-colors`}>
+                <div key={idx} className={`p-4 border ${getEventColor(event.type)} transition-colors`}>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className={`w-6 h-6 rounded-sm flex items-center justify-center text-zinc-900 font-bold ${getEventDotColor(event.type)}`}>
+                    <span className={`w-6 h-6 flex items-center justify-center text-zinc-900 font-bold ${getEventDotColor(event.type)}`}>
                       {getEventIcon(event.type)}
                     </span>
                     <span className="font-bold text-sm tracking-widest">{event.type}</span>
@@ -170,7 +170,7 @@ export function TurnTimeline({ turns, currentTurn }: TurnTimelineProps) {
                   <p className="text-zinc-300 text-sm leading-relaxed mb-3">
                     {event.description}
                   </p>
-                  <div className="text-xs bg-zinc-950/50 p-2 rounded border border-inherit font-mono">
+                  <div className="text-xs bg-zinc-950/50 p-2 border border-inherit font-mono">
                     <span className="opacity-70">IMPACT: </span>
                     <span className="font-semibold">{event.impact}</span>
                   </div>

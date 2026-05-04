@@ -45,7 +45,7 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
           <ul className="space-y-1">
             {roe.authorized_targets.map((t, i) => (
               <li key={i} className="text-[9px] text-green-300/70 flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-green-500 shrink-0" />{t}
+                <span className="w-1 h-1 bg-green-500 shrink-0" />{t}
               </li>
             ))}
           </ul>
@@ -57,7 +57,7 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
           <ul className="space-y-1">
             {roe.prohibited_actions.map((a, i) => (
               <li key={i} className="text-[9px] text-red-300/70 flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-red-500 shrink-0" />{a}
+                <span className="w-1 h-1 bg-red-500 shrink-0" />{a}
               </li>
             ))}
           </ul>
@@ -69,7 +69,7 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
           <ul className="space-y-1">
             {roe.restrictions.map((r, i) => (
               <li key={i} className="text-[9px] text-amber-300/70 flex items-center gap-1.5">
-                <span className="w-1 h-1 rounded-full bg-amber-500 shrink-0" />{r}
+                <span className="w-1 h-1 bg-amber-500 shrink-0" />{r}
               </li>
             ))}
           </ul>

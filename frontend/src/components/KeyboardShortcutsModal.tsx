@@ -60,7 +60,7 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
   return (
     <div ref={backdropRef} onClick={e => { if (e.target === backdropRef.current) onClose(); }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm font-mono">
-      <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg shadow-2xl w-full max-w-xl mx-4 overflow-hidden">
+      <div className="bg-[#0A0A0F] border border-[#223041] w-full max-w-xl mx-4 overflow-hidden">
         <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-sm">⌨️</span>
@@ -80,7 +80,7 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
                       {sc.keys.map((k, j) => (
                         <React.Fragment key={j}>
                           {j > 0 && <span className="text-[8px] text-slate-700">+</span>}
-                          <kbd className="px-1.5 py-0.5 text-[8px] font-bold text-white bg-slate-800 border border-slate-700 rounded shadow-sm min-w-[22px] text-center">
+                          <kbd className="px-1.5 py-0.5 text-[8px] font-bold text-white bg-slate-800 border border-[#223041] min-w-[22px] text-center">
                             {k}
                           </kbd>
                         </React.Fragment>
@@ -95,7 +95,7 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
         </div>
 
         <div className="p-3 border-t border-slate-800 text-center">
-          <span className="text-[7px] text-slate-700">Press <kbd className="px-1 py-0.5 text-[7px] bg-slate-800 border border-slate-700 rounded">?</kbd> to toggle this modal</span>
+          <span className="text-[7px] text-slate-700">Press <kbd className="px-1 py-0.5 text-[7px] bg-slate-800 border border-[#223041]">?</kbd> to toggle this modal</span>
         </div>
       </div>
     </div>
