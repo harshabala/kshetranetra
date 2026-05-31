@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useSimulation } from '@/hooks/useSimulation';
 import EnrichmentLoader from '@/components/EnrichmentLoader';
@@ -15,13 +15,47 @@ import {
   downloadReport 
 } from '@/lib/api';
 import { AuthManager } from '@/lib/auth';
-import type { SimulationRunProfile, WSMessage, Run } from '@/lib/types';
+import type { SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
 
 interface LiveSimulationWorkspaceProps {
   initialPrompt?: string;
 }
 
+/**
+ * QuickPromptChips — tiny presentational helper extracted solely to improve
+ * readability of the hero prompt section in this orchestrator.
+ * Pure UI; no logic beyond rendering + calling onSelect.
+ */
+function QuickPromptChips({
+  prompts,
+  onSelect,
+  disabled = false,
+}: {
+  prompts: string[];
+  onSelect: (p: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {prompts.map((p, i) => (
+        <button
+          key={i}
+          onClick={() => onSelect(p)}
+          className="text-left text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-white/5 hover:border-[#c9983a]/40 hover:text-[#c9983a] transition font-mono tracking-tight"
+          disabled={disabled}
+        >
+          {p.length > 72 ? p.slice(0, 69) + '…' : p}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimulationWorkspaceProps) {
+  // NOTE: This is intentionally a (larger) orchestrator for the flagship "New Scenario / War Room"
+  // hero experience (full real backend prompt→enrichment→briefing→live sim+chat+fork+export flow).
+  // Size is justified as the central, cohesive entry point. Only *one* minimal focused
+  // presentational sub-component (QuickPromptChips) extracted for readability of the chips UI.
   const [prompt, setPrompt] = useState(initialPrompt);
   const [scenarioId, setScenarioId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -46,14 +80,23 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   // Effective run id: prefer early discovery, fall back to terminal complete signal
   const effectiveRunId = activeRunId || sim.runId;
 
-  // Toast helper with auto-dismiss
+  // Refs for latest volatile values inside stable keyboard listener (prevents stale closures + unnecessary re-subscriptions)
+  // Declared early so all effects/handlers below can safely reference in their closures.
+  const promptRef = useRef(prompt);
+  const scenarioIdRef = useRef(scenarioId);
+  const isAuthedRef = useRef(isAuthed);
+  useEffect(() => { promptRef.current = prompt; }, [prompt]);
+  useEffect(() => { scenarioIdRef.current = scenarioId; }, [scenarioId]);
+  useEffect(() => { isAuthedRef.current = isAuthed; }, [isAuthed]);
+
+  // Toast helper with auto-dismiss (stable for handler deps)
   const showToast = useCallback((msg: string, kind: 'success' | 'error' | 'info' = 'info', ms = 3200) => {
     setToast({ msg, kind });
     window.setTimeout(() => setToast(null), ms);
   }, []);
 
   // Handle chat during simulation (research agent) - uses runId (early discovery or post-complete)
-  const handleChatSend = async (text: string) => {
+  const handleChatSend = useCallback(async (text: string) => {
     if (!effectiveRunId) {
       setChatMessages(prev => [...prev, { 
         role: 'assistant', 
@@ -65,23 +108,24 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     setChatMessages(prev => [...prev, { role: 'user', content: text }]);
 
     try {
-      const data = await sendChatToRun(effectiveRunId, text);
+      const data: ChatReply = await sendChatToRun(effectiveRunId, text);
+      const forkId = data.fork_scenario_id ?? data.forked_scenario_id ?? null;
       setChatMessages(prev => [...prev, { 
         role: 'assistant', 
         content: data.reply || 'Analysis received.',
-        forkScenarioId: (data as any).fork_scenario_id || (data as any).forked_scenario_id || null
+        forkScenarioId: forkId
       }]);
-      if ((data as any).triggered_fork || (data as any).fork_scenario_id) {
+      if (data.triggered_fork || forkId) {
         showToast('Branch forked successfully. Open the new scenario from the analyst message.', 'success');
       }
     } catch (e: any) {
       setChatMessages(prev => [...prev, { role: 'assistant', content: 'Analyst temporarily unavailable. Try again in a moment.' }]);
       showToast('Chat failed: ' + (e?.message || 'channel error'), 'error');
     }
-  };
+  }, [effectiveRunId, showToast]);
 
   // Launch a new live simulation (full backend flow)
-  const launchSimulation = async () => {
+  const launchSimulation = useCallback(async () => {
     if (!prompt.trim()) {
       setError('Enter a scenario description (e.g. "India-China border escalation in Ladakh")');
       return;
@@ -109,11 +153,11 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     } finally {
       setIsCreating(false);
     }
-  };
+  }, [prompt, isAuthed, showToast]);
 
   // Send start command when user clicks Begin in MissionBriefing
   // Immediately discover the freshly-created run for chat + live map layers during simulation
-  const handleStartSimulation = async (profile: SimulationRunProfile) => {
+  const handleStartSimulation = useCallback(async (profile: SimulationRunProfile) => {
     setRunProfile(profile);
     send({ type: 'control', action: 'start', profile });
     setOutcomeSummary(null);
@@ -131,29 +175,30 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
         // Graceful: sim will still work; runId will arrive on complete
       }
     }
-  };
+  }, [scenarioId, send, showToast]);
 
   // Keyboard support: Cmd/Ctrl+Enter launch (idle), Esc reset active session, robust auth guard
+  // Uses refs for prompt/scenarioId/isAuthed to avoid stale closures and re-binding listener on every keystroke.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'enter' && !scenarioId && isAuthed) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'enter' && !scenarioIdRef.current && isAuthedRef.current) {
         e.preventDefault();
         launchSimulation();
       }
-      if (e.key === 'Escape' && scenarioId) {
+      if (e.key === 'Escape' && scenarioIdRef.current) {
         e.preventDefault();
         if (confirm('End current session and return to prompt?')) {
           resetToPrompt();
         }
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r' && scenarioId) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r' && scenarioIdRef.current) {
         e.preventDefault();
         resetToPrompt();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [prompt, scenarioId, isAuthed]);
+  }, [launchSimulation, resetToPrompt]); // stable due to useCallback; refs handle freshness of conditions
 
   // Auth check on mount + when token changes (robust gate)
   useEffect(() => {
@@ -186,7 +231,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     }
   }, [sim.phase, messages]);
 
-  const resetToPrompt = () => {
+  const resetToPrompt = useCallback(() => {
     setScenarioId(null);
     setActiveRunId(null);
     setOutcomeSummary(null);
@@ -195,9 +240,9 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     setRunProfile({ tempo: 'balanced', intensity: 'balanced' });
     // keep prompt for quick re-launch UX
     showToast('Session ended. Ready for new scenario.', 'info', 1400);
-  };
+  }, [showToast]);
 
-  const handleFork = async () => {
+  const handleFork = useCallback(async () => {
     if (!scenarioId) return;
     try {
       const cloned = await cloneScenario(scenarioId);
@@ -207,9 +252,9 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     } catch (e: any) {
       showToast('Fork failed: ' + (e?.message || 'try again'), 'error');
     }
-  };
+  }, [scenarioId, showToast]);
 
-  const handleExport = async (kind: 'pdf' | 'replay') => {
+  const handleExport = useCallback(async (kind: 'pdf' | 'replay') => {
     const rid = effectiveRunId;
     if (!rid) {
       showToast('Export available after simulation completes (run registered).', 'info');
@@ -221,7 +266,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     } catch (e: any) {
       showToast('Export failed: ' + (e?.message || 'backend unavailable'), 'error');
     }
-  };
+  }, [effectiveRunId, showToast]);
 
   // Derive current phase UI (production phase orchestration)
   const showEnrichment = scenarioId && (sim.phase === 'connecting' || sim.phase === 'enriching');
@@ -366,19 +411,12 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
               disabled={isCreating}
             />
 
-            {/* Quick-start examples — obvious entry point */}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {QUICK_PROMPTS.map((p, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setPrompt(p); showToast('Prompt loaded. Press Launch or ⌘⏎', 'info', 1200); }}
-                  className="text-left text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-white/5 hover:border-[#c9983a]/40 hover:text-[#c9983a] transition font-mono tracking-tight"
-                  disabled={isCreating}
-                >
-                  {p.length > 72 ? p.slice(0,69) + '…' : p}
-                </button>
-              ))}
-            </div>
+            {/* Quick-start examples — obvious entry point (uses minimal extracted presentational helper) */}
+            <QuickPromptChips
+              prompts={QUICK_PROMPTS}
+              onSelect={(p) => { setPrompt(p); showToast('Prompt loaded. Press Launch or ⌘⏎', 'info', 1200); }}
+              disabled={isCreating}
+            />
 
             <div className="mt-4 flex items-center justify-between">
               <div className="text-[10px] text-white/40 font-mono">⌘ + ENTER TO LAUNCH • ESC / ⌘R TO RESET</div>

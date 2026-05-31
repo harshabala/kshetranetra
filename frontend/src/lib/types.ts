@@ -134,6 +134,8 @@ export interface ChatReply {
   triggered_fork: boolean;
   fork_run_id: string | null;
   fork_scenario_id: string | null;
+  // legacy key from prior inline chat impl / older responses for safe fallback (no casts needed)
+  forked_scenario_id?: string | null;
 }
 
 export interface ChatHistoryMessage {
