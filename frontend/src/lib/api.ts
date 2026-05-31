@@ -15,8 +15,10 @@ import {
   SharedBriefing,
   MilitaryBase,
   BranchComparisonResponse,
-  ChangeLogEntry
+  ChangeLogEntry,
+  ChatReply
 } from './types';
+import { AuthManager } from './auth';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -44,7 +46,7 @@ export async function fetchApi<T>(
 
 export async function postApi<T>(endpoint: string, body: any, options: RequestInit = {}): Promise<T> {
   try {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+    const token = AuthManager.getToken();
     const res = await fetch(`${API_BASE}${endpoint}`, {
       method: 'POST',
       headers: {
@@ -66,7 +68,7 @@ export async function postApi<T>(endpoint: string, body: any, options: RequestIn
 
 export async function deleteApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   try {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+    const token = AuthManager.getToken();
     const res = await fetch(`${API_BASE}${endpoint}`, {
       method: 'DELETE',
       headers: {
@@ -115,6 +117,15 @@ export const getScenario = (id: string) =>
 
 export const deleteScenario = (id: string) => 
   deleteApi<void>(`/api/scenarios/${id}`);
+
+export interface CreateScenarioRequest {
+  prompt: string;
+  time_resolution?: string;
+  tags?: string[];
+}
+
+export const createScenario = (body: CreateScenarioRequest) => 
+  postApi<Scenario>('/api/scenarios', body);
 
 export const bulkDeleteScenarios = (ids: string[]) => 
   postApi<void>('/api/admin/scenarios/bulk-delete', { scenario_ids: ids });
@@ -219,6 +230,41 @@ export const compareRuns = (runIds: string[]) => {
 // Scenario History
 export const getScenarioHistory = (scenarioId: string) =>
   fetchApi<ChangeLogEntry[]>(`/api/scenarios/${scenarioId}/history`);
+
+// Live Simulation Chat (requires run_id; graceful if not yet registered)
+export const sendChatToRun = (runId: string, message: string) =>
+  postApi<ChatReply>(`/api/runs/${runId}/chat`, { message });
+
+// Exports: PDF report (HUD-styled) and self-contained HTML replay
+export async function downloadReport(runId: string, kind: 'pdf' | 'replay' = 'pdf'): Promise<void> {
+  const token = AuthManager.getToken();
+  const url = kind === 'pdf'
+    ? `${API_BASE}/api/runs/${runId}/report/pdf`
+    : `${API_BASE}/api/runs/${runId}/replay`;
+  const res = await fetch(url, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    throw new Error(`Export failed (${kind}): ${res.status}`);
+  }
+  const blob = await res.blob();
+  const filename = kind === 'pdf'
+    ? `kshetranetra-run-${runId}.pdf`
+    : `kshetranetra-replay-${runId}.html`;
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = objectUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(objectUrl);
+}
+
+// Optional single-run fetch (for post-complete details)
+export const getRun = (runId: string) => fetchApi<Run>(`/api/runs/${runId}`);
+export const getRunEvents = (runId: string) =>
+  fetchApi<SimulationEvent[]>(`/api/runs/${runId}/events`);
 
 // Backward Compatibility Aliases
 export const fetchScenarios = listScenarios;
