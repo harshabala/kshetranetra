@@ -1,7 +1,7 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-04-15
+2026-05-31 (sdd-1 LiveSimulationWorkspace completion)
 
 ## Current State
 KshetraNetra v3.3: Security Hardening Complete. All critical authentication vulnerabilities have been fixed:
@@ -135,6 +135,14 @@ KshetraNetra v3.3: Security Hardening Complete. All critical authentication vuln
 - [x] Draw mode toolbar with shape selector, preview, label + color picker form
 - [x] Backend verification: 142 tests passing (including 6 drawing tests)
 
+- [x] **sdd-1 (Subagent-Driven-Development Task)**: LiveSimulationWorkspace completed and polished as the primary "New Scenario / War Room" hero experience
+  - Full real-backend flow: prompt → createScenario → WS (enrichment_steps → briefing → simulation_event → complete) → EnrichmentLoader → MissionBriefing (tempo/intensity controls) → live TacticalMap (with layers via early runId) + ChatPanel (analyst chat with graceful runId degradation + fork links)
+  - Robust auth: prominent gate + clear messaging when !logged in; consistent AuthManager (fixed token key drift in api + workspace); WS/chat protected
+  - Forking, export: cloneScenario button, downloadReport(PDF via reportlab HUD PDF, HTML replay) with new api helpers
+  - Session controls, UX: quick-start example chips, top-bar + panel controls, keyboard shortcuts (⌘⏎ launch, Esc/⌘R reset), inline toasts, outcome panel, connection warnings, polished loading/error/empty/complete states
+  - HUD aesthetic, no new deps, follows CONVENTIONS + existing patterns; tsc --noEmit clean for touched files; pytest executed pre-commit (Docker/testcontainers required per known issues)
+  - Directly resolves product review #1 priority: assembled prominent live sim entry point instead of static demos
+
 - [x] Sanctions & Economic Warfare Module
   - Backend: `backend/app/seed/sanctions_regimes.json` seed data for 8 major sanctioned entities.
   - Frontend Component: `SanctionsTracker.tsx` with severity indicators, impact gauges, and interactive timeline.
@@ -258,7 +266,7 @@ KshetraNetra v3.3: Security Hardening Complete. All critical authentication vuln
 - Background enrichment scheduler is implemented but requires `enable_external_enrichment=true` to activate
 - 2026-04-15: localStorage tokens have XSS risk - HttpOnly cookies would be more secure but require additional backend changes for cookie-based auth
 - 2026-04-05 review: Alembic revisions currently have multiple heads and duplicate `users` table migrations, so `alembic upgrade head` needs reconciliation
-- 2026-04-05 review: backend pytest is currently broken in the local test harness because SQLite compatibility shims do not cover the new PostgreSQL `ARRAY` columns
+- 2026-05-19 review: Backend pytest test suite has been successfully migrated to use `testcontainers`. Tests now strictly require a running Docker daemon.
 
 ## Next Up
 - End-to-end Docker Compose smoke test with Docker Desktop
