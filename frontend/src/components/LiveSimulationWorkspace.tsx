@@ -177,29 +177,6 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     }
   }, [scenarioId, send, showToast]);
 
-  // Keyboard support: Cmd/Ctrl+Enter launch (idle), Esc reset active session, robust auth guard
-  // Uses refs for prompt/scenarioId/isAuthed to avoid stale closures and re-binding listener on every keystroke.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'enter' && !scenarioIdRef.current && isAuthedRef.current) {
-        e.preventDefault();
-        launchSimulation();
-      }
-      if (e.key === 'Escape' && scenarioIdRef.current) {
-        e.preventDefault();
-        if (confirm('End current session and return to prompt?')) {
-          resetToPrompt();
-        }
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r' && scenarioIdRef.current) {
-        e.preventDefault();
-        resetToPrompt();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [launchSimulation, resetToPrompt]); // stable due to useCallback; refs handle freshness of conditions
-
   // Auth check on mount + when token changes (robust gate)
   useEffect(() => {
     const check = () => {
@@ -267,6 +244,30 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       showToast('Export failed: ' + (e?.message || 'backend unavailable'), 'error');
     }
   }, [effectiveRunId, showToast]);
+
+  // Keyboard support: Cmd/Ctrl+Enter launch (idle), Esc reset active session, robust auth guard
+  // Uses refs for prompt/scenarioId/isAuthed to avoid stale closures and re-binding listener on every keystroke.
+  // Placed after handler declarations so all useCallback refs are initialized (no TDZ).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'enter' && !scenarioIdRef.current && isAuthedRef.current) {
+        e.preventDefault();
+        launchSimulation();
+      }
+      if (e.key === 'Escape' && scenarioIdRef.current) {
+        e.preventDefault();
+        if (confirm('End current session and return to prompt?')) {
+          resetToPrompt();
+        }
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r' && scenarioIdRef.current) {
+        e.preventDefault();
+        resetToPrompt();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [launchSimulation, resetToPrompt]); // stable due to useCallback; refs handle freshness of conditions
 
   // Derive current phase UI (production phase orchestration)
   const showEnrichment = scenarioId && (sim.phase === 'connecting' || sim.phase === 'enriching');
