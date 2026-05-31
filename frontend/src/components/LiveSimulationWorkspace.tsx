@@ -51,11 +51,273 @@ function QuickPromptChips({
   );
 }
 
+/**
+ * AuthGate — small presentational component for the unauthenticated state.
+ * Extracted to keep the main orchestrator focused on flow coordination.
+ */
+function AuthGate() {
+  return (
+    <div className="max-w-3xl mx-auto px-6 pt-20 pb-16 text-center">
+      <div className="hud-panel rounded-3xl p-10 border-l-4 border-l-[#ff0040]">
+        <p className="hud-kicker text-[#ff0040]">ACCESS DENIED</p>
+        <h1 className="mt-3 text-5xl font-semibold tracking-tighter text-white">War Room requires authentication</h1>
+        <p className="mt-4 text-lg text-white/70 max-w-md mx-auto">
+          Live simulation launches the full LLM pipeline (parser → world state → runner). All operations are scoped to your secure session.
+        </p>
+        <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="/login" className="inline-block px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm hover:bg-[#c9983a] hover:text-black transition">
+            SIGN IN TO LAUNCH
+          </a>
+          <a href="/register" className="inline-block px-10 py-3 rounded-full border border-white/30 text-white font-semibold tracking-widest text-sm hover:bg-white/5 transition">
+            CREATE SECURE ACCOUNT
+          </a>
+        </div>
+        <p className="mt-6 text-[10px] text-white/40 font-mono">JWT-protected. Tokens stored locally (XSS tradeoff noted in project docs).</p>
+      </div>
+      <div className="mt-6 text-xs text-white/30">The backend rejects unauthenticated WebSocket and chat/run creation.</div>
+    </div>
+  );
+}
+
+/**
+ * PromptHero — presentational section for the initial prompt input (idle state).
+ * Contains the hero copy, textarea, QuickPromptChips, CTA and error display.
+ */
+function PromptHero({
+  prompt,
+  setPrompt,
+  isCreating,
+  error,
+  showToast,
+  launchSimulation,
+}: {
+  prompt: string;
+  setPrompt: (p: string) => void;
+  isCreating: boolean;
+  error: string | null;
+  showToast: (msg: string, kind?: 'success' | 'error' | 'info', ms?: number) => void;
+  launchSimulation: () => void;
+}) {
+  const QUICK_PROMPTS = [
+    "China initiates a naval blockade of Taiwan. US Pacific Fleet intervenes; Japan declares emergency.",
+    "India-Pakistan escalation over Kashmir — limited strikes, international mediation attempt.",
+    "Arctic resource conflict: Russia, China, and NATO members contest new shipping lanes.",
+    "Iran closes Strait of Hormuz after proxy clash; global energy markets spike.",
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 pt-10 pb-12">
+      <div className="text-center mb-8">
+        <p className="hud-kicker text-[#c9983a]">CLASSIFIED // SIMULATION THEATER</p>
+        <h1 className="mt-3 text-6xl font-semibold tracking-tighter text-white">Describe the conflict.</h1>
+        <p className="mt-4 text-xl text-white/60 max-w-xl mx-auto">
+          The engine will parse intent, build the world state from live intelligence, and run a step-by-step simulation on the tactical map with analyst chat.
+        </p>
+      </div>
+
+      <div className="hud-panel rounded-3xl p-8">
+        <textarea
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder="e.g. China initiates a naval blockade of Taiwan. The US Pacific Fleet moves to intervene, while Japan declares a state of emergency."
+          className="w-full h-32 bg-black/40 border border-white/10 rounded-2xl p-6 text-lg placeholder:text-white/30 focus:outline-none focus:border-[#c9983a]/50 font-light resize-y"
+          disabled={isCreating}
+        />
+
+        <QuickPromptChips
+          prompts={QUICK_PROMPTS}
+          onSelect={(p) => { setPrompt(p); showToast('Prompt loaded. Press Launch or ⌘⏎', 'info', 1200); }}
+          disabled={isCreating}
+        />
+
+        <div className="mt-4 flex items-center justify-between">
+          <div className="text-[10px] text-white/40 font-mono">⌘ + ENTER TO LAUNCH • ESC / ⌘R TO RESET</div>
+          <button
+            onClick={launchSimulation}
+            disabled={isCreating || !prompt.trim()}
+            className="px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm disabled:opacity-40 hover:bg-[#c9983a] hover:text-black transition"
+          >
+            {isCreating ? 'INITIALIZING THEATER...' : 'LAUNCH LIVE SIMULATION'}
+          </button>
+        </div>
+
+        {error && (
+          <div className="mt-4 text-[#ff0040] text-sm font-mono border border-[#ff0040]/30 bg-[#ff0040]/5 p-3 rounded">
+            {error}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-8 text-center text-[10px] text-white/30 font-mono tracking-widest">
+        REAL-TIME • FORKABLE FROM CHAT • PDF / HTML REPLAY EXPORT • TACTICAL MAP + ANALYST CHANNEL<br />
+        <span className="text-[#c9983a]/70">Requires valid LLM key (Claude/OpenAI recommended) in backend .env</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * LivePhaseRenderer — the core live simulation view (enrichment → briefing → map+chat+controls + states).
+ * Extracted as a co-located presentational/logical section so the main orchestrator stays thin.
+ */
+function LivePhaseRenderer({
+  prompt,
+  sim,
+  effectiveRunId,
+  isConnected,
+  showEnrichment,
+  showBriefing,
+  showSimulation,
+  eventsForMap,
+  chatMessages,
+  outcomeSummary,
+  resetToPrompt,
+  handleFork,
+  handleExport,
+  handleChatSend,
+  send,
+  handleStartSimulation,
+}: {
+  prompt: string;
+  sim: any; // useSimulation return shape
+  effectiveRunId: string | null;
+  isConnected: boolean;
+  showEnrichment: any;
+  showBriefing: any;
+  showSimulation: any;
+  eventsForMap: any[];
+  chatMessages: any[];
+  outcomeSummary: Record<string, unknown> | null;
+  resetToPrompt: () => void;
+  handleFork: () => void;
+  handleExport: (kind: 'pdf' | 'replay') => void;
+  handleChatSend: (text: string) => void;
+  send: (data: Record<string, unknown>) => void;
+  handleStartSimulation: (profile: SimulationRunProfile) => void;
+}) {
+  return (
+    <div className="max-w-[1600px] mx-auto px-4 pb-12">
+      {/* Slim persistent session status strip (excellent UX) */}
+      <div className="flex items-center justify-between py-3 px-2 text-xs font-mono border-b border-white/10 mb-4">
+        <div className="flex items-center gap-3 text-white/60">
+          <span className="text-[#c9983a] tracking-[2px]">OPERATIONAL THEATER</span>
+          <span className="text-white/80">{prompt.slice(0, 92)}{prompt.length > 92 ? '…' : ''}</span>
+        </div>
+        <div className="flex items-center gap-4 text-white/50">
+          <span>STEP {sim.events.length}</span>
+          <span className={sim.phase === 'complete' ? 'text-[#00ff41]' : ''}>{sim.phase.toUpperCase()}</span>
+          {!isConnected && <span className="text-[#ff0040]">WS DISCONNECTED</span>}
+        </div>
+      </div>
+
+      {/* Enrichment Phase — full immersive loader */}
+      {showEnrichment && (
+        <EnrichmentLoader steps={sim.enrichmentSteps} />
+      )}
+
+      {/* Briefing Phase — with tempo/intensity (production ready) */}
+      {showBriefing && sim.briefing && (
+        <MissionBriefing
+          config={sim.briefing.config as any}
+          worldState={sim.briefing.world_state as any}
+          onStart={handleStartSimulation}
+        />
+      )}
+
+      {/* Active Simulation + Chat + Map — the hero live experience */}
+      {showSimulation && (
+        <div className="pt-2">
+          <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-4 h-[calc(100vh-210px)] min-h-[620px]">
+            {/* Tactical Map — now receives effectiveRunId for live layers/annotations/drawings */}
+            <div className="hud-panel rounded-3xl overflow-hidden border border-white/10 bg-black flex flex-col">
+              <div className="px-4 py-2 border-b border-white/10 text-[10px] font-mono flex items-center justify-between text-white/50">
+                <span>TACTICAL MAP • BACKEND LAYERS + DRAWINGS + HEATMAP</span>
+                <span>{effectiveRunId ? `RUN:${effectiveRunId.slice(0,8)}` : 'AWAITING RUN ID'}</span>
+              </div>
+              <div className="flex-1">
+                <TacticalMap
+                  events={eventsForMap}
+                  runId={effectiveRunId}
+                  currentStep={sim.events.length}
+                  allSteps={sim.events as any}
+                />
+              </div>
+            </div>
+
+            {/* Right Panel: Analyst Chat (proper mid-sim support) + Session */}
+            <div className="flex flex-col gap-4">
+              <div className="flex-1 min-h-0">
+                <ChatPanel
+                  messages={chatMessages}
+                  onSend={handleChatSend}
+                  disabled={!effectiveRunId || sim.phase !== 'simulating'}
+                />
+              </div>
+
+              {/* Compact Session Controls — production polish */}
+              <div className="hud-panel rounded-3xl p-4 text-sm space-y-2.5 border border-white/10">
+                <div className="text-[10px] font-mono tracking-[1.5px] text-white/50 pb-1">SESSION CONTROLS</div>
+                <div className="flex gap-2">
+                  <button 
+                    onClick={() => send({ type: 'control', action: 'pause' })}
+                    className="flex-1 py-2 border border-white/20 rounded-xl hover:bg-white/5 text-xs"
+                    disabled={sim.phase !== 'simulating'}
+                  >
+                    PAUSE STREAM
+                  </button>
+                  <button 
+                    onClick={() => send({ type: 'control', action: 'resume' })}
+                    className="flex-1 py-2 border border-white/20 rounded-xl hover:bg-white/5 text-xs"
+                    disabled={sim.phase !== 'simulating'}
+                  >
+                    RESUME
+                  </button>
+                </div>
+
+                {sim.phase === 'complete' && outcomeSummary && (
+                  <div className="pt-2 border-t border-white/10 text-[11px] text-white/70">
+                    <div className="font-mono text-[9px] tracking-widest text-[#00ff41] mb-1">OUTCOME SUMMARY</div>
+                    <div className="line-clamp-3">{JSON.stringify(outcomeSummary).slice(0, 220)}…</div>
+                  </div>
+                )}
+
+                <button 
+                  onClick={resetToPrompt}
+                  className="w-full py-2 text-[#ff0040] border border-[#ff0040]/30 rounded-xl text-xs tracking-widest hover:bg-[#ff0040]/10 mt-1"
+                >
+                  END SESSION &amp; NEW SCENARIO
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Error state — excellent empty/error UX */}
+      {sim.phase === 'error' && (
+        <div className="max-w-xl mx-auto mt-12 p-8 hud-panel text-center border border-[#ff0040]/30">
+          <div className="text-[#ff0040] text-2xl mb-4">SIMULATION FAULT</div>
+          <div className="text-white/70 mb-4">{sim.error || 'Unknown error during theater simulation.'}</div>
+          <button onClick={resetToPrompt} className="px-6 py-2 border border-white/20 rounded text-xs">RETURN TO PROMPT</button>
+        </div>
+      )}
+
+      {/* Complete success state reinforcement */}
+      {sim.phase === 'complete' && (
+        <div className="max-w-2xl mx-auto mt-6 p-5 hud-panel text-center text-sm border border-[#00ff41]/20">
+          <div className="text-[#00ff41] font-mono tracking-widest text-xs mb-1">THEATER CLOSED</div>
+          <div>Simulation run complete. Use top-bar or panel buttons for PDF/HTML export, fork, or start a fresh scenario. Analyst chat remains available on the completed run.</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimulationWorkspaceProps) {
-  // NOTE: This is intentionally a (larger) orchestrator for the flagship "New Scenario / War Room"
-  // hero experience (full real backend prompt→enrichment→briefing→live sim+chat+fork+export flow).
-  // Size is justified as the central, cohesive entry point. Only *one* minimal focused
-  // presentational sub-component (QuickPromptChips) extracted for readability of the chips UI.
+  // Architectural note: LiveSimulationWorkspace remains the single source of truth for the entire prompt-to-live-simulation
+  // hero flow (state, WS hooks, handlers, derived phase flags). We decompose at three natural UI seams (AuthGate,
+  // PromptHero, LivePhaseRenderer) as small co-located components inside this file. This keeps the flagship view
+  // readable and the orchestrator thin while honoring the original "no new files / no over-extraction" constraint.
   const [prompt, setPrompt] = useState(initialPrompt);
   const [scenarioId, setScenarioId] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -81,11 +343,9 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   const effectiveRunId = activeRunId || sim.runId;
 
   // Refs for latest volatile values inside stable keyboard listener (prevents stale closures + unnecessary re-subscriptions)
-  // Declared early so all effects/handlers below can safely reference in their closures.
-  const promptRef = useRef(prompt);
+  // Declared early so the keyboard effect can safely reference fresh values.
   const scenarioIdRef = useRef(scenarioId);
   const isAuthedRef = useRef(isAuthed);
-  useEffect(() => { promptRef.current = prompt; }, [prompt]);
   useEffect(() => { scenarioIdRef.current = scenarioId; }, [scenarioId]);
   useEffect(() => { isAuthedRef.current = isAuthed; }, [isAuthed]);
 
@@ -246,7 +506,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   }, [effectiveRunId, showToast]);
 
   // Keyboard support: Cmd/Ctrl+Enter launch (idle), Esc reset active session, robust auth guard
-  // Uses refs for prompt/scenarioId/isAuthed to avoid stale closures and re-binding listener on every keystroke.
+  // Uses refs for scenarioId/isAuthed to avoid stale closures and re-binding listener on every keystroke.
   // Placed after handler declarations so all useCallback refs are initialized (no TDZ).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -370,196 +630,40 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       )}
 
       {/* AUTH GATE — robust, clear messaging if not logged in (core requirement) */}
-      {authChecked && !isAuthed && !scenarioId && (
-        <div className="max-w-3xl mx-auto px-6 pt-20 pb-16 text-center">
-          <div className="hud-panel rounded-3xl p-10 border-l-4 border-l-[#ff0040]">
-            <p className="hud-kicker text-[#ff0040]">ACCESS DENIED</p>
-            <h1 className="mt-3 text-5xl font-semibold tracking-tighter text-white">War Room requires authentication</h1>
-            <p className="mt-4 text-lg text-white/70 max-w-md mx-auto">
-              Live simulation launches the full LLM pipeline (parser → world state → runner). All operations are scoped to your secure session.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="/login" className="inline-block px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm hover:bg-[#c9983a] hover:text-black transition">
-                SIGN IN TO LAUNCH
-              </a>
-              <a href="/register" className="inline-block px-10 py-3 rounded-full border border-white/30 text-white font-semibold tracking-widest text-sm hover:bg-white/5 transition">
-                CREATE SECURE ACCOUNT
-              </a>
-            </div>
-            <p className="mt-6 text-[10px] text-white/40 font-mono">JWT-protected. Tokens stored locally (XSS tradeoff noted in project docs).</p>
-          </div>
-          <div className="mt-6 text-xs text-white/30">The backend rejects unauthenticated WebSocket and chat/run creation.</div>
-        </div>
-      )}
+      {authChecked && !isAuthed && !scenarioId && <AuthGate />}
 
       {/* New Scenario Prompt - Hero when idle (only for authed users) */}
       {!scenarioId && isAuthed && (
-        <div className="max-w-4xl mx-auto px-6 pt-10 pb-12">
-          <div className="text-center mb-8">
-            <p className="hud-kicker text-[#c9983a]">CLASSIFIED // SIMULATION THEATER</p>
-            <h1 className="mt-3 text-6xl font-semibold tracking-tighter text-white">Describe the conflict.</h1>
-            <p className="mt-4 text-xl text-white/60 max-w-xl mx-auto">
-              The engine will parse intent, build the world state from live intelligence, and run a step-by-step simulation on the tactical map with analyst chat.
-            </p>
-          </div>
-
-          <div className="hud-panel rounded-3xl p-8">
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="e.g. China initiates a naval blockade of Taiwan. The US Pacific Fleet moves to intervene, while Japan declares a state of emergency."
-              className="w-full h-32 bg-black/40 border border-white/10 rounded-2xl p-6 text-lg placeholder:text-white/30 focus:outline-none focus:border-[#c9983a]/50 font-light resize-y"
-              disabled={isCreating}
-            />
-
-            {/* Quick-start examples — obvious entry point (uses minimal extracted presentational helper) */}
-            <QuickPromptChips
-              prompts={QUICK_PROMPTS}
-              onSelect={(p) => { setPrompt(p); showToast('Prompt loaded. Press Launch or ⌘⏎', 'info', 1200); }}
-              disabled={isCreating}
-            />
-
-            <div className="mt-4 flex items-center justify-between">
-              <div className="text-[10px] text-white/40 font-mono">⌘ + ENTER TO LAUNCH • ESC / ⌘R TO RESET</div>
-              <button
-                onClick={launchSimulation}
-                disabled={isCreating || !prompt.trim()}
-                className="px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm disabled:opacity-40 hover:bg-[#c9983a] hover:text-black transition"
-              >
-                {isCreating ? 'INITIALIZING THEATER...' : 'LAUNCH LIVE SIMULATION'}
-              </button>
-            </div>
-
-            {error && (
-              <div className="mt-4 text-[#ff0040] text-sm font-mono border border-[#ff0040]/30 bg-[#ff0040]/5 p-3 rounded">
-                {error}
-              </div>
-            )}
-          </div>
-
-          <div className="mt-8 text-center text-[10px] text-white/30 font-mono tracking-widest">
-            REAL-TIME • FORKABLE FROM CHAT • PDF / HTML REPLAY EXPORT • TACTICAL MAP + ANALYST CHANNEL<br />
-            <span className="text-[#c9983a]/70">Requires valid LLM key (Claude/OpenAI recommended) in backend .env</span>
-          </div>
-        </div>
+        <PromptHero
+          prompt={prompt}
+          setPrompt={setPrompt}
+          isCreating={isCreating}
+          error={error}
+          showToast={showToast}
+          launchSimulation={launchSimulation}
+        />
       )}
 
       {/* Live Experience — full prompt-to-sim flow with beautiful phase handoff */}
       {scenarioId && isAuthed && (
-        <div className="max-w-[1600px] mx-auto px-4 pb-12">
-          {/* Slim persistent session status strip (excellent UX) */}
-          <div className="flex items-center justify-between py-3 px-2 text-xs font-mono border-b border-white/10 mb-4">
-            <div className="flex items-center gap-3 text-white/60">
-              <span className="text-[#c9983a] tracking-[2px]">OPERATIONAL THEATER</span>
-              <span className="text-white/80">{prompt.slice(0, 92)}{prompt.length > 92 ? '…' : ''}</span>
-            </div>
-            <div className="flex items-center gap-4 text-white/50">
-              <span>STEP {sim.events.length}</span>
-              <span className={sim.phase === 'complete' ? 'text-[#00ff41]' : ''}>{sim.phase.toUpperCase()}</span>
-              {!isConnected && <span className="text-[#ff0040]">WS DISCONNECTED</span>}
-            </div>
-          </div>
-
-          {/* Enrichment Phase — full immersive loader */}
-          {showEnrichment && (
-            <EnrichmentLoader steps={sim.enrichmentSteps} />
-          )}
-
-          {/* Briefing Phase — with tempo/intensity (production ready) */}
-          {showBriefing && sim.briefing && (
-            <MissionBriefing
-              config={sim.briefing.config as any}
-              worldState={sim.briefing.world_state as any}
-              onStart={handleStartSimulation}
-            />
-          )}
-
-          {/* Active Simulation + Chat + Map — the hero live experience */}
-          {showSimulation && (
-            <div className="pt-2">
-              <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-4 h-[calc(100vh-210px)] min-h-[620px]">
-                {/* Tactical Map — now receives effectiveRunId for live layers/annotations/drawings */}
-                <div className="hud-panel rounded-3xl overflow-hidden border border-white/10 bg-black flex flex-col">
-                  <div className="px-4 py-2 border-b border-white/10 text-[10px] font-mono flex items-center justify-between text-white/50">
-                    <span>TACTICAL MAP • BACKEND LAYERS + DRAWINGS + HEATMAP</span>
-                    <span>{effectiveRunId ? `RUN:${effectiveRunId.slice(0,8)}` : 'AWAITING RUN ID'}</span>
-                  </div>
-                  <div className="flex-1">
-                    <TacticalMap
-                      events={eventsForMap}
-                      runId={effectiveRunId}
-                      currentStep={sim.events.length}
-                      allSteps={sim.events as any}
-                    />
-                  </div>
-                </div>
-
-                {/* Right Panel: Analyst Chat (proper mid-sim support) + Session */}
-                <div className="flex flex-col gap-4">
-                  <div className="flex-1 min-h-0">
-                    <ChatPanel
-                      messages={chatMessages}
-                      onSend={handleChatSend}
-                      disabled={!effectiveRunId || sim.phase !== 'simulating'}
-                    />
-                  </div>
-
-                  {/* Compact Session Controls — production polish */}
-                  <div className="hud-panel rounded-3xl p-4 text-sm space-y-2.5 border border-white/10">
-                    <div className="text-[10px] font-mono tracking-[1.5px] text-white/50 pb-1">SESSION CONTROLS</div>
-                    <div className="flex gap-2">
-                      <button 
-                        onClick={() => send({ type: 'control', action: 'pause' })}
-                        className="flex-1 py-2 border border-white/20 rounded-xl hover:bg-white/5 text-xs"
-                        disabled={sim.phase !== 'simulating'}
-                      >
-                        PAUSE STREAM
-                      </button>
-                      <button 
-                        onClick={() => send({ type: 'control', action: 'resume' })}
-                        className="flex-1 py-2 border border-white/20 rounded-xl hover:bg-white/5 text-xs"
-                        disabled={sim.phase !== 'simulating'}
-                      >
-                        RESUME
-                      </button>
-                    </div>
-
-                    {sim.phase === 'complete' && outcomeSummary && (
-                      <div className="pt-2 border-t border-white/10 text-[11px] text-white/70">
-                        <div className="font-mono text-[9px] tracking-widest text-[#00ff41] mb-1">OUTCOME SUMMARY</div>
-                        <div className="line-clamp-3">{JSON.stringify(outcomeSummary).slice(0, 220)}…</div>
-                      </div>
-                    )}
-
-                    <button 
-                      onClick={resetToPrompt}
-                      className="w-full py-2 text-[#ff0040] border border-[#ff0040]/30 rounded-xl text-xs tracking-widest hover:bg-[#ff0040]/10 mt-1"
-                    >
-                      END SESSION &amp; NEW SCENARIO
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Error state — excellent empty/error UX */}
-          {sim.phase === 'error' && (
-            <div className="max-w-xl mx-auto mt-12 p-8 hud-panel text-center border border-[#ff0040]/30">
-              <div className="text-[#ff0040] text-2xl mb-4">SIMULATION FAULT</div>
-              <div className="text-white/70 mb-4">{sim.error || 'Unknown error during theater simulation.'}</div>
-              <button onClick={resetToPrompt} className="px-6 py-2 border border-white/20 rounded text-xs">RETURN TO PROMPT</button>
-            </div>
-          )}
-
-          {/* Complete success state reinforcement */}
-          {sim.phase === 'complete' && (
-            <div className="max-w-2xl mx-auto mt-6 p-5 hud-panel text-center text-sm border border-[#00ff41]/20">
-              <div className="text-[#00ff41] font-mono tracking-widest text-xs mb-1">THEATER CLOSED</div>
-              <div>Simulation run complete. Use top-bar or panel buttons for PDF/HTML export, fork, or start a fresh scenario. Analyst chat remains available on the completed run.</div>
-            </div>
-          )}
-        </div>
+        <LivePhaseRenderer
+          prompt={prompt}
+          sim={sim}
+          effectiveRunId={effectiveRunId}
+          isConnected={isConnected}
+          showEnrichment={showEnrichment}
+          showBriefing={showBriefing}
+          showSimulation={showSimulation}
+          eventsForMap={eventsForMap}
+          chatMessages={chatMessages}
+          outcomeSummary={outcomeSummary}
+          resetToPrompt={resetToPrompt}
+          handleFork={handleFork}
+          handleExport={handleExport}
+          handleChatSend={handleChatSend}
+          send={send}
+          handleStartSimulation={handleStartSimulation}
+        />
       )}
     </div>
   );
