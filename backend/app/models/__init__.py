@@ -7,6 +7,7 @@ from app.models.conflict import ActiveConflict
 from app.models.drawing import MapDrawing
 from app.models.conflict_event import ConflictEvent
 from app.models.country import Country
+from app.models.force_profile import CountryForceProfile
 from app.models.exercise import MilitaryExercise
 from app.models.ingestion import DataIngestionLog
 from app.models.intel_agency import IntelligenceAgency
@@ -31,6 +32,7 @@ __all__ = [
     "ChatMessage",
     "ConflictEvent",
     "Country",
+    "CountryForceProfile",
     "DataIngestionLog",
     "ForcePosition",
     "IntelligenceAgency",

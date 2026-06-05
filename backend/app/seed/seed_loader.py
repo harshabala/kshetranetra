@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.models import (
-    Alliance, ActiveConflict, IntelligenceAgency, MilitaryBase,
+    Alliance, ActiveConflict, CountryForceProfile, IntelligenceAgency, MilitaryBase,
     MilitaryExercise, NuclearArsenal, Sanction, SupplyChainNode,
     Treaty, Weapon,
 )
@@ -61,14 +61,15 @@ def seed_military_bases(db: Session) -> int:
         db.add(MilitaryBase(
             id=uuid.uuid4(),
             name=item.get("name", "Unknown"),
-            country_iso=item.get("country", item.get("country_iso", "UNK")),
+            country_iso=item.get("country_code", item.get("country", item.get("country_iso", "UNK"))),
             base_type=item.get("base_type", item.get("type", "unknown")),
             branch=item.get("branch", "joint"),
             lat=float(item.get("lat", item.get("latitude", 0))),
             lng=float(item.get("lng", item.get("longitude", 0))),
             status=item.get("status", "active"),
-            capacity=item.get("capacity"),
-            description=item.get("description"),
+            capacity=item.get("capacity") or item.get("aircraft_capacity"),
+            description=item.get("strategic_role", item.get("description")),
+            metadata_json=item,
         ))
         count += 1
     db.commit()
@@ -116,9 +117,34 @@ def seed_treaties(db: Session) -> int:
             signatory_countries=item.get("signatories", item.get("countries", [])),
             status=item.get("status", "active"),
             description=item.get("description"),
-            key_provisions=item.get("provisions"),
+            key_provisions=item,
         ))
         count += 1
+    db.commit()
+    return count
+
+
+def seed_force_profiles(db: Session) -> int:
+    if not _table_empty(db, CountryForceProfile):
+        return 0
+    files = {
+        "air": "air_forces.json",
+        "naval": "naval_forces.json",
+        "army": "army_forces.json",
+    }
+    count = 0
+    for branch, filename in files.items():
+        for item in _load_json(filename):
+            code = item.get("country_code", item.get("country_iso", "UNK")).upper()
+            db.add(
+                CountryForceProfile(
+                    id=uuid.uuid4(),
+                    country_iso=code,
+                    branch=branch,
+                    payload=item,
+                )
+            )
+            count += 1
     db.commit()
     return count
 
@@ -129,14 +155,16 @@ def seed_sanctions(db: Session) -> int:
     items = _load_json("sanctions_regimes.json")
     count = 0
     for item in items:
+        target = item.get("target_country", "UNK")
         db.add(Sanction(
             id=uuid.uuid4(),
-            name=item.get("name", item.get("regime", "Unknown")),
-            sanction_type=item.get("type", item.get("sanction_type", "economic")),
-            imposing_entity=item.get("imposing_entity", item.get("imposed_by", "Unknown")),
-            target_countries=item.get("target_countries", item.get("targets", [])),
+            name=f"Sanctions regime — {target}",
+            sanction_type="regime",
+            imposing_entity="multi",
+            target_countries=[target],
             status=item.get("status", "active"),
             description=item.get("description"),
+            impact_assessment=item,
         ))
         count += 1
     db.commit()
@@ -152,6 +180,7 @@ def seed_exercises(db: Session) -> int:
         db.add(MilitaryExercise(
             id=uuid.uuid4(),
             name=item.get("name", "Unknown"),
+            objectives=item,
             exercise_type=item.get("type", item.get("exercise_type", "joint")),
             participating_countries=item.get("participants", item.get("countries", [])),
             location=item.get("location"),
@@ -281,6 +310,7 @@ def seed_all(db: Session) -> dict[str, int]:
         ("nuclear", seed_nuclear),
         ("conflicts", seed_conflicts),
         ("supply_chains", seed_supply_chains),
+        ("force_profiles", seed_force_profiles),
     ]
     for name, fn in seeders:
         try:

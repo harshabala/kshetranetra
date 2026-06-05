@@ -1,7 +1,7 @@
 # Remaining Implementation Roadmap
 
 **Current Status:** v3.5 on `main` — MVP + strategic expansion shipped; gap-closure on `feature/sdd-gap-closure`  
-**Remaining:** Phases 4-7 (data persistence, real-time, frontend tests, production hardening)  
+**Remaining:** Phases 4 (CRUD tail), 5-7 (real-time, frontend tests, production hardening)  
 **Target:** Production-ready platform with validated hero path and editable intelligence data
 
 > **2026-06-05:** Phase 2 (API wiring) is **COMPLETE**. ~120 frontend pages use `useApiData`; 14 pages intentionally use bespoke flows (War Room, auth, etc.). See `docs/IMPLEMENTATION_TRACKER.md`.
@@ -29,11 +29,11 @@
 
 ---
 
-## Phase 4: Database Models for Editable Data
+## Phase 4: Database Models for Editable Data — CORE COMPLETE ✅
 
-**Scope:** Convert read-only seed data → editable database records  
-**Effort:** ~40 tasks  
-**Type:** Integration work (suited for Claude + targeted Gemini batches)
+**Status:** Done (2026-06-05) for hero domains — nuclear, sanctions, global bases, exercises, treaties, forces  
+**Doc:** `docs/superpowers/plans/2026-06-05-phase-4-domains.md`  
+**Remaining tail:** CRUD on other seed routers, admin re-seed UI, weapons/alliances admin edits
 
 ### Subtasks:
 
@@ -260,7 +260,7 @@
 | Auth (was 15) | ✅ DONE | 15 | Claude | Complete |
 | 2: API Wiring | ✅ DONE | 45 | — | Complete |
 | 3: Auth | ✅ DONE | - | - | - |
-| 4: Database | Planned | 40 | Claude + Gemini | ~3-4 days batch |
+| 4: Database | Core ✅ | 40 | — | Tail: CRUD + admin UI |
 | 5: Real-time | Planned | 20 | Gemini | ~2 days batch |
 | 6: Testing | Planned | 30 | Gemini + Claude | ~2-3 days batch |
 | 7: Hardening | Planned | 20 | Claude + Gemini | ~2 days batch |
@@ -272,7 +272,7 @@
 
 1. Run `scripts/verify-stack.sh` and `scripts/docker-smoke.sh` (with `.env`)
 2. Complete Playwright smoke tests (`npm run test:e2e` in frontend)
-3. **Phase 4 pilot:** DB-backed routers for nuclear, sanctions, forces (see `seed_loader.py`)
+3. **Phase 5:** Real-time WS / live dashboards
 4. Enable enrichment in staging; run user research sessions
 
 All specifications ready → blocks on execution delegation

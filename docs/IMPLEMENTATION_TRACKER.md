@@ -1,7 +1,7 @@
 # Implementation Tracker
 
 **Last updated:** 2026-06-05  
-**Branch:** `feature/sdd-gap-closure`
+**Branch:** `main` (Phase 4 domain layer merged)
 
 Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026-06-05-gap-closure.md` for SDD task specs.
 
@@ -19,7 +19,7 @@ Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026
 | Item | Status | Notes |
 |------|--------|-------|
 | Phase 2 API wiring (45 pages) | **Done** | 120+ pages use `useApiData` |
-| Phase 4 editable DB + CRUD | Pilot done | `/api/nuclear` DB-backed with JSON fallback |
+| Phase 4 editable DB + CRUD | **Core done** | nuclear, sanctions (+admin CRUD), bases, exercises, treaties, forces — see `docs/superpowers/plans/2026-06-05-phase-4-domains.md` |
 | External enrichment on in staging | Not started | Flags in compose |
 | SIPRI/IISS live refresh | Partial | Adapters + tests; off by default |
 

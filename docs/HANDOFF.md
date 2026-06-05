@@ -148,7 +148,8 @@ docker compose up --build
 2. **Docker smoke** — `./scripts/docker-smoke.sh` with `.env`
 3. **Configure LLM** — `docs/LLM_SETUP.md` or `/settings/llm` for live War Room runs
 4. **User research** — `docs/USER_RESEARCH.md` (5 analyst sessions)
-5. **Phase 4** — DB-backed routers for sanctions, forces (nuclear pilot done)
+5. **Phase 4 tail** — admin CRUD for bases/exercises/weapons; optional `admin/reseed-domains`
+6. **Phase 5** — real-time platform (WS alerts, live counters)
 6. **Wave 14+ product** — 3D equipment renders, game-style map overlays, dashboard widgets
 
 See `docs/IMPLEMENTATION_TRACKER.md` for the full gap checklist.
