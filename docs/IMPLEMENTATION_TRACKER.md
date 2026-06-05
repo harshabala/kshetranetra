@@ -1,7 +1,7 @@
 # Implementation Tracker
 
 **Last updated:** 2026-06-05  
-**Branch:** `main` (Phase 4 domain layer merged)
+**Branch:** `main` (Phase 7 production hardening merged)
 
 Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026-06-05-gap-closure.md` for SDD task specs.
 
@@ -45,8 +45,9 @@ Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026
 |------|--------|-------|
 | GitHub Actions CI | Done | `.github/workflows/ci.yml` |
 | Frontend unit tests (Jest) | **Core done** | 23 tests — `npm test`; see phase-6 plan |
-| HttpOnly cookie auth | Not started | |
-| Sentry / structured logging | Not started | |
+| HttpOnly cookie auth | Not started | Tail of Phase 7 |
+| Sentry / structured logging | **Done** | `logging_setup.py`, optional `SENTRY_DSN`, rate limits, security headers — see phase-7 plan |
+| Prod Compose / deploy docs | **Done** | `docker-compose.prod.yml`, `.env.example` ops vars |
 | Bulk scenario admin UI | Not started | |
 
 ## P5 — UX polish

@@ -1,7 +1,7 @@
 # Remaining Implementation Roadmap
 
 **Current Status:** v3.5 on `main` — MVP + strategic expansion shipped; gap-closure on `feature/sdd-gap-closure`  
-**Remaining:** Phases 4–6 tails, Phase 5 (real-time), Phase 7 (production hardening)  
+**Remaining:** Phases 4–6 tails, Phase 5 (real-time), Phase 7 tail (HttpOnly cookies, TLS, cloud deploy)  
 **Target:** Production-ready platform with validated hero path and editable intelligence data
 
 > **2026-06-05:** Phase 2 (API wiring) is **COMPLETE**. ~120 frontend pages use `useApiData`; 14 pages intentionally use bespoke flows (War Room, auth, etc.). See `docs/IMPLEMENTATION_TRACKER.md`.
@@ -159,10 +159,11 @@
 
 ---
 
-## Phase 7: Production Hardening
+## Phase 7: Production Hardening — CORE COMPLETE ✅
 
-**Scope:** Security, performance, monitoring, deployment  
-**Effort:** ~20 tasks
+**Status:** Done (2026-06-05) — logging, headers, rate limits, CORS env, health, prod compose  
+**Doc:** `docs/superpowers/plans/2026-06-05-phase-7-production.md`  
+**Tail:** HttpOnly cookies, Nginx TLS, cloud deploy workflow, Redis rate limit
 
 ### Subtasks:
 
@@ -264,7 +265,7 @@
 | 4: Database | Core ✅ | 40 | — | Tail: CRUD + admin UI |
 | 5: Real-time | Planned | 20 | Gemini | ~2 days batch |
 | 6: Testing | Core ✅ | 30 | — | Tail: page flows |
-| 7: Hardening | Planned | 20 | Claude + Gemini | ~2 days batch |
+| 7: Hardening | Core ✅ | 20 | — | Tail: TLS, deploy, cookies |
 | **TOTAL** | | **170** | Mixed | **~2-3 weeks** |
 
 ---

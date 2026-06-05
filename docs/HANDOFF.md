@@ -1,16 +1,17 @@
 # KshetraNetra — Handoff Document
 
 ## Last Updated
-2026-06-05 (consolidated merge — security + product roadmap + test harness)
+2026-06-05 (Phase 7 production hardening on `main`)
 
 ## Current State
-**Branch:** `main` (merged from `feature/kshetranetra-mvp`)
+**Branch:** `main`
 
 **Version:** v3.5 — Production-ready baseline for new feature work.
 
 - API security (JWT on `/api/*`, tenant isolation, WS auth)
 - Product roadmap shipped (War Room default login, `/help`, `/onboarding`, `/settings/llm`, demo badges, nav groups)
-- **158 tests** in **~4s** (session `client` fixture; no module-level `TestClient` spin-up)
+- **168 backend tests** + **23 frontend Jest tests** (~4s / ~2s)
+- Phase 7: JSON logging (prod), security headers, rate limits, `X-Request-ID`, enhanced `/api/health`, `docker-compose.prod.yml`
 - Frontend `tsc` clean
 
 **Hero flow:** War Room (`/war-room`) — `LiveSimulationWorkspace` (prompt → enrichment → tactical map → analyst chat → fork/export). Launch is **not** hard-blocked when the LLM key is missing; UI shows readiness banner and optional toast (see `docs/LLM_SETUP.md`).
@@ -27,8 +28,13 @@
 | `JWT_SECRET` | Required. No hardcoded fallback. Generate: `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
 | `DB_USER` / `DB_PASSWORD` | Required for Postgres (Docker Compose) |
 | `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | Simulation engine (Ollama local or Claude/OpenAI) |
+| `ENVIRONMENT` / `CORS_ORIGINS` | `production` enables JSON logs; comma-separated frontend origins |
+| `SENTRY_DSN` | Optional — `pip install -e ".[prod]"` in backend image |
+| `RATE_LIMIT_*` | Auth 20/min, API 300/min (disabled when `TESTING=true`) |
 
 Copy from `.env.example` at repo root and `backend/.env.example` for backend-only runs.
+
+**Production Compose:** `docker compose -f docker-compose.prod.yml up --build` (2 uvicorn workers, `npm start`).
 
 ### API auth model
 - **Protected:** All routers mounted via `_api()` in `backend/app/main.py` use `Depends(get_current_user)`.
@@ -98,13 +104,13 @@ uv run pytest tests/test_api_scenarios.py tests/test_api_runs.py tests/test_admi
 ```
 
 **Fixtures:** `auth_headers`, `auth_user`, `admin_headers` in `backend/tests/conftest.py`.  
-**Note:** Full suite (~157 tests) is slow if modules use `client = TestClient(app)` at import time — prefer the session-scoped `client` fixture from conftest when adding tests. `TESTING=true` skips heavy `seed_all` on app startup.
+**Note:** Full suite (**168 tests**, ~4s) uses session-scoped `client` fixture. `TESTING=true` skips rate limits and heavy `seed_all` on app startup.
 
 ### Frontend
 ```bash
 cd frontend
 npm run typecheck    # tsc --noEmit
-npm test             # Jest unit tests (23), ~40s
+npm test             # Jest unit tests (23), ~2s with --runInBand --forceExit
 npm run test:coverage
 npm run build        # needs NODE_OPTIONS in package.json for globe.gl memory
 ```
@@ -152,6 +158,7 @@ docker compose up --build
 4. **User research** — `docs/USER_RESEARCH.md` (5 analyst sessions)
 5. **Phase 4 tail** — admin CRUD for bases/exercises/weapons; optional `admin/reseed-domains`
 6. **Phase 5** — real-time platform (WS alerts, live counters)
+7. **Production deploy** — `docker compose -f docker-compose.prod.yml up`, set `CORS_ORIGINS` + `SENTRY_DSN`
 6. **Wave 14+ product** — 3D equipment renders, game-style map overlays, dashboard widgets
 
 See `docs/IMPLEMENTATION_TRACKER.md` for the full gap checklist.

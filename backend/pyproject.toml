@@ -31,3 +31,6 @@ dev = [
     "httpx>=0.27.0",
     "testcontainers[postgres]>=4.0.0",
 ]
+prod = [
+    "sentry-sdk>=2.0.0",
+]

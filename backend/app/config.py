@@ -48,5 +48,19 @@ class Settings(BaseSettings):
     enable_iiss_refresh: bool = False
     enrichment_refresh_interval_hours: int = 24
 
+    # Production / ops
+    environment: str = "development"
+    debug: bool = False
+    log_level: str = "INFO"
+    cors_origins: str = "http://localhost:3000"
+    rate_limit_auth_per_minute: int = 20
+    rate_limit_api_per_minute: int = 300
+    sentry_dsn: str = ""
+    app_version: str = "0.1.0"
+
 
 settings = Settings()
+
+
+def get_cors_origins() -> list[str]:
+    return [o.strip() for o in settings.cors_origins.split(",") if o.strip()]

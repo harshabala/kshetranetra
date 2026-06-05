@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, WebSocket
@@ -7,7 +8,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from app.config import settings as app_settings
+from app.config import get_cors_origins, settings as app_settings
+from app.database import get_db
+from app.logging_setup import configure_logging
+from app.middleware import (
+    RateLimitMiddleware,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.dependencies.auth import get_current_user
 from app.database import SessionLocal
 from app.routers import (
@@ -104,7 +112,29 @@ from app.services.enrichment_scheduler import run_refresh
 from app.ws.annotation_ws import annotation_websocket
 from app.ws.simulation_ws import simulation_websocket
 
+configure_logging(app_settings.log_level, app_settings.environment)
 logger = logging.getLogger(__name__)
+
+
+def _init_sentry() -> None:
+    if not app_settings.sentry_dsn:
+        return
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.fastapi import FastApiIntegration
+
+        sentry_sdk.init(
+            dsn=app_settings.sentry_dsn,
+            environment=app_settings.environment,
+            integrations=[FastApiIntegration()],
+            traces_sample_rate=0.1 if app_settings.environment == "production" else 0.0,
+        )
+        logger.info("Sentry initialized for environment=%s", app_settings.environment)
+    except ImportError:
+        logger.warning("SENTRY_DSN set but sentry-sdk not installed (pip install sentry-sdk)")
+
+
+_init_sentry()
 
 
 async def _enrichment_loop() -> None:
@@ -167,13 +197,26 @@ async def lifespan(app_instance):
             pass
 
 
-app = FastAPI(title="KshetraNetra API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="KshetraNetra API",
+    version=app_settings.app_version,
+    lifespan=lifespan,
+    debug=app_settings.debug,
+)
 
+if os.getenv("TESTING") != "true":
+    app.add_middleware(
+        RateLimitMiddleware,
+        auth_limit_per_minute=app_settings.rate_limit_auth_per_minute,
+        api_limit_per_minute=app_settings.rate_limit_api_per_minute,
+    )
+app.add_middleware(RequestContextMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=get_cors_origins(),
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allow_headers=["*"],
 )
 
@@ -287,5 +330,19 @@ app.include_router(stats.router, prefix="/api")
 
 
 @app.get("/api/health")
-def health():
-    return {"status": "online"}
+def health(db=Depends(get_db)):
+    """Public health check — DB connectivity and deployment metadata."""
+    db_status = "connected"
+    try:
+        db.execute(text("SELECT 1"))
+        db.commit()
+    except Exception:
+        db.rollback()
+        db_status = "disconnected"
+    status = "online" if db_status == "connected" else "degraded"
+    return {
+        "status": status,
+        "database": db_status,
+        "version": app_settings.app_version,
+        "environment": app_settings.environment,
+    }
