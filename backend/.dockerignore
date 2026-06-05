@@ -1,0 +1,60 @@
+# Version Control
+.git
+.gitignore
+
+# Frontend Build & Dependency Artifacts
+**/node_modules/
+**/dist/
+**/.next/
+**/.nuxt/
+**/out/
+**/.cache/
+
+# Python/Backend Environments & Caches
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/.coverage
+**/.venv/
+**/venv/
+**/env/
+**/.uv/
+**/.tox/
+
+# Development Worktrees (used in this project)
+**/.worktrees/
+**/worktrees/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# System & OS Files
+**/.DS_Store
+Thumbs.db
+
+# IDE and Editor
+**/.idea/
+**/.vscode/
+**/*.swp
+**/*.swo
+
+# Logs and Temporary
+**/*.log
+**/logs/
+**/.tmp/
+**/tmp/
+
+# Testing & Coverage
+**/coverage/
+**/.nyc_output/
+
+# Docker (prevent self-inclusion issues)
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml

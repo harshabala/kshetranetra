@@ -24,3 +24,11 @@ out/
 # Project
 .superpowers/
 .worktrees/
+.brand-preview/
+
+# Local debug / scratch (never commit)
+debug_*.py
+parse_alembic.py
+import_time.log
+backend/test_venv/
+backend/import_time.log

@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     llm_model: str = "llama3.1"
     llm_api_key: str = ""
     llm_base_url: str | None = None
+
+    # Security (read directly in auth_service for early failure; declared here for validation/docs)
+    jwt_secret: str | None = None
+    jwt_algorithm: str = "HS256"
+    jwt_expiration_hours: int = 24
     enable_external_enrichment: bool = False
     enable_country_metrics_refresh: bool = False
     enable_news_context: bool = False

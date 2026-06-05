@@ -8,48 +8,59 @@ from app.database import get_db
 
 security = HTTPBearer()
 
+def _verify_token_and_get_user(token: str, db: Session, raise_errors: bool = True) -> Optional[User]:
+    """Helper to decode token and fetch the user."""
+    payload = AuthService.decode_access_token(token)
+    
+    if payload is None:
+        if raise_errors:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authentication credentials",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return None
+    
+    user_id: str = payload.get("sub")
+    if user_id is None:
+        if raise_errors:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid token payload",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return None
+    
+    user = db.query(User).filter(User.id == user_id).first()
+    if user is None:
+        if raise_errors:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User not found",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return None
+    
+    if not user.is_active:
+        if raise_errors:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="User account is inactive",
+            )
+        return None
+    
+    return user
+
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
 ) -> User:
     """Get the current authenticated user from JWT token."""
-    token = credentials.credentials
-    payload = AuthService.decode_access_token(token)
-    
-    if payload is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    user_id: str = payload.get("sub")
-    if user_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token payload",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    user = db.query(User).filter(User.id == user_id).first()
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    
-    if not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="User account is inactive",
-        )
-    
-    return user
+    return _verify_token_and_get_user(credentials.credentials, db, raise_errors=True)
 
 async def get_optional_user(
-    request: Request = Depends(),
-    db: Session = Depends(get_db)
+    request: Request,
+    db: Session = Depends(get_db),
 ) -> Optional[User]:
     """Get the current user if authenticated, otherwise return None."""
     authorization = request.headers.get("Authorization")
@@ -60,17 +71,7 @@ async def get_optional_user(
     if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1]:
         return None
 
-    token = parts[1]
-    payload = AuthService.decode_access_token(token)
-    if payload is None:
-        return None
-
-    user_id: str = payload.get("sub")
-    if user_id is None:
-        return None
-
-    user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
-    return user
+    return _verify_token_and_get_user(parts[1], db, raise_errors=False)
 
 async def get_admin_user(current_user: User = Depends(get_current_user)) -> User:
     """Get the current user and verify they have admin role."""

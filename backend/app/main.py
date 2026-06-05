@@ -11,6 +11,7 @@ from app.config import settings as app_settings
 from app.dependencies.auth import get_current_user
 from app.database import SessionLocal
 from app.routers import (
+    stats,
     active_conflicts,
     admin,
     aar,
@@ -280,6 +281,9 @@ _api(training.router)
 _api(treaties.router)
 _api(uavs.router)
 _api(wargames.router)
+
+
+app.include_router(stats.router, prefix="/api")
 
 
 @app.get("/api/health")

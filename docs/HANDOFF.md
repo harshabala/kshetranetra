@@ -1,12 +1,17 @@
 # KshetraNetra — Handoff Document
 
 ## Last Updated
-2026-06-05 (security review remediation — router auth rollout, commit `e817400`)
+2026-06-05 (consolidated merge — security + product roadmap + test harness)
 
 ## Current State
-**Branch:** `feature/kshetranetra-mvp` (ahead of origin; security fix landed locally)
+**Branch:** `main` (merged from `feature/kshetranetra-mvp`)
 
-**Version:** v3.4 — API security rollout after code review. All `/api/*` routes require JWT except auth registration/login and public shared briefings.
+**Version:** v3.5 — Production-ready baseline for new feature work.
+
+- API security (JWT on `/api/*`, tenant isolation, WS auth)
+- Product roadmap shipped (War Room default login, `/help`, `/onboarding`, `/settings/llm`, demo badges, nav groups)
+- **158 tests** in **~4s** (session `client` fixture; no module-level `TestClient` spin-up)
+- Frontend `tsc` clean
 
 **Hero flow:** War Room (`/war-room`) — `LiveSimulationWorkspace` (prompt → enrichment → tactical map → analyst chat → fork/export). Launch is **not** hard-blocked when the LLM key is missing; UI shows readiness banner and optional toast (see `docs/LLM_SETUP.md`).
 
@@ -133,11 +138,11 @@ docker compose up --build
 ---
 
 ## Next Steps (priority order)
-1. **Request code review** on `e817400` → fix any remaining Important items before merge to `main`
-2. **Refactor slow tests** — replace module-level `TestClient(app)` with conftest `client` fixture in `test_api_runs.py`, `test_admin.py`, `test_bases.py`, etc.
-3. **Commit/push** any intentional unstaged WIP (Docker, page polish) or discard debug artifacts (`debug_*.py`, `backend/test_venv/`)
-4. **Docker Compose smoke test** — full stack with real Postgres + PostGIS
-5. **Wave 14+ product** — 3D equipment renders, game-style map overlays, dashboard widgets (see prior roadmap)
+1. **Push** `main` to origin when ready: `git push origin main`
+2. **Docker Compose smoke test** — `docker compose up` with `.env` from `.env.example`
+3. **Configure LLM** — `docs/LLM_SETUP.md` or `/settings/llm` for live War Room runs
+4. **User research** — `docs/USER_RESEARCH.md` (5 analyst sessions)
+5. **Wave 14+ product** — 3D equipment renders, game-style map overlays, dashboard widgets
 
 ---
 

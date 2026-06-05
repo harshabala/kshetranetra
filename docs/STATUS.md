@@ -1,10 +1,10 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-06-05 (security review remediation — router auth rollout)
+2026-06-05 (v3.5 consolidated — merged to `main`)
 
 ## Current State
-KshetraNetra v3.4: API Security Rollout (post code review). Authentication and ownership enforcement:
+KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership enforcement:
 - JWT secret required (no hardcoded fallback)
 - **All `/api/*` routers require JWT** except `POST/GET /api/auth/*` (register/login) and **public** `GET /api/shared/{token}` (read-only shared briefing)
 - `list_scenarios` filtered by `user_id` (admins see all)
