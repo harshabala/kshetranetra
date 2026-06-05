@@ -1,87 +1,150 @@
 # KshetraNetra — Handoff Document
 
 ## Last Updated
-2026-03-22
+2026-06-05 (security review remediation — router auth rollout, commit `e817400`)
 
 ## Current State
-MVP v5 — Feature-rich war simulation platform with 35+ features across 13 development waves. PR #1 is open at https://github.com/harshabala/KshetraNetra/pull/1
+**Branch:** `feature/kshetranetra-mvp` (ahead of origin; security fix landed locally)
 
-## What's Done (Waves 1–13)
+**Version:** v3.4 — API security rollout after code review. All `/api/*` routes require JWT except auth registration/login and public shared briefings.
+
+**Hero flow:** War Room (`/war-room`) — `LiveSimulationWorkspace` (prompt → enrichment → tactical map → analyst chat → fork/export). Launch is **not** hard-blocked when the LLM key is missing; UI shows readiness banner and optional toast (see `docs/LLM_SETUP.md`).
+
+**Repo:** https://github.com/harshabala/KshetraNetra (private)
+
+---
+
+## Authentication & Security (required reading)
+
+### Environment (backend will not start without these)
+| Variable | Purpose |
+|----------|---------|
+| `JWT_SECRET` | Required. No hardcoded fallback. Generate: `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
+| `DB_USER` / `DB_PASSWORD` | Required for Postgres (Docker Compose) |
+| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | Simulation engine (Ollama local or Claude/OpenAI) |
+
+Copy from `.env.example` at repo root and `backend/.env.example` for backend-only runs.
+
+### API auth model
+- **Protected:** All routers mounted via `_api()` in `backend/app/main.py` use `Depends(get_current_user)`.
+- **Public:**
+  - `GET /api/health`
+  - `POST /api/auth/register`, `POST /api/auth/login`
+  - `GET /api/shared/{token}` — read-only shared briefing (no JWT)
+- **Admin-only:** `/api/admin/*` requires `role=admin` (`get_admin_user`).
+
+### Ownership / tenant isolation
+- Shared helpers: `backend/app/dependencies/ownership.py`
+- `GET /api/scenarios` — filtered by `user_id` (admins see all).
+- `runs`, reports, compare, share **creation** — owner (or admin) only.
+- Scenarios with `user_id=NULL` — **403** for non-admins.
+- WebSockets: `?token=<JWT>` on `/ws/simulation/{id}` and `/ws/annotations/{id}`.
+
+### Frontend auth
+- Token: `localStorage` keys `kshetra_token` / `kshetra_user` (XSS tradeoff documented in project rules).
+- `fetchApi` attaches `Authorization: Bearer` on GET/POST when token present.
+- `authFetchApi` in `frontend/src/lib/auth.ts` — throws if no token.
+- WebSocket URLs: `getWebSocketUrl(path, token)` in `frontend/src/lib/auth.ts`.
+
+---
+
+## What's Done (high level)
 
 ### Core Simulation Engine
 - Globe landing → prompt → enrichment → briefing → simulation → playback → chat → fork/branch
 - 4 LLM agents: Scenario Parser, World State Builder, Simulation Runner, Research Agent
 - Provider-agnostic LLM via litellm (Claude, OpenAI, Ollama)
 - Operator tempo/intensity controls, mid-simulation forking
+- **War Room** live workspace (`frontend/src/components/LiveSimulationWorkspace.tsx`)
 
 ### Tactical Map
-- Leaflet with dark/light tile switching (CartoDB + Terraink terrain)
-- Heatmap overlay (leaflet.heat), force/supply/air-defense layers
-- Collaborative annotations + drawing tools (polygon/line/rect/circle) via WebSocket
-- Geospatial event search with haversine distance, radius slider (50-2000km)
-- Event filtering, search, and vertical timeline with branch indicators
+- Leaflet with dark/light tile switching
+- Force/supply/air-defense layers, annotations, drawings (WebSocket)
+- Geospatial event search, timeline, branch comparison UI
 
-### Data Pipeline
-- World Bank, GDELT/ACLED, news adapters
-- SIPRI arms transfers + IISS Military Balance (8 countries, 100+ platforms)
-- SCD Type 2 versioning, admin refresh API, background scheduler
-- Persisted NewsArticle + ConflictEvent tables
-
-### Arsenal Database (/inventory)
-- Military equipment browser with Jane's Defence-style specs
-- 100+ platforms across IND, CHN, PAK, USA, RUS, GBR, FRA, ISR
-- Branch tabs (ARMY/NAVY/AIR FORCE), expandable spec panels, search/sort
+### Data & Admin
+- World Bank, GDELT/ACLED, news adapters; SCD Type 2; admin refresh + bulk delete
+- Arsenal `/inventory`, analytics, 50+ domain API routers (all JWT-protected)
 
 ### Export & Sharing
-- PDF reports, Markdown, HTML replay files, shareable briefing links
+- PDF, Markdown, HTML replay; share links via `POST /api/runs/{id}/share` (auth required)
 
-### Analytics & Comparison
-- Analytics dashboard, multi-scenario comparison, branch comparison
-
-### UX
-- Dark/light theme toggle (CSS custom properties, FOUC prevention)
-- Onboarding overlay, Ctrl+K command palette, notification center
-- Scenario templates (5 builtin + custom), cloning, deletion
-- Mobile responsive, error boundaries, lazy loading, virtual scroll
-- Scenario versioning / change history
-
-### Admin
-- Bulk delete with full FK cascade (fixed MapAnnotation bug)
-- Ingestion status, system info, admin console page
+---
 
 ## Verification
-- Backend: `cd backend && .venv/bin/python -m pytest tests/ -v` → 145 tests
-- Frontend: `cd frontend && ./node_modules/.bin/tsc --noEmit`
-- Frontend build: `cd frontend && npm run build`
 
-## Git State
-- Repo: https://github.com/harshabala/KshetraNetra (private)
-- PR #1: open, feature/kshetranetra-mvp → main
-- Wave 13 changes (arsenal, geo search, perf, theme) need committing and pushing
-- Git index may need rebuild: `rm -f .git/index && git reset && git add -A`
+### Backend tests (SQLite in-memory — **no Docker required**)
+```bash
+cd backend
+uv venv && uv pip install -e ".[dev]"
+uv run pytest tests/ -q
+```
+
+**Fast security subset** (~50 tests, ~3s):
+```bash
+uv run pytest tests/test_api_scenarios.py tests/test_api_runs.py tests/test_admin.py \
+  tests/test_bases.py tests/test_annotations.py tests/test_drawings.py tests/test_map_layers.py -q
+```
+
+**Fixtures:** `auth_headers`, `auth_user`, `admin_headers` in `backend/tests/conftest.py`.  
+**Note:** Full suite (~157 tests) is slow if modules use `client = TestClient(app)` at import time — prefer the session-scoped `client` fixture from conftest when adding tests. `TESTING=true` skips heavy `seed_all` on app startup.
+
+### Frontend
+```bash
+cd frontend
+npm run typecheck    # tsc --noEmit
+npm run build        # needs NODE_OPTIONS in package.json for globe.gl memory
+```
+
+### Docker smoke (optional)
+```bash
+docker compose up --build
+# Requires JWT_SECRET, DB_USER, DB_PASSWORD in .env
+```
+
+---
+
+## Git State (2026-06-05)
+- Latest security commit: `e817400` — `fix(security): enforce JWT on API surface and tenant isolation`
+- Prior: LiveSimulationWorkspace (sdd-1), Darkstar UI, Alembic linearization
+- **Uncommitted WIP may still exist** — Docker files, nuclear/war-room pages, debug scripts; review `git status` before push
+
+---
 
 ## Alembic Migration Chain
-0001 (initial) → 0002 (map layers) → 0003 (share token) → 0004 (entity key) → 0005 (news/conflict) → 0006 (annotations) → 0007 (templates) → 0008 (drawings) → 0009 (changelog)
+`0001` (initial) → `0002` (map layers) → `0003` (share token) → `0004` (entity key) → `0005` (news/conflict) → `0006` (annotations) → `0007` (templates) → `0008` (drawings) → `0009` (changelog) → `20260322_*` / `20260405_*` (users + domain tables, linearized)
+
+---
 
 ## Key File Locations
-- Backend venv: `backend/.venv` (Python 3.12)
-- Equipment specs: `backend/app/seed/equipment_specs.py`
-- Ingestion adapters: `backend/app/services/ingestion/`
-- Geo utils: `frontend/src/lib/geoUtils.ts`
-- Theme system: `frontend/src/hooks/useTheme.ts`, `frontend/src/components/ThemeProvider.tsx`
-- Error boundaries: `frontend/src/components/ErrorBoundary.tsx`
+| Area | Path |
+|------|------|
+| Router auth wiring | `backend/app/main.py` (`API_AUTH`, `_api()`, public `shared` + `auth`) |
+| Ownership checks | `backend/app/dependencies/ownership.py` |
+| JWT deps | `backend/app/dependencies/auth.py` |
+| Runs / share | `backend/app/routers/runs.py`, `shared.py` |
+| Test auth fixtures | `backend/tests/conftest.py` |
+| Frontend API + JWT | `frontend/src/lib/api.ts`, `frontend/src/lib/auth.ts` |
+| War Room UI | `frontend/src/components/LiveSimulationWorkspace.tsx`, `frontend/src/app/war-room/page.tsx` |
+| LLM setup guide | `docs/LLM_SETUP.md` |
+| Living status log | `docs/STATUS.md` |
+| Backend venv | `backend/.venv` (Python 3.12, use `uv`) |
 
-## Next Steps (Wave 14+)
-1. **3D equipment renders** — Three.js or model-viewer for military platforms in arsenal
-2. **Game-style map overlays** — Unit icons, movement arrows, territory control shading
-3. **Dashboard widget customization** — Drag-and-drop analytics widgets
-4. **Force comparison view** — Side-by-side country military strength
-5. **Commit + push Wave 13** — Git index needs rebuild first (see above)
-6. **Docker Compose smoke test** — Requires Docker Desktop
+---
+
+## Next Steps (priority order)
+1. **Request code review** on `e817400` → fix any remaining Important items before merge to `main`
+2. **Refactor slow tests** — replace module-level `TestClient(app)` with conftest `client` fixture in `test_api_runs.py`, `test_admin.py`, `test_bases.py`, etc.
+3. **Commit/push** any intentional unstaged WIP (Docker, page polish) or discard debug artifacts (`debug_*.py`, `backend/test_venv/`)
+4. **Docker Compose smoke test** — full stack with real Postgres + PostGIS
+5. **Wave 14+ product** — 3D equipment renders, game-style map overlays, dashboard widgets (see prior roadmap)
+
+---
 
 ## Important Notes
-- SQLite test conftest uses custom `SQLiteUUID` TypeDecorator
-- Frontend build needs `NODE_OPTIONS='--max-old-space-size=4096'` (in package.json)
-- tsc takes 90+ seconds on this codebase — agents may timeout
-- Theme toggle auto-switches Leaflet tile layer via MutationObserver
-- All enrichment adapters are off by default (`enable_external_enrichment=false`)
+- Do **not** claim "all routers authenticated" without excluding `auth` and `GET /api/shared/{token}` — see STATUS.md v3.4 wording.
+- Frontend build needs `NODE_OPTIONS='--max-old-space-size=4096'` (in `package.json` `build` script).
+- `tsc` can take 90+ seconds — allow timeout buffer in CI/agents.
+- Theme toggle auto-switches Leaflet tiles via MutationObserver.
+- External enrichment off by default (`enable_external_enrichment=false`).
+- Register/login at `/register` and `/login` before using War Room or scenario library.
