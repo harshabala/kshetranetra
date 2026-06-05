@@ -44,7 +44,7 @@ Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026
 | Item | Status | Notes |
 |------|--------|-------|
 | GitHub Actions CI | Done | `.github/workflows/ci.yml` |
-| Frontend unit tests (Jest) | Partial | `npm test` exists; coverage low |
+| Frontend unit tests (Jest) | **Core done** | 23 tests — `npm test`; see phase-6 plan |
 | HttpOnly cookie auth | Not started | |
 | Sentry / structured logging | Not started | |
 | Bulk scenario admin UI | Not started | |

@@ -104,6 +104,8 @@ uv run pytest tests/test_api_scenarios.py tests/test_api_runs.py tests/test_admi
 ```bash
 cd frontend
 npm run typecheck    # tsc --noEmit
+npm test             # Jest unit tests (23), ~40s
+npm run test:coverage
 npm run build        # needs NODE_OPTIONS in package.json for globe.gl memory
 ```
 

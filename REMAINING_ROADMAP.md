@@ -1,7 +1,7 @@
 # Remaining Implementation Roadmap
 
 **Current Status:** v3.5 on `main` — MVP + strategic expansion shipped; gap-closure on `feature/sdd-gap-closure`  
-**Remaining:** Phases 4 (CRUD tail), 5-7 (real-time, frontend tests, production hardening)  
+**Remaining:** Phases 4–6 tails, Phase 5 (real-time), Phase 7 (production hardening)  
 **Target:** Production-ready platform with validated hero path and editable intelligence data
 
 > **2026-06-05:** Phase 2 (API wiring) is **COMPLETE**. ~120 frontend pages use `useApiData`; 14 pages intentionally use bespoke flows (War Room, auth, etc.). See `docs/IMPLEMENTATION_TRACKER.md`.
@@ -112,10 +112,11 @@
 
 ---
 
-## Phase 6: Frontend Testing
+## Phase 6: Frontend Testing — CORE COMPLETE ✅
 
-**Scope:** Jest + React Testing Library coverage  
-**Effort:** ~30 tasks
+**Status:** Done (2026-06-05) — Jest + RTL, 23 unit tests, CI wired  
+**Doc:** `docs/superpowers/plans/2026-06-05-phase-6-frontend-tests.md`  
+**Tail:** page integration tests, map mocks, higher coverage targets
 
 ### Subtasks:
 
@@ -262,7 +263,7 @@
 | 3: Auth | ✅ DONE | - | - | - |
 | 4: Database | Core ✅ | 40 | — | Tail: CRUD + admin UI |
 | 5: Real-time | Planned | 20 | Gemini | ~2 days batch |
-| 6: Testing | Planned | 30 | Gemini + Claude | ~2-3 days batch |
+| 6: Testing | Core ✅ | 30 | — | Tail: page flows |
 | 7: Hardening | Planned | 20 | Claude + Gemini | ~2 days batch |
 | **TOTAL** | | **170** | Mixed | **~2-3 weeks** |
 
