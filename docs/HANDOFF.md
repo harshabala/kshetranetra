@@ -78,6 +78,12 @@ Copy from `.env.example` at repo root and `backend/.env.example` for backend-onl
 
 ## Verification
 
+### Full stack verification
+```bash
+./scripts/verify-stack.sh    # compose config + pytest + tsc
+./scripts/docker-smoke.sh    # requires .env + Docker Desktop
+```
+
 ### Backend tests (SQLite in-memory — **no Docker required**)
 ```bash
 cd backend
@@ -138,11 +144,14 @@ docker compose up --build
 ---
 
 ## Next Steps (priority order)
-1. **Push** `main` to origin when ready: `git push origin main`
-2. **Docker Compose smoke test** — `docker compose up` with `.env` from `.env.example`
+1. Merge `feature/sdd-gap-closure` after CI green
+2. **Docker smoke** — `./scripts/docker-smoke.sh` with `.env`
 3. **Configure LLM** — `docs/LLM_SETUP.md` or `/settings/llm` for live War Room runs
 4. **User research** — `docs/USER_RESEARCH.md` (5 analyst sessions)
-5. **Wave 14+ product** — 3D equipment renders, game-style map overlays, dashboard widgets
+5. **Phase 4** — DB-backed routers for sanctions, forces (nuclear pilot done)
+6. **Wave 14+ product** — 3D equipment renders, game-style map overlays, dashboard widgets
+
+See `docs/IMPLEMENTATION_TRACKER.md` for the full gap checklist.
 
 ---
 

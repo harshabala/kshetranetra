@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
+import EnvSetupWizard, { type EnvCheck } from '@/components/EnvSetupWizard';
 import { getHealthStatus, getIngestionStatus, getLLMSettings } from '@/lib/api';
 import { isApiError } from '@/lib/api-errors';
 
@@ -29,8 +30,43 @@ export default function SystemHealthPage() {
       .catch((e) => setError(isApiError(e) ? e.message : String(e)));
   }, []);
 
+  const envChecks: EnvCheck[] = [
+    {
+      id: 'api',
+      label: 'API reachable',
+      ok: health?.status === 'ok',
+      detail: health?.status === 'ok' ? 'Backend health OK' : error ?? 'Cannot reach /api/health',
+    },
+    {
+      id: 'db',
+      label: 'Database connected',
+      ok: health?.database === 'connected' || health?.database === 'ok',
+      detail: health?.database ? `DB: ${health.database}` : 'Unknown — run via Docker Compose with Postgres',
+    },
+    {
+      id: 'llm',
+      label: 'Simulation engine (LLM key)',
+      ok: Boolean(llm?.api_key_set),
+      detail: llm?.api_key_set
+        ? `${llm.provider} / ${llm.model}`
+        : 'Set LLM_API_KEY or use Ollama locally',
+      href: '/settings/llm',
+    },
+    {
+      id: 'ingestion',
+      label: 'Ingestion pipeline (optional)',
+      ok: ingestion.length > 0 && ingestion.some((r) => r.status === 'ok'),
+      detail:
+        ingestion.length > 0
+          ? `${ingestion.filter((r) => r.status === 'ok').length}/${ingestion.length} sources OK`
+          : 'Enable ENABLE_EXTERNAL_ENRICHMENT and admin refresh',
+      href: '/admin',
+    },
+  ];
+
   return (
     <PageWrapper title="System Health" subtitle="Backend, database, engine, ingestion">
+      <EnvSetupWizard checks={envChecks} />
       {error && (
         <div className="mb-4 text-[#b84444] font-mono text-xs border border-[#b84444]/30 p-3 rounded">
           {error}

@@ -3,16 +3,64 @@
 import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
 
-const CAPABILITIES = [
+type LiveLevel = true | 'partial' | false;
+
+interface CapabilityRow {
+  area: string;
+  path: string;
+  live: LiveLevel;
+  auth: boolean | 'admin';
+  notes: string;
+}
+
+const SIMULATE: CapabilityRow[] = [
   { area: 'War Room', path: '/war-room', live: true, auth: true, notes: 'Full LLM simulation pipeline' },
+  { area: 'Dashboard', path: '/dashboard', live: 'partial', auth: true, notes: 'API + seed widgets' },
   { area: 'Scenarios', path: '/scenarios', live: true, auth: true, notes: 'Create, clone, playback' },
   { area: 'Tactical Map', path: '/map', live: true, auth: true, notes: 'Layers, drawings, heatmap' },
-  { area: 'Intel / ORBAT', path: '/intel', live: 'partial', auth: true, notes: 'Seed fallback when API empty' },
-  { area: 'Nuclear', path: '/nuclear', live: 'partial', auth: true, notes: 'SIPRI seed + sim launch' },
+  { area: 'Wargames', path: '/wargames', live: 'partial', auth: true, notes: 'Seed-driven scenarios' },
+  { area: 'Flashpoints', path: '/flashpoints', live: 'partial', auth: true, notes: 'Active conflict seed' },
+  { area: 'Compare', path: '/compare', live: true, auth: true, notes: 'Multi-run diff (select from library)' },
+  { area: 'Templates', path: '/templates', live: true, auth: true, notes: 'Builtin + custom presets' },
+];
+
+const RESEARCH: CapabilityRow[] = [
+  { area: 'Intel', path: '/intel', live: 'partial', auth: true, notes: 'Agencies seed + API' },
+  { area: 'ORBAT', path: '/orbat', live: 'partial', auth: true, notes: 'Order of battle seed' },
+  { area: 'Arsenal', path: '/inventory', live: true, auth: true, notes: 'Equipment DB + specs' },
+  { area: 'Alliances', path: '/alliances', live: 'partial', auth: true, notes: 'Bloc relationships' },
   { area: 'Analytics', path: '/analytics', live: true, auth: true, notes: 'Tenant-scoped overview' },
-  { area: 'Shared briefing', path: '/shared/[token]', live: true, auth: false, notes: 'Public read-only link' },
+  { area: 'Nuclear', path: '/nuclear', live: 'partial', auth: true, notes: 'DB or JSON seed; War Room inject' },
+  { area: 'Cyber', path: '/cyber', live: 'partial', auth: true, notes: 'Capabilities + incidents' },
+  { area: 'Doctrines', path: '/doctrines', live: 'partial', auth: true, notes: 'Doctrine library seed' },
+  { area: 'Head-to-head', path: '/head-to-head', live: 'partial', auth: true, notes: 'Equipment comparisons' },
+  { area: 'Supply chains', path: '/supply-chains', live: 'partial', auth: true, notes: 'Chokepoints + hubs' },
+  { area: 'Sanctions', path: '/sanctions', live: 'partial', auth: true, notes: 'Regime tracker' },
+  { area: 'Submarines', path: '/submarines', live: 'partial', auth: true, notes: 'Fleet seed' },
+  { area: 'Air ops', path: '/air-ops', live: 'partial', auth: true, notes: 'ATO board seed' },
+  { area: 'History', path: '/history', live: 'partial', auth: true, notes: 'Historical conflicts' },
+  { area: 'Events', path: '/events', live: 'partial', auth: true, notes: 'Geopolitical event feed' },
+];
+
+const SYSTEM: CapabilityRow[] = [
+  { area: 'Onboarding', path: '/onboarding', live: false, auth: true, notes: 'Account → engine → War Room' },
+  { area: 'Settings / LLM', path: '/settings/llm', live: true, auth: true, notes: 'Provider status' },
+  { area: 'System health', path: '/system/health', live: true, auth: true, notes: 'API, DB, engine, ingestion' },
   { area: 'Admin', path: '/admin', live: true, auth: 'admin', notes: 'Ingestion refresh, bulk ops' },
-] as const;
+  { area: 'Shared briefing', path: '/shared/[token]', live: true, auth: false, notes: 'Public read-only link' },
+];
+
+const CAPABILITY_SECTIONS = [
+  { title: 'SIMULATE', rows: SIMULATE },
+  { title: 'RESEARCH', rows: RESEARCH },
+  { title: 'SYSTEM', rows: SYSTEM },
+];
+
+function liveLabel(live: LiveLevel): string {
+  if (live === true) return 'live';
+  if (live === 'partial') return 'partial';
+  return 'static';
+}
 
 export default function HelpPage() {
   return (
@@ -37,38 +85,41 @@ export default function HelpPage() {
           </ol>
         </section>
 
-        <section className="hud-panel p-6 rounded-2xl overflow-x-auto">
-          <h2 className="font-mono text-[11px] tracking-[0.28em] text-[#c9983a] mb-4">CAPABILITY MATRIX</h2>
-          <table className="w-full text-left text-xs font-mono">
-            <thead>
-              <tr className="text-[#6a788c] border-b border-white/10">
-                <th className="py-2 pr-4">Area</th>
-                <th className="py-2 pr-4">Route</th>
-                <th className="py-2 pr-4">Data</th>
-                <th className="py-2 pr-4">Auth</th>
-                <th className="py-2">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {CAPABILITIES.map((row) => (
-                <tr key={row.path} className="border-b border-white/5 text-[#ddd5c0]/80">
-                  <td className="py-3 pr-4 text-[#e8b84b]">{row.area}</td>
-                  <td className="py-3 pr-4">
-                    <Link href={row.path.replace('[token]', 'demo')} className="text-[#c9983a] hover:underline">
-                      {row.path}
-                    </Link>
-                  </td>
-                  <td className="py-3 pr-4">{String(row.live)}</td>
-                  <td className="py-3 pr-4">{String(row.auth)}</td>
-                  <td className="py-3">{row.notes}</td>
+        {CAPABILITY_SECTIONS.map((section) => (
+          <section key={section.title} className="hud-panel p-6 rounded-2xl overflow-x-auto">
+            <h2 className="font-mono text-[11px] tracking-[0.28em] text-[#c9983a] mb-4">{section.title}</h2>
+            <table className="w-full text-left text-xs font-mono">
+              <thead>
+                <tr className="text-[#6a788c] border-b border-white/10">
+                  <th className="py-2 pr-4">Area</th>
+                  <th className="py-2 pr-4">Route</th>
+                  <th className="py-2 pr-4">Data</th>
+                  <th className="py-2 pr-4">Auth</th>
+                  <th className="py-2">Notes</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-4 text-[10px] text-white/40">
-            Pages with seed fallbacks show a DEMO DATA badge when the live API is unavailable.
-          </p>
-        </section>
+              </thead>
+              <tbody>
+                {section.rows.map((row) => (
+                  <tr key={row.path} className="border-b border-white/5 text-[#ddd5c0]/80">
+                    <td className="py-3 pr-4 text-[#e8b84b]">{row.area}</td>
+                    <td className="py-3 pr-4">
+                      <Link href={row.path.replace('[token]', 'demo')} className="text-[#c9983a] hover:underline">
+                        {row.path}
+                      </Link>
+                    </td>
+                    <td className="py-3 pr-4">{liveLabel(row.live)}</td>
+                    <td className="py-3 pr-4">{String(row.auth)}</td>
+                    <td className="py-3">{row.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ))}
+
+        <p className="text-[10px] text-white/40 font-mono">
+          Pages with seed fallbacks show a DEMO DATA badge when the live API is unavailable. 120+ domain routes use useApiData; see docs/IMPLEMENTATION_TRACKER.md.
+        </p>
 
         <section className="hud-panel p-6 rounded-2xl">
           <h2 className="font-mono text-[11px] tracking-[0.28em] text-[#c9983a] mb-4">PRODUCTION & HEALTH</h2>
@@ -78,6 +129,9 @@ export default function HelpPage() {
             </li>
             <li>
               <Link href="/settings" className="text-[#c9983a] hover:underline">Settings</Link> — LLM provider status
+            </li>
+            <li>
+              Run <code className="text-white/60">scripts/verify-stack.sh</code> and <code className="text-white/60">scripts/docker-smoke.sh</code>
             </li>
           </ul>
         </section>

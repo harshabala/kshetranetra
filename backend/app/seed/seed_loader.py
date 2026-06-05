@@ -195,17 +195,20 @@ def seed_nuclear(db: Session) -> int:
     items = _load_json("nuclear_arsenals.json") + _load_json("nuclear_forces.json")
     count = 0
     for item in items:
+        country_iso = item.get("country", item.get("country_iso", "UNK"))
+        specs = item if item.get("total_warheads") is not None else None
         db.add(NuclearArsenal(
             id=uuid.uuid4(),
-            country_iso=item.get("country", item.get("country_iso", "UNK")),
+            country_iso=country_iso,
             warhead_type=item.get("warhead_type", item.get("type", "strategic")),
             delivery_system=item.get("delivery_system", item.get("platform_type", "ICBM")),
             platform_name=item.get("platform_name", item.get("name")),
-            quantity=item.get("quantity", item.get("count", 0)),
+            quantity=item.get("quantity", item.get("count", item.get("total_warheads", 0))),
             yield_kt=item.get("yield_kt"),
             range_km=item.get("range_km"),
             status=item.get("status", "deployed"),
-            description=item.get("description"),
+            description=item.get("description") or item.get("doctrine"),
+            specs=specs,
         ))
         count += 1
     db.commit()

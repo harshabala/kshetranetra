@@ -2,6 +2,18 @@
 
 This document outlines the core user journeys that should be covered by Playwright end-to-end tests to ensure no regressions occur across the full stack.
 
+## Running tests
+
+```bash
+cd frontend
+npm install
+npx playwright install chromium
+npm run test:e2e          # starts next dev via playwright.config.ts if not running
+npm run test:e2e:ui       # interactive UI mode
+```
+
+Smoke specs live in `frontend/e2e/smoke.spec.ts`. Full journeys below are the expansion backlog.
+
 ## 1. Authentication & Onboarding
 *   **Spec 1: First-time boot flow:** 
     *   Load landing page without localStorage.
