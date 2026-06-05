@@ -1,21 +1,19 @@
 # Remaining Implementation Roadmap
 
-**Current Status:** 15 polish tasks complete + auth system implemented  
-**Remaining:** Phases 2-7 (155+ tasks)  
-**Target:** Production-ready platform with all core features
+**Current Status:** v3.5 on `main` — MVP + strategic expansion shipped; gap-closure on `feature/sdd-gap-closure`  
+**Remaining:** Phases 4-7 (data persistence, real-time, frontend tests, production hardening)  
+**Target:** Production-ready platform with validated hero path and editable intelligence data
+
+> **2026-06-05:** Phase 2 (API wiring) is **COMPLETE**. ~120 frontend pages use `useApiData`; 14 pages intentionally use bespoke flows (War Room, auth, etc.). See `docs/IMPLEMENTATION_TRACKER.md`.
 
 ---
 
-## Phase 2: Wire Frontend Pages to APIs (PRIORITY 1)
+## Phase 2: Wire Frontend Pages to APIs — COMPLETE ✅
 
-**Status:** Task specification complete → Ready for Gemini execution  
-**Doc:** See `PHASE_2_WIRING_TASKS.md` (detailed specification with all 45 pages)  
-**Scope:** 45 frontend pages  
-**Pattern:** Replace hardcoded data with `useApiData()` hooks  
-**Effort:** ~45 repetitive file modifications (ideal for Gemini batch)  
-**Execution:** 6 batches by priority (core data → comparison → special handling → admin → utils → landing)
-
-**Impact:** Transforms app from "static seed viewer" → "live API-backed application"
+**Status:** Done (2026-06-05)  
+**Doc:** `PHASE_2_WIRING_TASKS.md` (historical spec)  
+**Result:** Domain pages call JWT-protected `/api/*` with seed fallbacks (`isDemoData` on `PageWrapper`).  
+**Exceptions:** 14 pages (War Room, auth, scenarios workspace, help, docs) — see `docs/IMPLEMENTATION_TRACKER.md`.
 
 ---
 
@@ -260,7 +258,7 @@
 | Phase | Status | Tasks | Owner | Effort |
 |-------|--------|-------|-------|--------|
 | Auth (was 15) | ✅ DONE | 15 | Claude | Complete |
-| 2: API Wiring | Ready | 45 | Gemini | ~2-3 days batch |
+| 2: API Wiring | ✅ DONE | 45 | — | Complete |
 | 3: Auth | ✅ DONE | - | - | - |
 | 4: Database | Planned | 40 | Claude + Gemini | ~3-4 days batch |
 | 5: Real-time | Planned | 20 | Gemini | ~2 days batch |
@@ -272,9 +270,9 @@
 
 ## Next Immediate Action
 
-1. **Create Gemini Phase 2 task batch** with PHASE_2_WIRING_TASKS.md content
-2. **Execute Gemini batch** (45 page wiring)
-3. **Verify build** passes after Phase 2
-4. **Then proceed** to Phase 4 (database models)
+1. Run `scripts/verify-stack.sh` and `scripts/docker-smoke.sh` (with `.env`)
+2. Complete Playwright smoke tests (`npm run test:e2e` in frontend)
+3. **Phase 4 pilot:** DB-backed routers for nuclear, sanctions, forces (see `seed_loader.py`)
+4. Enable enrichment in staging; run user research sessions
 
 All specifications ready → blocks on execution delegation

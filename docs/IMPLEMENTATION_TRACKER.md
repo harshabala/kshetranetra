@@ -1,0 +1,63 @@
+# Implementation Tracker
+
+**Last updated:** 2026-06-05  
+**Branch:** `feature/sdd-gap-closure`
+
+Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026-06-05-gap-closure.md` for SDD task specs.
+
+## P0 — Prove the product
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Docker Compose smoke | In progress | `scripts/docker-smoke.sh` |
+| Real LLM E2E (War Room → first event) | Not started | Requires user API key |
+| User research (5 sessions) | Not started | `docs/USER_RESEARCH.md` |
+| Playwright E2E suite | In progress | `frontend/e2e/` |
+
+## P1 — Data & trust
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Phase 2 API wiring (45 pages) | **Done** | 120+ pages use `useApiData` |
+| Phase 4 editable DB + CRUD | Pilot | Nuclear router DB-backed (Task 8) |
+| External enrichment on in staging | Not started | Flags in compose |
+| SIPRI/IISS live refresh | Partial | Adapters + tests; off by default |
+
+## P2 — Simulation depth
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Math plug-ins (Lanchester, etc.) | Not started | Design spec post-MVP |
+| Monte Carlo / batch runs | Not started | |
+| Multi-user same scenario | Not started | |
+
+## P3 — Real-time platform
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Global alert WS | Not started | |
+| Live dashboard counters | Not started | |
+| Push notifications | Not started | |
+
+## P4 — Engineering maturity
+
+| Item | Status | Notes |
+|------|--------|-------|
+| GitHub Actions CI | In progress | `.github/workflows/ci.yml` |
+| Frontend unit tests (Jest) | Partial | `npm test` exists; coverage low |
+| HttpOnly cookie auth | Not started | |
+| Sentry / structured logging | Not started | |
+| Bulk scenario admin UI | Not started | |
+
+## P5 — UX polish
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Unified design tokens on all ops pages | Partial | `design-tokens.ts` |
+| Env setup wizard | In progress | `/system/health` |
+| Expanded `/help` matrix | In progress | |
+| Wave 14+ (3D map, widgets) | Not started | |
+
+## Intentional `useApiData` exceptions (14 pages)
+
+`login`, `register`, `page.tsx` (landing), `war-room`, `scenarios`, `scenario/[id]`, `compare`, `templates`, `help`, `onboarding`, `shared/[token]`, `system/health`, `docs/api`, `docs/architecture`

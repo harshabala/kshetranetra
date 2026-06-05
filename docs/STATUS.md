@@ -257,7 +257,9 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
   - All components are `'use client'` TypeScript with interactive expandable cards, SVG visualizations, and filtering
 
 ## In Progress
-- [ ] End-to-end Docker Compose runtime smoke validation in a Docker-enabled environment
+- [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`)
+- [ ] Playwright E2E (`frontend/e2e/`)
+- [ ] Gap-closure branch: CI, help matrix, env wizard, nuclear DB router pilot
 
 ## Known Issues
 - Docker/Compose runtime smoke test requires Docker Desktop (unavailable in current env) — config is validated statically
@@ -268,7 +270,7 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 - Background enrichment scheduler is implemented but requires `enable_external_enrichment=true` to activate
 - 2026-04-15: localStorage tokens have XSS risk - HttpOnly cookies would be more secure but require additional backend changes for cookie-based auth
 - 2026-04-05 review: Alembic revisions currently have multiple heads and duplicate `users` table migrations, so `alembic upgrade head` needs reconciliation
-- 2026-05-19 review: Backend pytest test suite has been successfully migrated to use `testcontainers`. Tests now strictly require a running Docker daemon.
+- Backend pytest uses **SQLite in-memory** by default (`backend/tests/conftest.py`, `TESTING=true`) — **158 tests in ~8s**, no Docker required. Optional Postgres/testcontainers paths may exist for integration tests but are not the default dev workflow.
 
 ## Next Up
 - End-to-end Docker Compose smoke test with Docker Desktop
