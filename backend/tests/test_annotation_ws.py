@@ -4,10 +4,22 @@ from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
 
 
-def _seed_run(db):
-    """Create a scenario + run and return the run id."""
+def _ws_url(run_id: str, auth_user: dict) -> str:
+    token = auth_user["headers"]["Authorization"].replace("Bearer ", "")
+    return f"/ws/annotations/{run_id}?token={token}"
+
+
+def _seed_run(db, user_id):
+    """Create a scenario + run owned by user_id."""
     scenario_id = uuid.uuid4()
-    db.add(Scenario(id=scenario_id, prompt_text="ws test scenario", status="complete"))
+    db.add(
+        Scenario(
+            id=scenario_id,
+            prompt_text="ws test scenario",
+            status="complete",
+            user_id=user_id,
+        )
+    )
     db.flush()
     run_id = uuid.uuid4()
     db.add(SimulationRun(id=run_id, scenario_id=scenario_id, run_number=1))
@@ -15,21 +27,21 @@ def _seed_run(db):
     return run_id
 
 
-def test_annotation_ws_connect_and_user_joined(db, client_db):
-    """Test that connecting to the annotation WebSocket returns a user_joined message."""
-    run_id = _seed_run(db)
+def test_annotation_ws_connect_and_user_joined(db, auth_user, client_db):
+    """Connecting with a valid token receives user_joined."""
+    run_id = _seed_run(db, auth_user["user_id"])
 
-    with client_db.websocket_connect(f"/ws/annotations/{run_id}") as ws:
+    with client_db.websocket_connect(_ws_url(str(run_id), auth_user)) as ws:
         msg = ws.receive_json()
         assert msg["type"] == "user_joined"
         assert msg["count"] >= 1
 
 
-def test_annotation_ws_add_broadcast(db, client_db):
-    """Test that adding an annotation via WebSocket broadcasts to connected clients."""
-    run_id = _seed_run(db)
+def test_annotation_ws_add_broadcast(db, auth_user, client_db):
+    """Adding an annotation via WebSocket broadcasts to connected clients."""
+    run_id = _seed_run(db, auth_user["user_id"])
 
-    with client_db.websocket_connect(f"/ws/annotations/{run_id}") as ws:
+    with client_db.websocket_connect(_ws_url(str(run_id), auth_user)) as ws:
         ws.receive_json()
 
         ws.send_json({
@@ -51,11 +63,11 @@ def test_annotation_ws_add_broadcast(db, client_db):
         assert "id" in msg["annotation"]
 
 
-def test_annotation_ws_delete_broadcast(db, client_db):
-    """Test that deleting an annotation via WebSocket broadcasts to connected clients."""
-    run_id = _seed_run(db)
+def test_annotation_ws_delete_broadcast(db, auth_user, client_db):
+    """Deleting an annotation via WebSocket broadcasts annotation_deleted."""
+    run_id = _seed_run(db, auth_user["user_id"])
 
-    with client_db.websocket_connect(f"/ws/annotations/{run_id}") as ws:
+    with client_db.websocket_connect(_ws_url(str(run_id), auth_user)) as ws:
         ws.receive_json()
 
         ws.send_json({
