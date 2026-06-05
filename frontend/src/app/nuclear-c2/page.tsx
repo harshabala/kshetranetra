@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -19,7 +20,7 @@ interface NC2Data {
 }
 
 export default function NuclearC2Page() {
-  const { data: nc2Data, loading, error } = useApiData<NC2Data>('/api/nc2/hierarchy', {} as NC2Data);
+  const { data: nc2Data, loading, error, refetch } = useApiData<NC2Data>('/api/nc2/hierarchy', {} as NC2Data);
   const { data: forces, loading: forcesLoading } = useApiData<any[]>('/api/nc2/forces', []);
 
   const renderNode = (node: CommandNode, level = 0) => (
@@ -46,8 +47,23 @@ export default function NuclearC2Page() {
   return (
     <PageWrapper title="NUCLEAR COMMAND & CONTROL" subtitle="NC2 ARCHITECTURE // STRATEGIC LAUNCH AUTHORITY // CONTINUITY OF GOVERNMENT">
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {(loading || forcesLoading) && <div className="text-[#ff0040] animate-pulse font-mono py-2 uppercase text-[10px]">SYNCHRONIZING_STRATEGIC_NODES...</div>}
-        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">NC2_LINK_FAILURE: {error}</div>}
+        {/* Flagship states matching War Room quality */}
+        {(loading || forcesLoading) && (
+          <div className="mb-6">
+            <div className="hud-panel p-6 text-center">
+              <div className="text-[#00ff41] animate-pulse font-mono text-sm tracking-[3px]">SYNCHRONIZING STRATEGIC NODES • NC2 FEED</div>
+            </div>
+          </div>
+        )}
+        {error && (
+          <div className="hud-panel p-6 border border-[#ff0040]/30 bg-[#ff0040]/5 mb-6 flex items-center justify-between">
+            <div>
+              <div className="hud-kicker text-[#ff0040]">NC2 LINK FAILURE</div>
+              <div className="text-sm mt-1 text-white/80 font-mono">{error}</div>
+            </div>
+            <button onClick={refetch} className="px-4 py-1.5 text-xs border border-[#ff0040]/40 rounded tracking-widest hover:bg-[#ff0040]/10">RETRY FEED</button>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
@@ -114,6 +130,19 @@ export default function NuclearC2Page() {
                     </div>
                   ))}
                </div>
+            </div>
+
+            {/* sdd-2: Premium integration with Live War Room hero */}
+            <div className="hud-panel p-6 border border-[#c9983a]/30">
+              <div className="hud-kicker text-[#c9983a] tracking-[2px] mb-2">LIVE SIMULATION FEED</div>
+              <div className="font-semibold text-white mb-2">Inject NC2 Posture into War Room</div>
+              <p className="text-sm text-white/70 mb-4">Current command hierarchy and COG status can seed world_state for escalation and continuity-of-government simulations.</p>
+              <Link 
+                href="/war-room?prompt=NC2 posture under DEFCON 3: Model escalation pathways and continuity of government execution if primary C2 nodes are degraded. Focus on SIOP synchronization, SSBN survivability, and decision timelines using live seed data." 
+                className="block w-full text-center px-5 py-3 rounded-2xl border-2 border-[#c9983a] hover:bg-[#c9983a] hover:text-black text-[#c9983a] text-sm font-semibold tracking-[1.5px] transition"
+              >
+                LAUNCH WAR ROOM • NC2 ESCALATION SCENARIO
+              </Link>
             </div>
           </div>
         </div>

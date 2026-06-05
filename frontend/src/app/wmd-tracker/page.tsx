@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -21,13 +22,29 @@ const FALLBACK_PROGRAMS: WMDProgram[] = [
 
 export default function WMDPage() {
   const [selectedProgram, setSelectedProgram] = useState<WMDProgram | null>(null);
-  const { data: programs, loading, error } = useApiData<WMDProgram[]>('/api/nuclear', FALLBACK_PROGRAMS);
+  const { data: programs, loading, error, refetch } = useApiData<WMDProgram[]>('/api/nuclear', FALLBACK_PROGRAMS);
   const PROGRAMS = programs || FALLBACK_PROGRAMS;
 
   return (
     <PageWrapper title="WMD PROLIFERATION" subtitle="NUCLEAR, CHEMICAL & BIOLOGICAL WEAPONS TRACKER">
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {/* Flagship states */}
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 tracking-widest">MONITORING PROLIFERATION NETWORKS...</div>}
+      {error && (
+        <div className="hud-panel p-5 border border-[#ff0040]/30 mb-6 flex items-center justify-between">
+          <div className="text-sm text-[#ff0040]">PROLIFERATION FEED FAULT: {error}. Using seed.</div>
+          <button onClick={refetch} className="text-xs px-3 py-1 border border-[#ff0040]/40 rounded tracking-widest hover:bg-[#ff0040]/10">RETRY</button>
+        </div>
+      )}
+
+      {/* sdd-2: War Room integration callout */}
+      <div className="max-w-7xl mx-auto mb-6">
+        <div className="hud-panel p-4 border border-[#c9983a]/30 text-sm flex items-center justify-between">
+          <div>
+            <span className="text-[#c9983a] font-semibold">Proliferation data available for simulation seeding.</span> Launch War Room with WMD context.
+          </div>
+          <Link href="/war-room?prompt=WMD proliferation scenario: Model escalation risk and international response if a non-state actor acquires tactical nuclear material from one of the tracked programs." className="text-xs px-4 py-2 border border-[#c9983a]/60 rounded-full text-[#c9983a] hover:bg-[#c9983a]/10">LAUNCH WITH WMD CONTEXT</Link>
+        </div>
+      </div>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[

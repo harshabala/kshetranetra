@@ -49,8 +49,9 @@ const DIM_COLORS: Record<string, string> = {
 
 export default function NationalPowerPage() {
   const { data: COUNTRIES, loading, error } = useApiData('/api/military-balance', FALLBACK_COUNTRIES);
+  const countries = COUNTRIES ?? FALLBACK_COUNTRIES;
 
-  const rankedCountries = [...COUNTRIES]
+  const rankedCountries = [...countries]
     .map((c) => ({ ...c, composite: compositeScore(c.scores) }))
     .sort((a, b) => b.composite - a.composite);
 
@@ -60,7 +61,7 @@ export default function NationalPowerPage() {
       {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <div className="max-w-7xl mx-auto space-y-8">
 
-      <NationalPowerIndex countries={COUNTRIES} />
+      <NationalPowerIndex countries={countries} />
 
       {/* Ranked Table */}
       <div style={{ marginTop: 40, overflowX: 'auto' }}>

@@ -20,6 +20,7 @@ const FALLBACK_OPS: InfoOp[] = [
 
 export default function InfoWarPage() {
   const { data: OPS, loading, error } = useApiData('/api/cyber', FALLBACK_OPS);
+  const ops = OPS ?? FALLBACK_OPS;
   const [selectedOp, setSelectedOp] = useState<InfoOp | null>(null);
 
   return (
@@ -31,9 +32,9 @@ export default function InfoWarPage() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
-          { label: 'TRACKED CAMPAIGNS', value: OPS.length, color: '#ff8800' },
-          { label: 'ACTIVE', value: OPS.filter((o) => o.status === 'active' || o.status === 'ongoing').length, color: '#ff0040' },
-          { label: 'DEEP FAKES', value: OPS.filter((o) => o.type === 'deep_fake').length, color: '#00e5ff' },
+          { label: 'TRACKED CAMPAIGNS', value: ops.length, color: '#ff8800' },
+          { label: 'ACTIVE', value: ops.filter((o) => o.status === 'active' || o.status === 'ongoing').length, color: '#ff0040' },
+          { label: 'DEEP FAKES', value: ops.filter((o) => o.type === 'deep_fake').length, color: '#00e5ff' },
         ].map((s) => (
           <div key={s.label} style={{ background: '#111', border: '1px solid #ff880015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
             <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
@@ -43,7 +44,7 @@ export default function InfoWarPage() {
       </div>
 
       <div style={{ display: 'grid', gap: 12 }}>
-        {OPS.map((op) => {
+        {ops.map((op) => {
           const isSelected = selectedOp?.name === op.name;
           const color = TYPE_COLORS[op.type];
           return (

@@ -14,6 +14,7 @@ const FALLBACK_TRADE_FLOWS = [
 
 export default function GlobalTradePage() {
   const { data: TRADE_FLOWS, loading, error } = useApiData('/api/shipping', FALLBACK_TRADE_FLOWS);
+  const flows = TRADE_FLOWS ?? FALLBACK_TRADE_FLOWS;
 
   return (
     <PageWrapper title="GLOBAL TRADE DISRUPTION" subtitle="SUPPLY CHAIN VOLATILITY AND MARITIME CHOKEPOINT ANALYSIS">
@@ -49,7 +50,7 @@ export default function GlobalTradePage() {
           <div className="hud-panel p-8 border border-[#00e5ff]/20">
              <h2 className="text-[#00e5ff] text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-[#00e5ff] pl-4">Commodity Vulnerability</h2>
              <div className="space-y-6">
-                {TRADE_FLOWS.map(flow => (
+                {flows.map(flow => (
                   <div key={flow.item} className="space-y-2">
                     <div className="flex justify-between text-xs font-mono">
                        <span className="text-white uppercase">{flow.item}</span>
@@ -67,9 +68,9 @@ export default function GlobalTradePage() {
         <div className="hud-panel p-8 bg-black/40">
            <h2 className="text-white text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-[#ff0040] pl-4">Disruption Narrative</h2>
            <p className="text-gray-400 text-sm leading-7 font-mono">
-              [SYSTEM INTEL] Geopolitical tensions in the {TRADE_FLOWS[1].source} have significantly impacted the flow of {TRADE_FLOWS[1].item} to {TRADE_FLOWS[1].destination}. 
-              Current disruption levels in the {TRADE_FLOWS[2].item} sector ({TRADE_FLOWS[2].disruption}%) exceed historical peaks. 
-              Strategic reserves for {TRADE_FLOWS[3].item} are currently at 45% capacity across NATO member states.
+              [SYSTEM INTEL] Geopolitical tensions in the {flows[1].source} have significantly impacted the flow of {flows[1].item} to {flows[1].destination}. 
+              Current disruption levels in the {flows[2].item} sector ({flows[2].disruption}%) exceed historical peaks. 
+              Strategic reserves for {flows[3].item} are currently at 45% capacity across NATO member states.
            </p>
         </div>
       </div>

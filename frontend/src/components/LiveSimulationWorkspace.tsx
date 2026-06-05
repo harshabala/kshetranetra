@@ -13,7 +13,7 @@ import {
   fetchRuns, 
   sendChatToRun, 
   downloadReport,
-  getLlmSettings,
+  getLLMSettings,
 } from '@/lib/api';
 import { AuthManager } from '@/lib/auth';
 import type { SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
@@ -364,8 +364,8 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
 
   useEffect(() => {
     if (!isAuthed) return;
-    getLlmSettings()
-      .then((s) => setIsSimulationEngineReady(s.api_key_set))
+    getLLMSettings()
+      .then((s: { api_key_set: boolean }) => setIsSimulationEngineReady(s.api_key_set))
       .catch(() => setIsSimulationEngineReady(false));
   }, [isAuthed]);
 
