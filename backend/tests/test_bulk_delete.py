@@ -2,17 +2,14 @@
 
 import uuid
 
-from fastapi.testclient import TestClient
 
 from app.database import SessionLocal
-from app.main import app
 from app.models.annotation import MapAnnotation
 from app.models.chat import ChatMessage, UserNote
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 
-client = TestClient(app)
 
 BULK_DELETE_URL = "/api/admin/scenarios/bulk-delete"
 
@@ -134,7 +131,7 @@ def _count_by_id(db, model, id_col, ids):
 class TestBulkDeleteBasic:
     """Test basic deletion of scenarios with no related data."""
 
-    def test_delete_single_scenario(self, admin_headers):
+    def test_delete_single_scenario(self, client, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -148,7 +145,7 @@ class TestBulkDeleteBasic:
         finally:
             db.close()
 
-    def test_delete_multiple_scenarios(self, admin_headers):
+    def test_delete_multiple_scenarios(self, client, admin_headers):
         db = SessionLocal()
         try:
             s1 = _make_scenario(db)
@@ -167,7 +164,7 @@ class TestBulkDeleteBasic:
 class TestBulkDeleteCascadeRunsEventsChat:
     """Test cascade deletion with runs, events, and chat messages."""
 
-    def test_deletes_runs_and_events(self, admin_headers):
+    def test_deletes_runs_and_events(self, client, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -185,7 +182,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
         finally:
             db.close()
 
-    def test_deletes_chat_messages(self, admin_headers):
+    def test_deletes_chat_messages(self, client, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -201,7 +198,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
         finally:
             db.close()
 
-    def test_deletes_user_notes_by_scenario(self, admin_headers):
+    def test_deletes_user_notes_by_scenario(self, client, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -216,7 +213,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
         finally:
             db.close()
 
-    def test_deletes_user_notes_by_run(self, admin_headers):
+    def test_deletes_user_notes_by_run(self, client, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -236,7 +233,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
 class TestBulkDeleteMapAnnotations:
     """Test cascade deletion with map annotations -- the original bug case."""
 
-    def test_deletes_annotations_before_runs(self, admin_headers):
+    def test_deletes_annotations_before_runs(self, client, admin_headers):
         """This is the exact bug: MapAnnotation has FK to simulation_runs.id.
         Without deleting annotations first, deleting the run causes IntegrityError."""
         db = SessionLocal()
@@ -256,7 +253,7 @@ class TestBulkDeleteMapAnnotations:
         finally:
             db.close()
 
-    def test_deletes_multiple_annotations_per_run(self, admin_headers):
+    def test_deletes_multiple_annotations_per_run(self, client, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -279,7 +276,7 @@ class TestBulkDeleteMapAnnotations:
 class TestBulkDeleteMapLayers:
     """Test cascade deletion with force positions, supply lines, air defense zones."""
 
-    def test_deletes_force_positions(self, admin_headers):
+    def test_deletes_force_positions(self, client, admin_headers):
         db = SessionLocal()
         try:
             country_id = uuid.uuid4()
@@ -296,7 +293,7 @@ class TestBulkDeleteMapLayers:
         finally:
             db.close()
 
-    def test_deletes_supply_lines(self, admin_headers):
+    def test_deletes_supply_lines(self, client, admin_headers):
         db = SessionLocal()
         try:
             country_id = uuid.uuid4()
@@ -313,7 +310,7 @@ class TestBulkDeleteMapLayers:
         finally:
             db.close()
 
-    def test_deletes_air_defense_zones(self, admin_headers):
+    def test_deletes_air_defense_zones(self, client, admin_headers):
         db = SessionLocal()
         try:
             country_id = uuid.uuid4()
@@ -330,7 +327,7 @@ class TestBulkDeleteMapLayers:
         finally:
             db.close()
 
-    def test_deletes_all_map_layer_types_together(self, admin_headers):
+    def test_deletes_all_map_layer_types_together(self, client, admin_headers):
         """Full cascade: annotations, force positions, supply lines, air defense, events, chat."""
         db = SessionLocal()
         try:
@@ -380,25 +377,25 @@ class TestBulkDeleteMapLayers:
 class TestBulkDeleteValidation:
     """Test input validation for the bulk-delete endpoint."""
 
-    def test_empty_list_returns_422(self, admin_headers):
+    def test_empty_list_returns_422(self, client, admin_headers):
         resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": []})
         assert resp.status_code == 422
 
-    def test_over_100_items_returns_422(self, admin_headers):
+    def test_over_100_items_returns_422(self, client, admin_headers):
         ids = [str(uuid.uuid4()) for _ in range(101)]
         resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": ids})
         assert resp.status_code == 422
 
-    def test_exactly_100_items_succeeds(self, admin_headers):
+    def test_exactly_100_items_succeeds(self, client, admin_headers):
         ids = [str(uuid.uuid4()) for _ in range(100)]
         resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": ids})
         assert resp.status_code == 204
 
-    def test_missing_field_returns_422(self, admin_headers):
+    def test_missing_field_returns_422(self, client, admin_headers):
         resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={})
         assert resp.status_code == 422
 
-    def test_invalid_uuid_returns_422(self, admin_headers):
+    def test_invalid_uuid_returns_422(self, client, admin_headers):
         resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": ["not-a-uuid"]})
         assert resp.status_code == 422
 
@@ -406,12 +403,12 @@ class TestBulkDeleteValidation:
 class TestBulkDeleteNonExistent:
     """Test deletion of non-existent scenario IDs."""
 
-    def test_nonexistent_ids_succeed_silently(self, admin_headers):
+    def test_nonexistent_ids_succeed_silently(self, client, admin_headers):
         fake_ids = [str(uuid.uuid4()), str(uuid.uuid4())]
         resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": fake_ids})
         assert resp.status_code == 204
 
-    def test_partial_existing_and_nonexistent(self, admin_headers):
+    def test_partial_existing_and_nonexistent(self, client, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -423,6 +420,7 @@ class TestBulkDeleteNonExistent:
 
             resp = client.post(
                 BULK_DELETE_URL,
+                headers=admin_headers,
                 json={"scenario_ids": [str(sid), fake_id]},
             )
             assert resp.status_code == 204
@@ -438,7 +436,7 @@ class TestBulkDeleteNonExistent:
 class TestBulkDeleteIsolation:
     """Verify that deleting one scenario does not affect unrelated data."""
 
-    def test_unrelated_scenario_survives(self, admin_headers):
+    def test_unrelated_scenario_survives(self, client, admin_headers):
         db = SessionLocal()
         try:
             s1 = _make_scenario(db, prompt_text="to delete")

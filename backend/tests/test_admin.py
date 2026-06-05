@@ -3,13 +3,10 @@
 from datetime import UTC, datetime
 from unittest.mock import patch
 
-from fastapi.testclient import TestClient
 
 from app.database import SessionLocal
-from app.main import app
 from app.models.ingestion import DataIngestionLog
 
-client = TestClient(app)
 
 
 def _seed_ingestion_log(source: str = "world_bank", status: str = "success", records: int = 5):
@@ -31,7 +28,7 @@ def _seed_ingestion_log(source: str = "world_bank", status: str = "success", rec
 
 class TestRefreshEndpoints:
     @patch("app.routers.admin._run_refresh_in_background")
-    def test_full_refresh_returns_queued(self, mock_refresh, admin_headers):
+    def test_full_refresh_returns_queued(self, mock_refresh, client, admin_headers):
         resp = client.post("/api/admin/refresh", headers=admin_headers)
         assert resp.status_code == 200
         body = resp.json()
@@ -40,7 +37,7 @@ class TestRefreshEndpoints:
         assert "queued_at" in body
 
     @patch("app.routers.admin._run_refresh_in_background")
-    def test_source_refresh_returns_queued(self, mock_refresh, admin_headers):
+    def test_source_refresh_returns_queued(self, mock_refresh, client, admin_headers):
         resp = client.post("/api/admin/refresh/world_bank", headers=admin_headers)
         assert resp.status_code == 200
         body = resp.json()
@@ -48,30 +45,30 @@ class TestRefreshEndpoints:
         assert body["source"] == "world_bank"
 
     @patch("app.routers.admin._run_refresh_in_background")
-    def test_source_refresh_news(self, mock_refresh, admin_headers):
+    def test_source_refresh_news(self, mock_refresh, client, admin_headers):
         resp = client.post("/api/admin/refresh/news", headers=admin_headers)
         assert resp.status_code == 200
         assert resp.json()["source"] == "news"
 
     @patch("app.routers.admin._run_refresh_in_background")
-    def test_source_refresh_conflict(self, mock_refresh, admin_headers):
+    def test_source_refresh_conflict(self, mock_refresh, client, admin_headers):
         resp = client.post("/api/admin/refresh/conflict", headers=admin_headers)
         assert resp.status_code == 200
         assert resp.json()["source"] == "conflict"
 
-    def test_invalid_source_returns_400(self, admin_headers):
+    def test_invalid_source_returns_400(self, client, admin_headers):
         resp = client.post("/api/admin/refresh/invalid_source", headers=admin_headers)
         assert resp.status_code == 400
         assert "Unknown source" in resp.json()["detail"]
 
 
 class TestIngestionStatus:
-    def test_ingestion_status_returns_list(self, admin_headers):
+    def test_ingestion_status_returns_list(self, client, admin_headers):
         resp = client.get("/api/admin/ingestion-status", headers=admin_headers)
         assert resp.status_code == 200
         assert isinstance(resp.json(), list)
 
-    def test_ingestion_status_includes_seeded_log(self, admin_headers):
+    def test_ingestion_status_includes_seeded_log(self, client, admin_headers):
         _seed_ingestion_log(source="world_bank", status="success", records=10)
         resp = client.get("/api/admin/ingestion-status", headers=admin_headers)
         assert resp.status_code == 200
@@ -82,7 +79,7 @@ class TestIngestionStatus:
         assert wb_entry["status"] == "success"
         assert wb_entry["records_updated"] == 10
 
-    def test_ingestion_status_multiple_sources(self, admin_headers):
+    def test_ingestion_status_multiple_sources(self, client, admin_headers):
         _seed_ingestion_log(source="news", status="success", records=3)
         _seed_ingestion_log(source="conflict", status="failed", records=0)
         resp = client.get("/api/admin/ingestion-status", headers=admin_headers)

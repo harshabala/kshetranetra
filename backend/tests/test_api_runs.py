@@ -1,10 +1,8 @@
 from unittest.mock import patch
 from uuid import UUID
 
-from fastapi.testclient import TestClient
 
 from app.database import SessionLocal
-from app.main import app
 from app.models.chat import ChatMessage
 from app.models.country import Country
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
@@ -12,7 +10,6 @@ from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.chat import UserNote
 
-client = TestClient(app)
 
 
 def _create_run_fixture(
@@ -79,7 +76,7 @@ def _create_run_fixture(
         db.close()
 
 
-def test_scenario_playback_endpoint_groups_steps(auth_user):
+def test_scenario_playback_endpoint_groups_steps(client, auth_user):
     scenario_id, _ = _create_run_fixture(
         "Playback test scenario", user_id=auth_user["user_id"]
     )
@@ -95,7 +92,7 @@ def test_scenario_playback_endpoint_groups_steps(auth_user):
     assert data["steps"][0]["events"][0]["actors"] == ["IND", "CHN"]
 
 
-def test_chat_endpoint_creates_forked_scenario(auth_user):
+def test_chat_endpoint_creates_forked_scenario(client, auth_user):
     _, run_id = _create_run_fixture("Fork test scenario", user_id=auth_user["user_id"])
 
     with patch("app.routers.chat.ResearchAgent") as MockResearchAgent:
@@ -127,7 +124,7 @@ def test_chat_endpoint_creates_forked_scenario(auth_user):
         db.close()
 
 
-def test_run_report_endpoint_returns_markdown(auth_user):
+def test_run_report_endpoint_returns_markdown(client, auth_user):
     _, run_id = _create_run_fixture("Report test scenario", user_id=auth_user["user_id"])
 
     db = SessionLocal()
@@ -148,7 +145,7 @@ def test_run_report_endpoint_returns_markdown(auth_user):
     assert "Report test scenario" in data["content"]
 
 
-def test_run_report_pdf_endpoint_returns_pdf(auth_user):
+def test_run_report_pdf_endpoint_returns_pdf(client, auth_user):
     _, run_id = _create_run_fixture(
         "PDF report test scenario", user_id=auth_user["user_id"]
     )
@@ -164,7 +161,7 @@ def test_run_report_pdf_endpoint_returns_pdf(auth_user):
     assert b"KSHETRANETRA" in response.content.upper() or len(response.content) > 100
 
 
-def test_delete_scenario_cleans_up_associated_runs_and_artifacts(auth_user):
+def test_delete_scenario_cleans_up_associated_runs_and_artifacts(client, auth_user):
     scenario_id, run_id = _create_run_fixture(
         "Delete cleanup scenario", user_id=auth_user["user_id"]
     )
@@ -255,7 +252,7 @@ def test_delete_scenario_cleans_up_associated_runs_and_artifacts(auth_user):
         db.close()
 
 
-def test_branch_playback_includes_parent_history(auth_user):
+def test_branch_playback_includes_parent_history(client, auth_user):
     scenario_id, run_id = _create_run_fixture(
         "Branch playback scenario", user_id=auth_user["user_id"]
     )
@@ -336,7 +333,7 @@ def test_branch_playback_includes_parent_history(auth_user):
     assert [step["step_number"] for step in data["steps"]] == [1, 2]
 
 
-def test_compare_runs_with_branch(auth_user):
+def test_compare_runs_with_branch(client, auth_user):
     """Compare a parent run with a forked run and verify shared/divergent events."""
     # Create parent scenario and run
     scenario_id, parent_run_id = _create_run_fixture(
@@ -453,7 +450,7 @@ def test_compare_runs_with_branch(auth_user):
     assert data["diff_summary"]["divergent_b_count"] == 1
 
 
-def test_share_run_creates_token(auth_user):
+def test_share_run_creates_token(client, auth_user):
     _, run_id = _create_run_fixture(
         "Share test scenario", user_id=auth_user["user_id"]
     )
@@ -470,7 +467,7 @@ def test_share_run_creates_token(auth_user):
     assert len(token) == 12
 
 
-def test_share_run_returns_same_token(auth_user):
+def test_share_run_returns_same_token(client, auth_user):
     _, run_id = _create_run_fixture(
         "Share idempotent test", user_id=auth_user["user_id"]
     )
@@ -485,7 +482,7 @@ def test_share_run_returns_same_token(auth_user):
     assert response1.json()["share_url"] == response2.json()["share_url"]
 
 
-def test_shared_briefing_returns_data(auth_user):
+def test_shared_briefing_returns_data(client, auth_user):
     _, run_id = _create_run_fixture(
         "Shared briefing test", user_id=auth_user["user_id"]
     )
@@ -505,13 +502,13 @@ def test_shared_briefing_returns_data(auth_user):
     assert data["events"][0]["event_type"] == "combat"
 
 
-def test_shared_briefing_invalid_token_returns_404():
+def test_shared_briefing_invalid_token_returns_404(client):
     response = client.get("/api/shared/invalidtoken1")
 
     assert response.status_code == 404
 
 
-def test_compare_runs_different_scenarios_returns_400(auth_user):
+def test_compare_runs_different_scenarios_returns_400(client, auth_user):
     """Comparing runs from unrelated scenarios should return 400."""
     _, run_id_a = _create_run_fixture(
         "Unrelated scenario A", user_id=auth_user["user_id"]

@@ -1,24 +1,21 @@
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-client = TestClient(app)
 
 
-def test_health():
+
+
+def test_health(client):
     response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json()["status"] == "online"
 
 
-def test_create_scenario_requires_auth():
+def test_create_scenario_requires_auth(client):
     response = client.post(
         "/api/scenarios", json={"prompt": "India vs China border war"}
     )
     assert response.status_code == 401
 
 
-def test_create_scenario(auth_headers):
+def test_create_scenario(client, auth_headers):
     response = client.post(
         "/api/scenarios",
         json={"prompt": "India vs China border war"},
@@ -31,12 +28,12 @@ def test_create_scenario(auth_headers):
     assert data["id"] is not None
 
 
-def test_list_scenarios_requires_auth():
+def test_list_scenarios_requires_auth(client):
     response = client.get("/api/scenarios")
     assert response.status_code == 401
 
 
-def test_list_scenarios(auth_headers):
+def test_list_scenarios(client, auth_headers):
     client.post(
         "/api/scenarios",
         json={"prompt": "First scenario"},
@@ -75,7 +72,7 @@ def test_list_scenarios_isolated_per_user(client):
     assert all(s["prompt_text"] != "User A only" for s in list_b)
 
 
-def test_clone_scenario(auth_headers):
+def test_clone_scenario(client, auth_headers):
     create_resp = client.post(
         "/api/scenarios",
         json={"prompt": "Taiwan strait blockade"},
@@ -96,7 +93,7 @@ def test_clone_scenario(auth_headers):
     assert clone["status"] == "draft"
 
 
-def test_clone_nonexistent_scenario_returns_404(auth_headers):
+def test_clone_nonexistent_scenario_returns_404(client, auth_headers):
     import uuid
 
     fake_id = str(uuid.uuid4())

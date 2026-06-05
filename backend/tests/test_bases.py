@@ -1,13 +1,10 @@
 """Tests for the military bases endpoint."""
 
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-client = TestClient(app)
 
 
-def test_bases_returns_data(auth_headers):
+
+
+def test_bases_returns_data(client, auth_headers):
     """GET /api/bases should return a non-empty list."""
     res = client.get("/api/bases", headers=auth_headers)
     assert res.status_code == 200
@@ -23,7 +20,7 @@ def test_bases_returns_data(auth_headers):
     assert "base_type" in first
 
 
-def test_bases_filter_by_type_naval(auth_headers):
+def test_bases_filter_by_type_naval(client, auth_headers):
     """Filter by type=naval should return only naval bases."""
     res = client.get("/api/bases?type=naval", headers=auth_headers)
     assert res.status_code == 200
@@ -33,7 +30,7 @@ def test_bases_filter_by_type_naval(auth_headers):
         assert base["base_type"] == "naval"
 
 
-def test_bases_filter_by_type_air(auth_headers):
+def test_bases_filter_by_type_air(client, auth_headers):
     """Filter by type=air should return only air bases."""
     res = client.get("/api/bases?type=air", headers=auth_headers)
     assert res.status_code == 200
@@ -43,7 +40,7 @@ def test_bases_filter_by_type_air(auth_headers):
         assert base["base_type"] == "air"
 
 
-def test_bases_filter_by_country(auth_headers):
+def test_bases_filter_by_country(client, auth_headers):
     """Filter by country should return only matching country bases."""
     res = client.get("/api/bases?type=all&country=USA", headers=auth_headers)
     assert res.status_code == 200
@@ -53,7 +50,7 @@ def test_bases_filter_by_country(auth_headers):
         assert base["country"] == "USA"
 
 
-def test_bases_filter_naval_and_country(auth_headers):
+def test_bases_filter_naval_and_country(client, auth_headers):
     """Combined filter: type=naval + country."""
     res = client.get("/api/bases?type=naval&country=IND", headers=auth_headers)
     assert res.status_code == 200

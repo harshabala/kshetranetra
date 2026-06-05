@@ -1,15 +1,12 @@
 from uuid import UUID
 
-from fastapi.testclient import TestClient
 
 from app.database import SessionLocal
-from app.main import app
 from app.models.country import Country
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
 
-client = TestClient(app)
 
 
 def _create_layer_fixture(user_id=None):
@@ -119,7 +116,7 @@ def _create_layer_fixture(user_id=None):
         db.close()
 
 
-def test_get_all_layers_grouped_by_step(auth_user):
+def test_get_all_layers_grouped_by_step(client, auth_user):
     run_id, country_id = _create_layer_fixture(auth_user["user_id"])
 
     response = client.get(
@@ -151,7 +148,7 @@ def test_get_all_layers_grouped_by_step(auth_user):
     assert data[1]["air_defense_zones"][0]["system_name"] == "S-400"
 
 
-def test_get_layers_by_step(auth_user):
+def test_get_layers_by_step(client, auth_user):
     run_id, _ = _create_layer_fixture(auth_user["user_id"])
 
     response = client.get(
@@ -166,7 +163,7 @@ def test_get_layers_by_step(auth_user):
     assert len(data["air_defense_zones"]) == 0
 
 
-def test_get_layers_nonexistent_run(auth_user):
+def test_get_layers_nonexistent_run(client, auth_user):
     fake_id = "00000000-0000-0000-0000-000000000000"
     response = client.get(
         f"/api/runs/{fake_id}/layers", headers=auth_user["headers"]
@@ -174,7 +171,7 @@ def test_get_layers_nonexistent_run(auth_user):
     assert response.status_code == 404
 
 
-def test_get_layers_empty_step(auth_user):
+def test_get_layers_empty_step(client, auth_user):
     run_id, _ = _create_layer_fixture(auth_user["user_id"])
 
     response = client.get(

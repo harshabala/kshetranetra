@@ -5,7 +5,7 @@ from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 
 
-def test_replay_export_returns_html(db):
+def test_replay_export_returns_html(db, auth_user, client_db):
     scenario_id = uuid.uuid4()
     run_id = uuid.uuid4()
 
@@ -13,6 +13,7 @@ def test_replay_export_returns_html(db):
         id=scenario_id,
         prompt_text="India-China border standoff 2026",
         status="complete",
+        user_id=auth_user["user_id"],
         time_resolution="day",
         world_state_snapshot={
             "actors": [
@@ -57,18 +58,19 @@ def test_replay_export_returns_html(db):
     db.add_all([ev1, ev2])
     db.flush()
 
-    from app.routers.runs import export_run_replay
+    response = client_db.get(
+        f"/api/runs/{run_id}/replay", headers=auth_user["headers"]
+    )
 
-    response = export_run_replay(run_id, db)
-
-    assert response.media_type == "text/html"
-    body = response.body.decode("utf-8")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    body = response.text
     assert "<!DOCTYPE html>" in body
     assert "KSHETRANETRA" in body
     assert "India-China border standoff 2026" in body
 
 
-def test_replay_html_contains_embedded_events(db):
+def test_replay_html_contains_embedded_events(db, auth_user, client_db):
     scenario_id = uuid.uuid4()
     run_id = uuid.uuid4()
 
@@ -76,6 +78,7 @@ def test_replay_html_contains_embedded_events(db):
         id=scenario_id,
         prompt_text="Test scenario",
         status="complete",
+        user_id=auth_user["user_id"],
         time_resolution="hour",
         world_state_snapshot={},
     )
@@ -103,18 +106,17 @@ def test_replay_html_contains_embedded_events(db):
     db.add(ev)
     db.flush()
 
-    from app.routers.runs import export_run_replay
+    response = client_db.get(
+        f"/api/runs/{run_id}/replay", headers=auth_user["headers"]
+    )
+    body = response.text
 
-    response = export_run_replay(run_id, db)
-    body = response.body.decode("utf-8")
-
-    # The embedded JSON should contain the event data
     assert "Artillery exchange at border" in body
     assert '"event_type": "combat"' in body
     assert "var EVENTS =" in body
 
 
-def test_replay_empty_run_returns_valid_html(db):
+def test_replay_empty_run_returns_valid_html(db, auth_user, client_db):
     scenario_id = uuid.uuid4()
     run_id = uuid.uuid4()
 
@@ -122,6 +124,7 @@ def test_replay_empty_run_returns_valid_html(db):
         id=scenario_id,
         prompt_text="Empty simulation",
         status="complete",
+        user_id=auth_user["user_id"],
         time_resolution="day",
         world_state_snapshot={},
     )
@@ -137,12 +140,12 @@ def test_replay_empty_run_returns_valid_html(db):
     db.add(run)
     db.flush()
 
-    from app.routers.runs import export_run_replay
+    response = client_db.get(
+        f"/api/runs/{run_id}/replay", headers=auth_user["headers"]
+    )
+    body = response.text
 
-    response = export_run_replay(run_id, db)
-    body = response.body.decode("utf-8")
-
-    assert response.media_type == "text/html"
+    assert response.headers["content-type"].startswith("text/html")
     assert "<!DOCTYPE html>" in body
     assert "var EVENTS = []" in body
     assert "NO EVENTS RECORDED" in body
