@@ -21,6 +21,11 @@ out/
 # OS
 .DS_Store
 
+# Finder/iCloud duplicate copies
+* 2
+* 2.*
+* 2/
+
 # Project
 .superpowers/
 .worktrees/
