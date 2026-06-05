@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import { useApiData } from '@/hooks/useApiData';
 
 interface RefugeeCrisis { name: string; origin_country: string; refugees_m: number; idps_m: number; main_destinations: string[]; cause: string; start_year: number; status: 'active' | 'protracted' | 'stabilizing'; humanitarian_needs: string[]; }
@@ -21,7 +22,7 @@ const FALLBACK_CRISES: RefugeeCrisis[] = [
 ];
 
 export default function RefugeePage() {
-  const { data: crises, loading, error } = useApiData<RefugeeCrisis[]>('/api/infrastructure', FALLBACK_CRISES);
+  const { data: crises, loading, error, apiError, isDemoData } = useApiData<RefugeeCrisis[]>('/api/infrastructure', FALLBACK_CRISES);
   const [selectedCrisis, setSelectedCrisis] = useState<RefugeeCrisis | null>(null);
   const crisesData = crises || [];
   const totalRefugees = useMemo(() => crisesData.reduce((s, c) => s + c.refugees_m, 0), [crisesData]);
@@ -31,7 +32,7 @@ export default function RefugeePage() {
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <h1 style={{ color: '#ffbf00', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>DISPLACEMENT & REFUGEE TRACKER</h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>Global forced displacement crises and humanitarian needs</p>
 

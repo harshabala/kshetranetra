@@ -12,12 +12,12 @@ interface LLMSettings {
 }
 
 export default function SettingsPage() {
-  const { data: llmSettings, loading, error } = useApiData<LLMSettings>('/api/settings/llm', null as any);
+  const { data: llmSettings, loading, error, apiError, isDemoData } = useApiData<LLMSettings>('/api/settings/llm', null as any);
   const { success } = useToasts();
   const { theme, setTheme } = useThemeContext();
 
   return (
-    <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL CONFIGURATION // LLM PROVIDER & INTERFACE CONTROL">
+    <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL CONFIGURATION // LLM PROVIDER & INTERFACE CONTROL" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-2xl mx-auto space-y-8 pb-20">
         
         <div className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner">

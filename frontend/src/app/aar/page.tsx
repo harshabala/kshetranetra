@@ -23,7 +23,7 @@ interface AARData {
 }
 
 export default function AARPage() {
-  const { data, loading, error } = useApiData<AARData[]>('/api/aar', []);
+  const { data, loading, error, apiError, isDemoData } = useApiData<AARData[]>('/api/aar', []);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const mappedReports = useMemo(() => {
@@ -52,7 +52,7 @@ export default function AARPage() {
   }, [data]);
 
   return (
-    <PageWrapper title="AFTER-ACTION REPORTS" subtitle="INTELLIGENCE LIBRARY // COMPREHENSIVE POST-CONFLICT ANALYSIS">
+    <PageWrapper title="AFTER-ACTION REPORTS" subtitle="INTELLIGENCE LIBRARY // COMPREHENSIVE POST-CONFLICT ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">ACCESSING_SECURE_ARCHIVES...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">ARCHIVE_LINK_FAILURE: {error}</div>}

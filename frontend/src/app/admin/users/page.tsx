@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -11,13 +12,13 @@ const FALLBACK_USERS = [
 ];
 
 export default function AdminUsers() {
-  const { data: users, loading, error } = useApiData('/api/admin/users', FALLBACK_USERS);
+  const { data: users, loading, error, apiError, isDemoData } = useApiData('/api/admin/users', FALLBACK_USERS);
 
   return (
-    <PageWrapper title="USER MANAGEMENT" subtitle="ACCESS CONTROL & CLEARANCE HIERARCHY">
+    <PageWrapper title="USER MANAGEMENT" subtitle="ACCESS CONTROL & CLEARANCE HIERARCHY" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <table className="w-full border-collapse font-mono text-[11px]">
           <thead>
             <tr className="border-b border-white/10 text-gray-500 uppercase tracking-widest">

@@ -16,10 +16,10 @@ interface Constellation {
 }
 
 export default function SatCommsPage() {
-  const { data: constellations, loading, error } = useApiData<Constellation[]>('/api/sat-comms', []);
+  const { data: constellations, loading, error, apiError, isDemoData } = useApiData<Constellation[]>('/api/sat-comms', []);
 
   return (
-    <PageWrapper title="SATELLITE COMMUNICATIONS" subtitle="ORBITAL BACKHAUL // SECURE DATA RELAY // SPECTRUM PERSISTENCE">
+    <PageWrapper title="SATELLITE COMMUNICATIONS" subtitle="ORBITAL BACKHAUL // SECURE DATA RELAY // SPECTRUM PERSISTENCE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-purple-400 animate-pulse font-mono py-2 uppercase text-[10px]">VERIFYING_CONSTELLATION_UPLINKS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">SATCOM_LINK_FAILURE: {error}</div>}

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import { useApiData } from '@/hooks/useApiData';
 
 const FALLBACK_DATA = {
@@ -10,7 +11,7 @@ const FALLBACK_DATA = {
 };
 
 export default function AdminPage() {
-  const { data, loading, error } = useApiData('/api/admin', FALLBACK_DATA);
+  const { data, loading, error, apiError, isDemoData } = useApiData('/api/admin', FALLBACK_DATA);
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] p-8 font-mono text-white">
@@ -18,7 +19,7 @@ export default function AdminPage() {
         ADMIN CONSOLE
       </h1>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="border border-white/10 p-6 bg-black/40">
           <h2 className="text-sm font-bold text-amber-400 uppercase tracking-wider mb-4">System Status</h2>

@@ -54,10 +54,10 @@ const FALLBACK_DATA = [
 ];
 
 export default function CyberPage() {
-  const { data: cyberData, loading, error } = useApiData<any[]>('/api/cyber', FALLBACK_DATA);
+  const { data: cyberData, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/cyber', FALLBACK_DATA);
 
   return (
-    <PageWrapper title="CYBER DOMAIN" subtitle="FIFTH DIMENSION WARFARE // NETWORK EXPLOITATION & PERSISTENCE">
+    <PageWrapper title="CYBER DOMAIN" subtitle="FIFTH DIMENSION WARFARE // NETWORK EXPLOITATION & PERSISTENCE" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">SCRUBBING_BITSTREAM...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4">NETWORK_ERROR: {error}</div>}
 

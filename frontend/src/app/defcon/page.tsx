@@ -46,11 +46,11 @@ const FALLBACK_SYSTEMS = [
 ];
 
 export default function DefconPage() {
-  const { data: systemsData, loading, error } = useApiData<any[]>('/api/alerts', FALLBACK_SYSTEMS);
+  const { data: systemsData, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/alerts', FALLBACK_SYSTEMS);
   const { data: timelineData } = useApiData<any[]>('/api/global-response/timeline', []);
 
   return (
-    <PageWrapper title="READY STATE" subtitle="GLOBAL READINESS POSTURE & INTER-GOVERNMENTAL ALERT MAPPING">
+    <PageWrapper title="READY STATE" subtitle="GLOBAL READINESS POSTURE & INTER-GOVERNMENTAL ALERT MAPPING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_GLOBAL_POSTURE...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">UPLINK_SYNC_FAILURE: {error}</div>}

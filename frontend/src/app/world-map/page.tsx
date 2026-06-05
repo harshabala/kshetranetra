@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import { PoliticalMap } from '@/components/PoliticalMap';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -52,14 +53,14 @@ const ALLIANCE_COLORS: Record<string, string> = {
 };
 
 export default function WorldMapPage() {
-  const { data: apiData, loading, error } = useApiData('/api/active-conflicts', { countries: FALLBACK_COUNTRIES, alliances: FALLBACK_ALLIANCES });
+  const { data: apiData, loading, error, apiError, isDemoData } = useApiData('/api/active-conflicts', { countries: FALLBACK_COUNTRIES, alliances: FALLBACK_ALLIANCES });
   const countriesData = apiData?.countries ?? FALLBACK_COUNTRIES;
   const alliances = apiData?.alliances ?? FALLBACK_ALLIANCES;
 
   return (
     <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="border-b border-slate-800 pb-6">
         <div className="text-blue-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Geopolitical Intelligence</div>
         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Strategic World Map</h1>

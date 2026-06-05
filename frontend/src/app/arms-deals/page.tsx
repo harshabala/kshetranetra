@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import ArmsDealTracker from '@/components/ArmsDealTracker';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
@@ -39,7 +40,7 @@ const FALLBACK_DATA = [
 ];
 
 export default function ArmsDealsPage() {
-  const { data: deals, loading, error } = useApiData<any[]>('/api/arms-deals', FALLBACK_DATA);
+  const { data: deals, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/arms-deals', FALLBACK_DATA);
 
   const totalValue = useMemo(() => (deals || []).reduce((s, d) => s + d.value_usd_millions, 0), [deals]);
   const largestDeal = useMemo(() => (deals || []).reduce((max, d) => d.value_usd_millions > max.value_usd_millions ? d : max, (deals || [])[0] || FALLBACK_DATA[0]), [deals]);
@@ -55,9 +56,9 @@ export default function ArmsDealsPage() {
   }, [deals]);
 
   return (
-    <PageWrapper title="GLOBAL ARMS TRADE" subtitle="INTERNATIONAL DEFENSE TRADE AGREEMENTS AND STRATEGIC ACQUISITIONS">
+    <PageWrapper title="GLOBAL ARMS TRADE" subtitle="INTERNATIONAL DEFENSE TRADE AGREEMENTS AND STRATEGIC ACQUISITIONS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_TRADE_LEDGER...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {/* Top summary */}

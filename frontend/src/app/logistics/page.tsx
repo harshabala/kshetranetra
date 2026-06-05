@@ -20,10 +20,10 @@ interface LogisticsData {
 }
 
 export default function LogisticsPage() {
-  const { data: logistics, loading, error } = useApiData<LogisticsData>('/api/logistics/operational', {} as LogisticsData);
+  const { data: logistics, loading, error, apiError, isDemoData } = useApiData<LogisticsData>('/api/logistics/operational', {} as LogisticsData);
 
   return (
-    <PageWrapper title="OPERATIONAL LOGISTICS" subtitle="SUPPLY LINE TRACKING // STOCKPILE MANAGEMENT // FORCE SUSTAINMENT">
+    <PageWrapper title="OPERATIONAL LOGISTICS" subtitle="SUPPLY LINE TRACKING // STOCKPILE MANAGEMENT // FORCE SUSTAINMENT" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">REPLENISHING_SUPPLY_NODES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">LOGISTICS_LINK_FAILURE: {error}</div>}

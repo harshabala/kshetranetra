@@ -25,13 +25,13 @@ const FALLBACK_DATA = [
 ];
 
 export default function ExercisesPage() {
-  const { data: exercises, loading, error } = useApiData<any[]>('/api/exercises', FALLBACK_DATA);
+  const { data: exercises, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/exercises', FALLBACK_DATA);
 
   const multiCount = useMemo(() => (exercises || []).filter((e) => e.type === 'multilateral').length, [exercises]);
   const totalParticipants = useMemo(() => new Set((exercises || []).flatMap((e) => e.participants)).size, [exercises]);
 
   return (
-    <PageWrapper title="MILITARY EXERCISES — 2024" subtitle="GLOBAL MILITARY EXERCISES AND THEIR STRATEGIC IMPLICATIONS">
+    <PageWrapper title="MILITARY EXERCISES — 2024" subtitle="GLOBAL MILITARY EXERCISES AND THEIR STRATEGIC IMPLICATIONS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">MONITORING_ORBAT_MOVEMENTS...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_FAILURE: {error}</div>}
 

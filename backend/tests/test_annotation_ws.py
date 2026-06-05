@@ -1,9 +1,5 @@
 import uuid
 
-from fastapi.testclient import TestClient
-
-from app.database import get_db
-from app.main import app
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
 
@@ -19,31 +15,23 @@ def _seed_run(db):
     return run_id
 
 
-def test_annotation_ws_connect_and_user_joined(db):
+def test_annotation_ws_connect_and_user_joined(db, client_db):
     """Test that connecting to the annotation WebSocket returns a user_joined message."""
     run_id = _seed_run(db)
-    app.dependency_overrides[get_db] = lambda: db
 
-    client = TestClient(app)
-    with client.websocket_connect(f"/ws/annotations/{run_id}") as ws:
+    with client_db.websocket_connect(f"/ws/annotations/{run_id}") as ws:
         msg = ws.receive_json()
         assert msg["type"] == "user_joined"
         assert msg["count"] >= 1
 
-    app.dependency_overrides.clear()
 
-
-def test_annotation_ws_add_broadcast(db):
+def test_annotation_ws_add_broadcast(db, client_db):
     """Test that adding an annotation via WebSocket broadcasts to connected clients."""
     run_id = _seed_run(db)
-    app.dependency_overrides[get_db] = lambda: db
 
-    client = TestClient(app)
-    with client.websocket_connect(f"/ws/annotations/{run_id}") as ws:
-        # Consume the user_joined message
+    with client_db.websocket_connect(f"/ws/annotations/{run_id}") as ws:
         ws.receive_json()
 
-        # Send add_annotation
         ws.send_json({
             "type": "add_annotation",
             "data": {
@@ -55,7 +43,6 @@ def test_annotation_ws_add_broadcast(db):
             },
         })
 
-        # Should receive annotation_added broadcast
         msg = ws.receive_json()
         assert msg["type"] == "annotation_added"
         assert msg["annotation"]["title"] == "WS Test Pin"
@@ -63,20 +50,14 @@ def test_annotation_ws_add_broadcast(db):
         assert msg["annotation"]["longitude"] == 77.2
         assert "id" in msg["annotation"]
 
-    app.dependency_overrides.clear()
 
-
-def test_annotation_ws_delete_broadcast(db):
+def test_annotation_ws_delete_broadcast(db, client_db):
     """Test that deleting an annotation via WebSocket broadcasts to connected clients."""
     run_id = _seed_run(db)
-    app.dependency_overrides[get_db] = lambda: db
 
-    client = TestClient(app)
-    with client.websocket_connect(f"/ws/annotations/{run_id}") as ws:
-        # Consume user_joined
+    with client_db.websocket_connect(f"/ws/annotations/{run_id}") as ws:
         ws.receive_json()
 
-        # First create an annotation
         ws.send_json({
             "type": "add_annotation",
             "data": {
@@ -92,7 +73,6 @@ def test_annotation_ws_delete_broadcast(db):
         assert added_msg["type"] == "annotation_added"
         annotation_id = added_msg["annotation"]["id"]
 
-        # Now delete it
         ws.send_json({
             "type": "delete_annotation",
             "annotation_id": annotation_id,
@@ -101,5 +81,3 @@ def test_annotation_ws_delete_broadcast(db):
         deleted_msg = ws.receive_json()
         assert deleted_msg["type"] == "annotation_deleted"
         assert deleted_msg["annotation_id"] == annotation_id
-
-    app.dependency_overrides.clear()

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import ActiveConflictsMap from '@/components/ActiveConflictsMap';
 import { useApiData } from '@/hooks/useApiData';
@@ -163,14 +164,14 @@ const FALLBACK_DATA = [
 ];
 
 export default function ActiveConflictsPage() {
-  const { data: conflictsData, loading, error } = useApiData<any[]>('/api/active-conflicts', FALLBACK_DATA);
+  const { data: conflictsData, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/active-conflicts', FALLBACK_DATA);
 
   const highIntensityCount = (conflictsData || []).filter(c => c.intensity === 'high').length;
 
   return (
-    <PageWrapper title="ACTIVE CONFLICT METRICS" subtitle="REAL-TIME THEATER MONITORING & GLOBAL ESCALATION TRACKER">
+    <PageWrapper title="ACTIVE CONFLICT METRICS" subtitle="REAL-TIME THEATER MONITORING & GLOBAL ESCALATION TRACKER" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LADING_OS_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="bg-[#ff0040]/10 border border-[#ff0040]/30 p-4 animate-pulse">

@@ -15,10 +15,10 @@ interface Theater {
 }
 
 export default function TheatersPage() {
-  const { data: theatersData, loading, error } = useApiData<Theater[]>('/api/theaters', []);
+  const { data: theatersData, loading, error, apiError, isDemoData } = useApiData<Theater[]>('/api/theaters', []);
 
   return (
-    <PageWrapper title="THEATERS OF OPERATIONS" subtitle="STRATEGIC ZONES // KEY GEOGRAPHIC FEATURES & CRITICAL INSTALLATIONS">
+    <PageWrapper title="THEATERS OF OPERATIONS" subtitle="STRATEGIC ZONES // KEY GEOGRAPHIC FEATURES & CRITICAL INSTALLATIONS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-xs px-1">CALCULATING_THEATER_DENSITY...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">SATELLITE_LINK_OFFLINE: {error}</div>}

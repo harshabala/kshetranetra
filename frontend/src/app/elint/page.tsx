@@ -15,12 +15,12 @@ interface ReconFeed {
 }
 
 export default function ElintPage() {
-  const { data: reconData, loading, error } = useApiData<{ recon_feeds: ReconFeed[] }>('/api/recon', { recon_feeds: [] });
+  const { data: reconData, loading, error, apiError, isDemoData } = useApiData<{ recon_feeds: ReconFeed[] }>('/api/recon', { recon_feeds: [] });
 
   const elintFeeds = (reconData?.recon_feeds || []).filter(f => f.source === 'SIGINT' || f.source === 'CYBER');
 
   return (
-    <PageWrapper title="ELECTRONIC INTELLIGENCE (ELINT)" subtitle="SPECTRUM ANALYSIS // SIGNAL INTERCEPTION // EMITTER IDENTIFICATION">
+    <PageWrapper title="ELECTRONIC INTELLIGENCE (ELINT)" subtitle="SPECTRUM ANALYSIS // SIGNAL INTERCEPTION // EMITTER IDENTIFICATION" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-[10px]">DECRYPTING_SPECTRUM_STREAMS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">ELINT_LINK_FAILURE: {error}</div>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { formatApiError } from '@/lib/api-errors';
 import { useRouter } from "next/navigation";
 import PageWrapper from "@/components/PageWrapper";
 import { type AnalyticsOverview } from "@/lib/api";
@@ -204,7 +205,7 @@ function StatusBadge({ status }: { status: string }) {
 /* ── Main Page ──────────────────────────────────────────────────── */
 
 export default function AnalyticsPage() {
-  const { data, loading, error } = useApiData<AnalyticsOverview>('/api/analytics/overview', FALLBACK_DATA);
+  const { data, loading, error, apiError, isDemoData } = useApiData<AnalyticsOverview>('/api/analytics/overview', FALLBACK_DATA);
   const router = useRouter();
 
   const completionRate = useMemo(
@@ -213,9 +214,9 @@ export default function AnalyticsPage() {
   );
 
   return (
-    <PageWrapper title="ANALYTICS DASHBOARD" subtitle="SYSTEM PERFORMANCE AND SIMULATION METRICS">
+    <PageWrapper title="ANALYTICS DASHBOARD" subtitle="SYSTEM PERFORMANCE AND SIMULATION METRICS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_ANALYTICS_GRID...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       {data && (
         <div className="mx-auto max-w-6xl">

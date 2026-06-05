@@ -111,6 +111,17 @@ def client(engine):
 
 
 @pytest.fixture
+def client_db(client, db):
+    """Session-scoped TestClient with per-test DB override (avoids per-test app spin-up)."""
+    from app.main import app
+    from app.database import get_db
+
+    app.dependency_overrides[get_db] = lambda: db
+    yield client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
 def auth_headers(client):
     """Register a test user and return Authorization headers."""
     return _register_test_user(client)["headers"]

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { CountryFlag } from '@/components/CountryFlag';
@@ -72,7 +73,7 @@ export default function CountryProfile() {
     arsenal: FALLBACK_ARSENAL[code] || { Land: ['Classified / Unknown'], Naval: ['Classified / Unknown'], Air: ['Classified / Unknown'] },
   };
 
-  const { data: countryData, loading, error } = useApiData(`/api/countries/${code}`, FALLBACK_DATA);
+  const { data: countryData, loading, error, apiError, isDemoData } = useApiData(`/api/countries/${code}`, FALLBACK_DATA);
 
   const fullName = countryData?.name || FALLBACK_COUNTRIES_MAP[code] || code;
 
@@ -126,7 +127,7 @@ export default function CountryProfile() {
         </header>
 
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
         {/* 1. Overview / Status Card was handled in Header (Budget, GDP, Ind. Prod) */}
 

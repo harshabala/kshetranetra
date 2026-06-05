@@ -16,7 +16,7 @@ interface CyberIncident {
 }
 
 export default function CyberOpsPage() {
-  const { data: incidents, loading, error } = useApiData<CyberIncident[]>('/api/cyber/incidents', []);
+  const { data: incidents, loading, error, apiError, isDemoData } = useApiData<CyberIncident[]>('/api/cyber/incidents', []);
 
   const stats = [
     { label: 'ACTIVE THREATS', value: (incidents || []).length.toString(), color: '#ff0040' },
@@ -34,7 +34,7 @@ export default function CyberOpsPage() {
   ];
 
   return (
-    <PageWrapper title="CYBER OPERATIONS CENTER" subtitle="REAL-TIME CYBER THREAT INTELLIGENCE & STATE-SPONSORED ATTACK TRACKING">
+    <PageWrapper title="CYBER OPERATIONS CENTER" subtitle="REAL-TIME CYBER THREAT INTELLIGENCE & STATE-SPONSORED ATTACK TRACKING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#ff0040] animate-pulse font-mono py-2 uppercase text-[10px]">INITIALIZING_SIGINT_UPLINK...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">UPLINK_FAILURE: {error}</div>}

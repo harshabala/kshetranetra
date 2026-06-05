@@ -15,10 +15,10 @@ interface ParamilitaryForce {
 }
 
 export default function ParamilitaryPage() {
-  const { data: forces, loading, error } = useApiData<ParamilitaryForce[]>('/api/paramilitary', []);
+  const { data: forces, loading, error, apiError, isDemoData } = useApiData<ParamilitaryForce[]>('/api/paramilitary', []);
 
   return (
-    <PageWrapper title="PARAMILITARY & IRREGULAR FORCES" subtitle="PRIVATE MILITARY CORPORATIONS (PMC) // STATE-LINKED PROXIES // PRIVILEGED ASSETS">
+    <PageWrapper title="PARAMILITARY & IRREGULAR FORCES" subtitle="PRIVATE MILITARY CORPORATIONS (PMC) // STATE-LINKED PROXIES // PRIVILEGED ASSETS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-purple-400 animate-pulse font-mono py-2 uppercase text-[10px]">INFILTRATING_CLANDESTINE_NETWORKS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}

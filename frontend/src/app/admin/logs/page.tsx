@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -18,14 +19,14 @@ const FALLBACK_DATA = {
 const LEVEL_COLORS: Record<string, string> = { INFO: '#00ff41', WARN: '#ffbf00', ERROR: '#ff0040' };
 
 export default function AdminLogs() {
-  const { data, loading, error } = useApiData('/api/admin/logs', FALLBACK_DATA);
+  const { data, loading, error, apiError, isDemoData } = useApiData('/api/admin/logs', FALLBACK_DATA);
   const logData = data ?? FALLBACK_DATA;
 
   return (
-    <PageWrapper title="SYSTEM LOGS" subtitle="KERNEL AUDIT & EVENT STREAM">
+    <PageWrapper title="SYSTEM LOGS" subtitle="KERNEL AUDIT & EVENT STREAM" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-4 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <div className="flex justify-between items-center mb-6">
            <div className="flex gap-4">
               <span className="text-[10px] text-[#ff0040] font-black uppercase border border-[#ff0040]/30 px-2 py-0.5">Errors ({logData.counts.errors})</span>

@@ -16,12 +16,12 @@ interface Proliferator {
 }
 
 export default function ProliferationPage() {
-  const { data: proliferators, loading, error } = useApiData<Proliferator[]>('/api/proliferation', []);
+  const { data: proliferators, loading, error, apiError, isDemoData } = useApiData<Proliferator[]>('/api/proliferation', []);
 
   const criticalCount = proliferators?.filter(p => p.alert_level === 'Critical').length || 0;
 
   return (
-    <PageWrapper title="ARMS PROLIFERATION" subtitle="ILLICIT TRADE MONITORING // END-USER CERTIFICATE (EUC) VALIDATION">
+    <PageWrapper title="ARMS PROLIFERATION" subtitle="ILLICIT TRADE MONITORING // END-USER CERTIFICATE (EUC) VALIDATION" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#ff0040] animate-pulse font-mono py-4 px-4 uppercase text-xs">SCANNING_ILLICIT_NETWORKS...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase text-xs">INTELLIGENCE_LINK_FAILURE: {error}</div>}
 

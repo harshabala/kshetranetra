@@ -27,13 +27,13 @@ const SCENARIO_COLORS: Record<string, { border: string; bg: string; text: string
 };
 
 export default function DecisionGamePage() {
-  const { data: treesData, loading, error } = useApiData<any[]>('/api/decision-game', FALLBACK_TREES);
+  const { data: treesData, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/decision-game', FALLBACK_TREES);
   const [activeTree, setActiveTree] = useState<any>(null);
 
   const scenarios = treesData || FALLBACK_TREES;
 
   return (
-    <PageWrapper title="STRATEGIC DECISION GAME" subtitle="GEOPOLITICAL CRISIS SIMULATION & BRANCHING ANALYSIS">
+    <PageWrapper title="STRATEGIC DECISION GAME" subtitle="GEOPOLITICAL CRISIS SIMULATION & BRANCHING ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 font-mono">
         {loading && <div className="text-purple-500 animate-pulse font-mono py-2 uppercase text-[10px]">RECOVERY_OF_CLASSIFIED_SCENARIOS...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">DATA_DECRYPTION_ERROR: {error}</div>}

@@ -42,7 +42,7 @@ const FALLBACK_DASHBOARD: DashboardData = {
 
 export default function DashboardPage() {
   const [time, setTime] = useState("");
-  const { data: dashboard, loading, error } = useApiData<DashboardData>('/api/admin/dashboard', FALLBACK_DASHBOARD);
+  const { data: dashboard, loading, error, apiError, isDemoData } = useApiData<DashboardData>('/api/admin/dashboard', FALLBACK_DASHBOARD);
 
   useEffect(() => {
     setTime(new Date().toLocaleTimeString());
@@ -76,7 +76,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <PageWrapper title="COMMAND CENTER" subtitle="GEOPOLITICAL STRATEGIC DASHBOARD" stats={stats}>
+    <PageWrapper title="COMMAND CENTER" subtitle="GEOPOLITICAL STRATEGIC DASHBOARD" stats={stats} isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
 
         {loading && (

@@ -23,10 +23,10 @@ const TYPE_COLOR: Record<string, string> = {
 };
 
 export default function TreatiesDetailPage() {
-  const { data: treaties, loading, error } = useApiData<Treaty[]>('/api/treaties', []);
+  const { data: treaties, loading, error, apiError, isDemoData } = useApiData<Treaty[]>('/api/treaties', []);
 
   return (
-    <PageWrapper title="INTERNATIONAL TREATIES" subtitle="TREATY INTEGRITY INDEX // BREACH MONITORING // SIGNATORY COMPLIANCE STATUS">
+    <PageWrapper title="INTERNATIONAL TREATIES" subtitle="TREATY INTEGRITY INDEX // BREACH MONITORING // SIGNATORY COMPLIANCE STATUS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-cyan-400 animate-pulse font-mono text-[10px] uppercase py-2">SCANNING_TREATY_ARCHITECTURE...</div>}
         {error && <div className="text-red-500 font-mono text-[10px] uppercase py-2">TREATY_FEED_DOWN: {error}</div>}

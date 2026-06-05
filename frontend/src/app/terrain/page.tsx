@@ -30,7 +30,7 @@ interface TerrainProfile {
 }
 
 export default function TerrainPage() {
-  const { data: terrainProfiles, loading, error } = useApiData<TerrainProfile[]>('/api/terrain', []);
+  const { data: terrainProfiles, loading, error, apiError, isDemoData } = useApiData<TerrainProfile[]>('/api/terrain', []);
 
   const maxElev = useMemo(() => {
     if (!terrainProfiles || terrainProfiles.length === 0) return 0;
@@ -51,7 +51,7 @@ export default function TerrainPage() {
   }, [terrainCounts]);
 
   return (
-    <PageWrapper title="TERRAIN & ENVIRONMENT" subtitle="GEOSPATIAL INTELLIGENCE // ENVIRONMENTAL PROFILING & STRATEGIC CHOKEPOINTS">
+    <PageWrapper title="TERRAIN & ENVIRONMENT" subtitle="GEOSPATIAL INTELLIGENCE // ENVIRONMENTAL PROFILING & STRATEGIC CHOKEPOINTS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">SCANNING_GEOSPATIAL_DATABASES...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">SATELLITE_LINK_FAILURE: {error}</div>}

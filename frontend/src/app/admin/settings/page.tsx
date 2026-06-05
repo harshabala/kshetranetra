@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -12,13 +13,13 @@ const FALLBACK_DATA = {
 };
 
 export default function AdminSettings() {
-  const { data, loading, error } = useApiData('/api/settings', FALLBACK_DATA);
+  const { data, loading, error, apiError, isDemoData } = useApiData('/api/settings', FALLBACK_DATA);
 
   return (
-    <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL PARAMETERS & API CONFIGURATION">
+    <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL PARAMETERS & API CONFIGURATION" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-3xl mx-auto space-y-12 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <section className="space-y-6">
           <h3 className="text-xs font-black text-[#00e5ff] uppercase tracking-widest border-b border-[#00e5ff]/20 pb-2">API Configuration</h3>
           <div className="space-y-4">

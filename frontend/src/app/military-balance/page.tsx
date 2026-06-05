@@ -13,13 +13,13 @@ interface BalanceItem {
 }
 
 export default function MilitaryBalancePage() {
-  const { data: balance, loading, error } = useApiData<BalanceItem[]>('/api/military-balance', []);
+  const { data: balance, loading, error, apiError, isDemoData } = useApiData<BalanceItem[]>('/api/military-balance', []);
 
   // Sort by budget descending
   const sortedBalance = [...(balance || [])].sort((a, b) => b.budget - a.budget);
 
   return (
-    <PageWrapper title="GLOBAL MILITARY BALANCE" subtitle="DEFENSE EXPENDITURE // GDP COMPARISON // ACTIVE PERSONNEL STRENGTH">
+    <PageWrapper title="GLOBAL MILITARY BALANCE" subtitle="DEFENSE EXPENDITURE // GDP COMPARISON // ACTIVE PERSONNEL STRENGTH" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-yellow-400 animate-pulse font-mono py-2 uppercase text-[10px]">RECONCILING_FISCAL_REPORTS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">ACCOUNTING_LINK_FAILURE: {error}</div>}

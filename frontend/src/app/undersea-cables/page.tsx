@@ -16,10 +16,10 @@ interface Cable {
 }
 
 export default function UnderseaCablesPage() {
-  const { data: cables, loading, error } = useApiData<Cable[]>('/api/undersea-cables', []);
+  const { data: cables, loading, error, apiError, isDemoData } = useApiData<Cable[]>('/api/undersea-cables', []);
 
   return (
-    <PageWrapper title="UNDERSEA CABLE NETWORK" subtitle="SUBMARINE DATA BACKBONES // LANDING STATION MONITORING // SIGINT VULNERABILITIES">
+    <PageWrapper title="UNDERSEA CABLE NETWORK" subtitle="SUBMARINE DATA BACKBONES // LANDING STATION MONITORING // SIGINT VULNERABILITIES" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-cyan-400 animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_ABYSSAL_CONNECTIVITY...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">SUBSEA_LINK_FAILURE: {error}</div>}

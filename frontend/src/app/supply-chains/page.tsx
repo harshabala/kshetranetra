@@ -19,10 +19,10 @@ interface Hub {
 }
 
 export default function SupplyChainPage() {
-  const { data: hubsData, loading, error } = useApiData<Hub[]>('/api/supply-chains', []);
+  const { data: hubsData, loading, error, apiError, isDemoData } = useApiData<Hub[]>('/api/supply-chains', []);
 
   return (
-    <PageWrapper title="GLOBAL LOGISTICS" subtitle="SUPPLY CHAIN TOPOLOGY // SUSTAINMENT & RESUPPLY NETWORKS">
+    <PageWrapper title="GLOBAL LOGISTICS" subtitle="SUPPLY CHAIN TOPOLOGY // SUSTAINMENT & RESUPPLY NETWORKS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">CALCULATING_LOGISTICS_TOPOLOGY...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">NETWORK_ACCESS_DENIED: {error}</div>}

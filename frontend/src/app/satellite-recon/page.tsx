@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 import { ReconFeed } from '@/components/ReconFeed';
@@ -50,15 +51,15 @@ const FALLBACK_BRIEF = {
 const FALLBACK_SATELLITES = { reconFeeds: FALLBACK_RECON_FEEDS, airDefenseSystems: FALLBACK_AIR_DEFENSE, brief: FALLBACK_BRIEF };
 
 export default function SatelliteReconPage() {
-  const { data: satData, loading, error } = useApiData('/api/satellites', FALLBACK_SATELLITES);
+  const { data: satData, loading, error, apiError, isDemoData } = useApiData('/api/satellites', FALLBACK_SATELLITES);
   const reconFeeds = satData?.reconFeeds || FALLBACK_RECON_FEEDS;
   const airDefenseSystems = satData?.airDefenseSystems || FALLBACK_AIR_DEFENSE;
   const taiwanBrief = satData?.brief || FALLBACK_BRIEF;
 
   return (
-    <PageWrapper title="RECONNAISSANCE & SURVEILLANCE" subtitle="NRO/COMMERCIAL IMAGERY FEEDS & SENSOR FUSION">
+    <PageWrapper title="RECONNAISSANCE & SURVEILLANCE" subtitle="NRO/COMMERCIAL IMAGERY FEEDS & SENSOR FUSION" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex flex-col lg:flex-row gap-8">
           <div className="w-full lg:w-[400px] shrink-0">

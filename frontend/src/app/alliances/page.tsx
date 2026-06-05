@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -44,12 +45,12 @@ const FALLBACK_DATA = [
 ];
 
 export default function AlliancesPage() {
-  const { data: alliancesData, loading, error } = useApiData<any[]>('/api/alliances-data', FALLBACK_DATA);
+  const { data: alliancesData, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/alliances-data', FALLBACK_DATA);
 
   return (
-    <PageWrapper title="GLOBAL ALLIANCES" subtitle="MULTI-LATERAL BLOC TRACKING // STRATEGIC COHESION ANALYSIS">
+    <PageWrapper title="GLOBAL ALLIANCES" subtitle="MULTI-LATERAL BLOC TRACKING // STRATEGIC COHESION ANALYSIS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_BLOC_INTEL...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

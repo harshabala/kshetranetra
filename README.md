@@ -53,6 +53,23 @@ docker compose up
 └─────────────────────────────────────────────────────────┘
 ```
 
+## Capability matrix
+
+| Area | Route | Live data | Auth | Notes |
+|------|-------|-----------|------|-------|
+| War Room | `/war-room` | Yes | JWT | Full LLM simulation pipeline |
+| Scenarios | `/scenarios` | Yes | JWT | Create, clone, playback |
+| Tactical map | `/map` | Yes | JWT | Layers, drawings, heatmap |
+| Intel / ORBAT | `/intel`, `/orbat` | Partial | JWT | Seed fallback when API empty (DEMO DATA badge) |
+| Analytics | `/analytics` | Yes | JWT | Tenant-scoped overview |
+| Shared briefing | `/shared/[token]` | Yes | Public | Read-only link |
+| Admin | `/admin` | Yes | Admin | Ingestion refresh, bulk ops |
+| Help | `/help` | — | — | Operator guide + matrix |
+| Onboarding | `/onboarding` | — | JWT | Account → engine → War Room |
+| System health | `/system/health` | Yes | JWT | API, DB, LLM, ingestion sample |
+
+See also [http://localhost:3000/help](http://localhost:3000/help) when the frontend is running.
+
 ## Features
 
 ### Simulation Engine

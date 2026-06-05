@@ -15,10 +15,10 @@ interface Chokepoint {
 }
 
 export default function ChokepointsPage() {
-  const { data: chokepoints, loading, error } = useApiData<Chokepoint[]>('/api/chokepoints', []);
+  const { data: chokepoints, loading, error, apiError, isDemoData } = useApiData<Chokepoint[]>('/api/chokepoints', []);
 
   return (
-    <PageWrapper title="MARITIME CHOKEPOINTS" subtitle="STRATEGIC WATERWAYS // TRANSIT BLOCKADE MONITORING // ENERGY FLOW VULNERABILITIES">
+    <PageWrapper title="MARITIME CHOKEPOINTS" subtitle="STRATEGIC WATERWAYS // TRANSIT BLOCKADE MONITORING // ENERGY FLOW VULNERABILITIES" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-blue-400 animate-pulse font-mono py-2 uppercase text-[10px]">VERIFYING_WATERWAY_STATUS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">CHOKEPOINT_LINK_FAILURE: {error}</div>}

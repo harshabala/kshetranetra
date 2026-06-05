@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -26,13 +27,13 @@ const FALLBACK_STEPS: EscalationStep[] = [
 export default function EscalationLadder() {
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const [currentLevel, setCurrentLevel] = useState(3);
-  const { data: stepsData, loading, error } = useApiData<EscalationStep[]>('/api/active-conflicts', FALLBACK_STEPS);
+  const { data: stepsData, loading, error, apiError, isDemoData } = useApiData<EscalationStep[]>('/api/active-conflicts', FALLBACK_STEPS);
   const STEPS = stepsData || FALLBACK_STEPS;
 
   return (
-    <PageWrapper title="ESCALATION LADDER" subtitle="KAHN-STYLE ESCALATION FRAMEWORK & CRISIS MANAGEMENT">
+    <PageWrapper title="ESCALATION LADDER" subtitle="KAHN-STYLE ESCALATION FRAMEWORK & CRISIS MANAGEMENT" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex justify-center items-center gap-6 mb-8 p-6 bg-black/40 border border-white/10 rounded">
           <span className="text-gray-500 font-mono text-xs uppercase tracking-widest">Global Threat Index:</span>

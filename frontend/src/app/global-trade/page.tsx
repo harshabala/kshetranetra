@@ -13,13 +13,11 @@ const FALLBACK_TRADE_FLOWS = [
 ];
 
 export default function GlobalTradePage() {
-  const { data: TRADE_FLOWS, loading, error } = useApiData('/api/shipping', FALLBACK_TRADE_FLOWS);
+  const { data: TRADE_FLOWS, loading, error, apiError, isDemoData } = useApiData('/api/shipping', FALLBACK_TRADE_FLOWS);
   const flows = TRADE_FLOWS ?? FALLBACK_TRADE_FLOWS;
 
   return (
-    <PageWrapper title="GLOBAL TRADE DISRUPTION" subtitle="SUPPLY CHAIN VOLATILITY AND MARITIME CHOKEPOINT ANALYSIS">
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+    <PageWrapper title="GLOBAL TRADE DISRUPTION" subtitle="SUPPLY CHAIN VOLATILITY AND MARITIME CHOKEPOINT ANALYSIS" isDemoData={isDemoData} error={apiError} loading={loading}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="hud-panel p-8 border border-[#ffbf00]/20">

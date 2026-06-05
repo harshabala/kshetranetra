@@ -1,9 +1,5 @@
 import uuid
 
-from fastapi.testclient import TestClient
-
-from app.database import get_db
-from app.main import app
 from app.models.annotation import MapAnnotation
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
@@ -27,13 +23,10 @@ def _seed_run(db, user_id):
     return run_id
 
 
-def test_create_annotation(db, auth_user):
+def test_create_annotation(db, auth_user, client_db):
     run_id = _seed_run(db, auth_user["user_id"])
 
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.post(
+    response = client_db.post(
         f"/api/runs/{run_id}/annotations",
         json={
             "lat": 28.6,
@@ -51,10 +44,8 @@ def test_create_annotation(db, auth_user):
     assert data["latitude"] == 28.6
     assert data["longitude"] == 77.2
 
-    app.dependency_overrides.clear()
 
-
-def test_list_annotations(db, auth_user):
+def test_list_annotations(db, auth_user, client_db):
     run_id = _seed_run(db, auth_user["user_id"])
 
     db.add(
@@ -69,10 +60,7 @@ def test_list_annotations(db, auth_user):
     )
     db.flush()
 
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.get(
+    response = client_db.get(
         f"/api/runs/{run_id}/annotations", headers=auth_user["headers"]
     )
     assert response.status_code == 200
@@ -81,10 +69,8 @@ def test_list_annotations(db, auth_user):
     titles = {a["title"] for a in data}
     assert titles == {"A", "B"}
 
-    app.dependency_overrides.clear()
 
-
-def test_delete_annotation(db, auth_user):
+def test_delete_annotation(db, auth_user, client_db):
     run_id = _seed_run(db, auth_user["user_id"])
 
     annotation = MapAnnotation(
@@ -94,18 +80,13 @@ def test_delete_annotation(db, auth_user):
     db.flush()
     annotation_id = annotation.id
 
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.delete(
+    response = client_db.delete(
         f"/api/annotations/{annotation_id}", headers=auth_user["headers"]
     )
     assert response.status_code == 204
 
-    response = client.get(
+    response = client_db.get(
         f"/api/runs/{run_id}/annotations", headers=auth_user["headers"]
     )
     assert response.status_code == 200
     assert len(response.json()) == 0
-
-    app.dependency_overrides.clear()

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import Link from 'next/link';
 import { CountryFlag } from '@/components/CountryFlag';
 import { useApiData } from '@/hooks/useApiData';
@@ -19,7 +20,7 @@ const FALLBACK_COUNTRIES = [
 ];
 
 export default function CountryIndexPage() {
-  const { data: countries, loading, error } = useApiData('/api/countries', FALLBACK_COUNTRIES);
+  const { data: countries, loading, error, apiError, isDemoData } = useApiData('/api/countries', FALLBACK_COUNTRIES);
 
   return (
     <div className="min-h-screen bg-zinc-950 text-cyan-50 p-6 md:p-12 font-sans selection:bg-cyan-900 selection:text-cyan-50">
@@ -36,7 +37,7 @@ export default function CountryIndexPage() {
         </header>
 
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
         {/* Grid section */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

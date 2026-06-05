@@ -6,14 +6,14 @@ import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
 export default function AirOpsPage() {
-  const { data: missions, loading, error } = useApiData<MissionBlock[]>('/api/air-ops', []);
+  const { data: missions, loading, error, apiError, isDemoData } = useApiData<MissionBlock[]>('/api/air-ops', []);
 
   const inProgress = (missions || []).filter(m => m.status === 'in_progress').length;
   const completed = (missions || []).filter(m => m.status === 'completed').length;
   const upcoming = (missions || []).filter(m => m.status === 'planned').length;
 
   return (
-    <PageWrapper title="AIR TASKING ORDER" subtitle="COMBINED FORCE AIR COMPONENT COMMANDER (CFACC) — JOINT OPERATIONS ATO">
+    <PageWrapper title="AIR TASKING ORDER" subtitle="COMBINED FORCE AIR COMPONENT COMMANDER (CFACC) — JOINT OPERATIONS ATO" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
         
         {loading && <div style={{ color: '#00e5ff', fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="animate-pulse font-mono uppercase text-center">SYNCHRONIZING_ATO_SCHEDULE...</div>}

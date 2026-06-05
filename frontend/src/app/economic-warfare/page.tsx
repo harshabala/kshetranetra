@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -35,17 +36,17 @@ const FALLBACK_WEAPONS: EconWeapon[] = [
 export default function EconomicWarfarePage() {
   const [filterType, setFilterType] = useState('');
   const [selectedWeapon, setSelectedWeapon] = useState<EconWeapon | null>(null);
-  const { data: weapons, loading, error } = useApiData<EconWeapon[]>('/api/asymmetric', FALLBACK_WEAPONS);
+  const { data: weapons, loading, error, apiError, isDemoData } = useApiData<EconWeapon[]>('/api/asymmetric', FALLBACK_WEAPONS);
   const allWeapons = weapons ?? FALLBACK_WEAPONS;
 
   const filtered = useMemo(() => filterType ? allWeapons.filter((w) => w.type === filterType) : allWeapons, [filterType, allWeapons]);
   const totalImpact = useMemo(() => allWeapons.reduce((s, w) => s + w.estimated_impact_b, 0), [allWeapons]);
 
   return (
-    <PageWrapper title="ECONOMIC WARFARE" subtitle="SANCTIONS, TRADE WARS, & GEO-ECONOMIC COERCION MONITORING">
+    <PageWrapper title="ECONOMIC WARFARE" subtitle="SANCTIONS, TRADE WARS, & GEO-ECONOMIC COERCION MONITORING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[

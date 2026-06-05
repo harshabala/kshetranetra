@@ -16,12 +16,12 @@ const FALLBACK_SYSTEMS: AirDefenseSystem[] = [
 ];
 
 export default function AirDefensePage() {
-  const { data: SYSTEMS, loading, error } = useApiData<AirDefenseSystem[]>('/api/air-defense', FALLBACK_SYSTEMS);
+  const { data: SYSTEMS, loading, error, apiError, isDemoData } = useApiData<AirDefenseSystem[]>('/api/air-defense', FALLBACK_SYSTEMS);
   const [selectedSystem, setSelectedSystem] = useState<AirDefenseSystem | null>(null);
   const maxRange = 600;
 
   return (
-    <PageWrapper title="AIR DEFENSE NETWORKS" subtitle="INTEGRATED AIR & MISSILE DEFENSE SYSTEMS WORLDWIDE">
+    <PageWrapper title="AIR DEFENSE NETWORKS" subtitle="INTEGRATED AIR & MISSILE DEFENSE SYSTEMS WORLDWIDE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
 
         {loading && <div style={{ color: '#00e5ff', fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="animate-pulse font-mono uppercase">SYNCHRONIZING_GLOBAL_SAM_NETWORK...</div>}

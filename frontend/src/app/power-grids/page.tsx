@@ -17,10 +17,10 @@ interface PowerGrid {
 }
 
 export default function PowerGridsPage() {
-  const { data: grids, loading, error } = useApiData<PowerGrid[]>('/api/power-grids', []);
+  const { data: grids, loading, error, apiError, isDemoData } = useApiData<PowerGrid[]>('/api/power-grids', []);
 
   return (
-    <PageWrapper title="GLOBAL POWER GRID MONITOR" subtitle="ELECTRICAL RESILIENCE // INTERCONNECTOR STABILITY // GRID WARFARE VULNERABILITY">
+    <PageWrapper title="GLOBAL POWER GRID MONITOR" subtitle="ELECTRICAL RESILIENCE // INTERCONNECTOR STABILITY // GRID WARFARE VULNERABILITY" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-yellow-400 animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_FREQUENCY_SYNCHRONIZATION...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">GRID_LINK_FAILURE: {error}</div>}

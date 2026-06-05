@@ -15,10 +15,10 @@ interface ShippingLane {
 }
 
 export default function ShippingPage() {
-  const { data: lanes, loading, error } = useApiData<ShippingLane[]>('/api/shipping', []);
+  const { data: lanes, loading, error, apiError, isDemoData } = useApiData<ShippingLane[]>('/api/shipping', []);
 
   return (
-    <PageWrapper title="GLOBAL SHIPPING LANES" subtitle="MARITIME COMMERCE // LOGISTICS FLOW // VULNERABILITY ANALYSIS">
+    <PageWrapper title="GLOBAL SHIPPING LANES" subtitle="MARITIME COMMERCE // LOGISTICS FLOW // VULNERABILITY ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-teal-400 animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_MARITIME_LOGISTICS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">LOGISTICS_LINK_FAILURE: {error}</div>}

@@ -24,10 +24,10 @@ const FALLBACK_DATA = {
 };
 
 export default function ReconPage() {
-  const { data: reconData, loading, error } = useApiData<any>('/api/recon', FALLBACK_DATA);
+  const { data: reconData, loading, error, apiError, isDemoData } = useApiData<any>('/api/recon', FALLBACK_DATA);
 
   return (
-    <PageWrapper title="RECONNAISSANCE & SURVEILLANCE" subtitle="MULTI-SOURCE SENSOR FUSION // AD OVERLAY // THEATER INTELLIGENCE">
+    <PageWrapper title="RECONNAISSANCE & SURVEILLANCE" subtitle="MULTI-SOURCE SENSOR FUSION // AD OVERLAY // THEATER INTELLIGENCE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-6 pb-20 mt-4">
         {loading && <div className="text-purple-500 animate-pulse font-mono py-2 uppercase text-[10px]">FUSING_SENSOR_ARRAYS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}

@@ -1,7 +1,10 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import Link from 'next/link';
+import PageWrapper from '@/components/PageWrapper';
 import NuclearForces from '@/components/NuclearForces';
+import LoadingFallback from '@/components/LoadingFallback';
 import { useApiData } from '@/hooks/useApiData';
 
 const FALLBACK_ARSENALS = [
@@ -17,35 +20,70 @@ const FALLBACK_ARSENALS = [
 ];
 
 export default function NuclearForcesPage() {
-  const { data: arsenals, loading, error } = useApiData('/api/nuclear', FALLBACK_ARSENALS);
+  const { data: arsenals, loading, error, refetch } = useApiData('/api/nuclear', FALLBACK_ARSENALS);
   const ARSENALS = arsenals || FALLBACK_ARSENALS;
   const totalWarheads = useMemo(() => ARSENALS.reduce((s, a) => s + a.total_warheads, 0), [ARSENALS]);
   const totalDeployed = useMemo(() => ARSENALS.reduce((s, a) => s + a.deployed, 0), [ARSENALS]);
+  const noFirstUseCount = useMemo(() => ARSENALS.filter((a) => a.policy === 'No First Use').length, [ARSENALS]);
+
+  const hasData = ARSENALS.length > 0;
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      <h1 style={{ color: '#ffbf00', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
-        ☢ NUCLEAR FORCES STATUS
-      </h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Global nuclear arsenals, delivery systems, and policy postures</p>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+    <PageWrapper 
+      title="NUCLEAR FORCES STATUS" 
+      subtitle="STRATEGIC FORCES COMMAND • SIPRI + NATIONAL DECLARATIONS • LIVE SEED"
+      stats={[
+        { label: 'NUCLEAR STATES', value: ARSENALS.length, color: '#ffbf00' },
+        { label: 'TOTAL WARHEADS', value: totalWarheads.toLocaleString(), color: '#ff0040' },
+        { label: 'DEPLOYED', value: totalDeployed.toLocaleString(), color: '#ff8800' },
+        { label: 'NO FIRST USE', value: noFirstUseCount, color: '#00ff41' },
+      ]}
+    >
+      {/* Elevated HUD loading / error / empty states */}
+      {loading && <LoadingFallback label="GLOBAL ARSENAL MATRIX" />}
+      {error && (
+        <div className="hud-panel p-5 border border-[#ff0040]/30 mb-6 flex items-center justify-between">
+          <div className="text-sm text-[#ff0040]">FORCES FEED FAULT: {error}. Using authoritative fallback seed.</div>
+          <button onClick={refetch} className="text-xs px-3 py-1 border border-[#ff0040]/40 rounded tracking-widest hover:bg-[#ff0040]/10">REFETCH</button>
+        </div>
+      )}
+      {!loading && !hasData && (
+        <div className="hud-panel p-8 text-center text-white/60 mb-6">No force data. Seed healthy — check backend nuclear router.</div>
+      )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 32 }}>
-        {[
-          { label: 'NUCLEAR STATES', value: ARSENALS.length, color: '#ffbf00' },
-          { label: 'TOTAL WARHEADS', value: totalWarheads.toLocaleString(), color: '#ff0040' },
-          { label: 'DEPLOYED', value: totalDeployed.toLocaleString(), color: '#ff8800' },
-          { label: 'NO FIRST USE', value: ARSENALS.filter((a) => a.policy === 'No First Use').length, color: '#00ff41' },
-        ].map((s) => (
-          <div key={s.label} style={{ background: '#111', border: '1px solid #ffbf0015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
-            <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
+      <div className="max-w-7xl mx-auto space-y-6 pb-12">
+        <NuclearForces arsenals={ARSENALS} />
+
+        {/* sdd-2: Premium flagship integration with the Live War Room hero flow */}
+        <div className="hud-panel p-7 border border-[#c9983a]/30 mt-10">
+          <div className="hud-kicker text-[#c9983a] tracking-[2px] mb-1">LIVE SIMULATION FEED — NUCLEAR POSTURE</div>
+          <div className="text-xl font-semibold tracking-tight text-white mb-3">Feed Current Arsenals into the War Room</div>
+          <p className="text-sm text-white/70 max-w-3xl mb-5">
+            These authoritative SIPRI + national declaration numbers (triad counts, doctrine, modernization) are directly injected as the starting world_state for the LLM simulation engine.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <Link 
+              href="/war-room?prompt=Global nuclear forces status: model deterrence stability and second-strike outcomes between the two largest arsenals under current deployed numbers, policies, and alert conditions using live seed data." 
+              className="hud-panel p-4 border border-[#c9983a]/40 hover:border-[#c9983a] text-sm transition"
+            >
+              <div className="text-[#c9983a] text-xs tracking-widest mb-1">PRE-FILLED • P2P STABILITY</div>
+              <div className="font-semibold">Current Global Posture — Live Run</div>
+            </Link>
+            <Link 
+              href="/war-room?prompt=What-if: One major nuclear power surges tactical deployed systems 35%. Assess adversary response, escalation ladders, and second-strike survivability with current triad data from seed." 
+              className="hud-panel p-4 border border-white/10 hover:border-white/30 text-sm transition"
+            >
+              <div className="text-xs text-white/50 tracking-widest mb-1">PRE-FILLED • WHAT-IF SURGE</div>
+              <div className="font-semibold">Tactical Deployment Surge Scenario</div>
+            </Link>
           </div>
-        ))}
-      </div>
 
-      <NuclearForces arsenals={ARSENALS} />
-    </div>
+          <div className="mt-3 text-right">
+            <Link href="/nuclear-c2" className="text-xs text-white/50 hover:text-white tracking-widest">CORRELATE WITH NC2 COMMAND HIERARCHY →</Link>
+          </div>
+        </div>
+      </div>
+    </PageWrapper>
   );
 }

@@ -17,14 +17,14 @@ interface Airfield {
 }
 
 export default function AirfieldsPage() {
-  const { data: airfieldsData, loading, error } = useApiData<Airfield[]>('/api/airfields', []);
+  const { data: airfieldsData, loading, error, apiError, isDemoData } = useApiData<Airfield[]>('/api/airfields', []);
   const airfields = airfieldsData || [];
 
   return (
     <PageWrapper 
       title="AIRFIELDS & AIR BASES" 
       subtitle="GLOBAL STAGING INFRASTRUCTURE // SORTIE CAPACITY & GEOSPATIAL LOGISTICS"
-    >
+     isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Status Header */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -16,10 +16,10 @@ interface HypersonicAsset {
 }
 
 export default function HypersonicPage() {
-  const { data: assets, loading, error } = useApiData<HypersonicAsset[]>('/api/hypersonic', []);
+  const { data: assets, loading, error, apiError, isDemoData } = useApiData<HypersonicAsset[]>('/api/hypersonic', []);
 
   return (
-    <PageWrapper title="HYPERSONIC STRIKE ASSETS" subtitle="GLIDE VEHICLES // CRUISE MISSILES // KINETIC ENERGY DOMINANCE">
+    <PageWrapper title="HYPERSONIC STRIKE ASSETS" subtitle="GLIDE VEHICLES // CRUISE MISSILES // KINETIC ENERGY DOMINANCE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-red-500 animate-pulse font-mono py-2 uppercase text-[10px]">TRACKING_HIGH_VELOCITY_SIGNATURES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">HYPERSONIC_LINK_FAILURE: {error}</div>}

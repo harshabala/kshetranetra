@@ -20,10 +20,10 @@ interface TerrainProfile {
 }
 
 export default function JungleWarfarePage() {
-  const { data: profiles, loading, error } = useApiData<TerrainProfile[]>('/api/terrain/by-type/jungle', []);
+  const { data: profiles, loading, error, apiError, isDemoData } = useApiData<TerrainProfile[]>('/api/terrain/by-type/jungle', []);
 
   return (
-    <PageWrapper title="JUNGLE WARFARE OPERATIONS" subtitle="TRIPLE-CANOPY ENVIRONMENTS // FLUVIAL MANEUVER // HUMIDITY SURVIVAL">
+    <PageWrapper title="JUNGLE WARFARE OPERATIONS" subtitle="TRIPLE-CANOPY ENVIRONMENTS // FLUVIAL MANEUVER // HUMIDITY SURVIVAL" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-green-400 animate-pulse font-mono py-2 uppercase text-[10px]">PENETRATING_DENSE_FOLIAGE...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">ENVIRONMENT_LINK_FAILURE: {error}</div>}

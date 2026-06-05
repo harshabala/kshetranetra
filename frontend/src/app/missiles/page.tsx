@@ -19,7 +19,7 @@ interface Missile {
 }
 
 export default function MissilesPage() {
-  const { data: missiles, loading, error } = useApiData<Missile[]>('/api/missiles', []);
+  const { data: missiles, loading, error, apiError, isDemoData } = useApiData<Missile[]>('/api/missiles', []);
 
   const stats = useMemo(() => {
     if (!missiles) return { total: 0, icbm: 0, hypersonic: 0, nuclear: 0 };
@@ -32,7 +32,7 @@ export default function MissilesPage() {
   }, [missiles]);
 
   return (
-    <PageWrapper title="GLOBAL MISSILE INVENTORY" subtitle="STRATEGIC & TACTICAL MISSILE SYSTEMS WORLDWIDE TRACKING">
+    <PageWrapper title="GLOBAL MISSILE INVENTORY" subtitle="STRATEGIC & TACTICAL MISSILE SYSTEMS WORLDWIDE TRACKING" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase text-xs">SCANNING_STRATEGIC_ARSENALS...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase text-xs">MISSILE_LINK_FAILURE: {error}</div>}
 

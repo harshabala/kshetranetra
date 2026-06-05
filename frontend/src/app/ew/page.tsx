@@ -16,10 +16,10 @@ interface EWSystem {
 }
 
 export default function EWPage() {
-  const { data: systems, loading, error } = useApiData<EWSystem[]>('/api/ew', []);
+  const { data: systems, loading, error, apiError, isDemoData } = useApiData<EWSystem[]>('/api/ew', []);
 
   return (
-    <PageWrapper title="ELECTRONIC WARFARE (EW) & SIGINT" subtitle="SPECTRUM DOMINANCE // SIGNAL INTERDICTION // JAMMING OVERLAYS">
+    <PageWrapper title="ELECTRONIC WARFARE (EW) & SIGINT" subtitle="SPECTRUM DOMINANCE // SIGNAL INTERDICTION // JAMMING OVERLAYS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-cyan-400 animate-pulse font-mono py-2 uppercase text-[10px]">SCANNING_ELECTROMAGNETIC_SPECTRUM...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">SPECTRUM_LINK_FAILURE: {error}</div>}

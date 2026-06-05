@@ -20,10 +20,10 @@ interface TerrainProfile {
 }
 
 export default function ArcticWarfarePage() {
-  const { data: profiles, loading, error } = useApiData<TerrainProfile[]>('/api/terrain/by-type/arctic', []);
+  const { data: profiles, loading, error, apiError, isDemoData } = useApiData<TerrainProfile[]>('/api/terrain/by-type/arctic', []);
 
   return (
-    <PageWrapper title="ARCTIC WARFARE OPERATIONS" subtitle="PERMAFROST MANEUVER // HYPOTHERMIA MANAGEMENT // POLAR LOGISTICS">
+    <PageWrapper title="ARCTIC WARFARE OPERATIONS" subtitle="PERMAFROST MANEUVER // HYPOTHERMIA MANAGEMENT // POLAR LOGISTICS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-blue-200 animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_POLAR_READINESS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">ENVIRONMENT_LINK_FAILURE: {error}</div>}

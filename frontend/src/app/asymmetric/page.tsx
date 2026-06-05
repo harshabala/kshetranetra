@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import AsymmetricWarfare from '@/components/AsymmetricWarfare';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -99,7 +100,7 @@ const CONFLICT_TYPES = ['All', 'Insurgency', 'Hybrid warfare', 'Proxy war', 'Gue
 
 export default function AsymmetricPage() {
   const [filterType, setFilterType] = useState('All');
-  const { data: scenarios, loading, error } = useApiData('/api/asymmetric', FALLBACK_SCENARIOS);
+  const { data: scenarios, loading, error, apiError, isDemoData } = useApiData('/api/asymmetric', FALLBACK_SCENARIOS);
   const allScenarios = scenarios ?? FALLBACK_SCENARIOS;
 
   const filtered = useMemo(() => {
@@ -110,7 +111,7 @@ export default function AsymmetricPage() {
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         ASYMMETRIC WARFARE ANALYSIS
       </h1>

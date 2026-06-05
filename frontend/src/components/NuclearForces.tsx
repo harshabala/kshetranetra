@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 
 interface NuclearArsenal {
   country: string;
@@ -27,62 +28,68 @@ export default function NuclearForces({ arsenals }: NuclearForcesProps) {
   const maxWarheads = sorted[0]?.total_warheads || 1;
 
   return (
-    <div style={{ background: '#0a0a0a', border: '1px solid #ffbf0033', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
-      <div style={{ textAlign: 'center', marginBottom: 20 }}>
-        <span style={{ color: '#ffbf00', fontSize: 11, letterSpacing: 2 }}>TOTAL GLOBAL NUCLEAR WARHEADS</span>
-        <div style={{ color: '#ff0040', fontSize: 36, fontWeight: 'bold', marginTop: 4 }}>☢ {totalWarheads.toLocaleString()}</div>
+    <div className="hud-panel p-6 md:p-8 border border-[#ffbf00]/20">
+      <div className="text-center mb-8">
+        <div className="hud-kicker text-[#ffbf00]">TOTAL GLOBAL NUCLEAR WARHEADS — AUTHORITATIVE SEED</div>
+        <div className="text-[#ff0040] text-5xl font-black tracking-[-2.5px] mt-1 tabular-nums">☢ {totalWarheads.toLocaleString()}</div>
       </div>
 
-      {/* Bar chart */}
-      <div style={{ marginBottom: 24 }}>
+      {/* Modernized bar chart — HUD Tailwind, interactive */}
+      <div className="mb-10">
+        <div className="text-[10px] text-white/40 tracking-[2px] mb-3 pl-14">ARSENAL SIZE (SORTED) — CLICK FOR DETAIL + SIM HOOK</div>
         {sorted.map((a) => {
-          const barPct = (a.total_warheads / maxWarheads) * 100;
+          const barPct = Math.max((a.total_warheads / maxWarheads) * 100, 2);
           const deployedPct = (a.deployed / maxWarheads) * 100;
           const isSelected = selectedCountry?.country === a.country;
           return (
-            <div key={a.country} onClick={() => setSelectedCountry(isSelected ? null : a)} style={{ display: 'flex', alignItems: 'center', marginBottom: 8, cursor: 'pointer' }}>
-              <div style={{ width: 50, textAlign: 'right', paddingRight: 8, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
-                <span style={{ fontSize: 14 }}>{FLAG_EMOJIS[a.country]}</span>
-                <span style={{ color: '#888', fontSize: 10 }}>{a.country}</span>
+            <div 
+              key={a.country} 
+              onClick={() => setSelectedCountry(isSelected ? null : a)} 
+              className={`flex items-center mb-2.5 group cursor-pointer rounded transition ${isSelected ? 'bg-white/5' : 'hover:bg-white/[0.015]'}`}
+            >
+              <div className="w-14 text-right pr-3 flex items-center justify-end gap-1.5 text-sm shrink-0">
+                <span>{FLAG_EMOJIS[a.country]}</span>
+                <span className="text-white/50 text-xs font-bold">{a.country}</span>
               </div>
-              <div style={{ flex: 1, position: 'relative', height: 20 }}>
-                <div style={{ width: `${barPct}%`, height: '100%', background: '#ff004033', borderRadius: 3, transition: 'width 0.5s' }} />
-                <div style={{ position: 'absolute', top: 0, left: 0, width: `${deployedPct}%`, height: '100%', background: '#ff004088', borderRadius: 3 }} />
-                <span style={{ position: 'absolute', right: 4, top: 2, color: '#ff8800', fontSize: 10, fontWeight: 'bold' }}>
-                  {a.total_warheads.toLocaleString()}
-                </span>
+              <div className="flex-1 relative h-5 bg-black/60 border border-white/10 rounded overflow-hidden">
+                <div className="absolute inset-y-0 left-0 bg-[#ff0040]/30 transition-all duration-500" style={{ width: `${barPct}%` }} />
+                <div className="absolute inset-y-0 left-0 bg-[#ff0040] transition-all duration-500" style={{ width: `${deployedPct}%` }} />
+                <div className="absolute right-2 top-0.5 text-[10px] font-black text-[#ff8800] tabular-nums tracking-tight">{a.total_warheads.toLocaleString()}</div>
               </div>
+              <div className="w-9 text-[9px] text-right text-white/30 pl-2 font-mono">{a.deployed}</div>
             </div>
           );
         })}
-        <div style={{ display: 'flex', gap: 16, marginTop: 8, marginLeft: 50 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><div style={{ width: 12, height: 8, background: '#ff004088', borderRadius: 2 }} /><span style={{ color: '#888', fontSize: 9 }}>Deployed</span></div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}><div style={{ width: 12, height: 8, background: '#ff004033', borderRadius: 2 }} /><span style={{ color: '#888', fontSize: 9 }}>Total (incl. reserve)</span></div>
+        <div className="flex gap-5 text-[10px] text-white/40 pl-14 mt-2">
+          <div className="flex items-center gap-1.5"><span className="inline-block w-3 h-1.5 bg-[#ff0040]" /> Deployed</div>
+          <div className="flex items-center gap-1.5"><span className="inline-block w-3 h-1.5 bg-[#ff0040]/30" /> Total inventory</div>
         </div>
       </div>
 
-      {/* Triad breakdown */}
-      <div style={{ color: '#ffbf00', fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>NUCLEAR TRIAD DELIVERY SYSTEMS</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginBottom: 20 }}>
-        {sorted.filter((a) => a.delivery_systems.icbm + a.delivery_systems.slbm + a.delivery_systems.bomber > 0).map((a) => {
-          const total = a.delivery_systems.icbm + a.delivery_systems.slbm + a.delivery_systems.bomber;
+      {/* Triad cards — elevated grid using hud-panel */}
+      <div className="hud-kicker text-[#ffbf00] mb-3 tracking-[1.5px]">NUCLEAR TRIAD DELIVERY SYSTEMS (ACTIVE INVENTORY)</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-8">
+        {sorted.filter((a) => (a.delivery_systems.icbm + a.delivery_systems.slbm + a.delivery_systems.bomber) > 0).map((a) => {
+          const total = a.delivery_systems.icbm + a.delivery_systems.slbm + a.delivery_systems.bomber || 1;
           const icbmPct = (a.delivery_systems.icbm / total) * 100;
           const slbmPct = (a.delivery_systems.slbm / total) * 100;
+          const bomberPct = 100 - icbmPct - slbmPct;
           return (
-            <div key={a.country} style={{ background: '#111', borderRadius: 6, padding: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <span>{FLAG_EMOJIS[a.country]}</span>
-                <span style={{ color: '#888', fontSize: 10 }}>{a.country}</span>
+            <div key={a.country} className="hud-panel p-4 border border-white/10 text-sm">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-lg">{FLAG_EMOJIS[a.country]}</span>
+                <span className="font-bold text-white/90">{a.country}</span>
+                <span className="ml-auto text-[9px] text-white/40">{total} DELIVERY</span>
               </div>
-              <div style={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', marginBottom: 4 }}>
-                <div style={{ width: `${icbmPct}%`, background: '#ff0040' }} />
-                <div style={{ width: `${slbmPct}%`, background: '#0088ff' }} />
-                <div style={{ flex: 1, background: '#ffbf00' }} />
+              <div className="h-2.5 flex rounded overflow-hidden border border-white/10 mb-2 bg-black/40">
+                <div style={{ width: `${icbmPct}%` }} className="bg-[#ff0040]" title="ICBM" />
+                <div style={{ width: `${slbmPct}%` }} className="bg-[#0088ff]" title="SLBM" />
+                <div style={{ width: `${bomberPct}%` }} className="bg-[#ffbf00]" title="Bomber" />
               </div>
-              <div style={{ display: 'flex', gap: 8, fontSize: 9, color: '#888' }}>
-                <span>ICBM: {a.delivery_systems.icbm}</span>
-                <span>SLBM: {a.delivery_systems.slbm}</span>
-                <span>Bomber: {a.delivery_systems.bomber}</span>
+              <div className="flex justify-between text-[10px] text-white/50 font-mono">
+                <span>ICBM {a.delivery_systems.icbm}</span>
+                <span>SLBM {a.delivery_systems.slbm}</span>
+                <span>B {a.delivery_systems.bomber}</span>
               </div>
             </div>
           );

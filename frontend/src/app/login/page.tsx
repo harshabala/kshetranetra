@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import Link from 'next/link';
+import { safeNextPath } from '@/lib/redirect';
+import { hudClasses } from '@/lib/design-tokens';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = safeNextPath(searchParams.get('next'));
   const { login, loading, error } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,7 +19,7 @@ export default function LoginPage() {
     e.preventDefault();
     const success = await login({ email, password });
     if (success) {
-      router.push('/dashboard');
+      router.push(next);
     }
   };
 
@@ -53,7 +57,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="agent@defense.gov"
-              className="w-full bg-black border border-[#00ff41]/50 text-[#00ff41] px-4 py-2 placeholder-[#00ff41]/30 focus:outline-none focus:border-[#00ff41] transition-colors"
+              className={hudClasses.authInput}
               required
             />
           </div>
@@ -68,7 +72,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••"
-              className="w-full bg-black border border-[#00ff41]/50 text-[#00ff41] px-4 py-2 placeholder-[#00ff41]/30 focus:outline-none focus:border-[#00ff41] transition-colors"
+              className={hudClasses.authInput}
               required
             />
           </div>
@@ -84,7 +88,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#00ff41]/10 border border-[#00ff41]/50 text-[#00ff41] py-3 hover:bg-[#00ff41]/20 transition-colors uppercase text-sm tracking-wider font-bold disabled:opacity-50"
+            className={hudClasses.authButton}
           >
             {loading ? 'AUTHENTICATING...' : 'AUTHENTICATE'}
           </button>
@@ -105,5 +109,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="h-screen bg-black flex items-center justify-center text-[#00ff41] font-mono text-xs">LOADING…</div>}>
+      <LoginForm />
+    </Suspense>
   );
 }

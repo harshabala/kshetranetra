@@ -203,48 +203,48 @@ function IconAdmin() {
 
 const navGroups: NavGroup[] = [
   {
-    title: 'OPERATIONS',
+    title: 'SIMULATE',
     links: [
-      { path: '/dashboard',   label: 'DASHBOARD',    icon: <IconDashboard /> },
-      { path: '/scenarios',   label: 'SCENARIOS',    icon: <IconScenarios /> },
-      { path: '/map',         label: 'TACTICAL MAP', icon: <IconMap /> },
-      { path: '/wargames',    label: 'WARGAMES',     icon: <IconWargames /> },
-      { path: '/flashpoints', label: 'FLASHPOINTS',  icon: <IconFlashpoints /> },
-      { path: '/theaters',    label: 'THEATERS',     icon: <IconTheaters /> },
+      { path: '/war-room', label: 'WAR ROOM', icon: <IconMap /> },
+      { path: '/dashboard', label: 'DASHBOARD', icon: <IconDashboard /> },
+      { path: '/scenarios', label: 'SCENARIOS', icon: <IconScenarios /> },
+      { path: '/map', label: 'TACTICAL MAP', icon: <IconMap /> },
+      { path: '/wargames', label: 'WARGAMES', icon: <IconWargames /> },
+      { path: '/flashpoints', label: 'FLASHPOINTS', icon: <IconFlashpoints /> },
     ],
   },
   {
-    title: 'INTELLIGENCE',
+    title: 'RESEARCH',
     links: [
-      { path: '/intel',     label: 'INTEL',     icon: <IconIntel /> },
-      { path: '/orbat',     label: 'ORBAT',     icon: <IconOrbat /> },
-      { path: '/inventory', label: 'ARSENAL',   icon: <IconArsenal /> },
+      { path: '/intel', label: 'INTEL', icon: <IconIntel /> },
+      { path: '/orbat', label: 'ORBAT', icon: <IconOrbat /> },
+      { path: '/inventory', label: 'ARSENAL', icon: <IconArsenal /> },
       { path: '/alliances', label: 'ALLIANCES', icon: <IconAlliances /> },
-    ],
-  },
-  {
-    title: 'ANALYSIS',
-    links: [
-      { path: '/analytics',     label: 'ANALYTICS',     icon: <IconAnalytics /> },
-      { path: '/compare',       label: 'COMPARE',       icon: <IconCompare /> },
-      { path: '/nuclear',       label: 'NUCLEAR',       icon: <IconNuclear /> },
-      { path: '/cyber',         label: 'CYBER',         icon: <IconCyber /> },
-      { path: '/doctrines',     label: 'DOCTRINES',     icon: <IconDoctrines /> },
-      { path: '/head-to-head',  label: 'HEAD-TO-HEAD',  icon: <IconHeadToHead /> },
+      { path: '/analytics', label: 'ANALYTICS', icon: <IconAnalytics /> },
+      { path: '/compare', label: 'COMPARE', icon: <IconCompare /> },
+      { path: '/nuclear', label: 'NUCLEAR', icon: <IconNuclear /> },
+      { path: '/cyber', label: 'CYBER', icon: <IconCyber /> },
+      { path: '/doctrines', label: 'DOCTRINES', icon: <IconDoctrines /> },
+      { path: '/head-to-head', label: 'HEAD-TO-HEAD', icon: <IconHeadToHead /> },
       { path: '/supply-chains', label: 'SUPPLY CHAINS', icon: <IconSupplyChains /> },
     ],
   },
   {
     title: 'SYSTEM',
     links: [
-      { path: '/templates', label: 'TEMPLATES',    icon: <IconTemplates /> },
-      { path: '/admin',     label: 'ADMIN SYSTEM', icon: <IconAdmin /> },
+      { path: '/onboarding', label: 'ONBOARDING', icon: <IconTemplates /> },
+      { path: '/help', label: 'HELP', icon: <IconDoctrines /> },
+      { path: '/templates', label: 'TEMPLATES', icon: <IconTemplates /> },
+      { path: '/admin', label: 'ADMIN SYSTEM', icon: <IconAdmin /> },
     ],
   },
 ];
 
 export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
+    RESEARCH: true,
+  });
 
   return (
     <div
@@ -309,23 +309,33 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
 
       {/* ── Navigation ─────────────────────────────────────────── */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden pb-2" style={{ scrollbarWidth: 'none' }}>
-        {navGroups.map((group, groupIndex) => (
+        {navGroups.map((group, groupIndex) => {
+          const groupCollapsed = collapsedGroups[group.title] ?? false;
+          return (
           <div key={group.title} className="mb-1">
-            {/* Group separator + label */}
             <div className={`${groupIndex === 0 ? 'mt-1' : 'mt-3'}`}>
               <div className="h-px bg-[rgba(201,152,58,0.10)] mx-0" />
               {!isCollapsed && (
-                <div className="px-5 pt-2 pb-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCollapsedGroups((prev) => ({
+                      ...prev,
+                      [group.title]: !prev[group.title],
+                    }))
+                  }
+                  className="w-full px-5 pt-2 pb-1 flex items-center justify-between text-left hover:text-[#c9983a]"
+                >
                   <span className="font-mono text-[9px] tracking-[0.28em] uppercase text-[#6a788c]">
                     {group.title}
                   </span>
-                </div>
+                  <span className="text-[#6a788c] text-[10px]">{groupCollapsed ? '+' : '−'}</span>
+                </button>
               )}
               {isCollapsed && <div className="h-2" />}
             </div>
 
-            {/* Links */}
-            <ul>
+            <ul className={groupCollapsed && !isCollapsed ? 'hidden' : ''}>
               {group.links.map((link) => {
                 const isActive =
                   currentPath === link.path ||
@@ -374,7 +384,8 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
               })}
             </ul>
           </div>
-        ))}
+        );
+        })}
       </nav>
 
       {/* ── Footer ─────────────────────────────────────────────── */}

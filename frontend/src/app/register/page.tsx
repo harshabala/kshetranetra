@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import Link from 'next/link';
+import { safeNextPath } from '@/lib/redirect';
 
-export default function RegisterPage() {
+function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = safeNextPath(searchParams.get('next'), '/onboarding');
   const { register, loading, error } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -36,7 +39,7 @@ export default function RegisterPage() {
     });
 
     if (success) {
-      router.push('/dashboard');
+      router.push(next);
     }
   };
 
@@ -155,5 +158,13 @@ export default function RegisterPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="h-screen bg-black flex items-center justify-center text-[#00ff41] font-mono text-xs">LOADING…</div>}>
+      <RegisterForm />
+    </Suspense>
   );
 }

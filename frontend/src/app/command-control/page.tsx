@@ -18,7 +18,7 @@ interface C2Data {
 }
 
 export default function CommandControlPage() {
-  const { data: c2Data, loading, error } = useApiData<C2Data>('/api/command-control', {} as C2Data);
+  const { data: c2Data, loading, error, apiError, isDemoData } = useApiData<C2Data>('/api/command-control', {} as C2Data);
 
   const renderNode = (node: CommandNode, level = 0) => (
     <div key={node.id} className="space-y-4">
@@ -42,7 +42,7 @@ export default function CommandControlPage() {
   );
 
   return (
-    <PageWrapper title="COMMAND & CONTROL (C2)" subtitle="GLOBAL HIERARCHY // OPERATIONAL READINESS // TASK FORCE ASSIGNMENTS">
+    <PageWrapper title="COMMAND & CONTROL (C2)" subtitle="GLOBAL HIERARCHY // OPERATIONAL READINESS // TASK FORCE ASSIGNMENTS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">VERIFYING_COMMAND_LINES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">C2_LINK_FAILURE: {error}</div>}

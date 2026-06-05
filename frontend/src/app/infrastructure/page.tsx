@@ -16,10 +16,10 @@ interface Infrastructure {
 }
 
 export default function InfrastructurePage() {
-  const { data: infrastructure, loading, error } = useApiData<Infrastructure[]>('/api/infrastructure', []);
+  const { data: infrastructure, loading, error, apiError, isDemoData } = useApiData<Infrastructure[]>('/api/infrastructure', []);
 
   return (
-    <PageWrapper title="GLOBAL CRITICAL INFRASTRUCTURE" subtitle="PIPELINES // SUBSEA CABLES // POWER GRIDS // TACTICAL VULNERABILITIES">
+    <PageWrapper title="GLOBAL CRITICAL INFRASTRUCTURE" subtitle="PIPELINES // SUBSEA CABLES // POWER GRIDS // TACTICAL VULNERABILITIES" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#ffbf00] animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_CRITICAL_NODES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INFRA_UPLINK_FAILURE: {error}</div>}

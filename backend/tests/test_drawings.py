@@ -1,9 +1,5 @@
 import uuid
 
-from fastapi.testclient import TestClient
-
-from app.database import get_db
-from app.main import app
 from app.models.drawing import MapDrawing
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
@@ -27,13 +23,10 @@ def _seed_run(db, user_id):
     return run_id
 
 
-def test_create_drawing(db, auth_user):
+def test_create_drawing(db, auth_user, client_db):
     run_id = _seed_run(db, auth_user["user_id"])
 
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.post(
+    response = client_db.post(
         f"/api/runs/{run_id}/drawings",
         json={
             "drawing_type": "polygon",
@@ -50,16 +43,11 @@ def test_create_drawing(db, auth_user):
     assert data["color"] == "#ff4d6d"
     assert len(data["coordinates"]) == 3
 
-    app.dependency_overrides.clear()
 
-
-def test_create_drawing_invalid_type(db, auth_user):
+def test_create_drawing_invalid_type(db, auth_user, client_db):
     run_id = _seed_run(db, auth_user["user_id"])
 
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.post(
+    response = client_db.post(
         f"/api/runs/{run_id}/drawings",
         json={
             "drawing_type": "star",
@@ -69,10 +57,8 @@ def test_create_drawing_invalid_type(db, auth_user):
     )
     assert response.status_code == 422
 
-    app.dependency_overrides.clear()
 
-
-def test_list_drawings(db, auth_user):
+def test_list_drawings(db, auth_user, client_db):
     run_id = _seed_run(db, auth_user["user_id"])
 
     db.add(
@@ -93,10 +79,7 @@ def test_list_drawings(db, auth_user):
     )
     db.flush()
 
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.get(
+    response = client_db.get(
         f"/api/runs/{run_id}/drawings", headers=auth_user["headers"]
     )
     assert response.status_code == 200
@@ -105,10 +88,8 @@ def test_list_drawings(db, auth_user):
     labels = {d["label"] for d in data}
     assert labels == {"Route A", "Zone B"}
 
-    app.dependency_overrides.clear()
 
-
-def test_delete_drawing(db, auth_user):
+def test_delete_drawing(db, auth_user, client_db):
     run_id = _seed_run(db, auth_user["user_id"])
 
     drawing = MapDrawing(
@@ -121,40 +102,27 @@ def test_delete_drawing(db, auth_user):
     db.flush()
     drawing_id = drawing.id
 
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.delete(
+    response = client_db.delete(
         f"/api/drawings/{drawing_id}", headers=auth_user["headers"]
     )
     assert response.status_code == 204
 
-    response = client.get(
+    response = client_db.get(
         f"/api/runs/{run_id}/drawings", headers=auth_user["headers"]
     )
     assert response.status_code == 200
     assert len(response.json()) == 0
 
-    app.dependency_overrides.clear()
 
-
-def test_delete_drawing_not_found(db, auth_user):
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.delete(
+def test_delete_drawing_not_found(auth_user, client_db):
+    response = client_db.delete(
         f"/api/drawings/{uuid.uuid4()}", headers=auth_user["headers"]
     )
     assert response.status_code == 404
 
-    app.dependency_overrides.clear()
 
-
-def test_create_drawing_run_not_found(db, auth_user):
-    client = TestClient(app)
-    app.dependency_overrides[get_db] = lambda: db
-
-    response = client.post(
+def test_create_drawing_run_not_found(auth_user, client_db):
+    response = client_db.post(
         f"/api/runs/{uuid.uuid4()}/drawings",
         json={
             "drawing_type": "polygon",
@@ -163,5 +131,3 @@ def test_create_drawing_run_not_found(db, auth_user):
         headers=auth_user["headers"],
     )
     assert response.status_code == 404
-
-    app.dependency_overrides.clear()

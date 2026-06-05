@@ -6,13 +6,13 @@ import { useApiData } from '@/hooks/useApiData';
 import { DefenseBudgetTimeline, CountryBudget } from '@/components/DefenseBudgetTimeline';
 
 export default function DefenseBudgetPage() {
-  const { data, loading, error } = useApiData<CountryBudget[]>('/api/defense-budget', []);
+  const { data, loading, error, apiError, isDemoData } = useApiData<CountryBudget[]>('/api/defense-budget', []);
 
   return (
     <PageWrapper 
       title="GLOBAL DEFENSE BUDGETS" 
       subtitle="STRATEGIC SPENDING ANALYSIS & ECONOMIC IMPACT TRACKING"
-    >
+     isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-6 pb-20 font-mono">
         <div className="grid grid-cols-1 gap-6 h-[700px]">
           <div className="bg-black/40 border border-white/5 rounded-lg overflow-hidden flex flex-col p-4">

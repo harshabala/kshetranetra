@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import NationalPowerIndex from '@/components/NationalPowerIndex';
 import { useApiData } from '@/hooks/useApiData';
@@ -48,7 +49,7 @@ const DIM_COLORS: Record<string, string> = {
 };
 
 export default function NationalPowerPage() {
-  const { data: COUNTRIES, loading, error } = useApiData('/api/military-balance', FALLBACK_COUNTRIES);
+  const { data: COUNTRIES, loading, error, apiError, isDemoData } = useApiData('/api/military-balance', FALLBACK_COUNTRIES);
   const countries = COUNTRIES ?? FALLBACK_COUNTRIES;
 
   const rankedCountries = [...countries]
@@ -56,9 +57,9 @@ export default function NationalPowerPage() {
     .sort((a, b) => b.composite - a.composite);
 
   return (
-    <PageWrapper title="NATIONAL POWER INDEX" subtitle="COMPOSITE NATIONAL POWER ASSESSMENT ACROSS 6 MIDGET DIMENSIONS">
+    <PageWrapper title="NATIONAL POWER INDEX" subtitle="COMPOSITE NATIONAL POWER ASSESSMENT ACROSS 6 MIDGET DIMENSIONS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8">
 
       <NationalPowerIndex countries={countries} />

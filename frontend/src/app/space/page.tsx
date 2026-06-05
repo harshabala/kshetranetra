@@ -6,7 +6,7 @@ import { SatelliteTracker } from '@/components/SatelliteTracker';
 import { useApiData } from '@/hooks/useApiData';
 
 export default function SpacePage() {
-  const { data: satellitesData, loading, error } = useApiData<any[]>('/api/satellites', []);
+  const { data: satellitesData, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/satellites', []);
 
   const data = satellitesData || [];
   const operational = data.filter((s: any) => s.status === 'operational').length;
@@ -17,7 +17,7 @@ export default function SpacePage() {
   data.forEach((s: any) => { byCountry[s.country] = (byCountry[s.country] || 0) + 1; });
 
   return (
-    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="ORBITAL INTELLIGENCE // CONSTELLATION TRACKING // SPACE-BASED ISR">
+    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="ORBITAL INTELLIGENCE // CONSTELLATION TRACKING // SPACE-BASED ISR" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-6 pb-20">
         {loading && <div className="text-indigo-500 animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_ORBITAL_PHASING...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">SATCOM_UPLINK_ERROR: {error}</div>}

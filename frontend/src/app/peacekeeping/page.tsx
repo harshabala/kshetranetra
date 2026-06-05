@@ -18,7 +18,7 @@ interface Mission {
 }
 
 export default function PeacekeepingPage() {
-  const { data: missions, loading, error } = useApiData<Mission[]>('/api/peacekeeping', []);
+  const { data: missions, loading, error, apiError, isDemoData } = useApiData<Mission[]>('/api/peacekeeping', []);
 
   const stats = useMemo(() => {
     if (!missions) return { total: 0, personnel: 0, countries: 0 };
@@ -32,7 +32,7 @@ export default function PeacekeepingPage() {
   const topContributor = "IND"; // In a real app, this would be computed from data
 
   return (
-    <PageWrapper title="UN PEACEKEEPING OPERATIONS" subtitle="GLOBAL STABILITY DASHBOARD // BLUE HELMET FORCE POSTURE">
+    <PageWrapper title="UN PEACEKEEPING OPERATIONS" subtitle="GLOBAL STABILITY DASHBOARD // BLUE HELMET FORCE POSTURE" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-4 px-4 uppercase text-xs">SYNCHRONIZING_GLOBAL_MANDATES...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase text-xs">MANDATE_LINK_FAILURE: {error}</div>}
 

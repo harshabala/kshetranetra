@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import { EventFeed } from '@/components/EventFeed';
 import { ThreatAssessment } from '@/components/ThreatAssessment';
 import { WorldClock } from '@/components/WorldClock';
@@ -18,12 +19,12 @@ const FALLBACK_THREAT_ASSESSMENTS = [
 ];
 
 export default function EventsPage() {
-  const { data: threatAssessments, loading, error } = useApiData<typeof FALLBACK_THREAT_ASSESSMENTS>('/api/active-conflicts', FALLBACK_THREAT_ASSESSMENTS);
+  const { data: threatAssessments, loading, error, apiError, isDemoData } = useApiData<typeof FALLBACK_THREAT_ASSESSMENTS>('/api/active-conflicts', FALLBACK_THREAT_ASSESSMENTS);
 
   return (
     <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="border-b border-slate-800 pb-6">
         <div className="text-red-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Situational Awareness</div>
         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Global Event Monitor</h1>

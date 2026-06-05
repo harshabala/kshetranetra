@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import { useApiData } from '@/hooks/useApiData';
 
 interface IntelBrief {
@@ -32,7 +33,7 @@ const FALLBACK_BRIEFS: IntelBrief[] = [
 
 export default function IntelligenceBrief() {
   const [selectedBrief, setSelectedBrief] = useState<IntelBrief | null>(null);
-  const { data: briefs, loading, error } = useApiData<IntelBrief[]>('/api/intel', FALLBACK_BRIEFS);
+  const { data: briefs, loading, error, apiError, isDemoData } = useApiData<IntelBrief[]>('/api/intel', FALLBACK_BRIEFS);
   const BRIEFS = briefs || FALLBACK_BRIEFS;
 
   return (
@@ -42,7 +43,7 @@ export default function IntelligenceBrief() {
       </h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Classified threat assessments and strategic intelligence summaries</p>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div style={{ display: 'grid', gap: 12 }}>
         {BRIEFS.map((brief) => {

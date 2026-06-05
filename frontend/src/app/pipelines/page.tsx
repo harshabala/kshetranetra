@@ -17,10 +17,10 @@ interface Pipeline {
 }
 
 export default function PipelinesPage() {
-  const { data: pipelines, loading, error } = useApiData<Pipeline[]>('/api/pipelines', []);
+  const { data: pipelines, loading, error, apiError, isDemoData } = useApiData<Pipeline[]>('/api/pipelines', []);
 
   return (
-    <PageWrapper title="ENERGY PIPELINE MONITORING" subtitle="STRATEGIC CORRIDORS // FLOW STABILITY // SABOTAGE VULNERABILITY ANALYSIS">
+    <PageWrapper title="ENERGY PIPELINE MONITORING" subtitle="STRATEGIC CORRIDORS // FLOW STABILITY // SABOTAGE VULNERABILITY ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-orange-400 animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_PRESSURE_VECTORS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">PIPELINE_LINK_FAILURE: {error}</div>}

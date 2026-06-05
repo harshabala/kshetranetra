@@ -15,10 +15,10 @@ interface Treaty {
 }
 
 export default function TreatiesPage() {
-  const { data: treaties, loading, error } = useApiData<Treaty[]>('/api/treaties', []);
+  const { data: treaties, loading, error, apiError, isDemoData } = useApiData<Treaty[]>('/api/treaties', []);
 
   return (
-    <PageWrapper title="GLOBAL STRATEGIC TREATIES" subtitle="INTERNATIONAL ACCORDS // NON-PROLIFERATION // ARMS CONTROL MONITORING">
+    <PageWrapper title="GLOBAL STRATEGIC TREATIES" subtitle="INTERNATIONAL ACCORDS // NON-PROLIFERATION // ARMS CONTROL MONITORING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-cyan-400 animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_DIPLOMATIC_FRAMEWORKS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">DIPLOMACY_LINK_FAILURE: {error}</div>}

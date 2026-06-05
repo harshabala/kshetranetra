@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -12,12 +13,12 @@ const FALLBACK_REGIONS = [
 ];
 
 export default function EnergyPage() {
-  const { data: regions, loading, error } = useApiData('/api/infrastructure', FALLBACK_REGIONS);
+  const { data: regions, loading, error, apiError, isDemoData } = useApiData('/api/infrastructure', FALLBACK_REGIONS);
 
   return (
-    <PageWrapper title="ENERGY INFRASTRUCTURE" subtitle="GLOBAL GRID STABILITY & PETROCHEMICAL FLOWS">
+    <PageWrapper title="ENERGY INFRASTRUCTURE" subtitle="GLOBAL GRID STABILITY & PETROCHEMICAL FLOWS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {(regions || []).map((r) => (

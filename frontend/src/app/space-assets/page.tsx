@@ -16,10 +16,10 @@ interface Satellite {
 }
 
 export default function SpaceAssetsPage() {
-  const { data: satellites, loading, error } = useApiData<Satellite[]>('/api/satellites', []);
+  const { data: satellites, loading, error, apiError, isDemoData } = useApiData<Satellite[]>('/api/satellites', []);
 
   return (
-    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="ORBITAL ASSETS // SIGINT CONSTELLATIONS // KINETIC KILL VEHICLES">
+    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="ORBITAL ASSETS // SIGINT CONSTELLATIONS // KINETIC KILL VEHICLES" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-purple-400 animate-pulse font-mono py-2 uppercase text-[10px]">REESTABLISHING_UPLINK_COMMUNICATIONS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">ORBITAL_LINK_FAILURE: {error}</div>}

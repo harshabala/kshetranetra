@@ -20,10 +20,10 @@ interface UAV {
 }
 
 export default function UAVsPage() {
-  const { data: uavs, loading, error } = useApiData<UAV[]>('/api/uavs', []);
+  const { data: uavs, loading, error, apiError, isDemoData } = useApiData<UAV[]>('/api/uavs', []);
 
   return (
-    <PageWrapper title="UAV FLEET STATUS" subtitle="UNMANNED AERIAL VEHICLE INVENTORY // OPERATIONAL ENDURANCE // PAYLOAD SPECS">
+    <PageWrapper title="UAV FLEET STATUS" subtitle="UNMANNED AERIAL VEHICLE INVENTORY // OPERATIONAL ENDURANCE // PAYLOAD SPECS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-cyan-400 animate-pulse font-mono py-2 uppercase text-[10px]">POLLING_UNMANNED_ASSETS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">UAV_LINK_FAILURE: {error}</div>}

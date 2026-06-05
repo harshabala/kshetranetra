@@ -1,16 +1,20 @@
 'use client';
 import React from 'react';
+import ApiErrorBanner from '@/components/ApiErrorBanner';
+import DemoDataBadge from '@/components/DemoDataBadge';
+import { ApiError } from '@/lib/api-errors';
 
 interface PageWrapperProps {
   title: string;
   subtitle?: string;
   loading?: boolean;
-  error?: string | null;
+  error?: string | ApiError | null;
+  isDemoData?: boolean;
   children: React.ReactNode;
   stats?: Array<{ label: string; value: string | number; color?: string }>;
 }
 
-export default function PageWrapper({ title, subtitle, loading, error, children, stats }: PageWrapperProps) {
+export default function PageWrapper({ title, subtitle, loading, error, isDemoData, children, stats }: PageWrapperProps) {
   return (
     <div className="min-h-screen bg-[#0d0f15] text-[#ddd5c0] p-6 md:p-8">
       {/* Header */}
@@ -51,14 +55,13 @@ export default function PageWrapper({ title, subtitle, loading, error, children,
         </div>
       )}
 
-      {/* Error */}
-      {error && (
-        <div className="border border-[#b84444]/30 border-l-[3px] border-l-[#b84444] bg-[#b84444]/5 px-5 py-4 mb-6">
-          <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#b84444] font-bold">DATA RETRIEVAL FAILURE</div>
-          <div className="font-mono text-[11px] text-[#6a788c] mt-1">{error}</div>
-          <div className="font-mono text-[9px] text-[#38435a] mt-1 tracking-[0.15em]">USING CACHED / FALLBACK DATA IF AVAILABLE</div>
+      {isDemoData && (
+        <div className="mb-4">
+          <DemoDataBadge />
         </div>
       )}
+
+      <ApiErrorBanner error={error ?? null} />
 
       {!loading && children}
     </div>

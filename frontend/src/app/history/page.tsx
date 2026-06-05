@@ -6,7 +6,7 @@ import { ConflictTimeline, Conflict } from '@/components/ConflictTimeline';
 import { useApiData } from '@/hooks/useApiData';
 
 export default function HistoryPage() {
-  const { data: conflicts, loading, error } = useApiData<Conflict[]>('/api/history', []);
+  const { data: conflicts, loading, error, apiError, isDemoData } = useApiData<Conflict[]>('/api/history', []);
 
   const safeConflicts = conflicts || [];
   const totalConflicts = safeConflicts.length;
@@ -16,7 +16,7 @@ export default function HistoryPage() {
     : null;
 
   return (
-    <PageWrapper title="HISTORICAL PRECEDENTS" subtitle="INTELLIGENCE DATABASE // ANALYSIS OF GLOBAL KINETIC ENGAGEMENTS (1967-PRESENT)">
+    <PageWrapper title="HISTORICAL PRECEDENTS" subtitle="INTELLIGENCE DATABASE // ANALYSIS OF GLOBAL KINETIC ENGAGEMENTS (1967-PRESENT)" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_HISTORICAL_ORBAT...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">DATABASE_LINK_FAILURE: {error}</div>}
 

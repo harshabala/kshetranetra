@@ -25,10 +25,10 @@ interface SOFUnit {
 }
 
 export default function SpecialForcesDeepPage() {
-  const { data: units, loading, error } = useApiData<SOFUnit[]>('/api/special-forces', []);
+  const { data: units, loading, error, apiError, isDemoData } = useApiData<SOFUnit[]>('/api/special-forces', []);
 
   return (
-    <PageWrapper title="ELITE SPECIAL FORCES // DEEP ANALYSIS" subtitle="SELECTION ATTRITION // EQUIPMENT FUSION // OPERATIONAL HISTORY">
+    <PageWrapper title="ELITE SPECIAL FORCES // DEEP ANALYSIS" subtitle="SELECTION ATTRITION // EQUIPMENT FUSION // OPERATIONAL HISTORY" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">EXTRACTING_CLANDESTINE_PROFILES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">CLASSIFIED_DATA_ACCESS_DENIED: {error}</div>}

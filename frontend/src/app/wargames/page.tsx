@@ -16,11 +16,11 @@ interface WargameScenario {
 }
 
 export default function WargamesPage() {
-  const { data: scenarios, loading, error } = useApiData<WargameScenario[]>('/api/wargames', []);
+  const { data: scenarios, loading, error, apiError, isDemoData } = useApiData<WargameScenario[]>('/api/wargames', []);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
-    <PageWrapper title="WARGAME SCENARIOS" subtitle="OPERATIONAL DATA LOADING // STRATEGIC PARAMETERS">
+    <PageWrapper title="WARGAME SCENARIOS" subtitle="OPERATIONAL DATA LOADING // STRATEGIC PARAMETERS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">LOADING_STRATEGIC_SCENARIOS...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">OPERATIONAL_DATA_LINK_FAILURE: {error}</div>}

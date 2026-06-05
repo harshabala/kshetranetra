@@ -25,10 +25,10 @@ interface CountryReserves {
 }
 
 export default function ReservesPage() {
-  const { data: countries, loading, error } = useApiData<CountryReserves[]>('/api/reserves', []);
+  const { data: countries, loading, error, apiError, isDemoData } = useApiData<CountryReserves[]>('/api/reserves', []);
 
   return (
-    <PageWrapper title="STRATEGIC RESERVES" subtitle="GLOBALLY DISTRIBUTED RESOURCE BUFFER MONITORING">
+    <PageWrapper title="STRATEGIC RESERVES" subtitle="GLOBALLY DISTRIBUTED RESOURCE BUFFER MONITORING" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#ffbf00] animate-pulse font-mono py-4 px-4 uppercase text-xs">BUFFER_SYNC_IN_PROGRESS...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase text-xs">RESERVE_LINK_FAILURE: {error}</div>}
 

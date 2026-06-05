@@ -13,7 +13,7 @@ interface ForceSummaryItem {
 }
 
 export default function ForcePosturePage() {
-  const { data: rawSummary, loading, error } = useApiData<ForceSummaryItem[]>('/api/forces/summary', []);
+  const { data: rawSummary, loading, error, apiError, isDemoData } = useApiData<ForceSummaryItem[]>('/api/forces/summary', []);
 
   const chartData: ForceData[] = useMemo(() => {
     if (!rawSummary) return [];
@@ -37,7 +37,7 @@ export default function ForcePosturePage() {
   ];
 
   return (
-    <PageWrapper title="GLOBAL FORCE POSTURE" subtitle="STRATEGIC DISPOSITION // MILITARY COMPOSITION & READINESS">
+    <PageWrapper title="GLOBAL FORCE POSTURE" subtitle="STRATEGIC DISPOSITION // MILITARY COMPOSITION & READINESS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">SYNCHRONIZING_GLOBAL_ORBAT...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 

@@ -27,7 +27,7 @@ const STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }
 };
 
 export default function DiplomacyDeepDivePage() {
-  const { data: relations, loading, error } = useApiData<Relation[]>('/api/diplomacy', []);
+  const { data: relations, loading, error, apiError, isDemoData } = useApiData<Relation[]>('/api/diplomacy', []);
   const [filter, setFilter] = useState<string>('all');
 
   const filtered = useMemo(() => {
@@ -47,7 +47,7 @@ export default function DiplomacyDeepDivePage() {
   }, [relations]);
 
   return (
-    <PageWrapper title="DIPLOMATIC DEEP DIVE" subtitle="BILATERAL TENSION INDEX // RELATIONSHIP MATRIX // STRATEGIC POSTURE ANALYSIS">
+    <PageWrapper title="DIPLOMATIC DEEP DIVE" subtitle="BILATERAL TENSION INDEX // RELATIONSHIP MATRIX // STRATEGIC POSTURE ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-cyan-400 animate-pulse font-mono text-[10px] uppercase py-2">DECRYPTING_DIPLOMATIC_CABLES...</div>}
         {error && <div className="text-red-500 font-mono text-[10px] uppercase py-2">CHANNEL_FAILURE: {error}</div>}

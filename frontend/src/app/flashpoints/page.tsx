@@ -29,7 +29,7 @@ const FALLBACK_DATA: Flashpoint[] = [
 ];
 
 export default function FlashpointsPage() {
-  const { data: flashpoints, loading, error } = useApiData<Flashpoint[]>('/api/flashpoints', FALLBACK_DATA);
+  const { data: flashpoints, loading, error, apiError, isDemoData } = useApiData<Flashpoint[]>('/api/flashpoints', FALLBACK_DATA);
 
   // Filters
   const [minSeverity, setMinSeverity] = useState<number>(0);
@@ -51,7 +51,7 @@ export default function FlashpointsPage() {
   }, [flashpoints]);
 
   return (
-    <PageWrapper title="GLOBAL FLASHPOINTS" subtitle="SATELLITE TELEMETRY // PERSISTENT CONFLICT MONITORING">
+    <PageWrapper title="GLOBAL FLASHPOINTS" subtitle="SATELLITE TELEMETRY // PERSISTENT CONFLICT MONITORING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-6 pb-20 mt-4">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono tracking-widest uppercase mb-4 px-4 py-2 border border-[#00e5ff]/20 bg-[#00e5ff]/5">[ACQUIRING_SATELLITE_TELEMETRY] :: SYNCHRONIZING_ORBITAL_PHASE...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 px-4 border border-[#ff0040]/20 bg-[#ff0040]/5 mb-4 uppercase">TELEMETRY_FAILURE: {error}</div>}

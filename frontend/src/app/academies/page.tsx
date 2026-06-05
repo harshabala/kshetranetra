@@ -33,14 +33,14 @@ const FALLBACK_ACADEMIES = [
 ];
 
 export default function MilitaryAcademiesPage() {
-  const { data: academies, loading, error } = useApiData<any[]>('/api/academies', FALLBACK_ACADEMIES);
+  const { data: academies, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/academies', FALLBACK_ACADEMIES);
   const totalIntake = (academies || []).reduce((sum, a) => sum + (a.annual_intake || 0), 0);
 
   return (
     <PageWrapper 
       title="MILITARY ACADEMIES" 
       subtitle="ELITE LEADERSHIP INSTITUTIONS // OFFICER CORPS BREEDING GROUNDS"
-    >
+     isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex justify-between items-end border-b border-white/5 pb-6">
           <div className="p-4 bg-[#111] border border-[#ffbf00]/20 text-[#ffbf00] flex items-center gap-4 text-[10px] font-black uppercase transition-all rounded-xl">

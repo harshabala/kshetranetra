@@ -70,7 +70,7 @@ const FALLBACK_ALLIANCE_DATA = [
 ];
 
 export default function AllianceNetworkPage() {
-  const { data: rawAlliances, loading, error } = useApiData<any[]>('/api/alliances-deep', []);
+  const { data: rawAlliances, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/alliances-deep', []);
 
   const allianceData = rawAlliances && rawAlliances.length > 0
     ? rawAlliances.map(a => ({
@@ -91,7 +91,7 @@ export default function AllianceNetworkPage() {
   const mutualDefenseCount = allianceData.filter(a => a.mutual_defense).length;
 
   return (
-    <PageWrapper title="ALLIANCE NETWORK" subtitle="GEOSTRATEGIC BLOCS // DEFENSE ARCHITECTURE GRAPH">
+    <PageWrapper title="ALLIANCE NETWORK" subtitle="GEOSTRATEGIC BLOCS // DEFENSE ARCHITECTURE GRAPH" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_ALLIANCE_NODES...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">NODE_SYSTE_ERROR: {error}</div>}

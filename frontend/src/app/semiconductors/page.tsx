@@ -17,10 +17,10 @@ interface SemiconductorHub {
 }
 
 export default function SemiconductorsPage() {
-  const { data: hubs, loading, error } = useApiData<SemiconductorHub[]>('/api/semiconductors', []);
+  const { data: hubs, loading, error, apiError, isDemoData } = useApiData<SemiconductorHub[]>('/api/semiconductors', []);
 
   return (
-    <PageWrapper title="GLOBAL SEMICONDUCTOR HUBS" subtitle="SILICON CHOKEPOINTS // ADVANCED FOUNDRY MONITORING // SUPPLY CHAIN GEOPOLITICS">
+    <PageWrapper title="GLOBAL SEMICONDUCTOR HUBS" subtitle="SILICON CHOKEPOINTS // ADVANCED FOUNDRY MONITORING // SUPPLY CHAIN GEOPOLITICS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-blue-400 animate-pulse font-mono py-2 uppercase text-[10px]">VERIFYING_LITHOGRAPHY_NODE_STATUS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">SILICON_LINK_FAILURE: {error}</div>}

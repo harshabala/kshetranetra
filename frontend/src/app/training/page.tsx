@@ -18,10 +18,10 @@ interface TrainingProgram {
 }
 
 export default function TrainingPage() {
-  const { data: programs, loading, error } = useApiData<TrainingProgram[]>('/api/training', []);
+  const { data: programs, loading, error, apiError, isDemoData } = useApiData<TrainingProgram[]>('/api/training', []);
 
   return (
-    <PageWrapper title="MILITARY TRAINING & READINESS" subtitle="ELITE QUALIFICATION COURSES // ATTRITION MONITORING // FORCE MULTIPLIER DEVELOPMENT">
+    <PageWrapper title="MILITARY TRAINING & READINESS" subtitle="ELITE QUALIFICATION COURSES // ATTRITION MONITORING // FORCE MULTIPLIER DEVELOPMENT" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_READINESS_METRICS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">READINESS_DATA_FAILURE: {error}</div>}

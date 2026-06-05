@@ -22,14 +22,14 @@ interface GlobalBase {
 }
 
 export default function BasesPage() {
-  const { data: globalBases, loading, error } = useApiData<GlobalBase[]>('/api/global-bases', []);
+  const { data: globalBases, loading, error, apiError, isDemoData } = useApiData<GlobalBase[]>('/api/global-bases', []);
 
   const bases = globalBases || [];
   const totalPersonnel = bases.reduce((a, b) => a + (b.personnel || 0), 0);
   const expandingCount = bases.filter(b => b.status === 'expanding').length;
 
   return (
-    <PageWrapper title="GLOBAL MILITARY BASES" subtitle="INSTALLATION REGISTRY // FORWARD-DEPLOYMENT HUBS & ASSET TRACKING">
+    <PageWrapper title="GLOBAL MILITARY BASES" subtitle="INSTALLATION REGISTRY // FORWARD-DEPLOYMENT HUBS & ASSET TRACKING" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_INSTALLATION_ORBAT...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 

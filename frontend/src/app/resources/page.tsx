@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import ResourceSecurityDashboard from '@/components/ResourceSecurityDashboard';
 import { useApiData } from '@/hooks/useApiData';
@@ -86,14 +87,14 @@ const FALLBACK_RESERVES = [
 ];
 
 export default function ResourcesPage() {
-  const { data: reservesData, loading, error } = useApiData('/api/infrastructure', FALLBACK_RESERVES);
+  const { data: reservesData, loading, error, apiError, isDemoData } = useApiData('/api/infrastructure', FALLBACK_RESERVES);
   const reserves = reservesData || [];
   const mostVulnerable = reserves.length > 0 ? reserves.reduce((prev, curr) => (prev.vulnerability_score > curr.vulnerability_score) ? prev : curr).country : 'N/A';
 
   return (
-    <PageWrapper title="RESOURCE SECURITY" subtitle="STRATEGIC COMMODITY RESERVES & ENERGY INDEPENDENCE TRACKER">
+    <PageWrapper title="RESOURCE SECURITY" subtitle="STRATEGIC COMMODITY RESERVES & ENERGY INDEPENDENCE TRACKER" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20 text-[#00e5ff]">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="p-4 bg-black/40 border border-[#00ff41]/20 text-[11px] leading-relaxed text-gray-400 font-mono">

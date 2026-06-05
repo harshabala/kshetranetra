@@ -20,7 +20,7 @@ interface Unit {
 }
 
 export default function UnitsRegistryPage() {
-  const { data: units, loading, error } = useApiData<Unit[]>('/api/units', []);
+  const { data: units, loading, error, apiError, isDemoData } = useApiData<Unit[]>('/api/units', []);
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredUnits = (units || []).filter(u => 
@@ -30,7 +30,7 @@ export default function UnitsRegistryPage() {
   );
 
   return (
-    <PageWrapper title="MILITARY UNITS REGISTRY" subtitle="ORDER OF BATTLE // FORMATION TRACKING // READINESS MONITORING">
+    <PageWrapper title="MILITARY UNITS REGISTRY" subtitle="ORDER OF BATTLE // FORMATION TRACKING // READINESS MONITORING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:w-96">

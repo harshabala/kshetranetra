@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import { StrategicCalculator } from '@/components/StrategicCalculator';
 import { AIAdvisor } from '@/components/AIAdvisor';
 import PageWrapper from '@/components/PageWrapper';
@@ -15,12 +16,12 @@ const FALLBACK_DATA = {
 };
 
 export default function CalculatorPage() {
-  const { data, loading, error } = useApiData<any>('/api/calculator', FALLBACK_DATA);
+  const { data, loading, error, apiError, isDemoData } = useApiData<any>('/api/calculator', FALLBACK_DATA);
 
   return (
-    <PageWrapper title="STRATEGIC FORCE CALCULATOR" subtitle="TACTICAL OPERATIONS AND COMBAT POWER MODELING">
+    <PageWrapper title="STRATEGIC FORCE CALCULATOR" subtitle="TACTICAL OPERATIONS AND COMBAT POWER MODELING" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">INITIALIZING_COMPUTE_NODE...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-8">

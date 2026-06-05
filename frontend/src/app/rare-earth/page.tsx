@@ -16,10 +16,10 @@ interface RareEarthElement {
 }
 
 export default function RareEarthPage() {
-  const { data: elements, loading, error } = useApiData<RareEarthElement[]>('/api/rare-earth', []);
+  const { data: elements, loading, error, apiError, isDemoData } = useApiData<RareEarthElement[]>('/api/rare-earth', []);
 
   return (
-    <PageWrapper title="CRITICAL MINERAL SUPPLY CHAINS" subtitle="RARE EARTH ELEMENTS // PROCESSING CONCENTRATION // STRATEGIC VULNERABILITY MAPPING">
+    <PageWrapper title="CRITICAL MINERAL SUPPLY CHAINS" subtitle="RARE EARTH ELEMENTS // PROCESSING CONCENTRATION // STRATEGIC VULNERABILITY MAPPING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-emerald-400 animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_METALLURGICAL_DEPENDENCIES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">RE_SUPPLY_LINK_FAILURE: {error}</div>}

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import { ScenarioBuilder } from '@/components/ScenarioBuilder';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -34,7 +35,7 @@ const FALLBACK_PRESETS = [
 
 export default function ScenarioBuilderPage() {
   const [activePreset, setActivePreset] = useState<any>(null);
-  const { data: presets, loading, error } = useApiData('/api/templates', FALLBACK_PRESETS);
+  const { data: presets, loading, error, apiError, isDemoData } = useApiData('/api/templates', FALLBACK_PRESETS);
 
   return (
     <div className="min-h-screen bg-[#050508] p-8 font-mono">
@@ -52,7 +53,7 @@ export default function ScenarioBuilderPage() {
         <div className="w-72 shrink-0 space-y-3">
           <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest block">Preset Scenarios</span>
           {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-          {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+          {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
           {(presets || []).map((p, i) => (
             <button key={i} onClick={() => setActivePreset(p.config)}
               className="w-full text-left p-3 bg-[#0A0A0F] border border-slate-800 rounded-lg hover:border-slate-600 transition-all group">

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import FutureWarfareBrief from '@/components/FutureWarfareBrief';
 import { useApiData } from '@/hooks/useApiData';
@@ -25,7 +26,7 @@ export default function FutureWarfarePage() {
   return (
     <PageWrapper title="FUTURE WARFARE" subtitle="HYPERSONIC GLIDE VEHICLES & DIRECTED ENERGY SYSTEMS">
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="p-6 bg-[#00e5ff]/5 border border-[#00e5ff]/20 text-[11px] uppercase text-[#00e5ff] leading-relaxed font-mono">

@@ -24,7 +24,7 @@ interface SanctionRegime {
 }
 
 export default function SanctionsPage() {
-  const { data: sanctionsData, loading, error } = useApiData<SanctionRegime[]>('/api/sanctions', []);
+  const { data: sanctionsData, loading, error, apiError, isDemoData } = useApiData<SanctionRegime[]>('/api/sanctions', []);
 
   const totalEntities = sanctionsData?.length || 0;
   let mostSanctioned = sanctionsData?.[0];
@@ -49,7 +49,7 @@ export default function SanctionsPage() {
   const sortedSectors = Object.entries(sectorCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   return (
-    <PageWrapper title="SANCTIONS & ECONOMIC WARFARE" subtitle="GEOPOLITICAL ECONOMICS // GLOBAL COMPLIANCE & COERCION MONITOR">
+    <PageWrapper title="SANCTIONS & ECONOMIC WARFARE" subtitle="GEOPOLITICAL ECONOMICS // GLOBAL COMPLIANCE & COERCION MONITOR" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-[1400px] mx-auto w-full flex flex-col gap-12">
 
         {/* Global Summary Stats */}

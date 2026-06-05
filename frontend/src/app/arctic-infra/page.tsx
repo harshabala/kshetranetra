@@ -16,10 +16,10 @@ interface InfraAsset {
 }
 
 export default function ArcticInfraPage() {
-  const { data: assets, loading, error } = useApiData<InfraAsset[]>('/api/arctic-infra', []);
+  const { data: assets, loading, error, apiError, isDemoData } = useApiData<InfraAsset[]>('/api/arctic-infra', []);
 
   return (
-    <PageWrapper title="ARCTIC STRATEGIC INFRASTRUCTURE" subtitle="POLAR BASES // EARLY WARNING NODES // LOGISTICS TERMINALS">
+    <PageWrapper title="ARCTIC STRATEGIC INFRASTRUCTURE" subtitle="POLAR BASES // EARLY WARNING NODES // LOGISTICS TERMINALS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-white animate-pulse font-mono py-2 uppercase text-[10px]">PINGING_POLAR_SENSORS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INFRA_LINK_FAILURE: {error}</div>}

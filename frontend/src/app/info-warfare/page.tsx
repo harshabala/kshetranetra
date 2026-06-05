@@ -2,6 +2,8 @@
 
 import React, { useState, useMemo } from 'react';
 import { useApiData } from '@/hooks/useApiData';
+import DemoDataBadge from '@/components/DemoDataBadge';
+import ApiErrorBanner from '@/components/ApiErrorBanner';
 
 interface InfoOp { name: string; actor: string; target: string; type: 'disinformation' | 'propaganda' | 'psyop' | 'election_interference' | 'deep_fake'; platform: string; reach_est: string; status: 'active' | 'countered' | 'ongoing'; description: string; }
 
@@ -19,14 +21,15 @@ const FALLBACK_OPS: InfoOp[] = [
 ];
 
 export default function InfoWarPage() {
-  const { data: OPS, loading, error } = useApiData('/api/cyber', FALLBACK_OPS);
+  const { data: OPS, loading, error, apiError, isDemoData } = useApiData('/api/cyber', FALLBACK_OPS);
   const ops = OPS ?? FALLBACK_OPS;
   const [selectedOp, setSelectedOp] = useState<InfoOp | null>(null);
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {isDemoData && <div className="mb-4"><DemoDataBadge /></div>}
+      <ApiErrorBanner error={apiError} />
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
       <h1 style={{ color: '#ff8800', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>INFORMATION WARFARE CENTER</h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>State-sponsored disinformation, PSYOPs, and influence operations</p>
 

@@ -5,7 +5,9 @@ import { useWebSocket } from '@/hooks/useWebSocket';
 import { useSimulation } from '@/hooks/useSimulation';
 import EnrichmentLoader from '@/components/EnrichmentLoader';
 import MissionBriefing from '@/components/MissionBriefing';
-import TacticalMap from '@/components/TacticalMap';
+import SimulationPhaseProgress from '@/components/SimulationPhaseProgress';
+import { DynamicTacticalMap } from '@/lib/dynamic-heavy';
+import Link from 'next/link';
 import ChatPanel from '@/components/ChatPanel';
 import { 
   createScenario, 
@@ -66,9 +68,9 @@ function AuthGate() {
           Live simulation launches the full LLM pipeline (parser → world state → runner). All operations are scoped to your secure session.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="/login" className="inline-block px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm hover:bg-[#c9983a] hover:text-black transition">
+          <Link href="/login?next=/war-room" className="inline-block px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm hover:bg-[#c9983a] hover:text-black transition">
             SIGN IN TO LAUNCH
-          </a>
+          </Link>
           <a href="/register" className="inline-block px-10 py-3 rounded-full border border-white/30 text-white font-semibold tracking-widest text-sm hover:bg-white/5 transition">
             CREATE SECURE ACCOUNT
           </a>
@@ -155,9 +157,9 @@ function PromptHero({
                   The full live experience (enrichment → tactical map → AI analyst + forking) requires a Claude or OpenAI key. 
                   Everything else is fully built and ready.
                 </div>
-                <a href="/docs/LLM_SETUP.md" className="inline-block mt-2 text-xs text-[#c9983a] underline hover:no-underline">
-                  Open setup guide → Add key when ready
-                </a>
+                <Link href="/settings/llm" className="inline-block mt-2 text-xs text-[#c9983a] underline hover:no-underline">
+                  Configure simulation engine in-app →
+                </Link>
               </div>
             </div>
           </div>
@@ -187,6 +189,7 @@ function LivePhaseRenderer({
   sim,
   effectiveRunId,
   isConnected,
+  reconnecting,
   showEnrichment,
   showBriefing,
   showSimulation,
@@ -204,6 +207,7 @@ function LivePhaseRenderer({
   sim: any; // useSimulation return shape
   effectiveRunId: string | null;
   isConnected: boolean;
+  reconnecting: boolean;
   showEnrichment: any;
   showBriefing: any;
   showSimulation: any;
@@ -228,9 +232,16 @@ function LivePhaseRenderer({
         <div className="flex items-center gap-4 text-white/50">
           <span>STEP {sim.events.length}</span>
           <span className={sim.phase === 'complete' ? 'text-[#00ff41]' : ''}>{sim.phase.toUpperCase()}</span>
-          {!isConnected && <span className="text-[#ff0040]">WS DISCONNECTED</span>}
+          {!isConnected && reconnecting && <span className="text-[#ffbf00]">WS RECONNECTING…</span>}
+          {!isConnected && !reconnecting && <span className="text-[#ff0040]">WS DISCONNECTED</span>}
         </div>
       </div>
+
+      <SimulationPhaseProgress
+        phase={sim.phase}
+        enrichmentStep={sim.enrichmentSteps?.length ?? 0}
+        eventCount={sim.events.length}
+      />
 
       {/* Enrichment Phase — full immersive loader */}
       {showEnrichment && (
@@ -257,7 +268,7 @@ function LivePhaseRenderer({
                 <span>{effectiveRunId ? `RUN:${effectiveRunId.slice(0,8)}` : 'AWAITING RUN ID'}</span>
               </div>
               <div className="flex-1">
-                <TacticalMap
+                <DynamicTacticalMap
                   events={eventsForMap}
                   runId={effectiveRunId}
                   currentStep={sim.events.length}
@@ -369,7 +380,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       .catch(() => setIsSimulationEngineReady(false));
   }, [isAuthed]);
 
-  const { messages, isConnected, send } = useWebSocket(scenarioId);
+  const { messages, isConnected, reconnecting, send } = useWebSocket(scenarioId);
   const sim = useSimulation(messages);
 
   // Effective run id: prefer early discovery, fall back to terminal complete signal
@@ -431,7 +442,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
 
     if (!isSimulationEngineReady) {
       showToast(
-        'LLM key not configured — launch may fail at enrichment. See docs/LLM_SETUP.md.',
+        'LLM key not configured — launch may fail at enrichment. Open Settings → LLM.',
         'info',
         5000,
       );
@@ -614,12 +625,13 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
             </div>
 
             {/* sdd-3: LLM / Simulation Engine status (visible at all times) */}
-            <div 
-              className="pl-3 border-l border-white/10 text-[9px] tracking-widest text-[#c9983a]/70" 
-              title="Configure via LLM_PROVIDER + LLM_API_KEY in backend .env (see docs/LLM_SETUP.md). Claude recommended for best simulation quality."
+            <Link
+              href="/settings/llm"
+              className="pl-3 border-l border-white/10 text-[9px] tracking-widest text-[#c9983a]/70 hover:text-[#c9983a]"
+              title="Configure LLM_PROVIDER + LLM_API_KEY in backend .env"
             >
               SIM ENGINE: {isSimulationEngineReady ? 'READY' : 'KEY REQUIRED'}
-            </div>
+            </Link>
 
             {/* Session Controls in top bar (always visible when active) */}
             {scenarioId && (
@@ -701,6 +713,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
           sim={sim}
           effectiveRunId={effectiveRunId}
           isConnected={isConnected}
+          reconnecting={reconnecting}
           showEnrichment={showEnrichment}
           showBriefing={showBriefing}
           showSimulation={showSimulation}

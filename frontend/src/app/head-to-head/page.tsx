@@ -6,7 +6,7 @@ import HeadToHead, { Matchup } from '@/components/HeadToHead';
 import { useApiData } from '@/hooks/useApiData';
 
 export default function HeadToHeadPage() {
-  const { data: rawMatchups, loading, error } = useApiData<any[]>('/api/head-to-head', []);
+  const { data: rawMatchups, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/head-to-head', []);
 
   // Map backend JSON structures to component expectations
   const formattedMatchups: Matchup[] = useMemo(() => {
@@ -53,7 +53,7 @@ export default function HeadToHeadPage() {
   }, [rawMatchups]);
 
   return (
-    <PageWrapper title="EQUIPMENT HEAD-TO-HEAD" subtitle="TECHNICAL SPECIFICATIONS & PERFORMANCE ANALYTICS">
+    <PageWrapper title="EQUIPMENT HEAD-TO-HEAD" subtitle="TECHNICAL SPECIFICATIONS & PERFORMANCE ANALYTICS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_MATCHUP_DATA...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 

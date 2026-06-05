@@ -19,15 +19,28 @@ import {
   ChatReply
 } from './types';
 import { AuthManager } from './auth';
+import { ApiError, classifyHttpError } from './api-errors';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
+async function parseErrorResponse(res: Response): Promise<ApiError> {
+  let detail: string | undefined;
+  try {
+    const body = await res.json();
+    detail = body?.detail ?? body?.message;
+    if (typeof detail !== 'string') detail = JSON.stringify(detail);
+  } catch {
+    detail = res.statusText;
+  }
+  return classifyHttpError(res.status, detail);
+}
 
 export async function fetchApi<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
+  const token = AuthManager.getToken();
   try {
-    const token = AuthManager.getToken();
     const res = await fetch(`${API_BASE}${endpoint}`, {
       headers: {
         'Content-Type': 'application/json',
@@ -38,13 +51,28 @@ export async function fetchApi<T>(
       credentials: 'include',
       ...options,
     });
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    if (!res.ok) throw await parseErrorResponse(res);
     return res.json();
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     console.error(`Failed to fetch ${endpoint}:`, error);
-    throw error;
+    throw new ApiError(
+      'Network error — check backend is running.',
+      'NETWORK',
+      0
+    );
   }
 }
+
+export type PublicStats = {
+  total_scenarios: number;
+  total_runs: number;
+  total_events: number;
+  completed_runs: number;
+  active_theaters: number;
+};
+
+export const getPublicStats = () => fetchApi<PublicStats>('/api/stats/public');
 
 export async function postApi<T>(endpoint: string, body: any, options: RequestInit = {}): Promise<T> {
   try {
@@ -60,11 +88,12 @@ export async function postApi<T>(endpoint: string, body: any, options: RequestIn
       cache: 'no-store',
       ...options,
     });
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    if (!res.ok) throw await parseErrorResponse(res);
     return res.json();
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     console.error(`Failed to post ${endpoint}:`, error);
-    throw error;
+    throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
   }
 }
 
@@ -80,11 +109,12 @@ export async function deleteApi<T>(endpoint: string, options: RequestInit = {}):
       cache: 'no-store',
       ...options,
     });
-    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    if (!res.ok) throw await parseErrorResponse(res);
     return res.json();
   } catch (error) {
+    if (error instanceof ApiError) throw error;
     console.error(`Failed to delete ${endpoint}:`, error);
-    throw error;
+    throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
   }
 }
 

@@ -20,10 +20,10 @@ export default function DoctrinesPage() {
     }
   ];
 
-  const { data: doctrines, loading, error } = useApiData<Doctrine[]>(`/api/doctrines/${domain}`, FALLBACK_DATA);
+  const { data: doctrines, loading, error, apiError, isDemoData } = useApiData<Doctrine[]>(`/api/doctrines/${domain}`, FALLBACK_DATA);
 
   return (
-    <PageWrapper title="MILITARY DOCTRINES" subtitle="DOWNLOADING DOCTRINAL MANUALS // STRATEGIC FRAMEWORKS">
+    <PageWrapper title="MILITARY DOCTRINES" subtitle="DOWNLOADING DOCTRINAL MANUALS // STRATEGIC FRAMEWORKS" isDemoData={isDemoData} error={apiError}>
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">DECRYPTION_ERROR: {error}</div>}
       
       <div className="max-w-7xl mx-auto space-y-8">

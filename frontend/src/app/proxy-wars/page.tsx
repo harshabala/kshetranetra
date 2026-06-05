@@ -22,7 +22,7 @@ interface Conflict {
 }
 
 export default function ProxyWarsPage() {
-  const { data: conflicts, loading, error } = useApiData<Conflict[]>('/api/proxy-wars', []);
+  const { data: conflicts, loading, error, apiError, isDemoData } = useApiData<Conflict[]>('/api/proxy-wars', []);
 
   const activeCount = useMemo(() => 
     conflicts?.filter((c) => c.status === 'active' || c.status === 'escalating').length || 0
@@ -40,7 +40,7 @@ export default function ProxyWarsPage() {
   }, [conflicts]);
 
   return (
-    <PageWrapper title="PROXY WAR NETWORK" subtitle="STATE-BACKED CONFLICTS & INDIRECT WARFARE TRACKING">
+    <PageWrapper title="PROXY WAR NETWORK" subtitle="STATE-BACKED CONFLICTS & INDIRECT WARFARE TRACKING" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#ff0040] animate-pulse font-mono py-4 px-4 uppercase text-xs">MONITORING_GEOPOLITICAL_FRICTION...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase text-xs">CONFLICT_LINK_FAILURE: {error}</div>}
 

@@ -21,7 +21,7 @@ interface Submarine {
 }
 
 export default function SubmarinesPage() {
-  const { data: submarines, loading, error } = useApiData<Submarine[]>('/api/submarines', []);
+  const { data: submarines, loading, error, apiError, isDemoData } = useApiData<Submarine[]>('/api/submarines', []);
 
   const totalSubs = submarines?.length || 0;
   const nuclearPowered = useMemo(() => submarines?.filter((s) => s.reactor !== null).length || 0, [submarines]);
@@ -32,7 +32,7 @@ export default function SubmarinesPage() {
   }, [submarines]);
 
   return (
-    <PageWrapper title="SUBMARINE FORCE TRACKER" subtitle="GLOBAL UNDERSEA MONITORING // CAPABILITIES & PATROL STATUS ANALYSIS">
+    <PageWrapper title="SUBMARINE FORCE TRACKER" subtitle="GLOBAL UNDERSEA MONITORING // CAPABILITIES & PATROL STATUS ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">ACOUSTIC_PANS_ACTIVE...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">SONAR_RETRIVAL_FAILURE: {error}</div>}

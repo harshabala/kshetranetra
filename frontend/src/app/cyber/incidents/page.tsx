@@ -15,10 +15,10 @@ interface CyberIncident {
 }
 
 export default function CyberIncidentsPage() {
-  const { data: incidents, loading, error } = useApiData<CyberIncident[]>('/api/cyber/incidents', []);
+  const { data: incidents, loading, error, apiError, isDemoData } = useApiData<CyberIncident[]>('/api/cyber/incidents', []);
 
   return (
-    <PageWrapper title="OPERATIONAL CYBER INCIDENTS" subtitle="ACTIVE EXPLOIT TRACKING // ATTRIBUTION ANALYSIS // PAYLOAD CLASSIFICATION">
+    <PageWrapper title="OPERATIONAL CYBER INCIDENTS" subtitle="ACTIVE EXPLOIT TRACKING // ATTRIBUTION ANALYSIS // PAYLOAD CLASSIFICATION" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">DECRYPTING_ATTRIBUTION_METRICS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">CYBER_UPLINK_FAILURE: {error}</div>}

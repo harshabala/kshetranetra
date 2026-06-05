@@ -15,10 +15,10 @@ interface DEWSystem {
 }
 
 export default function DEWPage() {
-  const { data: systems, loading, error } = useApiData<DEWSystem[]>('/api/dew', []);
+  const { data: systems, loading, error, apiError, isDemoData } = useApiData<DEWSystem[]>('/api/dew', []);
 
   return (
-    <PageWrapper title="DIRECTED ENERGY WEAPONS (DEW)" subtitle="HIGH-ENERGY LASERS // MICROWAVE INTERDICTION // SPEED-OF-LIGHT DEFENSE">
+    <PageWrapper title="DIRECTED ENERGY WEAPONS (DEW)" subtitle="HIGH-ENERGY LASERS // MICROWAVE INTERDICTION // SPEED-OF-LIGHT DEFENSE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-amber-400 animate-pulse font-mono py-2 uppercase text-[10px]">CALIBRATING_OPTICAL_ARRAYS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">DEW_LINK_FAILURE: {error}</div>}

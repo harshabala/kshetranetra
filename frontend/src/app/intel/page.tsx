@@ -18,7 +18,7 @@ interface IntelAgency {
 }
 
 export default function IntelPage() {
-  const { data: agencies, loading, error } = useApiData<IntelAgency[]>('/api/intel', []);
+  const { data: agencies, loading, error, apiError, isDemoData } = useApiData<IntelAgency[]>('/api/intel', []);
 
   const groupedAgencies = useMemo(() => {
     if (!agencies) return [];
@@ -33,7 +33,7 @@ export default function IntelPage() {
   }, [agencies]);
 
   return (
-    <PageWrapper title="INTELLIGENCE AGENCIES" subtitle="GLOBAL APPARATUS DATABASE // OPERATIONAL HISTORIES">
+    <PageWrapper title="INTELLIGENCE AGENCIES" subtitle="GLOBAL APPARATUS DATABASE // OPERATIONAL HISTORIES" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_AGENCY_ORBAT...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 

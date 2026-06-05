@@ -153,7 +153,7 @@ const FALLBACK_DATA = [
 ];
 
 export default function DefenseIndustryPage() {
-  const { data: companies, loading, error } = useApiData<any[]>('/api/defense-companies', FALLBACK_DATA);
+  const { data: companies, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/defense-companies', FALLBACK_DATA);
 
   const totalRevenue = useMemo(() => (companies || []).reduce((sum, c) => sum + (c.revenue_usd_billions || 0), 0), [companies]);
   const largestCompany = useMemo(() => {
@@ -163,7 +163,7 @@ export default function DefenseIndustryPage() {
   const usCompanyCount = useMemo(() => (companies || []).filter(c => c.country === 'USA').length, [companies]);
 
   return (
-    <PageWrapper title="GLOBAL DEFENSE INDUSTRY" subtitle="INDUSTRIAL BASE ANALYTICS // TOP CONTRACTOR PERFORMANCE">
+    <PageWrapper title="GLOBAL DEFENSE INDUSTRY" subtitle="INDUSTRIAL BASE ANALYTICS // TOP CONTRACTOR PERFORMANCE" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">AUDITING_INDUSTRIAL_BASE...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4">DATA_ACCESS_ERROR: {error}</div>}
 

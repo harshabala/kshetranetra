@@ -34,7 +34,7 @@ const FALLBACK_SCENARIOS = [
 const CONFLICT_TYPES = ['All', 'Insurgency', 'Hybrid warfare', 'Proxy war', 'Guerrilla'];
 
 export default function AsymmetricWarfarePage() {
-  const { data: rawScenarios, loading, error } = useApiData<any[]>('/api/asymmetric', FALLBACK_SCENARIOS);
+  const { data: rawScenarios, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/asymmetric', FALLBACK_SCENARIOS);
   const scenarios = rawScenarios || FALLBACK_SCENARIOS;
   const [filterType, setFilterType] = useState('All');
 
@@ -44,7 +44,7 @@ export default function AsymmetricWarfarePage() {
   }, [filterType, scenarios]);
 
   return (
-    <PageWrapper title="ASYMMETRIC WARFARE" subtitle="UNCONVENTIONAL TACTICS & HYBRID THREAT ANALYSIS">
+    <PageWrapper title="ASYMMETRIC WARFARE" subtitle="UNCONVENTIONAL TACTICS & HYBRID THREAT ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_UNCONVENTIONAL_THREATS...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">THREAT_INTEL_FAILURE: {error}</div>}

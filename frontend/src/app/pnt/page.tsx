@@ -16,10 +16,10 @@ interface PNTSystem {
 }
 
 export default function PNTPage() {
-  const { data: systems, loading, error } = useApiData<PNTSystem[]>('/api/pnt', []);
+  const { data: systems, loading, error, apiError, isDemoData } = useApiData<PNTSystem[]>('/api/pnt', []);
 
   return (
-    <PageWrapper title="PNT RESILIENCE & GNSS" subtitle="POSITIONING // NAVIGATION // TIMING // SPECTRUM DENIAL COUNTERMEASURES">
+    <PageWrapper title="PNT RESILIENCE & GNSS" subtitle="POSITIONING // NAVIGATION // TIMING // SPECTRUM DENIAL COUNTERMEASURES" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-blue-400 animate-pulse font-mono py-2 uppercase text-[10px]">VERIFYING_GNSS_SIGNAL_INTEGRITY...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">PNT_LINK_FAILURE: {error}</div>}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import IntelReport from '@/components/IntelReport';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -102,7 +103,7 @@ const BADGE_COLORS = {
 
 export default function ReportsPage() {
   const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
-  const { data: reports, loading, error } = useApiData('/api/scenarios', FALLBACK_REPORTS);
+  const { data: reports, loading, error, apiError, isDemoData } = useApiData('/api/scenarios', FALLBACK_REPORTS);
   const allReports = reports ?? FALLBACK_REPORTS;
 
   const selectedReport = allReports.find(r => r.id === selectedReportId);
@@ -124,7 +125,7 @@ export default function ReportsPage() {
         </div>
       </div>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="flex-1 overflow-hidden flex relative">
         {/* Left Side: Document List Grid */}

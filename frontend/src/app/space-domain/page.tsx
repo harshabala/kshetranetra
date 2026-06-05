@@ -19,7 +19,7 @@ interface Satellite {
 }
 
 export default function SpaceDomainPage() {
-  const { data: satellites, loading, error } = useApiData<Satellite[]>('/api/satellites', []);
+  const { data: satellites, loading, error, apiError, isDemoData } = useApiData<Satellite[]>('/api/satellites', []);
 
   const orbitStats = (satellites || []).reduce((acc: any, s) => {
     acc[s.orbit] = (acc[s.orbit] || 0) + 1;
@@ -27,7 +27,7 @@ export default function SpaceDomainPage() {
   }, {});
 
   return (
-    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="ORBITAL ORDER OF BATTLE // SIGINT & IMINT CONSTELLATION TRACKING">
+    <PageWrapper title="SPACE DOMAIN AWARENESS" subtitle="ORBITAL ORDER OF BATTLE // SIGINT & IMINT CONSTELLATION TRACKING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-cyan-400 animate-pulse font-mono py-2 uppercase text-[10px]">REFINING_EPHEMERIS_DATA...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">SPACE_UPLINK_FAILURE: {error}</div>}

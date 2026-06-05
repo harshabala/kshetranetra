@@ -34,13 +34,13 @@ const FALLBACK_DATA = [
 ];
 
 export default function DiplomacyPage() {
-  const { data: relations, loading, error } = useApiData<any[]>('/api/diplomacy', FALLBACK_DATA);
+  const { data: relations, loading, error, apiError, isDemoData } = useApiData<any[]>('/api/diplomacy', FALLBACK_DATA);
 
   const alliedCount = useMemo(() => (relations || []).filter((r) => r.status === 'allied').length, [relations]);
   const hostileCount = useMemo(() => (relations || []).filter((r) => r.status === 'hostile' || r.status === 'at_war').length, [relations]);
 
   return (
-    <PageWrapper title="DIPLOMATIC RELATIONS MATRIX" subtitle="BILATERAL RELATIONSHIP STATUS, TREATIES, AND KEY STRATEGIC ISSUES">
+    <PageWrapper title="DIPLOMATIC RELATIONS MATRIX" subtitle="BILATERAL RELATIONSHIP STATUS, TREATIES, AND KEY STRATEGIC ISSUES" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_DIPLOMATIC_CABLES...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4">DECRYPTION_FAILED: {error}</div>}
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import FutureWarfareBrief from '@/components/FutureWarfareBrief';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -61,7 +62,7 @@ export default function FuturePage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] p-8 font-mono">
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 text-white">
         <header className="border-b border-white/20 pb-4 flex justify-between items-end">
           <div>

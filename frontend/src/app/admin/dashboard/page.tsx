@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -18,13 +19,13 @@ const FALLBACK_DATA = {
 };
 
 export default function AdminDashboard() {
-  const { data, loading, error } = useApiData('/api/admin/dashboard', FALLBACK_DATA);
+  const { data, loading, error, apiError, isDemoData } = useApiData('/api/admin/dashboard', FALLBACK_DATA);
 
   return (
-    <PageWrapper title="ADMIN CENTRAL" subtitle="SYSTEM OPERATIONS & SIMULATION GOVERNANCE">
+    <PageWrapper title="ADMIN CENTRAL" subtitle="SYSTEM OPERATIONS & SIMULATION GOVERNANCE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {(data?.stats ?? FALLBACK_DATA.stats).map(s => (
             <div key={s.label} className="hud-panel p-6 border border-white/5 bg-black/40">

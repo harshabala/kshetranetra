@@ -19,10 +19,10 @@ interface IntelligenceAgency {
 const FLAG: Record<string, string> = { USA: '🇺🇸', RUS: '🇷🇺', CHN: '🇨🇳', ISR: '🇮🇱', FRA: '🇫🇷', IND: '🇮🇳', GBR: '🇬🇧', DEU: '🇩🇪', PAK: '🇵🇰', IRN: '🇮🇷', AUS: '🇦🇺', KOR: '🇰🇷' };
 
 export default function IntelAgenciesPage() {
-  const { data: agencies, loading, error } = useApiData<IntelligenceAgency[]>('/api/intel-agencies', []);
+  const { data: agencies, loading, error, apiError, isDemoData } = useApiData<IntelligenceAgency[]>('/api/intel-agencies', []);
 
   return (
-    <PageWrapper title="INTELLIGENCE AGENCIES" subtitle="GLOBAL ESPIONAGE NETWORKS // COVERT ACTION // HUMAN INTELLIGENCE (HUMINT) PROFILES">
+    <PageWrapper title="INTELLIGENCE AGENCIES" subtitle="GLOBAL ESPIONAGE NETWORKS // COVERT ACTION // HUMAN INTELLIGENCE (HUMINT) PROFILES" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-orange-400 animate-pulse font-mono py-2 uppercase text-[10px]">DE-ANONYMIZING_OPERATIONAL_ASSETS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}

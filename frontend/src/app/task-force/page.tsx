@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatApiError } from '@/lib/api-errors';
 import NavalTaskForce from '@/components/NavalTaskForce';
 import { useApiData } from '@/hooks/useApiData';
 
@@ -57,13 +58,13 @@ const FALLBACK_TASK_FORCES = [
 
 export default function TaskForcePage() {
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const { data: taskForces, loading, error } = useApiData('/api/units', FALLBACK_TASK_FORCES);
+  const { data: taskForces, loading, error, apiError, isDemoData } = useApiData('/api/units', FALLBACK_TASK_FORCES);
   const forces = taskForces ?? FALLBACK_TASK_FORCES;
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         NAVAL TASK FORCE COMPOSER
       </h1>

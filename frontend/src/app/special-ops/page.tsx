@@ -24,7 +24,7 @@ interface SOFUnit {
 }
 
 export default function SpecialOpsPage() {
-  const { data: sofUnits, loading, error } = useApiData<SOFUnit[]>('/api/special-forces', []);
+  const { data: sofUnits, loading, error, apiError, isDemoData } = useApiData<SOFUnit[]>('/api/special-forces', []);
 
   const totalUnits = sofUnits?.length || 0;
   
@@ -41,7 +41,7 @@ export default function SpecialOpsPage() {
   }, [sofUnits]);
 
   return (
-    <PageWrapper title="SPECIAL OPERATIONS FORCES" subtitle="ELITE UNITS // CAPABILITIES, OPERATIONS, AND EQUIPMENT MONITOR">
+    <PageWrapper title="SPECIAL OPERATIONS FORCES" subtitle="ELITE UNITS // CAPABILITIES, OPERATIONS, AND EQUIPMENT MONITOR" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-xs px-1">DECRYPTING_OPERATIONAL_FILES...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">SECURITY_BREACH: {error}</div>}

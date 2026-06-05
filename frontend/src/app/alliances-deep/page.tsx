@@ -28,13 +28,13 @@ const INTEGRITY_COLOR: Record<string, string> = {
 };
 
 export default function AlliancesDeepPage() {
-  const { data: alliances, loading, error } = useApiData<Alliance[]>('/api/alliances-data', []);
+  const { data: alliances, loading, error, apiError, isDemoData } = useApiData<Alliance[]>('/api/alliances-data', []);
   const [selected, setSelected] = useState<string | null>(null);
 
   const selectedAlliance = alliances?.find(a => a.alliance_id === selected) || null;
 
   return (
-    <PageWrapper title="GLOBAL ALLIANCE NETWORKS" subtitle="MULTILATERAL SECURITY PACTS // STRUCTURAL INTEGRITY // COMBINED POWER ASSESSMENT">
+    <PageWrapper title="GLOBAL ALLIANCE NETWORKS" subtitle="MULTILATERAL SECURITY PACTS // STRUCTURAL INTEGRITY // COMBINED POWER ASSESSMENT" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-yellow-400 animate-pulse font-mono text-[10px] uppercase py-2">MAPPING_ALLIANCE_ARCHITECTURES...</div>}
         {error && <div className="text-red-500 font-mono text-[10px] uppercase py-2">ALLIANCE_FEED_DOWN: {error}</div>}

@@ -31,7 +31,7 @@ const FLAG: Record<string, string> = {
 };
 
 export default function DroneSwarmPage() {
-  const { data: drones, loading, error } = useApiData<Drone[]>('/api/uavs', []);
+  const { data: drones, loading, error, apiError, isDemoData } = useApiData<Drone[]>('/api/uavs', []);
   const [filterType, setFilterType] = useState('');
   const [selectedDroneName, setSelectedDroneName] = useState<string | null>(null);
 
@@ -50,7 +50,7 @@ export default function DroneSwarmPage() {
   }, [drones]);
 
   return (
-    <PageWrapper title="UNMANNED COMBAT SYSTEMS" subtitle="GLOBAL DRONE ARSENALS // UCAVs, ISR, LOITERING MUNITIONS & STEALTH SYSTEMS">
+    <PageWrapper title="UNMANNED COMBAT SYSTEMS" subtitle="GLOBAL DRONE ARSENALS // UCAVs, ISR, LOITERING MUNITIONS & STEALTH SYSTEMS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">CALIBRATING_DRONE_NETWORK...</div>}
         {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">UAV_COMM_FAILURE: {error}</div>}

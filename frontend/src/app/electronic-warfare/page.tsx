@@ -17,10 +17,10 @@ interface EWSystem {
 }
 
 export default function ElectronicWarfarePage() {
-  const { data: systems, loading, error } = useApiData<EWSystem[]>('/api/ew', []);
+  const { data: systems, loading, error, apiError, isDemoData } = useApiData<EWSystem[]>('/api/ew', []);
 
   return (
-    <PageWrapper title="ELECTRONIC WARFARE SYSTEMS" subtitle="SPECTRUM DOMINANCE // SIGNAL INTERDICTION // NON-KINETIC EFFECTS">
+    <PageWrapper title="ELECTRONIC WARFARE SYSTEMS" subtitle="SPECTRUM DOMINANCE // SIGNAL INTERDICTION // NON-KINETIC EFFECTS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-[#ffbf00] animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_SPECTRUM_INTERFERENCE...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">EW_LINK_FAILURE: {error}</div>}
