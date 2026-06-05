@@ -1,0 +1,48 @@
+from uuid import UUID
+
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+from app.models.scenario import Scenario
+from app.models.simulation import SimulationRun
+from app.models.user import User
+
+
+def check_scenario_ownership(scenario: Scenario, user: User) -> None:
+    """Ensure the user may access this scenario (admins bypass)."""
+    if user.role == "admin":
+        return
+    if scenario.user_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Scenario has no owner; access denied",
+        )
+    if str(scenario.user_id) != str(user.id):
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized to access this scenario",
+        )
+
+
+def check_run_ownership(run: SimulationRun, user: User, db: Session) -> None:
+    """Ensure the user may access this run via its parent scenario."""
+    scenario = db.get(Scenario, run.scenario_id)
+    if not scenario:
+        raise HTTPException(status_code=404, detail="Scenario not found")
+    check_scenario_ownership(scenario, user)
+
+
+def get_owned_scenario(scenario_id: UUID, user: User, db: Session) -> Scenario:
+    scenario = db.get(Scenario, scenario_id)
+    if not scenario:
+        raise HTTPException(status_code=404, detail="Scenario not found")
+    check_scenario_ownership(scenario, user)
+    return scenario
+
+
+def get_owned_run(run_id: UUID, user: User, db: Session) -> SimulationRun:
+    run = db.get(SimulationRun, run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Run not found")
+    check_run_ownership(run, user, db)
+    return run

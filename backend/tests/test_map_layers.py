@@ -12,7 +12,7 @@ from app.models.simulation import SimulationRun
 client = TestClient(app)
 
 
-def _create_layer_fixture():
+def _create_layer_fixture(user_id=None):
     """Create a scenario, run, country, and map layer records for testing."""
     db = SessionLocal()
     try:
@@ -27,6 +27,7 @@ def _create_layer_fixture():
         scenario = Scenario(
             prompt_text="Map layer test scenario",
             status="complete",
+            user_id=user_id,
             time_resolution="day",
             world_state_snapshot={
                 "actors": [],
@@ -118,10 +119,12 @@ def _create_layer_fixture():
         db.close()
 
 
-def test_get_all_layers_grouped_by_step():
-    run_id, country_id = _create_layer_fixture()
+def test_get_all_layers_grouped_by_step(auth_user):
+    run_id, country_id = _create_layer_fixture(auth_user["user_id"])
 
-    response = client.get(f"/api/runs/{run_id}/layers")
+    response = client.get(
+        f"/api/runs/{run_id}/layers", headers=auth_user["headers"]
+    )
 
     assert response.status_code == 200
     data = response.json()
@@ -148,10 +151,12 @@ def test_get_all_layers_grouped_by_step():
     assert data[1]["air_defense_zones"][0]["system_name"] == "S-400"
 
 
-def test_get_layers_by_step():
-    run_id, _ = _create_layer_fixture()
+def test_get_layers_by_step(auth_user):
+    run_id, _ = _create_layer_fixture(auth_user["user_id"])
 
-    response = client.get(f"/api/runs/{run_id}/layers/1")
+    response = client.get(
+        f"/api/runs/{run_id}/layers/1", headers=auth_user["headers"]
+    )
 
     assert response.status_code == 200
     data = response.json()
@@ -161,16 +166,20 @@ def test_get_layers_by_step():
     assert len(data["air_defense_zones"]) == 0
 
 
-def test_get_layers_nonexistent_run():
+def test_get_layers_nonexistent_run(auth_user):
     fake_id = "00000000-0000-0000-0000-000000000000"
-    response = client.get(f"/api/runs/{fake_id}/layers")
+    response = client.get(
+        f"/api/runs/{fake_id}/layers", headers=auth_user["headers"]
+    )
     assert response.status_code == 404
 
 
-def test_get_layers_empty_step():
-    run_id, _ = _create_layer_fixture()
+def test_get_layers_empty_step(auth_user):
+    run_id, _ = _create_layer_fixture(auth_user["user_id"])
 
-    response = client.get(f"/api/runs/{run_id}/layers/999")
+    response = client.get(
+        f"/api/runs/{run_id}/layers/999", headers=auth_user["headers"]
+    )
 
     assert response.status_code == 200
     data = response.json()

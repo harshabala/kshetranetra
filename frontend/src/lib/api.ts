@@ -27,9 +27,11 @@ export async function fetchApi<T>(
   options: RequestInit = {}
 ): Promise<T> {
   try {
+    const token = AuthManager.getToken();
     const res = await fetch(`${API_BASE}${endpoint}`, {
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
       cache: 'no-store',

@@ -9,10 +9,17 @@ from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
 
 
-def _seed_run(db):
+def _seed_run(db, user_id):
     """Create a scenario + run and return the run id."""
     scenario_id = uuid.uuid4()
-    db.add(Scenario(id=scenario_id, prompt_text="test scenario", status="complete"))
+    db.add(
+        Scenario(
+            id=scenario_id,
+            prompt_text="test scenario",
+            status="complete",
+            user_id=user_id,
+        )
+    )
     db.flush()
     run_id = uuid.uuid4()
     db.add(SimulationRun(id=run_id, scenario_id=scenario_id, run_number=1))
@@ -20,8 +27,8 @@ def _seed_run(db):
     return run_id
 
 
-def test_create_annotation(db):
-    run_id = _seed_run(db)
+def test_create_annotation(db, auth_user):
+    run_id = _seed_run(db, auth_user["user_id"])
 
     client = TestClient(app)
     app.dependency_overrides[get_db] = lambda: db
@@ -35,6 +42,7 @@ def test_create_annotation(db):
             "content": "Something notable here",
             "type": "warning",
         },
+        headers=auth_user["headers"],
     )
     assert response.status_code == 201
     data = response.json()
@@ -46,18 +54,27 @@ def test_create_annotation(db):
     app.dependency_overrides.clear()
 
 
-def test_list_annotations(db):
-    run_id = _seed_run(db)
+def test_list_annotations(db, auth_user):
+    run_id = _seed_run(db, auth_user["user_id"])
 
-    # Seed two annotations directly
-    db.add(MapAnnotation(run_id=run_id, latitude=10.0, longitude=20.0, title="A", content="first"))
-    db.add(MapAnnotation(run_id=run_id, latitude=11.0, longitude=21.0, title="B", content="second"))
+    db.add(
+        MapAnnotation(
+            run_id=run_id, latitude=10.0, longitude=20.0, title="A", content="first"
+        )
+    )
+    db.add(
+        MapAnnotation(
+            run_id=run_id, latitude=11.0, longitude=21.0, title="B", content="second"
+        )
+    )
     db.flush()
 
     client = TestClient(app)
     app.dependency_overrides[get_db] = lambda: db
 
-    response = client.get(f"/api/runs/{run_id}/annotations")
+    response = client.get(
+        f"/api/runs/{run_id}/annotations", headers=auth_user["headers"]
+    )
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 2
@@ -67,10 +84,12 @@ def test_list_annotations(db):
     app.dependency_overrides.clear()
 
 
-def test_delete_annotation(db):
-    run_id = _seed_run(db)
+def test_delete_annotation(db, auth_user):
+    run_id = _seed_run(db, auth_user["user_id"])
 
-    annotation = MapAnnotation(run_id=run_id, latitude=10.0, longitude=20.0, title="Del", content="to delete")
+    annotation = MapAnnotation(
+        run_id=run_id, latitude=10.0, longitude=20.0, title="Del", content="to delete"
+    )
     db.add(annotation)
     db.flush()
     annotation_id = annotation.id
@@ -78,11 +97,14 @@ def test_delete_annotation(db):
     client = TestClient(app)
     app.dependency_overrides[get_db] = lambda: db
 
-    response = client.delete(f"/api/annotations/{annotation_id}")
+    response = client.delete(
+        f"/api/annotations/{annotation_id}", headers=auth_user["headers"]
+    )
     assert response.status_code == 204
 
-    # Verify it's gone
-    response = client.get(f"/api/runs/{run_id}/annotations")
+    response = client.get(
+        f"/api/runs/{run_id}/annotations", headers=auth_user["headers"]
+    )
     assert response.status_code == 200
     assert len(response.json()) == 0
 

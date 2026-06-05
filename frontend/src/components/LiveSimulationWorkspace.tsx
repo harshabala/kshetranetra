@@ -12,7 +12,8 @@ import {
   cloneScenario, 
   fetchRuns, 
   sendChatToRun, 
-  downloadReport 
+  downloadReport,
+  getLlmSettings,
 } from '@/lib/api';
 import { AuthManager } from '@/lib/auth';
 import type { SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
@@ -90,6 +91,7 @@ function PromptHero({
   error,
   showToast,
   launchSimulation,
+  isSimulationEngineReady,
 }: {
   prompt: string;
   setPrompt: (p: string) => void;
@@ -97,6 +99,7 @@ function PromptHero({
   error: string | null;
   showToast: (msg: string, kind?: 'success' | 'error' | 'info', ms?: number) => void;
   launchSimulation: () => void;
+  isSimulationEngineReady: boolean;
 }) {
   const QUICK_PROMPTS = [
     "China initiates a naval blockade of Taiwan. US Pacific Fleet intervenes; Japan declares emergency.",
@@ -140,6 +143,25 @@ function PromptHero({
             {isCreating ? 'INITIALIZING THEATER...' : 'LAUNCH LIVE SIMULATION'}
           </button>
         </div>
+
+        {/* sdd-3: Prominent, beautiful, non-blocking status when LLM key is not yet configured */}
+        {!isSimulationEngineReady && (
+          <div className="mt-4 p-4 rounded-2xl border border-[#c9983a]/30 bg-[#c9983a]/5 text-sm">
+            <div className="flex items-start gap-3">
+              <div className="text-[#c9983a] font-bold mt-0.5">⚡</div>
+              <div className="flex-1">
+                <div className="font-semibold text-[#c9983a]">Simulation Engine not configured yet</div>
+                <div className="text-white/70 mt-1 text-[13px]">
+                  The full live experience (enrichment → tactical map → AI analyst + forking) requires a Claude or OpenAI key. 
+                  Everything else is fully built and ready.
+                </div>
+                <a href="/docs/LLM_SETUP.md" className="inline-block mt-2 text-xs text-[#c9983a] underline hover:no-underline">
+                  Open setup guide → Add key when ready
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="mt-4 text-[#ff0040] text-sm font-mono border border-[#ff0040]/30 bg-[#ff0040]/5 p-3 rounded">
@@ -336,6 +358,17 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   const [isAuthed, setIsAuthed] = useState<boolean>(false);
   const [authChecked, setAuthChecked] = useState(false);
 
+  // sdd-3: Simulation Engine readiness (user will add real LLM key later)
+  // When false, we show beautiful, helpful "not configured" states instead of hard failures.
+  const [isSimulationEngineReady, setIsSimulationEngineReady] = useState(true);
+
+  useEffect(() => {
+    if (!isAuthed) return;
+    getLlmSettings()
+      .then((s) => setIsSimulationEngineReady(s.api_key_set))
+      .catch(() => setIsSimulationEngineReady(false));
+  }, [isAuthed]);
+
   const { messages, isConnected, send } = useWebSocket(scenarioId);
   const sim = useSimulation(messages);
 
@@ -396,6 +429,14 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       return;
     }
 
+    if (!isSimulationEngineReady) {
+      showToast(
+        'LLM key not configured — launch may fail at enrichment. See docs/LLM_SETUP.md.',
+        'info',
+        5000,
+      );
+    }
+
     setIsCreating(true);
     setError(null);
     setScenarioId(null);
@@ -413,7 +454,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     } finally {
       setIsCreating(false);
     }
-  }, [prompt, isAuthed, showToast]);
+  }, [prompt, isAuthed, showToast, isSimulationEngineReady]);
 
   // Send start command when user clicks Begin in MissionBriefing
   // Immediately discover the freshly-created run for chat + live map layers during simulation
@@ -572,6 +613,14 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
               {isConnected ? 'SECURE LINK' : 'LINK PENDING'}
             </div>
 
+            {/* sdd-3: LLM / Simulation Engine status (visible at all times) */}
+            <div 
+              className="pl-3 border-l border-white/10 text-[9px] tracking-widest text-[#c9983a]/70" 
+              title="Configure via LLM_PROVIDER + LLM_API_KEY in backend .env (see docs/LLM_SETUP.md). Claude recommended for best simulation quality."
+            >
+              SIM ENGINE: {isSimulationEngineReady ? 'READY' : 'KEY REQUIRED'}
+            </div>
+
             {/* Session Controls in top bar (always visible when active) */}
             {scenarioId && (
               <div className="flex items-center gap-2 pl-4 border-l border-white/10">
@@ -641,6 +690,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
           error={error}
           showToast={showToast}
           launchSimulation={launchSimulation}
+          isSimulationEngineReady={isSimulationEngineReady}
         />
       )}
 

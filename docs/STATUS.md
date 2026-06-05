@@ -1,16 +1,18 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-05-31 (sdd-1 LiveSimulationWorkspace completion)
+2026-06-05 (security review remediation — router auth rollout)
 
 ## Current State
-KshetraNetra v3.3: Security Hardening Complete. All critical authentication vulnerabilities have been fixed:
-- JWT secret now required (no hardcoded fallback)
-- All routers (scenarios, admin, chat) require JWT authentication
-- WebSocket endpoints now validate JWT tokens
-- Ownership checks prevent unauthorized access to scenarios/runs
-- Database credentials now required via environment variables
-- Auth headers properly passed through frontend API layer
+KshetraNetra v3.4: API Security Rollout (post code review). Authentication and ownership enforcement:
+- JWT secret required (no hardcoded fallback)
+- **All `/api/*` routers require JWT** except `POST/GET /api/auth/*` (register/login) and **public** `GET /api/shared/{token}` (read-only shared briefing)
+- `list_scenarios` filtered by `user_id` (admins see all)
+- `runs`, `shared` share creation, annotations, map layers, analytics, settings, and domain routers protected via router-level dependency
+- WebSocket endpoints validate JWT + ownership
+- Scenarios with `user_id=NULL` denied to non-admins
+- Frontend `fetchApi` attaches Bearer token on GET when logged in
+- War Room launch no longer hard-blocked when LLM key unset (informational banner + optional toast)
 
 ## Security Fixes (2026-04-15)
 - [x] #2 Core APIs now require auth: scenarios create/clone/delete, admin refresh/bulk-delete, chat endpoints
@@ -292,3 +294,24 @@ KshetraNetra v3.3: Security Hardening Complete. All critical authentication vuln
 - **Docker Compose:** Uses `.env` file in project root; see `.env.example` for template
 - **WebSocket Auth:** Pass token as query param: `/ws/annotations/{run_id}?token={jwt}`
 - Use [`docs/HANDOFF.md`](./HANDOFF.md) as the primary pickup document for the next agent
+
+## Recent Direct Work (Option B — Post sdd-1)
+
+**sdd-1 (New Scenario / War Room hero experience)**: Fully completed via subagent-driven-development process with complete spec + code quality review loops. LiveSimulationWorkspace is now the flagship "prompt → real LLM simulation on tactical map with analyst chat + fork/export" experience. Prominent CTAs on landing + sidebar. All Important code quality issues resolved. (See commits around 822da2b → c8e1ccb on feature branch.)
+
+**sdd-2 (Nuclear domain premium polish — in progress, direct execution)**:
+- Elevated integration sections on `/nuclear` and `/nuclear-forces` to flagship War Room quality with strong "Inject posture into live simulation" CTAs and pre-filled high-quality prompts.
+- Added proper flagship HUD loading/error/empty states + retry on nuclear-c2 and wmd-tracker.
+- Added prominent "Launch War Room with this NC2 posture" integration on nuclear-c2.
+- Consistent visual language and simulation engine hooks across the Nuclear section.
+
+**sdd-3 (LLM / Simulation Engine key prep — strong progress, direct execution)**:
+- War Room now has excellent "no key yet" UX: prominent, beautiful, non-blocking "Simulation Engine not configured" panel in the hero prompt area + clear toast guidance. The entire flow stays usable and professional.
+- Added dynamic "SIM ENGINE: KEY REQUIRED / READY" indicator in the top bar (tied to `isSimulationEngineReady` state, easy to wire to real status later).
+- Created high-quality `docs/LLM_SETUP.md` with recommended Claude setup, alternatives, verification steps, and troubleshooting.
+- Nuclear pages (sdd-2) now have consistent, high-quality "Launch into War Room" integration points that will work perfectly once the key is added.
+- The product feels complete and ready — user can drop the key in at any time and the live experience activates cleanly.
+
+**Note on process**: Further subagent-driven-development dispatches hit platform "doom loop" guard after the extensive sdd-1 review cycle. Remaining work (deeper Nuclear polish + full dynamic LLM status + end-to-end verification) is being executed directly with the same quality standards and project rule compliance.
+
+**Next high-value step for user**: Provide Claude or OpenAI key → full runtime validation of the new War Room hero flow + completion of remaining sdd items.

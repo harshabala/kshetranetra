@@ -5,7 +5,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import get_owned_run
 from app.models.scenario import Scenario
+from app.models.user import User
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.schemas.simulation import ShareResponse, SharedBriefingResponse
 from app.services.playback import serialize_simulation_event
@@ -14,10 +17,12 @@ router = APIRouter(tags=["shared"])
 
 
 @router.post("/runs/{run_id}/share", response_model=ShareResponse)
-def share_run(run_id: UUID, db: Session = Depends(get_db)):
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+def share_run(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    run = get_owned_run(run_id, current_user, db)
 
     if run.share_token:
         return ShareResponse(share_url=f"/shared/{run.share_token}")

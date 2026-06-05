@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import check_run_ownership
 from app.models.chat import ChatMessage
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
@@ -15,18 +16,6 @@ from app.services.playback import build_step_payloads
 from app.services.research_agent import ResearchAgent
 
 router = APIRouter(tags=["chat"])
-
-
-def _check_run_ownership(run: SimulationRun, user: User, db: Session) -> None:
-    scenario = db.get(Scenario, run.scenario_id)
-    if not scenario:
-        raise HTTPException(status_code=404, detail="Scenario not found")
-    if (
-        scenario.user_id
-        and str(scenario.user_id) != str(user.id)
-        and user.role != "admin"
-    ):
-        raise HTTPException(status_code=403, detail="Not authorized to access this run")
 
 
 @router.post("/runs/{run_id}/chat", response_model=ChatReply)
@@ -39,7 +28,7 @@ def chat_with_simulation(
     run = db.get(SimulationRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail="Run not found")
-    _check_run_ownership(run, current_user, db)
+    check_run_ownership(run, current_user, db)
 
     scenario = db.get(Scenario, run.scenario_id)
     world_state = scenario.world_state_snapshot or {}
@@ -121,7 +110,7 @@ def get_chat_history(
     run = db.get(SimulationRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail="Run not found")
-    _check_run_ownership(run, current_user, db)
+    check_run_ownership(run, current_user, db)
 
     messages = (
         db.query(ChatMessage)

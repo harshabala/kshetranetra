@@ -134,21 +134,21 @@ def _count_by_id(db, model, id_col, ids):
 class TestBulkDeleteBasic:
     """Test basic deletion of scenarios with no related data."""
 
-    def test_delete_single_scenario(self):
+    def test_delete_single_scenario(self, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
             db.commit()
             sid = s.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(Scenario).filter(Scenario.id == sid).count() == 0
         finally:
             db.close()
 
-    def test_delete_multiple_scenarios(self):
+    def test_delete_multiple_scenarios(self, admin_headers):
         db = SessionLocal()
         try:
             s1 = _make_scenario(db)
@@ -156,7 +156,7 @@ class TestBulkDeleteBasic:
             db.commit()
             ids = [str(s1.id), str(s2.id)]
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": ids})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": ids})
             assert resp.status_code == 204
 
             assert _count_by_id(db, Scenario, Scenario.id, [s1.id, s2.id]) == 0
@@ -167,7 +167,7 @@ class TestBulkDeleteBasic:
 class TestBulkDeleteCascadeRunsEventsChat:
     """Test cascade deletion with runs, events, and chat messages."""
 
-    def test_deletes_runs_and_events(self):
+    def test_deletes_runs_and_events(self, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -176,7 +176,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
             db.commit()
             sid, rid, eid = s.id, r.id, e.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(Scenario).filter(Scenario.id == sid).count() == 0
@@ -185,7 +185,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
         finally:
             db.close()
 
-    def test_deletes_chat_messages(self):
+    def test_deletes_chat_messages(self, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -194,14 +194,14 @@ class TestBulkDeleteCascadeRunsEventsChat:
             db.commit()
             sid, rid, mid = s.id, r.id, m.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(ChatMessage).filter(ChatMessage.id == mid).count() == 0
         finally:
             db.close()
 
-    def test_deletes_user_notes_by_scenario(self):
+    def test_deletes_user_notes_by_scenario(self, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -209,14 +209,14 @@ class TestBulkDeleteCascadeRunsEventsChat:
             db.commit()
             sid, nid = s.id, n.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(UserNote).filter(UserNote.id == nid).count() == 0
         finally:
             db.close()
 
-    def test_deletes_user_notes_by_run(self):
+    def test_deletes_user_notes_by_run(self, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -225,7 +225,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
             db.commit()
             sid, nid = s.id, n.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(UserNote).filter(UserNote.id == nid).count() == 0
@@ -236,7 +236,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
 class TestBulkDeleteMapAnnotations:
     """Test cascade deletion with map annotations -- the original bug case."""
 
-    def test_deletes_annotations_before_runs(self):
+    def test_deletes_annotations_before_runs(self, admin_headers):
         """This is the exact bug: MapAnnotation has FK to simulation_runs.id.
         Without deleting annotations first, deleting the run causes IntegrityError."""
         db = SessionLocal()
@@ -247,7 +247,7 @@ class TestBulkDeleteMapAnnotations:
             db.commit()
             sid, rid, aid = s.id, r.id, a.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(MapAnnotation).filter(MapAnnotation.id == aid).count() == 0
@@ -256,7 +256,7 @@ class TestBulkDeleteMapAnnotations:
         finally:
             db.close()
 
-    def test_deletes_multiple_annotations_per_run(self):
+    def test_deletes_multiple_annotations_per_run(self, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -268,7 +268,7 @@ class TestBulkDeleteMapAnnotations:
             sid = s.id
             ann_ids = [a1.id, a2.id, a3.id]
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert _count_by_id(db, MapAnnotation, MapAnnotation.id, ann_ids) == 0
@@ -279,7 +279,7 @@ class TestBulkDeleteMapAnnotations:
 class TestBulkDeleteMapLayers:
     """Test cascade deletion with force positions, supply lines, air defense zones."""
 
-    def test_deletes_force_positions(self):
+    def test_deletes_force_positions(self, admin_headers):
         db = SessionLocal()
         try:
             country_id = uuid.uuid4()
@@ -289,14 +289,14 @@ class TestBulkDeleteMapLayers:
             db.commit()
             sid, fpid = s.id, fp.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(ForcePosition).filter(ForcePosition.id == fpid).count() == 0
         finally:
             db.close()
 
-    def test_deletes_supply_lines(self):
+    def test_deletes_supply_lines(self, admin_headers):
         db = SessionLocal()
         try:
             country_id = uuid.uuid4()
@@ -306,14 +306,14 @@ class TestBulkDeleteMapLayers:
             db.commit()
             sid, slid = s.id, sl.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(SupplyLine).filter(SupplyLine.id == slid).count() == 0
         finally:
             db.close()
 
-    def test_deletes_air_defense_zones(self):
+    def test_deletes_air_defense_zones(self, admin_headers):
         db = SessionLocal()
         try:
             country_id = uuid.uuid4()
@@ -323,14 +323,14 @@ class TestBulkDeleteMapLayers:
             db.commit()
             sid, adid = s.id, ad.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(AirDefenseZone).filter(AirDefenseZone.id == adid).count() == 0
         finally:
             db.close()
 
-    def test_deletes_all_map_layer_types_together(self):
+    def test_deletes_all_map_layer_types_together(self, admin_headers):
         """Full cascade: annotations, force positions, supply lines, air defense, events, chat."""
         db = SessionLocal()
         try:
@@ -360,7 +360,7 @@ class TestBulkDeleteMapLayers:
                 "run": r.id,
             }
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(sid)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204
 
             assert db.query(MapAnnotation).filter(MapAnnotation.id == all_ids["annotation"]).count() == 0
@@ -380,38 +380,38 @@ class TestBulkDeleteMapLayers:
 class TestBulkDeleteValidation:
     """Test input validation for the bulk-delete endpoint."""
 
-    def test_empty_list_returns_422(self):
-        resp = client.post(BULK_DELETE_URL, json={"scenario_ids": []})
+    def test_empty_list_returns_422(self, admin_headers):
+        resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": []})
         assert resp.status_code == 422
 
-    def test_over_100_items_returns_422(self):
+    def test_over_100_items_returns_422(self, admin_headers):
         ids = [str(uuid.uuid4()) for _ in range(101)]
-        resp = client.post(BULK_DELETE_URL, json={"scenario_ids": ids})
+        resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": ids})
         assert resp.status_code == 422
 
-    def test_exactly_100_items_succeeds(self):
+    def test_exactly_100_items_succeeds(self, admin_headers):
         ids = [str(uuid.uuid4()) for _ in range(100)]
-        resp = client.post(BULK_DELETE_URL, json={"scenario_ids": ids})
+        resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": ids})
         assert resp.status_code == 204
 
-    def test_missing_field_returns_422(self):
-        resp = client.post(BULK_DELETE_URL, json={})
+    def test_missing_field_returns_422(self, admin_headers):
+        resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={})
         assert resp.status_code == 422
 
-    def test_invalid_uuid_returns_422(self):
-        resp = client.post(BULK_DELETE_URL, json={"scenario_ids": ["not-a-uuid"]})
+    def test_invalid_uuid_returns_422(self, admin_headers):
+        resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": ["not-a-uuid"]})
         assert resp.status_code == 422
 
 
 class TestBulkDeleteNonExistent:
     """Test deletion of non-existent scenario IDs."""
 
-    def test_nonexistent_ids_succeed_silently(self):
+    def test_nonexistent_ids_succeed_silently(self, admin_headers):
         fake_ids = [str(uuid.uuid4()), str(uuid.uuid4())]
-        resp = client.post(BULK_DELETE_URL, json={"scenario_ids": fake_ids})
+        resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": fake_ids})
         assert resp.status_code == 204
 
-    def test_partial_existing_and_nonexistent(self):
+    def test_partial_existing_and_nonexistent(self, admin_headers):
         db = SessionLocal()
         try:
             s = _make_scenario(db)
@@ -438,7 +438,7 @@ class TestBulkDeleteNonExistent:
 class TestBulkDeleteIsolation:
     """Verify that deleting one scenario does not affect unrelated data."""
 
-    def test_unrelated_scenario_survives(self):
+    def test_unrelated_scenario_survives(self, admin_headers):
         db = SessionLocal()
         try:
             s1 = _make_scenario(db, prompt_text="to delete")
@@ -454,7 +454,7 @@ class TestBulkDeleteIsolation:
             s1id, s2id = s1.id, s2.id
             r2id, a2id, e2id = r2.id, a2.id, e2.id
 
-            resp = client.post(BULK_DELETE_URL, json={"scenario_ids": [str(s1id)]})
+            resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(s1id)]})
             assert resp.status_code == 204
 
             # s1 gone
@@ -467,6 +467,6 @@ class TestBulkDeleteIsolation:
             assert db.query(SimulationEvent).filter(SimulationEvent.id == e2id).count() == 1
 
             # Clean up s2
-            client.post(BULK_DELETE_URL, json={"scenario_ids": [str(s2id)]})
+            client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(s2id)]})
         finally:
             db.close()

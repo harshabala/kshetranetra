@@ -8,7 +8,10 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import get_owned_run
 from app.models.chat import ChatMessage
+from app.models.user import User
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.schemas.simulation import (
@@ -26,15 +29,15 @@ router = APIRouter(tags=["runs"])
 
 
 @router.get("/runs/compare", response_model=BranchComparisonResponse)
-def compare_runs(run_a: UUID, run_b: UUID, db: Session = Depends(get_db)):
+def compare_runs(
+    run_a: UUID,
+    run_b: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Compare two simulation runs side-by-side, showing shared and divergent events."""
-    run_a_obj = db.get(SimulationRun, run_a)
-    if not run_a_obj:
-        raise HTTPException(status_code=404, detail="Run A not found")
-
-    run_b_obj = db.get(SimulationRun, run_b)
-    if not run_b_obj:
-        raise HTTPException(status_code=404, detail="Run B not found")
+    run_a_obj = get_owned_run(run_a, current_user, db)
+    run_b_obj = get_owned_run(run_b, current_user, db)
 
     scenario_a = db.get(Scenario, run_a_obj.scenario_id)
     scenario_b = db.get(Scenario, run_b_obj.scenario_id)
@@ -140,11 +143,12 @@ def compare_runs(run_a: UUID, run_b: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/runs/{run_id}", response_model=RunResponse)
-def get_run(run_id: UUID, db: Session = Depends(get_db)):
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
-    return run
+def get_run(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_owned_run(run_id, current_user, db)
 
 
 @router.get("/runs/{run_id}/events", response_model=list[SimulationEventResponse])
@@ -154,7 +158,9 @@ def get_events(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
+    get_owned_run(run_id, current_user, db)
     events = (
         db.query(SimulationEvent)
         .filter(
@@ -169,10 +175,12 @@ def get_events(
 
 
 @router.get("/runs/{run_id}/report", response_model=ReportResponse)
-def export_run_report(run_id: UUID, db: Session = Depends(get_db)):
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+def export_run_report(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    run = get_owned_run(run_id, current_user, db)
 
     scenario = db.get(Scenario, run.scenario_id)
     if not scenario:
@@ -215,10 +223,12 @@ def export_run_report(run_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/runs/{run_id}/report/pdf")
-def export_run_report_pdf(run_id: UUID, db: Session = Depends(get_db)):
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+def export_run_report_pdf(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    run = get_owned_run(run_id, current_user, db)
 
     scenario = db.get(Scenario, run.scenario_id)
     if not scenario:
@@ -483,11 +493,13 @@ if (EVENTS.length > 0) {{ setTimeout(showNext, 500); }}
 
 
 @router.get("/runs/{run_id}/replay")
-def export_run_replay(run_id: UUID, db: Session = Depends(get_db)):
+def export_run_replay(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Export a self-contained HTML replay of a simulation run."""
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+    run = get_owned_run(run_id, current_user, db)
 
     scenario = db.get(Scenario, run.scenario_id)
     if not scenario:

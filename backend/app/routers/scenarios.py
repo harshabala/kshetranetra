@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import check_scenario_ownership, get_owned_scenario
 from app.models.changelog import ScenarioChangeLog
 from app.models.chat import ChatMessage, UserNote
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
@@ -17,17 +18,6 @@ from app.services.changelog import record_change
 from app.services.playback import build_step_payloads
 
 router = APIRouter(tags=["scenarios"])
-
-
-def _check_scenario_ownership(scenario: Scenario, user: User) -> None:
-    if (
-        scenario.user_id
-        and str(scenario.user_id) != str(user.id)
-        and user.role != "admin"
-    ):
-        raise HTTPException(
-            status_code=403, detail="Not authorized to access this scenario"
-        )
 
 
 @router.post("/scenarios", response_model=ScenarioResponse)
@@ -56,6 +46,8 @@ def list_scenarios(
     current_user: User = Depends(get_current_user),
 ):
     query = db.query(Scenario)
+    if current_user.role != "admin":
+        query = query.filter(Scenario.user_id == current_user.id)
     if status:
         query = query.filter(Scenario.status == status)
     return query.order_by(Scenario.created_at.desc()).offset(skip).limit(limit).all()
@@ -67,11 +59,7 @@ def get_scenario(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    scenario = db.get(Scenario, scenario_id)
-    if not scenario:
-        raise HTTPException(status_code=404, detail="Scenario not found")
-    _check_scenario_ownership(scenario, current_user)
-    return scenario
+    return get_owned_scenario(scenario_id, current_user, db)
 
 
 @router.get("/scenarios/{scenario_id}/difficulty")
@@ -83,7 +71,7 @@ def get_scenario_difficulty(
     scenario = db.get(Scenario, scenario_id)
     if not scenario:
         raise HTTPException(status_code=404, detail="Scenario not found")
-    _check_scenario_ownership(scenario, current_user)
+    check_scenario_ownership(scenario, current_user)
 
     from app.services.difficulty_analyzer import analyze_scenario_difficulty
 
@@ -102,7 +90,7 @@ def get_scenario_playback(
     scenario = db.get(Scenario, scenario_id)
     if not scenario:
         raise HTTPException(status_code=404, detail="Scenario not found")
-    _check_scenario_ownership(scenario, current_user)
+    check_scenario_ownership(scenario, current_user)
 
     run = (
         db.query(SimulationRun)
@@ -152,7 +140,7 @@ def clone_scenario(
     source = db.get(Scenario, scenario_id)
     if not source:
         raise HTTPException(status_code=404, detail="Scenario not found")
-    _check_scenario_ownership(source, current_user)
+    check_scenario_ownership(source, current_user)
 
     clone = Scenario(
         prompt_text=source.prompt_text,
@@ -191,7 +179,7 @@ def delete_scenario(
     scenario = db.get(Scenario, scenario_id)
     if not scenario:
         raise HTTPException(status_code=404, detail="Scenario not found")
-    _check_scenario_ownership(scenario, current_user)
+    check_scenario_ownership(scenario, current_user)
 
     # Collect all run IDs for this scenario
     run_ids = [

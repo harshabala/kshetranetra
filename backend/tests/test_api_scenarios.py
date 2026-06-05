@@ -11,8 +11,19 @@ def test_health():
     assert response.json()["status"] == "online"
 
 
-def test_create_scenario():
-    response = client.post("/api/scenarios", json={"prompt": "India vs China border war"})
+def test_create_scenario_requires_auth():
+    response = client.post(
+        "/api/scenarios", json={"prompt": "India vs China border war"}
+    )
+    assert response.status_code == 401
+
+
+def test_create_scenario(auth_headers):
+    response = client.post(
+        "/api/scenarios",
+        json={"prompt": "India vs China border war"},
+        headers=auth_headers,
+    )
     assert response.status_code == 200
     data = response.json()
     assert data["prompt_text"] == "India vs China border war"
@@ -20,18 +31,62 @@ def test_create_scenario():
     assert data["id"] is not None
 
 
-def test_list_scenarios():
+def test_list_scenarios_requires_auth():
     response = client.get("/api/scenarios")
+    assert response.status_code == 401
+
+
+def test_list_scenarios(auth_headers):
+    client.post(
+        "/api/scenarios",
+        json={"prompt": "First scenario"},
+        headers=auth_headers,
+    )
+    response = client.get("/api/scenarios", headers=auth_headers)
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+    assert len(response.json()) >= 1
 
 
-def test_clone_scenario():
-    create_resp = client.post("/api/scenarios", json={"prompt": "Taiwan strait blockade"})
+def test_list_scenarios_isolated_per_user(client):
+    user_a = client.post(
+        "/api/auth/register",
+        json={
+            "email": f"a-{__import__('uuid').uuid4().hex[:8]}@example.com",
+            "password": "testpassword123",
+        },
+    ).json()
+    user_b = client.post(
+        "/api/auth/register",
+        json={
+            "email": f"b-{__import__('uuid').uuid4().hex[:8]}@example.com",
+            "password": "testpassword123",
+        },
+    ).json()
+    headers_a = {"Authorization": f"Bearer {user_a['access_token']}"}
+    headers_b = {"Authorization": f"Bearer {user_b['access_token']}"}
+
+    client.post(
+        "/api/scenarios",
+        json={"prompt": "User A only"},
+        headers=headers_a,
+    )
+    list_b = client.get("/api/scenarios", headers=headers_b).json()
+    assert all(s["prompt_text"] != "User A only" for s in list_b)
+
+
+def test_clone_scenario(auth_headers):
+    create_resp = client.post(
+        "/api/scenarios",
+        json={"prompt": "Taiwan strait blockade"},
+        headers=auth_headers,
+    )
     assert create_resp.status_code == 200
     source = create_resp.json()
 
-    clone_resp = client.post(f"/api/scenarios/{source['id']}/clone")
+    clone_resp = client.post(
+        f"/api/scenarios/{source['id']}/clone", headers=auth_headers
+    )
     assert clone_resp.status_code == 200
     clone = clone_resp.json()
 
@@ -41,9 +96,11 @@ def test_clone_scenario():
     assert clone["status"] == "draft"
 
 
-def test_clone_nonexistent_scenario_returns_404():
+def test_clone_nonexistent_scenario_returns_404(auth_headers):
     import uuid
 
     fake_id = str(uuid.uuid4())
-    response = client.post(f"/api/scenarios/{fake_id}/clone")
+    response = client.post(
+        f"/api/scenarios/{fake_id}/clone", headers=auth_headers
+    )
     assert response.status_code == 404

@@ -4,6 +4,7 @@ import sqlite3
 import uuid
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import JSON, String, Text, TypeDecorator, event
 from sqlalchemy.orm import sessionmaker
 
@@ -71,6 +72,15 @@ def _setup_sqlite_tables(engine):
     Base.metadata.create_all(engine)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _use_test_password_hasher():
+    """Avoid bcrypt backend issues in CI/local venv mismatches."""
+    from passlib.context import CryptContext
+    import app.services.auth_service as auth_module
+
+    auth_module.pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+
+
 @pytest.fixture(scope="session")
 def engine():
     from app.database import engine as db_engine
@@ -90,3 +100,59 @@ def db(engine):
     session.close()
     transaction.rollback()
     connection.close()
+
+
+@pytest.fixture(scope="session")
+def client(engine):
+    from app.main import app
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def auth_headers(client):
+    """Register a test user and return Authorization headers."""
+    return _register_test_user(client)["headers"]
+
+
+@pytest.fixture
+def auth_user(client):
+    """Register a test user; returns headers dict and user_id UUID."""
+    return _register_test_user(client)
+
+
+@pytest.fixture
+def admin_headers(client):
+    """Register a user and promote to admin for admin API tests."""
+    from app.database import SessionLocal
+    from app.models.user import User
+
+    reg = _register_test_user(client)
+    db = SessionLocal()
+    try:
+        user = db.get(User, reg["user_id"])
+        user.role = "admin"
+        db.commit()
+    finally:
+        db.close()
+    return reg["headers"]
+
+
+def _register_test_user(client):
+    email = f"test-{uuid.uuid4().hex[:8]}@example.com"
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "email": email,
+            "password": "testpassword123",
+            "display_name": "Test User",
+        },
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    token = data["access_token"]
+    return {
+        "headers": {"Authorization": f"Bearer {token}"},
+        "user_id": uuid.UUID(data["user_id"]),
+    }
