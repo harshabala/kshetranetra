@@ -20,6 +20,11 @@ test.describe('Public smoke', () => {
     await page.goto('/help');
     await expect(page.getByText('CAPABILITY MATRIX')).toBeVisible();
   });
+
+  test('analytics page loads', async ({ page }) => {
+    await page.goto('/analytics');
+    await expect(page).not.toHaveURL(/error/);
+  });
 });
 
 test.describe('Protected routes', () => {
