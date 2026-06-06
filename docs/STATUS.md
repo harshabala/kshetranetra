@@ -257,27 +257,38 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
   - All components are `'use client'` TypeScript with interactive expandable cards, SVG visualizations, and filtering
 
 ## In Progress
-- [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`)
-- [ ] Playwright E2E (`frontend/e2e/`)
-- [ ] Gap-closure branch: CI, help matrix, env wizard, nuclear DB router pilot
+- [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`) — script ready, needs Docker + `.env`
+- [ ] Real LLM War Room E2E validation — requires user API key
+- [ ] User research (5 sessions) — `docs/USER_RESEARCH.md`
+
+## Phase 8 (2026-06-06) — `feature/phase-8-completion`
+- [x] Alembic reconciliation + equipment + batch_runs migrations (head `20260606_0002`)
+- [x] Domain admin CRUD (bases, exercises, treaties) + reseed endpoint + `/admin/domains`
+- [x] Equipment DB inventory + admin CRUD
+- [x] Lanchester math plug-in + Monte Carlo batch runs
+- [x] Global alert WS, live counters, push notifications, map movement animation
+- [x] HttpOnly cookie auth, bulk scenario admin, 69 Jest tests, Playwright CI
+- [x] Nginx TLS, Redis rate limits, Fly.io deploy workflow
+- [x] Design tokens rollout, help matrix (41 rows), War Room history, mobile nav
 
 ## Known Issues
 - Docker/Compose runtime smoke test requires Docker Desktop (unavailable in current env) — config is validated statically
 - Globe-to-map handoff is improved, but it is still a zoom-plus-transition flow rather than a single renderer/camera pipeline
 - Tactical overlays now exist in dedicated backend tables, but some frontend event-derived overlay heuristics still coexist with the persisted layer rendering path
 - `npm run build` emits a non-fatal Google Fonts optimization warning when network access is restricted
-- Scenario deletion is exposed in both the scenario workspace and library; there is no bulk-admin cleanup UI yet
+- ~~Scenario deletion bulk-admin UI~~ **Done 2026-06-06:** `/admin/scenarios` with `BulkScenarioManager`
 - Background enrichment scheduler is implemented but requires `enable_external_enrichment=true` to activate
 - ~~2026-04-15: localStorage tokens have XSS risk~~ **Mitigated 2026-06-06:** JWT stored in HttpOnly `kshetra_token` cookie; localStorage token retained only for WebSocket query-param auth
-- ~~2026-04-05 review: Alembic revisions had multiple heads~~ **Reconciled 2026-06-06:** single head `20260605_0001`; `alembic upgrade head` is linear again
-- Backend pytest uses **SQLite in-memory** by default (`backend/tests/conftest.py`, `TESTING=true`) — **158 tests in ~8s**, no Docker required. Optional Postgres/testcontainers paths may exist for integration tests but are not the default dev workflow.
+- ~~2026-04-05 review: Alembic revisions had multiple heads~~ **Reconciled 2026-06-06:** single head `20260606_0002`; linear chain
+- Backend pytest uses **SQLite in-memory** by default (`TESTING=true`) — **185 tests in ~4s**. Frontend Jest: **69 tests**.
 
 ## Next Up
-- End-to-end Docker Compose smoke test with Docker Desktop
-- [x] HttpOnly cookie-based auth for token storage (P4-1)
-- Bulk scenario archive/cleanup admin UI
+- End-to-end Docker Compose smoke test with Docker Desktop + real `.env`
+- Live LLM War Room hero-path validation
+- User research sessions (5)
 - Real-time multiplayer (multiple users in same scenario)
 - SIPRI/IISS military data import adapters
+- Wave 14+ (3D map, widgets)
 
 ## Handoff Notes
 - Backend venv at `backend/.venv` (Python 3.12), run tests with `.venv/bin/python -m pytest tests/ -v`

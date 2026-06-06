@@ -1,25 +1,30 @@
 # Implementation Tracker
 
-**Last updated:** 2026-06-05  
-**Branch:** `main` (Phase 7 production hardening merged)
+**Last updated:** 2026-06-06  
+**Branch:** `feature/phase-8-completion` (ready to merge → `main`)
 
-Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026-06-05-gap-closure.md` for SDD task specs.
+Living checklist. Phase 8 executed via `docs/NEXT_IMPLEMENTATION_PLAN.md`.
 
 ## P0 — Prove the product
 
 | Item | Status | Notes |
 |------|--------|-------|
+| Alembic single head | **Done** | `20260606_0002` |
 | Docker Compose smoke | Ready | `scripts/docker-smoke.sh` (needs Docker + `.env`) |
+| Manual E2E docs | **Done** | `docs/HANDOFF.md` |
 | Real LLM E2E (War Room → first event) | Not started | Requires user API key |
 | User research (5 sessions) | Not started | `docs/USER_RESEARCH.md` |
-| Playwright E2E suite | Done (smoke) | `frontend/e2e/smoke.spec.ts` |
+| Playwright E2E suite | **Done** | `e2e/smoke.spec.ts` + `e2e/auth.spec.ts`; CI job |
 
 ## P1 — Data & trust
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Phase 2 API wiring (45 pages) | **Done** | 120+ pages use `useApiData` |
-| Phase 4 editable DB + CRUD | **Core done** | nuclear, sanctions (+admin CRUD), bases, exercises, treaties, forces — see `docs/superpowers/plans/2026-06-05-phase-4-domains.md` |
+| Phase 2 API wiring | **Done** | 120+ pages use `useApiData` |
+| Phase 4 editable DB + CRUD | **Done** | sanctions, bases, exercises, treaties, forces, equipment |
+| Admin reseed endpoint | **Done** | `POST /api/admin/reseed-domains` + health UI button |
+| Admin domain editor UI | **Done** | `/admin/domains` |
+| Equipment DB model | **Done** | `equipment` table + inventory CRUD |
 | External enrichment on in staging | Not started | Flags in compose |
 | SIPRI/IISS live refresh | Partial | Adapters + tests; off by default |
 
@@ -27,37 +32,47 @@ Living checklist from gap-closure scope review. See `docs/superpowers/plans/2026
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Math plug-ins (Lanchester, etc.) | Not started | Design spec post-MVP |
-| Monte Carlo / batch runs | Not started | |
+| Math plug-ins (Lanchester) | **Done** | `math_models.py` + simulation_runner integration |
+| Monte Carlo / batch runs | **Done** | `/api/batch-runs`, `/scenarios/[id]/batch` |
 | Multi-user same scenario | Not started | |
 
 ## P3 — Real-time platform
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Global alert WS | Not started | |
-| Live dashboard counters | Not started | |
-| Push notifications | Not started | |
+| Global alert WS | **Done** | `/ws/alerts`, `GlobalAlertBanner` |
+| Live dashboard counters | **Done** | `/api/analytics/live`, `LiveCounters` |
+| Push notifications | **Done** | `/settings/notifications` |
+| Live map movement animation | **Done** | `TacticalMap` liveMode |
 
 ## P4 — Engineering maturity
 
 | Item | Status | Notes |
 |------|--------|-------|
-| GitHub Actions CI | Done | `.github/workflows/ci.yml` |
-| Frontend unit tests (Jest) | **Core done** | 23 tests — `npm test`; see phase-6 plan |
-| HttpOnly cookie auth | Not started | Tail of Phase 7 |
-| Sentry / structured logging | **Done** | `logging_setup.py`, optional `SENTRY_DSN`, rate limits, security headers — see phase-7 plan |
-| Prod Compose / deploy docs | **Done** | `docker-compose.prod.yml`, `.env.example` ops vars |
-| Bulk scenario admin UI | Not started | |
+| GitHub Actions CI | **Done** | pytest + tsc + Jest + Playwright smoke |
+| Frontend unit tests (Jest) | **Done** | 69 tests, 60%+ coverage threshold |
+| HttpOnly cookie auth | **Done** | Cookie primary, Bearer fallback |
+| Sentry / structured logging | **Done** | Phase 7 |
+| Nginx TLS | **Done** | `nginx/` + prod compose |
+| Redis rate limits | **Done** | `REDIS_URL` optional |
+| Fly.io deploy workflow | **Done** | `docs/DEPLOY.md` |
+| Bulk scenario admin UI | **Done** | `/admin/scenarios` |
 
 ## P5 — UX polish
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Unified design tokens on all ops pages | Partial | `design-tokens.ts` |
+| Unified design tokens | **Done** | HUD tokens across app pages |
 | Env setup wizard | Done | `EnvSetupWizard` on `/system/health` |
-| Expanded `/help` matrix | Done | SIMULATE + RESEARCH + SYSTEM sections |
+| Expanded `/help` matrix | **Done** | 41 capability rows |
+| War Room history tab | **Done** | `SimulationHistoryPanel` |
+| Mobile hamburger nav | **Done** | `GlobalSidebar` <md |
 | Wave 14+ (3D map, widgets) | Not started | |
+
+## Test counts (2026-06-06)
+
+- Backend: **185** pytest (`uv run pytest tests/ -q`)
+- Frontend: **69** Jest (`npm test -- --runInBand --forceExit`)
 
 ## Intentional `useApiData` exceptions (14 pages)
 
