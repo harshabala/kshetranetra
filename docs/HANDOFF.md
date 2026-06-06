@@ -121,6 +121,18 @@ docker compose up --build
 # Requires JWT_SECRET, DB_USER, DB_PASSWORD in .env
 ```
 
+## Manual E2E Verification (no Docker required)
+
+1. Start Postgres locally: `brew services start postgresql@16` or use Compose DB-only:
+   ```bash
+   docker compose up db -d
+   ```
+2. Set env: `export JWT_SECRET=... DB_USER=... DB_PASSWORD=... LLM_API_KEY=...`
+3. Backend: `cd backend && uv run uvicorn app.main:app --reload --port 8000`
+4. Frontend: `cd frontend && npm run dev`
+5. Open http://localhost:3000 → register → log in → War Room → type scenario → verify streaming events appear on tactical map.
+6. Check http://localhost:8000/docs for Swagger UI.
+
 ---
 
 ## Git State (2026-06-05)
