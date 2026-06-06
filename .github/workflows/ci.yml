@@ -40,3 +40,23 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test -- --runInBand --forceExit
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci
+      - name: Install Playwright browsers
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run E2E smoke
+        working-directory: frontend
+        run: npx playwright test --project=chromium e2e/smoke.spec.ts
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
