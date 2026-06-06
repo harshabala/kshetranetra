@@ -3,12 +3,16 @@ from __future__ import annotations
 import json
 import math
 import os
+import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_admin_user
 from app.models.base_model import MilitaryBase
+from app.models.user import User
+from app.schemas.bases import MilitaryBaseCreate, MilitaryBaseUpdate
 from app.services.domain_serializers import base_dict
 
 router = APIRouter(prefix="/global-bases", tags=["Global Bases"])
@@ -64,6 +68,91 @@ async def get_nearby_bases(
         for b in bases
         if haversine(lat, lng, b["lat"], b["lng"]) <= radius_km
     ]
+
+
+def _find_base_row(db: Session, base_name: str) -> MilitaryBase | None:
+    for row in db.query(MilitaryBase).all():
+        base = base_dict(row)
+        if base.get("name", "").lower() == base_name.lower():
+            return row
+    return None
+
+
+@router.post("/", status_code=201)
+async def create_base(
+    body: MilitaryBaseCreate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    if _find_base_row(db, body.name):
+        raise HTTPException(status_code=409, detail=f"Base already exists: {body.name}")
+    payload = body.model_dump()
+    row = MilitaryBase(
+        id=uuid.uuid4(),
+        name=body.name,
+        country_iso=body.country_code.upper(),
+        base_type=body.type,
+        branch=body.branch,
+        lat=body.lat,
+        lng=body.lng,
+        status=body.status,
+        capacity=body.capacity,
+        description=body.strategic_role,
+        metadata_json=payload,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return base_dict(row)
+
+
+@router.put("/{base_name}")
+async def update_base(
+    base_name: str,
+    body: MilitaryBaseUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    row = _find_base_row(db, base_name)
+    if not row:
+        raise HTTPException(status_code=404, detail="Base not found")
+    base = base_dict(row) or {"name": base_name}
+    updates = body.model_dump(exclude_unset=True)
+    base.update(updates)
+    row.metadata_json = base
+    if body.country_code is not None:
+        row.country_iso = body.country_code.upper()
+    if body.type is not None:
+        row.base_type = body.type
+    if body.branch is not None:
+        row.branch = body.branch
+    if body.lat is not None:
+        row.lat = body.lat
+    if body.lng is not None:
+        row.lng = body.lng
+    if body.status is not None:
+        row.status = body.status
+    if body.capacity is not None:
+        row.capacity = body.capacity
+    if body.strategic_role is not None:
+        row.description = body.strategic_role
+    db.commit()
+    db.refresh(row)
+    return base_dict(row)
+
+
+@router.delete("/{base_name}", status_code=204)
+async def delete_base(
+    base_name: str,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    row = _find_base_row(db, base_name)
+    if not row:
+        raise HTTPException(status_code=404, detail="Base not found")
+    db.delete(row)
+    db.commit()
+    return None
 
 
 @router.get("/{base_name}")

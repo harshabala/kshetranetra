@@ -3,8 +3,10 @@
 import uuid
 
 from app.models.base_model import MilitaryBase
+from app.models.exercise import MilitaryExercise
 from app.models.force_profile import CountryForceProfile
 from app.models.sanction import Sanction
+from app.models.treaty import Treaty
 
 
 def test_sanctions_json_fallback(client_db, auth_headers):
@@ -84,3 +86,122 @@ def test_bases_db_metadata(client_db, db, auth_headers):
     assert resp.status_code == 200
     names = [b["name"] for b in resp.json()]
     assert "Test Base" in names
+
+
+def test_bases_admin_create(client_db, db, admin_headers):
+    db.query(MilitaryBase).delete()
+    db.commit()
+    payload = {
+        "name": "Admin Test Base",
+        "country_code": "TST",
+        "lat": 10.0,
+        "lng": 20.0,
+        "type": "air_base",
+        "branch": "air_force",
+        "status": "operational",
+    }
+    resp = client_db.post("/api/global-bases/", headers=admin_headers, json=payload)
+    assert resp.status_code == 201
+    data = resp.json()
+    assert data["name"] == "Admin Test Base"
+    assert data["country_code"] == "TST"
+
+
+def test_bases_admin_delete(client_db, db, admin_headers, auth_headers):
+    db.query(MilitaryBase).delete()
+    db.commit()
+    payload = {
+        "name": "Delete Me Base",
+        "country_code": "TST",
+        "lat": 1.0,
+        "lng": 2.0,
+        "type": "naval_base",
+        "branch": "navy",
+    }
+    create_resp = client_db.post("/api/global-bases/", headers=admin_headers, json=payload)
+    assert create_resp.status_code == 201
+
+    delete_resp = client_db.delete("/api/global-bases/Delete Me Base", headers=admin_headers)
+    assert delete_resp.status_code == 204
+
+    list_resp = client_db.get("/api/global-bases/", headers=auth_headers)
+    assert list_resp.status_code == 200
+    names = [b["name"] for b in list_resp.json()]
+    assert "Delete Me Base" not in names
+
+
+def test_exercises_admin_create(client_db, db, admin_headers):
+    db.query(MilitaryExercise).delete()
+    db.commit()
+    payload = {
+        "name": "Admin Test Exercise",
+        "type": "joint",
+        "participants": ["USA", "TST"],
+        "location": "Pacific Ocean",
+        "start_date": "2025-01-15",
+        "status": "planned",
+    }
+    resp = client_db.post("/api/exercises/", headers=admin_headers, json=payload)
+    assert resp.status_code == 201
+    data = resp.json()
+    assert data["name"] == "Admin Test Exercise"
+    assert data["type"] == "joint"
+    assert "TST" in data["participants"]
+
+
+def test_exercises_admin_delete(client_db, db, admin_headers, auth_headers):
+    db.query(MilitaryExercise).delete()
+    db.commit()
+    payload = {
+        "name": "Delete Me Exercise",
+        "type": "naval",
+        "participants": ["TST"],
+    }
+    create_resp = client_db.post("/api/exercises/", headers=admin_headers, json=payload)
+    assert create_resp.status_code == 201
+
+    delete_resp = client_db.delete("/api/exercises/Delete Me Exercise", headers=admin_headers)
+    assert delete_resp.status_code == 204
+
+    list_resp = client_db.get("/api/exercises/", headers=auth_headers)
+    assert list_resp.status_code == 200
+    names = [ex["name"] for ex in list_resp.json()]
+    assert "Delete Me Exercise" not in names
+
+
+def test_treaties_admin_create(client_db, db, admin_headers):
+    db.query(Treaty).delete()
+    db.commit()
+    payload = {
+        "name": "Admin Test Treaty",
+        "type": "arms_control",
+        "signatories": ["USA", "TST"],
+        "status": "active",
+        "integrity_score": 0.9,
+    }
+    resp = client_db.post("/api/treaties/", headers=admin_headers, json=payload)
+    assert resp.status_code == 201
+    data = resp.json()
+    assert data["name"] == "Admin Test Treaty"
+    assert data["type"] == "arms_control"
+    assert data["status"] == "active"
+
+
+def test_treaties_admin_delete(client_db, db, admin_headers, auth_headers):
+    db.query(Treaty).delete()
+    db.commit()
+    payload = {
+        "name": "Delete Me Treaty",
+        "type": "trade",
+        "signatories": 2,
+    }
+    create_resp = client_db.post("/api/treaties/", headers=admin_headers, json=payload)
+    assert create_resp.status_code == 201
+
+    delete_resp = client_db.delete("/api/treaties/Delete Me Treaty", headers=admin_headers)
+    assert delete_resp.status_code == 204
+
+    list_resp = client_db.get("/api/treaties/", headers=auth_headers)
+    assert list_resp.status_code == 200
+    names = [t["name"] for t in list_resp.json()]
+    assert "Delete Me Treaty" not in names
