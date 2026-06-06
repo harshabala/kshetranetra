@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
 import EnvSetupWizard, { type EnvCheck } from '@/components/EnvSetupWizard';
@@ -12,6 +12,10 @@ import { authFetchApi } from '@/lib/auth';
 
 interface ReseedResponse {
   reseeded: Record<string, string>;
+}
+
+interface RecentLogsResponse {
+  lines: string[];
 }
 
 function formatReseedSummary(results: Record<string, string>): string {
@@ -28,6 +32,10 @@ export default function SystemHealthPage() {
   const [ingestion, setIngestion] = useState<Array<{ source: string; status: string; error: string | null }>>([]);
   const [error, setError] = useState<string | null>(null);
   const [reseeding, setReseeding] = useState(false);
+  const [logsExpanded, setLogsExpanded] = useState(false);
+  const [logLines, setLogLines] = useState<string[]>([]);
+  const [logsLoading, setLogsLoading] = useState(false);
+  const [logsError, setLogsError] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -45,6 +53,33 @@ export default function SystemHealthPage() {
       })
       .catch((e) => setError(isApiError(e) ? e.message : String(e)));
   }, []);
+
+  const fetchRecentLogs = useCallback(async () => {
+    setLogsLoading(true);
+    try {
+      const response = await authFetchApi<RecentLogsResponse>('/api/admin/logs/recent');
+      setLogLines(response.lines);
+      setLogsError(null);
+    } catch (err) {
+      const message = isApiError(err) ? err.message : err instanceof Error ? err.message : 'Failed to load logs';
+      setLogsError(message);
+    } finally {
+      setLogsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user?.role !== 'admin' || !logsExpanded) {
+      return undefined;
+    }
+
+    void fetchRecentLogs();
+    const intervalId = window.setInterval(() => {
+      void fetchRecentLogs();
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [user?.role, logsExpanded, fetchRecentLogs]);
 
   const handleReseedDomains = async () => {
     setReseeding(true);
@@ -119,6 +154,58 @@ export default function SystemHealthPage() {
           >
             {reseeding ? 'Reseeding…' : 'Reseed Domain Data'}
           </button>
+        </div>
+      )}
+      {user?.role === 'admin' && (
+        <div className="mb-6 hud-panel rounded-2xl border border-white/10 max-w-4xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setLogsExpanded((expanded) => !expanded)}
+            className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-white/[0.02] transition-colors"
+            aria-expanded={logsExpanded}
+          >
+            <div>
+              <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-1">LIVE LOG</div>
+              <div className="text-sm text-white/80">Backend log tail (admin only)</div>
+            </div>
+            <div className="flex items-center gap-3">
+              {logsExpanded && (
+                <span className="font-mono text-[9px] tracking-widest text-hud-cyan/80">
+                  {logsLoading ? 'POLLING…' : 'EVERY 5S'}
+                </span>
+              )}
+              <span
+                className="font-mono text-xs text-[#c9983a] transition-transform"
+                style={{ transform: logsExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+                aria-hidden
+              >
+                ▶
+              </span>
+            </div>
+          </button>
+
+          {logsExpanded && (
+            <div className="border-t border-white/10 px-5 py-4">
+              {logsError && (
+                <div className="mb-3 text-[#b84444] font-mono text-xs border border-[#b84444]/30 p-3 rounded">
+                  {logsError}
+                </div>
+              )}
+              <div className="max-h-72 overflow-y-auto rounded border border-white/10 bg-black/50 p-3 font-mono text-[10px] leading-relaxed text-hud-green/90">
+                {logLines.length === 0 ? (
+                  <p className="text-white/40">No log lines in buffer yet.</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {logLines.map((line, index) => (
+                      <li key={`${index}-${line.slice(0, 24)}`} className="whitespace-pre-wrap break-all">
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
       {error && (
