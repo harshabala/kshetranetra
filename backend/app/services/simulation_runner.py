@@ -3,6 +3,7 @@ from typing import Literal
 
 from app.config import settings
 from app.services.llm_adapter import LLMAdapter
+from app.services.math_models import ForceState, lanchester_square_law
 
 SYSTEM_PROMPT = """You are a military strategist and war simulation engine. Given the current world state and previous events, simulate the next time step of a geopolitical conflict.
 
@@ -50,10 +51,11 @@ class SimulationRunner:
     ) -> dict:
         """Run a single simulation step and return structured events."""
         context = self._build_context(world_state, step_number, previous_events, run_profile)
-        return self.adapter.complete(
+        step_result = self.adapter.complete(
             messages=[{"role": "user", "content": context}],
             system_prompt=SYSTEM_PROMPT,
         )
+        return apply_attrition_to_events(step_result)
 
     def _build_context(
         self,
@@ -102,6 +104,68 @@ RECENT EVENTS:
 {recent_summary}
 
 SIMULATE STEP {step_number}. Generate the events for this time period."""
+
+
+def apply_attrition_to_events(step_result: dict) -> dict:
+    """Apply Lanchester attrition math to each event with force metadata."""
+    for event in step_result.get("events", []):
+        _apply_attrition_to_event(event)
+    return step_result
+
+
+def _apply_attrition_to_event(event: dict) -> None:
+    metadata = event.get("metadata")
+    if not isinstance(metadata, dict):
+        return
+
+    attacker_info = metadata.get("attacker")
+    defender_info = metadata.get("defender")
+
+    if not isinstance(attacker_info, dict) and "attacker_strength" in metadata:
+        attacker_info = {
+            "name": metadata.get("attacker_name", "attacker"),
+            "strength": metadata["attacker_strength"],
+            "attrition_coeff": metadata.get("attacker_attrition_coeff", 0.1),
+        }
+    if not isinstance(defender_info, dict) and "defender_strength" in metadata:
+        defender_info = {
+            "name": metadata.get("defender_name", "defender"),
+            "strength": metadata["defender_strength"],
+            "attrition_coeff": metadata.get("defender_attrition_coeff", 0.1),
+        }
+
+    if not isinstance(attacker_info, dict) or not isinstance(defender_info, dict):
+        return
+    if "strength" not in attacker_info or "strength" not in defender_info:
+        return
+
+    attacker = ForceState(
+        name=str(attacker_info.get("name", "attacker")),
+        strength=float(attacker_info["strength"]),
+        attrition_coeff=float(attacker_info.get("attrition_coeff", 0.1)),
+    )
+    defender = ForceState(
+        name=str(defender_info.get("name", "defender")),
+        strength=float(defender_info["strength"]),
+        attrition_coeff=float(defender_info.get("attrition_coeff", 0.1)),
+    )
+
+    updated_attacker, updated_defender = lanchester_square_law(attacker, defender)
+
+    metadata["attrition_result"] = {
+        "attacker": {
+            "name": attacker.name,
+            "strength_before": attacker.strength,
+            "strength_after": updated_attacker.strength,
+            "attrition_coeff": attacker.attrition_coeff,
+        },
+        "defender": {
+            "name": defender.name,
+            "strength_before": defender.strength,
+            "strength_after": updated_defender.strength,
+            "attrition_coeff": defender.attrition_coeff,
+        },
+    }
 
 
 def normalize_run_profile(run_profile: dict | None) -> dict[str, Literal["fast", "balanced", "deliberate"] | Literal["low", "balanced", "high"]]:
