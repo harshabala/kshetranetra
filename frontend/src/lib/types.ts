@@ -131,6 +131,8 @@ export interface Scenario {
   time_resolution: string;
   world_state_snapshot: WorldState | null;
   created_at: string;
+  user_id?: string | null;
+  owner_email?: string | null;
 }
 
 export interface Run {

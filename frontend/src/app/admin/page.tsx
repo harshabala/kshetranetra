@@ -33,6 +33,12 @@ const ADMIN_LINKS = [
     badge: 'ACL',
   },
   {
+    href: '/admin/scenarios',
+    title: 'Scenario Management',
+    description: 'Bulk review, export, and cleanup of all platform scenarios.',
+    badge: 'SCN',
+  },
+  {
     href: '/admin/logs',
     title: 'Audit Logs',
     description: 'Review system events and administrative action history.',

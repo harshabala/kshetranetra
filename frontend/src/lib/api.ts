@@ -99,7 +99,10 @@ export async function postApi<T>(endpoint: string, body: any, options: RequestIn
       ...options,
     });
     if (!res.ok) throw await parseErrorResponse(res);
-    return res.json();
+    if (res.status === 204) return undefined as T;
+    const text = await res.text();
+    if (!text) return undefined as T;
+    return JSON.parse(text) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     console.error(`Failed to post ${endpoint}:`, error);
@@ -121,7 +124,10 @@ export async function deleteApi<T>(endpoint: string, options: RequestInit = {}):
       ...options,
     });
     if (!res.ok) throw await parseErrorResponse(res);
-    return res.json();
+    if (res.status === 204) return undefined as T;
+    const text = await res.text();
+    if (!text) return undefined as T;
+    return JSON.parse(text) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     console.error(`Failed to delete ${endpoint}:`, error);
