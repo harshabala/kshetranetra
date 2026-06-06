@@ -30,7 +30,7 @@ export default function UrbanWarfarePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {(profiles || []).map((profile) => (
-            <div key={profile.id} className="hud-panel p-8 border border-white/10 hover:border-white/30 transition-all bg-[#0a0a0a]/80 group">
+            <div key={profile.id} className="hud-panel p-8 border border-white/10 hover:border-white/30 transition-all bg-hud-bg/80 group">
                <div className="flex justify-between items-start mb-6">
                   <div>
                     <h3 className="text-2xl font-black text-white italic tracking-tighter uppercase group-hover:text-cyan-400 transition-colors">

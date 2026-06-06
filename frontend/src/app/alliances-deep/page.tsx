@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
@@ -21,8 +23,8 @@ interface Alliance {
 }
 
 const INTEGRITY_COLOR: Record<string, string> = {
-  extreme: '#00e5ff',
-  high: '#00ff41',
+  extreme: HUD.cyan,
+  high: HUD.green,
   moderate: '#ff9800',
   low: '#ff4040',
 };

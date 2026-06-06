@@ -30,7 +30,7 @@ export default function PowerGridsPage() {
             <div key={grid.id} className="hud-panel p-8 border border-yellow-500/10 hover:border-yellow-500/40 transition-all bg-[#0a0a08]/80 group relative">
                <div className="absolute top-4 right-4 flex gap-1">
                   {[1, 2, 3].map(i => (
-                    <div key={i} className={`w-1 h-3 ${grid.status === 'Operational' ? 'bg-[#00ff41]/40' : 'bg-red-500/40'} animate-pulse`} style={{ animationDelay: `${i * 0.2}s` }} />
+                    <div key={i} className={`w-1 h-3 ${grid.status === 'Operational' ? 'bg-hud-green/40' : 'bg-red-500/40'} animate-pulse`} style={{ animationDelay: `${i * 0.2}s` }} />
                   ))}
                </div>
                
@@ -45,7 +45,7 @@ export default function PowerGridsPage() {
                   <div className="text-right">
                      <div className="text-[8px] text-white/20 uppercase font-black mb-1">Resilience Index</div>
                      <div className={`text-xl font-black italic ${
-                       grid.resilience_index > 8 ? 'text-[#00ff41]' : 
+                       grid.resilience_index > 8 ? 'text-hud-green' : 
                        grid.resilience_index > 5 ? 'text-yellow-500' : 'text-red-500'
                      }`}>
                        {grid.resilience_index}/10
@@ -63,7 +63,7 @@ export default function PowerGridsPage() {
                        <div className="space-y-1">
                           <h4 className="text-[8px] text-white/20 uppercase font-black">Link State</h4>
                           <div className="flex items-center gap-2">
-                             <span className={`w-2 h-2 rounded-full ${grid.status === 'Operational' ? 'bg-[#00ff41]' : 'bg-yellow-500'} animate-pulse`}></span>
+                             <span className={`w-2 h-2 rounded-full ${grid.status === 'Operational' ? 'bg-hud-green' : 'bg-yellow-500'} animate-pulse`}></span>
                              <span className="text-xs font-black text-white italic uppercase tracking-widest">{grid.status}</span>
                           </div>
                        </div>

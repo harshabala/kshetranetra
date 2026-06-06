@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import CyberAttackMap from '@/components/CyberAttackMap';
@@ -19,7 +21,7 @@ export default function CyberOpsPage() {
   const { data: incidents, loading, error, apiError, isDemoData } = useApiData<CyberIncident[]>('/api/cyber/incidents', []);
 
   const stats = [
-    { label: 'ACTIVE THREATS', value: (incidents || []).length.toString(), color: '#ff0040' },
+    { label: 'ACTIVE THREATS', value: (incidents || []).length.toString(), color: HUD.red },
     { label: 'CRITICAL SEVERITY', value: (incidents || []).filter(i => i.severity === 'Critical').length.toString(), color: '#ff8800' },
     { label: 'TOP THREAT ACTOR', value: (incidents || []).reduce((acc: any, i) => {
         const actor = i.actor.split(' (')[1]?.replace(')', '') || 'UNK';
@@ -29,29 +31,29 @@ export default function CyberOpsPage() {
         const actor = i.actor.split(' (')[1]?.replace(')', '') || 'UNK';
         acc[actor] = (acc[actor] || 0) + 1;
         return acc;
-      }, {})).sort((a: any, b: any) => b[1] - a[1])[0]?.[0] || 'NONE' : 'NONE', color: '#ffbf00' },
-    { label: 'GLOBAL DEFCON', value: (incidents || []).some(i => i.severity === 'Critical') ? 'ELEVATED' : 'NORMAL', color: '#ff0040' },
+      }, {})).sort((a: any, b: any) => b[1] - a[1])[0]?.[0] || 'NONE' : 'NONE', color: HUD.amber },
+    { label: 'GLOBAL DEFCON', value: (incidents || []).some(i => i.severity === 'Critical') ? 'ELEVATED' : 'NORMAL', color: HUD.red },
   ];
 
   return (
     <PageWrapper title="CYBER OPERATIONS CENTER" subtitle="REAL-TIME CYBER THREAT INTELLIGENCE & STATE-SPONSORED ATTACK TRACKING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#ff0040] animate-pulse font-mono py-2 uppercase text-[10px]">INITIALIZING_SIGINT_UPLINK...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">UPLINK_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-red animate-pulse font-mono py-2 uppercase text-[10px]">INITIALIZING_SIGINT_UPLINK...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-[10px]">UPLINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {stats.map((s) => (
-            <div key={s.label} className="bg-black/40 border border-[#ff0040]/10 p-5 text-center font-mono">
+            <div key={s.label} className="bg-black/40 border border-hud-red/10 p-5 text-center font-mono">
               <div className="text-[10px] text-white/30 uppercase tracking-widest mb-1">{s.label}</div>
               <div className="text-xl font-bold" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>
 
-        <div className="bg-black/40 border border-[#ff0040]/10 rounded-xl overflow-hidden">
-          <div className="bg-[#ff0040]/5 border-b border-[#ff0040]/10 px-6 py-2 flex justify-between items-center">
-            <span className="text-[9px] text-[#ff0040] font-bold tracking-widest uppercase font-mono">Real-Time Threat Matrix</span>
-            <span className="text-[9px] text-[#ff0040]/40 font-mono italic">VISUAL_OVERLAY: ACTIVE</span>
+        <div className="bg-black/40 border border-hud-red/10 rounded-xl overflow-hidden">
+          <div className="bg-hud-red/5 border-b border-hud-red/10 px-6 py-2 flex justify-between items-center">
+            <span className="text-[9px] text-hud-red font-bold tracking-widest uppercase font-mono">Real-Time Threat Matrix</span>
+            <span className="text-[9px] text-hud-red/40 font-mono italic">VISUAL_OVERLAY: ACTIVE</span>
           </div>
           <div className="p-6">
             <CyberAttackMap />
@@ -69,7 +71,7 @@ export default function CyberOpsPage() {
                     <div className="text-[9px] text-white/40">{inc.type}</div>
                   </div>
                   <div className="text-right">
-                    <div className={`text-[10px] font-bold ${inc.severity === 'Critical' ? 'text-[#ff0040]' : 'text-[#ffbf00]'}`}>{inc.severity.toUpperCase()}</div>
+                    <div className={`text-[10px] font-bold ${inc.severity === 'Critical' ? 'text-hud-red' : 'text-hud-amber'}`}>{inc.severity.toUpperCase()}</div>
                     <div className="text-[9px] text-white/20 italic">{new Date(inc.timestamp).toLocaleTimeString()}</div>
                   </div>
                 </div>

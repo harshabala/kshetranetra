@@ -17,8 +17,8 @@ export default function AdminUsers() {
   return (
     <PageWrapper title="USER MANAGEMENT" subtitle="ACCESS CONTROL & CLEARANCE HIERARCHY" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <table className="w-full border-collapse font-mono text-[11px]">
           <thead>
             <tr className="border-b border-white/10 text-gray-500 uppercase tracking-widest">
@@ -35,11 +35,11 @@ export default function AdminUsers() {
                 <td className="py-4 text-gray-400">{u.clearance}</td>
                 <td className="py-4">
                   <span className={`px-2 py-0.5 border text-[9px] font-black ${
-                    u.status === 'ACTIVE' ? 'text-[#00ff41] border-[#00ff41]/20' : 'text-[#ff0040] border-[#ff0040]/20'
+                    u.status === 'ACTIVE' ? 'text-hud-green border-hud-green/20' : 'text-hud-red border-hud-red/20'
                   }`}>{u.status}</span>
                 </td>
                 <td className="py-4 text-right">
-                  <button className="text-[#00e5ff] hover:underline uppercase font-black text-[9px] tracking-widest">Re-Auth</button>
+                  <button className="text-hud-cyan hover:underline uppercase font-black text-[9px] tracking-widest">Re-Auth</button>
                 </td>
               </tr>
             ))}

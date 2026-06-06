@@ -5,6 +5,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        hud: {
+          bg: "#0a0a0a",
+          green: "#00ff41",
+          amber: "#ffbf00",
+          red: "#ff0040",
+          cyan: "#00e5ff",
+          "dim-green": "#004d18",
+          "dim-amber": "#4d3800",
+        },
         kn: {
           bg: "rgb(var(--kn-bg-rgb) / <alpha-value>)",
           "bg-deep": "rgb(var(--kn-bg-deep-rgb) / <alpha-value>)",

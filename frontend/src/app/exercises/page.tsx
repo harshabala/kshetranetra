@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useMemo } from 'react';
 import MilitaryExercises from '@/components/MilitaryExercises';
 import PageWrapper from '@/components/PageWrapper';
@@ -32,15 +34,15 @@ export default function ExercisesPage() {
 
   return (
     <PageWrapper title="MILITARY EXERCISES — 2024" subtitle="GLOBAL MILITARY EXERCISES AND THEIR STRATEGIC IMPLICATIONS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">MONITORING_ORBAT_MOVEMENTS...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_FAILURE: {error}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">MONITORING_ORBAT_MOVEMENTS...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">INTEL_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
-            { label: 'TOTAL EXERCISES', value: (exercises || []).length, color: '#00ff41' },
-            { label: 'MULTILATERAL', value: multiCount, color: '#00e5ff' },
-            { label: 'NATIONS INVOLVED', value: totalParticipants, color: '#ffbf00' },
+            { label: 'TOTAL EXERCISES', value: (exercises || []).length, color: HUD.green },
+            { label: 'MULTILATERAL', value: multiCount, color: HUD.cyan },
+            { label: 'NATIONS INVOLVED', value: totalParticipants, color: HUD.amber },
           ].map((s) => (
             <div key={s.label} className="bg-[#111] border border-white/5 rounded-sm p-6 text-center shadow-lg">
               <div className="text-white/30 text-[10px] uppercase font-black tracking-widest leading-none mb-2">{s.label}</div>

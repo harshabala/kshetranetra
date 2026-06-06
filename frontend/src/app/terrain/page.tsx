@@ -53,8 +53,8 @@ export default function TerrainPage() {
   return (
     <PageWrapper title="TERRAIN & ENVIRONMENT" subtitle="GEOSPATIAL INTELLIGENCE // ENVIRONMENTAL PROFILING & STRATEGIC CHOKEPOINTS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">SCANNING_GEOSPATIAL_DATABASES...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">SATELLITE_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-cyan animate-pulse font-mono py-2 uppercase text-xs px-1">SCANNING_GEOSPATIAL_DATABASES...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs px-1">SATELLITE_LINK_FAILURE: {error}</div>}
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-[#111] border border-white/5 p-6 rounded-2xl shadow-inner">
           <div className="space-y-1">
@@ -70,18 +70,18 @@ export default function TerrainPage() {
             </div>
             <div className="flex flex-col">
               <span className="text-[10px] text-slate-500 uppercase font-black mb-1 font-mono tracking-tighter">PRIMARY_THEATER_TYPES</span>
-              <span className="text-2xl font-black text-[#00e5ff] italic tracking-tighter font-mono">{primaryTypes}</span>
+              <span className="text-2xl font-black text-hud-cyan italic tracking-tighter font-mono">{primaryTypes}</span>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
-          <div className="xl:col-span-3 bg-[#0a0a0a] border border-white/5 rounded-2xl overflow-hidden p-4 shadow-[0_0_50px_-12px_rgba(0,229,255,0.05)]">
+          <div className="xl:col-span-3 bg-hud-bg border border-white/5 rounded-2xl overflow-hidden p-4 shadow-[0_0_50px_-12px_rgba(0,229,255,0.05)]">
             <TerrainAnalyzer profiles={terrainProfiles || []} />
           </div>
           <div className="space-y-6">
             <h3 className="text-xs font-bold text-slate-500 uppercase flex items-center gap-2 font-mono">
-              <span className="w-1 h-3 bg-[#00e5ff]" /> TERRAIN TYPE DISTRIBUTION
+              <span className="w-1 h-3 bg-hud-cyan" /> TERRAIN TYPE DISTRIBUTION
             </h3>
             <div className="space-y-4">
               {Object.entries(terrainCounts).map(([type, count]) => (
@@ -91,7 +91,7 @@ export default function TerrainPage() {
                     <span>{count}</span>
                   </div>
                   <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#00e5ff]" style={{ width: `${(count / (terrainProfiles?.length || 1)) * 100}%` }} />
+                    <div className="h-full bg-hud-cyan" style={{ width: `${(count / (terrainProfiles?.length || 1)) * 100}%` }} />
                   </div>
                 </div>
               ))}

@@ -43,25 +43,25 @@ export default function MilitaryAcademiesPage() {
      isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex justify-between items-end border-b border-white/5 pb-6">
-          <div className="p-4 bg-[#111] border border-[#ffbf00]/20 text-[#ffbf00] flex items-center gap-4 text-[10px] font-black uppercase transition-all rounded-xl">
+          <div className="p-4 bg-[#111] border border-hud-amber/20 text-hud-amber flex items-center gap-4 text-[10px] font-black uppercase transition-all rounded-xl">
             <span className="text-xl animate-pulse">!</span>
             <span>Admissions Data reflects active 2024-2025 academic cycles. All duration parameters are for commissioning courses only.</span>
           </div>
           <div className="text-right">
             <div className="text-[10px] text-white/40 uppercase font-mono font-black tracking-widest">Global Annual Intake</div>
-            <div className="text-[#00ff41] text-xl font-black font-mono tracking-tighter italic">{totalIntake.toLocaleString()} OFFICERS / YEAR</div>
+            <div className="text-hud-green text-xl font-black font-mono tracking-tighter italic">{totalIntake.toLocaleString()} OFFICERS / YEAR</div>
           </div>
         </div>
 
-        {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs">SYNCHRONIZING_ACADEMY_DATABASE...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs">DATABASE_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-cyan animate-pulse font-mono py-2 uppercase text-xs">SYNCHRONIZING_ACADEMY_DATABASE...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs">DATABASE_LINK_FAILURE: {error}</div>}
 
         <MilitaryAcademies academies={academies || []} />
 
         <div className="pt-12 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 gap-8 pb-12">
           <div className="p-6 border border-white/5 bg-[#111] rounded-2xl">
             <h3 className="text-[10px] font-black text-white uppercase mb-4 tracking-[0.3em] flex items-center gap-2">
-              <span className="w-2 h-2 bg-[#00ff41] rounded-full animate-pulse" />
+              <span className="w-2 h-2 bg-hud-green rounded-full animate-pulse" />
               Strategic Importance
             </h3>
             <p className="text-[11px] text-gray-500 leading-relaxed font-mono uppercase font-bold">
@@ -70,16 +70,16 @@ export default function MilitaryAcademiesPage() {
           </div>
           <div className="p-6 border border-white/5 bg-[#111] rounded-2xl">
             <h3 className="text-[10px] font-black text-white uppercase mb-4 tracking-[0.3em] flex items-center gap-2">
-              <span className="w-2 h-2 bg-[#ffbf00] rounded-full animate-pulse" />
+              <span className="w-2 h-2 bg-hud-amber rounded-full animate-pulse" />
               System Legend
             </h3>
             <div className="grid grid-cols-2 gap-4 text-[10px] font-mono font-black uppercase tracking-wider">
               <div className="flex flex-col">
-                <span className="text-[#00e5ff]">Branch: </span>
+                <span className="text-hud-cyan">Branch: </span>
                 <span className="text-gray-500 text-[8px]">Specific Force Component</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-[#00ff41]">Intake: </span>
+                <span className="text-hud-green">Intake: </span>
                 <span className="text-gray-500 text-[8px]">Annual Cadet Admission Cap</span>
               </div>
               <div className="flex flex-col">
@@ -87,7 +87,7 @@ export default function MilitaryAcademiesPage() {
                 <span className="text-gray-500 text-[8px]">Institutional Directive</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-[#ffbf00]">Focus: </span>
+                <span className="text-hud-amber">Focus: </span>
                 <span className="text-gray-500 text-[8px]">Core Curricula Focus</span>
               </div>
             </div>

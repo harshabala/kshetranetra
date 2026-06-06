@@ -62,7 +62,7 @@ export default function UnderseaCablesPage() {
                     <div className="space-y-3">
                        <h4 className="text-[10px] font-black text-white/20 uppercase tracking-widest">Integrity</h4>
                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${cable.status === 'Operational' ? 'bg-[#00ff41]' : 'bg-orange-500'} animate-pulse`}></span>
+                          <span className={`w-2 h-2 rounded-full ${cable.status === 'Operational' ? 'bg-hud-green' : 'bg-orange-500'} animate-pulse`}></span>
                           <span className="text-xs font-black text-white italic uppercase tracking-widest">{cable.status}</span>
                        </div>
                     </div>

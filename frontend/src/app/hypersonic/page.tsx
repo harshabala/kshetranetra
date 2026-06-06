@@ -51,7 +51,7 @@ export default function HypersonicPage() {
                 </div>
                 <div>
                   <div className="text-[8px] text-white/30 uppercase font-black mb-1">Status</div>
-                  <div className={`text-[10px] font-black uppercase ${a.deployment_status === 'Operational' ? 'text-[#00ff41]' : 'text-[#ffbf00]'}`}>
+                  <div className={`text-[10px] font-black uppercase ${a.deployment_status === 'Operational' ? 'text-hud-green' : 'text-hud-amber'}`}>
                     {a.deployment_status}
                   </div>
                 </div>

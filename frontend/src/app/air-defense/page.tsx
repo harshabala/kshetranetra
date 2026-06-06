@@ -1,12 +1,14 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
 interface AirDefenseSystem { name: string; country: string; type: 'sam_long' | 'sam_medium' | 'sam_short' | 'ciws' | 'counter_uas'; range_km: number; altitude_km: number; targets_tracked: number; missiles_per_battery: number; unit_cost_m: number; combat_proven: boolean; description: string; }
 
-const TYPE_COLORS: Record<string, string> = { sam_long: '#ff0040', sam_medium: '#ff8800', sam_short: '#ffbf00', ciws: '#00e5ff', counter_uas: '#00ff41' };
+const TYPE_COLORS: Record<string, string> = { sam_long: HUD.red, sam_medium: '#ff8800', sam_short: HUD.amber, ciws: HUD.cyan, counter_uas: HUD.green };
 const FLAG: Record<string, string> = { USA: '🇺🇸', RUS: '🇷🇺', CHN: '🇨🇳', ISR: '🇮🇱', FRA: '🇫🇷', IND: '🇮🇳', GBR: '🇬🇧', DEU: '🇩🇪', NOR: '🇳🇴' };
 
 const FALLBACK_SYSTEMS: AirDefenseSystem[] = [
@@ -24,16 +26,16 @@ export default function AirDefensePage() {
     <PageWrapper title="AIR DEFENSE NETWORKS" subtitle="INTEGRATED AIR & MISSILE DEFENSE SYSTEMS WORLDWIDE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
 
-        {loading && <div style={{ color: '#00e5ff', fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="animate-pulse font-mono uppercase">SYNCHRONIZING_GLOBAL_SAM_NETWORK...</div>}
-        {error && <div style={{ color: '#ff0040', fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="font-mono uppercase">NETWORK_LINK_FAILURE: {error}</div>}
+        {loading && <div style={{ color: HUD.cyan, fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="animate-pulse font-mono uppercase">SYNCHRONIZING_GLOBAL_SAM_NETWORK...</div>}
+        {error && <div style={{ color: HUD.red, fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="font-mono uppercase">NETWORK_LINK_FAILURE: {error}</div>}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
           {[
-            { label: 'SYSTEMS TRACKED', value: (SYSTEMS || []).length, color: '#ff0040' },
-            { label: 'COMBAT PROVEN', value: (SYSTEMS || []).filter((s) => s.combat_proven).length, color: '#00ff41' },
-            { label: 'COUNTRIES', value: new Set((SYSTEMS || []).map((s) => s.country)).size, color: '#00e5ff' },
+            { label: 'SYSTEMS TRACKED', value: (SYSTEMS || []).length, color: HUD.red },
+            { label: 'COMBAT PROVEN', value: (SYSTEMS || []).filter((s) => s.combat_proven).length, color: HUD.green },
+            { label: 'COUNTRIES', value: new Set((SYSTEMS || []).map((s) => s.country)).size, color: HUD.cyan },
           ].map((s) => (
-            <div key={s.label} style={{ background: '#111', border: '1px solid #ff004015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
+            <div key={s.label} style={{ background: '#111', border: `1px solid ${HUD.red}15`, borderRadius: 8, padding: 16, textAlign: 'center' }}>
               <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
               <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
             </div>
@@ -42,7 +44,7 @@ export default function AirDefensePage() {
 
         {/* Range comparison */}
         <div style={{ marginBottom: 24 }}>
-          <div style={{ color: '#ff0040', fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>RANGE COMPARISON (km)</div>
+          <div style={{ color: HUD.red, fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>RANGE COMPARISON (km)</div>
           {[...(SYSTEMS || [])].sort((a, b) => b.range_km - a.range_km).map((sys) => {
             const pct = Math.min((sys.range_km / maxRange) * 100, 100);
             const isSelected = selectedSystem?.name === sys.name;
@@ -56,14 +58,14 @@ export default function AirDefensePage() {
                     <div style={{ width: `${pct}%`, height: '100%', background: color + '77', borderRadius: 3 }} />
                   </div>
                   <span style={{ color, fontSize: 10, minWidth: 50, textAlign: 'right' }}>{sys.range_km}km</span>
-                  {sys.combat_proven && <span style={{ color: '#ff0040', fontSize: 8, marginLeft: 4 }}>⚔</span>}
+                  {sys.combat_proven && <span style={{ color: HUD.red, fontSize: 8, marginLeft: 4 }}>⚔</span>}
                 </div>
                 {isSelected && (
                   <div style={{ background: '#111', border: `1px solid ${color}33`, borderRadius: 6, padding: 12, marginTop: 4, marginLeft: 20 }}>
                     <div style={{ display: 'flex', gap: 12, fontSize: 10, marginBottom: 6, flexWrap: 'wrap' }}>
-                      <span style={{ color: '#555' }}>Alt: <span style={{ color: '#00e5ff' }}>{sys.altitude_km}km</span></span>
-                      <span style={{ color: '#555' }}>Tracks: <span style={{ color: '#ffbf00' }}>{sys.targets_tracked}</span></span>
-                      <span style={{ color: '#555' }}>Cost: <span style={{ color: '#00ff41' }}>${sys.unit_cost_m}M</span></span>
+                      <span style={{ color: '#555' }}>Alt: <span style={{ color: HUD.cyan }}>{sys.altitude_km}km</span></span>
+                      <span style={{ color: '#555' }}>Tracks: <span style={{ color: HUD.amber }}>{sys.targets_tracked}</span></span>
+                      <span style={{ color: '#555' }}>Cost: <span style={{ color: HUD.green }}>${sys.unit_cost_m}M</span></span>
                     </div>
                     <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{sys.description}</div>
                   </div>

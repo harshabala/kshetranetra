@@ -93,15 +93,15 @@ export default function ResourcesPage() {
 
   return (
     <PageWrapper title="RESOURCE SECURITY" subtitle="STRATEGIC COMMODITY RESERVES & ENERGY INDEPENDENCE TRACKER" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <div className="max-w-7xl mx-auto space-y-8 pb-20 text-[#00e5ff]">
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 text-hud-cyan">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-4 bg-black/40 border border-[#00ff41]/20 text-[11px] leading-relaxed text-gray-400 font-mono">
+          <div className="p-4 bg-black/40 border border-hud-green/20 text-[11px] leading-relaxed text-gray-400 font-mono">
              <span className="font-black block mb-2 text-white">// ANALYTICAL FRAMEWORK</span>
              Reserves are calculated based on active consumption rates under peacetime conditions. In conflict scenarios, "Days Coverage" is expected to decrease significantly.
           </div>
-          <div className="p-4 bg-black/40 border border-[#ff0040]/20 text-[11px] leading-relaxed text-gray-400 font-mono">
+          <div className="p-4 bg-black/40 border border-hud-red/20 text-[11px] leading-relaxed text-gray-400 font-mono">
              <span className="font-black block mb-2 text-white">// RARE EARTH WARNING</span>
              Critical reliance on external providers for high-tech manufacturing remains a primary vulnerability for Western and Indo-Pacific blocs.
           </div>

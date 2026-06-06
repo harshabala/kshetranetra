@@ -93,50 +93,50 @@ export default function AllianceNetworkPage() {
   return (
     <PageWrapper title="ALLIANCE NETWORK" subtitle="GEOSTRATEGIC BLOCS // DEFENSE ARCHITECTURE GRAPH" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_ALLIANCE_NODES...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">NODE_SYSTE_ERROR: {error}</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_ALLIANCE_NODES...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-[10px]">NODE_SYSTE_ERROR: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="p-4 border border-[#00ff41]/20 bg-[#111]">
+          <div className="p-4 border border-hud-green/20 bg-[#111]">
             <div className="text-[10px] text-white/40 uppercase">Active Blocs</div>
             <div className="text-xl font-bold">{allianceData.length}</div>
           </div>
-          <div className="p-4 border border-[#00ff41]/20 bg-[#111]">
+          <div className="p-4 border border-hud-green/20 bg-[#111]">
             <div className="text-[10px] text-white/40 uppercase">Mutual Defense</div>
             <div className="text-xl font-bold">{mutualDefenseCount}</div>
           </div>
-          <div className="p-4 border border-[#00ff41]/20 bg-[#111]">
+          <div className="p-4 border border-hud-green/20 bg-[#111]">
             <div className="text-[10px] text-white/40 uppercase">Network Coverage</div>
             <div className="text-xl font-bold uppercase">Multi-Polar</div>
           </div>
-          <div className="p-4 border border-[#00ff41]/20 bg-[#111]">
+          <div className="p-4 border border-hud-green/20 bg-[#111]">
             <div className="text-[10px] text-white/40 uppercase">Data Integrity</div>
-            <div className="text-xl font-bold text-[#00e5ff]">SECURE</div>
+            <div className="text-xl font-bold text-hud-cyan">SECURE</div>
           </div>
         </div>
 
-        <div className="text-xs text-[#00ff41]/60 flex items-center gap-2 mb-2">
+        <div className="text-xs text-hud-green/60 flex items-center gap-2 mb-2">
           <span className="animate-pulse">●</span> INTERACTIVE GRAPH: SELECT BLOC NODE FOR DETAILED INTELLIGENCE
         </div>
 
         <AllianceNetwork alliances={allianceData} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
-          <div className="p-4 border border-[#00ff41]/10 bg-[#0a0a0a]">
+          <div className="p-4 border border-hud-green/10 bg-hud-bg">
             <h3 className="text-xs font-bold text-white uppercase mb-3 tracking-widest leading-none">Bloc Composition Analysis</h3>
             <div className="space-y-3">
               {allianceData.map(a => (
-                <div key={a.id} className="flex justify-between items-center bg-white/5 p-2 border-l-2 border-[#00ff41]">
+                <div key={a.id} className="flex justify-between items-center bg-white/5 p-2 border-l-2 border-hud-green">
                   <span className="text-xs font-bold uppercase">{a.name}</span>
                   <div className="flex gap-4 text-[10px]">
                     <span className="text-white/40 italic">{a.member_countries.length} NATIONS</span>
-                    <span className="text-[#00ff41]">${a.combined_budget}B</span>
+                    <span className="text-hud-green">${a.combined_budget}B</span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-          <div className="p-4 border border-[#00ff41]/10 bg-[#0a0a0a]">
+          <div className="p-4 border border-hud-green/10 bg-hud-bg">
             <h3 className="text-xs font-bold text-white uppercase mb-3 tracking-widest leading-none">Strategic Footnote</h3>
             <p className="text-[10px] text-white/40 leading-relaxed italic">
               Alliances listed reflect official military and intelligence cooperation frameworks as of 2025. Overlapping memberships (e.g., USA in NATO, QUAD, AUKUS, Five Eyes) create high-density intersection points in the geostrategic network. Combined personnel includes active duty and standby reserve forces designated for joint operations.

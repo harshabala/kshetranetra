@@ -17,8 +17,8 @@ export default function WaterSecurityPage() {
 
   return (
     <PageWrapper title="WATER SECURITY" subtitle="HYDRO-POLITICAL TENSION & AQUIFER STRESS MONITORING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {(watersheds || []).map((w) => (
@@ -26,8 +26,8 @@ export default function WaterSecurityPage() {
               <div className="flex justify-between items-start">
                 <span className="text-[9px] text-gray-500 font-black uppercase tracking-widest">{w.name}</span>
                 <span className={`text-[9px] font-black px-2 py-0.5 border ${
-                  w.stress > 0.8 ? 'text-[#ff0040] border-[#ff0040]/30 animate-pulse' : 
-                  w.stress > 0.5 ? 'text-[#ffbf00] border-[#ffbf00]/30' : 'text-[#00ff41] border-[#00ff41]/30'
+                  w.stress > 0.8 ? 'text-hud-red border-hud-red/30 animate-pulse' : 
+                  w.stress > 0.5 ? 'text-hud-amber border-hud-amber/30' : 'text-hud-green border-hud-green/30'
                 }`}>{w.status.toUpperCase()}</span>
               </div>
               <div className="space-y-3">
@@ -37,7 +37,7 @@ export default function WaterSecurityPage() {
                  </div>
                  <div className="h-1.5 bg-white/5 rounded-full overflow-hidden border border-white/5">
                     <div className={`h-full transition-all duration-1000 ${
-                      w.stress > 0.8 ? 'bg-[#ff0040]' : w.stress > 0.5 ? 'bg-[#ffbf00]' : 'bg-[#00ff41]'
+                      w.stress > 0.8 ? 'bg-hud-red' : w.stress > 0.5 ? 'bg-hud-amber' : 'bg-hud-green'
                     }`} style={{ width: `${w.stress * 100}%` }} />
                  </div>
               </div>
@@ -51,7 +51,7 @@ export default function WaterSecurityPage() {
         </div>
 
         <div className="hud-panel p-8 bg-black/40 border border-white/5 font-mono text-center">
-           <div className="text-[10px] text-[#00e5ff] font-black tracking-widest uppercase mb-4">Hydro-Political Risk Matrix Overlay</div>
+           <div className="text-[10px] text-hud-cyan font-black tracking-widest uppercase mb-4">Hydro-Political Risk Matrix Overlay</div>
            <div className="h-[300px] border border-white/5 bg-white/5 rounded flex items-center justify-center italic text-gray-700">
               [WATERSHED STRESS VISUALIZATION COMPONENT]
            </div>

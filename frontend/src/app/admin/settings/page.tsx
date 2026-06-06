@@ -18,14 +18,14 @@ export default function AdminSettings() {
   return (
     <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL PARAMETERS & API CONFIGURATION" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-3xl mx-auto space-y-12 pb-20">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <section className="space-y-6">
-          <h3 className="text-xs font-black text-[#00e5ff] uppercase tracking-widest border-b border-[#00e5ff]/20 pb-2">API Configuration</h3>
+          <h3 className="text-xs font-black text-hud-cyan uppercase tracking-widest border-b border-hud-cyan/20 pb-2">API Configuration</h3>
           <div className="space-y-4">
             <div className="flex justify-between items-center group">
               <label className="text-[11px] text-gray-400 font-mono uppercase">Primary LLM Provider</label>
-              <select defaultValue={data?.llm_provider ?? FALLBACK_DATA.llm_provider} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 focus:border-[#00e5ff]">
+              <select defaultValue={data?.llm_provider ?? FALLBACK_DATA.llm_provider} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 focus:border-hud-cyan">
                 {(data?.providers ?? FALLBACK_DATA.providers).map((p: string) => (
                   <option key={p}>{p}</option>
                 ))}
@@ -33,13 +33,13 @@ export default function AdminSettings() {
             </div>
             <div className="flex justify-between items-center">
               <label className="text-[11px] text-gray-400 font-mono uppercase">Context Window (Tokens)</label>
-              <input type="number" defaultValue={data?.context_window ?? FALLBACK_DATA.context_window} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 w-32 focus:border-[#00e5ff]" />
+              <input type="number" defaultValue={data?.context_window ?? FALLBACK_DATA.context_window} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 w-32 focus:border-hud-cyan" />
             </div>
           </div>
         </section>
 
         <section className="space-y-6">
-          <h3 className="text-xs font-black text-[#ffbf00] uppercase tracking-widest border-b border-[#ffbf00]/20 pb-2">Simulation Limits</h3>
+          <h3 className="text-xs font-black text-hud-amber uppercase tracking-widest border-b border-hud-amber/20 pb-2">Simulation Limits</h3>
           <div className="space-y-4">
              <div className="flex justify-between items-center">
                 <label className="text-[11px] text-gray-400 font-mono uppercase">Max Concurrent Actors</label>
@@ -47,12 +47,12 @@ export default function AdminSettings() {
              </div>
              <div className="flex justify-between items-center">
                 <label className="text-[11px] text-gray-400 font-mono uppercase">Tick Rate (Hz)</label>
-                <input type="number" defaultValue={data?.tick_rate ?? FALLBACK_DATA.tick_rate} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 w-32 focus:border-[#ffbf00]" />
+                <input type="number" defaultValue={data?.tick_rate ?? FALLBACK_DATA.tick_rate} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 w-32 focus:border-hud-amber" />
              </div>
           </div>
         </section>
 
-        <button className="w-full py-4 bg-[#00ff41]/10 border border-[#00ff41]/30 text-[#00ff41] text-xs font-black uppercase tracking-widest hover:bg-[#00ff41]/20 transition-all font-mono">
+        <button className="w-full py-4 bg-hud-green/10 border border-hud-green/30 text-hud-green text-xs font-black uppercase tracking-widest hover:bg-hud-green/20 transition-all font-mono">
            Commit Configuration Overrides
         </button>
       </div>

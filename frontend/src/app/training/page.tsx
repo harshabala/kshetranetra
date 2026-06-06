@@ -23,21 +23,21 @@ export default function TrainingPage() {
   return (
     <PageWrapper title="MILITARY TRAINING & READINESS" subtitle="ELITE QUALIFICATION COURSES // ATTRITION MONITORING // FORCE MULTIPLIER DEVELOPMENT" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_READINESS_METRICS...</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_READINESS_METRICS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">READINESS_DATA_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {(programs || []).map((program, i) => (
-            <div key={i} className="hud-panel p-6 space-y-6 border border-white/5 bg-[#0a0a0a] group hover:border-[#00ff41]/30 transition-all">
+            <div key={i} className="hud-panel p-6 space-y-6 border border-white/5 bg-hud-bg group hover:border-hud-green/30 transition-all">
                <div className="flex justify-between items-start">
                   <div className="space-y-1">
                     <div className="text-[9px] text-white/30 uppercase font-bold tracking-widest">{program.country} // {program.branch}</div>
-                    <h3 className="text-lg font-black text-white italic tracking-tighter uppercase group-hover:text-[#00ff41] transition-colors">
+                    <h3 className="text-lg font-black text-white italic tracking-tighter uppercase group-hover:text-hud-green transition-colors">
                       {program.program_name}
                     </h3>
                   </div>
                   <div className={`px-2 py-0.5 text-[8px] font-black uppercase border ${
-                    program.intensity === 'Extreme' ? 'border-red-500/30 text-red-500' : 'border-[#00ff41]/30 text-[#00ff41]'
+                    program.intensity === 'Extreme' ? 'border-red-500/30 text-red-500' : 'border-hud-green/30 text-hud-green'
                   }`}>
                     {program.intensity}
                   </div>
@@ -72,7 +72,7 @@ export default function TrainingPage() {
                   <div className="text-[8px] text-white/20 uppercase font-black mb-2">Core Competencies</div>
                   <div className="flex flex-wrap gap-2">
                      {program.focus_areas.map((area, ai) => (
-                       <span key={ai} className="px-1.5 py-0.5 bg-[#00ff41]/5 border border-[#00ff41]/10 text-[8px] text-[#00ff41]/60 uppercase font-mono">
+                       <span key={ai} className="px-1.5 py-0.5 bg-hud-green/5 border border-hud-green/10 text-[8px] text-hud-green/60 uppercase font-mono">
                          {area}
                        </span>
                      ))}

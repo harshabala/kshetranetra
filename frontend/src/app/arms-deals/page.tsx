@@ -57,24 +57,24 @@ export default function ArmsDealsPage() {
 
   return (
     <PageWrapper title="GLOBAL ARMS TRADE" subtitle="INTERNATIONAL DEFENSE TRADE AGREEMENTS AND STRATEGIC ACQUISITIONS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_TRADE_LEDGER...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">LADING_TRADE_LEDGER...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {/* Top summary */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-[#111] border border-[#00ff41]/20 rounded-lg p-5 flex flex-col items-center justify-center">
+          <div className="bg-[#111] border border-hud-green/20 rounded-lg p-5 flex flex-col items-center justify-center">
             <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Total Trade Value</div>
-            <div className="text-[#00ff41] text-2xl font-black">${(totalValue / 1000).toFixed(1)}B</div>
+            <div className="text-hud-green text-2xl font-black">${(totalValue / 1000).toFixed(1)}B</div>
           </div>
-          <div className="bg-[#111] border border-[#ffbf00]/20 rounded-lg p-5 flex flex-col items-center justify-center">
+          <div className="bg-[#111] border border-hud-amber/20 rounded-lg p-5 flex flex-col items-center justify-center">
             <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Largest Deal</div>
-            <div className="text-[#ffbf00] text-sm font-black truncate w-full text-center">{largestDeal.seller} &rarr; {largestDeal.buyer}</div>
+            <div className="text-hud-amber text-sm font-black truncate w-full text-center">{largestDeal.seller} &rarr; {largestDeal.buyer}</div>
             <div className="text-white/40 text-[10px]">${(largestDeal.value_usd_millions / 1000).toFixed(1)}B</div>
           </div>
-          <div className="bg-[#111] border border-[#00e5ff]/20 rounded-lg p-5 flex flex-col items-center justify-center">
+          <div className="bg-[#111] border border-hud-cyan/20 rounded-lg p-5 flex flex-col items-center justify-center">
             <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Top Seller</div>
-            <div className="text-[#00e5ff] text-2xl font-black">{mostActiveSeller}</div>
+            <div className="text-hud-cyan text-2xl font-black">{mostActiveSeller}</div>
           </div>
           <div className="bg-[#111] border border-[#a855f7]/20 rounded-lg p-5 flex flex-col items-center justify-center">
             <div className="text-white/30 text-[9px] font-black tracking-widest uppercase">Top Buyer</div>

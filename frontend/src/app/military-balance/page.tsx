@@ -47,7 +47,7 @@ export default function MilitaryBalancePage() {
                     </div>
                   </td>
                   <td className="p-4 text-right text-white/80">${item.budget}B</td>
-                  <td className="p-4 text-right font-bold ${item.gdp_pct > 3 ? 'text-red-500/80' : 'text-[#00ff41]/80'}">{item.gdp_pct}%</td>
+                  <td className="p-4 text-right font-bold ${item.gdp_pct > 3 ? 'text-red-500/80' : 'text-hud-green/80'}">{item.gdp_pct}%</td>
                   <td className="p-4 text-right text-white/60">{item.personnel.toLocaleString()}</td>
                   <td className="p-4">
                     <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden max-w-[120px]">

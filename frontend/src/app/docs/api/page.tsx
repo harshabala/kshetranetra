@@ -8,7 +8,7 @@ export default function DocsApiPage() {
     <PageWrapper title="API SPECIFICATION" subtitle="HEADLESS CORE INTEGRATION & DATA ENDPOINTS">
       <div className="max-w-4xl mx-auto space-y-12 pb-20 font-mono">
         <section className="space-y-4">
-           <h3 className="text-xs font-black text-[#00e5ff] uppercase tracking-widest border-b border-[#00e5ff]/20 pb-2">Authorization</h3>
+           <h3 className="text-xs font-black text-hud-cyan uppercase tracking-widest border-b border-hud-cyan/20 pb-2">Authorization</h3>
            <p className="text-[11px] text-gray-400 leading-relaxed italic">
               All requests must include a `Bearer` token in the `Authorization` header. Simulation-level access requires clearance LEVEL 4 or higher.
            </p>
@@ -29,8 +29,8 @@ export default function DocsApiPage() {
                 <div key={api.path} className="space-y-2 group">
                    <div className="flex gap-4 items-center">
                       <span className={`text-[10px] font-black px-2 py-0.5 border ${
-                        api.method === 'GET' ? 'text-[#00ff41] border-[#00ff41]/20' : 
-                        api.method === 'POST' ? 'text-[#00e5ff] border-[#00e5ff]/20' : 'text-[#ffbf00] border-[#ffbf00]/20'
+                        api.method === 'GET' ? 'text-hud-green border-hud-green/20' : 
+                        api.method === 'POST' ? 'text-hud-cyan border-hud-cyan/20' : 'text-hud-amber border-hud-amber/20'
                       }`}>{api.method}</span>
                       <code className="text-[11px] text-white font-bold">{api.path}</code>
                    </div>

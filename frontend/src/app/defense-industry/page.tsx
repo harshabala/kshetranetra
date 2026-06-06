@@ -164,28 +164,28 @@ export default function DefenseIndustryPage() {
 
   return (
     <PageWrapper title="GLOBAL DEFENSE INDUSTRY" subtitle="INDUSTRIAL BASE ANALYTICS // TOP CONTRACTOR PERFORMANCE" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">AUDITING_INDUSTRIAL_BASE...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">DATA_ACCESS_ERROR: {error}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">AUDITING_INDUSTRIAL_BASE...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4">DATA_ACCESS_ERROR: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#111] border border-[#00ff41]/10 p-5 rounded-sm">
+          <div className="bg-[#111] border border-hud-green/10 p-5 rounded-sm">
             <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">Largest Entity</div>
-            <div className="text-xl font-bold text-[#00ff41] uppercase mt-1">{largestCompany}</div>
+            <div className="text-xl font-bold text-hud-green uppercase mt-1">{largestCompany}</div>
           </div>
-          <div className="bg-[#111] border border-[#00ff41]/10 p-5 rounded-sm">
+          <div className="bg-[#111] border border-hud-green/10 p-5 rounded-sm">
             <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">US Representation</div>
-            <div className="text-xl font-bold text-[#00e5ff] uppercase mt-1">{usCompanyCount} Contractors</div>
+            <div className="text-xl font-bold text-hud-cyan uppercase mt-1">{usCompanyCount} Contractors</div>
           </div>
-          <div className="bg-[#111] border border-[#00ff41]/10 p-5 rounded-sm">
+          <div className="bg-[#111] border border-hud-green/10 p-5 rounded-sm">
             <div className="text-[10px] text-white/40 uppercase font-black tracking-widest">Industry Health</div>
-            <div className="text-xl font-bold text-[#ffbf00] uppercase mt-1">Expanding</div>
+            <div className="text-xl font-bold text-hud-amber uppercase mt-1">Expanding</div>
           </div>
         </div>
 
         {companies && <DefenseIndustryPanel companies={companies} />}
 
-        <div className="p-5 border border-[#00ff41]/20 bg-[#111]/50 text-[10px] text-white/40 leading-relaxed max-w-2xl font-mono uppercase">
+        <div className="p-5 border border-hud-green/20 bg-[#111]/50 text-[10px] text-white/40 leading-relaxed max-w-2xl font-mono uppercase">
           <h4 className="text-white font-black mb-2 tracking-widest">Market Volatility Warning</h4>
           <p>
             Defense revenues are subject to multi-year procurement cycles and geopolitical shifts. Figures shown are consolidated from latest financial reports and declared contract awards.

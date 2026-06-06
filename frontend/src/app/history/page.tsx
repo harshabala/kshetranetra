@@ -17,13 +17,13 @@ export default function HistoryPage() {
 
   return (
     <PageWrapper title="HISTORICAL PRECEDENTS" subtitle="INTELLIGENCE DATABASE // ANALYSIS OF GLOBAL KINETIC ENGAGEMENTS (1967-PRESENT)" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_HISTORICAL_ORBAT...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">DATABASE_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_HISTORICAL_ORBAT...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">DATABASE_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex gap-8 bg-slate-900/40 p-6 border border-slate-800 rounded-lg shadow-inner">
           <StatBox label="Total Recorded Conflicts" value={totalConflicts.toString()} />
-          <StatBox label="Aggregate Casualties" value={(totalCasualties / 1000).toFixed(1) + 'K'} color="text-[#ff0040]" />
+          <StatBox label="Aggregate Casualties" value={(totalCasualties / 1000).toFixed(1) + 'K'} color="text-hud-red" />
           {longestConflict && (
             <StatBox label="Longest Intensive Phase" value={`${longestConflict.duration_days}D`} subValue={longestConflict.id.split('-')[0].toUpperCase()} />
           )}

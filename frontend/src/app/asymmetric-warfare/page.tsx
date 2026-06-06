@@ -46,8 +46,8 @@ export default function AsymmetricWarfarePage() {
   return (
     <PageWrapper title="ASYMMETRIC WARFARE" subtitle="UNCONVENTIONAL TACTICS & HYBRID THREAT ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_UNCONVENTIONAL_THREATS...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">THREAT_INTEL_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_UNCONVENTIONAL_THREATS...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-[10px]">THREAT_INTEL_FAILURE: {error}</div>}
 
         <div className="flex justify-center gap-4 mb-8">
            {CONFLICT_TYPES.map(t => (

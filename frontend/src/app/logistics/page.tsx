@@ -25,14 +25,14 @@ export default function LogisticsPage() {
   return (
     <PageWrapper title="OPERATIONAL LOGISTICS" subtitle="SUPPLY LINE TRACKING // STOCKPILE MANAGEMENT // FORCE SUSTAINMENT" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">REPLENISHING_SUPPLY_NODES...</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">REPLENISHING_SUPPLY_NODES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">LOGISTICS_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {Object.entries(logistics?.stockpiles || {}).map(([key, value]) => (
-            <div key={key} className="bg-white/5 border border-white/10 p-4 rounded-lg text-center group hover:border-[#00ff41]/30 transition-all">
+            <div key={key} className="bg-white/5 border border-white/10 p-4 rounded-lg text-center group hover:border-hud-green/30 transition-all">
               <div className="text-[8px] text-white/30 uppercase font-black mb-1">{key.replace('_', ' ')}</div>
-              <div className="text-xl font-black text-[#00ff41] font-mono">{value}D</div>
+              <div className="text-xl font-black text-hud-green font-mono">{value}D</div>
             </div>
           ))}
         </div>
@@ -55,11 +55,11 @@ export default function LogisticsPage() {
                     <div className="md:w-48 shrink-0 space-y-2">
                        <div className="flex justify-between text-[8px] font-black uppercase">
                           <span className="text-white/30 uppercase">Capacity</span>
-                          <span className={line.status === 'cut' ? 'text-red-500' : 'text-[#00ff41]'}>{line.capacity_pct}%</span>
+                          <span className={line.status === 'cut' ? 'text-red-500' : 'text-hud-green'}>{line.capacity_pct}%</span>
                        </div>
                        <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
                           <div className={`h-full transition-all duration-1000 ${
-                            line.status === 'active' ? 'bg-[#00ff41]' : line.status === 'threatened' ? 'bg-[#ffbf00]' : 'bg-red-500'
+                            line.status === 'active' ? 'bg-hud-green' : line.status === 'threatened' ? 'bg-hud-amber' : 'bg-red-500'
                           }`} style={{ width: `${line.capacity_pct}%` }} />
                        </div>
                     </div>
@@ -75,7 +75,7 @@ export default function LogisticsPage() {
                <div className="space-y-4">
                   {(logistics?.resupply_schedule || []).map((item, i) => (
                     <div key={i} className="flex gap-4 border-b border-white/5 pb-4">
-                       <div className="w-10 text-[10px] font-black text-[#00ff41] font-mono leading-none">{item.date}</div>
+                       <div className="w-10 text-[10px] font-black text-hud-green font-mono leading-none">{item.date}</div>
                        <div className="flex-1">
                           <div className="text-[10px] font-black text-white uppercase mb-0.5">{item.type}</div>
                           <div className="text-[8px] text-white/30 uppercase font-mono">{item.quantity} // {item.status}</div>
@@ -85,8 +85,8 @@ export default function LogisticsPage() {
                </div>
             </div>
 
-            <div className="bg-[#00ff41]/5 border border-[#00ff41]/20 p-6 rounded-lg">
-               <h4 className="text-[10px] font-black text-[#00ff41] uppercase tracking-[0.2em] mb-2">Sustainment Assessment</h4>
+            <div className="bg-hud-green/5 border border-hud-green/20 p-6 rounded-lg">
+               <h4 className="text-[10px] font-black text-hud-green uppercase tracking-[0.2em] mb-2">Sustainment Assessment</h4>
                <p className="text-[10px] text-white/50 leading-relaxed italic">
                  Logistics is the ultimate arbiter of operational success. Current consumption patterns indicate critical medical shortages within 120 hours if airdrops are not prioritized. The cut corridor near FOB Delta has induced a 15% readiness drop in heavy equipment due to lack of spare parts. Recommend surging multi-modal resupply to vulnerable sectors.
                </p>

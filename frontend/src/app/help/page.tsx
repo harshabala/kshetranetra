@@ -14,13 +14,18 @@ interface CapabilityRow {
 }
 
 const SIMULATE: CapabilityRow[] = [
-  { area: 'War Room', path: '/war-room', live: true, auth: true, notes: 'Full LLM simulation pipeline' },
+  { area: 'War Room live simulation', path: '/war-room', live: true, auth: true, notes: 'Full LLM simulation pipeline' },
+  { area: 'Scenario library', path: '/scenarios', live: true, auth: true, notes: 'Create, clone, playback' },
+  { area: 'Scenario forking', path: '/war-room', live: true, auth: true, notes: 'Clone active scenario from War Room or library' },
+  { area: 'Branch comparison', path: '/compare', live: true, auth: true, notes: 'Multi-run diff (select from library)' },
+  { area: 'PDF/Markdown export', path: '/war-room', live: true, auth: true, notes: 'Download PDF report or HTML replay after run completes' },
+  { area: 'Tactical map (Leaflet)', path: '/map', live: true, auth: true, notes: 'Layers, drawings, heatmap' },
+  { area: 'Analyst chat', path: '/war-room', live: true, auth: true, notes: 'Mid-simulation LLM analyst dialogue' },
+  { area: 'Shared briefing links', path: '/shared/[token]', live: true, auth: false, notes: 'Public read-only briefing share' },
+  { area: 'Multi-run batch simulation', path: '/scenarios/[id]/batch', live: true, auth: true, notes: 'Monte Carlo batch runs per scenario' },
   { area: 'Dashboard', path: '/dashboard', live: 'partial', auth: true, notes: 'API + seed widgets' },
-  { area: 'Scenarios', path: '/scenarios', live: true, auth: true, notes: 'Create, clone, playback' },
-  { area: 'Tactical Map', path: '/map', live: true, auth: true, notes: 'Layers, drawings, heatmap' },
   { area: 'Wargames', path: '/wargames', live: 'partial', auth: true, notes: 'Seed-driven scenarios' },
   { area: 'Flashpoints', path: '/flashpoints', live: 'partial', auth: true, notes: 'Active conflict seed' },
-  { area: 'Compare', path: '/compare', live: true, auth: true, notes: 'Multi-run diff (select from library)' },
   { area: 'Templates', path: '/templates', live: true, auth: true, notes: 'Builtin + custom presets' },
 ];
 
@@ -29,25 +34,32 @@ const RESEARCH: CapabilityRow[] = [
   { area: 'ORBAT', path: '/orbat', live: 'partial', auth: true, notes: 'Order of battle seed' },
   { area: 'Arsenal', path: '/inventory', live: true, auth: true, notes: 'Equipment DB + specs' },
   { area: 'Alliances', path: '/alliances', live: 'partial', auth: true, notes: 'Bloc relationships' },
-  { area: 'Analytics', path: '/analytics', live: true, auth: true, notes: 'Tenant-scoped overview' },
-  { area: 'Nuclear', path: '/nuclear', live: 'partial', auth: true, notes: 'DB or JSON seed; War Room inject' },
-  { area: 'Cyber', path: '/cyber', live: 'partial', auth: true, notes: 'Capabilities + incidents' },
+  { area: 'Nuclear forces tracker', path: '/nuclear', live: 'partial', auth: true, notes: 'DB or JSON seed; War Room inject' },
+  { area: 'Sanctions monitoring', path: '/sanctions', live: 'partial', auth: true, notes: 'Regime tracker' },
+  { area: 'Cyber ops feed', path: '/cyber', live: 'partial', auth: true, notes: 'Capabilities + incidents' },
+  { area: 'Space domain awareness', path: '/space-domain', live: 'partial', auth: true, notes: 'Orbital assets + SSA seed' },
+  { area: 'Diplomatic relations matrix', path: '/diplomacy', live: 'partial', auth: true, notes: 'Bilateral posture tracker' },
+  { area: 'Historical conflicts', path: '/history', live: false, auth: true, notes: 'Static conflict archive' },
+  { area: 'Strategic calculator', path: '/calculator', live: false, auth: true, notes: 'Static force-ratio estimator' },
+  { area: 'Escalation ladder', path: '/escalation', live: false, auth: true, notes: 'Static escalation reference' },
+  { area: 'Force browser', path: '/force-browser', live: 'partial', auth: true, notes: 'Unit and equipment browser' },
   { area: 'Doctrines', path: '/doctrines', live: 'partial', auth: true, notes: 'Doctrine library seed' },
   { area: 'Head-to-head', path: '/head-to-head', live: 'partial', auth: true, notes: 'Equipment comparisons' },
   { area: 'Supply chains', path: '/supply-chains', live: 'partial', auth: true, notes: 'Chokepoints + hubs' },
-  { area: 'Sanctions', path: '/sanctions', live: 'partial', auth: true, notes: 'Regime tracker' },
   { area: 'Submarines', path: '/submarines', live: 'partial', auth: true, notes: 'Fleet seed' },
   { area: 'Air ops', path: '/air-ops', live: 'partial', auth: true, notes: 'ATO board seed' },
-  { area: 'History', path: '/history', live: 'partial', auth: true, notes: 'Historical conflicts' },
   { area: 'Events', path: '/events', live: 'partial', auth: true, notes: 'Geopolitical event feed' },
 ];
 
 const SYSTEM: CapabilityRow[] = [
-  { area: 'Onboarding', path: '/onboarding', live: false, auth: true, notes: 'Account → engine → War Room' },
-  { area: 'Settings / LLM', path: '/settings/llm', live: true, auth: true, notes: 'Provider status' },
-  { area: 'System health', path: '/system/health', live: true, auth: true, notes: 'API, DB, engine, ingestion' },
-  { area: 'Admin', path: '/admin', live: true, auth: 'admin', notes: 'Ingestion refresh, bulk ops' },
-  { area: 'Shared briefing', path: '/shared/[token]', live: true, auth: false, notes: 'Public read-only link' },
+  { area: 'Analytics dashboard', path: '/analytics', live: true, auth: true, notes: 'Tenant-scoped overview' },
+  { area: 'Admin domain editor', path: '/admin/domains', live: true, auth: 'admin', notes: 'Domain data ingestion editor' },
+  { area: 'System health monitor', path: '/system/health', live: true, auth: true, notes: 'API, DB, engine, ingestion' },
+  { area: 'Settings / LLM config', path: '/settings/llm', live: true, auth: true, notes: 'Provider status' },
+  { area: 'Desktop notifications', path: '/settings/notifications', live: true, auth: true, notes: 'Push + in-app alerts' },
+  { area: 'Keyboard shortcuts', path: '/help', live: false, auth: true, notes: 'Press ? for shortcut overlay' },
+  { area: 'Onboarding tour', path: '/onboarding', live: false, auth: true, notes: 'Account → engine → War Room' },
+  { area: 'Admin system', path: '/admin', live: true, auth: 'admin', notes: 'Ingestion refresh, bulk ops' },
 ];
 
 const CAPABILITY_SECTIONS = [
@@ -100,7 +112,7 @@ export default function HelpPage() {
               </thead>
               <tbody>
                 {section.rows.map((row) => (
-                  <tr key={row.path} className="border-b border-white/5 text-[#ddd5c0]/80">
+                  <tr key={`${section.title}-${row.area}`} className="border-b border-white/5 text-[#ddd5c0]/80">
                     <td className="py-3 pr-4 text-[#e8b84b]">{row.area}</td>
                     <td className="py-3 pr-4">
                       <Link href={row.path.replace('[token]', 'demo')} className="text-[#c9983a] hover:underline">

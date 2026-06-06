@@ -35,7 +35,7 @@ export default function PNTPage() {
                     <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest leading-none">{s.country} // {s.type}</div>
                   </div>
                   <div className={`px-2 py-0.5 text-[8px] font-black uppercase border ${
-                    s.status.includes('Operational') ? 'border-[#00ff41]/30 text-[#00ff41]' : 'border-blue-500/30 text-blue-400'
+                    s.status.includes('Operational') ? 'border-hud-green/30 text-hud-green' : 'border-blue-500/30 text-blue-400'
                   }`}>
                     {s.status}
                   </div>
@@ -43,7 +43,7 @@ export default function PNTPage() {
 
                <div className="space-y-1 py-4 border-y border-white/5">
                   <div className="text-[8px] text-white/20 uppercase font-black mb-1">Jamming Resistance</div>
-                  <div className={`text-sm font-black italic ${s.jamming_resistance === 'High' ? 'text-[#00ff41]' : 'text-blue-400'}`}>
+                  <div className={`text-sm font-black italic ${s.jamming_resistance === 'High' ? 'text-hud-green' : 'text-blue-400'}`}>
                     {s.jamming_resistance}
                   </div>
                </div>

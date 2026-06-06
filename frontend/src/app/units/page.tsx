@@ -39,7 +39,7 @@ export default function UnitsRegistryPage() {
               placeholder="SEARCH_UNITS_BY_NAME_COUNTRY_OR_TYPE..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#0a0a0a] border border-white/10 rounded-sm py-2 px-4 text-[10px] font-mono text-[#00ff41] placeholder:text-white/20 focus:border-[#00ff41]/50 outline-none transition-all uppercase"
+              className="w-full bg-hud-bg border border-white/10 rounded-sm py-2 px-4 text-[10px] font-mono text-hud-green placeholder:text-white/20 focus:border-hud-green/50 outline-none transition-all uppercase"
             />
             <div className="absolute right-3 top-2.5 text-[10px] text-white/20 font-mono">SCANNING...</div>
           </div>
@@ -48,12 +48,12 @@ export default function UnitsRegistryPage() {
                 Active Formations: <span className="text-white font-black">{(units || []).length}</span>
              </div>
              <div className="text-[10px] font-mono text-white/40 uppercase">
-                Filtered: <span className="text-[#00e5ff] font-black">{filteredUnits.length}</span>
+                Filtered: <span className="text-hud-cyan font-black">{filteredUnits.length}</span>
              </div>
           </div>
         </div>
 
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">RECONSTRUCTING_HIERARCHIES...</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">RECONSTRUCTING_HIERARCHIES...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">UPLINK_FAILURE: {error}</div>}
 
         <div className="hud-panel overflow-hidden">
@@ -72,7 +72,7 @@ export default function UnitsRegistryPage() {
               {filteredUnits.map((u) => (
                 <tr key={u.id} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors group">
                   <td className="py-4 px-4">
-                    <div className="text-white font-black group-hover:text-[#00ff41] transition-colors">{u.name}</div>
+                    <div className="text-white font-black group-hover:text-hud-green transition-colors">{u.name}</div>
                     <div className="text-[8px] text-white/30 italic">{u.location.description}</div>
                   </td>
                   <td className="py-4 px-4">
@@ -87,7 +87,7 @@ export default function UnitsRegistryPage() {
                     <div className="flex items-center gap-2">
                       <div className="h-1 w-12 bg-white/5 rounded-full overflow-hidden">
                         <div 
-                          className={`h-full ${u.readiness_pct > 90 ? 'bg-[#00ff41]' : u.readiness_pct > 70 ? 'bg-amber-500' : 'bg-red-500'}`}
+                          className={`h-full ${u.readiness_pct > 90 ? 'bg-hud-green' : u.readiness_pct > 70 ? 'bg-amber-500' : 'bg-red-500'}`}
                           style={{ width: `${u.readiness_pct}%` }}
                         />
                       </div>
@@ -96,8 +96,8 @@ export default function UnitsRegistryPage() {
                   </td>
                   <td className="py-4 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase ${
-                      u.status === 'combat_ready' ? 'bg-[#00ff41]/10 text-[#00ff41]' :
-                      u.status === 'deployed' ? 'bg-[#00e5ff]/10 text-[#00e5ff]' :
+                      u.status === 'combat_ready' ? 'bg-hud-green/10 text-hud-green' :
+                      u.status === 'deployed' ? 'bg-hud-cyan/10 text-hud-cyan' :
                       'bg-white/10 text-white/60'
                     }`}>
                       {u.status.replace('_', ' ')}

@@ -126,8 +126,8 @@ export default function CountryProfile() {
           )}
         </header>
 
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
         {/* 1. Overview / Status Card was handled in Header (Budget, GDP, Ind. Prod) */}
 

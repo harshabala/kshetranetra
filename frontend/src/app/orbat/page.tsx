@@ -1,5 +1,7 @@
 "use client";
 
+import { HUD } from '@/lib/design-tokens';
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { compareForces, getInventoryOverview } from "@/lib/api";
@@ -15,7 +17,7 @@ import PageWrapper from "@/components/PageWrapper";
 /*  Constants                                                          */
 /* ------------------------------------------------------------------ */
 
-const COUNTRY_COLORS = ["#00ff41", "#00e5ff", "#ffbf00", "#ff0040"];
+const COUNTRY_COLORS = [HUD.green, HUD.cyan, HUD.amber, HUD.red];
 
 const COMPARE_CATEGORIES = [
   "tanks",
@@ -196,7 +198,7 @@ function RadarChart({
                   cy={p.y}
                   r={3}
                   fill={color}
-                  stroke="#0a0a0a"
+                  stroke={HUD.bg}
                   strokeWidth={1.5}
                 />
               );
@@ -362,7 +364,7 @@ function EquipmentAccordion({
       </button>
 
       {open && (
-        <div className="bg-[#0a0a0a] border-t border-white/10">
+        <div className="bg-hud-bg border-t border-white/10">
           {/* Header row */}
           <div className="flex items-center px-4 py-2 border-b border-white/5">
             <span className="flex-1 font-mono text-[9px] text-gray-600 uppercase tracking-wider">
@@ -497,8 +499,8 @@ export default function OrbatPage() {
 
   return (
     <PageWrapper title="ORDER OF BATTLE" subtitle="GLOBAL FORCE COMPARISON AND READINESS ANALYSIS">
-      {overviewLoading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {overviewError && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {overviewError}</div>}
+      {overviewLoading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {overviewError && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {overviewError}</div>}
       <div className="mx-auto max-w-7xl">
         {/* ── Country Selector ─────────────────────────────────── */}
         <div className="mb-6 rounded-lg border border-white/10 bg-[#111] p-5">
@@ -533,12 +535,12 @@ export default function OrbatPage() {
               <div className="relative">
                 <button
                   onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-1 rounded border border-dashed border-white/20 px-3 py-1.5 font-mono text-xs text-gray-500 hover:border-[#00ff41]/40 hover:text-[#00ff41] transition-colors"
+                  className="flex items-center gap-1 rounded border border-dashed border-white/20 px-3 py-1.5 font-mono text-xs text-gray-500 hover:border-hud-green/40 hover:text-hud-green transition-colors"
                 >
                   + ADD NATION
                 </button>
                 {dropdownOpen && (
-                  <div className="absolute top-full left-0 mt-1 w-56 max-h-60 overflow-y-auto rounded-lg border border-white/10 bg-[#0a0a0a] shadow-xl z-50">
+                  <div className="absolute top-full left-0 mt-1 w-56 max-h-60 overflow-y-auto rounded-lg border border-white/10 bg-hud-bg shadow-xl z-50">
                     {overviewLoading ? (
                       <div className="p-3 font-mono text-[10px] text-gray-600">
                         LOADING...
@@ -578,7 +580,7 @@ export default function OrbatPage() {
               <button
                 key={preset.label}
                 onClick={() => applyPreset(preset.codes)}
-                className="rounded border border-white/10 px-2.5 py-1 font-mono text-[10px] text-gray-500 hover:border-[#00e5ff]/30 hover:text-[#00e5ff] transition-colors tracking-wider"
+                className="rounded border border-white/10 px-2.5 py-1 font-mono text-[10px] text-gray-500 hover:border-hud-cyan/30 hover:text-hud-cyan transition-colors tracking-wider"
               >
                 {preset.label}
               </button>
@@ -589,7 +591,7 @@ export default function OrbatPage() {
         {/* ── Loading State ────────────────────────────────────── */}
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <div className="font-mono text-sm text-[#00ff41] animate-pulse tracking-wider">
+            <div className="font-mono text-sm text-hud-green animate-pulse tracking-wider">
               ANALYZING FORCE COMPOSITION...
             </div>
           </div>
@@ -791,7 +793,7 @@ export default function OrbatPage() {
                           {advList.map((adv, i) => (
                             <li
                               key={i}
-                              className="font-mono text-[11px] text-gray-400 pl-3 relative before:content-[''] before:absolute before:left-0 before:top-[7px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-[#00ff41]/50"
+                              className="font-mono text-[11px] text-gray-400 pl-3 relative before:content-[''] before:absolute before:left-0 before:top-[7px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-hud-green/50"
                             >
                               {adv}
                             </li>
@@ -807,7 +809,7 @@ export default function OrbatPage() {
             {/* Category Comparison Bars */}
             <div>
               <div className="font-mono text-xs font-bold tracking-wider text-gray-400 mb-4 flex items-center gap-2">
-                <span className="w-4 h-px bg-[#00ff41]/40" />
+                <span className="w-4 h-px bg-hud-green/40" />
                 CATEGORY BREAKDOWN
                 <span className="flex-1 h-px bg-white/5" />
               </div>
@@ -825,7 +827,7 @@ export default function OrbatPage() {
             {/* Equipment Detail Accordion */}
             <div>
               <div className="font-mono text-xs font-bold tracking-wider text-gray-400 mb-4 flex items-center gap-2">
-                <span className="w-4 h-px bg-[#ffbf00]/40" />
+                <span className="w-4 h-px bg-hud-amber/40" />
                 EQUIPMENT DETAIL
                 <span className="flex-1 h-px bg-white/5" />
               </div>

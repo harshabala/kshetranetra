@@ -23,9 +23,9 @@ function permissionLabel(permission: PermissionStatus): string {
 function permissionColor(permission: PermissionStatus): string {
   switch (permission) {
     case "granted":
-      return "text-[#00ff41]";
+      return "text-hud-green";
     case "denied":
-      return "text-[#ff0040]";
+      return "text-hud-red";
     case "default":
       return "text-[#c9983a]";
     default:
@@ -117,9 +117,9 @@ export default function NotificationsSettingsPage() {
             <div
               className={`w-2.5 h-2.5 rounded-full ${
                 status === "granted"
-                  ? "bg-[#00ff41] animate-pulse"
+                  ? "bg-hud-green animate-pulse"
                   : status === "denied"
-                    ? "bg-[#ff0040]"
+                    ? "bg-hud-red"
                     : "bg-[#c9983a]"
               }`}
             />
@@ -142,14 +142,14 @@ export default function NotificationsSettingsPage() {
               onClick={() => handleToggle(!(isEnabled && isGranted))}
               className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${
                 isEnabled && isGranted
-                  ? "border-[#00ff41]/60 bg-[#00ff41]/15"
+                  ? "border-hud-green/60 bg-hud-green/15"
                   : "border-white/15 bg-black/40"
               } ${!isSupported ? "opacity-40 cursor-not-allowed" : "hover:border-[#c9983a]/50"}`}
             >
               <span
                 className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full transition-transform ${
                   isEnabled && isGranted
-                    ? "translate-x-5 bg-[#00ff41]"
+                    ? "translate-x-5 bg-hud-green"
                     : "translate-x-0 bg-[#6a788c]"
                 }`}
               />

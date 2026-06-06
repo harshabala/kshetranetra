@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState, useMemo } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
@@ -18,11 +20,11 @@ interface Drone {
 }
 
 const TYPE_COLORS: Record<string, string> = { 
-  ucav: '#ff0040', 
-  isr: '#00e5ff', 
-  loitering_munition: '#ffbf00', 
+  ucav: HUD.red, 
+  isr: HUD.cyan, 
+  loitering_munition: HUD.amber, 
   swarm: '#aa66ff', 
-  stealth: '#00ff41' 
+  stealth: HUD.green 
 };
 
 const FLAG: Record<string, string> = { 
@@ -52,21 +54,21 @@ export default function DroneSwarmPage() {
   return (
     <PageWrapper title="UNMANNED COMBAT SYSTEMS" subtitle="GLOBAL DRONE ARSENALS // UCAVs, ISR, LOITERING MUNITIONS & STEALTH SYSTEMS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">CALIBRATING_DRONE_NETWORK...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">UAV_COMM_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-cyan animate-pulse font-mono py-2 uppercase text-xs px-1">CALIBRATING_DRONE_NETWORK...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs px-1">UAV_COMM_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#111] border border-[#00e5ff]/15 rounded-2xl p-6 text-center shadow-inner">
+          <div className="bg-[#111] border border-hud-cyan/15 rounded-2xl p-6 text-center shadow-inner">
             <div className="text-[#555] text-[10px] font-black tracking-widest uppercase font-mono mb-2">SYSTEMS_TRACKED</div>
-            <div className="text-[#00e5ff] text-3xl font-black font-mono italic tracking-tighter">{stats.total}</div>
+            <div className="text-hud-cyan text-3xl font-black font-mono italic tracking-tighter">{stats.total}</div>
           </div>
-          <div className="bg-[#111] border border-[#ff0040]/15 rounded-2xl p-6 text-center shadow-inner">
+          <div className="bg-[#111] border border-hud-red/15 rounded-2xl p-6 text-center shadow-inner">
             <div className="text-[#555] text-[10px] font-black tracking-widest uppercase font-mono mb-2">COMBAT_PROVEN</div>
-            <div className="text-[#ff0040] text-3xl font-black font-mono italic tracking-tighter">{stats.proven}</div>
+            <div className="text-hud-red text-3xl font-black font-mono italic tracking-tighter">{stats.proven}</div>
           </div>
-          <div className="bg-[#111] border border-[#00ff41]/15 rounded-2xl p-6 text-center shadow-inner">
+          <div className="bg-[#111] border border-hud-green/15 rounded-2xl p-6 text-center shadow-inner">
             <div className="text-[#555] text-[10px] font-black tracking-widest uppercase font-mono mb-2">STEALTH_CLASS</div>
-            <div className="text-[#00ff41] text-3xl font-black font-mono italic tracking-tighter">{stats.stealth}</div>
+            <div className="text-hud-green text-3xl font-black font-mono italic tracking-tighter">{stats.stealth}</div>
           </div>
         </div>
 
@@ -74,7 +76,7 @@ export default function DroneSwarmPage() {
           <select 
             value={filterType} 
             onChange={(e) => setFilterType(e.target.value)} 
-            className="bg-[#111] text-[#00e5ff] border border-[#00e5ff]/30 rounded-lg px-4 py-2 font-mono text-xs cursor-pointer outline-none focus:ring-1 focus:ring-[#00e5ff]/50 uppercase font-bold"
+            className="bg-[#111] text-hud-cyan border border-hud-cyan/30 rounded-lg px-4 py-2 font-mono text-xs cursor-pointer outline-none focus:ring-1 focus:ring-hud-cyan/50 uppercase font-bold"
           >
             <option value="">ALL_SYSTEM_TYPES</option>
             {Object.keys(TYPE_COLORS).map((t) => (
@@ -111,7 +113,7 @@ export default function DroneSwarmPage() {
                       {drone.type.replace('_', ' ')}
                     </span>
                     {drone.combat_proven && (
-                      <span className="text-[#ff0040] text-[8px] font-bold font-mono animate-pulse">⚔ COMBAT_PROVEN</span>
+                      <span className="text-hud-red text-[8px] font-bold font-mono animate-pulse">⚔ COMBAT_PROVEN</span>
                     )}
                   </div>
                 </div>
@@ -119,15 +121,15 @@ export default function DroneSwarmPage() {
                 <div className="grid grid-cols-3 gap-4 mb-6">
                   <div className="flex flex-col">
                     <span className="text-[8px] text-gray-600 font-mono font-black uppercase mb-1">RANGE</span>
-                    <span className="text-[#00e5ff] text-xs font-black font-mono italic">{drone.max_range_km}KM</span>
+                    <span className="text-hud-cyan text-xs font-black font-mono italic">{drone.max_range_km}KM</span>
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[8px] text-gray-600 font-mono font-black uppercase mb-1">ENDUR</span>
-                    <span className="text-[#ffbf00] text-xs font-black font-mono italic">{drone.endurance_hrs}H</span>
+                    <span className="text-hud-amber text-xs font-black font-mono italic">{drone.endurance_hrs}H</span>
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[8px] text-gray-600 font-mono font-black uppercase mb-1">COST</span>
-                    <span className="text-[#00ff41] text-xs font-black font-mono italic">${drone.unit_cost_m}M</span>
+                    <span className="text-hud-green text-xs font-black font-mono italic">${drone.unit_cost_m}M</span>
                   </div>
                 </div>
 

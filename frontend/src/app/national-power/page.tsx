@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
@@ -40,11 +42,11 @@ const FLAG_EMOJIS: Record<string, string> = {
 };
 
 const DIM_COLORS: Record<string, string> = {
-  military: '#ff0040',
-  economic: '#ffbf00',
-  diplomatic: '#00e5ff',
+  military: HUD.red,
+  economic: HUD.amber,
+  diplomatic: HUD.cyan,
   informational: '#aa66ff',
-  technological: '#00ff41',
+  technological: HUD.green,
   geographic: '#ff8800',
 };
 
@@ -58,8 +60,8 @@ export default function NationalPowerPage() {
 
   return (
     <PageWrapper title="NATIONAL POWER INDEX" subtitle="COMPOSITE NATIONAL POWER ASSESSMENT ACROSS 6 MIDGET DIMENSIONS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8">
 
       <NationalPowerIndex countries={countries} />
@@ -68,11 +70,11 @@ export default function NationalPowerPage() {
       <div style={{ marginTop: 40, overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #00ff4133' }}>
-              <th style={{ padding: '10px 8px', textAlign: 'left', color: '#00ff41', fontSize: 11, letterSpacing: 1 }}>RANK</th>
-              <th style={{ padding: '10px 8px', textAlign: 'left', color: '#00ff41', fontSize: 11, letterSpacing: 1 }}></th>
-              <th style={{ padding: '10px 8px', textAlign: 'left', color: '#00ff41', fontSize: 11, letterSpacing: 1 }}>COUNTRY</th>
-              <th style={{ padding: '10px 8px', textAlign: 'left', color: '#00ff41', fontSize: 11, letterSpacing: 1, minWidth: 200 }}>COMPOSITE SCORE</th>
+            <tr style={{ borderBottom: `1px solid ${HUD.green}33` }}>
+              <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1 }}>RANK</th>
+              <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1 }}></th>
+              <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1 }}>COUNTRY</th>
+              <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1, minWidth: 200 }}>COMPOSITE SCORE</th>
               {['MIL', 'ECO', 'DIP', 'INF', 'TECH', 'GEO'].map((d) => (
                 <th key={d} style={{ padding: '10px 4px', textAlign: 'center', color: '#888', fontSize: 9, letterSpacing: 1 }}>{d}</th>
               ))}
@@ -84,7 +86,7 @@ export default function NationalPowerPage() {
                 onMouseEnter={(e) => (e.currentTarget.style.background = '#111')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
               >
-                <td style={{ padding: '10px 8px', color: i < 3 ? '#ffbf00' : '#888', fontWeight: i < 3 ? 'bold' : 'normal', fontSize: 16 }}>
+                <td style={{ padding: '10px 8px', color: i < 3 ? HUD.amber : '#888', fontWeight: i < 3 ? 'bold' : 'normal', fontSize: 16 }}>
                   {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}
                 </td>
                 <td style={{ padding: '10px 4px', fontSize: 20 }}>{FLAG_EMOJIS[c.code] || ''}</td>
@@ -95,12 +97,12 @@ export default function NationalPowerPage() {
                       <div style={{
                         width: `${c.composite}%`,
                         height: '100%',
-                        background: `linear-gradient(90deg, #00ff41, ${c.composite > 80 ? '#00e5ff' : c.composite > 60 ? '#ffbf00' : '#ff0040'})`,
+                        background: `linear-gradient(90deg, ${HUD.green}, ${c.composite > 80 ? HUD.cyan : c.composite > 60 ? HUD.amber : HUD.red})`,
                         borderRadius: 4,
                         transition: 'width 0.5s ease',
                       }} />
                     </div>
-                    <span style={{ color: '#00ff41', fontSize: 12, minWidth: 28 }}>{c.composite}</span>
+                    <span style={{ color: HUD.green, fontSize: 12, minWidth: 28 }}>{c.composite}</span>
                   </div>
                 </td>
                 {(['military', 'economic', 'diplomatic', 'informational', 'technological', 'geographic'] as const).map((dim) => (

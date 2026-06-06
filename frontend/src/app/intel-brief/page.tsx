@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import { useApiData } from '@/hooks/useApiData';
@@ -18,9 +20,9 @@ interface IntelBrief {
 }
 
 const CLASS_COLORS: Record<string, string> = {
-  TOP_SECRET: '#ff0040', SECRET: '#ff8800', CONFIDENTIAL: '#ffbf00', UNCLASSIFIED: '#00ff41',
+  TOP_SECRET: HUD.red, SECRET: '#ff8800', CONFIDENTIAL: HUD.amber, UNCLASSIFIED: HUD.green,
 };
-const CONF_COLORS: Record<string, string> = { high: '#00ff41', moderate: '#ffbf00', low: '#ff0040' };
+const CONF_COLORS: Record<string, string> = { high: HUD.green, moderate: HUD.amber, low: HUD.red };
 
 const FALLBACK_BRIEFS: IntelBrief[] = [
   { id: 'INTEL-001', classification: 'TOP_SECRET', source: 'SIGINT/HUMINT', region: 'Indo-Pacific', date: '2024-12-18', subject: 'PLA Naval Buildup Near Taiwan Strait', summary: 'Unusual concentration of PLA Navy assets detected in Fujian Province ports. SIGINT intercepts indicate possible large-scale amphibious exercise.', key_judgments: ['3 PLAN Amphibious Assault Groups repositioned from South Sea Fleet', 'DF-21D TELs detected by satellite moving to coastal positions', 'Communication patterns suggest command-level coordination'], confidence: 'high', implications: ['Recommend elevating INDOPACOM readiness posture', 'Brief allied partners Japan, Australia, Philippines'] },
@@ -37,13 +39,13 @@ export default function IntelligenceBrief() {
   const BRIEFS = briefs || FALLBACK_BRIEFS;
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      <h1 style={{ color: '#ff0040', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
+    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      <h1 style={{ color: HUD.red, fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         INTELLIGENCE BRIEF — DAILY DIGEST
       </h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Classified threat assessments and strategic intelligence summaries</p>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div style={{ display: 'grid', gap: 12 }}>
         {BRIEFS.map((brief) => {
@@ -62,21 +64,21 @@ export default function IntelligenceBrief() {
                 <span style={{ color: '#555', fontSize: 10 }}>{brief.date}</span>
               </div>
               <div style={{ display: 'flex', gap: 12, marginBottom: 6, fontSize: 10 }}>
-                <span style={{ color: '#555' }}>SOURCE: <span style={{ color: '#00e5ff' }}>{brief.source}</span></span>
-                <span style={{ color: '#555' }}>REGION: <span style={{ color: '#ffbf00' }}>{brief.region}</span></span>
+                <span style={{ color: '#555' }}>SOURCE: <span style={{ color: HUD.cyan }}>{brief.source}</span></span>
+                <span style={{ color: '#555' }}>REGION: <span style={{ color: HUD.amber }}>{brief.region}</span></span>
                 <span style={{ color: '#555' }}>CONFIDENCE: <span style={{ color: CONF_COLORS[brief.confidence], fontWeight: 'bold' }}>{brief.confidence.toUpperCase()}</span></span>
               </div>
               <div style={{ color: '#888', fontSize: 11, lineHeight: 1.5 }}>{brief.summary}</div>
 
               {isSelected && (
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #ffffff08' }}>
-                  <div style={{ color: '#ffbf00', fontSize: 10, letterSpacing: 1, marginBottom: 6 }}>KEY JUDGMENTS</div>
+                  <div style={{ color: HUD.amber, fontSize: 10, letterSpacing: 1, marginBottom: 6 }}>KEY JUDGMENTS</div>
                   {brief.key_judgments.map((j, i) => (
-                    <div key={i} style={{ color: '#e0e0e0', fontSize: 11, padding: '3px 0', paddingLeft: 12, borderLeft: '2px solid #ffbf0044' }}>
+                    <div key={i} style={{ color: '#e0e0e0', fontSize: 11, padding: '3px 0', paddingLeft: 12, borderLeft: `2px solid ${HUD.amber}44` }}>
                       {i + 1}. {j}
                     </div>
                   ))}
-                  <div style={{ color: '#ff0040', fontSize: 10, letterSpacing: 1, marginBottom: 6, marginTop: 12 }}>IMPLICATIONS & RECOMMENDATIONS</div>
+                  <div style={{ color: HUD.red, fontSize: 10, letterSpacing: 1, marginBottom: 6, marginTop: 12 }}>IMPLICATIONS & RECOMMENDATIONS</div>
                   {brief.implications.map((imp, i) => (
                     <div key={i} style={{ color: '#ff8800', fontSize: 11, padding: '3px 0' }}>▸ {imp}</div>
                   ))}

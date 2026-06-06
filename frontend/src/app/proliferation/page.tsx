@@ -22,14 +22,14 @@ export default function ProliferationPage() {
 
   return (
     <PageWrapper title="ARMS PROLIFERATION" subtitle="ILLICIT TRADE MONITORING // END-USER CERTIFICATE (EUC) VALIDATION" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#ff0040] animate-pulse font-mono py-4 px-4 uppercase text-xs">SCANNING_ILLICIT_NETWORKS...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase text-xs">INTELLIGENCE_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-hud-red animate-pulse font-mono py-4 px-4 uppercase text-xs">SCANNING_ILLICIT_NETWORKS...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase text-xs">INTELLIGENCE_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        <div className="flex justify-between items-end border-b border-[#ff0040]/30 pb-4">
+        <div className="flex justify-between items-end border-b border-hud-red/30 pb-4">
           <div className="text-right ml-auto">
             <div className="text-[10px] text-white/40 uppercase font-mono">Global Alert Level</div>
-            <div className="text-[#ff0040] text-xl font-bold font-mono uppercase tracking-tighter italic">
+            <div className="text-hud-red text-xl font-bold font-mono uppercase tracking-tighter italic">
               {criticalCount > 0 ? 'CRITICAL_THREAT_DETECTED' : 'ELEVATED MONITORING'}
             </div>
           </div>
@@ -37,19 +37,19 @@ export default function ProliferationPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 bg-white/5 border border-white/10 text-[10px] uppercase text-white/60 leading-relaxed italic font-mono">
-            <span className="text-[#ff0040] font-bold block mb-1">Enforcement Advisory</span>
+            <span className="text-hud-red font-bold block mb-1">Enforcement Advisory</span>
             Current monitoring indicates a 14% increase in "dark-fleeting" activity within the Indian Ocean theater. Automated AIS tracking is being countered by sophisticated spoofing arrays.
           </div>
-          <div className="p-4 bg-[#ffbf00]/5 border border-[#ffbf00]/20 text-[10px] uppercase text-[#ffbf00] leading-relaxed italic font-mono">
+          <div className="p-4 bg-hud-amber/5 border border-hud-amber/20 text-[10px] uppercase text-hud-amber leading-relaxed italic font-mono">
             <span className="font-bold block mb-1">Dual-Use Alert</span>
             High-precision CNC machines and carbon fiber precursors are being routed through shell corporations in neutral jurisdictions. Destination remains unconfirmed.
           </div>
         </div>
 
-        <div className="bg-[#0a0a0a] border border-[#ff0040]/20 rounded-xl overflow-hidden shadow-2xl">
-          <div className="bg-[#ff0040]/5 border-b border-[#ff0040]/10 px-6 py-3 flex justify-between items-center">
-            <span className="text-[10px] text-[#ff0040] font-bold tracking-widest uppercase font-mono">Proliferation Vector Map</span>
-            <span className="text-[9px] text-[#ff0040]/60 font-mono italic">SIGINT_OVERLAY: ACTIVE</span>
+        <div className="bg-hud-bg border border-hud-red/20 rounded-xl overflow-hidden shadow-2xl">
+          <div className="bg-hud-red/5 border-b border-hud-red/10 px-6 py-3 flex justify-between items-center">
+            <span className="text-[10px] text-hud-red font-bold tracking-widest uppercase font-mono">Proliferation Vector Map</span>
+            <span className="text-[9px] text-hud-red/60 font-mono italic">SIGINT_OVERLAY: ACTIVE</span>
           </div>
           <div className="p-6">
             <ProliferationMap proliferators={(proliferators || []) as any} />

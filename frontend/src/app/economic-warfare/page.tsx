@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState, useMemo } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
@@ -17,8 +19,8 @@ interface EconWeapon {
   description: string;
 }
 
-const TYPE_COLORS: Record<string, string> = { sanctions: '#ff0040', trade_war: '#ffbf00', currency_war: '#00e5ff', energy_weapon: '#ff8800', tech_embargo: '#aa66ff', debt_trap: '#00ff41' };
-const STATUS_COLORS: Record<string, string> = { active: '#ff0040', escalating: '#ff8800', resolved: '#00ff41' };
+const TYPE_COLORS: Record<string, string> = { sanctions: HUD.red, trade_war: HUD.amber, currency_war: HUD.cyan, energy_weapon: '#ff8800', tech_embargo: '#aa66ff', debt_trap: HUD.green };
+const STATUS_COLORS: Record<string, string> = { active: HUD.red, escalating: '#ff8800', resolved: HUD.green };
 
 const FALLBACK_WEAPONS: EconWeapon[] = [
   { name: 'US-China Tech War', wielder: 'USA', target: 'CHN', type: 'tech_embargo', sector_affected: 'Semiconductors & AI', estimated_impact_b: 620, start_year: 2019, status: 'escalating', description: 'Export controls on advanced chips, EDA tools, and AI accelerators. CHIPS Act funding for reshoring. ASML restricted from selling EUV to China.' },
@@ -45,16 +47,16 @@ export default function EconomicWarfarePage() {
   return (
     <PageWrapper title="ECONOMIC WARFARE" subtitle="SANCTIONS, TRADE WARS, & GEO-ECONOMIC COERCION MONITORING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
-          { label: 'ACTIVE CAMPAIGNS', value: allWeapons.filter((w) => w.status !== 'resolved').length, color: '#ff0040' },
-          { label: 'EST. TOTAL IMPACT', value: `$${totalImpact}B`, color: '#ffbf00' },
-          { label: 'TYPES', value: new Set(allWeapons.map((w) => w.type)).size, color: '#00e5ff' },
+          { label: 'ACTIVE CAMPAIGNS', value: allWeapons.filter((w) => w.status !== 'resolved').length, color: HUD.red },
+          { label: 'EST. TOTAL IMPACT', value: `$${totalImpact}B`, color: HUD.amber },
+          { label: 'TYPES', value: new Set(allWeapons.map((w) => w.type)).size, color: HUD.cyan },
         ].map((s) => (
-          <div key={s.label} style={{ background: '#111', border: '1px solid #ffbf0015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
+          <div key={s.label} style={{ background: '#111', border: `1px solid ${HUD.amber}15`, borderRadius: 8, padding: 16, textAlign: 'center' }}>
             <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
@@ -62,7 +64,7 @@ export default function EconomicWarfarePage() {
       </div>
 
       <div style={{ marginBottom: 16 }}>
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={{ background: '#111', color: '#ffbf00', border: '1px solid #ffbf0033', borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' }}>
+        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={{ background: '#111', color: HUD.amber, border: `1px solid ${HUD.amber}33`, borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' }}>
           <option value="">All Types</option>
           {Object.keys(TYPE_COLORS).map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
         </select>
@@ -86,8 +88,8 @@ export default function EconomicWarfarePage() {
                 <div style={{ background: '#111', border: `1px solid ${TYPE_COLORS[w.type]}33`, borderRadius: 6, padding: 12, marginTop: 4, marginBottom: 4 }}>
                   <div style={{ display: 'flex', gap: 16, marginBottom: 8, fontSize: 10, flexWrap: 'wrap' }}>
                     <span style={{ color: '#555' }}>WIELDER: <span style={{ color: '#ff8800' }}>{w.wielder}</span></span>
-                    <span style={{ color: '#555' }}>TARGET: <span style={{ color: '#00e5ff' }}>{w.target}</span></span>
-                    <span style={{ color: '#555' }}>SINCE: <span style={{ color: '#ffbf00' }}>{w.start_year}</span></span>
+                    <span style={{ color: '#555' }}>TARGET: <span style={{ color: HUD.cyan }}>{w.target}</span></span>
+                    <span style={{ color: '#555' }}>SINCE: <span style={{ color: HUD.amber }}>{w.start_year}</span></span>
                     <span style={{ color: '#555' }}>STATUS: <span style={{ color: STATUS_COLORS[w.status] }}>{w.status.toUpperCase()}</span></span>
                   </div>
                   <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{w.description}</div>

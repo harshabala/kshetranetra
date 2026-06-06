@@ -30,8 +30,8 @@ export default function BasesPage() {
 
   return (
     <PageWrapper title="GLOBAL MILITARY BASES" subtitle="INSTALLATION REGISTRY // FORWARD-DEPLOYMENT HUBS & ASSET TRACKING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_INSTALLATION_ORBAT...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_INSTALLATION_ORBAT...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex gap-8 bg-slate-900/40 p-6 border border-slate-800 rounded-lg shadow-inner">
@@ -45,7 +45,7 @@ export default function BasesPage() {
            </div>
            <div className="flex flex-col">
               <span className="text-[10px] text-slate-500 uppercase font-black mb-1">Site Count</span>
-              <span className="text-2xl font-black text-[#00ff41] italic tracking-tighter">{bases.length}</span>
+              <span className="text-2xl font-black text-hud-green italic tracking-tighter">{bases.length}</span>
            </div>
         </div>
 

@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useMemo, useState } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
@@ -18,12 +20,12 @@ interface Relation {
 }
 
 const STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
-  allied:   { color: '#00e5ff', bg: 'rgba(0,229,255,0.08)', label: 'ALLIED' },
-  friendly: { color: '#00ff41', bg: 'rgba(0,255,65,0.06)', label: 'FRIENDLY' },
+  allied:   { color: HUD.cyan, bg: 'rgba(0,229,255,0.08)', label: 'ALLIED' },
+  friendly: { color: HUD.green, bg: 'rgba(0,255,65,0.06)', label: 'FRIENDLY' },
   neutral:  { color: '#a0a0a0', bg: 'rgba(160,160,160,0.06)', label: 'NEUTRAL' },
   tense:    { color: '#ff9800', bg: 'rgba(255,152,0,0.08)', label: 'TENSE' },
   hostile:  { color: '#ff4040', bg: 'rgba(255,64,64,0.10)', label: 'HOSTILE' },
-  at_war:   { color: '#ff0040', bg: 'rgba(255,0,64,0.15)', label: 'AT WAR' },
+  at_war:   { color: HUD.red, bg: 'rgba(255,0,64,0.15)', label: 'AT WAR' },
 };
 
 export default function DiplomacyDeepDivePage() {
@@ -56,8 +58,8 @@ export default function DiplomacyDeepDivePage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: 'RELATIONSHIPS', value: stats.total, color: '#a0a0a0' },
-            { label: 'ALLIED PAIRS', value: stats.allied, color: '#00e5ff' },
-            { label: 'HOSTILE / AT WAR', value: stats.hostile, color: '#ff0040' },
+            { label: 'ALLIED PAIRS', value: stats.allied, color: HUD.cyan },
+            { label: 'HOSTILE / AT WAR', value: stats.hostile, color: HUD.red },
             { label: 'AVG TENSION IDX', value: stats.avgTension, color: '#ff9800' },
           ].map(s => (
             <div key={s.label} className="border border-white/5 bg-black/40 p-5 text-center">

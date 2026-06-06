@@ -53,8 +53,8 @@ export default function FlashpointsPage() {
   return (
     <PageWrapper title="GLOBAL FLASHPOINTS" subtitle="SATELLITE TELEMETRY // PERSISTENT CONFLICT MONITORING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-6 pb-20 mt-4">
-        {loading && <div className="text-[#00e5ff] animate-pulse font-mono tracking-widest uppercase mb-4 px-4 py-2 border border-[#00e5ff]/20 bg-[#00e5ff]/5">[ACQUIRING_SATELLITE_TELEMETRY] :: SYNCHRONIZING_ORBITAL_PHASE...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 px-4 border border-[#ff0040]/20 bg-[#ff0040]/5 mb-4 uppercase">TELEMETRY_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-cyan animate-pulse font-mono tracking-widest uppercase mb-4 px-4 py-2 border border-hud-cyan/20 bg-hud-cyan/5">[ACQUIRING_SATELLITE_TELEMETRY] :: SYNCHRONIZING_ORBITAL_PHASE...</div>}
+        {error && <div className="text-hud-red font-mono py-2 px-4 border border-hud-red/20 bg-hud-red/5 mb-4 uppercase">TELEMETRY_FAILURE: {error}</div>}
 
         {/* Summary Stats Bar */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -63,12 +63,12 @@ export default function FlashpointsPage() {
             <span className="text-3xl font-black text-white leading-none">{stats.total}</span>
           </div>
           <div className="bg-[#111] border border-white/10 p-5 rounded-sm flex flex-col items-center justify-center">
-            <span className="text-[10px] text-[#00ff41]/50 uppercase font-black tracking-widest mb-1 leading-none">Active Conflicts</span>
-            <span className="text-3xl font-black text-[#00ff41] leading-none">{stats.activeCount}</span>
+            <span className="text-[10px] text-hud-green/50 uppercase font-black tracking-widest mb-1 leading-none">Active Conflicts</span>
+            <span className="text-3xl font-black text-hud-green leading-none">{stats.activeCount}</span>
           </div>
           <div className="bg-[#111] border border-white/10 p-5 rounded-sm flex flex-col items-center justify-center">
-            <span className="text-[10px] text-[#ff0040]/50 uppercase font-black tracking-widest mb-1 leading-none">Critical / Escalating</span>
-            <span className="text-3xl font-black text-[#ff0040] leading-none">{stats.escalatingCount}</span>
+            <span className="text-[10px] text-hud-red/50 uppercase font-black tracking-widest mb-1 leading-none">Critical / Escalating</span>
+            <span className="text-3xl font-black text-hud-red leading-none">{stats.escalatingCount}</span>
           </div>
         </div>
 
@@ -80,7 +80,7 @@ export default function FlashpointsPage() {
               type="range" min="0" max="10" 
               value={minSeverity} 
               onChange={e => setMinSeverity(Number(e.target.value))}
-              className="accent-[#00e5ff] h-1.5 rounded-full bg-white/10 cursor-pointer"
+              className="accent-hud-cyan h-1.5 rounded-full bg-white/10 cursor-pointer"
             />
           </div>
           <div className="flex flex-col min-w-[200px]">
@@ -88,7 +88,7 @@ export default function FlashpointsPage() {
             <select 
               value={statusFilter} 
               onChange={e => setStatusFilter(e.target.value)}
-              className="bg-black text-[#00e5ff] border border-white/20 rounded-sm pb-1.5 pt-1 px-3 text-sm outline-none cursor-pointer font-bold tracking-tight"
+              className="bg-black text-hud-cyan border border-white/20 rounded-sm pb-1.5 pt-1 px-3 text-sm outline-none cursor-pointer font-bold tracking-tight"
             >
               <option value="ALL">ALL STATUSES</option>
               <option value="ESCALATING">ESCALATING</option>

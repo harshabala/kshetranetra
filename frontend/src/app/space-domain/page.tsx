@@ -72,7 +72,7 @@ export default function SpaceDomainPage() {
                  </div>
                  <div className="hidden md:block">
                     <div className="text-[8px] text-white/30 uppercase font-black mb-1">Status</div>
-                    <div className={`text-[10px] font-black uppercase ${s.status === 'operational' ? 'text-[#00ff41]' : 'text-[#ffbf00]'}`}>
+                    <div className={`text-[10px] font-black uppercase ${s.status === 'operational' ? 'text-hud-green' : 'text-hud-amber'}`}>
                        {s.status}
                     </div>
                  </div>

@@ -38,8 +38,8 @@ export default function ForcePosturePage() {
 
   return (
     <PageWrapper title="GLOBAL FORCE POSTURE" subtitle="STRATEGIC DISPOSITION // MILITARY COMPOSITION & READINESS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">SYNCHRONIZING_GLOBAL_ORBAT...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">SYNCHRONIZING_GLOBAL_ORBAT...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-12 pb-20">
         
@@ -62,8 +62,8 @@ export default function ForcePosturePage() {
             {BASES.map(base => (
               <div key={base.name} className="bg-[#111] border border-white/5 p-4 rounded-sm">
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-[#00e5ff] font-bold text-sm">{base.name}</span>
-                  <span className="text-[10px] bg-[#00ff41]/10 text-[#00ff41] px-2 py-0.5 rounded-full uppercase">{base.type}</span>
+                  <span className="text-hud-cyan font-bold text-sm">{base.name}</span>
+                  <span className="text-[10px] bg-hud-green/10 text-hud-green px-2 py-0.5 rounded-full uppercase">{base.type}</span>
                 </div>
                 <div className="text-[11px] text-white/40 uppercase mb-3">
                   {base.country} force in {base.host_country} // {base.personnel.toLocaleString()} Personnel

@@ -74,7 +74,7 @@ export default function IntelAgenciesPage() {
 
                   <div className="space-y-4">
                      <div>
-                        <h4 className="text-[9px] font-black text-[#00ff41] uppercase tracking-widest mb-2">Known Capabilities</h4>
+                        <h4 className="text-[9px] font-black text-hud-green uppercase tracking-widest mb-2">Known Capabilities</h4>
                         <div className="flex flex-wrap gap-2">
                            {agency.known_capabilities.map((cap, ci) => (
                              <span key={ci} className="px-1.5 py-0.5 bg-white/5 border border-white/10 text-[8px] text-white/40 uppercase font-mono">

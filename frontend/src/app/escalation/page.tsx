@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import PageWrapper from '@/components/PageWrapper';
@@ -15,13 +17,13 @@ interface EscalationStep {
 }
 
 const FALLBACK_STEPS: EscalationStep[] = [
-  { level: 1, name: 'PEACETIME COMPETITION', description: 'Normal diplomatic and economic competition between states', examples: ['Trade negotiations', 'Diplomatic exchanges', 'Intelligence collection', 'Economic sanctions threats'], color: '#00ff41', response_options: ['Diplomatic engagement', 'Economic incentives', 'Confidence-building measures'] },
-  { level: 2, name: 'POLITICAL CRISIS', description: 'Diplomatic breakdown with increased hostile rhetoric', examples: ['Ambassador recall', 'UN Security Council emergency session', 'Propaganda campaigns', 'Cyber espionage escalation'], color: '#00e5ff', response_options: ['Backchannel communications', 'Third-party mediation', 'Economic sanctions'] },
-  { level: 3, name: 'MILITARY POSTURING', description: 'Force repositioning and heightened readiness without direct confrontation', examples: ['Naval fleet movements', 'Troop mobilization to borders', 'Air defense activation', 'DEFCON elevation', 'Military exercises near adversary'], color: '#ffbf00', response_options: ['Mirror force posturing', 'Intelligence surge', 'Allied coordination', 'Public signaling'] },
+  { level: 1, name: 'PEACETIME COMPETITION', description: 'Normal diplomatic and economic competition between states', examples: ['Trade negotiations', 'Diplomatic exchanges', 'Intelligence collection', 'Economic sanctions threats'], color: HUD.green, response_options: ['Diplomatic engagement', 'Economic incentives', 'Confidence-building measures'] },
+  { level: 2, name: 'POLITICAL CRISIS', description: 'Diplomatic breakdown with increased hostile rhetoric', examples: ['Ambassador recall', 'UN Security Council emergency session', 'Propaganda campaigns', 'Cyber espionage escalation'], color: HUD.cyan, response_options: ['Backchannel communications', 'Third-party mediation', 'Economic sanctions'] },
+  { level: 3, name: 'MILITARY POSTURING', description: 'Force repositioning and heightened readiness without direct confrontation', examples: ['Naval fleet movements', 'Troop mobilization to borders', 'Air defense activation', 'DEFCON elevation', 'Military exercises near adversary'], color: HUD.amber, response_options: ['Mirror force posturing', 'Intelligence surge', 'Allied coordination', 'Public signaling'] },
   { level: 4, name: 'GRAY ZONE OPERATIONS', description: 'Actions below the threshold of armed conflict', examples: ['Cyber attacks on critical infrastructure', 'Proxy force activation', 'Maritime militia harassment', 'Electronic warfare jamming', 'Covert sabotage'], color: '#ff8800', response_options: ['Proportional response', 'Expose operations publicly', 'Strengthen cyber defenses', 'Special operations'] },
   { level: 5, name: 'LIMITED KINETIC ACTION', description: 'Targeted military strikes with limited scope', examples: ['Cruise missile strikes on military targets', 'No-fly zone enforcement', 'Naval blockade', 'Precision strikes on C2 nodes', 'SEAD operations'], color: '#ff4444', response_options: ['Proportional retaliation', 'Escalation dominance', 'UN ceasefire resolution', 'Alliance activation'] },
-  { level: 6, name: 'MAJOR THEATER WAR', description: 'Full-scale conventional military operations across a theater', examples: ['Combined arms offensive', 'Strategic bombing campaign', 'Amphibious invasion', 'Large-scale ground maneuver', 'Theater-wide air superiority'], color: '#ff0040', response_options: ['Full mobilization', 'Allied coalition warfare', 'Economic total war', 'Negotiate from strength'] },
-  { level: 7, name: 'NUCLEAR THRESHOLD', description: 'Tactical nuclear weapons deployment or imminent nuclear use', examples: ['Tactical nuclear demonstration', 'Nuclear-capable forces on high alert', 'Nuclear submarine deployment to launch positions', 'WMD use by either party'], color: '#ff0040', response_options: ['Nuclear deterrence signaling', 'Open direct hotline', 'Seek immediate ceasefire', 'MAD posture'] },
+  { level: 6, name: 'MAJOR THEATER WAR', description: 'Full-scale conventional military operations across a theater', examples: ['Combined arms offensive', 'Strategic bombing campaign', 'Amphibious invasion', 'Large-scale ground maneuver', 'Theater-wide air superiority'], color: HUD.red, response_options: ['Full mobilization', 'Allied coalition warfare', 'Economic total war', 'Negotiate from strength'] },
+  { level: 7, name: 'NUCLEAR THRESHOLD', description: 'Tactical nuclear weapons deployment or imminent nuclear use', examples: ['Tactical nuclear demonstration', 'Nuclear-capable forces on high alert', 'Nuclear submarine deployment to launch positions', 'WMD use by either party'], color: HUD.red, response_options: ['Nuclear deterrence signaling', 'Open direct hotline', 'Seek immediate ceasefire', 'MAD posture'] },
 ];
 
 export default function EscalationLadder() {
@@ -32,8 +34,8 @@ export default function EscalationLadder() {
 
   return (
     <PageWrapper title="ESCALATION LADDER" subtitle="KAHN-STYLE ESCALATION FRAMEWORK & CRISIS MANAGEMENT" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex justify-center items-center gap-6 mb-8 p-6 bg-black/40 border border-white/10 rounded">
           <span className="text-gray-500 font-mono text-xs uppercase tracking-widest">Global Threat Index:</span>
@@ -41,7 +43,7 @@ export default function EscalationLadder() {
             {[1, 2, 3, 4, 5, 6, 7].map((l) => (
               <button key={l} onClick={() => setCurrentLevel(l)} className={`
                 w-10 h-10 rounded border transition flex items-center justify-center font-bold font-mono
-                ${l <= currentLevel ? 'bg-[#ff0040]/10 border-[#ff0040] text-[#ff0040]' : 'bg-transparent border-white/10 text-gray-700'}
+                ${l <= currentLevel ? 'bg-hud-red/10 border-hud-red text-hud-red' : 'bg-transparent border-white/10 text-gray-700'}
               `}>
                 {l}
               </button>
@@ -97,7 +99,7 @@ export default function EscalationLadder() {
                 <ul className="space-y-2">
                   {STEPS[selectedLevel - 1].examples.map((e, i) => (
                     <li key={i} className="text-[11px] text-gray-300 flex items-start gap-2">
-                       <span className="text-[#ff0040]">•</span> {e}
+                       <span className="text-hud-red">•</span> {e}
                     </li>
                   ))}
                 </ul>
@@ -106,8 +108,8 @@ export default function EscalationLadder() {
                 <h4 className="text-[10px] text-gray-500 uppercase tracking-widest font-black leading-none">Response Strategies</h4>
                 <ul className="space-y-2">
                   {STEPS[selectedLevel - 1].response_options.map((r, i) => (
-                    <li key={i} className="text-[11px] text-[#00ff41] flex items-start gap-2">
-                       <span className="text-[#00ff41]">▸</span> {r}
+                    <li key={i} className="text-[11px] text-hud-green flex items-start gap-2">
+                       <span className="text-hud-green">▸</span> {r}
                     </li>
                   ))}
                 </ul>

@@ -29,8 +29,8 @@ export default function ForceBrowserPage() {
 
   return (
     <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="border-b border-slate-800 pb-6">
         <div className="text-cyan-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Strategic Intelligence</div>
         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Global Force Inventory</h1>

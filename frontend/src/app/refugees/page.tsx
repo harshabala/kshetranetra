@@ -1,12 +1,14 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState, useMemo } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import { useApiData } from '@/hooks/useApiData';
 
 interface RefugeeCrisis { name: string; origin_country: string; refugees_m: number; idps_m: number; main_destinations: string[]; cause: string; start_year: number; status: 'active' | 'protracted' | 'stabilizing'; humanitarian_needs: string[]; }
 
-const STATUS_COLORS: Record<string, string> = { active: '#ff0040', protracted: '#ff8800', stabilizing: '#00ff41' };
+const STATUS_COLORS: Record<string, string> = { active: HUD.red, protracted: '#ff8800', stabilizing: HUD.green };
 
 const FALLBACK_CRISES: RefugeeCrisis[] = [
   { name: 'Ukraine Crisis', origin_country: 'UKR', refugees_m: 6.5, idps_m: 3.7, main_destinations: ['POL', 'DEU', 'CZE', 'GBR', 'ESP', 'ITA'], cause: 'Russian invasion (Feb 2022)', start_year: 2022, status: 'active', humanitarian_needs: ['Winterization', 'MHPSS', 'Education', 'Housing', 'Mine action'] },
@@ -30,19 +32,19 @@ export default function RefugeePage() {
   const maxPop = useMemo(() => Math.max(...crisesData.map((c) => c.refugees_m + c.idps_m)), [crisesData]);
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <h1 style={{ color: '#ffbf00', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>DISPLACEMENT & REFUGEE TRACKER</h1>
+    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <h1 style={{ color: HUD.amber, fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>DISPLACEMENT & REFUGEE TRACKER</h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>Global forced displacement crises and humanitarian needs</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
-          { label: 'TOTAL REFUGEES', value: `${totalRefugees.toFixed(1)}M`, color: '#ff0040' },
+          { label: 'TOTAL REFUGEES', value: `${totalRefugees.toFixed(1)}M`, color: HUD.red },
           { label: 'TOTAL IDPs', value: `${totalIDPs.toFixed(1)}M`, color: '#ff8800' },
-          { label: 'ACTIVE CRISES', value: crisesData.filter((c) => c.status === 'active').length, color: '#ffbf00' },
+          { label: 'ACTIVE CRISES', value: crisesData.filter((c) => c.status === 'active').length, color: HUD.amber },
         ].map((s) => (
-          <div key={s.label} style={{ background: '#111', border: '1px solid #ffbf0015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
+          <div key={s.label} style={{ background: '#111', border: `1px solid ${HUD.amber}15`, borderRadius: 8, padding: 16, textAlign: 'center' }}>
             <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
@@ -65,25 +67,25 @@ export default function RefugeePage() {
                   <span style={{ color: '#555', fontSize: 10 }}>{totalPop.toFixed(1)}M displaced</span>
                 </div>
               </div>
-              <div style={{ display: 'flex', height: 10, borderRadius: 4, overflow: 'hidden', background: '#0a0a0a', marginBottom: 4 }}>
-                <div style={{ width: `${refPct}%`, background: '#ff004088' }} title="Refugees" />
+              <div style={{ display: 'flex', height: 10, borderRadius: 4, overflow: 'hidden', background: HUD.bg, marginBottom: 4 }}>
+                <div style={{ width: `${refPct}%`, background: `${HUD.red}88` }} title="Refugees" />
                 <div style={{ width: `${idpPct}%`, background: '#ff880088' }} title="IDPs" />
               </div>
               <div style={{ display: 'flex', gap: 12, fontSize: 9, color: '#888' }}>
-                <span>Refugees: <span style={{ color: '#ff0040' }}>{crisis.refugees_m}M</span></span>
+                <span>Refugees: <span style={{ color: HUD.red }}>{crisis.refugees_m}M</span></span>
                 <span>IDPs: <span style={{ color: '#ff8800' }}>{crisis.idps_m}M</span></span>
-                <span>Since: <span style={{ color: '#ffbf00' }}>{crisis.start_year}</span></span>
+                <span>Since: <span style={{ color: HUD.amber }}>{crisis.start_year}</span></span>
               </div>
               {isSelected && (
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #ffffff08' }}>
                   <div style={{ color: '#888', fontSize: 11, lineHeight: 1.5, marginBottom: 8 }}>Cause: {crisis.cause}</div>
                   <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>MAIN DESTINATIONS</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
-                    {crisis.main_destinations.map((d) => <span key={d} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{d}</span>)}
+                    {crisis.main_destinations.map((d) => <span key={d} style={{ background: `${HUD.cyan}11`, color: HUD.cyan, padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{d}</span>)}
                   </div>
                   <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>HUMANITARIAN NEEDS</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                    {crisis.humanitarian_needs.map((n) => <span key={n} style={{ background: '#ff004011', color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{n}</span>)}
+                    {crisis.humanitarian_needs.map((n) => <span key={n} style={{ background: `${HUD.red}11`, color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{n}</span>)}
                   </div>
                 </div>
               )}

@@ -34,10 +34,10 @@ function LoginForm() {
       <div className="relative z-10 max-w-md w-full">
         {/* Title */}
         <div className="text-center mb-8">
-          <div className="text-3xl font-bold text-[#00ff41] tracking-widest mb-2">
+          <div className="text-3xl font-bold text-hud-green tracking-widest mb-2">
             KSHETRANETRA
           </div>
-          <div className="text-sm text-[#ffbf00] tracking-wider uppercase">
+          <div className="text-sm text-hud-amber tracking-wider uppercase">
             INTELLIGENCE LOGIN
           </div>
         </div>
@@ -45,11 +45,11 @@ function LoginForm() {
         {/* Form Box */}
         <form
           onSubmit={handleSubmit}
-          className="bg-black border border-[#00ff41]/30 p-8 space-y-6"
+          className="bg-black border border-hud-green/30 p-8 space-y-6"
         >
           {/* Email Input */}
           <div>
-            <label className="text-[#00ff41] text-xs tracking-widest uppercase block mb-2">
+            <label className="text-hud-green text-xs tracking-widest uppercase block mb-2">
               Clearance Email
             </label>
             <input
@@ -64,7 +64,7 @@ function LoginForm() {
 
           {/* Password Input */}
           <div>
-            <label className="text-[#00ff41] text-xs tracking-widest uppercase block mb-2">
+            <label className="text-hud-green text-xs tracking-widest uppercase block mb-2">
               Security Credentials
             </label>
             <input
@@ -79,8 +79,8 @@ function LoginForm() {
 
           {/* Error Message */}
           {error && (
-            <div className="bg-[#ff0040]/10 border border-[#ff0040]/50 p-3 rounded-sm">
-              <div className="text-[#ff0040] text-xs">{error}</div>
+            <div className="bg-hud-red/10 border border-hud-red/50 p-3 rounded-sm">
+              <div className="text-hud-red text-xs">{error}</div>
             </div>
           )}
 
@@ -96,7 +96,7 @@ function LoginForm() {
           {/* Register Link */}
           <div className="text-center text-xs text-white/50 pt-4 border-t border-white/10">
             No clearance yet?{' '}
-            <Link href="/register" className="text-[#00ff41] hover:text-[#00ff41]/80 underline">
+            <Link href="/register" className="text-hud-green hover:text-hud-green/80 underline">
               Request Access
             </Link>
           </div>
@@ -114,7 +114,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="h-screen bg-black flex items-center justify-center text-[#00ff41] font-mono text-xs">LOADING…</div>}>
+    <Suspense fallback={<div className="h-screen bg-black flex items-center justify-center text-hud-green font-mono text-xs">LOADING…</div>}>
       <LoginForm />
     </Suspense>
   );

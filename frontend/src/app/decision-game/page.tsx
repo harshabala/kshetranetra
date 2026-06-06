@@ -21,8 +21,8 @@ const SCENARIO_ICONS: Record<string, string> = {
 };
 
 const SCENARIO_COLORS: Record<string, { border: string; bg: string; text: string }> = {
-  taiwan_crisis: { border: 'border-[#00e5ff]/30', bg: 'bg-[#00e5ff]/5', text: 'text-[#00e5ff]' },
-  kashmir_escalation: { border: 'border-[#ffbf00]/30', bg: 'bg-[#ffbf00]/5', text: 'text-[#ffbf00]' },
+  taiwan_crisis: { border: 'border-hud-cyan/30', bg: 'bg-hud-cyan/5', text: 'text-hud-cyan' },
+  kashmir_escalation: { border: 'border-hud-amber/30', bg: 'bg-hud-amber/5', text: 'text-hud-amber' },
   arctic_dispute: { border: 'border-[#0088ff]/30', bg: 'bg-[#0088ff]/5', text: 'text-[#0088ff]' }
 };
 
@@ -36,7 +36,7 @@ export default function DecisionGamePage() {
     <PageWrapper title="STRATEGIC DECISION GAME" subtitle="GEOPOLITICAL CRISIS SIMULATION & BRANCHING ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 font-mono">
         {loading && <div className="text-purple-500 animate-pulse font-mono py-2 uppercase text-[10px]">RECOVERY_OF_CLASSIFIED_SCENARIOS...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">DATA_DECRYPTION_ERROR: {error}</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-[10px]">DATA_DECRYPTION_ERROR: {error}</div>}
 
         {!activeTree ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -69,13 +69,13 @@ export default function DecisionGamePage() {
               ← Terminate Session / Return to Catalog
             </button>
 
-            <div className="mb-8 p-6 bg-[#ffbf00]/5 border border-[#ffbf00]/20 rounded-lg relative overflow-hidden">
-               <div className="absolute top-0 right-0 p-4 text-8xl font-black text-[#ffbf00]/5 pointer-events-none italic uppercase">context</div>
+            <div className="mb-8 p-6 bg-hud-amber/5 border border-hud-amber/20 rounded-lg relative overflow-hidden">
+               <div className="absolute top-0 right-0 p-4 text-8xl font-black text-hud-amber/5 pointer-events-none italic uppercase">context</div>
               <div className="flex items-center gap-4 mb-3 relative z-10">
                 <span className="text-4xl">{SCENARIO_ICONS[activeTree.id] || '🎯'}</span>
                 <div>
                   <h3 className="text-lg font-black text-white uppercase tracking-tighter italic">{activeTree.title}</h3>
-                  <div className="text-[9px] text-[#ffbf00] font-bold tracking-widest uppercase">Theater Intelligence Briefing</div>
+                  <div className="text-[9px] text-hud-amber font-bold tracking-widest uppercase">Theater Intelligence Briefing</div>
                 </div>
               </div>
               <p className="text-[11px] text-white/60 leading-relaxed italic relative z-10 max-w-4xl">{activeTree.context}</p>

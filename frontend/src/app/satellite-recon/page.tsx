@@ -58,8 +58,8 @@ export default function SatelliteReconPage() {
 
   return (
     <PageWrapper title="RECONNAISSANCE & SURVEILLANCE" subtitle="NRO/COMMERCIAL IMAGERY FEEDS & SENSOR FUSION" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="flex flex-col lg:flex-row gap-8">
           <div className="w-full lg:w-[400px] shrink-0">

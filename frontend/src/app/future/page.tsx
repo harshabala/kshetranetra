@@ -60,14 +60,14 @@ export default function FuturePage() {
   const error = errorH || errorD;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] p-8 font-mono">
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+    <div className="min-h-screen bg-hud-bg p-8 font-mono">
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 text-white">
         <header className="border-b border-white/20 pb-4 flex justify-between items-end">
           <div>
             <h1 className="text-4xl font-black tracking-tighter uppercase italic">
-              Offset <span className="text-[#ffbf00]">III</span>
+              Offset <span className="text-hud-amber">III</span>
             </h1>
             <p className="text-white/40 text-sm mt-2 font-bold uppercase tracking-widest">
               NEXT-GEN ASSET MONITORING // HYPERSONIC & DIRECTED ENERGY DOMAINS
@@ -75,16 +75,16 @@ export default function FuturePage() {
           </div>
           <div className="text-right">
             <div className="text-[10px] text-white/40 uppercase">Strategic Window</div>
-            <div className="text-[#ff0040] text-xl font-bold font-mono">00:00:45 TO IMPACT</div>
+            <div className="text-hud-red text-xl font-bold font-mono">00:00:45 TO IMPACT</div>
           </div>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 bg-[#00e5ff]/5 border border-[#00e5ff]/20 text-[10px] uppercase text-[#00e5ff] leading-relaxed italic">
+          <div className="p-4 bg-hud-cyan/5 border border-hud-cyan/20 text-[10px] uppercase text-hud-cyan leading-relaxed italic">
             <span className="font-black block mb-1">HGV Persistence Notice</span>
             Hypersonic Glide Vehicles (HGV) maintain Mach 5+ through the atmosphere, following non-ballistic trajectories. Conventional radar systems may only provide terminal-phase detection (LT 2 minutes).
           </div>
-          <div className="p-4 bg-[#ffbf00]/5 border border-[#ffbf00]/20 text-[10px] uppercase text-[#ffbf00] leading-relaxed italic">
+          <div className="p-4 bg-hud-amber/5 border border-hud-amber/20 text-[10px] uppercase text-hud-amber leading-relaxed italic">
             <span className="font-black block mb-1">DEW Cost Matrix</span>
             High Energy Lasers (HEL) provide a near-zero cost-per-intercept ($2.00 vs $2.1M for Tamir missiles). Active cooling cycles limit sustained firing rates in high-density drone environments.
           </div>

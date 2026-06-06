@@ -17,8 +17,8 @@ export default function FoodSecurityPage() {
 
   return (
     <PageWrapper title="FOOD SECURITY" subtitle="GLOBAL CALORIC STABILITY & GRAIN RESERVE TRACKING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {(regions || []).map((r) => (
@@ -26,8 +26,8 @@ export default function FoodSecurityPage() {
               <div className="flex justify-between items-start">
                 <span className="text-[9px] text-gray-500 font-black uppercase tracking-widest leading-none">{r.name}</span>
                 <span className={`text-[9px] font-black px-2 py-0.5 border ${
-                  r.status === 'Crisis' ? 'text-[#ff0040] border-[#ff0040]/30 animate-pulse' : 
-                  r.status === 'Strained' ? 'text-[#ffbf00] border-[#ffbf00]/30' : 'text-[#00ff41] border-[#00ff41]/30'
+                  r.status === 'Crisis' ? 'text-hud-red border-hud-red/30 animate-pulse' : 
+                  r.status === 'Strained' ? 'text-hud-amber border-hud-amber/30' : 'text-hud-green border-hud-green/30'
                 }`}>{r.status}</span>
               </div>
               <div className="space-y-3">
@@ -37,7 +37,7 @@ export default function FoodSecurityPage() {
                  </div>
                  <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
                     <div className={`h-full transition-all duration-1000 ${
-                      r.caloric_index < 0.5 ? 'bg-[#ff0040]' : r.caloric_index < 0.8 ? 'bg-[#ffbf00]' : 'bg-[#00ff41]'
+                      r.caloric_index < 0.5 ? 'bg-hud-red' : r.caloric_index < 0.8 ? 'bg-hud-amber' : 'bg-hud-green'
                     }`} style={{ width: `${r.caloric_index * 100}%` }} />
                  </div>
               </div>
@@ -46,8 +46,8 @@ export default function FoodSecurityPage() {
           ))}
         </div>
 
-        <div className="p-6 bg-[#ffbf00]/5 border border-[#ffbf00]/20 font-mono">
-           <h4 className="text-[10px] text-[#ffbf00] font-black uppercase mb-4 tracking-tighter">// CLIMATE-KINETIC CORRELATION</h4>
+        <div className="p-6 bg-hud-amber/5 border border-hud-amber/20 font-mono">
+           <h4 className="text-[10px] text-hud-amber font-black uppercase mb-4 tracking-tighter">// CLIMATE-KINETIC CORRELATION</h4>
            <p className="text-[11px] text-gray-400 leading-relaxed italic">
               Regional instability in the East African Buffer is positively correlated with prolonged drought conditions. Caloric deficits are currently exceeding humanitarian aid delivery capacity by 214%.
            </p>

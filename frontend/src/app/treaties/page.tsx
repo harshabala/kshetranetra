@@ -36,8 +36,8 @@ export default function TreatiesPage() {
                   <div className="text-right">
                      <div className="text-[8px] text-white/30 uppercase font-black">Integrity</div>
                      <div className={`text-sm font-black font-mono ${
-                       treaty.integrity_score > 0.7 ? 'text-[#00ff41]' : 
-                       treaty.integrity_score > 0.5 ? 'text-[#ffbf00]' : 'text-red-500'
+                       treaty.integrity_score > 0.7 ? 'text-hud-green' : 
+                       treaty.integrity_score > 0.5 ? 'text-hud-amber' : 'text-red-500'
                      }`}>
                        {(treaty.integrity_score * 100).toFixed(0)}%
                      </div>
@@ -46,8 +46,8 @@ export default function TreatiesPage() {
 
                <div className="h-1 bg-white/5 rounded-full overflow-hidden">
                   <div className={`h-full transition-all duration-1000 ${
-                    treaty.integrity_score > 0.7 ? 'bg-[#00ff41]' : 
-                    treaty.integrity_score > 0.5 ? 'bg-[#ffbf00]' : 'bg-red-500'
+                    treaty.integrity_score > 0.7 ? 'bg-hud-green' : 
+                    treaty.integrity_score > 0.5 ? 'bg-hud-amber' : 'bg-red-500'
                   }`} style={{ width: `${treaty.integrity_score * 100}%` }} />
                </div>
 

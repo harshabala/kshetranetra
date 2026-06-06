@@ -12,10 +12,10 @@ export default function NotFound() {
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.7)_100%)]" />
 
       <div className="relative z-10 text-center">
-        <div className="text-7xl font-bold text-[#ff0040] mb-4 tracking-widest animate-pulse">
+        <div className="text-7xl font-bold text-hud-red mb-4 tracking-widest animate-pulse">
           404
         </div>
-        <div className="text-2xl text-[#00ff41] mb-2 tracking-wider uppercase">
+        <div className="text-2xl text-hud-green mb-2 tracking-wider uppercase">
           SECTOR NOT FOUND
         </div>
         <div className="text-sm text-white/50 mb-8 max-w-lg mx-auto leading-relaxed">
@@ -25,7 +25,7 @@ export default function NotFound() {
         <div className="space-y-3">
           <Link
             href="/dashboard"
-            className="inline-block px-6 py-3 bg-[#00ff41]/10 border border-[#00ff41]/50 text-[#00ff41] hover:bg-[#00ff41]/20 transition-colors uppercase text-sm tracking-wider"
+            className="inline-block px-6 py-3 bg-hud-green/10 border border-hud-green/50 text-hud-green hover:bg-hud-green/20 transition-colors uppercase text-sm tracking-wider"
           >
             Return to Dashboard
           </Link>

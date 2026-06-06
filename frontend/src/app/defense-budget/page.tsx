@@ -26,19 +26,19 @@ export default function DefenseBudgetPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="hud-panel p-6">
-            <h3 className="text-xs font-black text-white uppercase mb-4 tracking-widest border-l-2 border-[#00e5ff] pl-3">FISCAL TRENDS</h3>
+            <h3 className="text-xs font-black text-white uppercase mb-4 tracking-widest border-l-2 border-hud-cyan pl-3">FISCAL TRENDS</h3>
             <p className="text-[10px] text-white/40 leading-relaxed italic">
               Defense spending across NATO members continues to trend toward the 2% GDP benchmark, driven by Eastern European security requirements.
             </p>
           </div>
           <div className="hud-panel p-6">
-            <h3 className="text-xs font-black text-white uppercase mb-4 tracking-widest border-l-2 border-[#ffbf00] pl-3">RESEARCH & DEV</h3>
+            <h3 className="text-xs font-black text-white uppercase mb-4 tracking-widest border-l-2 border-hud-amber pl-3">RESEARCH & DEV</h3>
             <p className="text-[10px] text-white/40 leading-relaxed italic">
               Major powers are pivoting budgets toward asymmetric capabilities, hypersonic delivery systems, and sovereign AI infrastructures.
             </p>
           </div>
           <div className="hud-panel p-6">
-            <h3 className="text-xs font-black text-white uppercase mb-4 tracking-widest border-l-2 border-[#ff0040] pl-3">DEBT IMPLICATIONS</h3>
+            <h3 className="text-xs font-black text-white uppercase mb-4 tracking-widest border-l-2 border-hud-red pl-3">DEBT IMPLICATIONS</h3>
             <p className="text-[10px] text-white/40 leading-relaxed italic">
               High debt-to-GDP ratios in several western economies may trigger procurement delays or capability trade-offs in the 2026-2030 cycle.
             </p>

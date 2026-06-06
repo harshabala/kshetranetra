@@ -6,10 +6,10 @@ import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
 
 const FALLBACK_STATS = [
-  { label: 'ACTIVE FLASHPOINTS', value: 12, color: 'text-[#ffbf00]' },
-  { label: 'NUCLEAR STATUS', value: '12,121', color: 'text-[#00e5ff]' },
-  { label: 'CYBER TIERS', value: 'TIER 2', color: 'text-[#ff0040]' },
-  { label: 'UPTIME', value: '99.9%', color: 'text-[#00ff41]' },
+  { label: 'ACTIVE FLASHPOINTS', value: 12, color: 'text-hud-amber' },
+  { label: 'NUCLEAR STATUS', value: '12,121', color: 'text-hud-cyan' },
+  { label: 'CYBER TIERS', value: 'TIER 2', color: 'text-hud-red' },
+  { label: 'UPTIME', value: '99.9%', color: 'text-hud-green' },
 ];
 
 const FALLBACK_WARGAMES = [

@@ -20,8 +20,8 @@ export default function GlobalTradePage() {
     <PageWrapper title="GLOBAL TRADE DISRUPTION" subtitle="SUPPLY CHAIN VOLATILITY AND MARITIME CHOKEPOINT ANALYSIS" isDemoData={isDemoData} error={apiError} loading={loading}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="hud-panel p-8 border border-[#ffbf00]/20">
-             <h2 className="text-[#ffbf00] text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-[#ffbf00] pl-4">Maritime Chokepoints</h2>
+          <div className="hud-panel p-8 border border-hud-amber/20">
+             <h2 className="text-hud-amber text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-hud-amber pl-4">Maritime Chokepoints</h2>
              <div className="space-y-6">
                 {[
                   { name: 'Strait of Hormuz', risk: 'CRITICAL', flow: '21M bpd' },
@@ -35,8 +35,8 @@ export default function GlobalTradePage() {
                       <div className="text-[10px] text-gray-500 uppercase">{cp.flow}</div>
                     </div>
                     <div className={`text-[10px] font-bold px-2 py-1 rounded ${
-                      cp.risk === 'CRITICAL' ? 'bg-[#ff0040]/20 text-[#ff0040]' :
-                      cp.risk === 'HIGH' ? 'bg-[#ffbf00]/20 text-[#ffbf00]' : 'bg-[#00ff41]/20 text-[#00ff41]'
+                      cp.risk === 'CRITICAL' ? 'bg-hud-red/20 text-hud-red' :
+                      cp.risk === 'HIGH' ? 'bg-hud-amber/20 text-hud-amber' : 'bg-hud-green/20 text-hud-green'
                     }`}>
                       {cp.risk}
                     </div>
@@ -45,8 +45,8 @@ export default function GlobalTradePage() {
              </div>
           </div>
 
-          <div className="hud-panel p-8 border border-[#00e5ff]/20">
-             <h2 className="text-[#00e5ff] text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-[#00e5ff] pl-4">Commodity Vulnerability</h2>
+          <div className="hud-panel p-8 border border-hud-cyan/20">
+             <h2 className="text-hud-cyan text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-hud-cyan pl-4">Commodity Vulnerability</h2>
              <div className="space-y-6">
                 {flows.map(flow => (
                   <div key={flow.item} className="space-y-2">
@@ -55,7 +55,7 @@ export default function GlobalTradePage() {
                        <span className="text-kn-warning">{flow.disruption}% DISRUPTED</span>
                     </div>
                     <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                       <div className="h-full bg-[#00e5ff]" style={{ width: `${flow.disruption}%` }} />
+                       <div className="h-full bg-hud-cyan" style={{ width: `${flow.disruption}%` }} />
                     </div>
                   </div>
                 ))}
@@ -64,7 +64,7 @@ export default function GlobalTradePage() {
         </div>
 
         <div className="hud-panel p-8 bg-black/40">
-           <h2 className="text-white text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-[#ff0040] pl-4">Disruption Narrative</h2>
+           <h2 className="text-white text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-hud-red pl-4">Disruption Narrative</h2>
            <p className="text-gray-400 text-sm leading-7 font-mono">
               [SYSTEM INTEL] Geopolitical tensions in the {flows[1].source} have significantly impacted the flow of {flows[1].item} to {flows[1].destination}. 
               Current disruption levels in the {flows[2].item} sector ({flows[2].disruption}%) exceed historical peaks. 

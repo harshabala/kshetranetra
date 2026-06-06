@@ -1,5 +1,7 @@
 "use client";
 
+import { HUD } from '@/lib/design-tokens';
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -23,9 +25,9 @@ import Link from "next/link";
 /* ------------------------------------------------------------------ */
 
 const STATUS_COLORS: Record<string, string> = {
-  Active: "#00ff41",
-  Reserve: "#ffbf00",
-  Ordered: "#00e5ff",
+  Active: HUD.green,
+  Reserve: HUD.amber,
+  Ordered: HUD.cyan,
 };
 
 type Branch = "army" | "navy" | "air_force";
@@ -75,7 +77,7 @@ function EquipmentCard({
 
   return (
     <div
-      className="group relative flex flex-col rounded-lg border border-white/10 bg-[#111] transition-all hover:border-[#00ff41]/30 hover:shadow-[0_0_20px_rgba(0,255,65,0.06)]"
+      className="group relative flex flex-col rounded-lg border border-white/10 bg-[#111] transition-all hover:border-hud-green/30 hover:shadow-[0_0_20px_rgba(0,255,65,0.06)]"
     >
       {/* 3D Viewer / Silhouette */}
       <div
@@ -104,7 +106,7 @@ function EquipmentCard({
             className="mt-1 inline-block rounded px-2 py-0.5 text-[10px] font-mono tracking-wide uppercase"
             style={{
               background: "rgba(0,229,255,0.12)",
-              color: "#00e5ff",
+              color: HUD.cyan,
               border: "1px solid rgba(0,229,255,0.2)",
             }}
           >
@@ -112,7 +114,7 @@ function EquipmentCard({
           </span>
         </div>
         <div className="text-right shrink-0">
-          <div className="font-mono text-2xl font-bold text-[#00ff41]">
+          <div className="font-mono text-2xl font-bold text-hud-green">
             &times;{formatNumber(item.quantity)}
           </div>
         </div>
@@ -156,7 +158,7 @@ function EquipmentCard({
         <>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="mx-4 mb-2 mt-1 flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#00e5ff]/70 hover:text-[#00e5ff] transition-colors"
+            className="mx-4 mb-2 mt-1 flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-hud-cyan/70 hover:text-hud-cyan transition-colors"
           >
             <span
               className="inline-block transition-transform"
@@ -168,14 +170,14 @@ function EquipmentCard({
           </button>
 
           {expanded && (
-            <div className="mx-4 mb-4 rounded border border-[#00ff41]/15 bg-[#0a0a0a] p-3">
+            <div className="mx-4 mb-4 rounded border border-hud-green/15 bg-hud-bg p-3">
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                 {specEntries.map(({ label, value }) => (
                   <div key={label} className="flex flex-col">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#00ff41]/50">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-hud-green/50">
                       {label}
                     </span>
-                    <span className="text-[11px] font-mono text-[#00ff41] leading-tight">
+                    <span className="text-[11px] font-mono text-hud-green leading-tight">
                       {value}
                     </span>
                   </div>
@@ -299,7 +301,7 @@ export default function InventoryPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/orbat"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold tracking-wider border border-[#ffbf00]/30 rounded text-[#ffbf00] hover:bg-[#ffbf00]/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold tracking-wider border border-hud-amber/30 rounded text-hud-amber hover:bg-hud-amber/10 transition-colors"
             >
               COMPARE FORCES
             </Link>
@@ -320,14 +322,14 @@ export default function InventoryPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search countries..."
-                  className="w-full bg-[#111] border border-white/10 rounded-lg pl-8 pr-4 py-2.5 font-mono text-sm text-gray-100 placeholder:text-gray-600 outline-none focus:border-[#00ff41]/40 transition-colors"
+                  className="w-full bg-[#111] border border-white/10 rounded-lg pl-8 pr-4 py-2.5 font-mono text-sm text-gray-100 placeholder:text-gray-600 outline-none focus:border-hud-green/40 transition-colors"
                 />
               </div>
             </div>
 
             {loading ? (
               <div className="flex items-center justify-center py-20">
-                <div className="font-mono text-sm text-[#00ff41] animate-pulse tracking-wider">
+                <div className="font-mono text-sm text-hud-green animate-pulse tracking-wider">
                   LOADING ARSENAL DATA...
                 </div>
               </div>
@@ -337,17 +339,17 @@ export default function InventoryPage() {
                   <button
                     key={c.iso_code}
                     onClick={() => selectCountry(c.iso_code)}
-                    className="group flex flex-col items-center gap-2 rounded-lg border border-white/10 bg-[#111] p-5 text-center transition-all hover:border-[#00ff41]/30 hover:shadow-[0_0_20px_rgba(0,255,65,0.06)] hover:bg-[#0f1a0f]"
+                    className="group flex flex-col items-center gap-2 rounded-lg border border-white/10 bg-[#111] p-5 text-center transition-all hover:border-hud-green/30 hover:shadow-[0_0_20px_rgba(0,255,65,0.06)] hover:bg-[#0f1a0f]"
                   >
                     <span className="text-4xl">{c.flag}</span>
-                    <span className="font-mono text-sm font-bold tracking-wider text-gray-100 group-hover:text-[#00ff41] transition-colors">
+                    <span className="font-mono text-sm font-bold tracking-wider text-gray-100 group-hover:text-hud-green transition-colors">
                       {c.name.toUpperCase()}
                     </span>
                     <span className="font-mono text-[10px] text-gray-600 tracking-wider">
                       {c.region || ""}
                     </span>
                     <div className="mt-1 flex items-center gap-3">
-                      <span className="font-mono text-lg font-bold text-[#00ff41]">
+                      <span className="font-mono text-lg font-bold text-hud-green">
                         {formatNumber(c.total_equipment)}
                       </span>
                       <span className="font-mono text-[10px] text-gray-600 uppercase tracking-wider">
@@ -369,7 +371,7 @@ export default function InventoryPage() {
           <>
             {detailLoading ? (
               <div className="flex items-center justify-center py-20">
-                <div className="font-mono text-sm text-[#00ff41] animate-pulse tracking-wider">
+                <div className="font-mono text-sm text-hud-green animate-pulse tracking-wider">
                   LOADING INVENTORY...
                 </div>
               </div>
@@ -390,7 +392,7 @@ export default function InventoryPage() {
                     </div>
                     <div className="ml-auto flex flex-wrap gap-6 text-center">
                       <div>
-                        <div className="font-mono text-lg font-bold text-[#00ff41]">
+                        <div className="font-mono text-lg font-bold text-hud-green">
                           {formatBudget(detail.defense_budget_usd)}
                         </div>
                         <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider">
@@ -398,7 +400,7 @@ export default function InventoryPage() {
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-lg font-bold text-[#ffbf00]">
+                        <div className="font-mono text-lg font-bold text-hud-amber">
                           {formatNumber(detail.total_personnel)}
                         </div>
                         <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider">
@@ -406,7 +408,7 @@ export default function InventoryPage() {
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-lg font-bold text-[#00e5ff]">
+                        <div className="font-mono text-lg font-bold text-hud-cyan">
                           {formatNumber(totalItems)}
                         </div>
                         <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider">
@@ -431,7 +433,7 @@ export default function InventoryPage() {
                       onClick={() => setActiveBranch(branch)}
                       className={`flex items-center gap-1.5 rounded px-4 py-2 font-mono text-xs font-bold tracking-wider transition-all ${
                         activeBranch === branch
-                          ? "bg-[#00ff41]/15 text-[#00ff41] border border-[#00ff41]/30"
+                          ? "bg-hud-green/15 text-hud-green border border-hud-green/30"
                           : "text-gray-500 border border-white/10 hover:text-gray-300 hover:border-white/20"
                       }`}
                     >
@@ -449,12 +451,12 @@ export default function InventoryPage() {
                       value={equipSearch}
                       onChange={(e) => setEquipSearch(e.target.value)}
                       placeholder="Filter equipment..."
-                      className="bg-[#111] border border-white/10 rounded px-3 py-1.5 font-mono text-[11px] text-gray-100 placeholder:text-gray-600 outline-none focus:border-[#00ff41]/40 w-48 transition-colors"
+                      className="bg-[#111] border border-white/10 rounded px-3 py-1.5 font-mono text-[11px] text-gray-100 placeholder:text-gray-600 outline-none focus:border-hud-green/40 w-48 transition-colors"
                     />
                     <select
                       value={sortKey}
                       onChange={(e) => setSortKey(e.target.value as SortKey)}
-                      className="bg-[#111] border border-white/10 rounded px-2 py-1.5 font-mono text-[11px] text-gray-400 outline-none focus:border-[#00ff41]/40 transition-colors"
+                      className="bg-[#111] border border-white/10 rounded px-2 py-1.5 font-mono text-[11px] text-gray-400 outline-none focus:border-hud-green/40 transition-colors"
                     >
                       <option value="quantity">Sort: Quantity</option>
                       <option value="name">Sort: Name</option>

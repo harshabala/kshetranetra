@@ -60,7 +60,7 @@ export default function ArcticInfraPage() {
                     <div className="space-y-3">
                        <h4 className="text-[10px] font-black text-white/20 uppercase tracking-widest">Current Status</h4>
                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${asset.status === 'Operational' ? 'bg-[#00ff41] shadow-[0_0_8px_rgba(0,255,65,0.4)]' : 'bg-orange-500'} animate-pulse`}></span>
+                          <span className={`w-2 h-2 rounded-full ${asset.status === 'Operational' ? 'bg-hud-green shadow-[0_0_8px_rgba(0,255,65,0.4)]' : 'bg-orange-500'} animate-pulse`}></span>
                           <span className="text-xs font-black text-white italic uppercase tracking-widest">{asset.status}</span>
                        </div>
                     </div>

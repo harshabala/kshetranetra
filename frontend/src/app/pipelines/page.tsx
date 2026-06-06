@@ -57,7 +57,7 @@ export default function PipelinesPage() {
                        <div className="space-y-1">
                           <h4 className="text-[8px] text-white/20 uppercase font-black">Integrity Status</h4>
                           <div className="flex items-center gap-2">
-                             <span className={`w-2 h-2 rounded-full ${p.status === 'Operational' ? 'bg-[#00ff41]' : 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]'} animate-pulse`}></span>
+                             <span className={`w-2 h-2 rounded-full ${p.status === 'Operational' ? 'bg-hud-green' : 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]'} animate-pulse`}></span>
                              <span className="text-xs font-black text-white italic uppercase tracking-widest">{p.status}</span>
                           </div>
                        </div>

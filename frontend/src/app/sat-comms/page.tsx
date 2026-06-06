@@ -35,7 +35,7 @@ export default function SatCommsPage() {
                     <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest leading-none">{c.country} // {c.orbit}</div>
                   </div>
                   <div className={`px-2 py-0.5 text-[8px] font-black uppercase border ${
-                    c.status === 'Operational' ? 'border-[#00ff41]/30 text-[#00ff41]' : 'border-purple-500/30 text-purple-400'
+                    c.status === 'Operational' ? 'border-hud-green/30 text-hud-green' : 'border-purple-500/30 text-purple-400'
                   }`}>
                     {c.status}
                   </div>

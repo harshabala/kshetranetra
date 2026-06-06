@@ -8,7 +8,7 @@ export default function ArchitectureDocs() {
     <PageWrapper title="SYSTEM ARCHITECTURE" subtitle="LOGICAL SCHEMATIC & KERNEL TOPOLOGY">
       <div className="max-w-4xl mx-auto space-y-16 pb-20 font-mono">
         <section className="space-y-6">
-           <h3 className="text-xs font-black text-[#ffbf00] uppercase tracking-widest border-b border-[#ffbf00]/20 pb-2">Core Engine Logic</h3>
+           <h3 className="text-xs font-black text-hud-amber uppercase tracking-widest border-b border-hud-amber/20 pb-2">Core Engine Logic</h3>
            <div className="p-8 border border-white/10 bg-black/40 text-center italic text-gray-700">
               [SYSTEM TOPOLOGY DIAGRAM OVERLAY]
            </div>

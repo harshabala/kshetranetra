@@ -124,8 +124,8 @@ export default function ReportsPage() {
           {allReports.length} FILES AVAILABLE
         </div>
       </div>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="flex-1 overflow-hidden flex relative">
         {/* Left Side: Document List Grid */}

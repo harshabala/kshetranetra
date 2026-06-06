@@ -106,7 +106,7 @@ export default function SystemHealthPage() {
     <PageWrapper title="System Health" subtitle="Backend, database, engine, ingestion">
       <EnvSetupWizard checks={envChecks} />
       {user?.role === 'admin' && (
-        <div className="mb-6 hud-panel rounded-2xl border border-[#00e5ff]/20 p-5 max-w-4xl">
+        <div className="mb-6 hud-panel rounded-2xl border border-hud-cyan/20 p-5 max-w-4xl">
           <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">ADMIN</div>
           <p className="text-xs text-white/50 mb-4">
             Re-run domain seed loaders for nuclear, sanctions, bases, exercises, treaties, and force profiles.
@@ -115,7 +115,7 @@ export default function SystemHealthPage() {
             type="button"
             onClick={handleReseedDomains}
             disabled={reseeding}
-            className="px-4 py-2.5 bg-[#00e5ff]/10 border border-[#00e5ff]/30 text-[#00e5ff] text-[10px] font-black uppercase tracking-widest hover:bg-[#00e5ff]/20 transition-all font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 bg-hud-cyan/10 border border-hud-cyan/30 text-hud-cyan text-[10px] font-black uppercase tracking-widest hover:bg-hud-cyan/20 transition-all font-mono disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {reseeding ? 'Reseeding…' : 'Reseed Domain Data'}
           </button>
@@ -129,7 +129,7 @@ export default function SystemHealthPage() {
       <div className="grid md:grid-cols-2 gap-4 max-w-4xl pb-16">
         <div className="hud-panel p-5 rounded-2xl">
           <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">API</div>
-          <div className={`text-xl font-bold ${health?.status === 'ok' ? 'text-[#00ff41]' : 'text-[#ffbf00]'}`}>
+          <div className={`text-xl font-bold ${health?.status === 'ok' ? 'text-hud-green' : 'text-hud-amber'}`}>
             {health?.status?.toUpperCase() ?? '—'}
           </div>
           {health?.database && (
@@ -138,7 +138,7 @@ export default function SystemHealthPage() {
         </div>
         <div className="hud-panel p-5 rounded-2xl">
           <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">SIM ENGINE</div>
-          <div className={`text-xl font-bold ${llm?.api_key_set ? 'text-[#00ff41]' : 'text-[#c9983a]'}`}>
+          <div className={`text-xl font-bold ${llm?.api_key_set ? 'text-hud-green' : 'text-[#c9983a]'}`}>
             {llm?.api_key_set ? 'READY' : 'KEY REQUIRED'}
           </div>
           {llm && (
@@ -159,7 +159,7 @@ export default function SystemHealthPage() {
               {ingestion.map((row) => (
                 <li key={row.source} className="flex justify-between text-white/70">
                   <span>{row.source}</span>
-                  <span className={row.status === 'ok' ? 'text-[#00ff41]' : 'text-[#ffbf00]'}>{row.status}</span>
+                  <span className={row.status === 'ok' ? 'text-hud-green' : 'text-hud-amber'}>{row.status}</span>
                 </li>
               ))}
             </ul>

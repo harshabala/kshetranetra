@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
@@ -33,18 +35,18 @@ export default function NuclearForcesPage() {
       title="NUCLEAR FORCES STATUS" 
       subtitle="STRATEGIC FORCES COMMAND • SIPRI + NATIONAL DECLARATIONS • LIVE SEED"
       stats={[
-        { label: 'NUCLEAR STATES', value: ARSENALS.length, color: '#ffbf00' },
-        { label: 'TOTAL WARHEADS', value: totalWarheads.toLocaleString(), color: '#ff0040' },
+        { label: 'NUCLEAR STATES', value: ARSENALS.length, color: HUD.amber },
+        { label: 'TOTAL WARHEADS', value: totalWarheads.toLocaleString(), color: HUD.red },
         { label: 'DEPLOYED', value: totalDeployed.toLocaleString(), color: '#ff8800' },
-        { label: 'NO FIRST USE', value: noFirstUseCount, color: '#00ff41' },
+        { label: 'NO FIRST USE', value: noFirstUseCount, color: HUD.green },
       ]}
     >
       {/* Elevated HUD loading / error / empty states */}
       {loading && <LoadingFallback label="GLOBAL ARSENAL MATRIX" />}
       {error && (
-        <div className="hud-panel p-5 border border-[#ff0040]/30 mb-6 flex items-center justify-between">
-          <div className="text-sm text-[#ff0040]">FORCES FEED FAULT: {error}. Using authoritative fallback seed.</div>
-          <button onClick={refetch} className="text-xs px-3 py-1 border border-[#ff0040]/40 rounded tracking-widest hover:bg-[#ff0040]/10">REFETCH</button>
+        <div className="hud-panel p-5 border border-hud-red/30 mb-6 flex items-center justify-between">
+          <div className="text-sm text-hud-red">FORCES FEED FAULT: {error}. Using authoritative fallback seed.</div>
+          <button onClick={refetch} className="text-xs px-3 py-1 border border-hud-red/40 rounded tracking-widest hover:bg-hud-red/10">REFETCH</button>
         </div>
       )}
       {!loading && !hasData && (

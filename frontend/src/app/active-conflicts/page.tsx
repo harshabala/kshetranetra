@@ -170,12 +170,12 @@ export default function ActiveConflictsPage() {
 
   return (
     <PageWrapper title="ACTIVE CONFLICT METRICS" subtitle="REAL-TIME THEATER MONITORING & GLOBAL ESCALATION TRACKER" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LADING_OS_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LADING_OS_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        <div className="bg-[#ff0040]/10 border border-[#ff0040]/30 p-4 animate-pulse">
-          <div className="flex items-center gap-4 text-[#ff0040] font-bold uppercase text-sm">
+        <div className="bg-hud-red/10 border border-hud-red/30 p-4 animate-pulse">
+          <div className="flex items-center gap-4 text-hud-red font-bold uppercase text-sm">
             <span className="text-xl">!</span>
             <span>CRITICAL ALERT: {highIntensityCount} HIGH-INTENSITY CONFLICTS CURRENTLY ACTIVE</span>
           </div>
@@ -185,7 +185,7 @@ export default function ActiveConflictsPage() {
            {conflictsData && <ActiveConflictsMap conflicts={conflictsData} />}
         </div>
 
-        <footer className="mt-12 pt-8 border-t border-[#00ff41]/20 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <footer className="mt-12 pt-8 border-t border-hud-green/20 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="space-y-2">
             <h4 className="text-xs font-bold text-white uppercase">Data Attribution</h4>
             <p className="text-[10px] text-white/40 leading-relaxed">

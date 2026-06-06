@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState, useMemo } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import AsymmetricWarfare from '@/components/AsymmetricWarfare';
@@ -109,10 +111,10 @@ export default function AsymmetricPage() {
   }, [filterType, allScenarios]);
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
+    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <h1 style={{ color: HUD.green, fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         ASYMMETRIC WARFARE ANALYSIS
       </h1>
       <p style={{ color: '#888', textAlign: 'center', fontSize: 12, maxWidth: 700, margin: '0 auto 24px', lineHeight: 1.6 }}>
@@ -129,9 +131,9 @@ export default function AsymmetricPage() {
             key={ct}
             onClick={() => setFilterType(ct)}
             style={{
-              background: filterType === ct ? '#00ff4122' : '#111',
-              color: filterType === ct ? '#00ff41' : '#888',
-              border: `1px solid ${filterType === ct ? '#00ff4155' : '#333'}`,
+              background: filterType === ct ? `${HUD.green}22` : '#111',
+              color: filterType === ct ? HUD.green : '#888',
+              border: `1px solid ${filterType === ct ? `${HUD.green}55` : '#333'}`,
               borderRadius: 4, padding: '6px 16px', fontSize: 11, fontFamily: 'monospace',
               cursor: 'pointer', letterSpacing: 1, textTransform: 'uppercase',
             }}

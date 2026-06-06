@@ -26,15 +26,15 @@ export default function NuclearC2Page() {
   const renderNode = (node: CommandNode, level = 0) => (
     <div key={node.id} className="space-y-4">
       <div className={`p-4 border-l-2 bg-white/5 group hover:bg-white/10 transition-all ${
-        node.status === 'active' ? 'border-l-[#00ff41]' : node.status === 'degraded' ? 'border-l-[#ffbf00]' : 'border-l-red-500'
+        node.status === 'active' ? 'border-l-hud-green' : node.status === 'degraded' ? 'border-l-hud-amber' : 'border-l-red-500'
       }`} style={{ marginLeft: `${level * 24}px` }}>
         <div className="flex justify-between items-center">
           <div>
             <div className="text-[10px] text-white/40 font-mono uppercase tracking-widest">{node.role}</div>
-            <div className="text-sm font-black text-white italic tracking-tighter uppercase group-hover:text-[#00ff41] transition-colors">{node.name}</div>
+            <div className="text-sm font-black text-white italic tracking-tighter uppercase group-hover:text-hud-green transition-colors">{node.name}</div>
           </div>
           <div className={`text-[8px] font-black uppercase px-2 py-0.5 border ${
-            node.status === 'active' ? 'border-[#00ff41]/30 text-[#00ff41]' : 'border-[#ffbf00]/30 text-[#ffbf00]'
+            node.status === 'active' ? 'border-hud-green/30 text-hud-green' : 'border-hud-amber/30 text-hud-amber'
           }`}>
             {node.status}
           </div>
@@ -51,17 +51,17 @@ export default function NuclearC2Page() {
         {(loading || forcesLoading) && (
           <div className="mb-6">
             <div className="hud-panel p-6 text-center">
-              <div className="text-[#00ff41] animate-pulse font-mono text-sm tracking-[3px]">SYNCHRONIZING STRATEGIC NODES • NC2 FEED</div>
+              <div className="text-hud-green animate-pulse font-mono text-sm tracking-[3px]">SYNCHRONIZING STRATEGIC NODES • NC2 FEED</div>
             </div>
           </div>
         )}
         {error && (
-          <div className="hud-panel p-6 border border-[#ff0040]/30 bg-[#ff0040]/5 mb-6 flex items-center justify-between">
+          <div className="hud-panel p-6 border border-hud-red/30 bg-hud-red/5 mb-6 flex items-center justify-between">
             <div>
-              <div className="hud-kicker text-[#ff0040]">NC2 LINK FAILURE</div>
+              <div className="hud-kicker text-hud-red">NC2 LINK FAILURE</div>
               <div className="text-sm mt-1 text-white/80 font-mono">{error}</div>
             </div>
-            <button onClick={refetch} className="px-4 py-1.5 text-xs border border-[#ff0040]/40 rounded tracking-widest hover:bg-[#ff0040]/10">RETRY FEED</button>
+            <button onClick={refetch} className="px-4 py-1.5 text-xs border border-hud-red/40 rounded tracking-widest hover:bg-hud-red/10">RETRY FEED</button>
           </div>
         )}
 
@@ -81,13 +81,13 @@ export default function NuclearC2Page() {
                     {nc2Data?.logs?.map((log, i) => (
                       <div key={i} className="flex gap-4 text-[10px] font-mono leading-tight">
                         <span className="text-white/30 shrink-0">{log.time}</span>
-                        <span className={log.status === 'warning' ? 'text-[#ffbf00]' : 'text-white/60'}>{log.event}</span>
+                        <span className={log.status === 'warning' ? 'text-hud-amber' : 'text-white/60'}>{log.event}</span>
                       </div>
                     ))}
                   </div>
                </div>
-               <div className="hud-panel p-6 space-y-4 border border-[#00e5ff]/20">
-                  <h4 className="text-[10px] font-black text-[#00e5ff] uppercase tracking-widest leading-none">COG Protocols</h4>
+               <div className="hud-panel p-6 space-y-4 border border-hud-cyan/20">
+                  <h4 className="text-[10px] font-black text-hud-cyan uppercase tracking-widest leading-none">COG Protocols</h4>
                   <div className="space-y-2">
                      <div className="text-xl font-black text-white italic tracking-tighter uppercase">{nc2Data?.cog_status?.protocol}</div>
                      <p className="text-[10px] text-white/40 leading-relaxed italic normal-case font-mono">
@@ -110,11 +110,11 @@ export default function NuclearC2Page() {
                   <div className="grid grid-cols-2 gap-4">
                      <div>
                         <div className="text-[8px] text-white/30 uppercase font-black mb-1">SSBN Patrols</div>
-                        <div className="text-sm font-black text-[#00ff41]">ACTIVE (4)</div>
+                        <div className="text-sm font-black text-hud-green">ACTIVE (4)</div>
                      </div>
                      <div>
                         <div className="text-[8px] text-white/30 uppercase font-black mb-1">SIOP Sync</div>
-                        <div className="text-sm font-black text-[#00ff41]">VALIDATED</div>
+                        <div className="text-sm font-black text-hud-green">VALIDATED</div>
                      </div>
                   </div>
                </div>
@@ -126,7 +126,7 @@ export default function NuclearC2Page() {
                   {(forces || []).slice(0, 3).map((f, i) => (
                     <div key={i} className="flex justify-between items-center border-b border-white/5 pb-2">
                        <div className="text-xs font-black text-white uppercase italic">{f.country_name}</div>
-                       <div className="text-xs font-black text-[#ffbf00] font-mono">{f.estimated_deployed} DEPLOYED</div>
+                       <div className="text-xs font-black text-hud-amber font-mono">{f.estimated_deployed} DEPLOYED</div>
                     </div>
                   ))}
                </div>

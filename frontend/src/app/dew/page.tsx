@@ -46,7 +46,7 @@ export default function DEWPage() {
                   </div>
                   <div className="space-y-1">
                      <div className="text-[8px] text-white/30 uppercase font-black">Status</div>
-                     <div className={`text-[10px] font-black uppercase ${s.deployment_status === 'Operational' ? 'text-[#00ff41]' : 'text-amber-500'}`}>
+                     <div className={`text-[10px] font-black uppercase ${s.deployment_status === 'Operational' ? 'text-hud-green' : 'text-amber-500'}`}>
                         {s.deployment_status}
                      </div>
                   </div>

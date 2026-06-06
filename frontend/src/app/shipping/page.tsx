@@ -34,7 +34,7 @@ export default function ShippingPage() {
                     <div className="text-[10px] text-teal-500/60 font-mono uppercase tracking-[0.2em]">{lane.route}</div>
                   </div>
                   <div className={`px-2 py-0.5 text-[8px] font-black uppercase border ${
-                    lane.security_level === 'high' ? 'border-[#00ff41]/30 text-[#00ff41]' : 
+                    lane.security_level === 'high' ? 'border-hud-green/30 text-hud-green' : 
                     lane.security_level === 'contested' ? 'border-red-500/30 text-red-500' : 'border-teal-500/30 text-teal-400'
                   }`}>
                     Security: {lane.security_level}
@@ -50,7 +50,7 @@ export default function ShippingPage() {
                      <div className="text-[8px] text-white/20 uppercase font-black mb-1">Vulnerability Index</div>
                      <div className={`text-xl font-black italic ${
                        lane.vulnerability_index > 7 ? 'text-red-500' : 
-                       lane.vulnerability_index > 4 ? 'text-orange-500' : 'text-[#00ff41]'
+                       lane.vulnerability_index > 4 ? 'text-orange-500' : 'text-hud-green'
                      }`}>
                        {lane.vulnerability_index}/10
                      </div>

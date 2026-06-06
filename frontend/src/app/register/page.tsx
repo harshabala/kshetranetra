@@ -54,10 +54,10 @@ function RegisterForm() {
       <div className="relative z-10 max-w-md w-full">
         {/* Title */}
         <div className="text-center mb-8">
-          <div className="text-3xl font-bold text-[#00ff41] tracking-widest mb-2">
+          <div className="text-3xl font-bold text-hud-green tracking-widest mb-2">
             KSHETRANETRA
           </div>
-          <div className="text-sm text-[#ffbf00] tracking-wider uppercase">
+          <div className="text-sm text-hud-amber tracking-wider uppercase">
             ACCESS REQUEST FORM
           </div>
         </div>
@@ -65,11 +65,11 @@ function RegisterForm() {
         {/* Form Box */}
         <form
           onSubmit={handleSubmit}
-          className="bg-black border border-[#00ff41]/30 p-8 space-y-4"
+          className="bg-black border border-hud-green/30 p-8 space-y-4"
         >
           {/* Display Name Input */}
           <div>
-            <label className="text-[#00ff41] text-xs tracking-widest uppercase block mb-2">
+            <label className="text-hud-green text-xs tracking-widest uppercase block mb-2">
               Call Sign (Optional)
             </label>
             <input
@@ -77,13 +77,13 @@ function RegisterForm() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="AGENT DESIGNATION"
-              className="w-full bg-black border border-[#00ff41]/50 text-[#00ff41] px-4 py-2 placeholder-[#00ff41]/30 focus:outline-none focus:border-[#00ff41] transition-colors"
+              className="w-full bg-black border border-hud-green/50 text-hud-green px-4 py-2 placeholder-hud-green/30 focus:outline-none focus:border-hud-green transition-colors"
             />
           </div>
 
           {/* Email Input */}
           <div>
-            <label className="text-[#00ff41] text-xs tracking-widest uppercase block mb-2">
+            <label className="text-hud-green text-xs tracking-widest uppercase block mb-2">
               Official Email
             </label>
             <input
@@ -91,14 +91,14 @@ function RegisterForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="agent@defense.gov"
-              className="w-full bg-black border border-[#00ff41]/50 text-[#00ff41] px-4 py-2 placeholder-[#00ff41]/30 focus:outline-none focus:border-[#00ff41] transition-colors"
+              className="w-full bg-black border border-hud-green/50 text-hud-green px-4 py-2 placeholder-hud-green/30 focus:outline-none focus:border-hud-green transition-colors"
               required
             />
           </div>
 
           {/* Password Input */}
           <div>
-            <label className="text-[#00ff41] text-xs tracking-widest uppercase block mb-2">
+            <label className="text-hud-green text-xs tracking-widest uppercase block mb-2">
               Security Code (Min 8 chars)
             </label>
             <input
@@ -106,14 +106,14 @@ function RegisterForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••"
-              className="w-full bg-black border border-[#00ff41]/50 text-[#00ff41] px-4 py-2 placeholder-[#00ff41]/30 focus:outline-none focus:border-[#00ff41] transition-colors"
+              className="w-full bg-black border border-hud-green/50 text-hud-green px-4 py-2 placeholder-hud-green/30 focus:outline-none focus:border-hud-green transition-colors"
               required
             />
           </div>
 
           {/* Confirm Password Input */}
           <div>
-            <label className="text-[#00ff41] text-xs tracking-widest uppercase block mb-2">
+            <label className="text-hud-green text-xs tracking-widest uppercase block mb-2">
               Confirm Code
             </label>
             <input
@@ -121,15 +121,15 @@ function RegisterForm() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••••"
-              className="w-full bg-black border border-[#00ff41]/50 text-[#00ff41] px-4 py-2 placeholder-[#00ff41]/30 focus:outline-none focus:border-[#00ff41] transition-colors"
+              className="w-full bg-black border border-hud-green/50 text-hud-green px-4 py-2 placeholder-hud-green/30 focus:outline-none focus:border-hud-green transition-colors"
               required
             />
           </div>
 
           {/* Error Messages */}
           {(error || validationError) && (
-            <div className="bg-[#ff0040]/10 border border-[#ff0040]/50 p-3 rounded-sm">
-              <div className="text-[#ff0040] text-xs">{error || validationError}</div>
+            <div className="bg-hud-red/10 border border-hud-red/50 p-3 rounded-sm">
+              <div className="text-hud-red text-xs">{error || validationError}</div>
             </div>
           )}
 
@@ -137,7 +137,7 @@ function RegisterForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#00ff41]/10 border border-[#00ff41]/50 text-[#00ff41] py-3 hover:bg-[#00ff41]/20 transition-colors uppercase text-sm tracking-wider font-bold disabled:opacity-50"
+            className="w-full bg-hud-green/10 border border-hud-green/50 text-hud-green py-3 hover:bg-hud-green/20 transition-colors uppercase text-sm tracking-wider font-bold disabled:opacity-50"
           >
             {loading ? 'PROCESSING...' : 'REQUEST ACCESS'}
           </button>
@@ -145,7 +145,7 @@ function RegisterForm() {
           {/* Login Link */}
           <div className="text-center text-xs text-white/50 pt-4 border-t border-white/10">
             Already have clearance?{' '}
-            <Link href="/login" className="text-[#00ff41] hover:text-[#00ff41]/80 underline">
+            <Link href="/login" className="text-hud-green hover:text-hud-green/80 underline">
               Sign In
             </Link>
           </div>
@@ -163,7 +163,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="h-screen bg-black flex items-center justify-center text-[#00ff41] font-mono text-xs">LOADING…</div>}>
+    <Suspense fallback={<div className="h-screen bg-black flex items-center justify-center text-hud-green font-mono text-xs">LOADING…</div>}>
       <RegisterForm />
     </Suspense>
   );

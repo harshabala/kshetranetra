@@ -42,7 +42,7 @@ export default function AdminScenariosPage() {
           </div>
           <Link
             href="/admin"
-            className="font-mono text-[10px] font-black uppercase tracking-widest text-[#00e5ff] hover:underline"
+            className="font-mono text-[10px] font-black uppercase tracking-widest text-hud-cyan hover:underline"
           >
             ← Admin Hub
           </Link>

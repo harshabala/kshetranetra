@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import PageWrapper from '@/components/PageWrapper';
@@ -7,7 +9,7 @@ import { useApiData } from '@/hooks/useApiData';
 
 interface WMDProgram { country: string; nuclear_status: string; chemical_status: string; biological_status: string; treaty_compliance: string[]; threat_level: 'critical' | 'high' | 'medium' | 'low'; description: string; }
 
-const THREAT_COLORS: Record<string, string> = { critical: '#ff0040', high: '#ff8800', medium: '#ffbf00', low: '#00ff41' };
+const THREAT_COLORS: Record<string, string> = { critical: HUD.red, high: '#ff8800', medium: HUD.amber, low: HUD.green };
 const FLAG: Record<string, string> = { IRN: '🇮🇷', PRK: '🇰🇵', SYR: '🇸🇾', MYR: '🇲🇲', PAK: '🇵🇰', LBY: '🇱🇾', EGY: '🇪🇬', ISR: '🇮🇱' };
 
 const FALLBACK_PROGRAMS: WMDProgram[] = [
@@ -28,11 +30,11 @@ export default function WMDPage() {
   return (
     <PageWrapper title="WMD PROLIFERATION" subtitle="NUCLEAR, CHEMICAL & BIOLOGICAL WEAPONS TRACKER">
       {/* Flagship states */}
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 tracking-widest">MONITORING PROLIFERATION NETWORKS...</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 tracking-widest">MONITORING PROLIFERATION NETWORKS...</div>}
       {error && (
-        <div className="hud-panel p-5 border border-[#ff0040]/30 mb-6 flex items-center justify-between">
-          <div className="text-sm text-[#ff0040]">PROLIFERATION FEED FAULT: {error}. Using seed.</div>
-          <button onClick={refetch} className="text-xs px-3 py-1 border border-[#ff0040]/40 rounded tracking-widest hover:bg-[#ff0040]/10">RETRY</button>
+        <div className="hud-panel p-5 border border-hud-red/30 mb-6 flex items-center justify-between">
+          <div className="text-sm text-hud-red">PROLIFERATION FEED FAULT: {error}. Using seed.</div>
+          <button onClick={refetch} className="text-xs px-3 py-1 border border-hud-red/40 rounded tracking-widest hover:bg-hud-red/10">RETRY</button>
         </div>
       )}
 
@@ -48,8 +50,8 @@ export default function WMDPage() {
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[
-            { label: 'PROGRAMS TRACKED', value: PROGRAMS.length, color: '#ff0040' },
-            { label: 'CRITICAL THREATS', value: PROGRAMS.filter((p) => p.threat_level === 'critical').length, color: '#ffbf00' },
+            { label: 'PROGRAMS TRACKED', value: PROGRAMS.length, color: HUD.red },
+            { label: 'CRITICAL THREATS', value: PROGRAMS.filter((p) => p.threat_level === 'critical').length, color: HUD.amber },
           ].map((s) => (
             <div key={s.label} className="hud-panel p-6 border border-white/10 text-center text-gray-400">
                <div className="text-[10px] tracking-widest uppercase mb-2">{s.label}</div>
@@ -79,15 +81,15 @@ export default function WMDPage() {
                   <div className="mt-8 pt-6 border-t border-white/5 animate-in fade-in slide-in-from-top-2 duration-300">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-[#ff0040] font-black tracking-widest uppercase">☢ Nuclear Posture</h4>
+                         <h4 className="text-[9px] text-hud-red font-black tracking-widest uppercase">☢ Nuclear Posture</h4>
                          <p className="text-[11px] text-gray-300 leading-relaxed font-mono">{prog.nuclear_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-[#ffbf00] font-black tracking-widest uppercase">☣ Chemical Agents</h4>
+                         <h4 className="text-[9px] text-hud-amber font-black tracking-widest uppercase">☣ Chemical Agents</h4>
                          <p className="text-[11px] text-gray-300 leading-relaxed font-mono">{prog.chemical_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-[#00ff41] font-black tracking-widest uppercase">🧬 Bio-Capability</h4>
+                         <h4 className="text-[9px] text-hud-green font-black tracking-widest uppercase">🧬 Bio-Capability</h4>
                          <p className="text-[11px] text-gray-300 leading-relaxed font-mono">{prog.biological_status}</p>
                        </div>
                     </div>

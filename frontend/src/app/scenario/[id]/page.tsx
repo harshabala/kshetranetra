@@ -27,8 +27,8 @@ export default function ScenarioDetailPage() {
     }
   }, [id]);
 
-  if (loading) return <PageWrapper title="LOADING..." subtitle="RETRIEVING OPERATIONAL DATA"><div className="animate-pulse text-[#00ff41]">Accessing encrypted records...</div></PageWrapper>;
-  if (!scenario) return <PageWrapper title="ERROR" subtitle="ACCESS DENIED"><div className="text-[#ff0040]">Scenario not found in central database.</div></PageWrapper>;
+  if (loading) return <PageWrapper title="LOADING..." subtitle="RETRIEVING OPERATIONAL DATA"><div className="animate-pulse text-hud-green">Accessing encrypted records...</div></PageWrapper>;
+  if (!scenario) return <PageWrapper title="ERROR" subtitle="ACCESS DENIED"><div className="text-hud-red">Scenario not found in central database.</div></PageWrapper>;
 
   const orbatData = scenario.world_state_snapshot ? {
     side: "Composite Forces",
@@ -51,12 +51,12 @@ export default function ScenarioDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             <div className="bg-black/40 border border-white/10 p-6">
-              <h2 className="text-white text-lg font-bold mb-4 uppercase tracking-widest border-l-2 border-[#00ff41] pl-3">Timeline of Escalation</h2>
+              <h2 className="text-white text-lg font-bold mb-4 uppercase tracking-widest border-l-2 border-hud-green pl-3">Timeline of Escalation</h2>
               <EventTimeline events={[]} currentStep={0} onStepSelect={() => {}} />
             </div>
             
             <div className="bg-black/40 border border-white/10 p-6">
-              <h2 className="text-white text-lg font-bold mb-4 uppercase tracking-widest border-l-2 border-[#00e5ff] pl-3">Order of Battle</h2>
+              <h2 className="text-white text-lg font-bold mb-4 uppercase tracking-widest border-l-2 border-hud-cyan pl-3">Order of Battle</h2>
               <div className="h-[600px] overflow-y-auto">
                  {orbatData ? <OrderOfBattle orbat={orbatData} /> : <div className="text-gray-500 font-mono text-xs">No ORBAT data available for this scenario snapshot.</div>}
               </div>
@@ -64,19 +64,19 @@ export default function ScenarioDetailPage() {
           </div>
           
           <div className="space-y-6">
-            <div className="bg-[#00ff41]/5 border border-[#00ff41]/20 p-6">
-               <div className="text-[10px] text-[#00ff41]/60 uppercase mb-4">Strategic Assessment</div>
+            <div className="bg-hud-green/5 border border-hud-green/20 p-6">
+               <div className="text-[10px] text-hud-green/60 uppercase mb-4">Strategic Assessment</div>
                <div className="space-y-4">
                   <div>
                     <div className="text-white text-xs font-bold uppercase mb-1">Complexity</div>
                     <div className="h-1 bg-white/5 w-full">
-                       <div className="h-full bg-[#00ff41]" style={{ width: '85%' }}></div>
+                       <div className="h-full bg-hud-green" style={{ width: '85%' }}></div>
                     </div>
                   </div>
                   <div>
                     <div className="text-white text-xs font-bold uppercase mb-1">Volatality</div>
                     <div className="h-1 bg-white/5 w-full">
-                       <div className="h-full bg-[#ffbf00]" style={{ width: '70%' }}></div>
+                       <div className="h-full bg-hud-amber" style={{ width: '70%' }}></div>
                     </div>
                   </div>
                </div>
@@ -91,7 +91,7 @@ export default function ScenarioDetailPage() {
                   </div>
                   <div>
                     <div className="text-white/40">Entities</div>
-                    <div className="text-[#00e5ff]">{scenario.world_state_snapshot?.actors.length || 0}</div>
+                    <div className="text-hud-cyan">{scenario.world_state_snapshot?.actors.length || 0}</div>
                   </div>
                </div>
             </div>

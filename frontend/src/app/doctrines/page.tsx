@@ -24,7 +24,7 @@ export default function DoctrinesPage() {
 
   return (
     <PageWrapper title="MILITARY DOCTRINES" subtitle="DOWNLOADING DOCTRINAL MANUALS // STRATEGIC FRAMEWORKS" isDemoData={isDemoData} error={apiError}>
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">DECRYPTION_ERROR: {error}</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">DECRYPTION_ERROR: {error}</div>}
       
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex gap-4 mb-8">
@@ -34,7 +34,7 @@ export default function DoctrinesPage() {
               onClick={() => setDomain(d)}
               className={`px-6 py-2 border rounded uppercase tracking-widest font-bold transition-all duration-300 ${
                 domain === d 
-                  ? 'bg-[#ffbf00]/20 border-[#ffbf00] text-[#ffbf00] shadow-[0_0_15px_rgba(255,191,0,0.2)]' 
+                  ? 'bg-hud-amber/20 border-hud-amber text-hud-amber shadow-[0_0_15px_rgba(255,191,0,0.2)]' 
                   : 'bg-transparent border-white/10 text-white/30 hover:border-white/30 hover:text-white/60'
               }`}
             >
@@ -44,7 +44,7 @@ export default function DoctrinesPage() {
         </div>
 
         {loading ? (
-          <div className="text-[#ffbf00] animate-pulse font-mono tracking-widest uppercase py-10 text-center border border-white/5 bg-white/5">
+          <div className="text-hud-amber animate-pulse font-mono tracking-widest uppercase py-10 text-center border border-white/5 bg-white/5">
             [ACCESSING_SECURE_ARCHIVE_NODE] :: DOWNLOADING {domain.toUpperCase()} DOCTRINAL MANUALS...
           </div>
         ) : (

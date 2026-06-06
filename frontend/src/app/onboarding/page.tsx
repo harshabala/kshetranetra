@@ -44,7 +44,7 @@ export default function OnboardingPage() {
                 i === step
                   ? 'border-[#c9983a] bg-[#c9983a]/10 text-[#c9983a]'
                   : i < step
-                    ? 'border-[#00ff41]/30 text-[#00ff41]'
+                    ? 'border-hud-green/30 text-hud-green'
                     : 'border-white/10 text-white/30'
               }`}
             >
@@ -60,7 +60,7 @@ export default function OnboardingPage() {
               War Room and simulations require JWT authentication. All runs are tenant-scoped.
             </p>
             {authed ? (
-              <p className="text-[#00ff41] font-mono text-xs">✓ Signed in</p>
+              <p className="text-hud-green font-mono text-xs">✓ Signed in</p>
             ) : (
               <div className="flex gap-3">
                 <Link href="/login?next=/onboarding" className="px-4 py-2 border border-[#c9983a]/50 text-[#c9983a] text-xs rounded">
@@ -89,7 +89,7 @@ export default function OnboardingPage() {
               <p className="font-mono text-xs text-[#c9983a] animate-pulse">Checking LLM configuration…</p>
             )}
             {engineReady === true && (
-              <p className="text-[#00ff41] font-mono text-xs">✓ API key configured — ready for live runs</p>
+              <p className="text-hud-green font-mono text-xs">✓ API key configured — ready for live runs</p>
             )}
             {engineReady === false && (
               <>

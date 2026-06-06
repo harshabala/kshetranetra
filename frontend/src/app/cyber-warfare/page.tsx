@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import CyberAttackMap from '@/components/CyberAttackMap';
@@ -21,8 +23,8 @@ export default function CyberWarfarePage() {
   const { data: capabilities, loading: loadingCaps } = useApiData<any[]>('/api/cyber', []);
 
   const stats = [
-    { label: 'ACTIVE THREATS', value: (incidents || []).length.toString(), color: '#ff0040' },
-    { label: 'CRITICAL SEVERITY', value: (incidents || []).filter(i => i.severity === 'Critical').length.toString(), color: '#ffbf00' },
+    { label: 'ACTIVE THREATS', value: (incidents || []).length.toString(), color: HUD.red },
+    { label: 'CRITICAL SEVERITY', value: (incidents || []).filter(i => i.severity === 'Critical').length.toString(), color: HUD.amber },
     { label: 'TOP ACTOR', value: (incidents || []).reduce((acc: any, i) => {
         const actor = i.actor.split(' (')[0] || 'UNK';
         acc[actor] = (acc[actor] || 0) + 1;
@@ -31,14 +33,14 @@ export default function CyberWarfarePage() {
         const actor = i.actor.split(' (')[0] || 'UNK';
         acc[actor] = (acc[actor] || 0) + 1;
         return acc;
-      }, {})).sort((a: any, b: any) => b[1] - a[1])[0]?.[0] || 'NONE' : 'NONE', color: '#00e5ff' },
-    { label: 'SYSTEM HEALTH', value: '92%', color: '#00ff41' },
+      }, {})).sort((a: any, b: any) => b[1] - a[1])[0]?.[0] || 'NONE' : 'NONE', color: HUD.cyan },
+    { label: 'SYSTEM HEALTH', value: '92%', color: HUD.green },
   ];
 
   return (
     <PageWrapper title="CYBER WARFARE OPERATIONS" subtitle="OFFENSIVE & DEFENSIVE OPERATION PLANNING">
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {(loadingIncidents || loadingCaps) && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_WARFARE_MATRIX...</div>}
+        {(loadingIncidents || loadingCaps) && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_WARFARE_MATRIX...</div>}
         
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 tracking-widest font-mono">
           {stats.map((s) => (
@@ -58,7 +60,7 @@ export default function CyberWarfarePage() {
            <div className="hud-panel p-6 border border-kn-info/20">
               <h3 className="text-kn-info text-sm font-bold mb-4 uppercase tracking-widest">Offensive Vectors</h3>
               <ul className="space-y-3 text-xs font-mono text-gray-400">
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>SCADA Vulnerability Scan</span> <span className="text-[#00ff41]">READY</span></li>
+                 <li className="flex justify-between border-b border-white/5 pb-2"><span>SCADA Vulnerability Scan</span> <span className="text-hud-green">READY</span></li>
                  <li className="flex justify-between border-b border-white/5 pb-2"><span>Zero-Day Deployment</span> <span className="text-kn-warning">AUTHORIZED</span></li>
                  <li className="flex justify-between border-b border-white/5 pb-2"><span>DDoS Swarm Control</span> <span className="text-gray-600">INACTIVE</span></li>
               </ul>
@@ -66,8 +68,8 @@ export default function CyberWarfarePage() {
            <div className="hud-panel p-6 border border-kn-friendly/20">
               <h3 className="text-kn-friendly text-sm font-bold mb-4 uppercase tracking-widest">Defensive Protocols</h3>
               <ul className="space-y-3 text-xs font-mono text-gray-400">
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Air-Gap integrity</span> <span className="text-[#00ff41]">NOMINAL</span></li>
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Encrypted Redundancy</span> <span className="text-[#00ff41]">ACTIVE</span></li>
+                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Air-Gap integrity</span> <span className="text-hud-green">NOMINAL</span></li>
+                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Encrypted Redundancy</span> <span className="text-hud-green">ACTIVE</span></li>
                  <li className="flex justify-between border-b border-white/5 pb-2"><span>Firewall Burst Mode</span> <span className="text-gray-600">STANDBY</span></li>
               </ul>
            </div>

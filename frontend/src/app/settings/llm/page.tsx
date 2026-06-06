@@ -26,7 +26,7 @@ export default function LLMSettingsPage() {
         <div className="max-w-2xl space-y-6">
           <div
             className={`hud-panel p-6 rounded-2xl border-l-4 ${
-              ready ? 'border-l-[#00ff41]' : 'border-l-[#c9983a]'
+              ready ? 'border-l-hud-green' : 'border-l-[#c9983a]'
             }`}
           >
             <div className="font-mono text-[10px] tracking-[0.28em] text-[#c9983a] mb-2">STATUS</div>
@@ -42,7 +42,7 @@ export default function LLMSettingsPage() {
           <div className="hud-panel p-6 rounded-2xl space-y-4 text-sm text-[#ddd5c0]/80">
             <h2 className="font-mono text-[10px] tracking-[0.28em] text-[#c9983a]">CONFIGURE VIA ENVIRONMENT</h2>
             <p>Set these in <code className="text-[#c9983a]">docker-compose.yml</code> or backend <code className="text-[#c9983a]">.env</code>:</p>
-            <pre className="bg-black/50 border border-white/10 p-4 rounded text-xs text-[#00ff41] overflow-x-auto">
+            <pre className="bg-black/50 border border-white/10 p-4 rounded text-xs text-hud-green overflow-x-auto">
 {`LLM_PROVIDER=anthropic
 LLM_MODEL=claude-sonnet-4-20250514
 LLM_API_KEY=sk-...`}

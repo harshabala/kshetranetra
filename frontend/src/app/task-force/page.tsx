@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import NavalTaskForce from '@/components/NavalTaskForce';
@@ -62,10 +64,10 @@ export default function TaskForcePage() {
   const forces = taskForces ?? FALLBACK_TASK_FORCES;
 
   return (
-    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <h1 style={{ color: '#00ff41', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
+    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <h1 style={{ color: HUD.green, fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         NAVAL TASK FORCE COMPOSER
       </h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>
@@ -80,8 +82,8 @@ export default function TaskForcePage() {
             onClick={() => setSelectedIdx(i)}
             style={{
               background: selectedIdx === i ? '#001a33' : '#111',
-              border: `1px solid ${selectedIdx === i ? '#00e5ff' : '#333'}`,
-              color: selectedIdx === i ? '#00e5ff' : '#888',
+              border: `1px solid ${selectedIdx === i ? HUD.cyan : '#333'}`,
+              color: selectedIdx === i ? HUD.cyan : '#888',
               padding: '10px 20px', borderRadius: 6, fontFamily: 'monospace', fontSize: 12,
               cursor: 'pointer', letterSpacing: 1, transition: 'all 0.2s',
             }}

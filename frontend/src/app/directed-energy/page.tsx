@@ -29,7 +29,7 @@ export default function DirectedEnergyPage() {
           {(systems || []).map((s, i) => (
             <div key={i} className="hud-panel p-6 space-y-4 border border-cyan-500/20 hover:border-cyan-500/50 transition-all group relative overflow-hidden">
               <div className="absolute top-0 right-0 p-2 opacity-10">
-                 <div className="w-16 h-1 bg-cyan-500 shadow-[0_0_10px_#00e5ff]" />
+                 <div className="w-16 h-1 bg-cyan-500 shadow-[0_0_10px_theme(colors.hud.cyan)]" />
               </div>
 
               <div className="flex justify-between items-start">
@@ -43,7 +43,7 @@ export default function DirectedEnergyPage() {
                 </div>
                 <div className="text-right">
                    <div className="text-[8px] text-white/30 uppercase font-black mb-1">Status</div>
-                   <div className="text-[10px] font-black text-[#00ff41] uppercase">{s.status}</div>
+                   <div className="text-[10px] font-black text-hud-green uppercase">{s.status}</div>
                 </div>
               </div>
 

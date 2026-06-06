@@ -24,14 +24,14 @@ export default function NuclearPage() {
 
       {/* Flagship HUD error state with retry (credible intel product) */}
       {error && (
-        <div className="mb-8 hud-panel p-6 border border-[#ff0040]/30 bg-[#ff0040]/5 max-w-3xl">
+        <div className="mb-8 hud-panel p-6 border border-hud-red/30 bg-hud-red/5 max-w-3xl">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="hud-kicker text-[#ff0040]">DETERRENCE INTEL LINK FAULT</div>
+              <div className="hud-kicker text-hud-red">DETERRENCE INTEL LINK FAULT</div>
               <div className="text-sm mt-1 text-white/80 font-mono">{error}</div>
               <div className="text-[10px] text-white/40 mt-2">Fallback posture data may be shown. Real-time seed sync recommended.</div>
             </div>
-            <button onClick={refetch} className="px-4 py-1.5 text-xs border border-[#ff0040]/40 hover:bg-[#ff0040]/10 rounded font-mono tracking-widest">RETRY FEED</button>
+            <button onClick={refetch} className="px-4 py-1.5 text-xs border border-hud-red/40 hover:bg-hud-red/10 rounded font-mono tracking-widest">RETRY FEED</button>
           </div>
         </div>
       )}
@@ -61,15 +61,15 @@ export default function NuclearPage() {
                 ].map((s, i) => (
                   <div key={i} className="flex justify-between items-center text-[10px] font-mono">
                     <span className="text-white/60 uppercase">{s.region}</span>
-                    <span className="text-[#00ff41] font-black">{s.readiness}</span>
+                    <span className="text-hud-green font-black">{s.readiness}</span>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className="hud-panel p-6 border border-[#ffbf00]/20 bg-[#ffbf00]/5">
-              <h4 className="hud-kicker text-[#ffbf00] mb-3">WARNING DETECTION SYSTEM</h4>
-              <div className="p-4 border border-[#ffbf00]/30 bg-black/40 text-[#ffbf00] text-[9px] uppercase font-black italic font-mono leading-snug">
+            <section className="hud-panel p-6 border border-hud-amber/20 bg-hud-amber/5">
+              <h4 className="hud-kicker text-hud-amber mb-3">WARNING DETECTION SYSTEM</h4>
+              <div className="p-4 border border-hud-amber/30 bg-black/40 text-hud-amber text-[9px] uppercase font-black italic font-mono leading-snug">
                 BMEWS Node 4 reporting anomalous ionospheric signatures. Satellite IR-SCAN confirms no thermal plumes. False alert probability: 0.992.
               </div>
             </section>

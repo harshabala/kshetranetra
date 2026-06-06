@@ -22,14 +22,14 @@ export default function WargamesPage() {
   return (
     <PageWrapper title="WARGAME SCENARIOS" subtitle="OPERATIONAL DATA LOADING // STRATEGIC PARAMETERS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#00e5ff] animate-pulse font-mono py-2 uppercase text-xs px-1">LOADING_STRATEGIC_SCENARIOS...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">OPERATIONAL_DATA_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-cyan animate-pulse font-mono py-2 uppercase text-xs px-1">LOADING_STRATEGIC_SCENARIOS...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs px-1">OPERATIONAL_DATA_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-20">
           {(scenarios || []).map((scenario: any) => (
             <div 
               key={scenario.id}
-              className={`bg-[#111] border border-white/5 rounded-2xl p-6 hover:border-[#00e5ff]/30 transition-all cursor-pointer shadow-inner group ${expandedId === scenario.id ? 'ring-1 ring-[#00e5ff]/50 bg-[#161616]' : ''}`}
+              className={`bg-[#111] border border-white/5 rounded-2xl p-6 hover:border-hud-cyan/30 transition-all cursor-pointer shadow-inner group ${expandedId === scenario.id ? 'ring-1 ring-hud-cyan/50 bg-[#161616]' : ''}`}
               onClick={() => setExpandedId(expandedId === scenario.id ? null : scenario.id)}
             >
               <div className="flex justify-between items-start mb-4">
@@ -60,11 +60,11 @@ export default function WargamesPage() {
 
               <div className="flex items-center gap-6 text-[10px] text-gray-500 mt-auto font-mono uppercase font-black">
                 <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] shadow-[0_0_8px_rgba(0,229,255,0.4)]"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-hud-cyan shadow-[0_0_8px_rgba(0,229,255,0.4)]"></span>
                   {scenario.theater}
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00ff41] shadow-[0_0_8px_rgba(0,255,65,0.4)]"></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-hud-green shadow-[0_0_8px_rgba(0,255,65,0.4)]"></span>
                   {scenario.scenario_type}
                 </span>
               </div>
@@ -72,7 +72,7 @@ export default function WargamesPage() {
               {expandedId === scenario.id && (
                 <div className="mt-6 pt-6 border-t border-white/5 animate-in fade-in slide-in-from-top-2 duration-300 space-y-4">
                   <div>
-                    <h3 className="text-[10px] font-black text-[#00e5ff] mb-2 tracking-widest uppercase font-mono">OBJECTIVES</h3>
+                    <h3 className="text-[10px] font-black text-hud-cyan mb-2 tracking-widest uppercase font-mono">OBJECTIVES</h3>
                     <ul className="text-[11px] text-gray-400 font-mono space-y-1">
                       {scenario.objectives?.side_a?.map((obj: string, i: number) => (
                         <li key={i}>— {obj}</li>
@@ -85,7 +85,7 @@ export default function WargamesPage() {
                       {scenario.victory_conditions?.decisive}
                     </p>
                   </div>
-                  <button className="mt-4 px-4 py-3 bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] text-[10px] rounded-xl transition-all w-full border border-[#00e5ff]/30 font-black tracking-widest uppercase font-mono">
+                  <button className="mt-4 px-4 py-3 bg-hud-cyan/10 hover:bg-hud-cyan/20 text-hud-cyan text-[10px] rounded-xl transition-all w-full border border-hud-cyan/30 font-black tracking-widest uppercase font-mono">
                     INITIALIZE_SIMULATION_ENGINE
                   </button>
                 </div>

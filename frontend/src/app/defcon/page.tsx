@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import DefconResponsePanel from '@/components/DefconResponsePanel';
@@ -12,11 +14,11 @@ const FALLBACK_SYSTEMS = [
     "system_name": "DEFCON",
     "origin": "USA",
     "levels": [
-      {"level": 5, "name": "Normal", "description": "Peacetime readiness.", "color": "#00ff41"},
-      {"level": 4, "name": "Increased Intelligence", "description": "Increased reach and security.", "color": "#00e5ff"},
-      {"level": 3, "name": "Force Readiness", "description": "Air Force ready to mobilize in 15 mins.", "color": "#ffbf00"},
+      {"level": 5, "name": "Normal", "description": "Peacetime readiness.", "color": HUD.green},
+      {"level": 4, "name": "Increased Intelligence", "description": "Increased reach and security.", "color": HUD.cyan},
+      {"level": 3, "name": "Force Readiness", "description": "Air Force ready to mobilize in 15 mins.", "color": HUD.amber},
       {"level": 2, "name": "Next Step to Nuclear War", "description": "Armed forces ready to deploy in 6 hours.", "color": "#ff6b00"},
-      {"level": 1, "name": "Maximum Readiness", "description": "Nuclear war is imminent or has begun.", "color": "#ff0040"}
+      {"level": 1, "name": "Maximum Readiness", "description": "Nuclear war is imminent or has begun.", "color": HUD.red}
     ],
     "current_status": 2
   },
@@ -24,10 +26,10 @@ const FALLBACK_SYSTEMS = [
     "system_name": "Combat Duty",
     "origin": "RUS",
     "levels": [
-      {"level": "Constant", "name": "Constant", "description": "Normal peacetime operations.", "color": "#00ff41"},
-      {"level": "Elevated", "name": "Elevated", "description": "Increased readiness, staff recalls.", "color": "#00e5ff"},
-      {"level": "Military Danger", "name": "Military Danger", "description": "Preparation for immediate engagement.", "color": "#ffbf00"},
-      {"level": "Full", "name": "Full", "description": "Highest level of readiness for strategic forces.", "color": "#ff0040"}
+      {"level": "Constant", "name": "Constant", "description": "Normal peacetime operations.", "color": HUD.green},
+      {"level": "Elevated", "name": "Elevated", "description": "Increased readiness, staff recalls.", "color": HUD.cyan},
+      {"level": "Military Danger", "name": "Military Danger", "description": "Preparation for immediate engagement.", "color": HUD.amber},
+      {"level": "Full", "name": "Full", "description": "Highest level of readiness for strategic forces.", "color": HUD.red}
     ],
     "current_status": "Elevated"
   },
@@ -35,11 +37,11 @@ const FALLBACK_SYSTEMS = [
     "system_name": "Bikini State",
     "origin": "GBR",
     "levels": [
-      {"level": "White", "name": "White", "description": "No information of specific threat.", "color": "#00ff41"},
-      {"level": "Black", "name": "Black", "description": "Assessment of unlikely but possible threat.", "color": "#00e5ff"},
-      {"level": "Black Special", "name": "Black Special", "description": "Likely threat against specific targets.", "color": "#ffbf00"},
+      {"level": "White", "name": "White", "description": "No information of specific threat.", "color": HUD.green},
+      {"level": "Black", "name": "Black", "description": "Assessment of unlikely but possible threat.", "color": HUD.cyan},
+      {"level": "Black Special", "name": "Black Special", "description": "Likely threat against specific targets.", "color": HUD.amber},
       {"level": "Amber", "name": "Amber", "description": "Threat is specific and imminent.", "color": "#ff6b00"},
-      {"level": "Red", "name": "Red", "description": "Attack is occurring or expected immediately.", "color": "#ff0040"}
+      {"level": "Red", "name": "Red", "description": "Attack is occurring or expected immediately.", "color": HUD.red}
     ],
     "current_status": "Black"
   }
@@ -52,10 +54,10 @@ export default function DefconPage() {
   return (
     <PageWrapper title="READY STATE" subtitle="GLOBAL READINESS POSTURE & INTER-GOVERNMENTAL ALERT MAPPING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_GLOBAL_POSTURE...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-[10px]">UPLINK_SYNC_FAILURE: {error}</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_GLOBAL_POSTURE...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-[10px]">UPLINK_SYNC_FAILURE: {error}</div>}
 
-        <div className="bg-[#ffbf00]/5 border border-[#ffbf00]/20 p-5 text-[#ffbf00] text-[11px] leading-relaxed uppercase font-mono">
+        <div className="bg-hud-amber/5 border border-hud-amber/20 p-5 text-hud-amber text-[11px] leading-relaxed uppercase font-mono">
           <span className="font-black block mb-2 tracking-widest leading-none text-white">// PROTOCOL NOTICE</span>
           DEFCON status is determined by the Joint Chiefs of Staff. Display reflects estimated real-time posture shifts based on intercepted SIGINT and public military movement declarations.
         </div>

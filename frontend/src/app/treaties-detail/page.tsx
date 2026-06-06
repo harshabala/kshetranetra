@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
@@ -16,9 +18,9 @@ interface Treaty {
 
 const TYPE_COLOR: Record<string, string> = {
   Nuclear: '#ff4040',
-  Space: '#00e5ff',
+  Space: HUD.cyan,
   CBRN: '#ff9800',
-  Humanitarian: '#00ff41',
+  Humanitarian: HUD.green,
   Maritime: '#00bfff',
 };
 
@@ -63,7 +65,7 @@ export default function TreatiesDetailPage() {
             const color = TYPE_COLOR[treaty.type] || '#a0a0a0';
             const intPct = Math.round(treaty.integrity_score * 100);
             const intLabel = intPct >= 75 ? 'STABLE' : intPct >= 50 ? 'DEGRADED' : 'CRITICAL';
-            const intColor = intPct >= 75 ? '#00ff41' : intPct >= 50 ? '#ff9800' : '#ff0040';
+            const intColor = intPct >= 75 ? HUD.green : intPct >= 50 ? '#ff9800' : HUD.red;
 
             return (
               <div key={treaty.id} className="border border-white/5 hover:border-white/15 p-6 transition-all group relative overflow-hidden">

@@ -20,8 +20,8 @@ export default function TheatersPage() {
   return (
     <PageWrapper title="THEATERS OF OPERATIONS" subtitle="STRATEGIC ZONES // KEY GEOGRAPHIC FEATURES & CRITICAL INSTALLATIONS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-xs px-1">CALCULATING_THEATER_DENSITY...</div>}
-        {error && <div className="text-[#ff0040] font-mono py-2 uppercase text-xs px-1">SATELLITE_LINK_OFFLINE: {error}</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-xs px-1">CALCULATING_THEATER_DENSITY...</div>}
+        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs px-1">SATELLITE_LINK_OFFLINE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {(theatersData || []).map((theater) => (
@@ -46,22 +46,22 @@ export default function TheatersPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
                 <div>
-                  <h3 className="text-[10px] text-[#00ff41]/60 font-black mb-3 tracking-widest uppercase font-mono border-b border-[#00ff41]/10 pb-1">GEOSPATIAL_FEATURES</h3>
+                  <h3 className="text-[10px] text-hud-green/60 font-black mb-3 tracking-widest uppercase font-mono border-b border-hud-green/10 pb-1">GEOSPATIAL_FEATURES</h3>
                   <ul className="list-none space-y-2">
                     {theater.key_features.map((feature, i) => (
                       <li key={i} className="text-[11px] text-gray-400 font-mono flex items-center gap-2">
-                        <span className="w-1 h-1 bg-[#00ff41]/40 rounded-full" />
+                        <span className="w-1 h-1 bg-hud-green/40 rounded-full" />
                         {feature}
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-[10px] text-[#00e5ff]/60 font-black mb-3 tracking-widest uppercase font-mono border-b border-[#00e5ff]/10 pb-1">PRIMARY_INSTALLATIONS</h3>
+                  <h3 className="text-[10px] text-hud-cyan/60 font-black mb-3 tracking-widest uppercase font-mono border-b border-hud-cyan/10 pb-1">PRIMARY_INSTALLATIONS</h3>
                   <ul className="list-none space-y-2">
                     {theater.installations.map((inst, i) => (
                       <li key={i} className="text-[11px] text-gray-400 font-mono flex items-center gap-2">
-                        <span className="w-1 h-1 bg-[#00e5ff]/40 rounded-full" />
+                        <span className="w-1 h-1 bg-hud-cyan/40 rounded-full" />
                         {inst}
                       </li>
                     ))}
@@ -70,7 +70,7 @@ export default function TheatersPage() {
               </div>
 
               <div className="mt-8 pt-6 border-t border-white/5">
-                <h3 className="text-[10px] text-[#ff0040]/60 font-black mb-3 tracking-widest uppercase font-mono">ONGOING_OPERATIONAL_FLASHPOINTS</h3>
+                <h3 className="text-[10px] text-hud-red/60 font-black mb-3 tracking-widest uppercase font-mono">ONGOING_OPERATIONAL_FLASHPOINTS</h3>
                 <div className="flex flex-wrap gap-2">
                   {theater.conflicts.map((conflict, i) => (
                     <span key={i} className="px-2 py-1 bg-red-950/20 border border-red-900/40 text-red-500 text-[9px] rounded uppercase font-bold tracking-tight font-mono">

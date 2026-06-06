@@ -29,19 +29,19 @@ export default function ReservesPage() {
 
   return (
     <PageWrapper title="STRATEGIC RESERVES" subtitle="GLOBALLY DISTRIBUTED RESOURCE BUFFER MONITORING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#ffbf00] animate-pulse font-mono py-4 px-4 uppercase text-xs">BUFFER_SYNC_IN_PROGRESS...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase text-xs">RESERVE_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-hud-amber animate-pulse font-mono py-4 px-4 uppercase text-xs">BUFFER_SYNC_IN_PROGRESS...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase text-xs">RESERVE_LINK_FAILURE: {error}</div>}
 
-      <div className="max-w-7xl mx-auto space-y-8 pb-20 text-[#ffbf00]">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 text-hud-amber">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {(countries || []).map((c, i) => (
-            <div key={i} className={`p-6 border bg-[#111] space-y-6 hover:border-[#ffbf00]/30 transition-all ${
-              c.vulnerability_score >= 7 ? 'border-[#ff0040]/30 shadow-lg shadow-[#ff0040]/5' : 'border-white/5'
+            <div key={i} className={`p-6 border bg-[#111] space-y-6 hover:border-hud-amber/30 transition-all ${
+              c.vulnerability_score >= 7 ? 'border-hud-red/30 shadow-lg shadow-hud-red/5' : 'border-white/5'
             }`}>
               <div className="flex justify-between items-start">
                 <span className="text-lg font-black text-white italic tracking-tighter">{c.country}</span>
                 <span className={`text-[9px] font-black px-1.5 py-0.5 border ${
-                  c.vulnerability_score >= 7 ? 'text-[#ff0040] border-[#ff0040]/30' : 'text-[#ffbf00] border-[#ffbf00]/30'
+                  c.vulnerability_score >= 7 ? 'text-hud-red border-hud-red/30' : 'text-hud-amber border-hud-amber/30'
                 }`}>VULNERABILITY: {c.vulnerability_score}/10</span>
               </div>
 
@@ -63,7 +63,7 @@ export default function ReservesPage() {
                       {val.days_coverage && (
                         <div className="flex justify-between text-[9px] font-mono italic">
                           <span className="text-white/20">Coverage</span>
-                          <span className="text-[#00ff41]">{val.days_coverage} Days</span>
+                          <span className="text-hud-green">{val.days_coverage} Days</span>
                         </div>
                       )}
                     </div>
@@ -73,15 +73,15 @@ export default function ReservesPage() {
                 <div className="space-y-1">
                   <div className="flex justify-between text-[10px] font-mono">
                     <span className="text-white/40 uppercase">Independence Level</span>
-                    <span className={`font-black ${c.energy_independence_index < 4 ? 'text-[#ff0040] animate-pulse' : 'text-white'}`}>
+                    <span className={`font-black ${c.energy_independence_index < 4 ? 'text-hud-red animate-pulse' : 'text-white'}`}>
                       {Math.round(c.energy_independence_index * 10)}%
                     </span>
                   </div>
                   <div className="h-1 bg-white/5 overflow-hidden">
                     <div 
                       className={`h-full transition-all duration-1000 ${
-                        c.energy_independence_index < 4 ? 'bg-[#ff0040]' :
-                        c.energy_independence_index < 7 ? 'bg-[#ffbf00]' : 'bg-[#00ff41]'
+                        c.energy_independence_index < 4 ? 'bg-hud-red' :
+                        c.energy_independence_index < 7 ? 'bg-hud-amber' : 'bg-hud-green'
                       }`}
                       style={{ width: `${c.energy_independence_index * 10}%` }}
                     />
@@ -92,9 +92,9 @@ export default function ReservesPage() {
           ))}
         </div>
 
-        <section className="p-6 bg-[#ffbf00]/5 border border-[#ffbf00]/20 space-y-4 rounded-lg">
-          <h3 className="text-xs font-black text-[#ffbf00] uppercase tracking-widest leading-none font-mono">Resource Weaponization Advisory</h3>
-          <p className="text-[10px] text-[#ffbf00]/70 leading-relaxed italic normal-case font-mono">
+        <section className="p-6 bg-hud-amber/5 border border-hud-amber/20 space-y-4 rounded-lg">
+          <h3 className="text-xs font-black text-hud-amber uppercase tracking-widest leading-none font-mono">Resource Weaponization Advisory</h3>
+          <p className="text-[10px] text-hud-amber/70 leading-relaxed italic normal-case font-mono">
             Stockpile depletion in critical energy and mineral sectors is currently being used as a non-kinetic attrition vector. National independence levels indicate varying degrees of resilience to global supply chain disruptions.
           </p>
         </section>

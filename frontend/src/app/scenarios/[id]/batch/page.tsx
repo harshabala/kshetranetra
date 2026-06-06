@@ -1,5 +1,7 @@
 'use client';
 
+import { HUD } from '@/lib/design-tokens';
+
 import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
 import PageWrapper from '@/components/PageWrapper';
@@ -24,9 +26,9 @@ type BatchRunResult = {
 };
 
 const OUTCOME_COLORS: Record<string, string> = {
-  attacker_wins: '#ff0040',
-  defender_wins: '#00e5ff',
-  stalemate: '#ffbf00',
+  attacker_wins: HUD.red,
+  defender_wins: HUD.cyan,
+  stalemate: HUD.amber,
 };
 
 export default function BatchSimulationPage() {
@@ -107,7 +109,7 @@ export default function BatchSimulationPage() {
               max={10}
               value={runCount}
               onChange={(e) => setRunCount(Number(e.target.value))}
-              className="w-full bg-black border border-[#00ff41]/30 text-[#00ff41] px-4 py-2 font-mono text-sm focus:outline-none focus:border-[#00ff41]"
+              className="w-full bg-black border border-hud-green/30 text-hud-green px-4 py-2 font-mono text-sm focus:outline-none focus:border-hud-green"
               disabled={loading}
             />
           </div>
@@ -115,20 +117,20 @@ export default function BatchSimulationPage() {
           <button
             type="submit"
             disabled={loading || !scenarioId}
-            className="w-full border border-[#00ff41] text-[#00ff41] uppercase tracking-widest text-xs py-3 hover:bg-[#00ff41]/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="w-full border border-hud-green text-hud-green uppercase tracking-widest text-xs py-3 hover:bg-hud-green/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? 'Running Batch...' : 'Batch Simulate'}
           </button>
         </form>
 
         {progress && (
-          <div className="border border-[#00ff41]/20 bg-[#00ff41]/5 p-4 text-[#00ff41] text-xs font-mono uppercase tracking-wider animate-pulse">
+          <div className="border border-hud-green/20 bg-hud-green/5 p-4 text-hud-green text-xs font-mono uppercase tracking-wider animate-pulse">
             {progress}
           </div>
         )}
 
         {error && (
-          <div className="border border-[#ff0040]/40 bg-[#ff0040]/10 p-4 text-[#ff0040] text-xs font-mono">
+          <div className="border border-hud-red/40 bg-hud-red/10 p-4 text-hud-red text-xs font-mono">
             {error}
           </div>
         )}
@@ -137,14 +139,14 @@ export default function BatchSimulationPage() {
           <div className="space-y-6">
             <div className="bg-black/40 border border-white/10 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-white text-sm font-bold uppercase tracking-widest border-l-2 border-[#00ff41] pl-3">
+                <h2 className="text-white text-sm font-bold uppercase tracking-widest border-l-2 border-hud-green pl-3">
                   Batch Results
                 </h2>
                 <button
                   type="button"
                   onClick={handleRefresh}
                   disabled={loading}
-                  className="text-[10px] uppercase tracking-widest text-[#00ff41]/70 hover:text-[#00ff41]"
+                  className="text-[10px] uppercase tracking-widest text-hud-green/70 hover:text-hud-green"
                 >
                   Refresh
                 </button>
@@ -153,7 +155,7 @@ export default function BatchSimulationPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[10px] uppercase mb-6">
                 <div>
                   <div className="text-white/40">Status</div>
-                  <div className="text-[#00ff41]">{result.status}</div>
+                  <div className="text-hud-green">{result.status}</div>
                 </div>
                 <div>
                   <div className="text-white/40">Completed</div>
@@ -177,7 +179,7 @@ export default function BatchSimulationPage() {
                   {result.child_run_ids.map((runId) => (
                     <span
                       key={runId}
-                      className="text-[10px] font-mono border border-white/10 px-2 py-1 text-[#00e5ff]"
+                      className="text-[10px] font-mono border border-white/10 px-2 py-1 text-hud-cyan"
                     >
                       {runId.slice(0, 8)}...
                     </span>

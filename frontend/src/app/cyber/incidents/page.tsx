@@ -20,7 +20,7 @@ export default function CyberIncidentsPage() {
   return (
     <PageWrapper title="OPERATIONAL CYBER INCIDENTS" subtitle="ACTIVE EXPLOIT TRACKING // ATTRIBUTION ANALYSIS // PAYLOAD CLASSIFICATION" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-[#00ff41] animate-pulse font-mono py-2 uppercase text-[10px]">DECRYPTING_ATTRIBUTION_METRICS...</div>}
+        {loading && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">DECRYPTING_ATTRIBUTION_METRICS...</div>}
         {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">CYBER_UPLINK_FAILURE: {error}</div>}
 
         <div className="space-y-4">
@@ -31,9 +31,9 @@ export default function CyberIncidentsPage() {
               <div className="flex items-center gap-6 flex-1">
                 <div className="font-mono text-[10px] text-white/30 rotate-180 [writing-mode:vertical-lr]">{inc.id}</div>
                 <div className="space-y-1">
-                  <div className="text-sm font-black text-white italic tracking-tighter uppercase group-hover:text-[#00ff41] transition-colors">{inc.target}</div>
+                  <div className="text-sm font-black text-white italic tracking-tighter uppercase group-hover:text-hud-green transition-colors">{inc.target}</div>
                   <div className="text-[10px] text-white/40 font-mono uppercase">
-                     {inc.type} // <span className="text-[#ffbf00]">Actor: {inc.actor}</span>
+                     {inc.type} // <span className="text-hud-amber">Actor: {inc.actor}</span>
                   </div>
                 </div>
               </div>
@@ -41,7 +41,7 @@ export default function CyberIncidentsPage() {
               <div className="flex items-center gap-12 text-right">
                  <div className="hidden md:block">
                     <div className="text-[8px] text-white/30 uppercase font-black mb-1">Status</div>
-                    <div className="text-[10px] font-black text-[#00ff41] uppercase">{inc.status}</div>
+                    <div className="text-[10px] font-black text-hud-green uppercase">{inc.status}</div>
                  </div>
                  <div className="hidden md:block">
                     <div className="text-[8px] text-white/30 uppercase font-black mb-1">Detected At</div>

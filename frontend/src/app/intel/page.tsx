@@ -34,15 +34,15 @@ export default function IntelPage() {
 
   return (
     <PageWrapper title="INTELLIGENCE AGENCIES" subtitle="GLOBAL APPARATUS DATABASE // OPERATIONAL HISTORIES" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_AGENCY_ORBAT...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_AGENCY_ORBAT...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-12 pb-20">
         <div className="space-y-12">
           {groupedAgencies.map((group) => (
             <div key={group.country}>
               <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-                <span className="w-8 h-[2px] bg-[#ff0040]"></span>
+                <span className="w-8 h-[2px] bg-hud-red"></span>
                 {group.country}
               </h2>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -51,7 +51,7 @@ export default function IntelPage() {
                     <div className="flex justify-between items-start mb-4">
                       <div>
                         <h3 className="text-xl font-bold text-white">{agency.name}</h3>
-                        <div className="text-[#ff0040] text-sm font-bold mt-1">{agency.abbreviation}</div>
+                        <div className="text-hud-red text-sm font-bold mt-1">{agency.abbreviation}</div>
                       </div>
                       <div className="text-right text-[10px] text-gray-500 font-mono">
                         <div>BUDGET: {agency.budget}</div>

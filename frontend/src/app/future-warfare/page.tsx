@@ -25,15 +25,15 @@ export default function FutureWarfarePage() {
 
   return (
     <PageWrapper title="FUTURE WARFARE" subtitle="HYPERSONIC GLIDE VEHICLES & DIRECTED ENERGY SYSTEMS">
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 bg-[#00e5ff]/5 border border-[#00e5ff]/20 text-[11px] uppercase text-[#00e5ff] leading-relaxed font-mono">
+          <div className="p-6 bg-hud-cyan/5 border border-hud-cyan/20 text-[11px] uppercase text-hud-cyan leading-relaxed font-mono">
             <span className="font-black block mb-2 text-white">// HYPERSONIC PERSISTENCE</span>
             HGV systems maintain Mach 5+ through atmospheric flight, following non-ballistic trajectories to evade existing missile defense architectures.
           </div>
-          <div className="p-6 bg-[#ffbf00]/5 border border-[#ffbf00]/20 text-[11px] uppercase text-[#ffbf00] leading-relaxed font-mono">
+          <div className="p-6 bg-hud-amber/5 border border-hud-amber/20 text-[11px] uppercase text-hud-amber leading-relaxed font-mono">
             <span className="font-black block mb-2 text-white">// ENERGY COST ASYMMETRY</span>
             Directed Energy Weapons (DEW) provide near-zero cost-per-intercept ($2.00 vs $2.1M for Tamir). Active cooling cycles remain the primary operational constraint.
           </div>

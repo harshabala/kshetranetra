@@ -22,22 +22,22 @@ export default function Error({
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]" />
 
       <div className="relative z-10 text-center max-w-xl">
-        <div className="text-6xl font-bold text-[#ff0040] mb-4 tracking-widest animate-pulse">
+        <div className="text-6xl font-bold text-hud-red mb-4 tracking-widest animate-pulse">
           ⚠ SYSTEM ERROR ⚠
         </div>
-        <div className="text-lg text-[#ffbf00] mb-4 tracking-wider uppercase">
+        <div className="text-lg text-hud-amber mb-4 tracking-wider uppercase">
           CRITICAL MALFUNCTION DETECTED
         </div>
 
         {/* Error details box */}
-        <div className="bg-black border border-[#ff0040]/50 p-6 mb-6 text-left">
-          <div className="text-[#ff0040] text-xs font-mono mb-2 uppercase tracking-wider">Error Message</div>
+        <div className="bg-black border border-hud-red/50 p-6 mb-6 text-left">
+          <div className="text-hud-red text-xs font-mono mb-2 uppercase tracking-wider">Error Message</div>
           <div className="text-white/70 text-sm font-mono break-words mb-4">
             {error.message || 'An unknown error occurred'}
           </div>
           {error.digest && (
             <>
-              <div className="text-[#ff0040] text-xs font-mono mb-2 uppercase tracking-wider">Error ID</div>
+              <div className="text-hud-red text-xs font-mono mb-2 uppercase tracking-wider">Error ID</div>
               <div className="text-white/50 text-xs font-mono">{error.digest}</div>
             </>
           )}
@@ -50,13 +50,13 @@ export default function Error({
         <div className="space-y-3">
           <button
             onClick={() => reset()}
-            className="block w-full px-6 py-3 bg-[#ff0040]/10 border border-[#ff0040]/50 text-[#ff0040] hover:bg-[#ff0040]/20 transition-colors uppercase text-sm tracking-wider"
+            className="block w-full px-6 py-3 bg-hud-red/10 border border-hud-red/50 text-hud-red hover:bg-hud-red/20 transition-colors uppercase text-sm tracking-wider"
           >
             Reinitialize System
           </button>
           <a
             href="/dashboard"
-            className="block px-6 py-3 bg-[#00ff41]/10 border border-[#00ff41]/50 text-[#00ff41] hover:bg-[#00ff41]/20 transition-colors uppercase text-sm tracking-wider"
+            className="block px-6 py-3 bg-hud-green/10 border border-hud-green/50 text-hud-green hover:bg-hud-green/20 transition-colors uppercase text-sm tracking-wider"
           >
             Return to Dashboard
           </a>

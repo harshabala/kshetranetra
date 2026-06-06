@@ -1,5 +1,7 @@
 "use client";
 
+import { HUD } from '@/lib/design-tokens';
+
 import { useMemo } from "react";
 import { formatApiError } from '@/lib/api-errors';
 import { useRouter } from "next/navigation";
@@ -21,22 +23,22 @@ const FALLBACK_DATA: AnalyticsOverview = {
 };
 
 const EVENT_TYPE_COLORS: Record<string, string> = {
-  military: "#ff0040",
-  diplomatic: "#00ff41",
-  economic: "#ffbf00",
-  intelligence: "#00e5ff",
+  military: HUD.red,
+  diplomatic: HUD.green,
+  economic: HUD.amber,
+  intelligence: HUD.cyan,
   humanitarian: "#a855f7",
-  movement: "#ff0040",
-  combat: "#ff0040",
-  supply: "#ffbf00",
-  cyber: "#00e5ff",
+  movement: HUD.red,
+  combat: HUD.red,
+  supply: HUD.amber,
+  cyber: HUD.cyan,
   escalation: "#ff6600",
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  completed: "#00ff41",
-  running: "#ffbf00",
-  failed: "#ff0040",
+  completed: HUD.green,
+  running: HUD.amber,
+  failed: HUD.red,
   draft: "#6b7280",
 };
 
@@ -59,7 +61,7 @@ function StatCard({ icon, label, value }: { icon: string; label: string; value: 
       }}
     >
       <span className="text-2xl">{icon}</span>
-      <span className="font-mono text-3xl font-bold text-[#00ff41]">{value}</span>
+      <span className="font-mono text-3xl font-bold text-hud-green">{value}</span>
       <span className="font-mono text-xs uppercase tracking-widest text-gray-500">{label}</span>
     </div>
   );
@@ -171,11 +173,11 @@ function CountryRanking({ countries }: { countries: { country: string; count: nu
         return (
           <div key={c.country} className="flex items-center gap-3 font-mono text-sm">
             <span className="w-6 text-right text-gray-600">{i + 1}.</span>
-            <span className="w-10 shrink-0 text-[#00e5ff] font-bold">{c.country}</span>
+            <span className="w-10 shrink-0 text-hud-cyan font-bold">{c.country}</span>
             <div className="relative flex-1 h-4 rounded-sm overflow-hidden" style={{ background: "rgba(255,255,255,0.04)" }}>
               <div
                 className="h-full rounded-sm"
-                style={{ width: `${pct}%`, background: "#00e5ff", opacity: 0.6 }}
+                style={{ width: `${pct}%`, background: HUD.cyan, opacity: 0.6 }}
               />
             </div>
             <span className="w-8 text-right text-gray-300">{c.count}</span>
@@ -216,8 +218,8 @@ export default function AnalyticsPage() {
 
   return (
     <PageWrapper title="ANALYTICS DASHBOARD" subtitle="SYSTEM PERFORMANCE AND SIMULATION METRICS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_ANALYTICS_GRID...</div>}
-      {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">LADING_ANALYTICS_GRID...</div>}
+      {error && <div className="text-hud-red font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="mx-auto max-w-6xl mb-10 px-4">
         <LiveCounters />
