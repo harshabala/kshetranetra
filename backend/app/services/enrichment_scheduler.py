@@ -37,7 +37,10 @@ def run_refresh(source: str | None = None, db: Session | None = None) -> dict[st
 
     for src in sources:
         try:
-            logger.info("Enrichment refresh starting: %s", src)
+            logger.info(
+                "Enrichment refresh starting",
+                extra={"enrichment_source": src, "enrichment_status": "starting"},
+            )
             count = _refresh_source(src, db)
             results[src] = "success"
             if db:
@@ -49,9 +52,19 @@ def run_refresh(source: str | None = None, db: Session | None = None) -> dict[st
                     status="success",
                 )
                 db.commit()
-            logger.info("Enrichment refresh completed: %s (%d records)", src, count)
+            logger.info(
+                "Enrichment refresh completed",
+                extra={
+                    "enrichment_source": src,
+                    "enrichment_status": "success",
+                    "records_count": count,
+                },
+            )
         except Exception:
-            logger.exception("Enrichment refresh failed: %s", src)
+            logger.exception(
+                "Enrichment refresh failed",
+                extra={"enrichment_source": src, "enrichment_status": "failed"},
+            )
             results[src] = "failed"
             if db:
                 try:
@@ -88,8 +101,17 @@ def _refresh_source(source: str, db: Session | None) -> int:
 
 def _refresh_world_bank() -> int:
     """Fetch World Bank metrics for a default set of major countries."""
+    adapter_name = "WorldBankAdapter"
     if not settings.enable_country_metrics_refresh:
-        logger.info("World Bank refresh skipped (enable_country_metrics_refresh=False)")
+        logger.info(
+            "World Bank refresh skipped",
+            extra={
+                "enrichment_source": "world_bank",
+                "enrichment_adapter": adapter_name,
+                "enrichment_status": "skipped",
+                "skip_reason": "enable_country_metrics_refresh=False",
+            },
+        )
         return 0
 
     from app.services.ingestion.world_bank import WorldBankAdapter
@@ -99,18 +121,44 @@ def _refresh_world_bank() -> int:
         "USA", "CHN", "RUS", "IND", "GBR", "FRA", "DEU", "JPN",
         "KOR", "BRA", "ISR", "IRN", "SAU", "TUR", "PAK", "UKR",
     ]
+    logger.info(
+        "World Bank adapter fetch starting",
+        extra={
+            "enrichment_source": "world_bank",
+            "enrichment_adapter": adapter_name,
+            "country_count": len(iso_codes),
+        },
+    )
     adapter = WorldBankAdapter()
     try:
         result = adapter.fetch_country_metrics(iso_codes)
-        return len(result.records)
+        count = len(result.records)
+        logger.info(
+            "World Bank adapter fetch completed",
+            extra={
+                "enrichment_source": "world_bank",
+                "enrichment_adapter": adapter_name,
+                "records_count": count,
+            },
+        )
+        return count
     finally:
         adapter.close()
 
 
 def _refresh_news() -> int:
     """Fetch recent news context."""
+    adapter_name = "NewsContextRetriever"
     if not settings.enable_news_context:
-        logger.info("News refresh skipped (enable_news_context=False)")
+        logger.info(
+            "News refresh skipped",
+            extra={
+                "enrichment_source": "news",
+                "enrichment_adapter": adapter_name,
+                "enrichment_status": "skipped",
+                "skip_reason": "enable_news_context=False",
+            },
+        )
         return 0
 
     from app.services.ingestion.base import NewsContextQuery
@@ -122,60 +170,164 @@ def _refresh_news() -> int:
         max_items=settings.news_context_max_items,
         lookback_days=settings.news_context_lookback_days,
     )
+    logger.info(
+        "News adapter fetch starting",
+        extra={
+            "enrichment_source": "news",
+            "enrichment_adapter": adapter_name,
+            "max_items": settings.news_context_max_items,
+        },
+    )
     bundle = retriever.collect(query)
-    return len(bundle.articles)
+    count = len(bundle.articles)
+    logger.info(
+        "News adapter fetch completed",
+        extra={
+            "enrichment_source": "news",
+            "enrichment_adapter": adapter_name,
+            "records_count": count,
+        },
+    )
+    return count
 
 
 def _refresh_sipri(db: Session | None) -> int:
     """Fetch and persist SIPRI arms transfer seed data."""
+    adapter_name = "SIPRIAdapter"
     if not settings.enable_sipri_refresh:
-        logger.info("SIPRI refresh skipped (enable_sipri_refresh=False)")
+        logger.info(
+            "SIPRI refresh skipped",
+            extra={
+                "enrichment_source": "sipri",
+                "enrichment_adapter": adapter_name,
+                "enrichment_status": "skipped",
+                "skip_reason": "enable_sipri_refresh=False",
+            },
+        )
         return 0
 
     if db is None:
-        logger.warning("SIPRI refresh requires a database session")
+        logger.warning(
+            "SIPRI refresh requires a database session",
+            extra={
+                "enrichment_source": "sipri",
+                "enrichment_adapter": adapter_name,
+                "enrichment_status": "skipped",
+                "skip_reason": "missing_db_session",
+            },
+        )
         return 0
 
     from app.services.ingestion.sipri import fetch_sipri_transfers, persist_sipri_transfers
 
+    logger.info(
+        "SIPRI adapter fetch starting",
+        extra={"enrichment_source": "sipri", "enrichment_adapter": adapter_name},
+    )
     records = fetch_sipri_transfers()
-    return persist_sipri_transfers(db, records)
+    count = persist_sipri_transfers(db, records)
+    logger.info(
+        "SIPRI adapter fetch completed",
+        extra={
+            "enrichment_source": "sipri",
+            "enrichment_adapter": adapter_name,
+            "records_count": count,
+        },
+    )
+    return count
 
 
 def _refresh_iiss(db: Session | None) -> int:
     """Fetch and persist IISS force structure seed data."""
+    adapter_name = "IISSAdapter"
     if not settings.enable_iiss_refresh:
-        logger.info("IISS refresh skipped (enable_iiss_refresh=False)")
+        logger.info(
+            "IISS refresh skipped",
+            extra={
+                "enrichment_source": "iiss",
+                "enrichment_adapter": adapter_name,
+                "enrichment_status": "skipped",
+                "skip_reason": "enable_iiss_refresh=False",
+            },
+        )
         return 0
 
     if db is None:
-        logger.warning("IISS refresh requires a database session")
+        logger.warning(
+            "IISS refresh requires a database session",
+            extra={
+                "enrichment_source": "iiss",
+                "enrichment_adapter": adapter_name,
+                "enrichment_status": "skipped",
+                "skip_reason": "missing_db_session",
+            },
+        )
         return 0
 
     from app.services.ingestion.iiss import fetch_iiss_force_data, persist_iiss_records
 
+    logger.info(
+        "IISS adapter fetch starting",
+        extra={"enrichment_source": "iiss", "enrichment_adapter": adapter_name},
+    )
     records = fetch_iiss_force_data()
-    return persist_iiss_records(db, records)
+    count = persist_iiss_records(db, records)
+    logger.info(
+        "IISS adapter fetch completed",
+        extra={
+            "enrichment_source": "iiss",
+            "enrichment_adapter": adapter_name,
+            "records_count": count,
+        },
+    )
+    return count
 
 
 def _refresh_conflict() -> int:
     """Fetch recent conflict event data."""
+    adapter_name = "ConflictEventAdapter"
     if not settings.enable_conflict_context:
-        logger.info("Conflict refresh skipped (enable_conflict_context=False)")
+        logger.info(
+            "Conflict refresh skipped",
+            extra={
+                "enrichment_source": "conflict",
+                "enrichment_adapter": adapter_name,
+                "enrichment_status": "skipped",
+                "skip_reason": "enable_conflict_context=False",
+            },
+        )
         return 0
 
     from app.services.ingestion.conflict_events import ConflictEventAdapter
 
+    source_type = settings.conflict_context_source.lower()
+    logger.info(
+        "Conflict adapter fetch starting",
+        extra={
+            "enrichment_source": "conflict",
+            "enrichment_adapter": adapter_name,
+            "conflict_source": source_type,
+        },
+    )
     adapter = ConflictEventAdapter(
         acled_url=settings.acled_base_url,
         gdelt_url=settings.gdelt_base_url,
     )
     try:
-        source_type = settings.conflict_context_source.lower()
         if source_type == "acled":
             events = adapter.fetch_acled()
         else:
             events = adapter.fetch_gdelt()
-        return len(events)
+        count = len(events)
+        logger.info(
+            "Conflict adapter fetch completed",
+            extra={
+                "enrichment_source": "conflict",
+                "enrichment_adapter": adapter_name,
+                "records_count": count,
+                "conflict_source": source_type,
+            },
+        )
+        return count
     finally:
         adapter.close()

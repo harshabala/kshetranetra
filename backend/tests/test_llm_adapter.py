@@ -1,4 +1,5 @@
 import json
+import logging
 from unittest.mock import patch
 
 import pytest
@@ -30,3 +31,35 @@ def test_adapter_retries_on_malformed_output():
         adapter = LLMAdapter(provider="ollama", model="llama3.1")
         with pytest.raises(ValueError, match="Failed to get valid JSON"):
             adapter.complete(messages=[{"role": "user", "content": "test"}])
+
+
+def test_gemini_resolve_model_adds_prefix():
+    adapter = LLMAdapter(provider="gemini", model="gemini-2.0-flash")
+    assert adapter.model == "gemini/gemini-2.0-flash"
+
+
+def test_gemini_resolve_model_preserves_existing_prefix():
+    adapter = LLMAdapter(provider="gemini", model="gemini/gemini-2.0-flash")
+    assert adapter.model == "gemini/gemini-2.0-flash"
+
+
+def test_adapter_complete_logs_structured_fields(caplog):
+    mock_response_content = json.dumps({"valid": True})
+
+    with patch("app.services.llm_adapter.litellm.completion") as mock_completion:
+        mock_completion.return_value.choices = [
+            type("Choice", (), {"message": type("Msg", (), {"content": mock_response_content})()})()
+        ]
+
+        adapter = LLMAdapter(provider="anthropic", model="claude-sonnet-4-20250514")
+        with caplog.at_level(logging.INFO, logger="app.services.llm_adapter"):
+            adapter.complete(messages=[{"role": "user", "content": "ping"}])
+
+    started = next(r for r in caplog.records if r.message == "LLM complete request started")
+    succeeded = next(r for r in caplog.records if r.message == "LLM complete request succeeded")
+
+    assert getattr(started, "llm_provider") == "anthropic"
+    assert getattr(started, "llm_model") == "claude-sonnet-4-20250514"
+    assert getattr(started, "llm_operation") == "complete"
+    assert getattr(started, "message_count") == 1
+    assert getattr(succeeded, "duration_ms") is not None
