@@ -70,6 +70,12 @@ class SimulationRunner:
         geography = json.dumps(world_state.get("geography", {}), indent=2)
         recent_context = world_state.get("recent_context", "No additional strategic context provided.")
         profile = normalize_run_profile(run_profile)
+        seed_note = ""
+        if profile.get("random_seed") is not None:
+            seed_note = (
+                f"\nMonte Carlo seed: {profile['random_seed']}. "
+                "Introduce bounded stochastic variation in outcomes while staying plausible."
+            )
 
         history_window = {"fast": 3, "balanced": 5, "deliberate": 7}[profile["tempo"]]
         recent = previous_events[-history_window:] if previous_events else []
@@ -98,7 +104,7 @@ Strategic Context: {recent_context}
 Simulation profile: tempo={profile["tempo"]} intensity={profile["intensity"]}
 Tempo guidance: {tempo_note}
 Intensity guidance: {intensity_note}
-Event target: generate roughly {event_target} events for this step.
+Event target: generate roughly {event_target} events for this step.{seed_note}
 
 RECENT EVENTS:
 {recent_summary}
@@ -168,11 +174,21 @@ def _apply_attrition_to_event(event: dict) -> None:
     }
 
 
-def normalize_run_profile(run_profile: dict | None) -> dict[str, Literal["fast", "balanced", "deliberate"] | Literal["low", "balanced", "high"]]:
+def normalize_run_profile(
+    run_profile: dict | None,
+) -> dict[
+    str,
+    Literal["fast", "balanced", "deliberate"]
+    | Literal["low", "balanced", "high"]
+    | int
+    | None,
+]:
     profile = run_profile or {}
     tempo = profile.get("tempo", "balanced")
     intensity = profile.get("intensity", "balanced")
+    random_seed = profile.get("random_seed")
     return {
         "tempo": tempo if tempo in {"fast", "balanced", "deliberate"} else "balanced",
         "intensity": intensity if intensity in {"low", "balanced", "high"} else "balanced",
+        "random_seed": random_seed if isinstance(random_seed, int) else None,
     }

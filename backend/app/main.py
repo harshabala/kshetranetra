@@ -37,6 +37,7 @@ from app.routers import (
     asymmetric,
     auth,
     bases,
+    batch_runs,
     bases_global,
     calculator,
     changelog,
@@ -257,6 +258,7 @@ app.include_router(auth.router)
 _api(annotations.router)
 _api(arms_deals.router)
 _api(bases.router)
+_api(batch_runs.router)
 _api(bases_global.router)
 _api(calculator.router)
 _api(changelog.router)

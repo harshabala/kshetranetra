@@ -3,6 +3,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.models.batch_run import BatchRun
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
 from app.models.user import User
@@ -46,3 +47,22 @@ def get_owned_run(run_id: UUID, user: User, db: Session) -> SimulationRun:
         raise HTTPException(status_code=404, detail="Run not found")
     check_run_ownership(run, user, db)
     return run
+
+
+def check_batch_run_ownership(batch_run: BatchRun, user: User) -> None:
+    """Ensure the user may access this batch run (admins bypass)."""
+    if user.role == "admin":
+        return
+    if str(batch_run.user_id) != str(user.id):
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized to access this batch run",
+        )
+
+
+def get_owned_batch_run(batch_run_id: UUID, user: User, db: Session) -> BatchRun:
+    batch_run = db.get(BatchRun, batch_run_id)
+    if not batch_run:
+        raise HTTPException(status_code=404, detail="Batch run not found")
+    check_batch_run_ownership(batch_run, user)
+    return batch_run

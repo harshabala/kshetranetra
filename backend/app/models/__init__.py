@@ -1,4 +1,5 @@
 from app.models.alliance import Alliance
+from app.models.batch_run import BatchRun
 from app.models.annotation import MapAnnotation
 from app.models.base_model import MilitaryBase
 from app.models.changelog import ScenarioChangeLog
@@ -30,6 +31,7 @@ __all__ = [
     "ActiveConflict",
     "AirDefenseZone",
     "Alliance",
+    "BatchRun",
     "ChatMessage",
     "ConflictEvent",
     "Country",
