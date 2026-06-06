@@ -10,6 +10,7 @@ import SimulationPhaseProgress from '@/components/SimulationPhaseProgress';
 import { DynamicTacticalMap } from '@/lib/dynamic-heavy';
 import Link from 'next/link';
 import ChatPanel from '@/components/ChatPanel';
+import SimulationHistoryPanel from '@/components/SimulationHistoryPanel';
 import { 
   createScenario, 
   cloneScenario, 
@@ -224,6 +225,8 @@ function LivePhaseRenderer({
   handleStartSimulation: (profile: SimulationRunProfile) => void;
   movementUpdates: ForceMovementUpdate[];
 }) {
+  const [rightPanelTab, setRightPanelTab] = useState<'chat' | 'history'>('chat');
+
   return (
     <div className="max-w-[1600px] mx-auto px-4 pb-12">
       {/* Slim persistent session status strip (excellent UX) */}
@@ -282,14 +285,44 @@ function LivePhaseRenderer({
               </div>
             </div>
 
-            {/* Right Panel: Analyst Chat (proper mid-sim support) + Session */}
+            {/* Right Panel: Chat / History tabs + Session */}
             <div className="flex flex-col gap-4">
-              <div className="flex-1 min-h-0">
-                <ChatPanel
-                  messages={chatMessages}
-                  onSend={handleChatSend}
-                  disabled={!effectiveRunId || sim.phase !== 'simulating'}
-                />
+              <div className="flex-1 min-h-0 flex flex-col">
+                <div className="flex border border-white/10 rounded-t-2xl overflow-hidden bg-black/40">
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab('chat')}
+                    className={`flex-1 py-2 text-[10px] font-mono tracking-[0.22em] uppercase transition ${
+                      rightPanelTab === 'chat'
+                        ? 'bg-white/10 text-[#c9983a] border-b-2 border-[#c9983a]'
+                        : 'text-white/50 hover:text-white/80'
+                    }`}
+                  >
+                    CHAT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab('history')}
+                    className={`flex-1 py-2 text-[10px] font-mono tracking-[0.22em] uppercase transition ${
+                      rightPanelTab === 'history'
+                        ? 'bg-white/10 text-[#c9983a] border-b-2 border-[#c9983a]'
+                        : 'text-white/50 hover:text-white/80'
+                    }`}
+                  >
+                    HISTORY
+                  </button>
+                </div>
+                <div className="flex-1 min-h-0">
+                  {rightPanelTab === 'chat' ? (
+                    <ChatPanel
+                      messages={chatMessages}
+                      onSend={handleChatSend}
+                      disabled={!effectiveRunId || sim.phase !== 'simulating'}
+                    />
+                  ) : (
+                    <SimulationHistoryPanel />
+                  )}
+                </div>
               </div>
 
               {/* Compact Session Controls — production polish */}
@@ -582,10 +615,18 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
         e.preventDefault();
         resetToPrompt();
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && scenarioIdRef.current) {
+        e.preventDefault();
+        handleExport('pdf');
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f' && scenarioIdRef.current) {
+        e.preventDefault();
+        handleFork();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [launchSimulation, resetToPrompt]); // stable due to useCallback; refs handle freshness of conditions
+  }, [launchSimulation, resetToPrompt, handleExport, handleFork]); // stable due to useCallback; refs handle freshness of conditions
 
   // Derive current phase UI (production phase orchestration)
   const showEnrichment = scenarioId && (sim.phase === 'connecting' || sim.phase === 'enriching');
