@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 export interface GlobalSidebarProps {
@@ -268,16 +268,49 @@ const navGroups: NavGroup[] = [
 
 export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
     RESEARCH: true,
   });
 
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMobileOpen]);
+
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [currentPath]);
+
   return (
-    <div
-      className={`relative h-screen flex flex-col bg-[#080a10] border-r border-[rgba(55,68,100,0.35)] transition-all duration-300 ease-in-out overflow-hidden ${
-        isCollapsed ? 'w-14' : 'w-60'
-      }`}
-    >
+    <>
+      <button
+        type="button"
+        onClick={() => setIsMobileOpen(true)}
+        className="md:hidden fixed top-3 left-3 z-[60] flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(201,152,58,0.35)] bg-[#080a10]/95 text-[#c9983a] font-mono text-lg shadow-lg backdrop-blur-sm"
+        aria-label="Open navigation menu"
+      >
+        ☰
+      </button>
+
+      {isMobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-[1px]"
+          onClick={() => setIsMobileOpen(false)}
+        />
+      )}
+
+      <div
+        className={`fixed md:relative inset-y-0 left-0 z-50 md:z-auto h-screen flex flex-col bg-[#080a10] border-r border-[rgba(55,68,100,0.35)] transition-all duration-300 ease-in-out overflow-hidden ${
+          isCollapsed ? 'w-14 md:w-14' : 'w-60'
+        } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+      >
       {/* Left amber brand accent line */}
       <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#c9983a] opacity-80 pointer-events-none" />
 
@@ -309,28 +342,38 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
           </div>
         )}
 
-        {/* Collapse toggle */}
-        <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className={`shrink-0 p-1 rounded text-[#6a788c] hover:text-[#c9983a] transition-colors focus:outline-none ${
-            isCollapsed ? 'mx-auto mt-1' : 'mt-1'
-          }`}
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          <svg
-            width="16"
-            height="16"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={`transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsMobileOpen(false)}
+            className="md:hidden p-1 rounded text-[#6a788c] hover:text-[#c9983a] transition-colors"
+            aria-label="Close navigation menu"
           >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
+            ✕
+          </button>
+
+          <button
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className={`hidden md:block p-1 rounded text-[#6a788c] hover:text-[#c9983a] transition-colors focus:outline-none ${
+              isCollapsed ? 'mx-auto mt-1' : 'mt-1'
+            }`}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* ── Navigation ─────────────────────────────────────────── */}
@@ -369,7 +412,7 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
 
                 return (
                   <li key={link.path} className="relative group">
-                    <Link href={link.path} className="block">
+                    <Link href={link.path} className="block" onClick={() => setIsMobileOpen(false)}>
                       <div
                         className={`flex items-center h-9 transition-colors ${
                           isCollapsed ? 'justify-center px-0' : 'pl-5 pr-3'
@@ -439,5 +482,6 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
         )}
       </div>
     </div>
+    </>
   );
 }
