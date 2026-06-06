@@ -182,3 +182,31 @@ def bulk_delete_scenarios(
         )
 
     return Response(status_code=204)
+
+
+@router.post("/reseed-domains", dependencies=[Depends(get_admin_user)])
+async def reseed_domains(db: Session = Depends(get_db)):
+    from app.seed.seed_loader import (
+        seed_nuclear,
+        seed_sanctions,
+        seed_military_bases,
+        seed_exercises,
+        seed_treaties,
+        seed_force_profiles,
+    )
+
+    results = {}
+    for name, fn in [
+        ("nuclear", seed_nuclear),
+        ("sanctions", seed_sanctions),
+        ("global_bases", seed_military_bases),
+        ("exercises", seed_exercises),
+        ("treaties", seed_treaties),
+        ("force_profiles", seed_force_profiles),
+    ]:
+        try:
+            fn(db)
+            results[name] = "ok"
+        except Exception as e:
+            results[name] = str(e)
+    return {"reseeded": results}

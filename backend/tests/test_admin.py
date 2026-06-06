@@ -139,3 +139,21 @@ class TestEnrichmentScheduler:
             assert results["world_bank"] == "failed"
         finally:
             db.close()
+
+
+class TestReseedDomains:
+    def test_reseed_domains_returns_results(self, client, admin_headers):
+        resp = client.post("/api/admin/reseed-domains", headers=admin_headers)
+        assert resp.status_code == 200
+        body = resp.json()
+        assert "reseeded" in body
+        assert isinstance(body["reseeded"], dict)
+        expected_keys = {
+            "nuclear",
+            "sanctions",
+            "global_bases",
+            "exercises",
+            "treaties",
+            "force_profiles",
+        }
+        assert set(body["reseeded"].keys()) == expected_keys
