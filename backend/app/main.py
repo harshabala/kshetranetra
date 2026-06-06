@@ -42,6 +42,7 @@ from app.routers import (
     calculator,
     changelog,
     chat,
+    client_logs,
     chokepoints,
     command_control,
     countries,
@@ -261,6 +262,7 @@ _api(alliances_data.router)
 _api(alliances_detailed.router)
 _api(analytics.router)
 app.include_router(auth.router)
+app.include_router(client_logs.router)  # Public — no JWT required
 _api(annotations.router)
 _api(arms_deals.router)
 _api(bases.router)
