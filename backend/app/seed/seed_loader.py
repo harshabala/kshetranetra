@@ -1,13 +1,14 @@
 """Load seed JSON files into database tables on first boot."""
 import json
 import os
+import re
 import uuid
 import logging
 from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.models import (
-    Alliance, ActiveConflict, CountryForceProfile, IntelligenceAgency, MilitaryBase,
+    Alliance, ActiveConflict, CountryForceProfile, Equipment, IntelligenceAgency, MilitaryBase,
     MilitaryExercise, NuclearArsenal, Sanction, SupplyChainNode,
     Treaty, Weapon,
 )
@@ -272,6 +273,94 @@ def seed_conflicts(db: Session) -> int:
     return count
 
 
+def _equipment_country_map() -> dict[str, str]:
+    """Map equipment names to country ISO codes from equipment_specs section headers."""
+    from app.seed.equipment_specs import EQUIPMENT_DATABASE
+
+    source = SEED_DIR / "equipment_specs.py"
+    current_country: str | None = None
+    mapping: dict[str, str] = {}
+    if source.exists():
+        for line in source.read_text(encoding="utf-8").splitlines():
+            section = re.search(r"#\s+[A-Z\s]+\(([A-Z]{3})\)", line)
+            if section:
+                current_country = section.group(1)
+            name_match = re.search(r'^    "([^"]+)":\s*\{', line)
+            if name_match and current_country:
+                mapping[name_match.group(1)] = current_country
+
+    for name in EQUIPMENT_DATABASE:
+        mapping.setdefault(name, "")
+    return {name: iso for name, iso in mapping.items() if iso}
+
+
+def _normalize_branch(branch: str) -> str:
+    if branch == "air_force":
+        return "air"
+    return branch
+
+
+def flatten_seed_equipment() -> list[dict]:
+    """Flatten equipment_specs entries by country and branch for API fallback."""
+    from app.seed.equipment_specs import EQUIPMENT_DATABASE
+
+    country_map = _equipment_country_map()
+    records: list[dict] = []
+    for name, data in EQUIPMENT_DATABASE.items():
+        iso = country_map.get(name)
+        if not iso:
+            continue
+        branch = _normalize_branch(data.get("branch", "army"))
+        records.append(
+            {
+                "id": None,
+                "country_iso": iso,
+                "branch": branch,
+                "category": data.get("category", "unknown"),
+                "name": name,
+                "quantity": None,
+                "specs": data,
+                "status": (data.get("status") or "active").lower(),
+            }
+        )
+    return records
+
+
+def seed_equipment(db: Session) -> int:
+    """Upsert equipment rows from equipment_specs (skip existing country_iso+name)."""
+    from app.seed.equipment_specs import EQUIPMENT_DATABASE
+
+    country_map = _equipment_country_map()
+    existing = {
+        (row.country_iso.upper(), row.name)
+        for row in db.query(Equipment).all()
+    }
+    count = 0
+    for name, data in EQUIPMENT_DATABASE.items():
+        iso = country_map.get(name)
+        if not iso:
+            continue
+        key = (iso.upper(), name)
+        if key in existing:
+            continue
+        db.add(
+            Equipment(
+                id=uuid.uuid4(),
+                country_iso=iso.upper(),
+                branch=_normalize_branch(data.get("branch", "army")),
+                category=data.get("category", "unknown"),
+                name=name,
+                quantity=None,
+                specs=data,
+                status=(data.get("status") or "active").lower(),
+            )
+        )
+        existing.add(key)
+        count += 1
+    db.commit()
+    return count
+
+
 def seed_supply_chains(db: Session) -> int:
     if not _table_empty(db, SupplyChainNode):
         return 0
@@ -311,6 +400,7 @@ def seed_all(db: Session) -> dict[str, int]:
         ("conflicts", seed_conflicts),
         ("supply_chains", seed_supply_chains),
         ("force_profiles", seed_force_profiles),
+        ("equipment", seed_equipment),
     ]
     for name, fn in seeders:
         try:

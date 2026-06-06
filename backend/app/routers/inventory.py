@@ -2,22 +2,50 @@
 
 from __future__ import annotations
 
+import uuid
+from collections import defaultdict
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_admin_user
 from app.models.country import Country
+from app.models.equipment import Equipment
 from app.models.military import MilitaryInventory
+from app.models.user import User
+from app.schemas.equipment import EquipmentCreate, EquipmentUpdate
 from app.seed.equipment_specs import (
     COUNTRY_FLAGS,
-    EQUIPMENT_DATABASE,
     PERSONNEL_DATA,
     get_equipment_specs,
 )
+from app.seed.seed_loader import flatten_seed_equipment
+from app.services.domain_serializers import equipment_dict
 
 router = APIRouter(tags=["inventory"])
 
-# Branch mapping from domain stored in DB to display name
+COUNTRY_NAMES: dict[str, str] = {
+    "IND": "India",
+    "CHN": "China",
+    "PAK": "Pakistan",
+    "USA": "United States",
+    "RUS": "Russia",
+    "GBR": "United Kingdom",
+    "FRA": "France",
+    "ISR": "Israel",
+}
+
+BRANCH_TO_DISPLAY: dict[str, str] = {
+    "army": "army",
+    "navy": "navy",
+    "air": "air_force",
+    "air_force": "air_force",
+    "space": "air_force",
+    "cyber": "army",
+}
+
+# Branch mapping from domain stored in DB to display name (MilitaryInventory compare)
 DOMAIN_TO_BRANCH: dict[str, str] = {
     "army": "army",
     "navy": "navy",
@@ -25,56 +53,92 @@ DOMAIN_TO_BRANCH: dict[str, str] = {
 }
 
 
+def get_equipment_records(db: Session) -> list[dict]:
+    """Return DB-backed equipment rows, or seed fallback when the table is empty."""
+    if db.query(Equipment).count() > 0:
+        return [equipment_dict(row) for row in db.query(Equipment).all()]
+    return flatten_seed_equipment()
+
+
+def _category_bucket_key(category: str) -> str:
+    return category.lower().replace(" ", "_")
+
+
+def _to_equipment_item(record: dict) -> dict:
+    specs_data = record.get("specs") or {}
+    if not specs_data and record.get("category"):
+        specs_data = {"category": record["category"]}
+    return {
+        "item_name": record["name"],
+        "category": specs_data.get("category", record.get("category", "")),
+        "quantity": record.get("quantity") or 0,
+        "origin_country": specs_data.get("origin_country", ""),
+        "year_inducted": specs_data.get("year_inducted"),
+        "status": specs_data.get("status", record.get("status", "Active")),
+        "specs": specs_data.get("specs", {}),
+        "description": specs_data.get("description", ""),
+        "icon": specs_data.get("icon", "other"),
+    }
+
+
+def _country_metadata(db: Session, iso: str) -> dict:
+    country = (
+        db.query(Country)
+        .filter(Country.iso_code == iso, Country.is_current.is_(True))
+        .first()
+    )
+    if country:
+        return {
+            "name": country.name,
+            "iso_code": country.iso_code,
+            "region": country.region,
+            "flag": COUNTRY_FLAGS.get(country.iso_code, ""),
+            "defense_budget_usd": country.defense_budget_usd,
+        }
+    return {
+        "name": COUNTRY_NAMES.get(iso, iso),
+        "iso_code": iso,
+        "region": None,
+        "flag": COUNTRY_FLAGS.get(iso, ""),
+        "defense_budget_usd": None,
+    }
+
+
 @router.get("/inventory")
 def list_inventory_overview(db: Session = Depends(get_db)):
     """List all countries with equipment summary counts by category."""
-    countries = (
-        db.query(Country)
-        .filter(Country.is_current.is_(True))
-        .order_by(Country.name)
-        .all()
-    )
+    by_country: dict[str, list[dict]] = defaultdict(list)
+    for record in get_equipment_records(db):
+        by_country[record["country_iso"].upper()].append(record)
 
     result = []
-    for country in countries:
-        items = (
-            db.query(MilitaryInventory)
-            .filter(
-                MilitaryInventory.country_id == country.id,
-                MilitaryInventory.is_current.is_(True),
-                MilitaryInventory.category != "personnel",
-            )
-            .all()
-        )
-
-        if not items:
-            continue
-
+    for iso, items in by_country.items():
+        meta = _country_metadata(db, iso)
         category_counts: dict[str, int] = {}
         total_equipment = 0
         for item in items:
-            cat = item.category
-            category_counts[cat] = category_counts.get(cat, 0) + item.count
-            total_equipment += item.count
+            cat = _category_bucket_key(item["category"])
+            qty = item.get("quantity") or 0
+            category_counts[cat] = category_counts.get(cat, 0) + qty
+            total_equipment += qty
 
-        personnel = PERSONNEL_DATA.get(country.iso_code, {})
+        personnel = PERSONNEL_DATA.get(iso, {})
         total_personnel = sum(personnel.values())
 
         result.append(
             {
-                "iso_code": country.iso_code,
-                "name": country.name,
-                "region": country.region,
-                "flag": COUNTRY_FLAGS.get(country.iso_code, ""),
-                "defense_budget_usd": country.defense_budget_usd,
+                "iso_code": iso,
+                "name": meta["name"],
+                "region": meta["region"],
+                "flag": meta["flag"],
+                "defense_budget_usd": meta["defense_budget_usd"],
                 "total_equipment": total_equipment,
                 "total_personnel": total_personnel,
                 "category_counts": category_counts,
             }
         )
 
-    # Sort by total equipment descending
-    result.sort(key=lambda c: c["total_equipment"], reverse=True)
+    result.sort(key=lambda c: (c["total_equipment"], c["name"]), reverse=True)
     return result
 
 
@@ -104,7 +168,7 @@ _CATEGORY_BUCKET: dict[str, str] = {
     "ballistic_missile": "missiles",
     "cruise_missile": "missiles",
     "sam": "missiles",
-    "artillery": "tanks",  # lumped with land power
+    "artillery": "tanks",
     "ifv": "tanks",
     "apc": "tanks",
     "air_defense": "missiles",
@@ -117,7 +181,6 @@ def _bucket_for(category: str) -> str | None:
     lower = category.lower().replace(" ", "_")
     if lower in _CATEGORY_BUCKET:
         return _CATEGORY_BUCKET[lower]
-    # Try partial match
     for key, bucket in _CATEGORY_BUCKET.items():
         if key in lower or lower in key:
             return bucket
@@ -144,7 +207,6 @@ def _build_country_comparison(country: Country, items: list[MilitaryInventory]) 
             "category": specs_data["category"] if specs_data else item.category,
         })
 
-    # Sort each category list by count descending
     for cat_list in by_category.values():
         cat_list.sort(key=lambda x: x["count"], reverse=True)
 
@@ -180,17 +242,14 @@ def _generate_advantages(countries: list[dict]) -> dict[str, list[str]]:
             key = f"{a['iso']}_vs_{b['iso']}"
             adv_list: list[str] = []
 
-            # Personnel comparison
             if a["personnel"] > b["personnel"]:
                 diff = a["personnel"] - b["personnel"]
                 adv_list.append(f"+{diff:,} more active personnel")
 
-            # Budget comparison
             if a["defense_budget"] > b["defense_budget"]:
                 ratio = a["defense_budget"] / max(b["defense_budget"], 1)
                 adv_list.append(f"{ratio:.1f}x higher defense budget")
 
-            # Equipment comparisons
             for cat in COMPARE_CATEGORIES:
                 a_count = a["equipment_totals"].get(cat, 0)
                 b_count = b["equipment_totals"].get(cat, 0)
@@ -244,71 +303,122 @@ def compare_inventories(
     }
 
 
+@router.post("/inventory", status_code=201)
+def create_equipment(
+    body: EquipmentCreate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    iso = body.country_iso.upper()
+    existing = (
+        db.query(Equipment)
+        .filter(Equipment.country_iso == iso, Equipment.name == body.name)
+        .first()
+    )
+    if existing:
+        raise HTTPException(status_code=409, detail=f"Equipment already exists: {body.name}")
+
+    branch = body.branch
+    if branch == "air_force":
+        branch = "air"
+
+    row = Equipment(
+        id=uuid.uuid4(),
+        country_iso=iso,
+        branch=branch,
+        category=body.category,
+        name=body.name,
+        quantity=body.quantity,
+        specs=body.specs,
+        status=body.status,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return equipment_dict(row)
+
+
+@router.put("/inventory/{equipment_id}")
+def update_equipment(
+    equipment_id: uuid.UUID,
+    body: EquipmentUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    row = db.get(Equipment, equipment_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Equipment not found")
+
+    updates = body.model_dump(exclude_unset=True)
+    if "country_iso" in updates and updates["country_iso"] is not None:
+        row.country_iso = updates["country_iso"].upper()
+    if "branch" in updates and updates["branch"] is not None:
+        branch = updates["branch"]
+        row.branch = "air" if branch == "air_force" else branch
+    if "category" in updates:
+        row.category = updates["category"]
+    if "name" in updates:
+        row.name = updates["name"]
+    if "quantity" in updates:
+        row.quantity = updates["quantity"]
+    if "specs" in updates:
+        row.specs = updates["specs"]
+    if "status" in updates:
+        row.status = updates["status"]
+
+    db.commit()
+    db.refresh(row)
+    return equipment_dict(row)
+
+
+@router.delete("/inventory/{equipment_id}", status_code=204)
+def delete_equipment(
+    equipment_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    row = db.get(Equipment, equipment_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Equipment not found")
+    db.delete(row)
+    db.commit()
+    return None
+
+
 @router.get("/inventory/{country_iso}")
 def get_country_inventory(country_iso: str, db: Session = Depends(get_db)):
     """Detailed inventory for a single country, grouped by branch."""
-    country = (
-        db.query(Country)
-        .filter(
-            Country.iso_code == country_iso.upper(),
-            Country.is_current.is_(True),
-        )
-        .first()
-    )
-
-    if not country:
+    iso = country_iso.upper()
+    items = [r for r in get_equipment_records(db) if r["country_iso"].upper() == iso]
+    if not items:
         raise HTTPException(status_code=404, detail="Country not found")
 
-    items = (
-        db.query(MilitaryInventory)
-        .filter(
-            MilitaryInventory.country_id == country.id,
-            MilitaryInventory.is_current.is_(True),
-            MilitaryInventory.category != "personnel",
-        )
-        .order_by(MilitaryInventory.count.desc())
-        .all()
-    )
-
-    personnel = PERSONNEL_DATA.get(country.iso_code, {})
+    meta = _country_metadata(db, iso)
+    personnel = PERSONNEL_DATA.get(iso, {})
     total_personnel = sum(personnel.values())
 
-    # Group by branch
     equipment_by_branch: dict[str, list] = {
         "army": [],
         "navy": [],
         "air_force": [],
     }
 
-    for item in items:
-        branch = DOMAIN_TO_BRANCH.get(item.domain, "army")
-        specs_data = get_equipment_specs(item.equipment_name)
-
-        # If we have specs data, use the branch from specs (more accurate)
-        if specs_data:
-            branch = specs_data.get("branch", branch)
-
-        entry = {
-            "item_name": item.equipment_name,
-            "category": specs_data["category"] if specs_data else item.category,
-            "quantity": item.count,
-            "origin_country": specs_data["origin_country"] if specs_data else "",
-            "year_inducted": specs_data["year_inducted"] if specs_data else None,
-            "status": specs_data["status"] if specs_data else "Active",
-            "specs": specs_data["specs"] if specs_data else {},
-            "description": specs_data["description"] if specs_data else "",
-            "icon": specs_data["icon"] if specs_data else "other",
-        }
+    for record in items:
+        branch = BRANCH_TO_DISPLAY.get(record["branch"], "army")
+        entry = _to_equipment_item(record)
         equipment_by_branch[branch].append(entry)
+
+    for branch_items in equipment_by_branch.values():
+        branch_items.sort(key=lambda x: x["quantity"], reverse=True)
 
     return {
         "country": {
-            "name": country.name,
-            "iso_code": country.iso_code,
-            "region": country.region,
-            "flag": COUNTRY_FLAGS.get(country.iso_code, ""),
+            "name": meta["name"],
+            "iso_code": meta["iso_code"],
+            "region": meta["region"],
+            "flag": meta["flag"],
         },
-        "defense_budget_usd": country.defense_budget_usd,
+        "defense_budget_usd": meta["defense_budget_usd"],
         "total_personnel": total_personnel,
         "personnel_by_branch": personnel,
         "equipment_by_branch": equipment_by_branch,

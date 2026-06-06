@@ -5,6 +5,7 @@ from app.models.changelog import ScenarioChangeLog
 from app.models.chat import ChatMessage, UserNote
 from app.models.conflict import ActiveConflict
 from app.models.drawing import MapDrawing
+from app.models.equipment import Equipment
 from app.models.conflict_event import ConflictEvent
 from app.models.country import Country
 from app.models.force_profile import CountryForceProfile
@@ -34,6 +35,7 @@ __all__ = [
     "Country",
     "CountryForceProfile",
     "DataIngestionLog",
+    "Equipment",
     "ForcePosition",
     "IntelligenceAgency",
     "MapAnnotation",

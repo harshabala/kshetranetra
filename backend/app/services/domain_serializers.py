@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.models.base_model import MilitaryBase
+from app.models.equipment import Equipment
 from app.models.exercise import MilitaryExercise
 from app.models.force_profile import CountryForceProfile
 from app.models.sanction import Sanction
@@ -65,6 +66,19 @@ def treaty_dict(row: Treaty) -> dict:
         "signatories": row.signatory_countries or [],
         "status": row.status,
         "description": row.description,
+    }
+
+
+def equipment_dict(row: Equipment) -> dict:
+    return {
+        "id": str(row.id),
+        "country_iso": row.country_iso,
+        "branch": row.branch,
+        "category": row.category,
+        "name": row.name,
+        "quantity": row.quantity,
+        "specs": row.specs or {},
+        "status": row.status,
     }
 
 
