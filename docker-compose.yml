@@ -27,10 +27,17 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD required}
       DB_NAME: ${DB_NAME:-kshetranetra}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
-      # LLM (litellm): Set LLM_PROVIDER=anthropic + LLM_API_KEY for Claude, or openai, or ollama (local)
+      # LLM (litellm): anthropic, openai, gemini, or ollama (local)
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_MODEL: ${LLM_MODEL:-llama3.1}
       LLM_API_KEY: ${LLM_API_KEY:-""}
+      # External enrichment: World Bank country metrics + ACLED conflict context
+      ENABLE_EXTERNAL_ENRICHMENT: ${ENABLE_EXTERNAL_ENRICHMENT:-true}
+      ENABLE_COUNTRY_METRICS_REFRESH: ${ENABLE_COUNTRY_METRICS_REFRESH:-true}
+      ENABLE_CONFLICT_CONTEXT: ${ENABLE_CONFLICT_CONTEXT:-true}
+      CONFLICT_CONTEXT_SOURCE: ${CONFLICT_CONTEXT_SOURCE:-acled}
+      ENABLE_NEWS_CONTEXT: ${ENABLE_NEWS_CONTEXT:-false}
+      ENRICHMENT_REFRESH_INTERVAL_HOURS: ${ENRICHMENT_REFRESH_INTERVAL_HOURS:-24}
     depends_on:
       db:
         condition: service_healthy
