@@ -30,9 +30,6 @@ def test_in_memory_rate_limiter_blocks_excess():
 def test_auth_rate_limit_when_enabled(client, monkeypatch):
     """Rate limit middleware is off under TESTING; verify limiter logic separately."""
     monkeypatch.delenv("TESTING", raising=False)
-    from app.middleware.rate_limit import _limiter
-
-    _limiter._hits.clear()
     limiter = InMemoryRateLimiter()
     key = "auth:127.0.0.1"
     for _ in range(5):
