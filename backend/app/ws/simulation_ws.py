@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 from datetime import datetime, timezone
 
@@ -20,6 +21,56 @@ from app.services.scenario_parser import ScenarioParser
 from app.services.simulation_runner import SimulationRunner
 from app.services.changelog import record_change
 from app.services.world_state_builder import WorldStateBuilder
+
+logger = logging.getLogger(__name__)
+
+
+def _friendly_error(exc: Exception) -> dict:
+    """Map internal exceptions to client-safe WebSocket error payloads."""
+    message = str(exc)
+    if isinstance(exc, TimeoutError):
+        return {
+            "type": "error",
+            "message": "The simulation engine timed out. Try again or switch to a faster model.",
+            "recoverable": True,
+            "error_kind": "llm_timeout",
+        }
+    if isinstance(exc, ValueError) and "Failed to get valid JSON" in message:
+        return {
+            "type": "error",
+            "message": "The model returned an invalid response. Try again or use a different model.",
+            "recoverable": True,
+            "error_kind": "llm_parse_error",
+        }
+    if isinstance(exc, RuntimeError) and "LLM" in message:
+        if "API error" in message:
+            return {
+                "type": "error",
+                "message": "Could not reach the LLM provider. Check your API key and provider settings.",
+                "recoverable": True,
+                "error_kind": "llm_api_error",
+            }
+        return {
+            "type": "error",
+            "message": "The simulation engine encountered an error. Check LLM configuration in Settings.",
+            "recoverable": True,
+            "error_kind": "llm_error",
+        }
+    return {
+        "type": "error",
+        "message": message or "An unexpected error occurred",
+        "recoverable": False,
+        "error_kind": "internal_error",
+    }
+
+
+def _is_llm_failure(exc: Exception) -> bool:
+    if isinstance(exc, TimeoutError):
+        return True
+    message = str(exc)
+    if isinstance(exc, ValueError) and "Failed to get valid JSON" in message:
+        return True
+    return isinstance(exc, RuntimeError) and "LLM" in message
 
 
 async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | None:
@@ -57,11 +108,20 @@ async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | N
 async def simulation_websocket(websocket: WebSocket, scenario_id: str):
     await websocket.accept()
     db = SessionLocal()
+    connected_user_id: str | None = None
 
     try:
         user = await _authenticate_websocket(websocket, db)
         if not user:
             return
+        connected_user_id = str(user.id)
+        logger.info(
+            "Simulation WS connected",
+            extra={
+                "scenario_id": scenario_id,
+                "user_id": connected_user_id,
+            },
+        )
 
         try:
             scenario_uuid = uuid.UUID(scenario_id)
@@ -118,7 +178,23 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
                     "detail": "Parsing scenario prompt...",
                 }
             )
-            config = parser.parse(scenario.prompt_text)
+            try:
+                config = parser.parse(scenario.prompt_text)
+            except Exception as exc:
+                if _is_llm_failure(exc):
+                    logger.error(
+                        "Simulation WS LLM failure during scenario parse",
+                        extra={
+                            "scenario_id": scenario_id,
+                            "user_id": connected_user_id,
+                            "error_kind": _friendly_error(exc).get("error_kind"),
+                        },
+                        exc_info=True,
+                    )
+                    await websocket.send_json(_friendly_error(exc))
+                    await websocket.close()
+                    return
+                raise
 
             if not config.get("valid", True):
                 await websocket.send_json(
@@ -220,9 +296,26 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
             total_steps = start_step + 5
 
         for step in range(start_step, total_steps + 1):
-            step_result = runner.run_step(
-                world_state, step, previous_events, run_profile
-            )
+            try:
+                step_result = runner.run_step(
+                    world_state, step, previous_events, run_profile
+                )
+            except Exception as exc:
+                if _is_llm_failure(exc):
+                    logger.error(
+                        "Simulation WS LLM failure during simulation step",
+                        extra={
+                            "scenario_id": scenario_id,
+                            "user_id": connected_user_id,
+                            "step_number": step,
+                            "error_kind": _friendly_error(exc).get("error_kind"),
+                        },
+                        exc_info=True,
+                    )
+                    await websocket.send_json(_friendly_error(exc))
+                    await websocket.close()
+                    return
+                raise
 
             for event_data in step_result.get("events", []):
                 location = event_data.get("location")
@@ -282,12 +375,41 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
         )
 
     except WebSocketDisconnect:
-        pass
-    except Exception as e:
-        await websocket.send_json(
-            {"type": "error", "message": str(e), "recoverable": False}
+        logger.info(
+            "Simulation WS disconnected",
+            extra={
+                "scenario_id": scenario_id,
+                "user_id": connected_user_id,
+                "disconnect_reason": "client_disconnect",
+            },
         )
+    except Exception as e:
+        if _is_llm_failure(e):
+            logger.error(
+                "Simulation WS LLM failure",
+                extra={
+                    "scenario_id": scenario_id,
+                    "user_id": connected_user_id,
+                    "error_kind": _friendly_error(e).get("error_kind"),
+                },
+                exc_info=True,
+            )
+            await websocket.send_json(_friendly_error(e))
+        else:
+            logger.exception(
+                "Simulation WS unhandled error",
+                extra={"scenario_id": scenario_id, "user_id": connected_user_id},
+            )
+            await websocket.send_json(_friendly_error(e))
     finally:
+        if connected_user_id is not None:
+            logger.info(
+                "Simulation WS session ended",
+                extra={
+                    "scenario_id": scenario_id,
+                    "user_id": connected_user_id,
+                },
+            )
         db.close()
 
 
