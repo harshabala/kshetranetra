@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useSimulation } from '@/hooks/useSimulation';
+import { useSimulationStream } from '@/hooks/useSimulationStream';
 import EnrichmentLoader from '@/components/EnrichmentLoader';
 import MissionBriefing from '@/components/MissionBriefing';
 import SimulationPhaseProgress from '@/components/SimulationPhaseProgress';
@@ -18,7 +19,7 @@ import {
   getLLMSettings,
 } from '@/lib/api';
 import { AuthManager } from '@/lib/auth';
-import type { SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
+import type { ForceMovementUpdate, SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
 
 interface LiveSimulationWorkspaceProps {
   initialPrompt?: string;
@@ -202,6 +203,7 @@ function LivePhaseRenderer({
   handleChatSend,
   send,
   handleStartSimulation,
+  movementUpdates,
 }: {
   prompt: string;
   sim: any; // useSimulation return shape
@@ -220,6 +222,7 @@ function LivePhaseRenderer({
   handleChatSend: (text: string) => void;
   send: (data: Record<string, unknown>) => void;
   handleStartSimulation: (profile: SimulationRunProfile) => void;
+  movementUpdates: ForceMovementUpdate[];
 }) {
   return (
     <div className="max-w-[1600px] mx-auto px-4 pb-12">
@@ -273,6 +276,8 @@ function LivePhaseRenderer({
                   runId={effectiveRunId}
                   currentStep={sim.events.length}
                   allSteps={sim.events as any}
+                  liveMode={sim.phase === 'simulating'}
+                  movementUpdates={movementUpdates}
                 />
               </div>
             </div>
@@ -382,6 +387,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
 
   const { messages, isConnected, reconnecting, send } = useWebSocket(scenarioId);
   const sim = useSimulation(messages);
+  const { movementUpdates } = useSimulationStream(messages);
 
   // Effective run id: prefer early discovery, fall back to terminal complete signal
   const effectiveRunId = activeRunId || sim.runId;
@@ -726,6 +732,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
           handleChatSend={handleChatSend}
           send={send}
           handleStartSimulation={handleStartSimulation}
+          movementUpdates={movementUpdates}
         />
       )}
     </div>

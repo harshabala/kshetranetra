@@ -277,6 +277,23 @@ input {
   background: var(--kn-leaflet-bg);
 }
 
+.kn-force-movement-line {
+  animation: knForceMovementDash 1.2s linear infinite;
+}
+
+.kn-force-movement-arrowhead {
+  background: transparent;
+  border: none;
+}
+
+@keyframes knForceMovementDash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 
 @keyframes knPulse {
   0%, 100% { opacity: 0.30; }

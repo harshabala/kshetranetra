@@ -55,21 +55,41 @@ export interface SimulationEvent {
   };
 }
 
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+}
+
 export interface EventDetail {
   id?: string;
   event_type: string;
   action_type?: string;
   description: string;
-  location: { lat: number; lng: number } | null;
+  location: GeoPoint | null;
   actors: string[];
   outcome: Record<string, unknown> | null;
   significance: "low" | "medium" | "high" | "critical";
   severity?: number;
+  metadata?: {
+    from_location?: GeoPoint;
+    to_location?: GeoPoint;
+    [key: string]: unknown;
+  };
   details?: {
     narrative?: string;
     actors?: string[];
+    from_location?: GeoPoint;
+    to_location?: GeoPoint;
     [key: string]: unknown;
   };
+}
+
+export interface ForceMovementUpdate {
+  id: string;
+  from: GeoPoint;
+  to: GeoPoint;
+  description?: string;
+  createdAt: number;
 }
 
 export interface BranchComparisonResponse {

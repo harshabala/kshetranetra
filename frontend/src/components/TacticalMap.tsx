@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ApiMapLayerData, CreateAnnotation, CreateDrawing, EventDetail, MapAnnotation, MapDrawing, SimulationEvent } from "@/lib/types";
+import type { ApiMapLayerData, CreateAnnotation, CreateDrawing, EventDetail, ForceMovementUpdate, MapAnnotation, MapDrawing, SimulationEvent } from "@/lib/types";
 import { 
   createAnnotation as createAnnotationApi, 
   deleteAnnotation as deleteAnnotationApi, 
@@ -32,6 +32,17 @@ interface Props {
   currentStep?: number;
   allSteps?: SimulationEvent[];
   onStepSelect?: (step: number) => void;
+  liveMode?: boolean;
+  movementUpdates?: ForceMovementUpdate[];
+}
+
+function movementBearingDegrees(from: { lat: number; lng: number }, to: { lat: number; lng: number }): number {
+  const lat1 = (from.lat * Math.PI) / 180;
+  const lat2 = (to.lat * Math.PI) / 180;
+  const dLng = ((to.lng - from.lng) * Math.PI) / 180;
+  const y = Math.sin(dLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
 const eventColors: Record<string, string> = {
@@ -86,11 +97,22 @@ function getTacticalTileUrl(): string {
     : "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 }
 
-export default function TacticalMap({ events, center = [28.6, 77.2], runId, currentStep, allSteps, onStepSelect }: Props) {
+export default function TacticalMap({
+  events,
+  center = [28.6, 77.2],
+  runId,
+  currentStep,
+  allSteps,
+  onStepSelect,
+  liveMode = false,
+  movementUpdates = [],
+}: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<L.Map | null>(null);
   const baseMapLayerRef = useRef<L.TileLayer | null>(null);
   const apiLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const movementLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const movementLayersRef = useRef<Map<string, L.Layer[]>>(new Map());
   const annotateModeRef = useRef(false);
   const [baseView, setBaseView] = useState<"tactical" | "terraink">("tactical");
   const [searchQuery, setSearchQuery] = useState("");
@@ -400,6 +422,7 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
 
       baseMapLayerRef.current = tileLayer;
       apiLayerGroupRef.current = L.layerGroup().addTo(map);
+      movementLayerGroupRef.current = L.layerGroup().addTo(map);
 
       mapInstance.current = map;
       setMapReady(map);
@@ -550,6 +573,8 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
       mapInstance.current?.remove();
       mapInstance.current = null;
       apiLayerGroupRef.current = null;
+      movementLayerGroupRef.current = null;
+      movementLayersRef.current.clear();
       baseMapLayerRef.current = null;
       setMapReady(null);
     };
@@ -592,11 +617,13 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
         return;
       }
 
-      // Remove existing event markers and derived layers (but not apiLayerGroup)
+      // Remove existing event markers and derived layers (but not api/movement layer groups)
       map.eachLayer((layer) => {
         if (layer instanceof L.CircleMarker || layer instanceof L.Polyline) {
-          // Check if layer belongs to apiLayerGroup
           if (apiLayerGroupRef.current?.hasLayer(layer)) {
+            return;
+          }
+          if (movementLayerGroupRef.current?.hasLayer(layer)) {
             return;
           }
           map.removeLayer(layer);
@@ -763,6 +790,79 @@ export default function TacticalMap({ events, center = [28.6, 77.2], runId, curr
       }
     });
   }, [apiLayerData, visibleApiLayers]);
+
+  // Live force movement animation layer
+  useEffect(() => {
+    if (!liveMode) {
+      movementLayerGroupRef.current?.clearLayers();
+      movementLayersRef.current.clear();
+      return;
+    }
+
+    import("leaflet").then((L) => {
+      const layerGroup = movementLayerGroupRef.current;
+      if (!layerGroup) {
+        return;
+      }
+
+      const activeIds = new Set(movementUpdates.map((movement) => movement.id));
+
+      for (const [movementId, layers] of movementLayersRef.current) {
+        if (activeIds.has(movementId)) {
+          continue;
+        }
+        for (const layer of layers) {
+          layerGroup.removeLayer(layer);
+        }
+        movementLayersRef.current.delete(movementId);
+      }
+
+      for (const movement of movementUpdates) {
+        if (movementLayersRef.current.has(movement.id)) {
+          continue;
+        }
+
+        const color = eventColors.movement;
+        const polyline = L.polyline(
+          [
+            [movement.from.lat, movement.from.lng],
+            [movement.to.lat, movement.to.lng],
+          ],
+          {
+            color,
+            weight: 3,
+            opacity: 0.92,
+            dashArray: "10 14",
+            lineCap: "round",
+            className: "kn-force-movement-line",
+          },
+        );
+
+        polyline.bindTooltip(
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
+            <strong style="color:${color};">FORCE MOVEMENT</strong><br/>
+            <span style="color:#888;">${movement.description || "Unit repositioning"}</span>
+          </div>`,
+          { className: "hud-tooltip", sticky: true },
+        );
+
+        const bearing = movementBearingDegrees(movement.from, movement.to);
+        const arrowMarker = L.marker([movement.to.lat, movement.to.lng], {
+          icon: L.divIcon({
+            className: "kn-force-movement-arrowhead",
+            html: `<div style="transform:rotate(${bearing}deg);color:${color};font-size:14px;line-height:1;text-shadow:0 0 6px ${color};">▲</div>`,
+            iconSize: [14, 14],
+            iconAnchor: [7, 7],
+          }),
+          interactive: false,
+        });
+
+        layerGroup.addLayer(polyline);
+        layerGroup.addLayer(arrowMarker);
+        movementLayersRef.current.set(movement.id, [polyline, arrowMarker]);
+      }
+    });
+  }, [liveMode, movementUpdates]);
 
   const toggleApiLayer = useCallback((layer: ApiLayerToggle) => {
     setVisibleApiLayers((prev) => {
