@@ -258,8 +258,22 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 
 ## In Progress
 - [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`) — script ready, needs Docker + `.env`
-- [ ] Real LLM War Room E2E validation — requires user API key
+- [ ] Live LLM War Room hero-path validation — Gemini wired; user sets `GEMINI_API_KEY`
 - [ ] User research (5 sessions) — `docs/USER_RESEARCH.md`
+
+## Phase 9 (2026-06-06) — `feature/phase-9-gemini-logging`
+- [x] Gemini provider wiring: `_resolve_model`, env examples, settings page reachable dot, `docs/LLM_SETUP.md`
+- [x] Provider reachability ping with 60s cache on `GET /api/settings/llm`
+- [x] LLM adapter structured logging (INFO on call start/ok, ERROR on fail)
+- [x] WS simulation lifecycle logging + structured `type:"error"` events
+- [x] Enrichment scheduler structured logging (start/done/fail per adapter)
+- [x] Ring buffer handler (500-entry deque) + `GET /api/admin/logs/recent`
+- [x] Public `POST /api/client-logs` endpoint (no auth, 204 always)
+- [x] Frontend `logger.ts` — ships errors to backend; wired into api/auth/layout/hooks/war-room
+- [x] War Room error panel for LLM failures (Try Again + Check Settings)
+- [x] Enrichment adapters enabled in docker-compose (World Bank + ACLED + news)
+- [x] Collapsible live log tail on `/system/health` (admin only, 5s poll)
+- [x] First-run checklist in `docs/LLM_SETUP.md`
 
 ## Phase 8 (2026-06-06) — `feature/phase-8-completion`
 - [x] Alembic reconciliation + equipment + batch_runs migrations (head `20260606_0002`)
@@ -277,10 +291,10 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 - Tactical overlays now exist in dedicated backend tables, but some frontend event-derived overlay heuristics still coexist with the persisted layer rendering path
 - `npm run build` emits a non-fatal Google Fonts optimization warning when network access is restricted
 - ~~Scenario deletion bulk-admin UI~~ **Done 2026-06-06:** `/admin/scenarios` with `BulkScenarioManager`
-- Background enrichment scheduler is implemented but requires `enable_external_enrichment=true` to activate
+- ~~Background enrichment scheduler off by default~~ **Enabled in docker-compose 2026-06-06:** set `ENABLE_EXTERNAL_ENRICHMENT=true` (now default in compose)
 - ~~2026-04-15: localStorage tokens have XSS risk~~ **Mitigated 2026-06-06:** JWT stored in HttpOnly `kshetra_token` cookie; localStorage token retained only for WebSocket query-param auth
 - ~~2026-04-05 review: Alembic revisions had multiple heads~~ **Reconciled 2026-06-06:** single head `20260606_0002`; linear chain
-- Backend pytest uses **SQLite in-memory** by default (`TESTING=true`) — **185 tests in ~4s**. Frontend Jest: **69 tests**.
+- Backend pytest uses **SQLite in-memory** by default (`TESTING=true`) — **199 tests in ~4s**. Frontend Jest: **74 tests**.
 
 ## Next Up
 - End-to-end Docker Compose smoke test with Docker Desktop + real `.env`

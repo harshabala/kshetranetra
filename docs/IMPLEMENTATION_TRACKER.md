@@ -1,7 +1,7 @@
 # Implementation Tracker
 
 **Last updated:** 2026-06-06  
-**Branch:** `feature/phase-8-completion` (ready to merge → `main`)
+**Branch:** `main` (Phase 9 Gemini + logging merged)
 
 Living checklist. Phase 8 executed via `docs/NEXT_IMPLEMENTATION_PLAN.md`.
 
@@ -12,7 +12,10 @@ Living checklist. Phase 8 executed via `docs/NEXT_IMPLEMENTATION_PLAN.md`.
 | Alembic single head | **Done** | `20260606_0002` |
 | Docker Compose smoke | Ready | `scripts/docker-smoke.sh` (needs Docker + `.env`) |
 | Manual E2E docs | **Done** | `docs/HANDOFF.md` |
-| Real LLM E2E (War Room → first event) | Not started | Requires user API key |
+| Real LLM E2E (War Room → first event) | **Ready** | Gemini key wired; user sets `GEMINI_API_KEY` — see `docs/LLM_SETUP.md` |
+| Full-stack logging | **Done** | Ring buffer, client-logs, frontend logger, live log tail |
+| Gemini LLM provider | **Done** | `_resolve_model`, settings reachable ping, env docs |
+| Enrichment (World Bank + ACLED) | **Done** | Enabled in `docker-compose.yml` |
 | User research (5 sessions) | Not started | `docs/USER_RESEARCH.md` |
 | Playwright E2E suite | **Done** | `e2e/smoke.spec.ts` + `e2e/auth.spec.ts`; CI job |
 
@@ -71,8 +74,8 @@ Living checklist. Phase 8 executed via `docs/NEXT_IMPLEMENTATION_PLAN.md`.
 
 ## Test counts (2026-06-06)
 
-- Backend: **185** pytest (`uv run pytest tests/ -q`)
-- Frontend: **69** Jest (`npm test -- --runInBand --forceExit`)
+- Backend: **199** pytest (`uv run pytest tests/ -q`)
+- Frontend: **74** Jest (`npm test -- --runInBand --forceExit`)
 
 ## Intentional `useApiData` exceptions (14 pages)
 
