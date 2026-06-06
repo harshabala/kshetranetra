@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionLocal, get_db
 from app.dependencies.auth import get_admin_user
+from app.logging_setup import get_recent_logs
 from app.models.annotation import MapAnnotation
 from app.models.chat import ChatMessage, UserNote
 from app.models.ingestion import DataIngestionLog
@@ -49,6 +50,10 @@ class BulkDeleteScenarios(BaseModel):
     scenario_ids: list[UUID] = Field(..., min_length=1, max_length=100)
 
 
+class RecentLogsResponse(BaseModel):
+    lines: list[str]
+
+
 def _run_refresh_in_background(source: str | None) -> None:
     """Run refresh with its own DB session (for background tasks)."""
     db = SessionLocal()
@@ -84,6 +89,14 @@ def trigger_source_refresh(
     now = datetime.now(UTC).isoformat()
     background_tasks.add_task(_run_refresh_in_background, source)
     return RefreshResponse(status="refresh_queued", source=source, queued_at=now)
+
+
+@router.get("/logs/recent", response_model=RecentLogsResponse)
+def get_recent_admin_logs(
+    current_user: User = Depends(get_admin_user),
+):
+    """Return recent application log lines from the in-memory ring buffer."""
+    return RecentLogsResponse(lines=get_recent_logs())
 
 
 @router.get("/ingestion-status", response_model=list[IngestionLogEntry])
