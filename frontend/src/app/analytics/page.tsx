@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { formatApiError } from '@/lib/api-errors';
 import { useRouter } from "next/navigation";
 import PageWrapper from "@/components/PageWrapper";
+import LiveCounters from "@/components/LiveCounters";
 import { type AnalyticsOverview } from "@/lib/api";
 import { useApiData } from "@/hooks/useApiData";
 
@@ -217,6 +218,10 @@ export default function AnalyticsPage() {
     <PageWrapper title="ANALYTICS DASHBOARD" subtitle="SYSTEM PERFORMANCE AND SIMULATION METRICS" isDemoData={isDemoData} error={apiError}>
       {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4 px-4">LADING_ANALYTICS_GRID...</div>}
       {error && <div className="text-[#ff0040] font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+
+      <div className="mx-auto max-w-6xl mb-10 px-4">
+        <LiveCounters />
+      </div>
 
       {data && (
         <div className="mx-auto max-w-6xl">

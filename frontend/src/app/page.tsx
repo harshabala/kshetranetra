@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import DashboardOverview from '@/components/DashboardOverview';
+import LiveCounters from '@/components/LiveCounters';
 import { getPublicStats, type PublicStats } from '@/lib/api';
 import { isApiError } from '@/lib/api-errors';
 
@@ -113,6 +114,8 @@ export default function Home() {
           </div>
 
         </header>
+
+        <LiveCounters />
 
         <DashboardOverview />
 

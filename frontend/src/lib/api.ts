@@ -74,6 +74,15 @@ export type PublicStats = {
 
 export const getPublicStats = () => fetchApi<PublicStats>('/api/stats/public');
 
+export type AnalyticsLive = {
+  active_simulations: number;
+  total_simulations: number;
+  total_scenarios: number;
+  registered_users: number;
+};
+
+export const getAnalyticsLive = () => fetchApi<AnalyticsLive>('/api/analytics/live');
+
 export async function postApi<T>(endpoint: string, body: any, options: RequestInit = {}): Promise<T> {
   try {
     const token = AuthManager.getToken();
