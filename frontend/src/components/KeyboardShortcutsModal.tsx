@@ -40,6 +40,17 @@ const GROUPS = [
       { keys: ['⌘', 'K'], desc: 'Command Palette' },
       { keys: ['/'], desc: 'Focus Search' },
     ]
+  },
+  {
+    title: 'WAR ROOM',
+    shortcuts: [
+      { keys: ['⌘', '⏎'], desc: 'Launch simulation' },
+      { keys: ['Esc'], desc: 'Reset / cancel' },
+      { keys: ['⌘', 'R'], desc: 'Reset workspace' },
+      { keys: ['⌘', 'E'], desc: 'Export report' },
+      { keys: ['⌘', 'F'], desc: 'Fork scenario' },
+      { keys: ['⌘', 'K'], desc: 'Open command palette' },
+    ]
   }
 ];
 
