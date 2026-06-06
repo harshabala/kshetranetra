@@ -13,22 +13,39 @@ describe('useAuth', () => {
   beforeEach(() => {
     localStorage.clear();
     mockFetchApi.mockReset();
-    global.fetch = jest.fn();
+    mockFetchApi.mockRejectedValue(new Error('unauthenticated'));
   });
 
-  it('starts unauthenticated when no token', async () => {
+  it('starts unauthenticated when session check fails', async () => {
     const { result } = renderHook(() => useAuth());
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.user).toBeNull();
+    expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/me');
   });
 
-  it('login stores token and sets user', async () => {
+  it('restores session from HttpOnly cookie via /me', async () => {
     mockFetchApi.mockResolvedValueOnce({
-      access_token: 'tok-abc',
-      user_id: 'u1',
+      id: 'u1',
       email: 'agent@test.mil',
+      role: 'user',
     });
+
+    const { result } = renderHook(() => useAuth());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(result.current.user?.email).toBe('agent@test.mil');
+  });
+
+  it('login stores WS token fallback and sets user', async () => {
+    mockFetchApi
+      .mockRejectedValueOnce(new Error('unauthenticated'))
+      .mockResolvedValueOnce({
+        access_token: 'tok-abc',
+        user_id: 'u1',
+        email: 'agent@test.mil',
+      });
 
     const { result } = renderHook(() => useAuth());
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -44,17 +61,26 @@ describe('useAuth', () => {
     expect(result.current.user?.email).toBe('agent@test.mil');
   });
 
-  it('logout clears session', async () => {
+  it('logout clears session and calls logout endpoint', async () => {
+    mockFetchApi
+      .mockResolvedValueOnce({
+        id: '1',
+        email: 'a@b.c',
+        role: 'user',
+      })
+      .mockResolvedValueOnce({ message: 'Logged out successfully' });
+
     AuthManager.setToken('tok');
     AuthManager.setUser({ id: '1', email: 'a@b.c', role: 'user' });
 
     const { result } = renderHook(() => useAuth());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => {
-      result.current.logout();
+    await act(async () => {
+      await result.current.logout();
     });
 
+    expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
     expect(result.current.isAuthenticated).toBe(false);
     expect(AuthManager.getToken()).toBeNull();
   });

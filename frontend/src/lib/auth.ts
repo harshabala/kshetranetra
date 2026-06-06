@@ -20,11 +20,13 @@ export function getWebSocketUrl(path: string, token: string | null = null): stri
 }
 
 export class AuthManager {
+  /** WebSocket-only: JWT kept in localStorage for WS query-param auth (cookies are not sent over WS). */
   static getToken(): string | null {
     if (typeof window === 'undefined') return null;
     return localStorage.getItem(TOKEN_KEY);
   }
 
+  /** Store token for WebSocket use when login/register JSON still returns access_token. */
   static setToken(token: string): void {
     if (typeof window === 'undefined') return;
     localStorage.setItem(TOKEN_KEY, token);
@@ -37,7 +39,8 @@ export class AuthManager {
   }
 
   static isAuthenticated(): boolean {
-    return this.getToken() !== null;
+    if (typeof window === 'undefined') return false;
+    return this.getUser() !== null || this.getToken() !== null;
   }
 
   static getUser(): AuthUser | null {
@@ -61,17 +64,5 @@ export async function authFetchApi<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = AuthManager.getToken();
-  
-  if (!token) {
-    throw new Error('No authentication token found');
-  }
-
-  return fetchApi<T>(endpoint, {
-    ...options,
-    headers: {
-      ...options.headers,
-      'Authorization': `Bearer ${token}`,
-    },
-  });
+  return fetchApi<T>(endpoint, options);
 }

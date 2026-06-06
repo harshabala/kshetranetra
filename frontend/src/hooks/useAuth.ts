@@ -21,6 +21,12 @@ interface AuthState {
   isAuthenticated: boolean;
 }
 
+interface TokenResponse {
+  access_token: string;
+  user_id: string;
+  email: string;
+}
+
 export function useAuth() {
   const [state, setState] = useState<AuthState>({
     user: null,
@@ -29,51 +35,24 @@ export function useAuth() {
     isAuthenticated: false,
   });
 
-  // Check authentication on mount
+  // Verify session via HttpOnly cookie on mount
   useEffect(() => {
     const checkAuth = async () => {
-      const token = AuthManager.getToken();
-      if (!token) {
+      try {
+        const user = await fetchApi<AuthUser>('/api/auth/me');
+        AuthManager.setUser(user);
         setState({
-          user: null,
+          user,
           loading: false,
           error: null,
-          isAuthenticated: false,
+          isAuthenticated: true,
         });
-        return;
-      }
-
-      try {
-        const response = await fetch('/api/auth/me', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-
-        if (response.ok) {
-          const user = await response.json();
-          AuthManager.setUser(user);
-          setState({
-            user,
-            loading: false,
-            error: null,
-            isAuthenticated: true,
-          });
-        } else {
-          AuthManager.removeToken();
-          setState({
-            user: null,
-            loading: false,
-            error: 'Session expired',
-            isAuthenticated: false,
-          });
-        }
-      } catch (err) {
+      } catch {
         AuthManager.removeToken();
         setState({
           user: null,
           loading: false,
-          error: err instanceof Error ? err.message : 'Failed to verify session',
+          error: null,
           isAuthenticated: false,
         });
       }
@@ -85,11 +64,7 @@ export function useAuth() {
   const login = useCallback(async (credentials: LoginCredentials) => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
     try {
-      const response = await fetchApi<{
-        access_token: string;
-        user_id: string;
-        email: string;
-      }>('/auth/login', {
+      const response = await fetchApi<TokenResponse>('/api/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -97,7 +72,10 @@ export function useAuth() {
         body: JSON.stringify(credentials),
       });
 
-      AuthManager.setToken(response.access_token);
+      // Cookie is set by server; keep token in localStorage only for WebSocket auth
+      if (response.access_token) {
+        AuthManager.setToken(response.access_token);
+      }
       const user: AuthUser = {
         id: response.user_id,
         email: response.email,
@@ -123,11 +101,7 @@ export function useAuth() {
   const register = useCallback(async (data: RegisterData) => {
     setState((prev) => ({ ...prev, loading: true, error: null }));
     try {
-      const response = await fetchApi<{
-        access_token: string;
-        user_id: string;
-        email: string;
-      }>('/auth/register', {
+      const response = await fetchApi<TokenResponse>('/api/auth/register', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -139,7 +113,9 @@ export function useAuth() {
         }),
       });
 
-      AuthManager.setToken(response.access_token);
+      if (response.access_token) {
+        AuthManager.setToken(response.access_token);
+      }
       const user: AuthUser = {
         id: response.user_id,
         email: response.email,
@@ -162,7 +138,12 @@ export function useAuth() {
     }
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await fetchApi('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session even if logout request fails
+    }
     AuthManager.removeToken();
     setState({
       user: null,

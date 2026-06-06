@@ -110,6 +110,14 @@ def client(engine):
         yield test_client
 
 
+@pytest.fixture(autouse=True)
+def _isolate_client_cookies(client):
+    """Prevent HttpOnly auth cookies from leaking between tests."""
+    client.cookies.clear()
+    yield
+    client.cookies.clear()
+
+
 @pytest.fixture
 def client_db(client, db):
     """Session-scoped TestClient with per-test DB override (avoids per-test app spin-up)."""
@@ -150,6 +158,14 @@ def admin_headers(client):
     return reg["headers"]
 
 
+def auth_headers_for_token(token: str) -> dict[str, str]:
+    """Build auth headers using both Bearer and Cookie (cookie takes precedence server-side)."""
+    return {
+        "Authorization": f"Bearer {token}",
+        "Cookie": f"kshetra_token={token}",
+    }
+
+
 def _register_test_user(client):
     email = f"test-{uuid.uuid4().hex[:8]}@example.com"
     response = client.post(
@@ -164,6 +180,7 @@ def _register_test_user(client):
     data = response.json()
     token = data["access_token"]
     return {
-        "headers": {"Authorization": f"Bearer {token}"},
+        "headers": auth_headers_for_token(token),
         "user_id": uuid.UUID(data["user_id"]),
+        "token": token,
     }

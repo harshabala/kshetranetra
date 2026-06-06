@@ -60,8 +60,14 @@ def test_list_scenarios_isolated_per_user(client):
             "password": "testpassword123",
         },
     ).json()
-    headers_a = {"Authorization": f"Bearer {user_a['access_token']}"}
-    headers_b = {"Authorization": f"Bearer {user_b['access_token']}"}
+    def _auth_headers(token: str) -> dict[str, str]:
+        return {
+            "Authorization": f"Bearer {token}",
+            "Cookie": f"kshetra_token={token}",
+        }
+
+    headers_a = _auth_headers(user_a["access_token"])
+    headers_b = _auth_headers(user_b["access_token"])
 
     client.post(
         "/api/scenarios",

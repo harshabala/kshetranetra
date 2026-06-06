@@ -6,7 +6,7 @@ from app.models.user import User
 from app.services.auth_service import AuthService
 from app.database import get_db
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 def _verify_token_and_get_user(token: str, db: Session, raise_errors: bool = True) -> Optional[User]:
     """Helper to decode token and fetch the user."""
@@ -51,27 +51,48 @@ def _verify_token_and_get_user(token: str, db: Session, raise_errors: bool = Tru
     
     return user
 
+def _extract_token(request: Request, credentials: Optional[HTTPAuthorizationCredentials]) -> Optional[str]:
+    """Read JWT from HttpOnly cookie first, then Bearer header (API client compat)."""
+    token = request.cookies.get("kshetra_token")
+    if token:
+        return token
+    if credentials:
+        return credentials.credentials
+    return None
+
+
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: Session = Depends(get_db)
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    db: Session = Depends(get_db),
 ) -> User:
-    """Get the current authenticated user from JWT token."""
-    return _verify_token_and_get_user(credentials.credentials, db, raise_errors=True)
+    """Get the current authenticated user from cookie or Bearer JWT."""
+    token = _extract_token(request, credentials)
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return _verify_token_and_get_user(token, db, raise_errors=True)
 
 async def get_optional_user(
     request: Request,
     db: Session = Depends(get_db),
 ) -> Optional[User]:
     """Get the current user if authenticated, otherwise return None."""
-    authorization = request.headers.get("Authorization")
-    if not authorization:
+    token = request.cookies.get("kshetra_token")
+    if not token:
+        authorization = request.headers.get("Authorization")
+        if authorization:
+            parts = authorization.split(None, 1)
+            if len(parts) == 2 and parts[0].lower() == "bearer" and parts[1]:
+                token = parts[1]
+
+    if not token:
         return None
 
-    parts = authorization.split(None, 1)
-    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1]:
-        return None
-
-    return _verify_token_and_get_user(parts[1], db, raise_errors=False)
+    return _verify_token_and_get_user(token, db, raise_errors=False)
 
 async def get_admin_user(current_user: User = Depends(get_current_user)) -> User:
     """Get the current user and verify they have admin role."""

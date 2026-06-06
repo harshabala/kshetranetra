@@ -95,6 +95,7 @@ export async function postApi<T>(endpoint: string, body: any, options: RequestIn
       },
       body: JSON.stringify(body || {}),
       cache: 'no-store',
+      credentials: 'include',
       ...options,
     });
     if (!res.ok) throw await parseErrorResponse(res);
@@ -116,6 +117,7 @@ export async function deleteApi<T>(endpoint: string, options: RequestInit = {}):
         ...(options.headers || {}),
       },
       cache: 'no-store',
+      credentials: 'include',
       ...options,
     });
     if (!res.ok) throw await parseErrorResponse(res);
@@ -284,6 +286,7 @@ export async function downloadReport(runId: string, kind: 'pdf' | 'replay' = 'pd
     : `${API_BASE}/api/runs/${runId}/replay`;
   const res = await fetch(url, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: 'include',
   });
   if (!res.ok) {
     throw new Error(`Export failed (${kind}): ${res.status}`);

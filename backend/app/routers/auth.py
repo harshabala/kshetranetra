@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import os
+
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
@@ -8,8 +10,23 @@ from app.dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
+AUTH_COOKIE_NAME = "kshetra_token"
+AUTH_COOKIE_MAX_AGE = 86400 * 7
+
+
+def _set_auth_cookie(response: Response, access_token: str) -> None:
+    response.set_cookie(
+        key=AUTH_COOKIE_NAME,
+        value=access_token,
+        httponly=True,
+        secure=os.getenv("ENVIRONMENT") == "production",
+        samesite="lax",
+        max_age=AUTH_COOKIE_MAX_AGE,
+        path="/",
+    )
+
 @router.post("/register", response_model=TokenResponse)
-async def register(user_data: UserCreate, db: Session = Depends(get_db)):
+async def register(user_data: UserCreate, response: Response, db: Session = Depends(get_db)):
     """Register a new user."""
     # Check if user already exists
     existing_user = db.query(User).filter(User.email == user_data.email).first()
@@ -33,7 +50,8 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
     
     # Generate JWT token
     access_token = AuthService.create_access_token(str(new_user.id), new_user.email)
-    
+    _set_auth_cookie(response, access_token)
+
     return TokenResponse(
         access_token=access_token,
         user_id=str(new_user.id),
@@ -41,7 +59,7 @@ async def register(user_data: UserCreate, db: Session = Depends(get_db)):
     )
 
 @router.post("/login", response_model=TokenResponse)
-async def login(credentials: UserLogin, db: Session = Depends(get_db)):
+async def login(credentials: UserLogin, response: Response, db: Session = Depends(get_db)):
     """Login user with email and password."""
     user = db.query(User).filter(User.email == credentials.email).first()
     
@@ -58,12 +76,21 @@ async def login(credentials: UserLogin, db: Session = Depends(get_db)):
         )
     
     access_token = AuthService.create_access_token(str(user.id), user.email)
-    
+    _set_auth_cookie(response, access_token)
+
     return TokenResponse(
         access_token=access_token,
         user_id=str(user.id),
         email=user.email
     )
+
+
+@router.post("/logout")
+async def logout(response: Response):
+    """Clear the HttpOnly auth cookie."""
+    response.delete_cookie(AUTH_COOKIE_NAME, path="/")
+    return {"message": "Logged out successfully"}
+
 
 @router.get("/me", response_model=CurrentUserResponse)
 async def get_current_user_info(current_user: User = Depends(get_current_user)):

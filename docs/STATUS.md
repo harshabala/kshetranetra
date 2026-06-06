@@ -18,7 +18,7 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 - [x] #2 Core APIs now require auth: scenarios create/clone/delete, admin refresh/bulk-delete, chat endpoints
 - [x] #3 Hardcoded JWT secret removed - now raises error if JWT_SECRET env var is not set
 - [x] #5 authFetchApi fixed - now correctly passes Authorization header to fetchApi
-- [x] #6 localStorage token documented with tradeoff note (XSS risk)
+- [x] #6 XSS localStorage JWT risk mitigated — HttpOnly `kshetra_token` cookie (Bearer header retained for API clients)
 - [x] #7 Hardcoded DB credentials removed - now requires DB_USER/DB_PASSWORD env vars
 - [x] WebSocket auth: annotation and simulation WS now require valid JWT via query param
 - [x] Ownership checks: users can only access their own scenarios/runs (admins bypass)
@@ -268,13 +268,13 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 - `npm run build` emits a non-fatal Google Fonts optimization warning when network access is restricted
 - Scenario deletion is exposed in both the scenario workspace and library; there is no bulk-admin cleanup UI yet
 - Background enrichment scheduler is implemented but requires `enable_external_enrichment=true` to activate
-- 2026-04-15: localStorage tokens have XSS risk - HttpOnly cookies would be more secure but require additional backend changes for cookie-based auth
+- ~~2026-04-15: localStorage tokens have XSS risk~~ **Mitigated 2026-06-06:** JWT stored in HttpOnly `kshetra_token` cookie; localStorage token retained only for WebSocket query-param auth
 - ~~2026-04-05 review: Alembic revisions had multiple heads~~ **Reconciled 2026-06-06:** single head `20260605_0001`; `alembic upgrade head` is linear again
 - Backend pytest uses **SQLite in-memory** by default (`backend/tests/conftest.py`, `TESTING=true`) — **158 tests in ~8s**, no Docker required. Optional Postgres/testcontainers paths may exist for integration tests but are not the default dev workflow.
 
 ## Next Up
 - End-to-end Docker Compose smoke test with Docker Desktop
-- HttpOnly cookie-based auth for token storage
+- [x] HttpOnly cookie-based auth for token storage (P4-1)
 - Bulk scenario archive/cleanup admin UI
 - Real-time multiplayer (multiple users in same scenario)
 - SIPRI/IISS military data import adapters
