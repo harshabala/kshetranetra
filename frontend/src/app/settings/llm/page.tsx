@@ -12,6 +12,7 @@ interface LLMSettings {
   provider: string;
   model: string;
   api_key_set: boolean;
+  engine_ready?: boolean;
   recognised?: boolean;
   reachable?: boolean;
   reachable_error?: string | null;
@@ -78,7 +79,7 @@ export default function LLMSettingsPage() {
   const providerConfig =
     PROVIDER_OPTIONS.find((option) => option.id === activeProvider) ?? PROVIDER_OPTIONS[0];
 
-  const ready = data?.api_key_set ?? false;
+  const ready = data?.engine_ready ?? data?.api_key_set ?? false;
   const reachable = data?.reachable;
   const showReachableDot = reachable !== undefined;
 

@@ -437,7 +437,9 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   useEffect(() => {
     if (!isAuthed) return;
     getLLMSettings()
-      .then((s: { api_key_set: boolean }) => setIsSimulationEngineReady(s.api_key_set))
+      .then((s: { api_key_set: boolean; engine_ready?: boolean }) =>
+        setIsSimulationEngineReady(s.engine_ready ?? s.api_key_set)
+      )
       .catch(() => setIsSimulationEngineReady(false));
   }, [isAuthed]);
 

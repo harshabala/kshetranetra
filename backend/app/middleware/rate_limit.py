@@ -96,7 +96,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     headers={"Retry-After": "60"},
                 )
 
-        if path.startswith("/api/") and not path.startswith("/api/health"):
+        if (
+            path.startswith("/api/")
+            and not path.startswith("/api/health")
+            and not path.startswith("/api/client-logs")
+        ):
             if not await _limiter.allow(f"api:{key_base}", self.api_limit):
                 return JSONResponse(
                     status_code=429,

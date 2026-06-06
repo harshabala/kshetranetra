@@ -22,7 +22,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!authed || step < 1) return;
     getLLMSettings()
-      .then((s) => setEngineReady(s.api_key_set))
+      .then((s) => setEngineReady(s.engine_ready ?? s.api_key_set))
       .catch(() => setEngineReady(false));
   }, [authed, step]);
 

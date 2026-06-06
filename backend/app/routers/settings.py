@@ -79,11 +79,15 @@ def get_llm_settings():
         settings.llm_api_key,
         settings.llm_base_url,
     )
+    api_key_set = bool(settings.llm_api_key)
+    needs_key = settings.llm_provider != "ollama"
+    engine_ready = reachable and (not needs_key or api_key_set)
     return {
         "provider": settings.llm_provider,
         "model": settings.llm_model,
-        "api_key_set": bool(settings.llm_api_key),
+        "api_key_set": api_key_set,
         "recognised": settings.llm_provider in _RECOGNISED_PROVIDERS,
         "reachable": reachable,
         "reachable_error": reachable_error,
+        "engine_ready": engine_ready,
     }

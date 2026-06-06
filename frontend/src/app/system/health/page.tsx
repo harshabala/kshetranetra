@@ -28,7 +28,13 @@ export default function SystemHealthPage() {
   const { user } = useAuth();
   const { success, warning, error: pushError } = useToasts();
   const [health, setHealth] = useState<{ status: string; database?: string } | null>(null);
-  const [llm, setLlm] = useState<{ provider: string; model: string; api_key_set: boolean } | null>(null);
+  const [llm, setLlm] = useState<{
+    provider: string;
+    model: string;
+    api_key_set: boolean;
+    engine_ready?: boolean;
+    reachable?: boolean;
+  } | null>(null);
   const [ingestion, setIngestion] = useState<Array<{ source: string; status: string; error: string | null }>>([]);
   const [error, setError] = useState<string | null>(null);
   const [reseeding, setReseeding] = useState(false);
@@ -107,8 +113,8 @@ export default function SystemHealthPage() {
     {
       id: 'api',
       label: 'API reachable',
-      ok: health?.status === 'ok',
-      detail: health?.status === 'ok' ? 'Backend health OK' : error ?? 'Cannot reach /api/health',
+      ok: health?.status === 'online',
+      detail: health?.status === 'online' ? 'Backend health OK' : error ?? 'Cannot reach /api/health',
     },
     {
       id: 'db',
@@ -119,8 +125,8 @@ export default function SystemHealthPage() {
     {
       id: 'llm',
       label: 'Simulation engine (LLM key)',
-      ok: Boolean(llm?.api_key_set),
-      detail: llm?.api_key_set
+      ok: Boolean(llm?.engine_ready ?? llm?.api_key_set),
+      detail: (llm?.engine_ready ?? llm?.api_key_set)
         ? `${llm.provider} / ${llm.model}`
         : 'Set LLM_API_KEY or use Ollama locally',
       href: '/settings/llm',
@@ -216,7 +222,7 @@ export default function SystemHealthPage() {
       <div className="grid md:grid-cols-2 gap-4 max-w-4xl pb-16">
         <div className="hud-panel p-5 rounded-2xl">
           <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">API</div>
-          <div className={`text-xl font-bold ${health?.status === 'ok' ? 'text-hud-green' : 'text-hud-amber'}`}>
+          <div className={`text-xl font-bold ${health?.status === 'online' ? 'text-hud-green' : 'text-hud-amber'}`}>
             {health?.status?.toUpperCase() ?? '—'}
           </div>
           {health?.database && (
@@ -225,8 +231,8 @@ export default function SystemHealthPage() {
         </div>
         <div className="hud-panel p-5 rounded-2xl">
           <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">SIM ENGINE</div>
-          <div className={`text-xl font-bold ${llm?.api_key_set ? 'text-hud-green' : 'text-[#c9983a]'}`}>
-            {llm?.api_key_set ? 'READY' : 'KEY REQUIRED'}
+          <div className={`text-xl font-bold ${(llm?.engine_ready ?? llm?.api_key_set) ? 'text-hud-green' : 'text-[#c9983a]'}`}>
+            {(llm?.engine_ready ?? llm?.api_key_set) ? 'READY' : 'KEY REQUIRED'}
           </div>
           {llm && (
             <div className="text-xs text-white/50 mt-1">

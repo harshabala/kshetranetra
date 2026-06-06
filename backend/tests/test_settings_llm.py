@@ -13,6 +13,19 @@ def test_get_llm_settings_returns_config(client, auth_headers):
     assert "recognised" in body
     assert "reachable" in body
     assert "reachable_error" in body
+    assert "engine_ready" in body
+
+
+@patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
+def test_engine_ready_true_when_ollama_reachable_no_key(mock_ping, client, auth_headers, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    from app.config import Settings
+
+    with patch("app.routers.settings.settings", Settings()):
+        resp = client.get("/api/settings/llm", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.json()["engine_ready"] is True
 
 
 @patch("app.routers.settings.check_provider_reachable", return_value=(True, None))

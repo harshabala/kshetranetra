@@ -18,7 +18,7 @@ afterEach(() => {
 test('log.error ships to /api/client-logs', () => {
   log.error('TestModule', 'something broke', { detail: 'x' });
   expect(mockFetch).toHaveBeenCalledWith(
-    '/api/client-logs',
+    expect.stringMatching(/\/api\/client-logs$/),
     expect.objectContaining({
       method: 'POST',
       credentials: 'include',

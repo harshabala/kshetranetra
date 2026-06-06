@@ -225,7 +225,14 @@ export const getAnalyticsOverview = () =>
   fetchApi<AnalyticsOverview>('/api/analytics/overview');
 
 export const getLLMSettings = () => 
-  fetchApi<{ provider: string; model: string; api_key_set: boolean }>('/api/settings/llm');
+  fetchApi<{
+    provider: string;
+    model: string;
+    api_key_set: boolean;
+    engine_ready?: boolean;
+    reachable?: boolean;
+    reachable_error?: string | null;
+  }>('/api/settings/llm');
 
 // Ingestion & Health
 export interface IngestionStatusEntry {

@@ -16,6 +16,7 @@ interface LogEntry {
 }
 
 const isDev = process.env.NODE_ENV === 'development';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 function emit(level: Level, module: string, message: string, data?: unknown): void {
   try {
@@ -34,7 +35,7 @@ function emit(level: Level, module: string, message: string, data?: unknown): vo
     // Ship error level to backend
     if (level === 'error' && typeof window !== 'undefined') {
       const entry: LogEntry = { ts, level, module, message, data };
-      fetch('/api/client-logs', {
+      fetch(`${API_BASE}/api/client-logs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
