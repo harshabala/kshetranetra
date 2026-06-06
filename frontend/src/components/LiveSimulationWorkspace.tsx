@@ -20,6 +20,7 @@ import {
   getLLMSettings,
 } from '@/lib/api';
 import { AuthManager } from '@/lib/auth';
+import { log } from '@/lib/logger';
 import type { ForceMovementUpdate, SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
 
 interface LiveSimulationWorkspaceProps {
@@ -205,6 +206,8 @@ function LivePhaseRenderer({
   send,
   handleStartSimulation,
   movementUpdates,
+  simError,
+  onTryAgain,
 }: {
   prompt: string;
   sim: any; // useSimulation return shape
@@ -224,6 +227,8 @@ function LivePhaseRenderer({
   send: (data: Record<string, unknown>) => void;
   handleStartSimulation: (profile: SimulationRunProfile) => void;
   movementUpdates: ForceMovementUpdate[];
+  simError: string | null;
+  onTryAgain: () => void;
 }) {
   const [rightPanelTab, setRightPanelTab] = useState<'chat' | 'history'>('chat');
 
@@ -364,12 +369,29 @@ function LivePhaseRenderer({
         </div>
       )}
 
-      {/* Error state — excellent empty/error UX */}
-      {sim.phase === 'error' && (
-        <div className="max-w-xl mx-auto mt-12 p-8 hud-panel text-center border border-[#ff0040]/30">
-          <div className="text-[#ff0040] text-2xl mb-4">SIMULATION FAULT</div>
-          <div className="text-white/70 mb-4">{sim.error || 'Unknown error during theater simulation.'}</div>
-          <button onClick={resetToPrompt} className="px-6 py-2 border border-white/20 rounded text-xs">RETURN TO PROMPT</button>
+      {/* Error state — LLM / WS fault panel with recovery actions */}
+      {(simError || sim.phase === 'error') && (
+        <div className="max-w-xl mx-auto mt-12 border border-[#ff0040] bg-[#1a0008] rounded p-4 space-y-3">
+          <p className="text-[#ff0040] font-mono text-sm font-bold">
+            ⚠ SIMULATION ENGINE ERROR
+          </p>
+          <p className="text-gray-300 font-mono text-xs">
+            {simError || sim.error || 'Unknown error during theater simulation.'}
+          </p>
+          <div className="flex gap-3">
+            <button
+              onClick={onTryAgain}
+              className="px-3 py-1 border border-[#00ff41] text-[#00ff41] font-mono text-xs hover:bg-[#00ff41] hover:text-black transition-colors"
+            >
+              TRY AGAIN
+            </button>
+            <Link
+              href="/settings/llm"
+              className="px-3 py-1 border border-[#ffbf00] text-[#ffbf00] font-mono text-xs hover:bg-[#ffbf00] hover:text-black transition-colors"
+            >
+              CHECK SETTINGS
+            </Link>
+          </div>
         </div>
       )}
 
@@ -399,6 +421,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   // Live run id discovered post-start for chat + map layers/annotations/drawings during active sim
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [outcomeSummary, setOutcomeSummary] = useState<Record<string, unknown> | null>(null);
+  const [simError, setSimError] = useState<string | null>(null);
 
   // Simple HUD toast system (no external deps)
   const [toast, setToast] = useState<{ msg: string; kind: 'success' | 'error' | 'info' } | null>(null);
@@ -429,8 +452,46 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   // Declared early so the keyboard effect can safely reference fresh values.
   const scenarioIdRef = useRef(scenarioId);
   const isAuthedRef = useRef(isAuthed);
+  const prevPhaseRef = useRef<string | null>(null);
+  const wasConnectedRef = useRef(false);
+  const lastErrorIndexRef = useRef(-1);
   useEffect(() => { scenarioIdRef.current = scenarioId; }, [scenarioId]);
   useEffect(() => { isAuthedRef.current = isAuthed; }, [isAuthed]);
+
+  // Log simulation phase transitions
+  useEffect(() => {
+    if (prevPhaseRef.current !== sim.phase) {
+      log.info('war-room', `state → ${sim.phase}`, { scenarioId, runId: effectiveRunId });
+      prevPhaseRef.current = sim.phase;
+    }
+  }, [sim.phase, scenarioId, effectiveRunId]);
+
+  // Log WebSocket connect / disconnect lifecycle
+  useEffect(() => {
+    if (!scenarioId) return;
+    if (isConnected && !wasConnectedRef.current) {
+      log.info('war-room', 'ws connected', { scenarioId });
+      wasConnectedRef.current = true;
+    } else if (!isConnected && wasConnectedRef.current && !reconnecting) {
+      log.info('war-room', 'ws disconnected', { scenarioId });
+      wasConnectedRef.current = false;
+    }
+  }, [isConnected, reconnecting, scenarioId]);
+
+  // Handle structured error events from the simulation WebSocket
+  useEffect(() => {
+    messages.forEach((msg, idx) => {
+      if (msg.type === 'error' && idx > lastErrorIndexRef.current) {
+        lastErrorIndexRef.current = idx;
+        log.error('war-room', 'llm error received', {
+          message: msg.message,
+          error_kind: msg.error_kind,
+          recoverable: msg.recoverable,
+        });
+        setSimError((msg.message as string) ?? 'Simulation engine error. Check settings.');
+      }
+    });
+  }, [messages]);
 
   // Toast helper with auto-dismiss (stable for handler deps)
   const showToast = useCallback((msg: string, kind: 'success' | 'error' | 'info' = 'info', ms = 3200) => {
@@ -493,6 +554,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     setActiveRunId(null);
     setOutcomeSummary(null);
     setChatMessages([]);
+    setSimError(null);
 
     try {
       const created = await createScenario({ prompt: prompt.trim() });
@@ -555,9 +617,10 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       }
     }
     if (sim.phase === 'error') {
+      setSimError((prev) => prev ?? sim.error ?? 'Simulation engine error. Check settings.');
       showToast('Simulation error — see details below.', 'error');
     }
-  }, [sim.phase, messages]);
+  }, [sim.phase, sim.error, messages, showToast]);
 
   const resetToPrompt = useCallback(() => {
     setScenarioId(null);
@@ -565,10 +628,19 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     setOutcomeSummary(null);
     setChatMessages([]);
     setError(null);
+    setSimError(null);
     setRunProfile({ tempo: 'balanced', intensity: 'balanced' });
+    lastErrorIndexRef.current = -1;
+    wasConnectedRef.current = false;
+    prevPhaseRef.current = null;
     // keep prompt for quick re-launch UX
     showToast('Session ended. Ready for new scenario.', 'info', 1400);
   }, [showToast]);
+
+  const handleTryAgain = useCallback(() => {
+    setSimError(null);
+    resetToPrompt();
+  }, [resetToPrompt]);
 
   const handleFork = useCallback(async () => {
     if (!scenarioId) return;
@@ -774,6 +846,8 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
           send={send}
           handleStartSimulation={handleStartSimulation}
           movementUpdates={movementUpdates}
+          simError={simError}
+          onTryAgain={handleTryAgain}
         />
       )}
     </div>
