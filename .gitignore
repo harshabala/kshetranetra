@@ -26,6 +26,9 @@ out/
 * 2.*
 * 2/
 
+# TLS certs (generate locally — see docs/HANDOFF.md)
+nginx/ssl/
+
 # Project
 .superpowers/
 .worktrees/

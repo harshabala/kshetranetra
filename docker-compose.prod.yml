@@ -60,5 +60,16 @@ services:
         condition: service_healthy
     command: npm run start
 
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - frontend
+      - backend
+
 volumes:
   pgdata:

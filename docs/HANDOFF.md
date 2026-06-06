@@ -34,7 +34,22 @@
 
 Copy from `.env.example` at repo root and `backend/.env.example` for backend-only runs.
 
-**Production Compose:** `docker compose -f docker-compose.prod.yml up --build` (2 uvicorn workers, `npm start`).
+**Production Compose:** `docker compose -f docker-compose.prod.yml up --build` (2 uvicorn workers, `npm start`, Nginx TLS on 80/443).
+
+### TLS (Nginx termination)
+
+Generate a self-signed certificate for staging/local HTTPS before starting prod Compose:
+
+```bash
+mkdir -p nginx/ssl
+openssl req -x509 -newkey rsa:4096 \
+  -keyout nginx/ssl/key.pem \
+  -out nginx/ssl/cert.pem \
+  -days 365 -nodes \
+  -subj '/CN=localhost'
+```
+
+Nginx proxies `/api/` and `/ws/` to the backend and `/` to the frontend. HTTP on port 80 redirects to HTTPS. For a real domain, replace the self-signed cert with Let's Encrypt (certbot) or your CA-issued cert in `nginx/ssl/`.
 
 ### API auth model
 - **Protected:** All routers mounted via `_api()` in `backend/app/main.py` use `Depends(get_current_user)`.
