@@ -48,7 +48,7 @@ export function useAuth() {
           isAuthenticated: true,
         });
       } catch {
-        AuthManager.removeToken();
+        AuthManager.removeToken('expired');
         setState({
           user: null,
           loading: false,
@@ -74,7 +74,7 @@ export function useAuth() {
 
       // Cookie is set by server; keep token in localStorage only for WebSocket auth
       if (response.access_token) {
-        AuthManager.setToken(response.access_token);
+        AuthManager.setToken(response.access_token, { email: response.email });
       }
       const user: AuthUser = {
         id: response.user_id,
@@ -114,7 +114,7 @@ export function useAuth() {
       });
 
       if (response.access_token) {
-        AuthManager.setToken(response.access_token);
+        AuthManager.setToken(response.access_token, { email: response.email });
       }
       const user: AuthUser = {
         id: response.user_id,

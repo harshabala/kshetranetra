@@ -8,6 +8,7 @@ import KeyboardHints from "@/components/KeyboardHints";
 import GlobalAlertBanner from "@/components/GlobalAlertBanner";
 import { PushNotificationListener } from "@/hooks/usePushNotifications";
 import LayoutShell from "@/components/LayoutShell";
+import SessionLogger from "@/components/SessionLogger";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeScript />
       </head>
       <body className="bg-kn-bg text-kn-text antialiased overflow-x-hidden">
+        <SessionLogger />
         <GlobalAlertBanner />
         <PushNotificationListener />
         <ThemeProvider>

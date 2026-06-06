@@ -20,6 +20,7 @@ import {
 } from './types';
 import { AuthManager } from './auth';
 import { ApiError, classifyHttpError } from './api-errors';
+import { log } from './logger';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -51,11 +52,14 @@ export async function fetchApi<T>(
       credentials: 'include',
       ...options,
     });
-    if (!res.ok) throw await parseErrorResponse(res);
+    if (!res.ok) {
+      log.warn('api', `fetchApi ${endpoint} ${res.status}`, { status: res.status });
+      throw await parseErrorResponse(res);
+    }
     return res.json();
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    console.error(`Failed to fetch ${endpoint}:`, error);
+    log.error('api', `fetchApi ${endpoint} failed`, { error: String(error) });
     throw new ApiError(
       'Network error — check backend is running.',
       'NETWORK',
@@ -98,14 +102,17 @@ export async function postApi<T>(endpoint: string, body: any, options: RequestIn
       credentials: 'include',
       ...options,
     });
-    if (!res.ok) throw await parseErrorResponse(res);
+    if (!res.ok) {
+      log.warn('api', `postApi ${endpoint} ${res.status}`, { status: res.status });
+      throw await parseErrorResponse(res);
+    }
     if (res.status === 204) return undefined as T;
     const text = await res.text();
     if (!text) return undefined as T;
     return JSON.parse(text) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    console.error(`Failed to post ${endpoint}:`, error);
+    log.error('api', `postApi ${endpoint} failed`, { error: String(error) });
     throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
   }
 }
@@ -123,14 +130,17 @@ export async function deleteApi<T>(endpoint: string, options: RequestInit = {}):
       credentials: 'include',
       ...options,
     });
-    if (!res.ok) throw await parseErrorResponse(res);
+    if (!res.ok) {
+      log.warn('api', `deleteApi ${endpoint} ${res.status}`, { status: res.status });
+      throw await parseErrorResponse(res);
+    }
     if (res.status === 204) return undefined as T;
     const text = await res.text();
     if (!text) return undefined as T;
     return JSON.parse(text) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    console.error(`Failed to delete ${endpoint}:`, error);
+    log.error('api', `deleteApi ${endpoint} failed`, { error: String(error) });
     throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
   }
 }

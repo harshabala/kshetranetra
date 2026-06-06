@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getWebSocketUrl } from "@/lib/auth";
+import { log } from "@/lib/logger";
 
 export type AlertSeverity = "info" | "warning" | "critical";
 
@@ -18,6 +19,10 @@ export function useGlobalAlerts() {
 
   useEffect(() => {
     const ws = new WebSocket(getWebSocketUrl("/ws/alerts"));
+
+    ws.onopen = () => log.info('alerts-ws', 'connected');
+    ws.onclose = () => log.info('alerts-ws', 'disconnected');
+    ws.onerror = (e) => log.error('alerts-ws', 'WebSocket error', { event: String(e) });
 
     ws.onmessage = (event) => {
       try {

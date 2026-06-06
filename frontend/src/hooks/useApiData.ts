@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { fetchApi } from '@/lib/api';
 import { ApiError } from '@/lib/api-errors';
+import { log } from '@/lib/logger';
 
 interface UseApiDataResult<T> {
   data: T | null;
@@ -32,6 +33,7 @@ export function useApiData<T>(endpoint: string, fallbackData?: T): UseApiDataRes
       setFromApi(true);
     } catch (err: unknown) {
       const apiErr = err instanceof ApiError ? err : new ApiError(String(err), 'UNKNOWN', 0);
+      log.error('useApiData', `fetch failed: ${endpoint}`, { error: String(err) });
       setApiError(apiErr);
       setError(apiErr.message);
       setFromApi(false);

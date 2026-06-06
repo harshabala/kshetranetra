@@ -1,4 +1,5 @@
 import { fetchApi } from './api';
+import { log } from './logger';
 
 const TOKEN_KEY = 'kshetra_token';
 const USER_KEY = 'kshetra_user';
@@ -27,13 +28,21 @@ export class AuthManager {
   }
 
   /** Store token for WebSocket use when login/register JSON still returns access_token. */
-  static setToken(token: string): void {
+  static setToken(token: string, meta?: { email?: string }): void {
     if (typeof window === 'undefined') return;
     localStorage.setItem(TOKEN_KEY, token);
+    if (meta?.email) {
+      log.info('auth', 'login success', { email: meta.email });
+    }
   }
 
-  static removeToken(): void {
+  static removeToken(reason: 'logout' | 'expired' = 'logout'): void {
     if (typeof window === 'undefined') return;
+    if (reason === 'expired') {
+      log.warn('auth', 'token expired or invalid — redirecting to login');
+    } else {
+      log.info('auth', 'logout');
+    }
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   }
