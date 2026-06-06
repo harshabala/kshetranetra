@@ -11,6 +11,7 @@ from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
 from app.schemas.simulation import SimulationStartControl
+from app.services.alert_broadcaster import alert_broadcaster
 from app.services.auth_service import AuthService
 from app.services.map_layer_extractor import extract_map_layers
 from app.services.simulation_runner import normalize_run_profile
@@ -271,6 +272,15 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
             }
         )
 
+        await alert_broadcaster.broadcast(
+            {
+                "type": "simulation_complete",
+                "scenario": _scenario_display_name(scenario, config),
+                "outcome": _format_simulation_outcome(run.outcome_summary),
+                "severity": "info",
+            }
+        )
+
     except WebSocketDisconnect:
         pass
     except Exception as e:
@@ -283,6 +293,31 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
 
 def _strip_snapshot_metadata(snapshot: dict) -> dict:
     return {key: value for key, value in snapshot.items() if not key.startswith("_")}
+
+
+def _scenario_display_name(scenario: Scenario, config: dict | None) -> str:
+    title = (config or {}).get("title")
+    if title:
+        return str(title)
+    text = scenario.prompt_text.strip()
+    if len(text) <= 80:
+        return text
+    return f"{text[:80]}..."
+
+
+def _format_simulation_outcome(outcome_summary: dict | None) -> str:
+    if not outcome_summary:
+        return "completed"
+    narrative = outcome_summary.get("narrative_summary")
+    if narrative:
+        text = str(narrative).strip()
+        if len(text) <= 120:
+            return text
+        return f"{text[:120]}..."
+    tension = outcome_summary.get("tension_level")
+    if tension is not None:
+        return f"tension level {tension}"
+    return "completed"
 
 
 def _next_run_number(db: Session, scenario_id) -> int:

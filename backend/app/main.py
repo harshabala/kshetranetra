@@ -110,6 +110,7 @@ from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
 from app.seed.seed_loader import seed_all
 from app.services.enrichment_scheduler import run_refresh
+from app.ws.alerts_ws import alerts_websocket
 from app.ws.annotation_ws import annotation_websocket
 from app.ws.simulation_ws import simulation_websocket
 
@@ -231,6 +232,11 @@ async def ws_annotations(websocket: WebSocket, run_id: str):
 @app.websocket("/ws/simulation/{run_id}")
 async def ws_simulation(websocket: WebSocket, run_id: str):
     await simulation_websocket(websocket, run_id)
+
+
+@app.websocket("/ws/alerts")
+async def ws_alerts(websocket: WebSocket):
+    await alerts_websocket(websocket)
 
 
 # Standard Routers — JWT required except auth (login/register) and shared public briefing GET

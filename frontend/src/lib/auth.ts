@@ -12,9 +12,9 @@ export interface AuthUser {
 
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000';
 
-export function getWebSocketUrl(path: string, token: string | null): string {
+export function getWebSocketUrl(path: string, token: string | null = null): string {
   if (!token) {
-    throw new Error('No authentication token found');
+    return `${WS_BASE}${path}`;
   }
   return `${WS_BASE}${path}?token=${encodeURIComponent(token)}`;
 }

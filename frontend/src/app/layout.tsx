@@ -5,6 +5,7 @@ import ThemeProvider, { ThemeScript } from "@/components/ThemeProvider";
 import ToastRoot from "@/components/ToastRoot";
 import CommandPalette from "@/components/CommandPalette";
 import KeyboardHints from "@/components/KeyboardHints";
+import GlobalAlertBanner from "@/components/GlobalAlertBanner";
 import LayoutShell from "@/components/LayoutShell";
 import "./globals.css";
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeScript />
       </head>
       <body className="bg-kn-bg text-kn-text antialiased overflow-x-hidden">
+        <GlobalAlertBanner />
         <ThemeProvider>
           <ErrorBoundary label="APPLICATION">
             <LayoutShell>{children}</LayoutShell>
