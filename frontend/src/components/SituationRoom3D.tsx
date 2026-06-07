@@ -4,7 +4,7 @@ import React from 'react';
 
 const SituationRoom3D: React.FC = () => {
   return (
-    <div className="relative aspect-square md:aspect-video w-full border border-white/10 bg-[#0a0a0a] overflow-hidden group">
+    <div className="relative aspect-square md:aspect-video w-full border border-white/10 bg-[#0d0f15] overflow-hidden group">
       {/* Abstract Grid Backdrop */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#111_1px,transparent_1px),linear-gradient(to_bottom,#111_1px,transparent_1px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
       

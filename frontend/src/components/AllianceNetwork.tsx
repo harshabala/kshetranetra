@@ -64,7 +64,7 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
 
   return (
     <div className="space-y-6 font-mono">
-      <div className="relative border border-[#00ff41]/20 bg-[#0a0a0a] overflow-hidden">
+      <div className="relative border border-[#00ff41]/20 bg-[#0d0f15] overflow-hidden">
         <svg viewBox="0 0 800 500" className="w-full h-auto">
           {/* Defs for gradients/shadows */}
           <defs>
@@ -127,7 +127,7 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
         </svg>
 
         {/* Legend */}
-        <div className="absolute bottom-4 left-4 p-3 bg-[#0a0a0a]/80 border border-[#00ff41]/20 space-y-2">
+        <div className="absolute bottom-4 left-4 p-3 bg-[#0d0f15]/80 border border-[#00ff41]/20 space-y-2">
           <div className="flex items-center gap-2 text-[10px]">
             <div className="w-2 h-2 rounded-full bg-[#00ff41]" />
             <span className="text-white">MUTUAL DEFENSE ALLIANCE</span>
@@ -144,7 +144,7 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
 
         {/* Alliance Detail Tooltip */}
         {selectedAlliance && (
-          <div className="absolute top-4 right-4 w-72 bg-[#0a0a0a]/90 border border-[#00ff41] p-4 shadow-2xl animate-fade-in shadow-[#00ff41]/10">
+          <div className="absolute top-4 right-4 w-72 bg-[#0d0f15]/90 border border-[#00ff41] p-4 shadow-2xl animate-fade-in shadow-[#00ff41]/10">
             <div className="flex justify-between items-start mb-2">
               <h4 className="text-[#00ff41] font-bold text-lg uppercase tracking-tight">{selectedAlliance.name}</h4>
               <button onClick={() => setSelectedAlliance(null)} className="text-white hover:text-[#00ff41]">×</button>

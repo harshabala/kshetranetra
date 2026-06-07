@@ -41,7 +41,7 @@ const ActiveConflictsMap: React.FC<Props> = ({ conflicts }) => {
   return (
     <div className="space-y-6 font-mono text-sm text-[#00ff41]">
       {/* Summary Header */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border border-[#00ff41]/20 bg-[#0a0a0a]">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border border-[#00ff41]/20 bg-[#0d0f15]">
         <div className="text-center">
           <div className="text-[#00e5ff] text-xs uppercase">Active Conflicts</div>
           <div className="text-2xl font-bold">{conflicts.length}</div>
@@ -78,7 +78,7 @@ const ActiveConflictsMap: React.FC<Props> = ({ conflicts }) => {
       {/* Conflict List */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {filteredConflicts.map(conflict => (
-          <div key={conflict.id} className="p-4 border border-[#00ff41]/20 bg-[#0a0a0a]/50 relative overflow-hidden group">
+          <div key={conflict.id} className="p-4 border border-[#00ff41]/20 bg-[#0d0f15]/50 relative overflow-hidden group">
             <div className={`absolute left-0 top-0 bottom-0 w-1 ${
               conflict.intensity === 'high' ? 'bg-[#ff0040] animate-pulse' : 
               conflict.intensity === 'medium' ? 'bg-[#ffbf00]' : 'bg-[#00e5ff]'

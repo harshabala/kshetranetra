@@ -59,7 +59,7 @@ const ConflictImpactAnalysis: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <section className="p-6 border border-white/10 bg-[#0a0a0a] space-y-4">
+        <section className="p-6 border border-white/10 bg-[#0d0f15] space-y-4">
           <h4 className="text-xs font-bold text-white mb-4 tracking-widest leading-none">Macro-Economic Feedback</h4>
           <div className="space-y-3">
             {[

@@ -14,7 +14,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-      start_period: 5s
+      start_period: 15s
 
   backend:
     build: ./backend
@@ -31,6 +31,7 @@ services:
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_MODEL: ${LLM_MODEL:-llama3.1}
       LLM_API_KEY: ${LLM_API_KEY:-""}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-""}
       # External enrichment: World Bank country metrics + ACLED conflict context
       ENABLE_EXTERNAL_ENRICHMENT: ${ENABLE_EXTERNAL_ENRICHMENT:-true}
       ENABLE_COUNTRY_METRICS_REFRESH: ${ENABLE_COUNTRY_METRICS_REFRESH:-true}

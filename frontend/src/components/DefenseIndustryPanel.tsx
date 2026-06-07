@@ -42,7 +42,7 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
       <div className="flex flex-col md:flex-row gap-8">
         {/* Left: Ranked List */}
         <div className="w-full md:w-1/2 space-y-4">
-          <div className="flex justify-between items-center bg-[#0a0a0a] p-3 border border-[#00ff41]/20">
+          <div className="flex justify-between items-center bg-[#0d0f15] p-3 border border-[#00ff41]/20">
             <span className="text-xs uppercase text-[#00e5ff]">Industry Revenue</span>
             <span className="text-xl font-bold">${totalRevenue.toFixed(1)}B</span>
           </div>
@@ -50,7 +50,7 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
           <input
             type="text"
             placeholder="FILTER BY NAME / COUNTRY / SPEC..."
-            className="w-full bg-[#0a0a0a] border border-[#00ff41]/30 p-2 text-xs focus:outline-none focus:border-[#00ff41] text-[#00ff41]"
+            className="w-full bg-[#0d0f15] border border-[#00ff41]/30 p-2 text-xs focus:outline-none focus:border-[#00ff41] text-[#00ff41]"
             onChange={(e) => setFilter(e.target.value)}
           />
 
@@ -60,7 +60,7 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
                 key={company.name}
                 onClick={() => setSelectedCompany(company)}
                 className={`p-3 border transition-all cursor-pointer flex justify-between items-center group ${
-                  selectedCompany?.name === company.name ? 'border-[#00ff41] bg-[#00ff41]/10' : 'border-[#00ff41]/20 bg-[#0a0a0a]/50 hover:bg-[#00ff41]/5'
+                  selectedCompany?.name === company.name ? 'border-[#00ff41] bg-[#00ff41]/10' : 'border-[#00ff41]/20 bg-[#0d0f15]/50 hover:bg-[#00ff41]/5'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
         {/* Right: Detail View */}
         <div className="w-full md:w-1/2">
           {selectedCompany ? (
-            <div className="border border-[#00ff41]/40 bg-[#0a0a0a] p-6 space-y-6 sticky top-8">
+            <div className="border border-[#00ff41]/40 bg-[#0d0f15] p-6 space-y-6 sticky top-8">
               <header className="border-b border-[#00ff41]/20 pb-4">
                 <div className="flex justify-between items-start">
                   <h2 className="text-2xl font-black text-white uppercase tracking-tighter">{selectedCompany.name}</h2>
@@ -148,7 +148,7 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               </section>
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center border border-[#00ff41]/10 bg-[#0a0a0a] p-12 text-center text-white/30 italic">
+            <div className="h-full flex flex-col items-center justify-center border border-[#00ff41]/10 bg-[#0d0f15] p-12 text-center text-white/30 italic">
               <svg className="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>

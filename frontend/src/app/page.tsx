@@ -119,18 +119,33 @@ export default function Home() {
 
         <DashboardOverview />
 
-        <div className="mt-8 hud-panel rounded-3xl p-8 border-l-[6px] border-l-[#c9983a] flex flex-col md:flex-row md:items-center gap-6">
-          <div className="flex-1">
-            <div className="font-mono text-[10px] tracking-[0.3em] text-[#c9983a] mb-1">PRIMARY OPERATIONAL CAPABILITY</div>
-            <div className="text-3xl font-semibold tracking-tighter text-white">Launch a Live Geopolitical Simulation</div>
-            <p className="mt-2 text-[#ddd5c0]/70 max-w-md">Describe any conflict in natural language. Watch the AI engine build the theater and run it step-by-step on the tactical map with live analyst chat.</p>
+        <div className="mt-8 hud-panel rounded-3xl p-8 flex flex-col md:flex-row md:items-center gap-6">
+          <div className="flex-1 border-l-4 border-hud-amber pl-4 py-2">
+            <p className="font-mono text-xs text-hud-amber tracking-widest uppercase mb-1">
+              PRIMARY OPERATIONAL CAPABILITY
+            </p>
+            <h2 className="text-3xl font-semibold tracking-tighter text-white">
+              Launch a Live Geopolitical Simulation
+            </h2>
+            <p className="mt-2 text-[#ddd5c0]/70 max-w-md">
+              Describe any conflict in natural language. Watch the AI engine build the theater and run it
+              step-by-step on the tactical map with live analyst chat.
+            </p>
           </div>
-          <Link
-            href="/war-room"
-            className="inline-flex items-center justify-center px-9 py-4 rounded-2xl bg-white text-black font-semibold tracking-[2px] text-sm hover:bg-[#c9983a] hover:text-black transition whitespace-nowrap"
-          >
-            NEW SCENARIO → WAR ROOM
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/war-room"
+              className="inline-flex items-center justify-center px-9 py-4 rounded-2xl bg-white text-black font-semibold tracking-[2px] text-sm hover:bg-[#c9983a] hover:text-black transition whitespace-nowrap"
+            >
+              NEW SCENARIO → WAR ROOM
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-2xl border border-[rgba(201,152,58,0.4)] text-[#c9983a] font-mono text-xs tracking-[0.15em] uppercase hover:bg-[#c9983a]/10 transition whitespace-nowrap"
+            >
+              CREATE ACCOUNT →
+            </Link>
+          </div>
         </div>
 
         <footer className="pt-6 border-t border-[rgba(201,152,58,0.08)] flex flex-wrap gap-4 justify-between items-center">

@@ -29,7 +29,7 @@ const ShippingLanesMap: React.FC<Props> = ({ lanes }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Interactive List */}
         <div className="lg:col-span-1 space-y-3">
-          <div className="p-3 bg-[#0a0a0a] border border-[#00e5ff]/20">
+          <div className="p-3 bg-[#0d0f15] border border-[#00e5ff]/20">
             <div className="text-[10px] text-[#00e5ff] uppercase tracking-widest">Global Maritime Traffic</div>
             <div className="text-xl font-bold text-white">{totalVessels.toLocaleString()} <span className="text-[10px] font-normal text-white/40">VESSELS / YEAR</span></div>
           </div>
@@ -66,7 +66,7 @@ const ShippingLanesMap: React.FC<Props> = ({ lanes }) => {
         {/* Right: Visualization & Intelligence */}
         <div className="lg:col-span-2">
           {selectedLane ? (
-            <div className="border border-[#00e5ff]/30 bg-[#0a0a0a] p-6 space-y-6 h-full shadow-2xl shadow-[#00e5ff]/5">
+            <div className="border border-[#00e5ff]/30 bg-[#0d0f15] p-6 space-y-6 h-full shadow-2xl shadow-[#00e5ff]/5">
               <header className="flex justify-between items-start border-b border-[#00e5ff]/20 pb-4">
                 <div>
                   <h2 className="text-3xl font-black text-white uppercase tracking-tighter italic">{selectedLane.name}</h2>
@@ -128,7 +128,7 @@ const ShippingLanesMap: React.FC<Props> = ({ lanes }) => {
               </div>
             </div>
           ) : (
-            <div className="h-full min-h-[400px] flex flex-col items-center justify-center border border-[#00e5ff]/10 bg-[#0a0a0a] text-center p-12 space-y-4">
+            <div className="h-full min-h-[400px] flex flex-col items-center justify-center border border-[#00e5ff]/10 bg-[#0d0f15] text-center p-12 space-y-4">
               <div className="w-16 h-16 border-2 border-[#00e5ff]/20 rounded-full flex items-center justify-center animate-spin-slow">
                 <div className="w-8 h-1 bg-[#00e5ff]/40" />
               </div>

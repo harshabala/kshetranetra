@@ -72,7 +72,7 @@ export default function EquipmentDetailModal({
 
       {/* Modal content */}
       <div
-        className="relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg border border-[#00ff41]/20 bg-[#0a0a0a] shadow-[0_0_60px_rgba(0,255,65,0.08)]"
+        className="relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg border border-[#00ff41]/20 bg-[#0d0f15] shadow-[0_0_60px_rgba(0,255,65,0.08)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}

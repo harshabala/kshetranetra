@@ -72,7 +72,7 @@ const DefconResponsePanel: React.FC<Props> = ({ systems }) => {
 
         {/* Action Directives */}
         <div className="lg:col-span-3">
-          <div className="h-full p-6 border border-white/10 bg-[#0a0a0a] space-y-8 relative overflow-hidden">
+          <div className="h-full p-6 border border-white/10 bg-[#0d0f15] space-y-8 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 text-[120px] font-black text-white/5 pointer-events-none tracking-tighter leading-none select-none">
               {selectedSystem.current_status}
             </div>

@@ -15,6 +15,7 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     user_id: str
     email: str
+    role: str = "user"
 
 class UserResponse(BaseModel):
     id: str

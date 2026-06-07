@@ -29,13 +29,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="bg-kn-bg text-kn-text antialiased overflow-x-hidden">
         <SessionLogger />
-        <GlobalAlertBanner />
-        <PushNotificationListener />
-        <ThemeProvider>
-          <ErrorBoundary label="APPLICATION">
-            <LayoutShell>{children}</LayoutShell>
-          </ErrorBoundary>
-        </ThemeProvider>
+        <ToastRoot>
+          <GlobalAlertBanner />
+          <PushNotificationListener />
+          <ThemeProvider>
+            <ErrorBoundary label="APPLICATION">
+              <LayoutShell>{children}</LayoutShell>
+              <CommandPalette />
+              <KeyboardHints />
+            </ErrorBoundary>
+          </ThemeProvider>
+        </ToastRoot>
       </body>
     </html>
   );

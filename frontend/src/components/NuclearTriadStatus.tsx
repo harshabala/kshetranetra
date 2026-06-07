@@ -38,7 +38,7 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
   return (
     <div className="space-y-8 font-mono text-sm">
       {/* Global Stockpile Tracker */}
-      <div className="bg-[#0a0a0a] border border-[#ff0040]/30 p-6 flex flex-col md:flex-row justify-between items-center gap-8">
+      <div className="bg-[#0d0f15] border border-[#ff0040]/30 p-6 flex flex-col md:flex-row justify-between items-center gap-8">
         <div className="text-center md:text-left">
           <div className="text-[10px] text-[#ff0040] uppercase tracking-[0.3em] font-bold">Global Nuclear Stockpile</div>
           <div className="text-4xl font-black text-white">{totalGlobal.toLocaleString()} <span className="text-lg text-white/40 font-normal">WARHEADS</span></div>
@@ -75,7 +75,7 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
         {/* Detail View */}
         <div className="lg:col-span-3">
           {selectedCountry ? (
-            <div className="bg-[#0a0a0a] border border-white/10 p-8 space-y-8 relative overflow-hidden">
+            <div className="bg-[#0d0f15] border border-white/10 p-8 space-y-8 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 text-8xl font-black text-white/5 pointer-events-none">{selectedCountry.country}</div>
               
               <header className="flex justify-between items-end border-b border-white/10 pb-6">

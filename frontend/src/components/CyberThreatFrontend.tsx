@@ -53,7 +53,7 @@ const CyberThreatFrontend: React.FC<Props> = ({ capabilities }) => {
         {/* Detailed Intelligence */}
         <div className="lg:col-span-2">
           {selectedCountry ? (
-            <div className="h-full p-8 border border-[#00e5ff]/30 bg-[#0a0a0a] space-y-8 relative overflow-hidden shadow-2xl shadow-[#00e5ff]/5">
+            <div className="h-full p-8 border border-[#00e5ff]/30 bg-[#0d0f15] space-y-8 relative overflow-hidden shadow-2xl shadow-[#00e5ff]/5">
               <div className="absolute top-0 right-0 p-4 text-[120px] font-black text-white/5 pointer-events-none select-none italic leading-none">{selectedCountry.country}</div>
               
               <header className="relative border-b border-white/10 pb-6">

@@ -34,7 +34,7 @@ export default function DoctrineViewer({ doctrines }: DoctrineViewerProps) {
   const activeDoctrine = doctrines.find(d => d.country_code === activeTab) || doctrines[0];
 
   return (
-    <div className="bg-[#0a0a0a] text-gray-300 font-mono w-full max-w-5xl mx-auto border border-white/10 overflow-hidden flex flex-col h-[700px]">
+    <div className="bg-[#0d0f15] text-gray-300 font-mono w-full max-w-5xl mx-auto border border-white/10 overflow-hidden flex flex-col h-[700px]">
       {/* Header & Tabs */}
       <div className="border-b border-white/10 bg-black/60 pt-4 px-4 sticky top-0 z-10">
         <h2 className="text-xl font-bold mb-4 text-[#ffbf00] tracking-widest flex items-center gap-2">

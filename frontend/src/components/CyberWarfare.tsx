@@ -51,7 +51,7 @@ export default function CyberWarfare({ capabilities }: CyberWarfareProps) {
   };
 
   return (
-    <div className="bg-[#0a0a0a] border border-[#00ff41]/20 rounded-md p-6 font-mono text-[#00ff41] max-w-6xl mx-auto w-full">
+    <div className="bg-[#0d0f15] border border-[#00ff41]/20 rounded-md p-6 font-mono text-[#00ff41] max-w-6xl mx-auto w-full">
       <h2 className="text-3xl font-bold mb-8 tracking-widest border-b border-[#00ff41]/30 pb-4 shadow-[0_1px_10px_rgba(0,255,65,0.1)] flex items-center gap-3">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
           <path d="M4 17L10 11 4 5" />
@@ -96,7 +96,7 @@ export default function CyberWarfare({ capabilities }: CyberWarfareProps) {
                    <h4 className="text-xs font-bold text-white tracking-widest border-b border-[#00ff41]/20 pb-1 mb-3">KNOWN THREAT ACTORS (APTs)</h4>
                    <div className="flex flex-wrap gap-2">
                      {cap.offensive.apt_groups?.map((apt, idx) => (
-                       <div key={idx} className="bg-[#0a0a0a] border border-[#00ff41]/30 rounded px-2 py-1 relative group cursor-help">
+                       <div key={idx} className="bg-[#0d0f15] border border-[#00ff41]/30 rounded px-2 py-1 relative group cursor-help">
                          <span className="text-xs font-bold text-white">{apt.name}</span>
                          {/* Hover Tooltip for APT */}
                          <div className="absolute z-20 left-0 bottom-full mb-1 hidden group-hover:block w-48 bg-black border border-[#00ff41] p-2 rounded shadow-[0_0_10px_rgba(0,255,65,0.2)]">

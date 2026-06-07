@@ -107,7 +107,7 @@ const C2Hierarchy: React.FC = () => {
         </div>
 
         <div className="space-y-6">
-          <section className="p-6 border border-white/10 bg-[#0a0a0a] relative overflow-hidden">
+          <section className="p-6 border border-white/10 bg-[#0d0f15] relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 text-6xl font-black text-white/5 pointer-events-none select-none italic">LOG</div>
             <h4 className="text-xs font-bold text-white mb-4 tracking-widest leading-none">C2 Integrity Log</h4>
             <div className="space-y-3">

@@ -74,9 +74,9 @@ function AuthGate() {
           <Link href="/login?next=/war-room" className="inline-block px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm hover:bg-[#c9983a] hover:text-black transition">
             SIGN IN TO LAUNCH
           </Link>
-          <a href="/register" className="inline-block px-10 py-3 rounded-full border border-white/30 text-white font-semibold tracking-widest text-sm hover:bg-white/5 transition">
+          <Link href="/register?next=/war-room" className="inline-block px-10 py-3 rounded-full border border-white/30 text-white font-semibold tracking-widest text-sm hover:bg-white/5 transition">
             CREATE SECURE ACCOUNT
-          </a>
+          </Link>
         </div>
         <p className="mt-6 text-[10px] text-white/40 font-mono">JWT-protected. Tokens stored locally (XSS tradeoff noted in project docs).</p>
       </div>
@@ -721,7 +721,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-[#ddd5c0]">
+    <div className="min-h-screen bg-[#0d0f15] text-[#ddd5c0]">
       {/* Top Command Bar — HUD centerpiece */}
       <div className="border-b border-white/10 bg-black/70 backdrop-blur sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">

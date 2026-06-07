@@ -50,7 +50,7 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
       </div>
 
       {activeRegion ? (
-        <div className="p-6 border border-[#00e5ff]/20 bg-[#0a0a0a] min-h-[300px] relative overflow-hidden">
+        <div className="p-6 border border-[#00e5ff]/20 bg-[#0d0f15] min-h-[300px] relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 text-[100px] font-black text-white/5 pointer-events-none select-none italic leading-none">{activeRegion.region.toUpperCase()}</div>
           
           <h3 className="text-xl font-black text-white uppercase italic tracking-tighter mb-8 border-b border-white/5 pb-4">

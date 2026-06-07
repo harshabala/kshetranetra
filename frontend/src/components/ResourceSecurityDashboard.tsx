@@ -96,7 +96,7 @@ const ResourceSecurityDashboard: React.FC<Props> = ({ reserves }) => {
       </div>
 
       {/* Comparison Chart */}
-      <div className="p-6 border border-[#00e5ff]/20 bg-[#0a0a0a]">
+      <div className="p-6 border border-[#00e5ff]/20 bg-[#0d0f15]">
         <h4 className="text-xs font-bold text-white uppercase mb-6 tracking-widest leading-none">Energy Independence Matrix</h4>
         <div className="h-64 flex items-end gap-1">
           {reserves.map(r => (

@@ -38,11 +38,11 @@ const MilitaryAcademies: React.FC<Props> = ({ academies }) => {
         <input
           type="text"
           placeholder="SEARCH ACADEMY / COUNTRY..."
-          className="flex-grow bg-[#0a0a0a] border border-[#00ff41]/30 p-2 text-xs text-[#00ff41] focus:border-[#00ff41] outline-none"
+          className="flex-grow bg-[#0d0f15] border border-[#00ff41]/30 p-2 text-xs text-[#00ff41] focus:border-[#00ff41] outline-none"
           onChange={(e) => setFilter(e.target.value)}
         />
         <select 
-          className="bg-[#0a0a0a] border border-[#00ff41]/30 p-2 text-xs text-[#00ff41] outline-none"
+          className="bg-[#0d0f15] border border-[#00ff41]/30 p-2 text-xs text-[#00ff41] outline-none"
           onChange={(e) => setSelectedBranch(e.target.value)}
         >
           {branches.map(b => <option key={b} value={b}>{b.toUpperCase()}</option>)}
@@ -62,7 +62,7 @@ const MilitaryAcademies: React.FC<Props> = ({ academies }) => {
             </div>
 
             <div className="space-y-4">
-              <div className="p-2 bg-[#0a0a0a] border-l-2 border-[#00ff41]/50 text-[10px] text-white/70 italic">
+              <div className="p-2 bg-[#0d0f15] border-l-2 border-[#00ff41]/50 text-[10px] text-white/70 italic">
                 "{academy.motto}"
               </div>
 

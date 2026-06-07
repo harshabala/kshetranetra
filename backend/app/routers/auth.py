@@ -55,7 +55,8 @@ async def register(user_data: UserCreate, response: Response, db: Session = Depe
     return TokenResponse(
         access_token=access_token,
         user_id=str(new_user.id),
-        email=new_user.email
+        email=new_user.email,
+        role=new_user.role,
     )
 
 @router.post("/login", response_model=TokenResponse)
@@ -81,7 +82,8 @@ async def login(credentials: UserLogin, response: Response, db: Session = Depend
     return TokenResponse(
         access_token=access_token,
         user_id=str(user.id),
-        email=user.email
+        email=user.email,
+        role=user.role,
     )
 
 

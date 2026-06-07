@@ -47,9 +47,9 @@ LLM_API_KEY=sk-...`,
     label: 'Google Gemini',
     envBlock: `LLM_PROVIDER=gemini
 LLM_MODEL=gemini-2.0-flash
-LLM_API_KEY=AIza...`,
+GEMINI_API_KEY=AIza...`,
     keyLink: { href: 'https://aistudio.google.com/apikey', label: 'GET GEMINI API KEY' },
-    note: 'Fast and cost-effective; litellm uses the gemini/ model prefix automatically.',
+    note: 'Fast and cost-effective. litellm reads GEMINI_API_KEY directly — do NOT use LLM_API_KEY for Gemini. Add GEMINI_API_KEY to your .env file, then run: docker compose restart backend',
   },
   {
     id: 'ollama',

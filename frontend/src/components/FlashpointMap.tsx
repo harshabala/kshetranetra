@@ -34,7 +34,7 @@ export default function FlashpointMap({ flashpoints }: FlashpointMapProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 bg-[#0a0a0a] p-6 text-gray-300 font-mono w-full max-w-4xl mx-auto border border-white/10 rounded-md">
+    <div className="flex flex-col gap-4 bg-[#0d0f15] p-6 text-gray-300 font-mono w-full max-w-4xl mx-auto border border-white/10 rounded-md">
       <h2 className="text-2xl font-bold mb-4 text-[#00e5ff] tracking-widest border-b border-white/10 pb-2">
         FLASHPOINT TRACKER
       </h2>
@@ -47,7 +47,7 @@ export default function FlashpointMap({ flashpoints }: FlashpointMapProps) {
           >
             <div className="flex justify-between items-start mb-3">
               <h3 className="text-lg font-bold text-white tracking-wider">{fp.name}</h3>
-              <span className={`px-2 py-1 text-xs font-bold rounded bg-[#0a0a0a] border ${
+              <span className={`px-2 py-1 text-xs font-bold rounded bg-[#0d0f15] border ${
                 fp.status.toLowerCase().includes('escalating') || fp.status.toLowerCase().includes('active') 
                   ? 'border-[#ff0040] text-[#ff0040]' 
                   : 'border-[#00ff41] text-[#00ff41]'

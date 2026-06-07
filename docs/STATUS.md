@@ -1,7 +1,7 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-06-05 (v3.5 consolidated — merged to `main`)
+2026-06-06 (Platform Fix Plan — `feature/platform-fix`)
 
 ## Current State
 KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership enforcement:
@@ -260,6 +260,18 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 - [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`) — script ready, needs Docker + `.env`
 - [ ] Live LLM War Room hero-path validation — Gemini wired; user sets `GEMINI_API_KEY`
 - [ ] User research (5 sessions) — `docs/USER_RESEARCH.md`
+
+## Platform Fix (2026-06-06) — `feature/platform-fix`
+
+- [x] P0: Treaties seed integer signatories no longer crash seeder (`seed_loader.py`)
+- [x] P0: `TokenResponse` includes `role` — login/register return real role; frontend `useAuth` uses it
+- [x] P0: Dashboard uses `/api/analytics/overview` instead of admin-only `/api/admin/dashboard`
+- [x] P1: Login duplicate register CTA removed; landing page CREATE ACCOUNT button; RESEARCH expanded by default
+- [x] P1: Sidebar footer shows user email + SIGN OUT; SYSTEM group renamed SUPPORT
+- [x] P2: Dashboard HUD tokens, no duplicate h1, code badges not emojis; login/register copy unified
+- [x] P2: `bg-[#0a0a0a]` → `bg-[#0d0f15]` across components; Gemini env shows `GEMINI_API_KEY`
+- [x] P3: Onboarding uses `useAuth.isAuthenticated`; War Room register link uses `?next=/war-room`
+- [x] P6: Theaters/Countries in SIMULATE nav; `/admin/logs` in ADMIN nav
 
 ## Phase 9 (2026-06-06) — `feature/phase-9-gemini-logging`
 - [x] Gemini provider wiring: `_resolve_model`, env examples, settings page reachable dot, `docs/LLM_SETUP.md`

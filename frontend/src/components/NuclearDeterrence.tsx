@@ -57,7 +57,7 @@ export default function NuclearDeterrence({ forces }: NuclearDeterrenceProps) {
   const maxWarheads = Math.max(...sortedForces.map(f => f.estimated_warheads_total), 1);
 
   return (
-    <div className="bg-[#0a0a0a] p-6 text-gray-300 font-mono w-full max-w-5xl mx-auto border border-white/10 rounded-md">
+    <div className="bg-[#0d0f15] p-6 text-gray-300 font-mono w-full max-w-5xl mx-auto border border-white/10 rounded-md">
       <h2 className="text-2xl font-bold mb-6 text-[#ff0040] tracking-widest border-b border-white/10 pb-2 flex items-center gap-3">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/>

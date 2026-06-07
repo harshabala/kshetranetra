@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/useAuth';
 
 export interface GlobalSidebarProps {
   currentPath: string;
@@ -219,7 +220,7 @@ function IconNotifications() {
   );
 }
 
-const navGroups: NavGroup[] = [
+const baseNavGroups: NavGroup[] = [
   {
     title: 'SIMULATE',
     links: [
@@ -227,6 +228,8 @@ const navGroups: NavGroup[] = [
       { path: '/dashboard', label: 'DASHBOARD', icon: <IconDashboard /> },
       { path: '/scenarios', label: 'SCENARIOS', icon: <IconScenarios /> },
       { path: '/map', label: 'TACTICAL MAP', icon: <IconMap /> },
+      { path: '/theaters', label: 'THEATERS', icon: <IconTheaters /> },
+      { path: '/country', label: 'COUNTRIES', icon: <IconMap /> },
       { path: '/wargames', label: 'WARGAMES', icon: <IconWargames /> },
       { path: '/flashpoints', label: 'FLASHPOINTS', icon: <IconFlashpoints /> },
     ],
@@ -250,28 +253,39 @@ const navGroups: NavGroup[] = [
   {
     title: 'SETTINGS',
     links: [
-      { path: '/settings', label: 'SYSTEM', icon: <IconSettings /> },
       { path: '/settings/llm', label: 'LLM ENGINE', icon: <IconDoctrines /> },
       { path: '/settings/notifications', label: 'NOTIFICATIONS', icon: <IconNotifications /> },
     ],
   },
   {
-    title: 'SYSTEM',
+    title: 'SUPPORT',
     links: [
-      { path: '/onboarding', label: 'ONBOARDING', icon: <IconTemplates /> },
       { path: '/help', label: 'HELP', icon: <IconDoctrines /> },
+      { path: '/onboarding', label: 'ONBOARDING', icon: <IconTemplates /> },
       { path: '/templates', label: 'TEMPLATES', icon: <IconTemplates /> },
-      { path: '/admin', label: 'ADMIN SYSTEM', icon: <IconAdmin /> },
     ],
   },
 ];
 
+const adminNavGroup: NavGroup = {
+  title: 'ADMIN',
+  links: [
+    { path: '/system/health', label: 'SYSTEM HEALTH', icon: <IconSettings /> },
+    { path: '/admin/logs', label: 'SYSTEM LOGS', icon: <IconDoctrines /> },
+    { path: '/admin', label: 'ADMIN SYSTEM', icon: <IconAdmin /> },
+  ],
+};
+
 export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
+  const { user, logout } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
-    RESEARCH: true,
-  });
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+
+  const navGroups = useMemo(
+    () => (user?.role === 'admin' ? [...baseNavGroups, adminNavGroup] : baseNavGroups),
+    [user?.role],
+  );
 
   useEffect(() => {
     if (!isMobileOpen) return;
@@ -459,25 +473,39 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
 
       {/* ── Footer ─────────────────────────────────────────────── */}
       <div
-        className={`shrink-0 border-t border-[rgba(255,255,255,0.06)] px-4 py-3 flex flex-col items-center gap-1.5 ${
-          isCollapsed ? 'px-2' : 'px-5'
+        className={`shrink-0 border-t border-[rgba(255,255,255,0.06)] px-4 py-3 flex flex-col gap-2 ${
+          isCollapsed ? 'items-center px-2' : 'items-start px-5'
         }`}
       >
         {isCollapsed ? (
-          /* Collapsed: spinning indicator only */
           <div className="w-6 h-6 rounded-full border border-dashed border-[rgba(201,152,58,0.4)] animate-[spin_12s_linear_infinite]" />
+        ) : user ? (
+          <>
+            <div className="font-mono text-[8px] tracking-[0.2em] uppercase text-[#6a788c] truncate w-full">
+              {user.display_name ?? user.email}
+            </div>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="font-mono text-[8px] tracking-[0.2em] uppercase text-[#c9983a] hover:text-[#e8b84b] transition-colors text-left"
+            >
+              SIGN OUT
+            </button>
+          </>
         ) : (
           <>
-            {/* Classification badge */}
-            <div className="border border-[rgba(201,152,58,0.3)] rounded px-2 py-0.5">
-              <span className="font-mono text-[8px] tracking-[0.25em] text-[#c9983a] uppercase">
-                TS // SI // TK
-              </span>
-            </div>
-            {/* Sub-label */}
-            <span className="font-mono text-[7px] tracking-[0.18em] uppercase text-[#6a788c]">
-              CLASSIFICATION: TOP SECRET
-            </span>
+            <Link
+              href="/login"
+              className="font-mono text-[9px] tracking-[0.2em] uppercase text-[#c9983a] hover:text-[#e8b84b]"
+            >
+              SIGN IN →
+            </Link>
+            <Link
+              href="/register"
+              className="font-mono text-[8px] tracking-[0.2em] uppercase text-[#6a788c] hover:text-[#c9983a]"
+            >
+              CREATE ACCOUNT
+            </Link>
           </>
         )}
       </div>

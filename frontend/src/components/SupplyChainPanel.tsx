@@ -73,7 +73,7 @@ export default function SupplyChainPanel({ data }: SupplyChainPanelProps) {
   };
 
   return (
-    <div className="bg-[#0a0a0a] border border-white/10 rounded-md p-6 font-mono text-gray-300 max-w-5xl mx-auto w-full">
+    <div className="bg-[#0d0f15] border border-white/10 rounded-md p-6 font-mono text-gray-300 max-w-5xl mx-auto w-full">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 border-b border-white/10 pb-4 gap-4">
         <h2 className="text-2xl font-bold text-[#00e5ff] tracking-widest flex items-center gap-3">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

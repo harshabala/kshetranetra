@@ -115,7 +115,9 @@ def seed_treaties(db: Session) -> int:
             id=uuid.uuid4(),
             name=item.get("name", "Unknown"),
             treaty_type=item.get("type", item.get("treaty_type", "unknown")),
-            signatory_countries=item.get("signatories", item.get("countries", [])),
+            signatory_countries=(
+                _sigs if isinstance(_sigs := item.get("signatories", item.get("countries", [])), list) else []
+            ),
             status=item.get("status", "active"),
             description=item.get("description"),
             key_provisions=item,

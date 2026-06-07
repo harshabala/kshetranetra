@@ -25,7 +25,7 @@ const PeacekeepingDashboard: React.FC<Props> = ({ missions }) => {
   return (
     <div className="space-y-8 font-mono text-sm">
       {/* Global Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-[#0a0a0a] border-l-4 border-[#4b92db] p-6 shadow-lg shadow-[#4b92db]/5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-[#0d0f15] border-l-4 border-[#4b92db] p-6 shadow-lg shadow-[#4b92db]/5">
         <div className="space-y-1">
           <div className="text-[10px] text-[#4b92db] uppercase font-bold tracking-widest">Active UN Missions</div>
           <div className="text-3xl font-black text-white">{missions.length}</div>

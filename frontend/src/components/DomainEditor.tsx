@@ -244,7 +244,7 @@ export default function DomainEditor({
         )}
       </div>
 
-      <div className="overflow-hidden rounded border border-white/10 bg-[#0a0a0a] font-mono uppercase">
+      <div className="overflow-hidden rounded border border-white/10 bg-[#0d0f15] font-mono uppercase">
         {loading ? (
           <div className="px-4 py-12 text-center text-[11px] tracking-widest text-[#00ff41] animate-pulse">
             LOADING DOMAIN DATA...

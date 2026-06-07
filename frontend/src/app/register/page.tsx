@@ -65,7 +65,7 @@ function RegisterForm() {
         {/* Form Box */}
         <form
           onSubmit={handleSubmit}
-          className="bg-black border border-hud-green/30 p-8 space-y-4"
+          className="bg-black border border-hud-green/30 p-8 space-y-5"
         >
           {/* Display Name Input */}
           <div>
@@ -139,7 +139,7 @@ function RegisterForm() {
             disabled={loading}
             className="w-full bg-hud-green/10 border border-hud-green/50 text-hud-green py-3 hover:bg-hud-green/20 transition-colors uppercase text-sm tracking-wider font-bold disabled:opacity-50"
           >
-            {loading ? 'PROCESSING...' : 'REQUEST ACCESS'}
+            {loading ? 'CREATING ACCOUNT...' : 'CREATE ACCOUNT'}
           </button>
 
           {/* Login Link */}

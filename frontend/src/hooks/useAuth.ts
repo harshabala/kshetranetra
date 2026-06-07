@@ -25,6 +25,7 @@ interface TokenResponse {
   access_token: string;
   user_id: string;
   email: string;
+  role?: string;
 }
 
 export function useAuth() {
@@ -79,7 +80,7 @@ export function useAuth() {
       const user: AuthUser = {
         id: response.user_id,
         email: response.email,
-        role: 'user',
+        role: response.role ?? 'user',
       };
       AuthManager.setUser(user);
 
@@ -119,7 +120,7 @@ export function useAuth() {
       const user: AuthUser = {
         id: response.user_id,
         email: response.email,
-        role: 'user',
+        role: response.role ?? 'user',
       };
       AuthManager.setUser(user);
 

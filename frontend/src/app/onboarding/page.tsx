@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AuthManager } from '@/lib/auth';
+import { useAuth } from '@/hooks/useAuth';
 import { getLLMSettings } from '@/lib/api';
 import PageWrapper from '@/components/PageWrapper';
 
@@ -11,20 +11,16 @@ const STEPS = ['Account', 'Engine check', 'Launch tutorial'] as const;
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
   const [step, setStep] = useState(0);
-  const [authed, setAuthed] = useState(false);
   const [engineReady, setEngineReady] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setAuthed(AuthManager.isAuthenticated());
-  }, []);
-
-  useEffect(() => {
-    if (!authed || step < 1) return;
+    if (!isAuthenticated || step < 1) return;
     getLLMSettings()
       .then((s) => setEngineReady(s.engine_ready ?? s.api_key_set))
       .catch(() => setEngineReady(false));
-  }, [authed, step]);
+  }, [isAuthenticated, step]);
 
   const complete = () => {
     if (typeof window !== 'undefined') {
@@ -59,7 +55,7 @@ export default function OnboardingPage() {
             <p className="text-sm text-white/60">
               War Room and simulations require JWT authentication. All runs are tenant-scoped.
             </p>
-            {authed ? (
+            {isAuthenticated ? (
               <p className="text-hud-green font-mono text-xs">✓ Signed in</p>
             ) : (
               <div className="flex gap-3">
@@ -73,7 +69,7 @@ export default function OnboardingPage() {
             )}
             <button
               type="button"
-              disabled={!authed}
+              disabled={!isAuthenticated}
               onClick={() => setStep(1)}
               className="px-6 py-2 bg-white text-black rounded-full text-xs font-semibold disabled:opacity-40"
             >

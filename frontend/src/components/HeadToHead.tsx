@@ -75,7 +75,7 @@ export default function HeadToHead({ matchups }: HeadToHeadProps) {
   };
 
   return (
-    <div className="bg-[#0a0a0a] border border-white/10 rounded-md p-6 font-mono text-gray-300 max-w-5xl mx-auto w-full flex flex-col items-center">
+    <div className="bg-[#0d0f15] border border-white/10 rounded-md p-6 font-mono text-gray-300 max-w-5xl mx-auto w-full flex flex-col items-center">
       
       {/* Selector */}
       <div className="w-full flex justify-between items-center mb-8 border-b border-white/10 pb-4">
@@ -96,7 +96,7 @@ export default function HeadToHead({ matchups }: HeadToHeadProps) {
         
         {/* VS Badge */}
         <div className="absolute left-1/2 top-[10%] md:top-[120px] transform -translate-x-1/2 -translate-y-1/2 z-10 
-                        bg-[#0a0a0a] border-2 border-[#ffbf00] text-[#ffbf00] rounded-full w-14 h-14 
+                        bg-[#0d0f15] border-2 border-[#ffbf00] text-[#ffbf00] rounded-full w-14 h-14 
                         flex items-center justify-center font-black text-xl italic shadow-[0_0_15px_rgba(255,191,0,0.5)]">
           VS
         </div>

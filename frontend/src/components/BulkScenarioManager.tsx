@@ -239,7 +239,7 @@ export default function BulkScenarioManager() {
         </div>
       )}
 
-      <div className="overflow-hidden border border-white/10 bg-[#0a0a0a]">
+      <div className="overflow-hidden border border-white/10 bg-[#0d0f15]">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse font-mono text-[11px]">
             <thead>

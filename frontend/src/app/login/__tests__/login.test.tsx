@@ -43,7 +43,7 @@ describe('Login page', () => {
   it('renders the KSHETRANETRA branding', () => {
     render(<LoginPage />);
     expect(screen.getByText('KSHETRANETRA')).toBeInTheDocument();
-    expect(screen.getByText('INTELLIGENCE LOGIN')).toBeInTheDocument();
+    expect(screen.getByText('SECURE AUTHENTICATION')).toBeInTheDocument();
   });
 
   it('renders clearance email and security credentials fields', () => {
@@ -59,10 +59,10 @@ describe('Login page', () => {
     expect(screen.getByRole('button', { name: 'AUTHENTICATE' })).toBeInTheDocument();
   });
 
-  it('renders the request access registration link', () => {
+  it('renders the create account registration link', () => {
     render(<LoginPage />);
-    expect(screen.getByText(/no clearance yet/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Request Access' })).toHaveAttribute('href', '/register');
+    expect(screen.getByText(/no account yet/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Create Account' })).toHaveAttribute('href', '/register');
   });
 
   it('renders secure channel footer messaging', () => {
