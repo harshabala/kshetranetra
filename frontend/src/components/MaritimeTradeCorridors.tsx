@@ -38,39 +38,33 @@ const MaritimeTradeCorridors: React.FC<MaritimeTradeCorridorsProps> = ({ lanes }
 
   return (
     <div className="font-mono text-sm uppercase space-y-6">
-      <div className="flex justify-between items-end border-b border-white/10 pb-4">
+      <div className="flex justify-between items-end border-b border-hairline pb-4">
         <div>
-          <h3 className="text-xl font-black text-white italic tracking-tighter leading-none tracking-widest">Maritime Trade Corridors</h3>
-          <p className="text-[10px] text-white/30 mt-1 uppercase tracking-widest font-bold">Global Chokepoint & Logistics Saturation Monitor</p>
+          <h3 className="text-xl font-normal text-ink italic tracking-tighter leading-none tracking-caption-mono-sm">Maritime Trade Corridors</h3>
+          <p className="text-[10px] text-body-mid mt-1 uppercase tracking-caption-mono-sm font-normal">Global Chokepoint & Logistics Saturation Monitor</p>
         </div>
         <div className="text-right">
-          <div className="text-[9px] text-[#00e5ff] font-black animate-pulse uppercase">AIS_FEED: ACTIVE</div>
+          <div className="text-[9px] text-accent-breeze font-normal animate-pulse uppercase">AIS_FEED: ACTIVE</div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {displayCorridors.map((c, i) => (
-          <div key={i} className={`p-4 border bg-[#111] space-y-4 hover:border-[#00e5ff]/30 transition-all ${
-            c.risk > 0.8 ? 'border-[#ff0040]/30' : 'border-white/5 shadow-inner'
-          }`}>
+          <div key={i} className={`p-4 border bg-canvas-card space-y-4 hover:border-hairline/30 transition-all ${ c.risk > 0.8 ? 'border-hostile/30' : 'border-hairline ' }`}>
             <div className="flex justify-between items-start">
-              <span className="text-[9px] text-white/30 font-black leading-tight h-10">{c.name}</span>
-              <div className={`text-[8px] font-black px-1 py-0.5 border ${
-                c.risk > 0.8 ? 'text-[#ff0040] border-[#ff0040]/30' : 'text-[#00ff41] border-[#00ff41]/30'
-              }`}>
+              <span className="text-[9px] text-body-mid font-normal leading-tight h-10">{c.name}</span>
+              <div className={`text-[8px] font-normal px-1 py-0.5 border ${ c.risk > 0.8 ? 'text-hostile border-hostile/30' : 'text-accent-breeze border-hairline/30' }`}>
                 {c.risk > 0.8 ? 'WARN' : 'DEFN'}
               </div>
             </div>
 
             <div className="space-y-1">
-              <div className="text-[8px] text-white/20 font-bold uppercase tracking-widest leading-none">Saturation Index</div>
+              <div className="text-[8px] text-ink/20 font-normal uppercase tracking-caption-mono-sm leading-none">Saturation Index</div>
               <div className="flex items-center gap-2">
-                <span className={`text-xl font-black italic tracking-tighter ${
-                  c.risk > 0.8 ? 'text-[#ff0040]' : 'text-[#00e5ff]'
-                }`}>{Math.round(c.risk * 100)}%</span>
+                <span className={`text-xl font-normal italic tracking-tighter ${ c.risk > 0.8 ? 'text-hostile' : 'text-accent-breeze' }`}>{Math.round(c.risk * 100)}%</span>
                 <div className="flex-1 h-1 bg-white/5 overflow-hidden">
                   <div 
-                    className={`h-full transition-all duration-700 ${c.risk > 0.8 ? 'bg-[#ff0040]' : 'bg-[#00e5ff]'}`}
+                    className={`h-full transition-all duration-700 ${c.risk > 0.8 ? 'bg-hostile' : 'bg-accent-breeze'}`}
                     style={{ width: `${c.risk * 100}%` }}
                   />
                 </div>
@@ -79,19 +73,19 @@ const MaritimeTradeCorridors: React.FC<MaritimeTradeCorridorsProps> = ({ lanes }
 
             <div className="grid grid-cols-2 gap-2 text-[9px]">
               <div className="space-y-0.5">
-                <div className="text-white/30 tracking-tighter font-bold">Status</div>
-                <div className="text-white font-bold">{c.status}</div>
+                <div className="text-body-mid tracking-tighter font-normal">Status</div>
+                <div className="text-ink font-normal">{c.status}</div>
               </div>
               <div className="space-y-0.5">
-                <div className="text-white/30 tracking-tighter font-bold">Traffic</div>
-                <div className="text-white font-bold">{c.traffic}</div>
+                <div className="text-body-mid tracking-tighter font-normal">Traffic</div>
+                <div className="text-ink font-normal">{c.traffic}</div>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="p-4 border border-white/5 bg-white/5 text-[9px] text-white/40 italic leading-relaxed normal-case rounded">
+      <div className="p-4 border border-hairline bg-white/5 text-[9px] text-body-mid italic leading-relaxed normal-case rounded">
         Risk metrics represent a composite of regional naval density, piracy incident probability, and geopolitical claim overlap. Strategic chokepoints exhibit higher volatility due to non-state kinetic disruptions.
       </div>
     </div>

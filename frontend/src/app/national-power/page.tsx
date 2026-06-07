@@ -60,8 +60,8 @@ export default function NationalPowerPage() {
 
   return (
     <PageWrapper title="NATIONAL POWER INDEX" subtitle="COMPOSITE NATIONAL POWER ASSESSMENT ACROSS 6 MIDGET DIMENSIONS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8">
 
       <NationalPowerIndex countries={countries} />

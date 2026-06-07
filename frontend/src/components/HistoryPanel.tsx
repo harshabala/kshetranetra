@@ -5,20 +5,20 @@ import { getScenarioHistory } from "@/lib/api";
 import type { ChangeLogEntry } from "@/lib/types";
 
 const CHANGE_TYPE_CONFIG: Record<string, { icon: string; color: string }> = {
-  created: { icon: "+", color: "text-green-400" },
-  config_updated: { icon: "~", color: "text-yellow-400" },
-  enrichment_run: { icon: "#", color: "text-cyan-400" },
-  simulation_started: { icon: ">", color: "text-blue-400" },
+  created: { icon: "+", color: "text-accent-breeze" },
+  config_updated: { icon: "~", color: "text-accent-sunset-soft" },
+  enrichment_run: { icon: "#", color: "text-accent-breeze" },
+  simulation_started: { icon: ">", color: "text-accent-breeze" },
   simulation_completed: { icon: "*", color: "text-emerald-400" },
   forked: { icon: "Y", color: "text-purple-400" },
   cloned: { icon: "=", color: "text-indigo-400" },
-  deleted_run: { icon: "X", color: "text-red-400" },
-  annotation_added: { icon: "@", color: "text-amber-400" },
-  note_added: { icon: "!", color: "text-orange-400" },
+  deleted_run: { icon: "X", color: "text-hostile" },
+  annotation_added: { icon: "@", color: "text-accent-sunset-soft" },
+  note_added: { icon: "!", color: "text-accent-sunset" },
 };
 
 function getConfig(changeType: string) {
-  return CHANGE_TYPE_CONFIG[changeType] || { icon: "?", color: "text-gray-400" };
+  return CHANGE_TYPE_CONFIG[changeType] || { icon: "?", color: "text-body" };
 }
 
 function relativeTime(dateStr: string): string {
@@ -64,26 +64,26 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
   }, [scenarioId]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-end bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-stretch justify-end bg-canvas-soft/60 backdrop-blur-sm">
       {/* Backdrop click to close */}
       <div className="flex-1" onClick={onClose} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }} role="button" tabIndex={0} aria-label="Close history panel" />
 
       {/* Panel */}
-      <div className="w-full max-w-md bg-kn-bg border-l border-white/10 flex flex-col overflow-hidden">
+      <div className="w-full max-w-md bg-kn-bg border-l border-hairline flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-hairline shrink-0">
           <div className="flex items-center gap-2">
-            <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2 py-0.5 text-kn-warning font-mono text-[9px] tracking-[0.26em]">
+            <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2 py-0.5 text-kn-warning font-mono text-[9px] tracking-caption-mono-sm">
               HISTORY
             </span>
-            <span className="font-mono text-[10px] tracking-[0.16em] text-gray-500">
+            <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
               {entries.length} {entries.length === 1 ? "entry" : "entries"}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded border border-white/10 px-2 py-1 font-mono text-[10px] tracking-[0.2em] text-gray-400 hover:text-gray-200 hover:border-white/20 transition"
+            className="rounded border border-hairline px-2 py-1 font-mono text-[10px] tracking-caption-mono-sm text-body hover:text-body hover:border-white/20 transition"
           >
             CLOSE
           </button>
@@ -98,7 +98,7 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
           ) : error ? (
             <p className="text-center text-kn-hostile font-mono text-xs py-12">{error}</p>
           ) : entries.length === 0 ? (
-            <p className="text-center text-gray-500 font-mono text-xs tracking-[0.2em] py-12">
+            <p className="text-center text-body-mid font-mono text-xs tracking-caption-mono-sm py-12">
               NO HISTORY RECORDED
             </p>
           ) : (
@@ -116,7 +116,7 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
                     >
                       {/* Icon node */}
                       <div
-                        className={`relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-sm border border-white/10 bg-kn-surface font-mono text-[10px] font-bold ${cfg.color}`}
+                        className={`relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-sm border border-hairline bg-kn-surface font-mono text-[10px] font-normal ${cfg.color}`}
                       >
                         {cfg.icon}
                       </div>
@@ -124,14 +124,14 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className={`font-mono text-[9px] tracking-[0.2em] uppercase ${cfg.color}`}>
+                          <span className={`font-mono text-[9px] tracking-caption-mono-sm uppercase ${cfg.color}`}>
                             {entry.change_type.replace(/_/g, " ")}
                           </span>
-                          <span className="font-mono text-[9px] text-gray-600">
+                          <span className="font-mono text-[9px] text-body-mid">
                             {relativeTime(entry.created_at)}
                           </span>
                         </div>
-                        <p className="font-mono text-[11px] text-gray-300 mt-0.5 leading-relaxed truncate">
+                        <p className="font-mono text-[11px] text-body mt-0.5 leading-relaxed truncate">
                           {entry.description}
                         </p>
                       </div>

@@ -13,6 +13,17 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@/hooks/useApiData');
 
+jest.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    isGuest: false,
+    devGuestMode: true,
+    isAuthenticated: false,
+    loading: false,
+    error: null,
+    user: null,
+  }),
+}));
+
 jest.mock('@/components/LiveCounters', () => {
   return function MockLiveCounters() {
     return <div data-testid="live-counters">Live Counters</div>;

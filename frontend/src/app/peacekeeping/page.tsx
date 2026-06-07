@@ -35,8 +35,8 @@ export default function PeacekeepingPage() {
 
   return (
     <PageWrapper title="UN PEACEKEEPING OPERATIONS" subtitle="GLOBAL STABILITY DASHBOARD // BLUE HELMET FORCE POSTURE" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-cyan animate-pulse font-mono py-4 px-4 uppercase text-xs">SYNCHRONIZING_GLOBAL_MANDATES...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase text-xs">MANDATE_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-accent-twilight animate-pulse font-mono py-4 px-4 uppercase text-xs">SYNCHRONIZING_GLOBAL_MANDATES...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4 uppercase text-xs">MANDATE_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -46,25 +46,25 @@ export default function PeacekeepingPage() {
             { label: 'ACTIVE THEATERS', value: stats.countries, color: '#ffffff' },
             { label: 'FORCE STATUS', value: 'ACTIVE', color: HUD.green },
           ].map((s) => (
-            <div key={s.label} className="bg-[#111] border border-hud-cyan/20 rounded-lg p-5 text-center shadow-lg hover:border-hud-cyan/40 transition-all">
-              <div className="text-hud-cyan/40 font-mono text-[9px] tracking-[0.2em] uppercase">{s.label}</div>
-              <div className="text-2xl font-bold mt-2 font-mono" style={{ color: s.color }}>{s.value}</div>
+            <div key={s.label} className="bg-canvas-card border border-accent-twilight/20 rounded-sm p-5 text-center hover:border-accent-twilight/40 transition-all">
+              <div className="text-accent-twilight/40 font-mono text-[9px] tracking-caption-mono-sm uppercase">{s.label}</div>
+              <div className="text-2xl font-normal mt-2 font-mono" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>
 
-        <div className="bg-hud-bg border border-hud-cyan/20 rounded-xl overflow-hidden shadow-2xl">
-          <div className="bg-hud-cyan/5 border-b border-hud-cyan/10 px-6 py-3 flex justify-between items-center">
-            <span className="text-[10px] text-hud-cyan font-bold tracking-widest uppercase font-mono">Mission Deployment Matrix</span>
-            <span className="text-[9px] text-hud-cyan/60 font-mono italic">DATA_SOURCE: UN_DPKO_STABILITY_NET</span>
+        <div className="bg-canvas border border-accent-twilight/20 rounded-sm overflow-hidden">
+          <div className="bg-accent-twilight/5 border-b border-accent-twilight/10 px-6 py-3 flex justify-between items-center">
+            <span className="text-[10px] text-accent-twilight font-normal tracking-caption-mono-sm uppercase font-mono">Mission Deployment Matrix</span>
+            <span className="text-[9px] text-accent-twilight/60 font-mono italic">DATA_SOURCE: UN_DPKO_STABILITY_NET</span>
           </div>
           <div className="p-6">
             <PeacekeepingDashboard missions={missions || []} />
           </div>
         </div>
 
-        <div className="p-6 border border-hud-cyan/20 bg-[#111] text-xs text-white/60 leading-relaxed font-mono rounded-lg">
-          <h4 className="text-hud-cyan font-bold uppercase mb-2 text-sm tracking-tight">Technical Note on Mandates</h4>
+        <div className="p-6 border border-accent-twilight/20 bg-canvas-card text-xs text-ink/60 leading-relaxed font-mono rounded-sm">
+          <h4 className="text-accent-twilight font-normal uppercase mb-2 text-sm tracking-tight">Technical Note on Mandates</h4>
           <p>
             Missions are governed by Chapter VI and Chapter VII of the UN Charter. Effectiveness ratings are qualitative assessments based on mandate fulfillment, casualty avoidance, and political stability progress over a 12-month period.
           </p>

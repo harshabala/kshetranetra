@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { useAuth } from '@/hooks/useAuth';
 import { ApiError, isApiError } from '@/lib/api-errors';
+import { Button } from '@/components/ui';
 
 function resolveError(err: string | ApiError | null): ApiError | null {
   if (!err) return null;
   if (isApiError(err)) return err;
-  if (err.includes('401')) return new ApiError('Sign in required.', 'AUTH_REQUIRED', 401);
+  if (err.includes('401')) return new ApiError('Sign in required to access this resource.', 'AUTH_REQUIRED', 401);
   if (err.toLowerCase().includes('engine') || err.toLowerCase().includes('llm')) {
     return new ApiError(err, 'ENGINE_NOT_CONFIGURED', 503);
   }
@@ -15,29 +16,41 @@ function resolveError(err: string | ApiError | null): ApiError | null {
 }
 
 export default function ApiErrorBanner({ error }: { error: string | ApiError | null }) {
+  const { isGuest, devGuestMode } = useAuth();
   const apiErr = resolveError(error);
   if (!apiErr) return null;
 
+  const guestAuthBlocked = isGuest && apiErr.code === 'AUTH_REQUIRED';
+
   return (
-    <div className="border border-[#b84444]/30 border-l-[3px] border-l-[#b84444] bg-[#b84444]/5 px-5 py-4 mb-6 rounded-r">
-      <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-[#b84444] font-bold">
-        {apiErr.code.replace(/_/g, ' ')}
+    <div className="border border-hostile/30 border-l-[3px] border-l-hostile bg-hostile/5 px-5 py-4 mb-6 rounded-r">
+      <div className="font-mono text-[10px] tracking-caption-mono-sm uppercase text-hostile font-normal">
+        {guestAuthBlocked ? 'GUEST MODE LIMIT' : apiErr.code.replace(/_/g, ' ')}
       </div>
-      <div className="font-mono text-[11px] text-[#ddd5c0]/80 mt-1">{apiErr.message}</div>
+      <div className="font-mono text-[11px] text-body/80 mt-1">
+        {guestAuthBlocked
+          ? 'You are browsing as a guest. This page is visible, but live API actions (simulation launch, saving data) need a real account once auth is fixed.'
+          : apiErr.message}
+      </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {apiErr.code === 'AUTH_REQUIRED' && (
-          <Link href="/login?next=/war-room" className="text-xs px-3 py-1.5 border border-[#c9983a]/50 text-[#c9983a] rounded hover:bg-[#c9983a]/10">
+        {apiErr.code === 'AUTH_REQUIRED' && !isGuest && (
+          <Button variant="outline-sm" href="/login?next=/war-room" className="text-accent-sunset">
             SIGN IN
-          </Link>
+          </Button>
+        )}
+        {guestAuthBlocked && devGuestMode && (
+          <Button variant="outline-sm" href="/settings/llm" className="text-accent-sunset">
+            CONFIGURE ENGINE
+          </Button>
         )}
         {(apiErr.code === 'ENGINE_NOT_CONFIGURED' || apiErr.code === 'LLM_UNAVAILABLE') && (
-          <Link href="/settings/llm" className="text-xs px-3 py-1.5 border border-[#c9983a]/50 text-[#c9983a] rounded hover:bg-[#c9983a]/10">
+          <Button variant="outline-sm" href="/settings/llm" className="text-accent-sunset">
             CONFIGURE ENGINE
-          </Link>
+          </Button>
         )}
-        <Link href="/help" className="text-xs px-3 py-1.5 border border-white/20 text-white/70 rounded hover:bg-white/5">
+        <Button variant="outline-sm" href="/help" className="text-ink/70">
           HELP
-        </Link>
+        </Button>
       </div>
     </div>
   );

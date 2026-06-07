@@ -60,25 +60,22 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
   const getCountryName = (code: string) => COUNTRIES.find(c => c.code === code)?.flag + ' ' + (COUNTRIES.find(c => c.code === code)?.name || code);
 
   return (
-    <div className="bg-[#0A0A0F] border border-slate-800 overflow-hidden font-mono w-full">
+    <div className="bg-canvas border border-hairline overflow-hidden font-mono w-full">
       {/* Progress Bar */}
-      <div className="p-4 bg-slate-900/50 border-b border-slate-800">
+      <div className="p-4 bg-canvas-soft border-b border-hairline">
         <div className="flex items-center gap-1 mb-2">
           {STEPS.map((s, i) => (
             <React.Fragment key={s}>
               <button onClick={() => setStep(i)}
-                className={`px-2 py-1 text-[8px] font-black uppercase transition-all ${
-                  i === step ? 'bg-cyan-900/40 text-cyan-400 border border-cyan-700' :
-                  i < step ? 'bg-green-900/20 text-green-500 border border-green-800' :
-                  'text-slate-700 border border-slate-800'}`}>
+                className={`px-2 py-1 text-[8px] font-normal uppercase transition-all ${ i === step ? 'bg-canvas-soft text-accent-breeze border border-cyan-700' : i < step ? 'bg-green-900/20 text-accent-breeze border border-hairline' : 'text-slate-700 border border-hairline'}`}>
                 {i < step ? '✓' : i + 1}. {s}
               </button>
               {i < STEPS.length - 1 && <div className={`flex-1 h-[1px] ${i < step ? 'bg-green-800' : 'bg-slate-800'}`} />}
             </React.Fragment>
           ))}
         </div>
-        <div className="h-1 bg-slate-900 overflow-hidden">
-          <div className="h-full bg-cyan-500 transition-all duration-500" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <div className="h-1 bg-canvas-card overflow-hidden">
+          <div className="h-full bg-accent-breeze transition-all duration-500" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
         </div>
       </div>
 
@@ -86,26 +83,26 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
         {/* Step 1: THEATER */}
         {step === 0 && (
           <div className="space-y-4">
-            <h3 className="text-sm font-black text-white uppercase">Select Theater of Operations</h3>
+            <h3 className="text-sm font-normal text-ink uppercase">Select Theater of Operations</h3>
             <div>
-              <span className="text-[8px] text-slate-600 font-black uppercase block mb-2">Region</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase block mb-2">Region</span>
               <div className="flex flex-wrap gap-2">{REGIONS.map(r => (
                 <button key={r} onClick={() => update('region', r)}
-                  className={`px-3 py-1.5 text-[9px] font-bold border transition-all ${state.region === r ? 'bg-cyan-900/30 border-cyan-600 text-cyan-400' : 'border-slate-800 text-slate-600 hover:text-white'}`}>{r}</button>
+                  className={`px-3 py-1.5 text-[9px] font-normal border transition-all ${state.region === r ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>{r}</button>
               ))}</div>
             </div>
             <div>
-              <span className="text-[8px] text-slate-600 font-black uppercase block mb-2">Terrain</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase block mb-2">Terrain</span>
               <div className="flex flex-wrap gap-2">{TERRAINS.map(t => (
                 <button key={t} onClick={() => update('terrain', t)}
-                  className={`px-3 py-1.5 text-[9px] font-bold border transition-all ${state.terrain === t ? 'bg-cyan-900/30 border-cyan-600 text-cyan-400' : 'border-slate-800 text-slate-600 hover:text-white'}`}>{t}</button>
+                  className={`px-3 py-1.5 text-[9px] font-normal border transition-all ${state.terrain === t ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>{t}</button>
               ))}</div>
             </div>
             <div>
-              <span className="text-[8px] text-slate-600 font-black uppercase block mb-2">Weather</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase block mb-2">Weather</span>
               <div className="flex flex-wrap gap-2">{WEATHER.map(w => (
                 <button key={w} onClick={() => update('weather', w)}
-                  className={`px-3 py-1.5 text-[9px] font-bold border transition-all ${state.weather === w ? 'bg-cyan-900/30 border-cyan-600 text-cyan-400' : 'border-slate-800 text-slate-600 hover:text-white'}`}>{w}</button>
+                  className={`px-3 py-1.5 text-[9px] font-normal border transition-all ${state.weather === w ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>{w}</button>
               ))}</div>
             </div>
           </div>
@@ -114,28 +111,28 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
         {/* Step 2: BELLIGERENTS */}
         {step === 1 && (
           <div className="space-y-4">
-            <h3 className="text-sm font-black text-white uppercase">Select Belligerents</h3>
+            <h3 className="text-sm font-normal text-ink uppercase">Select Belligerents</h3>
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <span className="text-[8px] text-blue-400 font-black uppercase block mb-2">Side A (Blue Force)</span>
+                <span className="text-[8px] text-accent-breeze font-normal uppercase block mb-2">Side A (Blue Force)</span>
                 <div className="flex flex-wrap gap-1">{COUNTRIES.map(c => (
                   <button key={c.code} onClick={() => toggleCountry('sideA', c.code)}
-                    className={`px-2 py-1 text-[8px] border ${state.sideA.includes(c.code) ? 'bg-blue-900/30 border-blue-600 text-blue-400' : 'border-slate-800 text-slate-600'}`}>
+                    className={`px-2 py-1 text-[8px] border ${state.sideA.includes(c.code) ? 'bg-canvas-card/30 border-blue-600 text-accent-breeze' : 'border-hairline text-body-mid'}`}>
                     {c.flag} {c.code}
                   </button>
                 ))}</div>
               </div>
               <div>
-                <span className="text-[8px] text-red-400 font-black uppercase block mb-2">Side B (Red Force)</span>
+                <span className="text-[8px] text-hostile font-normal uppercase block mb-2">Side B (Red Force)</span>
                 <div className="flex flex-wrap gap-1">{COUNTRIES.map(c => (
                   <button key={c.code} onClick={() => toggleCountry('sideB', c.code)}
-                    className={`px-2 py-1 text-[8px] border ${state.sideB.includes(c.code) ? 'bg-red-900/30 border-red-600 text-red-400' : 'border-slate-800 text-slate-600'}`}>
+                    className={`px-2 py-1 text-[8px] border ${state.sideB.includes(c.code) ? 'bg-canvas-soft border-red-600 text-hostile' : 'border-hairline text-body-mid'}`}>
                     {c.flag} {c.code}
                   </button>
                 ))}</div>
               </div>
             </div>
-            <label className="flex items-center gap-2 text-[9px] text-slate-400 cursor-pointer">
+            <label className="flex items-center gap-2 text-[9px] text-body cursor-pointer">
               <input type="checkbox" checked={state.allianceInvolvement} onChange={e => update('allianceInvolvement', e.target.checked)} className="accent-cyan-500" />
               Enable alliance involvement (NATO/CSTO/SCO automatic activation)
             </label>
@@ -145,19 +142,19 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
         {/* Step 3: FORCES */}
         {step === 2 && (
           <div className="space-y-4">
-            <h3 className="text-sm font-black text-white uppercase">Force Composition</h3>
+            <h3 className="text-sm font-normal text-ink uppercase">Force Composition</h3>
             <div className="grid grid-cols-2 gap-6">
               {['A', 'B'].map(side => (
                 <div key={side}>
-                  <span className={`text-[8px] font-black uppercase block mb-2 ${side === 'A' ? 'text-blue-400' : 'text-red-400'}`}>
+                  <span className={`text-[8px] font-normal uppercase block mb-2 ${side === 'A' ? 'text-accent-breeze' : 'text-hostile'}`}>
                     Side {side} Force Preset
                   </span>
                   <div className="space-y-1">{FORCE_PRESETS.map(f => (
                     <button key={f} onClick={() => update(side === 'A' ? 'forceA' : 'forceB', f)}
-                      className={`w-full text-left px-3 py-2 text-[9px] font-bold border transition-all ${
+                      className={`w-full text-left px-3 py-2 text-[9px] font-normal border transition-all ${
                         (side === 'A' ? state.forceA : state.forceB) === f
-                          ? `${side === 'A' ? 'bg-blue-900/30 border-blue-600 text-blue-400' : 'bg-red-900/30 border-red-600 text-red-400'}`
-                          : 'border-slate-800 text-slate-600 hover:text-white'}`}>{f}</button>
+                          ? `${side === 'A' ? 'bg-canvas-card/30 border-blue-600 text-accent-breeze' : 'bg-canvas-soft border-red-600 text-hostile'}`
+                          : 'border-hairline text-body-mid hover:text-ink'}`}>{f}</button>
                   ))}</div>
                 </div>
               ))}
@@ -168,19 +165,19 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
         {/* Step 4: OBJECTIVES */}
         {step === 3 && (
           <div className="space-y-4">
-            <h3 className="text-sm font-black text-white uppercase">Set Objectives</h3>
+            <h3 className="text-sm font-normal text-ink uppercase">Set Objectives</h3>
             <div className="grid grid-cols-2 gap-6">
               {['A', 'B'].map(side => (
                 <div key={side}>
-                  <span className={`text-[8px] font-black uppercase block mb-2 ${side === 'A' ? 'text-blue-400' : 'text-red-400'}`}>
+                  <span className={`text-[8px] font-normal uppercase block mb-2 ${side === 'A' ? 'text-accent-breeze' : 'text-hostile'}`}>
                     Side {side} Objective
                   </span>
                   <div className="space-y-1">{OBJECTIVES.map(o => (
                     <button key={o} onClick={() => update(side === 'A' ? 'objectiveA' : 'objectiveB', o)}
-                      className={`w-full text-left px-3 py-2 text-[9px] font-bold border transition-all ${
+                      className={`w-full text-left px-3 py-2 text-[9px] font-normal border transition-all ${
                         (side === 'A' ? state.objectiveA : state.objectiveB) === o
-                          ? `${side === 'A' ? 'bg-blue-900/30 border-blue-600 text-blue-400' : 'bg-red-900/30 border-red-600 text-red-400'}`
-                          : 'border-slate-800 text-slate-600 hover:text-white'}`}>{o}</button>
+                          ? `${side === 'A' ? 'bg-canvas-card/30 border-blue-600 text-accent-breeze' : 'bg-canvas-soft border-red-600 text-hostile'}`
+                          : 'border-hairline text-body-mid hover:text-ink'}`}>{o}</button>
                   ))}</div>
                 </div>
               ))}
@@ -191,29 +188,26 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
         {/* Step 5: CONSTRAINTS */}
         {step === 4 && (
           <div className="space-y-4">
-            <h3 className="text-sm font-black text-white uppercase">Rules & Constraints</h3>
+            <h3 className="text-sm font-normal text-ink uppercase">Rules & Constraints</h3>
             <div>
-              <span className="text-[8px] text-slate-600 font-black uppercase block mb-2">Rules of Engagement</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase block mb-2">Rules of Engagement</span>
               <div className="flex gap-2">{ROE_LEVELS.map(r => (
                 <button key={r} onClick={() => update('roe', r)}
-                  className={`px-4 py-2 text-[9px] font-bold border transition-all ${state.roe === r
-                    ? (r === 'Weapons Free' ? 'bg-red-900/30 border-red-600 text-red-400' : r === 'Weapons Tight' ? 'bg-amber-900/30 border-amber-600 text-amber-400' : 'bg-green-900/30 border-green-600 text-green-400')
-                    : 'border-slate-800 text-slate-600 hover:text-white'}`}>{r}</button>
+                  className={`px-4 py-2 text-[9px] font-normal border transition-all ${state.roe === r ? (r === 'Weapons Free' ? 'bg-canvas-soft border-red-600 text-hostile' : r === 'Weapons Tight' ? 'bg-amber-900/30 border-amber-600 text-accent-sunset-soft' : 'bg-canvas-soft border-green-600 text-accent-breeze') : 'border-hairline text-body-mid hover:text-ink'}`}>{r}</button>
               ))}</div>
             </div>
             <div>
-              <span className="text-[8px] text-slate-600 font-black uppercase block mb-2">Nuclear Threshold</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase block mb-2">Nuclear Threshold</span>
               <div className="flex gap-2">{NUCLEAR_THRESHOLDS.map(n => (
                 <button key={n} onClick={() => update('nuclearThreshold', n)}
-                  className={`px-4 py-2 text-[9px] font-bold border transition-all ${state.nuclearThreshold === n
-                    ? 'bg-purple-900/30 border-purple-600 text-purple-400' : 'border-slate-800 text-slate-600 hover:text-white'}`}>{n === 'None' ? '☮️ ' + n : '☢️ ' + n}</button>
+                  className={`px-4 py-2 text-[9px] font-normal border transition-all ${state.nuclearThreshold === n ? 'bg-purple-900/30 border-purple-600 text-purple-400' : 'border-hairline text-body-mid hover:text-ink'}`}>{n === 'None' ? '☮️ ' + n : '☢️ ' + n}</button>
               ))}</div>
             </div>
             <div>
-              <span className="text-[8px] text-slate-600 font-black uppercase block mb-2">Civilian Presence</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase block mb-2">Civilian Presence</span>
               <div className="flex gap-2">{CIV_LEVELS.map(c => (
                 <button key={c} onClick={() => update('civilianPresence', c)}
-                  className={`px-4 py-2 text-[9px] font-bold border transition-all ${state.civilianPresence === c ? 'bg-cyan-900/30 border-cyan-600 text-cyan-400' : 'border-slate-800 text-slate-600 hover:text-white'}`}>{c}</button>
+                  className={`px-4 py-2 text-[9px] font-normal border transition-all ${state.civilianPresence === c ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>{c}</button>
               ))}</div>
             </div>
           </div>
@@ -222,7 +216,7 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
         {/* Step 6: REVIEW */}
         {step === 5 && (
           <div className="space-y-4">
-            <h3 className="text-sm font-black text-white uppercase">Scenario Review</h3>
+            <h3 className="text-sm font-normal text-ink uppercase">Scenario Review</h3>
             <div className="grid grid-cols-2 gap-4">
               {[
                 ['Theater', `${state.region} — ${state.terrain}`],
@@ -238,13 +232,13 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
                 ['Nuclear Threshold', state.nuclearThreshold],
                 ['Civilian Presence', state.civilianPresence],
               ].map(([label, val]) => (
-                <div key={label} className="p-3 bg-slate-900/20 border border-slate-800">
-                  <span className="text-[7px] text-slate-600 font-black uppercase block">{label}</span>
-                  <span className="text-[10px] text-white font-bold">{val}</span>
+                <div key={label} className="p-3 bg-canvas-card/20 border border-hairline">
+                  <span className="text-[7px] text-body-mid font-normal uppercase block">{label}</span>
+                  <span className="text-[10px] text-ink font-normal">{val}</span>
                 </div>
               ))}
             </div>
-            <button className="w-full py-3 bg-red-900/30 border border-red-700 text-red-400 text-xs font-black uppercase tracking-widest hover:bg-red-900/50 transition-all animate-pulse">
+            <button className="w-full py-3 bg-canvas-soft border border-red-700 text-hostile text-xs font-normal uppercase tracking-caption-mono-sm hover:bg-red-900/50 transition-all animate-pulse">
               🚀 LAUNCH SIMULATION
             </button>
           </div>
@@ -252,14 +246,14 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
       </div>
 
       {/* Navigation */}
-      <div className="p-4 border-t border-slate-800 flex justify-between">
+      <div className="p-4 border-t border-hairline flex justify-between">
         <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}
-          className={`px-4 py-2 text-[9px] font-black uppercase border ${step === 0 ? 'border-slate-900 text-slate-800' : 'border-slate-700 text-slate-400 hover:text-white'}`}>
+          className={`px-4 py-2 text-[9px] font-normal uppercase border ${step === 0 ? 'border-slate-900 text-slate-800' : 'border-hairline text-body hover:text-ink'}`}>
           ← Back
         </button>
         {step < 5 && (
           <button onClick={() => setStep(step + 1)}
-            className="px-4 py-2 text-[9px] font-black uppercase border border-cyan-700 text-cyan-400 hover:bg-cyan-900/30">
+            className="px-4 py-2 text-[9px] font-normal uppercase border border-cyan-700 text-accent-breeze hover:bg-canvas-soft">
             Next →
           </button>
         )}

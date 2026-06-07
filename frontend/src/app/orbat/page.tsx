@@ -245,10 +245,10 @@ function ComparisonBar({
   );
 
   return (
-    <div className="rounded-lg border border-white/10 bg-[#111] p-4">
+    <div className="rounded-sm border border-hairline bg-canvas-card p-4">
       <div className="flex items-center gap-2 mb-3">
         <span className="text-lg">{CATEGORY_ICONS[category]}</span>
-        <span className="font-mono text-xs font-bold tracking-wider text-gray-400">
+        <span className="font-mono text-xs font-normal tracking-wider text-body">
           {CATEGORY_LABELS[category]}
         </span>
       </div>
@@ -261,7 +261,7 @@ function ComparisonBar({
 
           return (
             <div key={c.iso} className="flex items-center gap-3">
-              <span className="font-mono text-[10px] text-gray-500 w-8 shrink-0">
+              <span className="font-mono text-[10px] text-body-mid w-8 shrink-0">
                 {c.iso}
               </span>
               <div className="flex-1 relative h-6 bg-white/5 rounded overflow-hidden">
@@ -275,7 +275,7 @@ function ComparisonBar({
                   }}
                 />
                 <span
-                  className="absolute inset-y-0 flex items-center font-mono text-xs font-bold px-2"
+                  className="absolute inset-y-0 flex items-center font-mono text-xs font-normal px-2"
                   style={{
                     left: pct > 30 ? "auto" : `${Math.max(pct, 2)}%`,
                     right: pct > 30 ? `${100 - pct + 2}%` : "auto",
@@ -287,7 +287,7 @@ function ComparisonBar({
               </div>
               {isMax && (
                 <span
-                  className="font-mono text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded"
+                  className="font-mono text-[9px] font-normal tracking-wider px-1.5 py-0.5 rounded"
                   style={{
                     color,
                     background: `${color}15`,
@@ -343,31 +343,31 @@ function EquipmentAccordion({
   if (allItems.length === 0) return null;
 
   return (
-    <div className="border border-white/10 rounded-lg overflow-hidden">
+    <div className="border border-hairline rounded-sm overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2 px-4 py-3 bg-[#111] hover:bg-[#151515] transition-colors"
+        className="w-full flex items-center gap-2 px-4 py-3 bg-canvas-card hover:bg-canvas-soft transition-colors"
       >
         <span
-          className="text-gray-500 text-xs transition-transform"
+          className="text-body-mid text-xs transition-transform"
           style={{ transform: open ? "rotate(90deg)" : "rotate(0deg)" }}
         >
           &#9654;
         </span>
         <span className="text-lg">{CATEGORY_ICONS[category]}</span>
-        <span className="font-mono text-xs font-bold tracking-wider text-gray-300">
+        <span className="font-mono text-xs font-normal tracking-wider text-body">
           {CATEGORY_LABELS[category]}
         </span>
-        <span className="ml-auto font-mono text-[10px] text-gray-600">
+        <span className="ml-auto font-mono text-[10px] text-body-mid">
           {allItems.length} ITEMS
         </span>
       </button>
 
       {open && (
-        <div className="bg-hud-bg border-t border-white/10">
+        <div className="bg-canvas border-t border-hairline">
           {/* Header row */}
-          <div className="flex items-center px-4 py-2 border-b border-white/5">
-            <span className="flex-1 font-mono text-[9px] text-gray-600 uppercase tracking-wider">
+          <div className="flex items-center px-4 py-2 border-b border-hairline">
+            <span className="flex-1 font-mono text-[9px] text-body-mid uppercase tracking-wider">
               Equipment
             </span>
             {countries.map((c, ci) => (
@@ -384,15 +384,15 @@ function EquipmentAccordion({
           {allItems.map((item) => (
             <div
               key={item.name}
-              className="flex items-center px-4 py-1.5 border-b border-white/5 hover:bg-white/[0.02]"
+              className="flex items-center px-4 py-1.5 border-b border-hairline hover:bg-white/[0.02]"
             >
-              <span className="flex-1 font-mono text-[11px] text-gray-400 truncate pr-2">
+              <span className="flex-1 font-mono text-[11px] text-body truncate pr-2">
                 {item.name.replace(/\s*\([^)]*\)\s*$/, "")}
               </span>
               {item.counts.map((count, ci) => (
                 <span
                   key={ci}
-                  className="w-20 text-right font-mono text-xs font-bold"
+                  className="w-20 text-right font-mono text-xs font-normal"
                   style={{
                     color:
                       count > 0
@@ -499,13 +499,13 @@ export default function OrbatPage() {
 
   return (
     <PageWrapper title="ORDER OF BATTLE" subtitle="GLOBAL FORCE COMPARISON AND READINESS ANALYSIS">
-      {overviewLoading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {overviewError && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {overviewError}</div>}
+      {overviewLoading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {overviewError && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {overviewError}</div>}
       <div className="mx-auto max-w-7xl">
         {/* ── Country Selector ─────────────────────────────────── */}
-        <div className="mb-6 rounded-lg border border-white/10 bg-[#111] p-5">
+        <div className="mb-6 rounded-sm border border-hairline bg-canvas-card p-5">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="font-mono text-xs text-gray-500 tracking-wider">
+            <span className="font-mono text-xs text-body-mid tracking-wider">
               SELECT NATIONS (2-4):
             </span>
 
@@ -516,7 +516,7 @@ export default function OrbatPage() {
                 <button
                   key={iso}
                   onClick={() => toggleCountry(iso)}
-                  className="flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs font-bold tracking-wider transition-all"
+                  className="flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs font-normal tracking-wider transition-all"
                   style={{
                     color: COUNTRY_COLORS[ci % COUNTRY_COLORS.length],
                     background: `${COUNTRY_COLORS[ci % COUNTRY_COLORS.length]}15`,
@@ -535,14 +535,14 @@ export default function OrbatPage() {
               <div className="relative">
                 <button
                   onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-1 rounded border border-dashed border-white/20 px-3 py-1.5 font-mono text-xs text-gray-500 hover:border-hud-green/40 hover:text-hud-green transition-colors"
+                  className="flex items-center gap-1 rounded border border-dashed border-white/20 px-3 py-1.5 font-mono text-xs text-body-mid hover:border-accent-breeze/40 hover:text-ink transition-colors"
                 >
                   + ADD NATION
                 </button>
                 {dropdownOpen && (
-                  <div className="absolute top-full left-0 mt-1 w-56 max-h-60 overflow-y-auto rounded-lg border border-white/10 bg-hud-bg shadow-xl z-50">
+                  <div className="absolute top-full left-0 mt-1 w-56 max-h-60 overflow-y-auto rounded-sm border border-hairline bg-canvas z-50">
                     {overviewLoading ? (
-                      <div className="p-3 font-mono text-[10px] text-gray-600">
+                      <div className="p-3 font-mono text-[10px] text-body-mid">
                         LOADING...
                       </div>
                     ) : (
@@ -555,11 +555,11 @@ export default function OrbatPage() {
                               toggleCountry(c.iso_code);
                               setDropdownOpen(false);
                             }}
-                            className="w-full flex items-center gap-2 px-3 py-2 font-mono text-xs text-gray-400 hover:bg-white/5 hover:text-gray-100 transition-colors"
+                            className="w-full flex items-center gap-2 px-3 py-2 font-mono text-xs text-body hover:bg-canvas-soft hover:text-ink transition-colors"
                           >
                             <span>{c.flag}</span>
                             {c.name.toUpperCase()}
-                            <span className="ml-auto text-[10px] text-gray-600">
+                            <span className="ml-auto text-[10px] text-body-mid">
                               {c.iso_code}
                             </span>
                           </button>
@@ -573,14 +573,14 @@ export default function OrbatPage() {
 
           {/* Presets */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] text-gray-600 tracking-wider mr-1">
+            <span className="font-mono text-[10px] text-body-mid tracking-wider mr-1">
               PRESETS:
             </span>
             {PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 onClick={() => applyPreset(preset.codes)}
-                className="rounded border border-white/10 px-2.5 py-1 font-mono text-[10px] text-gray-500 hover:border-hud-cyan/30 hover:text-hud-cyan transition-colors tracking-wider"
+                className="rounded border border-hairline px-2.5 py-1 font-mono text-[10px] text-body-mid hover:border-accent-twilight/30 hover:text-accent-twilight transition-colors tracking-wider"
               >
                 {preset.label}
               </button>
@@ -591,7 +591,7 @@ export default function OrbatPage() {
         {/* ── Loading State ────────────────────────────────────── */}
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <div className="font-mono text-sm text-hud-green animate-pulse tracking-wider">
+            <div className="font-mono text-sm text-ink animate-pulse tracking-wider">
               ANALYZING FORCE COMPOSITION...
             </div>
           </div>
@@ -600,10 +600,10 @@ export default function OrbatPage() {
         {/* ── Placeholder when no selection ────────────────────── */}
         {!loading && selected.length < 2 && (
           <div className="py-20 text-center">
-            <div className="font-mono text-sm text-gray-600 tracking-wider mb-2">
+            <div className="font-mono text-sm text-body-mid tracking-wider mb-2">
               SELECT AT LEAST 2 NATIONS TO COMPARE
             </div>
-            <div className="font-mono text-[10px] text-gray-700 tracking-wider">
+            <div className="font-mono text-[10px] text-body-mid tracking-wider">
               Use presets above for quick comparisons
             </div>
           </div>
@@ -615,8 +615,8 @@ export default function OrbatPage() {
             {/* Top Stats Bar */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Personnel */}
-              <div className="rounded-lg border border-white/10 bg-[#111] p-4">
-                <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider mb-3">
+              <div className="rounded-sm border border-hairline bg-canvas-card p-4">
+                <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider mb-3">
                   Active Personnel
                 </div>
                 <div className="space-y-2">
@@ -629,12 +629,12 @@ export default function OrbatPage() {
                         key={c.iso}
                         className="flex items-center justify-between"
                       >
-                        <span className="font-mono text-xs text-gray-400 flex items-center gap-2">
+                        <span className="font-mono text-xs text-body flex items-center gap-2">
                           <span>{c.flag}</span>
                           {c.iso}
                         </span>
                         <span
-                          className="font-mono text-lg font-bold"
+                          className="font-mono text-lg font-normal"
                           style={{
                             color,
                             textShadow: isWinner
@@ -656,8 +656,8 @@ export default function OrbatPage() {
               </div>
 
               {/* Defense Budget */}
-              <div className="rounded-lg border border-white/10 bg-[#111] p-4">
-                <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider mb-3">
+              <div className="rounded-sm border border-hairline bg-canvas-card p-4">
+                <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider mb-3">
                   Defense Budget
                 </div>
                 <div className="space-y-2">
@@ -670,12 +670,12 @@ export default function OrbatPage() {
                         key={c.iso}
                         className="flex items-center justify-between"
                       >
-                        <span className="font-mono text-xs text-gray-400 flex items-center gap-2">
+                        <span className="font-mono text-xs text-body flex items-center gap-2">
                           <span>{c.flag}</span>
                           {c.iso}
                         </span>
                         <span
-                          className="font-mono text-lg font-bold"
+                          className="font-mono text-lg font-normal"
                           style={{
                             color,
                             textShadow: isWinner
@@ -697,8 +697,8 @@ export default function OrbatPage() {
               </div>
 
               {/* Total Equipment */}
-              <div className="rounded-lg border border-white/10 bg-[#111] p-4">
-                <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider mb-3">
+              <div className="rounded-sm border border-hairline bg-canvas-card p-4">
+                <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider mb-3">
                   Total Equipment
                 </div>
                 <div className="space-y-2">
@@ -715,12 +715,12 @@ export default function OrbatPage() {
                         key={c.iso}
                         className="flex items-center justify-between"
                       >
-                        <span className="font-mono text-xs text-gray-400 flex items-center gap-2">
+                        <span className="font-mono text-xs text-body flex items-center gap-2">
                           <span>{c.flag}</span>
                           {c.iso}
                         </span>
                         <span
-                          className="font-mono text-lg font-bold"
+                          className="font-mono text-lg font-normal"
                           style={{
                             color,
                             textShadow: isWinner
@@ -753,7 +753,7 @@ export default function OrbatPage() {
                         COUNTRY_COLORS[ci % COUNTRY_COLORS.length],
                     }}
                   />
-                  <span className="font-mono text-xs text-gray-400">
+                  <span className="font-mono text-xs text-body">
                     {c.flag} {c.name}
                   </span>
                 </div>
@@ -763,16 +763,16 @@ export default function OrbatPage() {
             {/* Radar Chart + Advantages Panel */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Radar Chart */}
-              <div className="rounded-lg border border-white/10 bg-[#111] p-5">
-                <div className="font-mono text-xs font-bold tracking-wider text-gray-400 mb-4">
+              <div className="rounded-sm border border-hairline bg-canvas-card p-5">
+                <div className="font-mono text-xs font-normal tracking-wider text-body mb-4">
                   CAPABILITY MATRIX
                 </div>
                 <RadarChart countries={countries} />
               </div>
 
               {/* Advantages Panel */}
-              <div className="rounded-lg border border-white/10 bg-[#111] p-5">
-                <div className="font-mono text-xs font-bold tracking-wider text-gray-400 mb-4">
+              <div className="rounded-sm border border-hairline bg-canvas-card p-5">
+                <div className="font-mono text-xs font-normal tracking-wider text-body mb-4">
                   STRATEGIC ADVANTAGES
                 </div>
                 <div className="space-y-4 max-h-[340px] overflow-y-auto">
@@ -785,7 +785,7 @@ export default function OrbatPage() {
 
                     return (
                       <div key={key}>
-                        <div className="font-mono text-[10px] text-gray-500 tracking-wider mb-1.5">
+                        <div className="font-mono text-[10px] text-body-mid tracking-wider mb-1.5">
                           {countryA.flag} {countryA.name} vs {countryB.flag}{" "}
                           {countryB.name}
                         </div>
@@ -793,7 +793,7 @@ export default function OrbatPage() {
                           {advList.map((adv, i) => (
                             <li
                               key={i}
-                              className="font-mono text-[11px] text-gray-400 pl-3 relative before:content-[''] before:absolute before:left-0 before:top-[7px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-hud-green/50"
+                              className="font-mono text-[11px] text-body pl-3 relative before:content-[''] before:absolute before:left-0 before:top-[7px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-accent-breeze/50"
                             >
                               {adv}
                             </li>
@@ -808,8 +808,8 @@ export default function OrbatPage() {
 
             {/* Category Comparison Bars */}
             <div>
-              <div className="font-mono text-xs font-bold tracking-wider text-gray-400 mb-4 flex items-center gap-2">
-                <span className="w-4 h-px bg-hud-green/40" />
+              <div className="font-mono text-xs font-normal tracking-wider text-body mb-4 flex items-center gap-2">
+                <span className="w-4 h-px bg-accent-breeze/40" />
                 CATEGORY BREAKDOWN
                 <span className="flex-1 h-px bg-white/5" />
               </div>
@@ -826,8 +826,8 @@ export default function OrbatPage() {
 
             {/* Equipment Detail Accordion */}
             <div>
-              <div className="font-mono text-xs font-bold tracking-wider text-gray-400 mb-4 flex items-center gap-2">
-                <span className="w-4 h-px bg-hud-amber/40" />
+              <div className="font-mono text-xs font-normal tracking-wider text-body mb-4 flex items-center gap-2">
+                <span className="w-4 h-px bg-accent-sunset/40" />
                 EQUIPMENT DETAIL
                 <span className="flex-1 h-px bg-white/5" />
               </div>
@@ -843,8 +843,8 @@ export default function OrbatPage() {
             </div>
 
             {/* Classification footer */}
-            <div className="border-t border-white/5 pt-4 mt-8">
-              <div className="font-mono text-[9px] text-gray-700 tracking-wider text-center">
+            <div className="border-t border-hairline pt-4 mt-8">
+              <div className="font-mono text-[9px] text-body-mid tracking-wider text-center">
                 CLASSIFICATION: UNCLASSIFIED // FOR SIMULATION PURPOSES ONLY //
                 DATA SOURCES: IISS MILITARY BALANCE, SIPRI
               </div>

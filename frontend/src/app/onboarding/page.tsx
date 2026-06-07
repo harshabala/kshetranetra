@@ -1,17 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { getLLMSettings } from '@/lib/api';
 import PageWrapper from '@/components/PageWrapper';
+import { Button, Card, CardContent, Eyebrow, SectionHeader } from '@/components/ui';
 
 const STEPS = ['Account', 'Engine check', 'Launch tutorial'] as const;
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, continueAsGuest, devGuestMode } = useAuth();
   const [step, setStep] = useState(0);
   const [engineReady, setEngineReady] = useState<boolean | null>(null);
 
@@ -36,13 +36,7 @@ export default function OnboardingPage() {
           {STEPS.map((label, i) => (
             <div
               key={label}
-              className={`flex-1 text-center py-2 rounded font-mono text-[9px] tracking-widest border ${
-                i === step
-                  ? 'border-[#c9983a] bg-[#c9983a]/10 text-[#c9983a]'
-                  : i < step
-                    ? 'border-hud-green/30 text-hud-green'
-                    : 'border-white/10 text-white/30'
-              }`}
+              className={`flex-1 rounded-sm border py-2 text-center font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm ${i === step ? 'border-ink bg-canvas-soft text-accent-sunset' : i < step ? 'border-hairline text-ink' : 'border-hairline text-body-mid'}`}
             >
               {i + 1}. {label}
             </div>
@@ -50,75 +44,93 @@ export default function OnboardingPage() {
         </div>
 
         {step === 0 && (
-          <div className="hud-panel p-6 rounded-2xl space-y-4">
-            <h2 className="text-lg text-white font-semibold">Secure account</h2>
-            <p className="text-sm text-white/60">
-              War Room and simulations require JWT authentication. All runs are tenant-scoped.
-            </p>
-            {isAuthenticated ? (
-              <p className="text-hud-green font-mono text-xs">✓ Signed in</p>
-            ) : (
-              <div className="flex gap-3">
-                <Link href="/login?next=/onboarding" className="px-4 py-2 border border-[#c9983a]/50 text-[#c9983a] text-xs rounded">
-                  SIGN IN
-                </Link>
-                <Link href="/register?next=/onboarding" className="px-4 py-2 border border-white/20 text-xs rounded">
-                  REGISTER
-                </Link>
-              </div>
-            )}
-            <button
-              type="button"
-              disabled={!isAuthenticated}
-              onClick={() => setStep(1)}
-              className="px-6 py-2 bg-white text-black rounded-full text-xs font-semibold disabled:opacity-40"
-            >
-              CONTINUE
-            </button>
-          </div>
+          <Card padding="xl">
+            <SectionHeader
+              title="Secure account"
+              subtitle="War Room and simulations require JWT authentication. All runs are tenant-scoped."
+              titleClassName="font-sans text-display-xs font-normal text-ink"
+              subtitleClassName="font-sans text-body-sm text-body-mid mt-2"
+            />
+            <CardContent className="mt-6 space-y-4">
+              {isAuthenticated ? (
+                <Eyebrow className="text-caption-mono-sm text-accent-breeze">✓ Signed in</Eyebrow>
+              ) : (
+                <div className="flex flex-wrap gap-3">
+                  <Button href="/login?next=/onboarding" variant="outline">
+                    Sign in
+                  </Button>
+                  <Button href="/register?next=/onboarding" variant="outline">
+                    Register
+                  </Button>
+                  {devGuestMode && (
+                    <Button type="button" variant="outline" onClick={() => continueAsGuest()}>
+                      Continue as guest
+                    </Button>
+                  )}
+                </div>
+              )}
+              <Button type="button" disabled={!isAuthenticated} onClick={() => setStep(1)}>
+                Continue
+              </Button>
+            </CardContent>
+          </Card>
         )}
 
         {step === 1 && (
-          <div className="hud-panel p-6 rounded-2xl space-y-4">
-            <h2 className="text-lg text-white font-semibold">Simulation engine</h2>
-            {engineReady === null && (
-              <p className="font-mono text-xs text-[#c9983a] animate-pulse">Checking LLM configuration…</p>
-            )}
-            {engineReady === true && (
-              <p className="text-hud-green font-mono text-xs">✓ API key configured — ready for live runs</p>
-            )}
-            {engineReady === false && (
-              <>
-                <p className="text-sm text-white/60">
-                  Engine not configured. You can still explore intel pages; live enrichment may fail until a key is set.
-                </p>
-                <Link href="/settings/llm" className="inline-block text-[#c9983a] text-xs underline">
-                  Configure in-app →
-                </Link>
-              </>
-            )}
-            <button type="button" onClick={() => setStep(2)} className="px-6 py-2 bg-white text-black rounded-full text-xs font-semibold">
-              CONTINUE
-            </button>
-          </div>
+          <Card padding="xl">
+            <SectionHeader
+              title="Simulation engine"
+              titleClassName="font-sans text-display-xs font-normal text-ink"
+            />
+            <CardContent className="mt-6 space-y-4">
+              {engineReady === null && (
+                <Eyebrow className="animate-pulse text-caption-mono-sm text-accent-sunset">
+                  Checking LLM configuration…
+                </Eyebrow>
+              )}
+              {engineReady === true && (
+                <Eyebrow className="text-caption-mono-sm text-accent-breeze">
+                  ✓ API key configured — ready for live runs
+                </Eyebrow>
+              )}
+              {engineReady === false && (
+                <>
+                  <p className="text-body-sm text-body-mid">
+                    Engine not configured. You can still explore intel pages; live enrichment may fail until a key is set.
+                  </p>
+                  <Button href="/settings/llm" variant="outline-sm">
+                    Configure in-app →
+                  </Button>
+                </>
+              )}
+              <Button type="button" onClick={() => setStep(2)}>
+                Continue
+              </Button>
+            </CardContent>
+          </Card>
         )}
 
         {step === 2 && (
-          <div className="hud-panel p-6 rounded-2xl space-y-4">
-            <h2 className="text-lg text-white font-semibold">Launch tutorial</h2>
-            <p className="text-sm text-white/60">
-              Open War Room with a sample prompt. Target: first successful simulation within one session (track time-to-success in your notes).
-            </p>
-            <Link
-              href="/war-room"
-              className="inline-block px-8 py-3 bg-[#c9983a] text-black rounded-full text-sm font-semibold tracking-widest"
-            >
-              OPEN WAR ROOM
-            </Link>
-            <button type="button" onClick={complete} className="block text-xs text-white/40 underline mt-4">
-              Mark onboarding complete
-            </button>
-          </div>
+          <Card padding="xl">
+            <SectionHeader
+              title="Launch tutorial"
+              subtitle="Open War Room with a sample prompt. Target: first successful simulation within one session (track time-to-success in your notes)."
+              titleClassName="font-sans text-display-xs font-normal text-ink"
+              subtitleClassName="font-sans text-body-sm text-body-mid mt-2"
+            />
+            <CardContent className="mt-6 space-y-4">
+              <Button variant="primary" href="/war-room">
+                Open War Room
+              </Button>
+              <button
+                type="button"
+                onClick={complete}
+                className="block text-body-sm text-body-mid underline"
+              >
+                Mark onboarding complete
+              </button>
+            </CardContent>
+          </Card>
         )}
       </div>
     </PageWrapper>

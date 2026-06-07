@@ -20,37 +20,37 @@ export default function CalculatorPage() {
 
   return (
     <PageWrapper title="STRATEGIC FORCE CALCULATOR" subtitle="TACTICAL OPERATIONS AND COMBAT POWER MODELING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">INITIALIZING_COMPUTE_NODE...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4">INITIALIZING_COMPUTE_NODE...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         <div className="xl:col-span-2 space-y-8">
-          <div className="bg-[#111] p-4 border border-white/5 rounded-lg">
-            <h3 className="text-[10px] font-black text-white/30 uppercase mb-4 py-1 px-2 border-l-2 border-hud-cyan bg-hud-cyan/5 tracking-widest">Primary Comparison: NATO vs CSTO (Simulated)</h3>
+          <div className="bg-canvas-card p-4 border border-hairline rounded-sm">
+            <h3 className="text-[10px] font-normal text-body-mid uppercase mb-4 py-1 px-2 border-l-2 border-accent-twilight bg-accent-twilight/5 tracking-caption-mono-sm">Primary Comparison: NATO vs CSTO (Simulated)</h3>
             <StrategicCalculator />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-             <div className="p-6 bg-[#111] border border-white/5 rounded-lg flex flex-col justify-center">
-                <span className="text-[10px] text-white/30 uppercase font-black tracking-widest mb-1">NATO Combined Force (Active)</span>
-                <span className="text-2xl font-black text-hud-cyan">{data?.nato_personnel || FALLBACK_DATA.nato_personnel}</span>
+             <div className="p-6 bg-canvas-card border border-hairline rounded-sm flex flex-col justify-center">
+                <span className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm mb-1">NATO Combined Force (Active)</span>
+                <span className="text-2xl font-normal text-accent-twilight">{data?.nato_personnel || FALLBACK_DATA.nato_personnel}</span>
              </div>
-             <div className="p-6 bg-[#111] border border-white/5 rounded-lg flex flex-col justify-center">
-                <span className="text-[10px] text-white/30 uppercase font-black tracking-widest mb-1">CSTO Combined Force (Active)</span>
-                <span className="text-2xl font-black text-hud-red">{data?.csto_personnel || FALLBACK_DATA.csto_personnel}</span>
+             <div className="p-6 bg-canvas-card border border-hairline rounded-sm flex flex-col justify-center">
+                <span className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm mb-1">CSTO Combined Force (Active)</span>
+                <span className="text-2xl font-normal text-hostile">{data?.csto_personnel || FALLBACK_DATA.csto_personnel}</span>
              </div>
           </div>
         </div>
 
         <div className="space-y-6">
-          <h3 className="text-[10px] font-black text-white/30 uppercase flex items-center gap-2 tracking-widest">
-            <span className="w-1.5 h-3 bg-hud-green" /> Strategic Advisor Interface
+          <h3 className="text-[10px] font-normal text-body-mid uppercase flex items-center gap-2 tracking-caption-mono-sm">
+            <span className="w-1.5 h-3 bg-accent-breeze" /> Strategic Advisor Interface
           </h3>
           <AIAdvisor />
-          <div className="p-5 bg-[#111] border border-white/5 rounded-lg text-[10px] text-white/40 leading-relaxed uppercase font-mono">
-            <span className="text-hud-green font-black mr-2">ADVISOR_LOG:</span> 
+          <div className="p-5 bg-canvas-card border border-hairline rounded-sm text-[10px] text-body-mid leading-relaxed uppercase font-mono">
+            <span className="text-ink font-normal mr-2">ADVISOR_LOG:</span> 
             {data?.advisor_info || FALLBACK_DATA.advisor_info}
-            <div className="mt-3 pt-3 border-t border-white/5 text-[9px] text-white/20">
+            <div className="mt-3 pt-3 border-t border-hairline text-[9px] text-ink/20">
               STABILITY: 98.4% | NODE: TRIDENT_V4
             </div>
           </div>

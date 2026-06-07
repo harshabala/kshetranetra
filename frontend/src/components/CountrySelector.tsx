@@ -71,11 +71,11 @@ export default function CountrySelector({
 
   return (
     <div className="relative font-mono uppercase">
-      {label && <div className="text-[10px] text-gray-500 font-bold mb-1.5 ml-1">{label}</div>}
+      {label && <div className="text-[10px] text-body-mid font-normal mb-1.5 ml-1">{label}</div>}
       
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full bg-[#111] border border-white/20 text-gray-300 px-3 py-2 text-xs flex justify-between items-center hover:bg-[#1a1a1a] transition-colors"
+        className="w-full bg-canvas-card border border-white/20 text-body px-3 py-2 text-xs flex justify-between items-center hover:bg-canvas-card transition-colors"
       >
         <span>
           {multiple 
@@ -83,15 +83,15 @@ export default function CountrySelector({
             : (selected ? COUNTRIES.find(c => c.code === selected)?.name : "SELECT COUNTRY")
           }
         </span>
-        <span className="text-[#00ff41]">{isOpen ? '▲' : '▼'}</span>
+        <span className="text-accent-breeze">{isOpen ? '▲' : '▼'}</span>
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 w-full bg-[#111] border border-[#00ff41]/30 shadow-2xl p-2">
+        <div className="absolute z-50 mt-1 w-full bg-canvas-card border border-hairline/30 p-2">
           <input
             type="text"
             placeholder="FILTER NODES..."
-            className="w-full bg-black/40 border border-white/10 px-2 py-1.5 text-[10px] text-[#00ff41] focus:outline-none mb-2"
+            className="w-full bg-canvas-soft/40 border border-hairline px-2 py-1.5 text-[10px] text-accent-breeze focus:outline-none mb-2"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             autoFocus
@@ -101,9 +101,7 @@ export default function CountrySelector({
               <div
                 key={c.code}
                 onClick={() => handleToggle(c.code)}
-                className={`flex items-center gap-3 px-2 py-1.5 text-[10px] cursor-pointer hover:bg-white/5 transition-colors ${
-                  isSelected(c.code) ? 'text-[#00ff41] bg-[#00ff41]/5' : 'text-gray-400'
-                }`}
+                className={`flex items-center gap-3 px-2 py-1.5 text-[10px] cursor-pointer hover:bg-canvas-soft transition-colors ${ isSelected(c.code) ? 'text-accent-breeze bg-accent-breeze/5' : 'text-body' }`}
               >
                 <span className="text-xs">{c.flag}</span>
                 <span className="flex-1">{c.name}</span>

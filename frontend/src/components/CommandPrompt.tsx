@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Button, Card, CardContent, CardDescription, CardHeader, Eyebrow } from "@/components/ui";
+import { knClasses } from "@/lib/design-tokens";
 
 interface CommandPromptProps {
   onSubmit: (prompt: string) => void;
@@ -24,59 +26,58 @@ export default function CommandPrompt({ onSubmit, isLoading }: CommandPromptProp
   };
 
   return (
-    <div className="hud-panel scanlines rounded-[28px] px-5 py-5 md:px-7 md:py-6">
-      <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <div>
-          <p className="hud-kicker text-kn-info/80">Scenario Ingress</p>
-          <p className="mt-2 text-sm text-gray-400">
-            Describe the trigger, actors, and theater. The engine will parse, enrich, and brief automatically.
-          </p>
-        </div>
-        <div className="hidden rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 text-[10px] font-mono tracking-[0.28em] text-kn-friendly md:block">
-          LIVE ANALYSIS
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} className="mt-5">
-        <div className="relative overflow-hidden rounded-[22px] border border-kn-info/20 bg-white/[0.03]">
-          <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-kn-info/10 to-transparent" />
-          <div className="relative flex items-start gap-4 px-5 py-4">
-            <span className="mt-1 text-kn-info font-mono text-lg">▶</span>
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="Describe a geopolitical scenario to simulate..."
-              className="min-h-[92px] flex-1 resize-none bg-transparent text-sm leading-7 text-gray-100 placeholder:text-gray-600 outline-none"
-              disabled={isLoading}
-            />
-            <div className="hidden flex-col items-end gap-3 lg:flex">
-              <kbd className="rounded border border-gray-800 bg-black/30 px-2 py-1 font-mono text-[10px] text-gray-500">
-                ENTER
-              </kbd>
-              <button
-                type="submit"
-                disabled={isLoading || !prompt.trim()}
-                className="rounded-full border border-kn-friendly/40 bg-kn-friendly/10 px-5 py-2 text-[11px] font-mono tracking-[0.22em] text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-gray-800 disabled:bg-transparent disabled:text-gray-700"
-              >
-                EXECUTE
-              </button>
-            </div>
+    <Card padding="lg">
+      <CardHeader className="border-b border-hairline pb-4 mb-0">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <Eyebrow className="text-accent-twilight">Scenario ingress</Eyebrow>
+            <CardDescription className="mt-2 text-body">
+              Describe the trigger, actors, and theater. The engine will parse, enrich, and brief automatically.
+            </CardDescription>
+          </div>
+          <div className="hidden rounded-pill border border-hairline bg-canvas-soft px-3 py-1 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-accent-breeze md:block">
+            Live analysis
           </div>
         </div>
-      </form>
+      </CardHeader>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        {samplePrompts.map((example) => (
-          <button
-            key={example}
-            type="button"
-            onClick={() => setPrompt(example)}
-            className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-mono tracking-[0.15em] text-gray-400 transition hover:border-kn-info/30 hover:text-kn-info"
-          >
-            {example}
-          </button>
-        ))}
-      </div>
-    </div>
+      <CardContent className="mt-5">
+        <form onSubmit={handleSubmit}>
+          <div className="rounded-sm border border-hairline bg-canvas-soft">
+            <div className="flex items-start gap-4 px-5 py-4">
+              <span className="mt-1 font-mono text-body-lg text-accent-twilight">▶</span>
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="Describe a geopolitical scenario to simulate..."
+                className={`${knClasses.input} min-h-[92px] flex-1 resize-none border-0 bg-transparent px-0 py-0 focus:border-0`}
+                disabled={isLoading}
+              />
+              <div className="hidden flex-col items-end gap-3 lg:flex">
+                <kbd className="rounded-sm border border-hairline bg-canvas-soft px-2 py-1 font-mono text-caption-mono-sm text-body-mid">
+                  Enter
+                </kbd>
+                <Button type="submit" variant="primary" disabled={isLoading || !prompt.trim()}>
+                  Execute
+                </Button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {samplePrompts.map((example) => (
+            <Button
+              key={example}
+              type="button"
+              variant="outline-sm"
+              onClick={() => setPrompt(example)}
+            >
+              {example}
+            </Button>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

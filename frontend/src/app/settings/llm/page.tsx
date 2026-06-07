@@ -65,79 +65,84 @@ function isProviderOption(value: string): value is ProviderOption {
   return PROVIDER_OPTIONS.some((option) => option.id === value);
 }
 
+const FALLBACK_LLM: LLMSettings = {
+  provider: 'gemini',
+  model: 'gemini-2.0-flash',
+  api_key_set: false,
+  engine_ready: false,
+};
+
 export default function LLMSettingsPage() {
   const { data, loading, apiError, isDemoData } = useApiData<LLMSettings>('/api/settings/llm');
-  const [selectedProvider, setSelectedProvider] = useState<ProviderOption>('anthropic');
+  const [selectedProvider, setSelectedProvider] = useState<ProviderOption>('gemini');
+  const displayData = data ?? (!loading ? FALLBACK_LLM : null);
 
   const activeProvider = useMemo(() => {
-    if (data?.provider && isProviderOption(data.provider)) {
-      return data.provider;
+    if (displayData?.provider && isProviderOption(displayData.provider)) {
+      return displayData.provider;
     }
     return selectedProvider;
-  }, [data?.provider, selectedProvider]);
+  }, [displayData?.provider, selectedProvider]);
 
   const providerConfig =
     PROVIDER_OPTIONS.find((option) => option.id === activeProvider) ?? PROVIDER_OPTIONS[0];
 
-  const ready = data?.engine_ready ?? data?.api_key_set ?? false;
-  const reachable = data?.reachable;
+  const ready = displayData?.engine_ready ?? displayData?.api_key_set ?? false;
+  const reachable = displayData?.reachable;
   const showReachableDot = reachable !== undefined;
+  const hideAuthBanner = apiError?.code === 'AUTH_REQUIRED';
 
   return (
     <PageWrapper title="Simulation Engine" subtitle="LLM provider configuration for live runs" isDemoData={isDemoData}>
-      <ApiErrorBanner error={apiError} />
+      {!hideAuthBanner && <ApiErrorBanner error={apiError} />}
       {loading && (
-        <div className="font-mono text-[11px] text-[#c9983a] animate-pulse">CHECKING ENGINE STATUS…</div>
+        <div className="font-mono text-[11px] text-accent-sunset animate-pulse">CHECKING ENGINE STATUS…</div>
       )}
-      {!loading && data && (
+      {!loading && displayData && (
         <div className="max-w-2xl space-y-6">
           <div
-            className={`hud-panel p-6 rounded-2xl border-l-4 ${
-              ready ? 'border-l-hud-green' : 'border-l-[#c9983a]'
-            }`}
+            className={`hud-panel p-6 rounded-sm border-l-4 ${ ready ? 'border-l-accent-breeze' : 'border-l-ink' }`}
           >
-            <div className="font-mono text-[10px] tracking-[0.28em] text-[#c9983a] mb-2">STATUS</div>
+            <div className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="text-2xl font-semibold text-white">
+              <div className="text-2xl font-normal text-ink">
                 {ready ? 'ENGINE READY' : 'API KEY REQUIRED'}
               </div>
               {showReachableDot && (
                 <span
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[10px] font-mono tracking-widest text-white/70"
-                  title={data.reachable_error ?? (reachable ? 'Provider reachable' : 'Provider unreachable')}
+                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft/30 px-3 py-1 text-[10px] font-mono tracking-caption-mono-sm text-ink/70"
+                  title={displayData.reachable_error ?? (reachable ? 'Provider reachable' : 'Provider unreachable')}
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      reachable ? 'bg-hud-green shadow-[0_0_8px_rgba(0,255,65,0.6)]' : 'bg-hud-amber'
-                    }`}
+                    className={`h-2 w-2 rounded-full ${ reachable ? 'bg-accent-breeze' : 'bg-accent-sunset' }`}
                     aria-hidden
                   />
                   {reachable ? 'PROVIDER REACHABLE' : 'PROVIDER UNREACHABLE'}
                 </span>
               )}
             </div>
-            <p className="mt-2 text-sm text-white/60">
-              Provider: <span className="text-[#e8b84b]">{data.provider}</span> · Model:{' '}
-              <span className="text-[#e8b84b]">{data.model}</span>
+            <p className="mt-2 text-sm text-ink/60">
+              Provider: <span className="text-accent-sunset-soft">{displayData.provider}</span> · Model:{' '}
+              <span className="text-accent-sunset-soft">{displayData.model}</span>
             </p>
-            {showReachableDot && !reachable && data.reachable_error && (
-              <p className="mt-2 text-xs font-mono text-hud-amber/90">{data.reachable_error}</p>
+            {showReachableDot && !reachable && displayData.reachable_error && (
+              <p className="mt-2 text-xs font-mono text-accent-sunset/90">{displayData.reachable_error}</p>
             )}
           </div>
 
-          <div className="hud-panel p-6 rounded-2xl space-y-4 text-sm text-[#ddd5c0]/80">
-            <h2 className="font-mono text-[10px] tracking-[0.28em] text-[#c9983a]">CONFIGURE VIA ENVIRONMENT</h2>
+          <div className="hud-panel p-6 rounded-sm space-y-4 text-sm text-body/80">
+            <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">CONFIGURE VIA ENVIRONMENT</h2>
             <p>
-              Set these in <code className="text-[#c9983a]">docker-compose.yml</code> or backend{' '}
-              <code className="text-[#c9983a]">.env</code>:
+              Set these in <code className="text-accent-sunset">docker-compose.yml</code> or backend{' '}
+              <code className="text-accent-sunset">.env</code>:
             </p>
 
             <label className="block space-y-2">
-              <span className="font-mono text-[10px] tracking-[0.2em] text-white/50">PROVIDER TEMPLATE</span>
+              <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">PROVIDER TEMPLATE</span>
               <select
                 value={activeProvider}
                 onChange={(event) => setSelectedProvider(event.target.value as ProviderOption)}
-                className="w-full rounded border border-white/10 bg-black/50 px-3 py-2 font-mono text-xs text-white focus:border-[#c9983a]/50 focus:outline-none"
+                className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus:outline-none"
               >
                 {PROVIDER_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -147,7 +152,7 @@ export default function LLMSettingsPage() {
               </select>
             </label>
 
-            <pre className="bg-black/50 border border-white/10 p-4 rounded text-xs text-hud-green overflow-x-auto">
+            <pre className="bg-canvas-soft/50 border border-hairline p-4 rounded text-xs text-ink overflow-x-auto">
               {providerConfig.envBlock}
             </pre>
 
@@ -157,7 +162,7 @@ export default function LLMSettingsPage() {
             <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/war-room"
-                className="px-4 py-2 rounded border border-[#c9983a]/50 text-[#c9983a] text-xs font-mono tracking-widest hover:bg-[#c9983a]/10"
+                className="px-4 py-2 rounded border border-white/25 text-accent-sunset text-xs font-mono tracking-caption-mono-sm hover:bg-canvas-soft"
               >
                 OPEN WAR ROOM
               </Link>
@@ -166,7 +171,7 @@ export default function LLMSettingsPage() {
                   href={providerConfig.keyLink.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded border border-hud-cyan/40 text-hud-cyan text-xs font-mono tracking-widest hover:bg-hud-cyan/10"
+                  className="px-4 py-2 rounded border border-accent-twilight/40 text-accent-twilight text-xs font-mono tracking-caption-mono-sm hover:bg-accent-twilight/10"
                 >
                   {providerConfig.keyLink.label}
                 </a>
@@ -175,14 +180,14 @@ export default function LLMSettingsPage() {
                 href="https://github.com/BerriAI/litellm"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 rounded border border-white/20 text-white/60 text-xs font-mono hover:bg-white/5"
+                className="px-4 py-2 rounded border border-white/20 text-ink/60 text-xs font-mono hover:bg-canvas-soft"
               >
                 LITELLM DOCS
               </a>
             </div>
           </div>
 
-          <p className="text-[10px] text-white/40 font-mono">
+          <p className="text-[10px] text-body-mid font-mono">
             Full guide: <code>docs/LLM_SETUP.md</code> in the repository (not served by Next.js).
           </p>
         </div>

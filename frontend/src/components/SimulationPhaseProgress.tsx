@@ -23,8 +23,8 @@ export default function SimulationPhaseProgress({
   const activeIdx = idx >= 0 ? idx : 0;
 
   return (
-    <div className="hud-panel rounded-2xl p-4 border border-[#c9983a]/20 mb-4">
-      <div className="font-mono text-[9px] tracking-[0.3em] text-[#c9983a] mb-3">SIMULATION PIPELINE</div>
+    <div className="hud-panel rounded-sm p-4 border border-hairline mb-4">
+      <div className="font-mono text-[9px] tracking-caption-mono-sm text-accent-sunset mb-3">SIMULATION PIPELINE</div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {PHASES.map((p, i) => {
           const done = i < activeIdx;
@@ -32,29 +32,23 @@ export default function SimulationPhaseProgress({
           return (
             <div
               key={p.key}
-              className={`px-3 py-2 rounded-lg border text-left transition ${
-                active
-                  ? 'border-[#c9983a] bg-[#c9983a]/10'
-                  : done
-                    ? 'border-[#00ff41]/30 bg-[#00ff41]/5'
-                    : 'border-white/10 bg-black/30 opacity-50'
-              }`}
+              className={`px-3 py-2 rounded-sm border text-left transition ${ active ? 'border-ink bg-canvas-soft' : done ? 'border-hairline/30 bg-accent-breeze/5' : 'border-hairline bg-canvas-soft/30 opacity-50' }`}
             >
-              <div className={`text-[10px] font-mono tracking-widest ${active ? 'text-[#c9983a]' : done ? 'text-[#00ff41]' : 'text-white/40'}`}>
+              <div className={`text-[10px] font-mono tracking-caption-mono-sm ${active ? 'text-accent-sunset' : done ? 'text-accent-breeze' : 'text-body-mid'}`}>
                 {p.label}
               </div>
-              <div className="text-[9px] text-white/50 mt-0.5">{p.desc}</div>
+              <div className="text-[9px] text-body-mid mt-0.5">{p.desc}</div>
             </div>
           );
         })}
       </div>
       {phase === 'enriching' && enrichmentStep != null && enrichmentStep > 0 && (
-        <div className="mt-3 font-mono text-[10px] text-white/50">
+        <div className="mt-3 font-mono text-[10px] text-body-mid">
           Enrichment step {enrichmentStep} in progress…
         </div>
       )}
       {phase === 'simulating' && (
-        <div className="mt-3 font-mono text-[10px] text-white/50">
+        <div className="mt-3 font-mono text-[10px] text-body-mid">
           Live events: {eventCount ?? 0} • WebSocket stream active
         </div>
       )}

@@ -31,7 +31,7 @@ export default function InfoWarPage() {
     <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
       {isDemoData && <div className="mb-4"><DemoDataBadge /></div>}
       <ApiErrorBanner error={apiError} />
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
       <h1 style={{ color: '#ff8800', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>INFORMATION WARFARE CENTER</h1>
       <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>State-sponsored disinformation, PSYOPs, and influence operations</p>
 

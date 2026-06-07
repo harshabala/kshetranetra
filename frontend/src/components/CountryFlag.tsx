@@ -38,12 +38,12 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({ code, size = 'md' }) =
   };
 
   if (!emoji) {
-    return <span className={`font-mono font-bold text-cyan-500 ${sizeClasses[size]}`}>{code}</span>;
+    return <span className={`font-mono font-normal text-accent-breeze ${sizeClasses[size]}`}>{code}</span>;
   }
 
   return (
     <span 
-      className={`${sizeClasses[size]} drop-shadow-md`} 
+      className={`${sizeClasses[size]} drop-`} 
       title={code}
       role="img" 
       aria-label={`${code} flag`}

@@ -147,23 +147,23 @@ export default function SystemHealthPage() {
     <PageWrapper title="System Health" subtitle="Backend, database, engine, ingestion">
       <EnvSetupWizard checks={envChecks} />
       {user?.role === 'admin' && (
-        <div className="mb-6 hud-panel rounded-2xl border border-hud-cyan/20 p-5 max-w-4xl">
-          <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">ADMIN</div>
-          <p className="text-xs text-white/50 mb-4">
+        <div className="mb-6 hud-panel rounded-sm border border-accent-twilight/20 p-5 max-w-4xl">
+          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-2">ADMIN</div>
+          <p className="text-xs text-body-mid mb-4">
             Re-run domain seed loaders for nuclear, sanctions, bases, exercises, treaties, and force profiles.
           </p>
           <button
             type="button"
             onClick={handleReseedDomains}
             disabled={reseeding}
-            className="px-4 py-2.5 bg-hud-cyan/10 border border-hud-cyan/30 text-hud-cyan text-[10px] font-black uppercase tracking-widest hover:bg-hud-cyan/20 transition-all font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 bg-accent-twilight/10 border border-accent-twilight/30 text-accent-twilight text-[10px] font-normal uppercase tracking-caption-mono-sm hover:bg-accent-twilight/20 transition-all font-mono disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {reseeding ? 'Reseeding…' : 'Reseed Domain Data'}
           </button>
         </div>
       )}
       {user?.role === 'admin' && (
-        <div className="mb-6 hud-panel rounded-2xl border border-white/10 max-w-4xl overflow-hidden">
+        <div className="mb-6 hud-panel rounded-sm border border-hairline max-w-4xl overflow-hidden">
           <button
             type="button"
             onClick={() => setLogsExpanded((expanded) => !expanded)}
@@ -171,17 +171,17 @@ export default function SystemHealthPage() {
             aria-expanded={logsExpanded}
           >
             <div>
-              <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-1">LIVE LOG</div>
-              <div className="text-sm text-white/80">Backend log tail (admin only)</div>
+              <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-1">LIVE LOG</div>
+              <div className="text-sm text-ink/80">Backend log tail (admin only)</div>
             </div>
             <div className="flex items-center gap-3">
               {logsExpanded && (
-                <span className="font-mono text-[9px] tracking-widest text-hud-cyan/80">
+                <span className="font-mono text-[9px] tracking-caption-mono-sm text-accent-twilight/80">
                   {logsLoading ? 'POLLING…' : 'EVERY 5S'}
                 </span>
               )}
               <span
-                className="font-mono text-xs text-[#c9983a] transition-transform"
+                className="font-mono text-xs text-accent-sunset transition-transform"
                 style={{ transform: logsExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
                 aria-hidden
               >
@@ -191,15 +191,15 @@ export default function SystemHealthPage() {
           </button>
 
           {logsExpanded && (
-            <div className="border-t border-white/10 px-5 py-4">
+            <div className="border-t border-hairline px-5 py-4">
               {logsError && (
-                <div className="mb-3 text-[#b84444] font-mono text-xs border border-[#b84444]/30 p-3 rounded">
+                <div className="mb-3 text-hostile font-mono text-xs border border-hostile/30 p-3 rounded">
                   {logsError}
                 </div>
               )}
-              <div className="max-h-72 overflow-y-auto rounded border border-white/10 bg-black/50 p-3 font-mono text-[10px] leading-relaxed text-hud-green/90">
+              <div className="max-h-72 overflow-y-auto rounded border border-hairline bg-canvas-soft/50 p-3 font-mono text-[10px] leading-relaxed text-ink/90">
                 {logLines.length === 0 ? (
-                  <p className="text-white/40">No log lines in buffer yet.</p>
+                  <p className="text-body-mid">No log lines in buffer yet.</p>
                 ) : (
                   <ul className="space-y-1">
                     {logLines.map((line, index) => (
@@ -215,51 +215,51 @@ export default function SystemHealthPage() {
         </div>
       )}
       {error && (
-        <div className="mb-4 text-[#b84444] font-mono text-xs border border-[#b84444]/30 p-3 rounded">
+        <div className="mb-4 text-hostile font-mono text-xs border border-hostile/30 p-3 rounded">
           {error}
         </div>
       )}
       <div className="grid md:grid-cols-2 gap-4 max-w-4xl pb-16">
-        <div className="hud-panel p-5 rounded-2xl">
-          <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">API</div>
-          <div className={`text-xl font-bold ${health?.status === 'online' ? 'text-hud-green' : 'text-hud-amber'}`}>
+        <div className="hud-panel p-5 rounded-sm">
+          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-2">API</div>
+          <div className={`text-xl font-normal ${health?.status === 'online' ? 'text-ink' : 'text-accent-sunset'}`}>
             {health?.status?.toUpperCase() ?? '—'}
           </div>
           {health?.database && (
-            <div className="text-xs text-white/50 mt-1">DB: {health.database}</div>
+            <div className="text-xs text-body-mid mt-1">DB: {health.database}</div>
           )}
         </div>
-        <div className="hud-panel p-5 rounded-2xl">
-          <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-2">SIM ENGINE</div>
-          <div className={`text-xl font-bold ${(llm?.engine_ready ?? llm?.api_key_set) ? 'text-hud-green' : 'text-[#c9983a]'}`}>
+        <div className="hud-panel p-5 rounded-sm">
+          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-2">SIM ENGINE</div>
+          <div className={`text-xl font-normal ${(llm?.engine_ready ?? llm?.api_key_set) ? 'text-ink' : 'text-accent-sunset'}`}>
             {(llm?.engine_ready ?? llm?.api_key_set) ? 'READY' : 'KEY REQUIRED'}
           </div>
           {llm && (
-            <div className="text-xs text-white/50 mt-1">
+            <div className="text-xs text-body-mid mt-1">
               {llm.provider} / {llm.model}
             </div>
           )}
-          <Link href="/settings/llm" className="text-[10px] text-[#c9983a] mt-2 inline-block underline">
+          <Link href="/settings/llm" className="text-[10px] text-accent-sunset mt-2 inline-block underline">
             Configure
           </Link>
         </div>
-        <div className="hud-panel p-5 rounded-2xl md:col-span-2">
-          <div className="font-mono text-[9px] tracking-widest text-[#6a788c] mb-3">INGESTION (sample)</div>
+        <div className="hud-panel p-5 rounded-sm md:col-span-2">
+          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-3">INGESTION (sample)</div>
           {ingestion.length === 0 ? (
-            <p className="text-xs text-white/40">No ingestion rows or admin access required.</p>
+            <p className="text-xs text-body-mid">No ingestion rows or admin access required.</p>
           ) : (
             <ul className="space-y-1 text-xs font-mono">
               {ingestion.map((row) => (
-                <li key={row.source} className="flex justify-between text-white/70">
+                <li key={row.source} className="flex justify-between text-ink/70">
                   <span>{row.source}</span>
-                  <span className={row.status === 'ok' ? 'text-hud-green' : 'text-hud-amber'}>{row.status}</span>
+                  <span className={row.status === 'ok' ? 'text-ink' : 'text-accent-sunset'}>{row.status}</span>
                 </li>
               ))}
             </ul>
           )}
         </div>
       </div>
-      <p className="text-[10px] text-white/40 font-mono max-w-4xl">
+      <p className="text-[10px] text-body-mid font-mono max-w-4xl">
         Production deploy: set <code>NEXT_PUBLIC_API_URL</code>, <code>JWT_SECRET</code>, and LLM env vars in compose. See README and docs/HANDOFF.md.
       </p>
     </PageWrapper>

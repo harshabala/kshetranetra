@@ -95,10 +95,10 @@ const FALLBACK_REPORTS = [
 ];
 
 const BADGE_COLORS = {
-  UNCLASSIFIED: 'bg-green-500/10 text-green-400 border-green-500/30',
-  CONFIDENTIAL: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
-  SECRET: 'bg-red-500/10 text-red-500 border-red-500/30',
-  TOP_SECRET: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/30',
+  UNCLASSIFIED: 'bg-accent-breeze/10 text-accent-breeze border-accent-breeze/30',
+  CONFIDENTIAL: 'bg-blue-500/10 text-accent-breeze border-hairline',
+  SECRET: 'bg-hostile/10 text-hostile border-hostile/30',
+  TOP_SECRET: 'bg-accent-sunset/10 text-accent-sunset-soft border-hairline',
 };
 
 export default function ReportsPage() {
@@ -109,50 +109,50 @@ export default function ReportsPage() {
   const selectedReport = allReports.find(r => r.id === selectedReportId);
 
   return (
-    <div className="h-screen w-full flex flex-col bg-slate-950 font-mono text-slate-300">
+    <div className="h-screen w-full flex flex-col bg-slate-950 font-mono text-body">
       <head>
          <title>INTELLIGENCE REPORTS | KshetraNetra</title>
       </head>
       
       {/* Top Navigation / Header */}
-      <div className="flex justify-between items-center p-4 border-b border-white/10 bg-black/80 z-20">
-        <h1 className="text-xl md:text-2xl font-bold text-cyan-500 tracking-widest uppercase flex items-center gap-4">
-          <svg className="w-6 h-6 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+      <div className="flex justify-between items-center p-4 border-b border-hairline bg-canvas/80 z-20">
+        <h1 className="text-xl md:text-2xl font-normal text-accent-breeze tracking-caption-mono-sm uppercase flex items-center gap-4">
+          <svg className="w-6 h-6 text-accent-breeze" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           INTELLIGENCE REPORTS
         </h1>
-        <div className="text-xs text-white/40 tracking-widest border border-white/10 px-3 py-1 bg-black rounded">
+        <div className="text-xs text-body-mid tracking-caption-mono-sm border border-hairline px-3 py-1 bg-canvas rounded">
           {allReports.length} FILES AVAILABLE
         </div>
       </div>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="flex-1 overflow-hidden flex relative">
         {/* Left Side: Document List Grid */}
-        <div className={`flex flex-col border-r border-white/10 overflow-y-auto w-full md:w-[400px] shrink-0 bg-slate-900/30 transition-all ${selectedReportId ? 'hidden md:flex' : 'flex'}`}>
+        <div className={`flex flex-col border-r border-hairline overflow-y-auto w-full md:w-[400px] shrink-0 bg-canvas-soft transition-all ${selectedReportId ? 'hidden md:flex' : 'flex'}`}>
           {allReports.map(r => (
             <button key={r.id} onClick={() => setSelectedReportId(r.id)} 
-              className={`text-left p-5 hover:bg-white/5 border-b border-white/5 transition-all text-sm group ${selectedReportId === r.id ? 'bg-cyan-950/20 border-l-[3px] border-l-cyan-500 border-r-4 border-r-transparent' : 'border-l-[3px] border-l-transparent'}`}
+              className={`text-left p-5 hover:bg-canvas-soft border-b border-hairline transition-all text-sm group ${selectedReportId === r.id ? 'bg-cyan-950/20 border-l-[3px] border-l-cyan-500 border-r-4 border-r-transparent' : 'border-l-[3px] border-l-transparent'}`}
             >
               <div className="flex justify-between items-start mb-3">
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-sm border tracking-widest uppercase shadow-sm ${BADGE_COLORS[r.classification]}`}>
+                <span className={`text-[10px] font-normal px-2 py-0.5 rounded-sm border tracking-caption-mono-sm uppercase ${BADGE_COLORS[r.classification]}`}>
                   {r.classification.replace('_', ' ')}
                 </span>
-                <span className="text-[10px] text-white/30 tracking-wider font-bold bg-black/30 px-2 py-0.5 rounded">{r.date}</span>
+                <span className="text-[10px] text-body-mid tracking-wider font-normal bg-canvas-soft/30 px-2 py-0.5 rounded">{r.date}</span>
               </div>
-              <h3 className={`text-base font-bold leading-snug mb-3 pr-4 group-hover:text-cyan-400 transition-colors ${selectedReportId === r.id ? 'text-cyan-400' : 'text-white/90'}`}>
+              <h3 className={`text-base font-normal leading-snug mb-3 pr-4 group-hover:text-accent-breeze transition-colors ${selectedReportId === r.id ? 'text-accent-breeze' : 'text-ink/90'}`}>
                 {r.title}
               </h3>
-              <p className="text-xs text-white/50 mb-4 line-clamp-2">
-                <span className="text-cyan-600 font-bold tracking-widest uppercase mr-2 text-[10px]">JUDGMENT:</span>
+              <p className="text-xs text-body-mid mb-4 line-clamp-2">
+                <span className="text-cyan-600 font-normal tracking-caption-mono-sm uppercase mr-2 text-[10px]">JUDGMENT:</span>
                 {r.key_judgments[0]}
               </p>
-              <div className="text-[10px] text-slate-400 flex items-center justify-between uppercase tracking-widest">
+              <div className="text-[10px] text-body flex items-center justify-between uppercase tracking-caption-mono-sm">
                 <div className="flex gap-2">
-                  <span className="text-white/20">TRGT:</span>
-                  <span className="text-white/80">{r.subject_country}</span>
+                  <span className="text-ink/20">TRGT:</span>
+                  <span className="text-ink/80">{r.subject_country}</span>
                 </div>
-                <div className="text-cyan-800 font-bold group-hover:text-cyan-600 transition-colors">
+                <div className="text-cyan-800 font-normal group-hover:text-cyan-600 transition-colors">
                   READ →
                 </div>
               </div>
@@ -165,12 +165,12 @@ export default function ReportsPage() {
           {selectedReport ? (
              <div className="w-full h-full md:h-auto animate-in fade-in zoom-in-95 duration-200">
                {/* Mobile Back Button */}
-               <div className="md:hidden sticky top-0 z-50 bg-slate-950 border-b border-white/10 p-4 flex justify-between items-center w-full">
-                 <button onClick={() => setSelectedReportId(null)} className="flex items-center gap-2 text-cyan-500 uppercase tracking-widest text-xs font-bold hover:text-cyan-400">
+               <div className="md:hidden sticky top-0 z-50 bg-slate-950 border-b border-hairline p-4 flex justify-between items-center w-full">
+                 <button onClick={() => setSelectedReportId(null)} className="flex items-center gap-2 text-accent-breeze uppercase tracking-caption-mono-sm text-xs font-normal hover:text-accent-breeze">
                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                    BACK TO REPORTS
                  </button>
-                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-sm border tracking-widest uppercase ${BADGE_COLORS[selectedReport.classification]}`}>
+                 <span className={`text-[10px] font-normal px-2 py-0.5 rounded-sm border tracking-caption-mono-sm uppercase ${BADGE_COLORS[selectedReport.classification]}`}>
                   {selectedReport.classification.replace('_', ' ')}
                  </span>
                </div>
@@ -181,10 +181,10 @@ export default function ReportsPage() {
                </div>
              </div>
           ) : (
-            <div className="text-white/20 flex flex-col items-center gap-6">
+            <div className="text-ink/20 flex flex-col items-center gap-6">
                <svg className="w-24 h-24 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={0.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-               <div className="tracking-[0.3em] font-bold uppercase text-sm border border-white/10 px-6 py-2 rounded bg-black/20">NO FILE SELECTED</div>
-               <p className="text-xs tracking-widest uppercase opacity-50">Select a report from the archive to view</p>
+               <div className="tracking-caption-mono-sm font-normal uppercase text-sm border border-hairline px-6 py-2 rounded bg-canvas-soft/20">NO FILE SELECTED</div>
+               <p className="text-xs tracking-caption-mono-sm uppercase opacity-50">Select a report from the archive to view</p>
             </div>
           )}
         </div>

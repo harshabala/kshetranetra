@@ -20,8 +20,8 @@ export default function GlobalTradePage() {
     <PageWrapper title="GLOBAL TRADE DISRUPTION" subtitle="SUPPLY CHAIN VOLATILITY AND MARITIME CHOKEPOINT ANALYSIS" isDemoData={isDemoData} error={apiError} loading={loading}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="hud-panel p-8 border border-hud-amber/20">
-             <h2 className="text-hud-amber text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-hud-amber pl-4">Maritime Chokepoints</h2>
+          <div className="hud-panel p-8 border border-accent-sunset/20">
+             <h2 className="text-accent-sunset text-lg font-normal mb-6 uppercase tracking-caption-mono-sm border-l-2 border-accent-sunset pl-4">Maritime Chokepoints</h2>
              <div className="space-y-6">
                 {[
                   { name: 'Strait of Hormuz', risk: 'CRITICAL', flow: '21M bpd' },
@@ -31,13 +31,10 @@ export default function GlobalTradePage() {
                 ].map(cp => (
                   <div key={cp.name} className="flex justify-between items-center p-4 bg-white/5 rounded">
                     <div>
-                      <div className="text-white text-sm font-bold">{cp.name}</div>
-                      <div className="text-[10px] text-gray-500 uppercase">{cp.flow}</div>
+                      <div className="text-ink text-sm font-normal">{cp.name}</div>
+                      <div className="text-[10px] text-body-mid uppercase">{cp.flow}</div>
                     </div>
-                    <div className={`text-[10px] font-bold px-2 py-1 rounded ${
-                      cp.risk === 'CRITICAL' ? 'bg-hud-red/20 text-hud-red' :
-                      cp.risk === 'HIGH' ? 'bg-hud-amber/20 text-hud-amber' : 'bg-hud-green/20 text-hud-green'
-                    }`}>
+                    <div className={`text-[10px] font-normal px-2 py-1 rounded ${ cp.risk === 'CRITICAL' ? 'bg-hostile/20 text-hostile' : cp.risk === 'HIGH' ? 'bg-accent-sunset/20 text-accent-sunset' : 'bg-accent-breeze/20 text-ink' }`}>
                       {cp.risk}
                     </div>
                   </div>
@@ -45,17 +42,17 @@ export default function GlobalTradePage() {
              </div>
           </div>
 
-          <div className="hud-panel p-8 border border-hud-cyan/20">
-             <h2 className="text-hud-cyan text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-hud-cyan pl-4">Commodity Vulnerability</h2>
+          <div className="hud-panel p-8 border border-accent-twilight/20">
+             <h2 className="text-accent-twilight text-lg font-normal mb-6 uppercase tracking-caption-mono-sm border-l-2 border-accent-twilight pl-4">Commodity Vulnerability</h2>
              <div className="space-y-6">
                 {flows.map(flow => (
                   <div key={flow.item} className="space-y-2">
                     <div className="flex justify-between text-xs font-mono">
-                       <span className="text-white uppercase">{flow.item}</span>
+                       <span className="text-ink uppercase">{flow.item}</span>
                        <span className="text-kn-warning">{flow.disruption}% DISRUPTED</span>
                     </div>
                     <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                       <div className="h-full bg-hud-cyan" style={{ width: `${flow.disruption}%` }} />
+                       <div className="h-full bg-accent-twilight" style={{ width: `${flow.disruption}%` }} />
                     </div>
                   </div>
                 ))}
@@ -63,9 +60,9 @@ export default function GlobalTradePage() {
           </div>
         </div>
 
-        <div className="hud-panel p-8 bg-black/40">
-           <h2 className="text-white text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-hud-red pl-4">Disruption Narrative</h2>
-           <p className="text-gray-400 text-sm leading-7 font-mono">
+        <div className="hud-panel p-8 bg-canvas-soft/40">
+           <h2 className="text-ink text-lg font-normal mb-6 uppercase tracking-caption-mono-sm border-l-2 border-hostile pl-4">Disruption Narrative</h2>
+           <p className="text-body text-sm leading-7 font-mono">
               [SYSTEM INTEL] Geopolitical tensions in the {flows[1].source} have significantly impacted the flow of {flows[1].item} to {flows[1].destination}. 
               Current disruption levels in the {flows[2].item} sector ({flows[2].disruption}%) exceed historical peaks. 
               Strategic reserves for {flows[3].item} are currently at 45% capacity across NATO member states.

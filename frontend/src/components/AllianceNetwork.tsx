@@ -64,7 +64,7 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
 
   return (
     <div className="space-y-6 font-mono">
-      <div className="relative border border-[#00ff41]/20 bg-[#0d0f15] overflow-hidden">
+      <div className="relative border border-hairline/20 bg-canvas overflow-hidden">
         <svg viewBox="0 0 800 500" className="w-full h-auto">
           {/* Defs for gradients/shadows */}
           <defs>
@@ -110,14 +110,14 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
                 cy={node.y}
                 r={node.type === 'alliance' ? 6 : 3}
                 fill={node.type === 'alliance' ? (node.data as Alliance).mutual_defense ? "#00ff41" : "#00e5ff" : "#fff"}
-                className={`${node.type === 'alliance' ? 'stroke-[#0a0a0a] stroke-2 shadow-lg shadow-[#00ff41]/50' : 'opacity-60'}`}
+                className={`${node.type === 'alliance' ? 'stroke-[#0a0a0a] stroke-2 /50' : 'opacity-60'}`}
               />
               <text
                 x={node.x + (node.type === 'alliance' ? 10 : 6)}
                 y={node.y + 4}
                 fill={node.type === 'alliance' ? "#fff" : "#71717a"}
                 fontSize={node.type === 'alliance' ? "10" : "8"}
-                className={`uppercase pointer-events-none ${node.type === 'alliance' ? 'font-bold' : ''}`}
+                className={`uppercase pointer-events-none ${node.type === 'alliance' ? 'font-normal' : ''}`}
                 style={{ textShadow: "0 0 4px #000" }}
               >
                 {node.id}
@@ -127,53 +127,53 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
         </svg>
 
         {/* Legend */}
-        <div className="absolute bottom-4 left-4 p-3 bg-[#0d0f15]/80 border border-[#00ff41]/20 space-y-2">
+        <div className="absolute bottom-4 left-4 p-3 bg-canvas/80 border border-hairline/20 space-y-2">
           <div className="flex items-center gap-2 text-[10px]">
-            <div className="w-2 h-2 rounded-full bg-[#00ff41]" />
-            <span className="text-white">MUTUAL DEFENSE ALLIANCE</span>
+            <div className="w-2 h-2 rounded-full bg-accent-breeze" />
+            <span className="text-ink">MUTUAL DEFENSE ALLIANCE</span>
           </div>
           <div className="flex items-center gap-2 text-[10px]">
-            <div className="w-2 h-2 rounded-full bg-[#00e5ff]" />
-            <span className="text-white">COOPERATION / DIALOGUE</span>
+            <div className="w-2 h-2 rounded-full bg-accent-breeze" />
+            <span className="text-ink">COOPERATION / DIALOGUE</span>
           </div>
           <div className="flex items-center gap-2 text-[10px]">
-            <div className="w-2 h-0.5 bg-[#fff]/30" />
-            <span className="text-white/50 lowercase">member nation link</span>
+            <div className="w-2 h-0.5 bg-ink/30" />
+            <span className="text-body-mid lowercase">member nation link</span>
           </div>
         </div>
 
         {/* Alliance Detail Tooltip */}
         {selectedAlliance && (
-          <div className="absolute top-4 right-4 w-72 bg-[#0d0f15]/90 border border-[#00ff41] p-4 shadow-2xl animate-fade-in shadow-[#00ff41]/10">
+          <div className="absolute top-4 right-4 w-72 bg-canvas/90 border border-hairline p-4 animate-fade-in/10">
             <div className="flex justify-between items-start mb-2">
-              <h4 className="text-[#00ff41] font-bold text-lg uppercase tracking-tight">{selectedAlliance.name}</h4>
-              <button onClick={() => setSelectedAlliance(null)} className="text-white hover:text-[#00ff41]">×</button>
+              <h4 className="text-accent-breeze font-normal text-lg uppercase tracking-tight">{selectedAlliance.name}</h4>
+              <button onClick={() => setSelectedAlliance(null)} className="text-ink hover:text-accent-breeze">×</button>
             </div>
             <div className="grid grid-cols-2 gap-4 text-[10px] mb-4">
               <div>
-                <div className="text-white/40 uppercase">Budget</div>
-                <div className="text-white font-bold">${selectedAlliance.combined_budget}B</div>
+                <div className="text-body-mid uppercase">Budget</div>
+                <div className="text-ink font-normal">${selectedAlliance.combined_budget}B</div>
               </div>
               <div>
-                <div className="text-white/40 uppercase">Personnel</div>
-                <div className="text-white font-bold">{(selectedAlliance.combined_personnel / 1000000).toFixed(1)}M</div>
+                <div className="text-body-mid uppercase">Personnel</div>
+                <div className="text-ink font-normal">{(selectedAlliance.combined_personnel / 1000000).toFixed(1)}M</div>
               </div>
               <div>
-                <div className="text-white/40 uppercase">Mutual Defense</div>
-                <div className={`font-bold ${selectedAlliance.mutual_defense ? 'text-[#00ff41]' : 'text-[#ffbf00]'}`}>
+                <div className="text-body-mid uppercase">Mutual Defense</div>
+                <div className={`font-normal ${selectedAlliance.mutual_defense ? 'text-accent-breeze' : 'text-accent-sunset'}`}>
                   {selectedAlliance.mutual_defense ? 'ACTIVE' : 'NONE'}
                 </div>
               </div>
               <div>
-                <div className="text-white/40 uppercase">Est.</div>
-                <div className="text-white">{selectedAlliance.formed_year}</div>
+                <div className="text-body-mid uppercase">Est.</div>
+                <div className="text-ink">{selectedAlliance.formed_year}</div>
               </div>
             </div>
             <div className="space-y-1">
-              <div className="text-[10px] text-white/40 uppercase">Members</div>
+              <div className="text-[10px] text-body-mid uppercase">Members</div>
               <div className="flex flex-wrap gap-1">
                 {selectedAlliance.member_countries.map(c => (
-                  <span key={c} className="px-1 py-0.5 border border-white/10 text-[9px] text-white/80">{c}</span>
+                  <span key={c} className="px-1 py-0.5 border border-hairline text-[9px] text-ink/80">{c}</span>
                 ))}
               </div>
             </div>

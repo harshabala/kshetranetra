@@ -21,28 +21,28 @@ export default function EnvSetupWizard({ checks, defaultOpen }: EnvSetupWizardPr
 
   return (
     <details
-      className="mb-6 hud-panel rounded-2xl border border-[#c9983a]/30 overflow-hidden"
+      className="mb-6 hud-panel rounded-sm border border-hairline overflow-hidden"
       open={defaultOpen ?? failed.length > 0}
     >
-      <summary className="cursor-pointer px-5 py-4 font-mono text-[11px] tracking-[0.28em] text-[#c9983a]">
+      <summary className="cursor-pointer px-5 py-4 font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset">
         ENVIRONMENT SETUP WIZARD — {failed.length} item{failed.length === 1 ? '' : 's'} need attention
       </summary>
-      <ol className="px-5 pb-5 space-y-3 list-decimal list-inside text-sm text-[#ddd5c0]/80">
+      <ol className="px-5 pb-5 space-y-3 list-decimal list-inside text-sm text-body/80">
         {checks.map((check) => (
           <li key={check.id} className={check.ok ? 'opacity-50' : ''}>
-            <span className={check.ok ? 'text-[#00ff41]' : 'text-[#ffbf00]'}>
+            <span className={check.ok ? 'text-accent-breeze' : 'text-accent-sunset'}>
               {check.ok ? '✓' : '○'} {check.label}
             </span>
-            <span className="block text-xs text-white/50 ml-6 mt-0.5">{check.detail}</span>
+            <span className="block text-xs text-body-mid ml-6 mt-0.5">{check.detail}</span>
             {check.href && !check.ok && (
-              <Link href={check.href} className="text-[10px] text-[#c9983a] ml-6 underline">
+              <Link href={check.href} className="text-[10px] text-accent-sunset ml-6 underline">
                 Fix →
               </Link>
             )}
           </li>
         ))}
       </ol>
-      <p className="px-5 pb-4 text-[10px] text-white/40 font-mono">
+      <p className="px-5 pb-4 text-[10px] text-body-mid font-mono">
         See docs/LLM_SETUP.md and .env.example for full production checklist.
       </p>
     </details>

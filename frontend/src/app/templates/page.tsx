@@ -60,58 +60,58 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
           boxShadow: "0 0 40px rgba(72,175,255,0.08), 0 24px 80px rgba(0,0,0,0.6)",
         }}
       >
-        <h2 className="font-mono text-sm tracking-[0.24em] text-kn-info">SAVE AS TEMPLATE</h2>
+        <h2 className="font-mono text-sm tracking-caption-mono-sm text-kn-info">SAVE AS TEMPLATE</h2>
 
         <div className="mt-5 space-y-4">
           <div>
-            <label className="font-mono text-[10px] tracking-[0.2em] text-gray-500">NAME</label>
+            <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">NAME</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-gray-100 outline-none focus:border-kn-info/40"
+              className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
               placeholder="e.g. Arctic Resource War"
             />
           </div>
 
           <div>
-            <label className="font-mono text-[10px] tracking-[0.2em] text-gray-500">DESCRIPTION</label>
+            <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">DESCRIPTION</label>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-gray-100 outline-none focus:border-kn-info/40"
+              className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
               placeholder="Optional description"
             />
           </div>
 
           <div>
-            <label className="font-mono text-[10px] tracking-[0.2em] text-gray-500">PROMPT TEXT</label>
+            <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">PROMPT TEXT</label>
             <textarea
               value={promptText}
               onChange={(e) => setPromptText(e.target.value)}
               rows={4}
-              className="mt-1 w-full resize-none rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm leading-6 text-gray-100 outline-none focus:border-kn-info/40"
+              className="mt-1 w-full resize-none rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm leading-6 text-ink outline-none focus:border-kn-info/40"
               placeholder="Describe the scenario to simulate..."
             />
           </div>
 
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="font-mono text-[10px] tracking-[0.2em] text-gray-500">TIME RESOLUTION</label>
+              <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">TIME RESOLUTION</label>
               <select
                 value={timeResolution}
                 onChange={(e) => setTimeResolution(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-gray-100 outline-none focus:border-kn-info/40"
+                className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
               >
                 <option value="day">Day</option>
                 <option value="hour">Hour</option>
               </select>
             </div>
             <div className="flex-1">
-              <label className="font-mono text-[10px] tracking-[0.2em] text-gray-500">TAGS (COMMA-SEPARATED)</label>
+              <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">TAGS (COMMA-SEPARATED)</label>
               <input
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-gray-100 outline-none focus:border-kn-info/40"
+                className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
                 placeholder="e.g. asia, naval, high-stakes"
               />
             </div>
@@ -121,14 +121,14 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
         <div className="mt-6 flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="rounded-full border border-white/10 px-5 py-2 font-mono text-[11px] tracking-[0.2em] text-gray-400 transition hover:border-white/20 hover:text-white"
+            className="rounded-pill border border-hairline px-5 py-2 font-mono text-[11px] tracking-caption-mono-sm text-body transition hover:border-white/20 hover:text-ink"
           >
             CANCEL
           </button>
           <button
             onClick={handleSave}
             disabled={saving || !name.trim() || !promptText.trim()}
-            className="rounded-full border border-kn-friendly/40 bg-kn-friendly/10 px-5 py-2 font-mono text-[11px] tracking-[0.2em] text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-gray-800 disabled:bg-transparent disabled:text-gray-700"
+            className="rounded-pill border border-kn-friendly/40 bg-kn-friendly/10 px-5 py-2 font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-hairline disabled:bg-transparent disabled:text-body-mid"
           >
             {saving ? "SAVING..." : "SAVE TEMPLATE"}
           </button>
@@ -154,11 +154,7 @@ function TagChip({
   return (
     <button
       onClick={onClick}
-      className={`rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-[0.18em] uppercase transition ${
-        active
-          ? "border-kn-info/50 bg-kn-info/15 text-kn-info"
-          : "border-white/10 bg-white/[0.03] text-gray-500 hover:border-kn-info/30 hover:text-kn-info"
-      }`}
+      className={`rounded-pill border px-2.5 py-1 font-mono text-[10px] tracking-caption-mono-sm uppercase transition ${ active ? "border-kn-info/50 bg-kn-info/15 text-kn-info" : "border-hairline bg-white/[0.03] text-body-mid hover:border-kn-info/30 hover:text-kn-info" }`}
     >
       {tag}
     </button>
@@ -181,26 +177,26 @@ function TemplateCard({
   launching: boolean;
 }) {
   return (
-    <div className="hud-panel rounded-[20px] p-5 flex flex-col justify-between">
+    <div className="hud-panel rounded-sm p-5 flex flex-col justify-between">
       <div>
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-semibold text-white leading-6">{template.name}</h3>
+          <h3 className="text-sm font-normal text-ink leading-6">{template.name}</h3>
           {template.is_builtin && (
-            <span className="shrink-0 rounded border border-kn-warning/30 bg-kn-warning/10 px-1.5 py-0.5 font-mono text-[9px] tracking-[0.2em] text-kn-warning">
+            <span className="shrink-0 rounded border border-kn-warning/30 bg-kn-warning/10 px-1.5 py-0.5 font-mono text-[9px] tracking-caption-mono-sm text-kn-warning">
               BUILTIN
             </span>
           )}
         </div>
 
         {template.description && (
-          <p className="mt-2 text-xs leading-5 text-gray-400 line-clamp-2">{template.description}</p>
+          <p className="mt-2 text-xs leading-5 text-body line-clamp-2">{template.description}</p>
         )}
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           {template.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[9px] tracking-[0.15em] uppercase text-gray-500"
+              className="rounded-full border border-hairline bg-white/[0.03] px-2 py-0.5 font-mono text-[9px] tracking-caption-mono-sm uppercase text-body-mid"
             >
               {tag}
             </span>
@@ -208,8 +204,8 @@ function TemplateCard({
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-        <span className="font-mono text-[10px] tracking-[0.2em] text-gray-600">
+      <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
+        <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
           {template.use_count} LAUNCH{template.use_count !== 1 ? "ES" : ""}
         </span>
 
@@ -217,7 +213,7 @@ function TemplateCard({
           {!template.is_builtin && (
             <button
               onClick={onDelete}
-              className="rounded-full border border-kn-hostile/30 px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] text-kn-hostile/70 transition hover:bg-kn-hostile/10 hover:text-kn-hostile"
+              className="rounded-pill border border-kn-hostile/30 px-3 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-hostile/70 transition hover:bg-kn-hostile/10 hover:text-kn-hostile"
             >
               DELETE
             </button>
@@ -225,7 +221,7 @@ function TemplateCard({
           <button
             onClick={onLaunch}
             disabled={launching}
-            className="rounded-full border border-kn-friendly/40 bg-kn-friendly/10 px-4 py-1.5 font-mono text-[10px] tracking-[0.18em] text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-gray-800 disabled:bg-transparent disabled:text-gray-700"
+            className="rounded-pill border border-kn-friendly/40 bg-kn-friendly/10 px-4 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-hairline disabled:bg-transparent disabled:text-body-mid"
           >
             {launching ? "LAUNCHING..." : "LAUNCH"}
           </button>
@@ -310,14 +306,14 @@ export default function TemplatesPage() {
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <p className="mt-2 text-sm text-gray-400">
+            <p className="mt-2 text-sm text-body">
               Browse pre-configured strategic contexts or create custom operational templates.
             </p>
           </div>
 
           <button
             onClick={() => setShowModal(true)}
-            className="rounded-full border border-kn-info/40 bg-kn-info/10 px-5 py-2.5 font-mono text-[11px] tracking-[0.2em] text-kn-info transition hover:bg-kn-info/20"
+            className="rounded-full border border-kn-info/40 bg-kn-info/10 px-5 py-2.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-info transition hover:bg-kn-info/20"
           >
             + NEW TEMPLATE
           </button>
@@ -333,7 +329,7 @@ export default function TemplatesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search templates..."
-              className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-8 pr-4 font-mono text-sm text-gray-100 placeholder:text-gray-600 outline-none focus:border-kn-info/30"
+              className="w-full rounded-sm border border-hairline bg-white/[0.03] py-2.5 pl-8 pr-4 font-mono text-sm text-ink placeholder:text-body-mid outline-none focus:border-kn-info/30"
             />
           </div>
 
@@ -359,13 +355,13 @@ export default function TemplatesPage() {
         {/* Template Grid */}
         {loading ? (
           <div className="mt-16 text-center">
-            <p className="font-mono text-xs tracking-[0.3em] text-kn-info animate-pulse">
+            <p className="font-mono text-xs tracking-caption-mono-sm text-kn-info animate-pulse">
               LOADING TEMPLATES...
             </p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="mt-16 text-center">
-            <p className="font-mono text-xs tracking-[0.3em] text-gray-600">
+            <p className="font-mono text-xs tracking-caption-mono-sm text-body-mid">
               NO TEMPLATES FOUND
             </p>
           </div>

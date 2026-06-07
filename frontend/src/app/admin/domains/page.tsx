@@ -125,12 +125,12 @@ export default function AdminDomainsPage() {
             <Badge label="ADMIN" variant="success" />
             <Link
               href="/admin"
-              className="font-mono text-[10px] font-black uppercase tracking-widest text-hud-cyan hover:underline"
+              className="font-mono text-[10px] font-normal uppercase tracking-caption-mono-sm text-accent-twilight hover:underline"
             >
               ← Admin Hub
             </Link>
           </div>
-          <p className="font-mono text-[10px] uppercase tracking-wider text-gray-500">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-body-mid">
             Mutations require admin bearer token
           </p>
         </div>

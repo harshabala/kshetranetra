@@ -41,32 +41,32 @@ export default function ProxyWarsPage() {
 
   return (
     <PageWrapper title="PROXY WAR NETWORK" subtitle="STATE-BACKED CONFLICTS & INDIRECT WARFARE TRACKING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-red animate-pulse font-mono py-4 px-4 uppercase text-xs">MONITORING_GEOPOLITICAL_FRICTION...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase text-xs">CONFLICT_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-hostile animate-pulse font-mono py-4 px-4 uppercase text-xs">MONITORING_GEOPOLITICAL_FRICTION...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4 uppercase text-xs">CONFLICT_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#111] border border-hud-red/20 rounded-lg p-6 text-center shadow-lg hover:border-hud-red/40 transition-all">
-            <div className="text-[10px] text-gray-500 tracking-[0.2em] uppercase mb-2 font-mono">Active Conflicts</div>
-            <div className="text-3xl font-bold text-hud-red font-mono">{activeCount}</div>
+          <div className="bg-canvas-card border border-hostile/20 rounded-sm p-6 text-center hover:border-hostile/40 transition-all">
+            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-2 font-mono">Active Conflicts</div>
+            <div className="text-3xl font-normal text-hostile font-mono">{activeCount}</div>
           </div>
-          <div className="bg-[#111] border border-hud-amber/20 rounded-lg p-6 text-center shadow-lg hover:border-hud-amber/40 transition-all">
-            <div className="text-[10px] text-gray-500 tracking-[0.2em] uppercase mb-2 font-mono">Most Involved Backer</div>
-            <div className="text-3xl font-bold text-hud-amber font-mono">{mostInvolved}</div>
+          <div className="bg-canvas-card border border-accent-sunset/20 rounded-sm p-6 text-center hover:border-white/25 transition-all">
+            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-2 font-mono">Most Involved Backer</div>
+            <div className="text-3xl font-normal text-accent-sunset font-mono">{mostInvolved}</div>
           </div>
-          <div className="bg-[#111] border border-hud-cyan/20 rounded-lg p-6 text-center shadow-lg hover:border-hud-cyan/40 transition-all">
-            <div className="text-[10px] text-gray-500 tracking-[0.2em] uppercase mb-2 font-mono">Total Monitored</div>
-            <div className="text-3xl font-bold text-hud-cyan font-mono">{conflicts?.length || 0}</div>
+          <div className="bg-canvas-card border border-accent-twilight/20 rounded-sm p-6 text-center hover:border-accent-twilight/40 transition-all">
+            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-2 font-mono">Total Monitored</div>
+            <div className="text-3xl font-normal text-accent-twilight font-mono">{conflicts?.length || 0}</div>
           </div>
         </div>
 
-        <div className="bg-hud-bg border border-white/5 rounded-xl overflow-hidden shadow-2xl p-8">
+        <div className="bg-canvas border border-hairline rounded-sm overflow-hidden p-8">
            <ProxyWarMap conflicts={conflicts || []} />
         </div>
 
-        <div className="p-6 bg-hud-red/5 border border-hud-red/20 rounded-lg">
-          <h4 className="text-[10px] text-hud-red font-bold uppercase tracking-widest mb-2 font-mono italic">Strategic Note on Indirect Warfare</h4>
-          <p className="text-[11px] text-white/50 leading-relaxed font-mono italic">
+        <div className="p-6 bg-hostile/5 border border-hostile/20 rounded-sm">
+          <h4 className="text-[10px] text-hostile font-normal uppercase tracking-caption-mono-sm mb-2 font-mono italic">Strategic Note on Indirect Warfare</h4>
+          <p className="text-[11px] text-body-mid leading-relaxed font-mono italic">
             Proxy warfare involves the use of third parties by major powers to achieve strategic objectives without direct state-on-state confrontation. Monitoring focus is on weapon transfer volumes and "advisor" deployment density.
           </p>
         </div>

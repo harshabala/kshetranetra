@@ -23,16 +23,16 @@ const IntelligenceTicker: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-[#ff0040]/10 border-y border-[#ff0040]/30 py-2 overflow-hidden whitespace-nowrap font-mono text-[10px] font-black tracking-[0.2em] relative">
+    <div className="bg-hostile/10 border-y border-hostile/30 py-2 overflow-hidden whitespace-nowrap font-mono text-[10px] font-normal tracking-caption-mono-sm relative">
       <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-[#0a0a0a] to-transparent z-10" />
       <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-[#0a0a0a] to-transparent z-10" />
       
       <div className="flex items-center gap-12 animate-marquee">
-        <span className="text-[#ff0040] shrink-0">CRITICAL_INTEL // </span>
-        <span className="text-white shrink-0">{INTEL_ALERTS[index]}</span>
-        <span className="text-[#ff0040] shrink-0"> // 0xCC459 // </span>
-        <span className="text-white shrink-0">{INTEL_ALERTS[(index + 1) % INTEL_ALERTS.length]}</span>
-        <span className="text-[#ff0040] shrink-0"> // END_TRANSMISSION</span>
+        <span className="text-hostile shrink-0">CRITICAL_INTEL // </span>
+        <span className="text-ink shrink-0">{INTEL_ALERTS[index]}</span>
+        <span className="text-hostile shrink-0"> // 0xCC459 // </span>
+        <span className="text-ink shrink-0">{INTEL_ALERTS[(index + 1) % INTEL_ALERTS.length]}</span>
+        <span className="text-hostile shrink-0"> // END_TRANSMISSION</span>
       </div>
 
       <style jsx>{`

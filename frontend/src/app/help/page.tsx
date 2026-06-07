@@ -78,31 +78,31 @@ export default function HelpPage() {
   return (
     <PageWrapper title="Operator Help" subtitle="Capability matrix and setup paths">
       <div className="max-w-4xl space-y-8 pb-16">
-        <section className="hud-panel p-6 rounded-2xl">
-          <h2 className="font-mono text-[11px] tracking-[0.28em] text-[#c9983a] mb-4">QUICK START</h2>
-          <ol className="list-decimal list-inside space-y-2 text-sm text-[#ddd5c0]/80">
+        <section className="hud-panel p-6 rounded-sm">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-4">QUICK START</h2>
+          <ol className="list-decimal list-inside space-y-2 text-sm text-body/80">
             <li>
-              <Link href="/register" className="text-[#c9983a] hover:underline">Register</Link> or{' '}
-              <Link href="/login?next=/war-room" className="text-[#c9983a] hover:underline">sign in</Link>
+              <Link href="/register" className="text-accent-sunset hover:underline">Register</Link> or{' '}
+              <Link href="/login?next=/war-room" className="text-accent-sunset hover:underline">sign in</Link>
             </li>
             <li>
-              <Link href="/onboarding" className="text-[#c9983a] hover:underline">Run onboarding</Link> — account, engine check, tutorial
+              <Link href="/onboarding" className="text-accent-sunset hover:underline">Run onboarding</Link> — account, engine check, tutorial
             </li>
             <li>
-              Configure LLM via <Link href="/settings/llm" className="text-[#c9983a] hover:underline">in-app settings</Link> or backend env (see docs/LLM_SETUP.md)
+              Configure LLM via <Link href="/settings/llm" className="text-accent-sunset hover:underline">in-app settings</Link> or backend env (see docs/LLM_SETUP.md)
             </li>
             <li>
-              Launch a scenario from <Link href="/war-room" className="text-[#c9983a] hover:underline">War Room</Link>
+              Launch a scenario from <Link href="/war-room" className="text-accent-sunset hover:underline">War Room</Link>
             </li>
           </ol>
         </section>
 
         {CAPABILITY_SECTIONS.map((section) => (
-          <section key={section.title} className="hud-panel p-6 rounded-2xl overflow-x-auto">
-            <h2 className="font-mono text-[11px] tracking-[0.28em] text-[#c9983a] mb-4">{section.title}</h2>
+          <section key={section.title} className="hud-panel p-6 rounded-sm overflow-x-auto">
+            <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-4">{section.title}</h2>
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="text-[#6a788c] border-b border-white/10">
+                <tr className="text-body-mid border-b border-hairline">
                   <th className="py-2 pr-4">Area</th>
                   <th className="py-2 pr-4">Route</th>
                   <th className="py-2 pr-4">Data</th>
@@ -112,10 +112,10 @@ export default function HelpPage() {
               </thead>
               <tbody>
                 {section.rows.map((row) => (
-                  <tr key={`${section.title}-${row.area}`} className="border-b border-white/5 text-[#ddd5c0]/80">
-                    <td className="py-3 pr-4 text-[#e8b84b]">{row.area}</td>
+                  <tr key={`${section.title}-${row.area}`} className="border-b border-hairline text-body/80">
+                    <td className="py-3 pr-4 text-accent-sunset-soft">{row.area}</td>
                     <td className="py-3 pr-4">
-                      <Link href={row.path.replace('[token]', 'demo')} className="text-[#c9983a] hover:underline">
+                      <Link href={row.path.replace('[token]', 'demo')} className="text-accent-sunset hover:underline">
                         {row.path}
                       </Link>
                     </td>
@@ -129,21 +129,21 @@ export default function HelpPage() {
           </section>
         ))}
 
-        <p className="text-[10px] text-white/40 font-mono">
+        <p className="text-[10px] text-body-mid font-mono">
           Pages with seed fallbacks show a DEMO DATA badge when the live API is unavailable. 120+ domain routes use useApiData; see docs/IMPLEMENTATION_TRACKER.md.
         </p>
 
-        <section className="hud-panel p-6 rounded-2xl">
-          <h2 className="font-mono text-[11px] tracking-[0.28em] text-[#c9983a] mb-4">PRODUCTION & HEALTH</h2>
-          <ul className="space-y-2 text-sm text-[#ddd5c0]/80">
+        <section className="hud-panel p-6 rounded-sm">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-4">PRODUCTION & HEALTH</h2>
+          <ul className="space-y-2 text-sm text-body/80">
             <li>
-              <Link href="/system/health" className="text-[#c9983a] hover:underline">System health dashboard</Link>
+              <Link href="/system/health" className="text-accent-sunset hover:underline">System health dashboard</Link>
             </li>
             <li>
-              <Link href="/settings" className="text-[#c9983a] hover:underline">Settings</Link> — LLM provider status
+              <Link href="/settings" className="text-accent-sunset hover:underline">Settings</Link> — LLM provider status
             </li>
             <li>
-              Run <code className="text-white/60">scripts/verify-stack.sh</code> and <code className="text-white/60">scripts/docker-smoke.sh</code>
+              Run <code className="text-ink/60">scripts/verify-stack.sh</code> and <code className="text-ink/60">scripts/docker-smoke.sh</code>
             </li>
           </ul>
         </section>

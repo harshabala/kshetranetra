@@ -19,16 +19,16 @@ interface Props {
 }
 
 const PRIORITY_COLORS: Record<string, string> = {
-  FLASH: 'border-red-500 bg-red-950/30 text-red-400',
-  IMMEDIATE: 'border-red-700 bg-red-950/15 text-red-400',
-  PRIORITY: 'border-amber-600 bg-amber-950/15 text-amber-400',
-  ROUTINE: 'border-green-800 bg-green-950/10 text-green-400'
+  FLASH: 'border-hostile bg-canvas-soft text-hostile',
+  IMMEDIATE: 'border-red-700 bg-red-950/15 text-hostile',
+  PRIORITY: 'border-amber-600 bg-amber-950/15 text-accent-sunset-soft',
+  ROUTINE: 'border-hairline bg-green-950/10 text-accent-breeze'
 };
 
 const CLASS_COLORS: Record<string, string> = {
-  UNCLASSIFIED: 'bg-green-900/40 text-green-400',
-  CONFIDENTIAL: 'bg-blue-900/40 text-blue-400',
-  SECRET: 'bg-red-900/40 text-red-400',
+  UNCLASSIFIED: 'bg-canvas-soft text-accent-breeze',
+  CONFIDENTIAL: 'bg-canvas-card/40 text-accent-breeze',
+  SECRET: 'bg-red-900/40 text-hostile',
   TOP_SECRET: 'bg-amber-900/40 text-amber-300'
 };
 
@@ -63,20 +63,20 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
   const activeChannels = new Set(messages.map(m => m.channel));
 
   return (
-    <div className="w-full max-h-[500px] bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl flex flex-col">
+    <div className="w-full max-h-[500px] bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex justify-between items-center shrink-0">
+      <div className="p-4 bg-canvas-soft border-b border-hairline flex justify-between items-center shrink-0">
         <div className="flex items-center gap-4">
           <div>
-            <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">Signals Intelligence</span>
-            <h2 className="text-lg font-black text-white uppercase tracking-tight">Communications Log</h2>
+            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Signals Intelligence</span>
+            <h2 className="text-lg font-normal text-ink uppercase tracking-tight">Communications Log</h2>
           </div>
           {unreadCount > 0 && (
-            <span className="px-2 py-0.5 bg-red-600 text-white text-[9px] font-black rounded-full animate-pulse">{unreadCount} NEW</span>
+            <span className="px-2 py-0.5 bg-red-600 text-ink text-[9px] font-normal rounded-full animate-pulse">{unreadCount} NEW</span>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[8px] text-slate-600 font-bold uppercase">Comms Status:</span>
+          <span className="text-[8px] text-body-mid font-normal uppercase">Comms Status:</span>
           {Object.keys(CHANNEL_ICONS).map(ch => (
             <span key={ch} className={`text-sm ${activeChannels.has(ch as Message['channel']) ? 'opacity-100' : 'opacity-20'}`} title={ch}>
               {CHANNEL_ICONS[ch]}
@@ -86,19 +86,19 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
       </div>
 
       {/* Filters */}
-      <div className="p-3 bg-slate-900/10 border-b border-slate-800/50 flex gap-3 shrink-0 flex-wrap">
+      <div className="p-3 bg-canvas-card/10 border-b border-hairline/50 flex gap-3 shrink-0 flex-wrap">
         <select value={filters.priority} onChange={e => setFilters(f => ({ ...f, priority: e.target.value }))}
-          className="bg-slate-950 border border-slate-800 text-[9px] uppercase font-bold text-slate-400 px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL PRIORITY</option>
           {['FLASH', 'IMMEDIATE', 'PRIORITY', 'ROUTINE'].map(p => <option key={p} value={p}>{p}</option>)}
         </select>
         <select value={filters.classification} onChange={e => setFilters(f => ({ ...f, classification: e.target.value }))}
-          className="bg-slate-950 border border-slate-800 text-[9px] uppercase font-bold text-slate-400 px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL CLASS</option>
           {['UNCLASSIFIED', 'CONFIDENTIAL', 'SECRET', 'TOP_SECRET'].map(c => <option key={c} value={c}>{c}</option>)}
         </select>
         <select value={filters.channel} onChange={e => setFilters(f => ({ ...f, channel: e.target.value }))}
-          className="bg-slate-950 border border-slate-800 text-[9px] uppercase font-bold text-slate-400 px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL CHANNELS</option>
           {['SATCOM', 'HF_RADIO', 'FIELD_PHONE', 'RUNNER', 'ENCRYPTED_DATA'].map(c => <option key={c} value={c}>{c}</option>)}
         </select>
@@ -109,25 +109,25 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
         {filtered.map(msg => (
           <div key={msg.id}
             onClick={() => handleExpand(msg.id)}
-            className={`border-b border-slate-800/50 cursor-pointer transition-colors hover:bg-slate-900/30 ${!readIds.has(msg.id) ? 'bg-slate-900/15' : ''}`}
+            className={`border-b border-hairline/50 cursor-pointer transition-colors hover:bg-canvas-soft ${!readIds.has(msg.id) ? 'bg-canvas-card/15' : ''}`}
           >
             <div className="p-3 flex items-start gap-3">
-              <div className={`w-1 self-stretch shrink-0 rounded-full ${msg.priority === 'FLASH' ? 'bg-red-500 animate-pulse' : msg.priority === 'IMMEDIATE' ? 'bg-red-600' : msg.priority === 'PRIORITY' ? 'bg-amber-500' : 'bg-green-600'}`} />
+              <div className={`w-1 self-stretch shrink-0 rounded-full ${msg.priority === 'FLASH' ? 'bg-hostile animate-pulse' : msg.priority === 'IMMEDIATE' ? 'bg-red-600' : msg.priority === 'PRIORITY' ? 'bg-amber-500' : 'bg-green-600'}`} />
               <span className="text-lg shrink-0">{CHANNEL_ICONS[msg.channel]}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className={`text-[7px] font-black uppercase px-1.5 py-0.5 rounded ${CLASS_COLORS[msg.classification]}`}>{msg.classification.replace('_', ' ')}</span>
-                  <span className={`text-[7px] font-black uppercase px-1.5 py-0.5 border rounded ${PRIORITY_COLORS[msg.priority]}`}>{msg.priority}</span>
+                  <span className={`text-[7px] font-normal uppercase px-1.5 py-0.5 rounded ${CLASS_COLORS[msg.classification]}`}>{msg.classification.replace('_', ' ')}</span>
+                  <span className={`text-[7px] font-normal uppercase px-1.5 py-0.5 border rounded ${PRIORITY_COLORS[msg.priority]}`}>{msg.priority}</span>
                 </div>
-                <div className="text-xs font-bold text-white truncate">{msg.subject}</div>
-                <div className="text-[9px] text-slate-500 mt-0.5">
+                <div className="text-xs font-normal text-ink truncate">{msg.subject}</div>
+                <div className="text-[9px] text-body-mid mt-0.5">
                   {msg.from} → {msg.to} | {msg.timestamp}
                 </div>
               </div>
             </div>
             {expandedId === msg.id && (
               <div className="px-10 pb-4">
-                <div className="p-3 bg-slate-900/40 border border-slate-800 rounded text-[10px] text-slate-400 leading-relaxed whitespace-pre-wrap">
+                <div className="p-3 bg-canvas-soft border border-hairline rounded text-[10px] text-body leading-relaxed whitespace-pre-wrap">
                   {msg.body}
                 </div>
               </div>

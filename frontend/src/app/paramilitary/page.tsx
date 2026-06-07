@@ -21,30 +21,30 @@ export default function ParamilitaryPage() {
     <PageWrapper title="PARAMILITARY & IRREGULAR FORCES" subtitle="PRIVATE MILITARY CORPORATIONS (PMC) // STATE-LINKED PROXIES // PRIVILEGED ASSETS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         {loading && <div className="text-purple-400 animate-pulse font-mono py-2 uppercase text-[10px]">INFILTRATING_CLANDESTINE_NETWORKS...</div>}
-        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {(forces || []).map((force) => (
-            <div key={force.id} className="hud-panel p-6 border-l-4 border-l-purple-500/50 bg-[#0d0d0d] hover:bg-[#111] transition-all group">
+            <div key={force.id} className="hud-panel p-6 border-l-4 border-l-purple-500/50 bg-canvas hover:bg-canvas-card transition-all group">
                <div className="flex justify-between items-start mb-6">
                   <div className="space-y-1">
-                    <div className="text-[10px] text-white/30 uppercase font-black tracking-widest">{force.country} Origin</div>
-                    <h3 className="text-xl font-black text-white italic tracking-tighter uppercase group-hover:text-purple-400 transition-colors leading-none">
+                    <div className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm">{force.country} Origin</div>
+                    <h3 className="text-xl font-normal text-ink italic tracking-tighter uppercase group-hover:text-purple-400 transition-colors leading-none">
                       {force.name}
                     </h3>
                   </div>
-                  <div className={`px-2 py-0.5 text-[8px] font-black uppercase border border-purple-500/30 text-purple-400`}>
+                  <div className={`px-2 py-0.5 text-[8px] font-normal uppercase border border-purple-500/30 text-purple-400`}>
                     {force.operational_status}
                   </div>
                </div>
 
-               <div className="grid grid-cols-2 gap-8 border-t border-white/5 pt-6">
+               <div className="grid grid-cols-2 gap-8 border-t border-hairline pt-6">
                   <div className="space-y-4">
                      <div>
-                        <h4 className="text-[9px] font-black text-white/40 uppercase tracking-widest mb-2">Operational Theaters</h4>
+                        <h4 className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-2">Operational Theaters</h4>
                         <div className="flex flex-wrap gap-2">
                            {force.locations.map((loc, li) => (
-                             <span key={li} className="px-1.5 py-0.5 bg-white/5 border border-white/10 text-[8px] text-white/40 uppercase font-mono">
+                             <span key={li} className="px-1.5 py-0.5 bg-white/5 border border-hairline text-[8px] text-body-mid uppercase font-mono">
                                 {loc}
                              </span>
                            ))}
@@ -54,13 +54,13 @@ export default function ParamilitaryPage() {
 
                   <div className="space-y-4 text-right">
                      <div>
-                        <h4 className="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Personnel Strength</h4>
-                        <div className="text-lg font-black text-white font-mono">
+                        <h4 className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-1">Personnel Strength</h4>
+                        <div className="text-lg font-normal text-ink font-mono">
                            ~{force.manpower_est.toLocaleString()}
                         </div>
                      </div>
                      <div>
-                        <h4 className="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Funding Mechanism</h4>
+                        <h4 className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-1">Funding Mechanism</h4>
                         <div className="text-[10px] text-purple-400 font-mono italic">
                            {force.funding_source}
                         </div>
@@ -69,7 +69,7 @@ export default function ParamilitaryPage() {
                </div>
 
                <div className="mt-6 p-4 bg-purple-500/5 border border-purple-500/10 rounded">
-                  <p className="text-[10px] text-white/40 leading-relaxed italic">
+                  <p className="text-[10px] text-body-mid leading-relaxed italic">
                     Note: Irregular forces provide plausible deniability for state sponsors. Tracking these assets requires continuous monitoring of financial flows and social media signals in transition zones. High risk of 'gray zone' escalation where state-linked PMCs are active.
                   </p>
                </div>

@@ -23,21 +23,21 @@ export default function CountryIndexPage() {
   const { data: countries, loading, error, apiError, isDemoData } = useApiData('/api/countries', FALLBACK_COUNTRIES);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-cyan-50 p-6 md:p-12 font-sans selection:bg-cyan-900 selection:text-cyan-50">
+    <div className="min-h-screen bg-canvas text-cyan-50 p-6 md:p-12 font-sans selection:bg-canvas-soft selection:text-cyan-50">
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* Header section */}
         <header className="border-b border-cyan-900/50 pb-6 mb-8">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tighter text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,0.4)]">
+          <h1 className="text-4xl md:text-5xl font-normal tracking-tighter text-accent-breeze">
             COUNTRY PROFILES
           </h1>
-          <p className="mt-4 text-cyan-600/80 text-lg uppercase tracking-widest">
+          <p className="mt-4 text-cyan-600/80 text-lg uppercase tracking-caption-mono-sm">
             Strategic, Military, and Geopolitical Intelligence
           </p>
         </header>
 
-        {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+        {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
         {/* Grid section */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -45,40 +45,36 @@ export default function CountryIndexPage() {
             <Link 
               key={country.code} 
               href={`/country/${country.code}`}
-              className="group relative flex flex-col p-6 rounded-xl border border-cyan-900/30 bg-zinc-900/40 backdrop-blur-sm transition-all duration-300 hover:bg-zinc-800/60 hover:border-cyan-500/50 hover:shadow-[0_0_30px_-5px_rgba(34,211,238,0.3)] overflow-hidden"
+              className="group relative flex flex-col p-6 rounded-sm border border-cyan-900/30 bg-canvas-card/40 backdrop-blur-sm transition-all duration-300 hover:bg-zinc-800/60 hover:border-accent-breeze/50 overflow-hidden"
             >
               {/* Corner accents */}
-              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-cyan-500/0 transition-all duration-300 group-hover:border-cyan-400/80 rounded-tl-xl" />
-              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-cyan-500/0 transition-all duration-300 group-hover:border-cyan-400/80 rounded-br-xl" />
+              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-hairline/0 transition-all duration-300 group-hover:border-accent-breeze/80 rounded-tl-xl" />
+              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-hairline/0 transition-all duration-300 group-hover:border-accent-breeze/80 rounded-br-xl" />
 
               <div className="flex items-center justify-between mb-4">
                 <CountryFlag code={country.code} size="lg" />
-                <span className="text-xs font-mono font-bold text-zinc-500 bg-zinc-950/80 px-2 py-1 rounded border border-zinc-800">
+                <span className="text-xs font-mono font-normal text-body-mid bg-canvas/80 px-2 py-1 rounded border border-hairline">
                   {country.code}
                 </span>
               </div>
               
-              <h2 className="text-2xl font-semibold mb-2 text-zinc-100 group-hover:text-cyan-300 transition-colors">
+              <h2 className="text-2xl font-normal mb-2 text-zinc-100 group-hover:text-accent-breeze transition-colors">
                 {country.name}
               </h2>
               
-              <div className="mt-auto pt-4 space-y-3 border-t border-zinc-800/50">
+              <div className="mt-auto pt-4 space-y-3 border-t border-hairline/50">
                 <div className="flex justify-between items-center text-sm">
-                  <span className="text-zinc-500 uppercase tracking-wider text-xs font-semibold">Defense Budget</span>
-                  <span className="font-mono text-cyan-400">{country.budget}</span>
+                  <span className="text-body-mid uppercase tracking-wider text-xs font-normal">Defense Budget</span>
+                  <span className="font-mono text-accent-breeze">{country.budget}</span>
                 </div>
                 
                 <div className="flex justify-between items-center text-sm">
-                  <span className="text-zinc-500 uppercase tracking-wider text-xs font-semibold">Capability Tier</span>
+                  <span className="text-body-mid uppercase tracking-wider text-xs font-normal">Capability Tier</span>
                   <div className="flex gap-1">
                     {[1, 2, 3].map((t) => (
                       <div 
                         key={t}
-                        className={`w-3 h-3 rounded-sm ${
-                          t >= country.tier 
-                            ? (country.tier === 1 ? 'bg-cyan-500 shadow-[0_0_8px_rgba(34,211,238,0.6)]' : country.tier === 2 ? 'bg-amber-500' : 'bg-rose-500') 
-                            : 'bg-zinc-800'
-                        }`}
+                        className={`w-3 h-3 rounded-sm ${ t >= country.tier ? (country.tier === 1 ? 'bg-accent-breeze' : country.tier === 2 ? 'bg-amber-500' : 'bg-rose-500') : 'bg-zinc-800' }`}
                       />
                     ))}
                   </div>

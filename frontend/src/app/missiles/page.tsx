@@ -35,8 +35,8 @@ export default function MissilesPage() {
 
   return (
     <PageWrapper title="GLOBAL MISSILE INVENTORY" subtitle="STRATEGIC & TACTICAL MISSILE SYSTEMS WORLDWIDE TRACKING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase text-xs">SCANNING_STRATEGIC_ARSENALS...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase text-xs">MISSILE_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4 uppercase text-xs">SCANNING_STRATEGIC_ARSENALS...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4 uppercase text-xs">MISSILE_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -46,9 +46,9 @@ export default function MissilesPage() {
             { label: 'HYPERSONIC', value: stats.hypersonic, color: '#ff6b9d' },
             { label: 'NUCLEAR CAPABLE', value: `${stats.nuclear} ☢`, color: HUD.amber },
           ].map((s) => (
-            <div key={s.label} className="bg-[#111] border border-white/10 rounded-lg p-5 text-center shadow-lg hover:border-white/20 transition-all">
-              <div className="text-gray-500 font-mono text-[9px] tracking-[0.2em] uppercase">{s.label}</div>
-              <div className="text-2xl font-bold mt-2" style={{ color: s.color }}>{s.value}</div>
+            <div key={s.label} className="bg-canvas-card border border-hairline rounded-sm p-5 text-center hover:border-white/20 transition-all">
+              <div className="text-body-mid font-mono text-[9px] tracking-caption-mono-sm uppercase">{s.label}</div>
+              <div className="text-2xl font-normal mt-2" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>

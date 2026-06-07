@@ -30,7 +30,7 @@ export default function ReconPage() {
     <PageWrapper title="RECONNAISSANCE & SURVEILLANCE" subtitle="MULTI-SOURCE SENSOR FUSION // AD OVERLAY // THEATER INTELLIGENCE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-6 pb-20 mt-4">
         {loading && <div className="text-purple-500 animate-pulse font-mono py-2 uppercase text-[10px]">FUSING_SENSOR_ARRAYS...</div>}
-        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}
 
         <div className="flex flex-col xl:flex-row gap-6 h-auto xl:h-[calc(100vh-220px)]">
           {/* Left: Recon Feed */}
@@ -41,7 +41,7 @@ export default function ReconPage() {
           {/* Right: AD Overlay + Intel Brief */}
           <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
             <div className="hud-panel p-4">
-              <h3 className="text-[10px] font-black text-white/40 uppercase mb-3 tracking-widest">Active Air Defense Zones</h3>
+              <h3 className="text-[10px] font-normal text-body-mid uppercase mb-3 tracking-caption-mono-sm">Active Air Defense Zones</h3>
               <div className="h-[400px]">
                 <AirDefenseOverlay systems={reconData?.air_defense_systems || []} />
               </div>

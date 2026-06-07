@@ -38,11 +38,11 @@ const MilitaryAcademies: React.FC<Props> = ({ academies }) => {
         <input
           type="text"
           placeholder="SEARCH ACADEMY / COUNTRY..."
-          className="flex-grow bg-[#0d0f15] border border-[#00ff41]/30 p-2 text-xs text-[#00ff41] focus:border-[#00ff41] outline-none"
+          className="flex-grow bg-canvas border border-hairline/30 p-2 text-xs text-accent-breeze focus:border-hairline outline-none"
           onChange={(e) => setFilter(e.target.value)}
         />
         <select 
-          className="bg-[#0d0f15] border border-[#00ff41]/30 p-2 text-xs text-[#00ff41] outline-none"
+          className="bg-canvas border border-hairline/30 p-2 text-xs text-accent-breeze outline-none"
           onChange={(e) => setSelectedBranch(e.target.value)}
         >
           {branches.map(b => <option key={b} value={b}>{b.toUpperCase()}</option>)}
@@ -51,52 +51,52 @@ const MilitaryAcademies: React.FC<Props> = ({ academies }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map(academy => (
-          <div key={academy.name} className="bg-[#111] border border-white/5 p-5 flex flex-col justify-between group hover:border-[#00ff41]/40 transition-all relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-2 opacity-5 text-4xl font-bold uppercase pointer-events-none">{academy.country}</div>
+          <div key={academy.name} className="bg-canvas-card border border-hairline p-5 flex flex-col justify-between group hover:border-hairline/40 transition-all relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-2 opacity-5 text-4xl font-normal uppercase pointer-events-none">{academy.country}</div>
             
             <div className="mb-4">
               <div className="flex justify-between items-start mb-1">
-                <h3 className="text-white font-bold uppercase leading-tight group-hover:text-[#00ff41] transition-colors">{academy.name}</h3>
+                <h3 className="text-ink font-normal uppercase leading-tight group-hover:text-accent-breeze transition-colors">{academy.name}</h3>
               </div>
-              <div className="text-[10px] text-[#00e5ff] uppercase font-bold">{academy.branch} // EST. {academy.founded_year}</div>
+              <div className="text-[10px] text-accent-breeze uppercase font-normal">{academy.branch} // EST. {academy.founded_year}</div>
             </div>
 
             <div className="space-y-4">
-              <div className="p-2 bg-[#0d0f15] border-l-2 border-[#00ff41]/50 text-[10px] text-white/70 italic">
+              <div className="p-2 bg-canvas border-l-2 border-hairline/50 text-[10px] text-ink/70 italic">
                 "{academy.motto}"
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-[10px]">
                 <div>
-                  <div className="text-white/40 uppercase">Location</div>
-                  <div className="text-white">{academy.location}</div>
+                  <div className="text-body-mid uppercase">Location</div>
+                  <div className="text-ink">{academy.location}</div>
                 </div>
                 <div>
-                  <div className="text-white/40 uppercase">Intake (p.a.)</div>
-                  <div className="text-white">{academy.annual_intake} CADETS</div>
+                  <div className="text-body-mid uppercase">Intake (p.a.)</div>
+                  <div className="text-ink">{academy.annual_intake} CADETS</div>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-[10px] text-white/40 uppercase">Specializations</div>
+                <div className="text-[10px] text-body-mid uppercase">Specializations</div>
                 <div className="flex flex-wrap gap-1">
                   {academy.specializations.map(s => (
-                    <span key={s} className="px-1.5 py-0.5 bg-[#00ff41]/5 border border-[#00ff41]/10 text-[9px] text-[#00ff41]/80">{s}</span>
+                    <span key={s} className="px-1.5 py-0.5 bg-accent-breeze/5 border border-hairline/10 text-[9px] text-accent-breeze/80">{s}</span>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-[10px] text-white/40 uppercase">Notable Alumni</div>
-                <div className="text-[10px] text-white/60">
+                <div className="text-[10px] text-body-mid uppercase">Notable Alumni</div>
+                <div className="text-[10px] text-ink/60">
                   {academy.notable_alumni.join(', ') || 'N/A'}
                 </div>
               </div>
             </div>
             
-            <div className="mt-6 pt-4 border-t border-white/5 flex justify-between items-center text-[10px]">
-              <span className="text-white/30 uppercase">Duration: {academy.course_duration_years} Years</span>
-              <button className="text-[#00ff41] hover:underline uppercase font-bold decoration-dotted underline-offset-4">View Syllabus</button>
+            <div className="mt-6 pt-4 border-t border-hairline flex justify-between items-center text-[10px]">
+              <span className="text-body-mid uppercase">Duration: {academy.course_duration_years} Years</span>
+              <button className="text-accent-breeze hover:underline uppercase font-normal decoration-dotted underline-offset-4">View Syllabus</button>
             </div>
           </div>
         ))}

@@ -28,7 +28,7 @@ const COUNTERS: CounterConfig[] = [
     title: 'Active Simulations',
     icon: '⚡',
     subtitle: 'Running now',
-    color: 'text-[#4a9e7a]',
+    color: 'text-accent-breeze',
   },
   {
     key: 'total_simulations',
@@ -47,7 +47,7 @@ const COUNTERS: CounterConfig[] = [
     title: 'Registered Users',
     icon: '👤',
     subtitle: 'Platform accounts',
-    color: 'text-[#c9983a]',
+    color: 'text-accent-sunset',
   },
 ];
 
@@ -78,9 +78,7 @@ function AnimatedStatCard({
 
   return (
     <div
-      className={`transition-all duration-300 ease-out ${
-        pulse ? 'scale-[1.02] opacity-100' : 'scale-100 opacity-95'
-      }`}
+      className={`transition-all duration-300 ease-out ${ pulse ? 'scale-[1.02] opacity-100' : 'scale-100 opacity-95' }`}
     >
       <StatCard title={title} value={value} subtitle={subtitle} icon={icon} color={color} />
     </div>
@@ -114,13 +112,11 @@ export default function LiveCounters({ className = '' }: { className?: string })
   return (
     <div className={className}>
       <div className="flex items-center justify-between gap-4 mb-3">
-        <span className="font-mono text-[9px] tracking-[0.28em] uppercase text-[#6a788c]">
+        <span className="font-mono text-[9px] tracking-caption-mono-sm uppercase text-body-mid">
           Live Platform Counters
         </span>
         <span
-          className={`font-mono text-[8px] tracking-[0.20em] uppercase ${
-            error ? 'text-[#b84444]/80' : 'text-[#4a9e7a]/80'
-          }`}
+          className={`font-mono text-[8px] tracking-caption-mono-sm uppercase ${ error ? 'text-hostile/80' : 'text-accent-breeze/80' }`}
         >
           {loading ? 'Syncing…' : error ? 'Stale — refresh failed' : 'Updates every 10s'}
         </span>

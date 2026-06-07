@@ -20,9 +20,9 @@ interface Props {
 }
 
 const STATUS_COLORS: Record<string, { ring: string; fill: string; text: string }> = {
-  active: { ring: '#22c55e', fill: 'rgba(34,197,94,0.08)', text: 'text-green-400' },
-  degraded: { ring: '#f59e0b', fill: 'rgba(245,158,11,0.08)', text: 'text-amber-400' },
-  destroyed: { ring: '#ef4444', fill: 'rgba(239,68,68,0.08)', text: 'text-red-500' }
+  active: { ring: '#22c55e', fill: 'rgba(34,197,94,0.08)', text: 'text-accent-breeze' },
+  degraded: { ring: '#f59e0b', fill: 'rgba(245,158,11,0.08)', text: 'text-accent-sunset-soft' },
+  destroyed: { ring: '#ef4444', fill: 'rgba(239,68,68,0.08)', text: 'text-hostile' }
 };
 
 const MAP_W = 800;
@@ -38,15 +38,15 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
   const gaps = systems.filter(s => s.status === 'destroyed' || s.status === 'degraded').length;
 
   return (
-    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 overflow-hidden">
-      <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex justify-between items-center">
+    <div className="w-full bg-canvas text-body font-mono border border-hairline overflow-hidden">
+      <div className="p-4 bg-canvas-soft border-b border-hairline flex justify-between items-center">
         <div>
-          <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">Integrated Air Defense System</span>
-          <h2 className="text-lg font-black text-white uppercase tracking-tight">AD Coverage Overlay</h2>
+          <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Integrated Air Defense System</span>
+          <h2 className="text-lg font-normal text-ink uppercase tracking-tight">AD Coverage Overlay</h2>
         </div>
         <div className="flex items-center gap-4">
           {gaps > 0 && (
-            <span className="text-[9px] font-black text-red-500 uppercase px-2 py-1 border border-red-800 rounded animate-pulse">
+            <span className="text-[9px] font-normal text-hostile uppercase px-2 py-1 border border-hairline rounded animate-pulse">
               ⚠ {gaps} GAPS DETECTED
             </span>
           )}
@@ -54,7 +54,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
             {['active', 'degraded', 'destroyed'].map(s => (
               <div key={s} className="flex items-center gap-1.5">
                 <div className="w-2 h-2" style={{ backgroundColor: STATUS_COLORS[s].ring }} />
-                <span className="text-[8px] text-slate-500 uppercase font-bold">{s}</span>
+                <span className="text-[8px] text-body-mid uppercase font-normal">{s}</span>
               </div>
             ))}
           </div>
@@ -62,7 +62,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
       </div>
 
       <div className="flex">
-        <svg width={MAP_W} height={MAP_H} className="bg-[#060610]">
+        <svg width={MAP_W} height={MAP_H} className="bg-canvas">
           {/* Grid lines */}
           {Array.from({ length: 7 }, (_, i) => {
             const y = (MAP_H / 6) * i;
@@ -113,10 +113,10 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
 
         {/* Detail Panel */}
         {selected && (
-          <div className="w-64 p-4 border-l border-slate-800 bg-slate-900/30 shrink-0 space-y-3">
+          <div className="w-64 p-4 border-l border-hairline bg-canvas-soft shrink-0 space-y-3">
             <div className="flex justify-between items-start">
-              <h3 className="text-sm font-black text-white uppercase">{selected.name}</h3>
-              <button onClick={() => setSelected(null)} className="text-slate-600 hover:text-white text-xs">✕</button>
+              <h3 className="text-sm font-normal text-ink uppercase">{selected.name}</h3>
+              <button onClick={() => setSelected(null)} className="text-body-mid hover:text-ink text-xs">✕</button>
             </div>
             <div className="space-y-2">
               <DetailRow label="Type" value={selected.type} />
@@ -133,10 +133,10 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
       </div>
 
       {/* Legend */}
-      <div className="p-3 bg-slate-900/30 border-t border-slate-800 flex gap-6">
-        <div className="flex items-center gap-2"><div className="w-4 h-[1px] bg-green-500" /><span className="text-[8px] text-slate-500">Engagement Zone (solid)</span></div>
-        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dashed border-green-500" /><span className="text-[8px] text-slate-500">Detection Zone (dashed)</span></div>
-        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dotted border-green-500" /><span className="text-[8px] text-slate-500">Outer Zone (dotted)</span></div>
+      <div className="p-3 bg-canvas-soft border-t border-hairline flex gap-6">
+        <div className="flex items-center gap-2"><div className="w-4 h-[1px] bg-accent-breeze" /><span className="text-[8px] text-body-mid">Engagement Zone (solid)</span></div>
+        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dashed border-accent-breeze" /><span className="text-[8px] text-body-mid">Detection Zone (dashed)</span></div>
+        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dotted border-accent-breeze" /><span className="text-[8px] text-body-mid">Outer Zone (dotted)</span></div>
       </div>
     </div>
   );
@@ -144,7 +144,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
 
 const DetailRow: React.FC<{ label: string; value: string; className?: string }> = ({ label, value, className }) => (
   <div className="flex justify-between">
-    <span className="text-[8px] text-slate-600 font-bold uppercase">{label}</span>
-    <span className={`text-[10px] font-bold ${className || 'text-slate-300'}`}>{value}</span>
+    <span className="text-[8px] text-body-mid font-normal uppercase">{label}</span>
+    <span className={`text-[10px] font-normal ${className || 'text-body'}`}>{value}</span>
   </div>
 );

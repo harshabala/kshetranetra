@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Button, Card, Eyebrow, SectionHeader } from "@/components/ui";
 
 const STORAGE_KEY = "kn_onboarding_complete";
 const TOTAL_STEPS = 4;
@@ -49,210 +50,179 @@ export default function OnboardingOverlay() {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center">
-      {/* backdrop */}
-      <div className="absolute inset-0 bg-[#04060d]/95 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-canvas/95 backdrop-blur-sm" />
 
-      {/* CRT scanline overlay */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "repeating-linear-gradient(180deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px)",
-        }}
-      />
-
-      {/* scan sweep line */}
-      <div className="pointer-events-none absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-kn-info/40 to-transparent animate-onboarding-sweep" />
-
-      {/* skip button */}
-      <button
+      <Button
+        type="button"
+        variant="outline-sm"
         onClick={complete}
-        className="absolute right-6 top-6 z-10 font-mono text-[10px] tracking-[0.3em] text-gray-500 transition hover:text-kn-info"
+        className="absolute right-6 top-6 z-10 text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid"
       >
-        SKIP BRIEFING
-      </button>
+        Skip briefing
+      </Button>
 
-      {/* content area */}
       <div
-        className={`relative z-10 w-[min(92vw,38rem)] transition-all duration-280 ${
-          transitioning ? "scale-[0.97] opacity-0" : "scale-100 opacity-100"
-        }`}
+        className={`relative z-10 w-[min(92vw,38rem)] transition-all duration-280 ${transitioning ? "scale-[0.97] opacity-0" : "scale-100 opacity-100"}`}
       >
         {step === 0 && <StepWelcome onNext={() => goTo(1)} />}
         {step === 1 && <StepMission onNext={() => goTo(2)} />}
         {step === 2 && <StepTactical onNext={() => goTo(3)} />}
         {step === 3 && <StepPowerUser onLaunch={complete} />}
 
-        {/* step dots */}
         <div className="mt-8 flex items-center justify-center gap-2">
           {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
             <button
               key={i}
+              type="button"
               onClick={() => goTo(i)}
-              className={`h-1.5 transition-all duration-300 ${
-                i === step
-                  ? "w-6 bg-kn-info"
-                  : i < step
-                    ? "w-1.5 bg-kn-info/40"
-                    : "w-1.5 bg-gray-700"
-              }`}
+              className={`h-1.5 transition-all duration-300 ${i === step ? "w-6 bg-accent-breeze" : i < step ? "w-1.5 bg-accent-breeze/40" : "w-1.5 bg-canvas-mid"}`}
               aria-label={`Go to step ${i + 1}`}
             />
           ))}
-          <span className="ml-3 font-mono text-[10px] tracking-[0.2em] text-gray-600">
+          <Eyebrow className="ml-3 text-caption-mono-sm text-body-mid">
             {step + 1}/{TOTAL_STEPS}
-          </span>
+          </Eyebrow>
         </div>
       </div>
     </div>
   );
 }
 
-/* ---------- Step components ---------- */
-
 function StepWelcome({ onNext }: { onNext: () => void }) {
   return (
-    <div className="text-center">
-      <p className="hud-kicker text-kn-warning animate-pulse">INCOMING TRANSMISSION</p>
+    <Card padding="xl" className="text-center">
+      <SectionHeader
+        eyebrow="Incoming transmission"
+        title="Welcome, operator"
+        titleClassName="font-sans text-display-sm font-normal tracking-display-sm text-ink"
+        eyebrowClassName="mb-3 text-accent-sunset"
+      />
 
-      <h2 className="mt-6 text-3xl font-bold tracking-[0.18em] text-white md:text-4xl onboarding-glitch">
-        WELCOME, OPERATOR
-      </h2>
+      <Eyebrow className="mt-4 text-caption-mono-sm text-accent-twilight">
+        KshetraNetra v1.0 — Strategic simulation command
+      </Eyebrow>
 
-      <div className="mx-auto mt-2 h-px w-48 bg-gradient-to-r from-transparent via-kn-info/60 to-transparent" />
-
-      <p className="mt-6 font-mono text-[11px] tracking-[0.24em] text-kn-info">
-        KSHETRANETRA v1.0 — STRATEGIC SIMULATION COMMAND
-      </p>
-
-      <div className="mx-auto mt-8 max-w-md space-y-4 text-sm leading-7 text-gray-400">
+      <div className="mx-auto mt-8 max-w-md space-y-4 text-body-sm leading-7 text-body">
         <p>
-          KshetraNetra is an <span className="text-kn-friendly">AI-powered geopolitical simulation platform</span>.
+          KshetraNetra is an <span className="text-accent-breeze">AI-powered geopolitical simulation platform</span>.
         </p>
         <p>
           Design war scenarios, watch them unfold in real-time, and analyze outcomes with branching timeline analysis.
         </p>
       </div>
 
-      <button onClick={onNext} className="onboarding-btn mt-10">
-        PROCEED
-      </button>
-    </div>
+      <Button type="button" onClick={onNext} className="mt-10">
+        Proceed
+      </Button>
+    </Card>
   );
 }
 
 function StepMission({ onNext }: { onNext: () => void }) {
   return (
-    <div className="text-center">
-      <p className="hud-kicker text-kn-info">STEP 2 — MISSION BRIEFING</p>
+    <Card padding="xl" className="text-center">
+      <SectionHeader
+        eyebrow="Step 2 — Mission briefing"
+        title="Command interface"
+        titleClassName="font-sans text-display-sm font-normal tracking-display-sm text-ink"
+        eyebrowClassName="mb-3 text-accent-twilight"
+      />
 
-      <h2 className="mt-5 text-2xl font-bold tracking-[0.14em] text-white md:text-3xl">
-        COMMAND INTERFACE
-      </h2>
-
-      <div className="mx-auto mt-8 rounded-xl border border-kn-info/20 bg-kn-info/[0.04] px-6 py-5">
-        <div className="flex items-center gap-2 text-left">
-          <span className="text-kn-info">&#9654;</span>
-          <span className="font-mono text-xs text-gray-400 tracking-wider">COMMAND PROMPT</span>
+      <Card padding="lg" className="mx-auto mt-8 border-accent-twilight/20 bg-canvas-soft text-left">
+        <div className="flex items-center gap-2">
+          <span className="text-accent-twilight">▶</span>
+          <Eyebrow className="text-caption-mono-sm text-body">Command prompt</Eyebrow>
         </div>
-        <p className="mt-3 text-left text-sm leading-7 text-gray-300">
+        <p className="mt-3 text-body-sm leading-7 text-body">
           Enter a natural language scenario — describe the conflict, countries, and conditions.
         </p>
-        <div className="mt-4 rounded-lg border border-dashed border-kn-info/30 bg-black/30 px-4 py-3 text-left">
-          <p className="font-mono text-xs text-kn-friendly/80 italic">
+        <div className="mt-4 rounded-sm border border-dashed border-hairline bg-canvas px-4 py-3">
+          <p className="font-mono text-body-sm italic text-accent-breeze/80">
             &quot;India-China border escalation in Ladakh with Pakistan joining as third front&quot;
           </p>
         </div>
-      </div>
+      </Card>
 
-      <p className="mt-5 text-sm text-gray-500">
-        Or use a <span className="text-kn-warning">preset scenario</span> from the cards below the prompt.
+      <p className="mt-5 text-body-sm text-body-mid">
+        Or use a <span className="text-accent-sunset">preset scenario</span> from the cards below the prompt.
       </p>
 
-      <div className="mt-2 animate-bounce text-kn-warning text-lg">&#8595;</div>
-
-      <button onClick={onNext} className="onboarding-btn mt-6">
-        NEXT
-      </button>
-    </div>
+      <Button type="button" onClick={onNext} className="mt-8">
+        Next
+      </Button>
+    </Card>
   );
 }
 
 function StepTactical({ onNext }: { onNext: () => void }) {
   const items = [
-    { icon: "[ ~ ]", label: "AI ENRICHMENT", desc: "AI enriches your scenario with real-world data" },
-    { icon: "[///]", label: "TACTICAL MAP", desc: "Watch the simulation unfold on an interactive map" },
-    { icon: "[ ? ]", label: "LIVE INTEL", desc: "Chat with the AI to ask questions mid-simulation" },
-    { icon: "<+/>", label: "FORK & BRANCH", desc: "Clone scenarios to explore alternate outcomes" },
+    { icon: "~", label: "AI enrichment", desc: "AI enriches your scenario with real-world data" },
+    { icon: "///", label: "Tactical map", desc: "Watch the simulation unfold on an interactive map" },
+    { icon: "?", label: "Live intel", desc: "Chat with the AI to ask questions mid-simulation" },
+    { icon: "+", label: "Fork & branch", desc: "Clone scenarios to explore alternate outcomes" },
   ];
 
   return (
-    <div className="text-center">
-      <p className="hud-kicker text-kn-info">STEP 3 — TACTICAL OVERVIEW</p>
-
-      <h2 className="mt-5 text-2xl font-bold tracking-[0.14em] text-white md:text-3xl">
-        WHAT TO EXPECT
-      </h2>
+    <Card padding="xl" className="text-center">
+      <SectionHeader
+        eyebrow="Step 3 — Tactical overview"
+        title="What to expect"
+        titleClassName="font-sans text-display-sm font-normal tracking-display-sm text-ink"
+        eyebrowClassName="mb-3 text-accent-twilight"
+      />
 
       <div className="mx-auto mt-8 grid gap-3 sm:grid-cols-2">
         {items.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-4 text-left transition hover:border-kn-info/30"
-          >
-            <p className="font-mono text-lg text-kn-info">{item.icon}</p>
-            <p className="mt-2 font-mono text-[10px] tracking-[0.22em] text-kn-warning">
-              {item.label}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-gray-400">{item.desc}</p>
-          </div>
+          <Card key={item.label} padding="md" className="text-left">
+            <p className="font-mono text-body-lg text-accent-twilight">{item.icon}</p>
+            <Eyebrow className="mt-2 text-caption-mono-sm text-accent-sunset">{item.label}</Eyebrow>
+            <p className="mt-2 text-body-sm leading-6 text-body">{item.desc}</p>
+          </Card>
         ))}
       </div>
 
-      <button onClick={onNext} className="onboarding-btn mt-8">
-        NEXT
-      </button>
-    </div>
+      <Button type="button" onClick={onNext} className="mt-8">
+        Next
+      </Button>
+    </Card>
   );
 }
 
 function StepPowerUser({ onLaunch }: { onLaunch: () => void }) {
   const tips = [
-    { key: "\u2318K", text: "Open the command palette" },
-    { key: "CLONE", text: "Clone scenarios to explore variations" },
-    { key: "SHARE", text: "Share briefings with your team" },
+    { key: "⌘K", text: "Open the command palette" },
+    { key: "Clone", text: "Clone scenarios to explore variations" },
+    { key: "Share", text: "Share briefings with your team" },
     { key: "PDF", text: "Export PDF reports of outcomes" },
   ];
 
   return (
-    <div className="text-center">
-      <p className="hud-kicker text-kn-info">STEP 4 — POWER USER TIPS</p>
-
-      <h2 className="mt-5 text-2xl font-bold tracking-[0.14em] text-white md:text-3xl">
-        ADVANCED OPS
-      </h2>
+    <Card padding="xl" className="text-center">
+      <SectionHeader
+        eyebrow="Step 4 — Power user tips"
+        title="Advanced ops"
+        titleClassName="font-sans text-display-sm font-normal tracking-display-sm text-ink"
+        eyebrowClassName="mb-3 text-accent-twilight"
+      />
 
       <div className="mx-auto mt-8 max-w-sm space-y-3">
         {tips.map((tip) => (
-          <div
-            key={tip.key}
-            className="flex items-center gap-4 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3"
-          >
-            <span className="inline-block min-w-[3.5rem] rounded border border-kn-info/30 bg-kn-info/10 px-2 py-1 text-center font-mono text-xs text-kn-info">
+          <Card key={tip.key} padding="md" className="flex items-center gap-4 text-left">
+            <span className="inline-block min-w-[3.5rem] rounded-pill border border-accent-twilight/30 bg-accent-twilight/10 px-2 py-1 text-center font-mono text-body-sm text-accent-twilight">
               {tip.key}
             </span>
-            <span className="text-sm text-gray-300">{tip.text}</span>
-          </div>
+            <span className="text-body-sm text-body">{tip.text}</span>
+          </Card>
         ))}
       </div>
 
-      <button onClick={onLaunch} className="onboarding-btn-launch mt-10">
-        LAUNCH
-      </button>
+      <Button type="button" variant="primary" onClick={onLaunch} className="mt-10">
+        Launch
+      </Button>
 
-      <p className="mt-4 font-mono text-[10px] tracking-[0.2em] text-gray-600">
-        YOU CAN REPLAY THIS BRIEFING FROM SETTINGS
-      </p>
-    </div>
+      <Eyebrow className="mt-4 text-caption-mono-sm text-body-mid">
+        You can replay this briefing from settings
+      </Eyebrow>
+    </Card>
   );
 }

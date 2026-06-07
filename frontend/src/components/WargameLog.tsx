@@ -12,10 +12,10 @@ interface LogEntry {
 interface Props { entries: LogEntry[]; }
 
 const TYPE_STYLES: Record<string, { icon: string; color: string; bg: string; border: string }> = {
-  ORDER: { icon: '📋', color: 'text-blue-400', bg: 'bg-blue-950/20', border: 'border-blue-800/50' },
-  EXECUTION: { icon: '⚡', color: 'text-amber-400', bg: 'bg-amber-950/20', border: 'border-amber-800/50' },
-  RESULT: { icon: '🎯', color: 'text-green-400', bg: 'bg-green-950/20', border: 'border-green-800/50' },
-  INTEL: { icon: '📡', color: 'text-cyan-400', bg: 'bg-cyan-950/20', border: 'border-cyan-800/50' },
+  ORDER: { icon: '📋', color: 'text-accent-breeze', bg: 'bg-canvas-soft/20', border: 'border-blue-800/50' },
+  EXECUTION: { icon: '⚡', color: 'text-accent-sunset-soft', bg: 'bg-canvas-soft', border: 'border-hairline/50' },
+  RESULT: { icon: '🎯', color: 'text-accent-breeze', bg: 'bg-canvas-soft', border: 'border-hairline/50' },
+  INTEL: { icon: '📡', color: 'text-accent-breeze', bg: 'bg-cyan-950/20', border: 'border-cyan-800/50' },
   ADJUDICATION: { icon: '⚖️', color: 'text-purple-400', bg: 'bg-purple-950/20', border: 'border-purple-800/50' },
 };
 
@@ -51,24 +51,24 @@ export const WargameLog: React.FC<Props> = ({ entries }) => {
   );
 
   return (
-    <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden font-mono">
-      <div className="p-3 bg-slate-900/50 border-b border-slate-800 flex items-center gap-3 flex-wrap">
-        <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest">Wargame Log</span>
+    <div className="bg-canvas border border-hairline rounded-sm overflow-hidden font-mono">
+      <div className="p-3 bg-canvas-soft border-b border-hairline flex items-center gap-3 flex-wrap">
+        <span className="text-[8px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Wargame Log</span>
         <div className="flex gap-1">
           {['ALL', ...Object.keys(TYPE_STYLES)].map(t => (
             <button key={t} onClick={() => setFilterType(t)}
-              className={`px-2 py-1 text-[7px] font-black uppercase border rounded ${filterType === t ? 'bg-cyan-900/30 border-cyan-700 text-cyan-400' : 'border-slate-800 text-slate-700 hover:text-white'}`}>{t}</button>
+              className={`px-2 py-1 text-[7px] font-normal uppercase border rounded ${filterType === t ? 'bg-canvas-soft border-cyan-700 text-accent-breeze' : 'border-hairline text-slate-700 hover:text-ink'}`}>{t}</button>
           ))}
         </div>
         <select value={filterTurn} onChange={e => setFilterTurn(e.target.value)}
-          className="bg-slate-950 border border-slate-800 text-[8px] text-white px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[8px] text-ink px-2 py-1 rounded">
           {turns.map(t => <option key={t} value={t}>{t === 'ALL' ? 'All Turns' : `Turn ${t}`}</option>)}
         </select>
         <select value={filterActor} onChange={e => setFilterActor(e.target.value)}
-          className="bg-slate-950 border border-slate-800 text-[8px] text-white px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[8px] text-ink px-2 py-1 rounded">
           {actors.map(a => <option key={a} value={a}>{a === 'ALL' ? 'All Actors' : a}</option>)}
         </select>
-        <button className="ml-auto px-3 py-1 text-[8px] font-black uppercase border border-slate-700 text-slate-400 rounded hover:text-white">
+        <button className="ml-auto px-3 py-1 text-[8px] font-normal uppercase border border-hairline text-body rounded hover:text-ink">
           📄 Export Log
         </button>
       </div>
@@ -83,21 +83,19 @@ export const WargameLog: React.FC<Props> = ({ entries }) => {
                 <span className="text-sm shrink-0">{style.icon}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className={`text-[7px] font-black uppercase ${style.color}`}>{entry.type}</span>
+                    <span className={`text-[7px] font-normal uppercase ${style.color}`}>{entry.type}</span>
                     <span className="text-[7px] text-slate-700">Turn {entry.turn}</span>
                     <span className="text-[7px] text-slate-700">{entry.timestamp}</span>
-                    <span className="text-[8px] text-slate-500 font-bold ml-auto">{entry.actor}</span>
+                    <span className="text-[8px] text-body-mid font-normal ml-auto">{entry.actor}</span>
                   </div>
-                  <p className="text-[9px] text-slate-300">{entry.description}</p>
+                  <p className="text-[9px] text-body">{entry.description}</p>
                   {entry.type === 'RESULT' && entry.dice_roll !== undefined && (
                     <div className="flex items-center gap-2 mt-2">
                       <DiceFace value={Math.min(6, Math.max(1, entry.dice_roll))} />
-                      <span className="text-[8px] text-slate-500">Roll: <b className="text-white">{entry.dice_roll}</b></span>
-                      {entry.modifier !== undefined && <span className="text-[8px] text-slate-500">+ Modifier: <b className="text-amber-400">{entry.modifier}</b></span>}
-                      <span className="text-[8px] text-slate-500">= <b className="text-white">{(entry.dice_roll || 0) + (entry.modifier || 0)}</b></span>
-                      {entry.outcome && <span className={`text-[7px] font-black uppercase px-1.5 py-0.5 rounded border ${
-                        isFailResult ? 'text-red-400 border-red-800 bg-red-950/30' : 'text-green-400 border-green-800 bg-green-950/30'
-                      }`}>{entry.outcome}</span>}
+                      <span className="text-[8px] text-body-mid">Roll: <b className="text-ink">{entry.dice_roll}</b></span>
+                      {entry.modifier !== undefined && <span className="text-[8px] text-body-mid">+ Modifier: <b className="text-accent-sunset-soft">{entry.modifier}</b></span>}
+                      <span className="text-[8px] text-body-mid">= <b className="text-ink">{(entry.dice_roll || 0) + (entry.modifier || 0)}</b></span>
+                      {entry.outcome && <span className={`text-[7px] font-normal uppercase px-1.5 py-0.5 rounded border ${ isFailResult ? 'text-hostile border-hairline bg-canvas-soft' : 'text-accent-breeze border-hairline bg-green-950/30' }`}>{entry.outcome}</span>}
                     </div>
                   )}
                 </div>

@@ -68,11 +68,7 @@ function CheckboxButton({
       type="button"
       onClick={onToggle}
       title={title}
-      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${
-        checked
-          ? "border-kn-friendly bg-kn-friendly/20 text-kn-friendly"
-          : "border-white/20 bg-transparent text-transparent hover:border-kn-friendly/40"
-      }`}
+      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition ${ checked ? "border-kn-friendly bg-kn-friendly/20 text-kn-friendly" : "border-white/20 bg-transparent text-transparent hover:border-kn-friendly/40" }`}
     >
       {checked && (
         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
@@ -207,7 +203,7 @@ export default function BulkScenarioManager() {
 
   if (loading) {
     return (
-      <div className="font-mono text-[10px] uppercase tracking-widest text-[#00ff41] animate-pulse py-8">
+      <div className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-breeze animate-pulse py-8">
         LOADING_SCENARIOS...
       </div>
     );
@@ -217,21 +213,21 @@ export default function BulkScenarioManager() {
     <div className="space-y-4">
       {selectedIds.size > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border border-kn-info/20 bg-kn-info/5 px-4 py-3">
-          <span className="font-mono text-[10px] tracking-[0.22em] text-kn-info">
+          <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-info">
             {selectedIds.size} SELECTED
           </span>
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handleExportSelected}
-              className="border border-kn-info/30 px-4 py-2 text-[10px] font-mono tracking-[0.22em] text-kn-info transition hover:border-kn-info/60 hover:text-white"
+              className="border border-kn-info/30 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink"
             >
               EXPORT SELECTED CSV
             </button>
             <button
               type="button"
               onClick={() => setDeleteTargetIds(Array.from(selectedIds))}
-              className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[10px] font-mono tracking-[0.22em] text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20"
+              className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20"
             >
               DELETE SELECTED
             </button>
@@ -239,11 +235,11 @@ export default function BulkScenarioManager() {
         </div>
       )}
 
-      <div className="overflow-hidden border border-white/10 bg-[#0d0f15]">
+      <div className="overflow-hidden border border-hairline bg-canvas">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse font-mono text-[11px]">
             <thead>
-              <tr className="border-b border-white/10 bg-white/5 text-left uppercase tracking-widest text-gray-500">
+              <tr className="border-b border-hairline bg-white/5 text-left uppercase tracking-caption-mono-sm text-body-mid">
                 <th className="px-4 py-4 w-12">
                   <CheckboxButton
                     checked={allPageSelected}
@@ -254,11 +250,11 @@ export default function BulkScenarioManager() {
                     <span className="sr-only">Some rows selected</span>
                   )}
                 </th>
-                <th className="px-4 py-4 font-black">Scenario Name</th>
-                <th className="px-4 py-4 font-black">Owner</th>
-                <th className="px-4 py-4 font-black">Created</th>
-                <th className="px-4 py-4 font-black">Status</th>
-                <th className="px-4 py-4 text-right font-black">Actions</th>
+                <th className="px-4 py-4 font-normal">Scenario Name</th>
+                <th className="px-4 py-4 font-normal">Owner</th>
+                <th className="px-4 py-4 font-normal">Created</th>
+                <th className="px-4 py-4 font-normal">Status</th>
+                <th className="px-4 py-4 text-right font-normal">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -275,15 +271,15 @@ export default function BulkScenarioManager() {
                         />
                       </td>
                       <td className="px-4 py-4 align-top">
-                        <p className="max-w-xl text-sm normal-case leading-6 text-white">{scenario.prompt_text}</p>
-                        <p className="mt-1 text-[9px] tracking-[0.18em] text-gray-600">{scenario.id}</p>
+                        <p className="max-w-xl text-sm normal-case leading-6 text-ink">{scenario.prompt_text}</p>
+                        <p className="mt-1 text-[9px] tracking-caption-mono-sm text-body-mid">{scenario.id}</p>
                       </td>
-                      <td className="px-4 py-4 align-top text-gray-400 normal-case">{formatOwner(scenario)}</td>
-                      <td className="px-4 py-4 align-top text-gray-300 normal-case">
+                      <td className="px-4 py-4 align-top text-body normal-case">{formatOwner(scenario)}</td>
+                      <td className="px-4 py-4 align-top text-body normal-case">
                         {new Date(scenario.created_at).toLocaleString()}
                       </td>
                       <td className="px-4 py-4 align-top">
-                        <span className="rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 text-[10px] tracking-[0.22em] text-kn-friendly">
+                        <span className="rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 text-[10px] tracking-caption-mono-sm text-kn-friendly">
                           {scenario.status.toUpperCase()}
                         </span>
                       </td>
@@ -291,14 +287,14 @@ export default function BulkScenarioManager() {
                         <div className="flex flex-col items-end gap-2">
                           <Link
                             href={`/scenario/${scenario.id}`}
-                            className="text-[9px] font-black uppercase tracking-widest text-[#00e5ff] hover:underline"
+                            className="text-[9px] font-normal uppercase tracking-caption-mono-sm text-accent-breeze hover:underline"
                           >
                             Open
                           </Link>
                           <button
                             type="button"
                             onClick={() => setDeleteTargetIds([scenario.id])}
-                            className="text-[9px] font-black uppercase tracking-widest text-kn-hostile hover:underline"
+                            className="text-[9px] font-normal uppercase tracking-caption-mono-sm text-kn-hostile hover:underline"
                           >
                             Delete
                           </button>
@@ -309,7 +305,7 @@ export default function BulkScenarioManager() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-gray-600 italic normal-case">
+                  <td colSpan={6} className="px-4 py-12 text-center text-body-mid italic normal-case">
                     No scenarios found.
                   </td>
                 </tr>
@@ -319,8 +315,8 @@ export default function BulkScenarioManager() {
         </div>
 
         {scenarios.length > PAGE_SIZE && (
-          <div className="flex items-center justify-between border-t border-white/10 bg-black/20 px-4 py-4">
-            <div className="text-[10px] text-gray-600">
+          <div className="flex items-center justify-between border-t border-hairline bg-canvas-soft/20 px-4 py-4">
+            <div className="text-[10px] text-body-mid">
               PAGE {currentPage} OF {totalPages} · {scenarios.length} TOTAL
             </div>
             <div className="flex gap-2">
@@ -328,7 +324,7 @@ export default function BulkScenarioManager() {
                 type="button"
                 onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                 disabled={currentPage === 1}
-                className="border border-white/10 px-3 py-1 text-[9px] uppercase hover:bg-white/5 disabled:opacity-30"
+                className="border border-hairline px-3 py-1 text-[9px] uppercase hover:bg-canvas-soft disabled:opacity-30"
               >
                 Previous
               </button>
@@ -336,7 +332,7 @@ export default function BulkScenarioManager() {
                 type="button"
                 onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                 disabled={currentPage === totalPages}
-                className="border border-white/10 px-3 py-1 text-[9px] uppercase hover:bg-white/5 disabled:opacity-30"
+                className="border border-hairline px-3 py-1 text-[9px] uppercase hover:bg-canvas-soft disabled:opacity-30"
               >
                 Next
               </button>

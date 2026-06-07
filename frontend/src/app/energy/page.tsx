@@ -17,38 +17,33 @@ export default function EnergyPage() {
 
   return (
     <PageWrapper title="ENERGY INFRASTRUCTURE" subtitle="GLOBAL GRID STABILITY & PETROCHEMICAL FLOWS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {(regions || []).map((r) => (
-            <div key={r.name} className="hud-panel p-6 border border-white/5 bg-black/40 space-y-4">
+            <div key={r.name} className="hud-panel p-6 border border-hairline bg-canvas-soft/40 space-y-4">
               <div className="flex justify-between items-start">
-                <span className="text-[9px] text-gray-500 font-black uppercase tracking-widest">{r.name}</span>
-                <span className={`text-[9px] font-black px-1.5 py-0.5 border ${
-                  r.status === 'Critical' ? 'text-hud-red border-hud-red/30 animate-pulse' : 
-                  r.status === 'Strained' ? 'text-hud-amber border-hud-amber/30' : 'text-hud-green border-hud-green/30'
-                }`}>{r.status}</span>
+                <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">{r.name}</span>
+                <span className={`text-[9px] font-normal px-1.5 py-0.5 border ${ r.status === 'Critical' ? 'text-hostile border-hostile/30 animate-pulse' : r.status === 'Strained' ? 'text-accent-sunset border-accent-sunset/30' : 'text-ink border-hairline' }`}>{r.status}</span>
               </div>
               <div className="space-y-2">
                  <div className="flex justify-between text-[10px] font-mono">
-                    <span className="text-white/40">Throughput</span>
-                    <span className="text-white">{Math.round(r.capacity * 100)}%</span>
+                    <span className="text-body-mid">Throughput</span>
+                    <span className="text-ink">{Math.round(r.capacity * 100)}%</span>
                  </div>
                  <div className="h-1 bg-white/5">
-                    <div className={`h-full transition-all duration-1000 ${
-                      r.capacity < 0.3 ? 'bg-hud-red' : r.capacity < 0.7 ? 'bg-hud-amber' : 'bg-hud-green'
-                    }`} style={{ width: `${r.capacity * 100}%` }} />
+                    <div className={`h-full transition-all duration-1000 ${ r.capacity < 0.3 ? 'bg-hostile' : r.capacity < 0.7 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`} style={{ width: `${r.capacity * 100}%` }} />
                  </div>
               </div>
-              <div className="text-[10px] text-white/20 font-mono italic">Telemetry: {r.frequency}</div>
+              <div className="text-[10px] text-ink/20 font-mono italic">Telemetry: {r.frequency}</div>
             </div>
           ))}
         </div>
 
-        <div className="hud-panel p-8 bg-black/60 border border-white/5">
-           <div className="text-[10px] text-hud-cyan font-black tracking-widest uppercase mb-6 text-center">Strategic Pipeline Map - Operational Overlay Pending</div>
-           <div className="h-[400px] flex items-center justify-center border border-white/5 bg-white/5 rounded italic text-gray-600">
+        <div className="hud-panel p-8 bg-canvas-soft/60 border border-hairline">
+           <div className="text-[10px] text-accent-twilight font-normal tracking-caption-mono-sm uppercase mb-6 text-center">Strategic Pipeline Map - Operational Overlay Pending</div>
+           <div className="h-[400px] flex items-center justify-center border border-hairline bg-white/5 rounded italic text-body-mid">
               [ENERGY FLOW VISUALIZATION COMPONENT]
            </div>
         </div>

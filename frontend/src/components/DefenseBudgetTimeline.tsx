@@ -182,25 +182,25 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
   const getYPos = (val: number, h: number) => h - 30 - ((val / yMax) * (h - 50));
 
   return (
-    <div className="w-full bg-zinc-950 border border-cyan-900/40 p-4 md:p-6 font-sans text-cyan-50 flex flex-col h-full">
+    <div className="w-full bg-canvas border border-cyan-900/40 p-4 md:p-6 font-sans text-cyan-50 flex flex-col h-full">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b border-cyan-900/30 pb-4 shrink-0">
         <div>
-          <h2 className="text-xl font-bold tracking-widest text-cyan-400 uppercase">
+          <h2 className="text-xl font-normal tracking-caption-mono-sm text-accent-breeze uppercase">
             Defense Spending
           </h2>
-          <p className="text-xs text-zinc-500 font-mono mt-1">HISTORICAL TIMELINE (2015-2025)</p>
+          <p className="text-xs text-body-mid font-mono mt-1">HISTORICAL TIMELINE (2015-2025)</p>
         </div>
         
-        <div className="flex gap-2 font-mono text-xs font-bold">
+        <div className="flex gap-2 font-mono text-xs font-normal">
           <button 
             onClick={() => setMetric('absolute')}
-            className={`px-3 py-1.5 rounded transition-colors ${metric === 'absolute' ? 'bg-cyan-900 text-cyan-300 border border-cyan-500/50' : 'bg-zinc-900 text-zinc-500 hover:text-cyan-400 border border-zinc-800'}`}
+            className={`px-3 py-1.5 rounded transition-colors ${metric === 'absolute' ? 'bg-canvas-soft text-accent-breeze border border-accent-breeze/50' : 'bg-canvas-card text-body-mid hover:text-accent-breeze border border-hairline'}`}
           >
             ABSOLUTE ($B)
           </button>
           <button 
             onClick={() => setMetric('gdp')}
-            className={`px-3 py-1.5 rounded transition-colors ${metric === 'gdp' ? 'bg-cyan-900 text-cyan-300 border border-cyan-500/50' : 'bg-zinc-900 text-zinc-500 hover:text-cyan-400 border border-zinc-800'}`}
+            className={`px-3 py-1.5 rounded transition-colors ${metric === 'gdp' ? 'bg-canvas-soft text-accent-breeze border border-accent-breeze/50' : 'bg-canvas-card text-body-mid hover:text-accent-breeze border border-hairline'}`}
           >
             GDP %
           </button>
@@ -210,7 +210,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
       <div className="flex-1 relative w-full overflow-hidden min-h-[300px]">
         {/* SVG Viewport */}
         <svg 
-          className="w-full h-full text-white/5 cursor-crosshair overflow-visible" 
+          className="w-full h-full text-ink/5 cursor-crosshair overflow-visible" 
           preserveAspectRatio="none"
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoverData(prev => ({...prev, visible: false}))}
@@ -303,13 +303,13 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
         {/* Hover Tooltip HTML Layer */}
         {hoverData.visible && (
           <div 
-            className="absolute z-10 pointer-events-none bg-zinc-900 border border-cyan-900/50 p-3 min-w-[120px] transition-all duration-75"
+            className="absolute z-10 pointer-events-none bg-canvas-card border border-cyan-900/50 p-3 min-w-[120px] transition-all duration-75"
             style={{ 
               left: hoverData.x > 150 ? hoverData.x - 130 : hoverData.x + 10, 
               top: Math.max(10, Math.min(hoverData.y - 50, 200)) 
             }}
           >
-            <div className="font-bold text-cyan-400 font-mono text-xs mb-2 border-b border-cyan-900/50 pb-1">{hoverData.year}</div>
+            <div className="font-normal text-accent-breeze font-mono text-xs mb-2 border-b border-cyan-900/50 pb-1">{hoverData.year}</div>
             <div className="space-y-1">
                {hoverData.stats.map((s, i) => (
                  <div key={i} className="flex justify-between items-center text-xs font-mono">
@@ -317,7 +317,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
                       <span className="w-2 h-2" style={{ backgroundColor: s.color }} />
                      <span className="text-zinc-300">{s.country}</span>
                    </div>
-                   <span className="text-zinc-100 font-bold ml-4">
+                   <span className="text-zinc-100 font-normal ml-4">
                      {metric === 'absolute' ? `$${s.val.toFixed(1)}B` : `${s.val.toFixed(1)}%`}
                    </span>
                  </div>
@@ -336,7 +336,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
              <button 
                key={d.country_code}
                onClick={() => toggleLine(d.country_code)}
-               className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-mono transition-colors border ${hidden ? 'bg-zinc-900/50 text-zinc-500 border-zinc-800 hover:border-zinc-600' : 'bg-zinc-900 text-zinc-200 border-zinc-700 shadow-sm'}`}
+               className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-mono transition-colors border ${hidden ? 'bg-canvas-card/50 text-body-mid border-hairline hover:border-hairline' : 'bg-canvas-card text-body border-hairline '}`}
              >
                 <span className={`w-3 h-0.5 ${hidden ? 'bg-zinc-600' : ''}`} style={{ backgroundColor: hidden ? undefined : color }} />
                {d.country_code}

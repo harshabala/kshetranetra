@@ -30,21 +30,21 @@ export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) 
   const itemsCount = Math.max(sideA.items.length, sideB.items.length);
 
   return (
-    <div className="w-full bg-[#111] border border-white/10 rounded-lg overflow-hidden font-mono uppercase">
+    <div className="w-full bg-canvas-card border border-hairline rounded-sm overflow-hidden font-mono uppercase">
       {/* Header */}
-      <div className="grid grid-cols-[1fr,60px,1fr] bg-white/5 border-b border-white/10">
+      <div className="grid grid-cols-[1fr,60px,1fr] bg-white/5 border-b border-hairline">
         <div className="p-4 text-center">
-          <div className="text-[10px] text-gray-500 font-bold mb-1 tracking-widest">FORCE_A</div>
-          <h3 className="text-2xl font-black italic tracking-tighter text-white" style={{ color: sideA.color }}>
+          <div className="text-[10px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">FORCE_A</div>
+          <h3 className="text-2xl font-normal italic tracking-tighter text-ink" style={{ color: sideA.color }}>
             {sideA.title}
           </h3>
         </div>
-        <div className="flex items-center justify-center text-gray-600 font-black italic text-xl border-x border-white/10">
+        <div className="flex items-center justify-center text-body-mid font-normal italic text-xl border-x border-hairline">
           VS
         </div>
         <div className="p-4 text-center">
-          <div className="text-[10px] text-gray-500 font-bold mb-1 tracking-widest">FORCE_B</div>
-          <h3 className="text-2xl font-black italic tracking-tighter text-white" style={{ color: sideB.color }}>
+          <div className="text-[10px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">FORCE_B</div>
+          <h3 className="text-2xl font-normal italic tracking-tighter text-ink" style={{ color: sideB.color }}>
             {sideB.title}
           </h3>
         </div>
@@ -60,19 +60,19 @@ export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) 
           return (
             <div key={i} className="grid grid-cols-[1fr,120px,1fr] hover:bg-white/[0.02] transition-colors">
               <div className="p-4 text-right flex items-center justify-end gap-3">
-                <span className={`text-xl font-black italic tracking-tighter ${winner === 'A' ? 'text-[#00ff41]' : 'text-white/60'}`}>
+                <span className={`text-xl font-normal italic tracking-tighter ${winner === 'A' ? 'text-accent-breeze' : 'text-ink/60'}`}>
                   {itemA?.value ?? 'N/A'}
                 </span>
-                {winner === 'A' && <span className="text-[#00ff41] text-[10px] animate-pulse">▲</span>}
+                {winner === 'A' && <span className="text-accent-breeze text-[10px] animate-pulse">▲</span>}
               </div>
               
-              <div className="flex items-center justify-center text-[10px] text-gray-500 font-bold border-x border-white/10 text-center px-2">
+              <div className="flex items-center justify-center text-[10px] text-body-mid font-normal border-x border-hairline text-center px-2">
                 {itemA?.label || itemB?.label}
               </div>
 
               <div className="p-4 text-left flex items-center justify-start gap-3">
-                {winner === 'B' && <span className="text-[#00ff41] text-[10px] animate-pulse">▲</span>}
-                <span className={`text-xl font-black italic tracking-tighter ${winner === 'B' ? 'text-[#00ff41]' : 'text-white/60'}`}>
+                {winner === 'B' && <span className="text-accent-breeze text-[10px] animate-pulse">▲</span>}
+                <span className={`text-xl font-normal italic tracking-tighter ${winner === 'B' ? 'text-accent-breeze' : 'text-ink/60'}`}>
                   {itemB?.value ?? 'N/A'}
                 </span>
               </div>
@@ -82,12 +82,12 @@ export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) 
       </div>
 
       {/* Advantage Banner */}
-      <div className="p-4 bg-black/40 border-t border-white/10 text-center">
-        <div className="text-[10px] text-gray-500 font-black mb-1 tracking-widest">STRATEGIC_EQUILIBRIUM</div>
-        <div className="text-xs font-black text-[#00e5ff] tracking-widest flex justify-center items-center gap-4">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#00e5ff]/30" />
+      <div className="p-4 bg-canvas-soft/40 border-t border-hairline text-center">
+        <div className="text-[10px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">STRATEGIC_EQUILIBRIUM</div>
+        <div className="text-xs font-normal text-accent-breeze tracking-caption-mono-sm flex justify-center items-center gap-4">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-accent-breeze/30" />
           CALCULATING ADVANTAGE...
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#00e5ff]/30" />
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-accent-breeze/30" />
         </div>
       </div>
     </div>

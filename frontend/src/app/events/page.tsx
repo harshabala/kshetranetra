@@ -22,13 +22,13 @@ export default function EventsPage() {
   const { data: threatAssessments, loading, error, apiError, isDemoData } = useApiData<typeof FALLBACK_THREAT_ASSESSMENTS>('/api/active-conflicts', FALLBACK_THREAT_ASSESSMENTS);
 
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <div className="border-b border-slate-800 pb-6">
-        <div className="text-red-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Situational Awareness</div>
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Global Event Monitor</h1>
-        <p className="text-slate-500 text-sm mt-2 italic">Real-time geopolitical event tracking with threat assessment and impact analysis across all theaters.</p>
+    <div className="min-h-screen bg-canvas p-8 space-y-6 font-mono">
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <div className="border-b border-hairline pb-6">
+        <div className="text-hostile text-xs font-normal tracking-caption-mono-sm mb-2 uppercase">Situational Awareness</div>
+        <h1 className="text-4xl md:text-5xl font-normal text-ink tracking-tighter uppercase">Global Event Monitor</h1>
+        <p className="text-body-mid text-sm mt-2 italic">Real-time geopolitical event tracking with threat assessment and impact analysis across all theaters.</p>
       </div>
 
       <div className="flex gap-6 h-[calc(100vh-220px)]">

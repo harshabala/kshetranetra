@@ -28,13 +28,13 @@ export default function ForceBrowserPage() {
     a + (c.active_personnel || 0) + (c.reserve_personnel || 0), 0);
 
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <div className="border-b border-slate-800 pb-6">
-        <div className="text-cyan-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Strategic Intelligence</div>
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Global Force Inventory</h1>
-        <p className="text-slate-500 text-sm mt-2 italic">Comprehensive military inventories for 10 major powers — army, navy, and air force platforms.</p>
+    <div className="min-h-screen bg-canvas p-8 space-y-6 font-mono">
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <div className="border-b border-hairline pb-6">
+        <div className="text-accent-breeze text-xs font-normal tracking-caption-mono-sm mb-2 uppercase">Strategic Intelligence</div>
+        <h1 className="text-4xl md:text-5xl font-normal text-ink tracking-tighter uppercase">Global Force Inventory</h1>
+        <p className="text-body-mid text-sm mt-2 italic">Comprehensive military inventories for 10 major powers — army, navy, and air force platforms.</p>
       </div>
 
       {/* Global Stats */}
@@ -51,12 +51,12 @@ export default function ForceBrowserPage() {
           const air = airForcesData.find((a: any) => a.country_code === army.country_code);
           const navy = navalForcesData.find((n: any) => n.country_code === army.country_code);
           return (
-            <div key={army.country_code} className="px-3 py-2 bg-slate-900/30 border border-slate-800 rounded flex items-center gap-2 hover:border-slate-600 transition-colors">
+            <div key={army.country_code} className="px-3 py-2 bg-canvas-soft border border-hairline rounded flex items-center gap-2 hover:border-hairline transition-colors">
               <span className="text-lg">{FLAGS[army.country_code] || '🏳️'}</span>
-              <div className="text-[8px] text-slate-500 space-x-3">
-                <span><b className="text-slate-300">{(army.active_personnel / 1000).toFixed(0)}K</b> troops</span>
-                <span><b className="text-slate-300">{air?.combat_aircraft || 0}</b> combat a/c</span>
-                <span><b className="text-slate-300">{navy?.total_vessels || 0}</b> ships</span>
+              <div className="text-[8px] text-body-mid space-x-3">
+                <span><b className="text-body">{(army.active_personnel / 1000).toFixed(0)}K</b> troops</span>
+                <span><b className="text-body">{air?.combat_aircraft || 0}</b> combat a/c</span>
+                <span><b className="text-body">{navy?.total_vessels || 0}</b> ships</span>
               </div>
             </div>
           );
@@ -69,9 +69,9 @@ export default function ForceBrowserPage() {
 }
 
 const StatCard: React.FC<{ label: string; value: number; icon: string }> = ({ label, value, icon }) => (
-  <div className="p-4 bg-[#0A0A0F] border border-slate-800 rounded-lg text-center">
+  <div className="p-4 bg-canvas border border-hairline rounded-sm text-center">
     <span className="text-2xl block mb-2">{icon}</span>
-    <span className="text-2xl font-black text-white">{value.toLocaleString()}</span>
-    <span className="text-[9px] text-slate-500 font-bold uppercase block mt-1">{label}</span>
+    <span className="text-2xl font-normal text-ink">{value.toLocaleString()}</span>
+    <span className="text-[9px] text-body-mid font-normal uppercase block mt-1">{label}</span>
   </div>
 );

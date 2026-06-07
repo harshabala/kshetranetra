@@ -223,10 +223,10 @@ export default function EquipmentViewer({
       <div className="absolute inset-0 equipment-blueprint-grid" />
 
       {/* HUD corner brackets */}
-      <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-[#00ff41]/40" />
-      <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-[#00ff41]/40" />
-      <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-[#00ff41]/40" />
-      <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-[#00ff41]/40" />
+      <div className="absolute top-0 left-0 w-4 h-4 border-t border-l border-hairline/40" />
+      <div className="absolute top-0 right-0 w-4 h-4 border-t border-r border-hairline/40" />
+      <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-hairline/40" />
+      <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-hairline/40" />
 
       {modelUrl && modelViewerLoaded ? (
         /* ---------- 3D Model Viewer ---------- */
@@ -252,7 +252,7 @@ export default function EquipmentViewer({
           />
           {/* Loading overlay */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity model-viewer-loading">
-            <div className="w-8 h-8 border-2 border-[#00ff41]/30 border-t-[#00ff41] rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-hairline/30 border-t-accent-breeze rounded-full animate-spin" />
           </div>
         </div>
       ) : (
@@ -269,7 +269,7 @@ export default function EquipmentViewer({
           {/* "3D MODEL COMING SOON" label */}
           {!modelUrl && (
             <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10">
-              <span className="font-mono text-[8px] tracking-[0.3em] text-[#00ff41]/25 uppercase">
+              <span className="font-mono text-[8px] tracking-caption-mono-sm text-accent-breeze/25 uppercase">
                 3D Model Coming Soon
               </span>
             </div>
@@ -278,8 +278,8 @@ export default function EquipmentViewer({
       )}
 
       {/* Equipment name overlay */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/80 to-transparent px-3 py-1.5">
-        <span className="font-mono text-[9px] tracking-[0.15em] text-[#00ff41]/70 uppercase truncate block">
+      <div className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-canvas/80 to-transparent px-3 py-1.5">
+        <span className="font-mono text-[9px] tracking-caption-mono-sm text-accent-breeze/70 uppercase truncate block">
           {name}
         </span>
       </div>

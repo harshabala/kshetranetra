@@ -28,21 +28,21 @@ export default function AirfieldsPage() {
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Status Header */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-hud-bg border border-hud-cyan/20 p-4 rounded-lg shadow-[0_0_15px_rgba(0,229,255,0.05)]">
-            <div className="text-[10px] text-hud-cyan/60 uppercase tracking-widest mb-1 font-bold">Total Operations Hubs</div>
-            <div className="text-2xl font-black text-hud-cyan italic tracking-tighter">
+          <div className="bg-canvas border border-accent-twilight/20 p-4 rounded-sm">
+            <div className="text-[10px] text-accent-twilight/60 uppercase tracking-caption-mono-sm mb-1 font-normal">Total Operations Hubs</div>
+            <div className="text-2xl font-normal text-accent-twilight italic tracking-tighter">
               {loading ? '---' : airfields.length} SITES
             </div>
           </div>
-          <div className="bg-hud-bg border border-hud-green/20 p-4 rounded-lg shadow-[0_0_15px_rgba(0,255,65,0.05)]">
-            <div className="text-[10px] text-hud-green/60 uppercase tracking-widest mb-1 font-bold">Total Hangar Capacity</div>
-            <div className="text-2xl font-black text-hud-green italic tracking-tighter">
+          <div className="bg-canvas border border-accent-breeze/20 p-4 rounded-sm">
+            <div className="text-[10px] text-ink/60 uppercase tracking-caption-mono-sm mb-1 font-normal">Total Hangar Capacity</div>
+            <div className="text-2xl font-normal text-ink italic tracking-tighter">
               {loading ? '---' : airfields.reduce((acc, curr) => acc + curr.capacity, 0)} UNITS
             </div>
           </div>
-          <div className="bg-hud-bg border border-hud-amber/20 p-4 rounded-lg shadow-[0_0_15px_rgba(255,191,0,0.05)]">
-            <div className="text-[10px] text-hud-amber/60 uppercase tracking-widest mb-1 font-bold">Average Capacity</div>
-            <div className="text-2xl font-black text-hud-amber italic tracking-tighter">
+          <div className="bg-canvas border border-accent-sunset/20 p-4 rounded-sm">
+            <div className="text-[10px] text-accent-sunset/60 uppercase tracking-caption-mono-sm mb-1 font-normal">Average Capacity</div>
+            <div className="text-2xl font-normal text-accent-sunset italic tracking-tighter">
               {loading || airfields.length === 0 ? '---' : Math.round(airfields.reduce((acc, curr) => acc + curr.capacity, 0) / airfields.length)}
             </div>
           </div>
@@ -50,16 +50,16 @@ export default function AirfieldsPage() {
 
         {loading && (
           <div className="flex items-center justify-center py-20">
-            <div className="text-hud-green font-mono animate-pulse tracking-[0.3em] uppercase">
+            <div className="text-ink font-mono animate-pulse tracking-caption-mono-sm uppercase">
               Initializing_Uplink...
             </div>
           </div>
         )}
 
         {error && (
-          <div className="bg-hud-red/10 border border-hud-red/30 p-6 rounded-lg">
-            <div className="text-hud-red font-bold mb-2 uppercase tracking-widest text-sm">Intel_Link_Failure</div>
-            <div className="text-hud-red/80 font-mono text-xs">{error}</div>
+          <div className="bg-hostile/10 border border-hostile/30 p-6 rounded-sm">
+            <div className="text-hostile font-normal mb-2 uppercase tracking-caption-mono-sm text-sm">Intel_Link_Failure</div>
+            <div className="text-hostile/80 font-mono text-xs">{error}</div>
           </div>
         )}
 
@@ -68,35 +68,35 @@ export default function AirfieldsPage() {
             {airfields.map((airfield) => (
               <div 
                 key={airfield.id}
-                className="group bg-hud-bg border border-white/10 hover:border-hud-cyan/50 p-5 rounded-lg transition-all duration-300 relative overflow-hidden"
+                className="group bg-canvas border border-hairline hover:border-accent-twilight/50 p-5 rounded-sm transition-all duration-300 relative overflow-hidden"
               >
                 {/* Accent line */}
-                <div className="absolute top-0 left-0 w-1 h-full bg-hud-cyan/20 group-hover:bg-hud-cyan transition-colors" />
+                <div className="absolute top-0 left-0 w-1 h-full bg-accent-twilight/20 group-hover:bg-accent-twilight transition-colors" />
                 
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <h3 className="text-sm font-black text-white tracking-widest uppercase group-hover:text-hud-cyan transition-colors">
+                    <h3 className="text-sm font-normal text-ink tracking-caption-mono-sm uppercase group-hover:text-accent-twilight transition-colors">
                       {airfield.name}
                     </h3>
-                    <div className="text-[10px] text-hud-cyan font-bold mt-1 tracking-wider opacity-70">
+                    <div className="text-[10px] text-accent-twilight font-normal mt-1 tracking-wider opacity-70">
                       {airfield.country} // {airfield.id}
                     </div>
                   </div>
-                  <div className="bg-hud-cyan/10 px-2 py-1 rounded text-[10px] font-bold text-hud-cyan border border-hud-cyan/20 uppercase">
+                  <div className="bg-accent-twilight/10 px-2 py-1 rounded text-[10px] font-normal text-accent-twilight border border-accent-twilight/20 uppercase">
                     {airfield.type}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mt-6">
-                  <div className="bg-white/5 p-3 rounded border border-white/5">
-                    <div className="text-[9px] text-gray-500 uppercase tracking-widest mb-1">Capacity</div>
-                    <div className="text-lg font-black text-white italic tracking-tighter">
+                  <div className="bg-white/5 p-3 rounded border border-hairline">
+                    <div className="text-[9px] text-body-mid uppercase tracking-caption-mono-sm mb-1">Capacity</div>
+                    <div className="text-lg font-normal text-ink italic tracking-tighter">
                       {airfield.capacity}
                     </div>
                   </div>
-                  <div className="bg-white/5 p-3 rounded border border-white/5">
-                    <div className="text-[9px] text-gray-500 uppercase tracking-widest mb-1">Coordinates</div>
-                    <div className="text-[10px] font-mono text-hud-cyan/80 truncate">
+                  <div className="bg-white/5 p-3 rounded border border-hairline">
+                    <div className="text-[9px] text-body-mid uppercase tracking-caption-mono-sm mb-1">Coordinates</div>
+                    <div className="text-[10px] font-mono text-accent-twilight/80 truncate">
                       {airfield.coordinates.lat.toFixed(4)}, {airfield.coordinates.lng.toFixed(4)}
                     </div>
                   </div>
@@ -104,7 +104,7 @@ export default function AirfieldsPage() {
 
                 <div className="mt-4 flex items-center justify-between">
                    <div className="h-px flex-1 bg-white/10" />
-                   <div className="ml-3 text-[8px] text-gray-600 font-mono uppercase tracking-widest">
+                   <div className="ml-3 text-[8px] text-body-mid font-mono uppercase tracking-caption-mono-sm">
                      Secure_Link_Active
                    </div>
                 </div>

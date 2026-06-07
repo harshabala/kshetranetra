@@ -100,8 +100,8 @@ describe('GlobalAlertBanner', () => {
     });
 
     const banner = screen.getByRole('status');
-    expect(banner.className).toMatch(/border-amber-500/);
-    expect(banner.className).toMatch(/bg-amber-950/);
+    expect(banner.className).toMatch(/border-b-accent-sunset/);
+    expect(banner.className).toMatch(/bg-canvas-card/);
   });
 
   it('applies critical severity styling', () => {
@@ -112,8 +112,8 @@ describe('GlobalAlertBanner', () => {
     });
 
     const banner = screen.getByRole('status');
-    expect(banner.className).toMatch(/border-red-500/);
-    expect(banner.className).toMatch(/bg-red-950/);
+    expect(banner.className).toMatch(/border-b-hostile/);
+    expect(banner.className).toMatch(/bg-canvas-card/);
   });
 
   it('defaults to info styling for unknown severity', () => {
@@ -123,6 +123,6 @@ describe('GlobalAlertBanner', () => {
     });
 
     const banner = screen.getByRole('status');
-    expect(banner.className).toMatch(/border-cyan-500/);
+    expect(banner.className).toMatch(/border-b-accent-breeze/);
   });
 });

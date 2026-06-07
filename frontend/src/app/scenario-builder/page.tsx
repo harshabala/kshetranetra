@@ -38,11 +38,11 @@ export default function ScenarioBuilderPage() {
   const { data: presets, loading, error, apiError, isDemoData } = useApiData('/api/templates', FALLBACK_PRESETS);
 
   return (
-    <div className="min-h-screen bg-[#050508] p-8 font-mono">
-      <div className="border-b border-slate-800 pb-6 mb-6">
-        <div className="text-amber-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Wargaming Suite</div>
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Scenario Builder</h1>
-        <p className="text-slate-500 text-sm mt-2 italic">Configure and launch custom war simulations with theater, forces, and engagement parameters.</p>
+    <div className="min-h-screen bg-canvas p-8 font-mono">
+      <div className="border-b border-hairline pb-6 mb-6">
+        <div className="text-accent-sunset text-xs font-normal tracking-caption-mono-sm mb-2 uppercase">Wargaming Suite</div>
+        <h1 className="text-4xl md:text-5xl font-normal text-ink tracking-tighter uppercase">Scenario Builder</h1>
+        <p className="text-body-mid text-sm mt-2 italic">Configure and launch custom war simulations with theater, forces, and engagement parameters.</p>
       </div>
 
       <div className="flex gap-6">
@@ -51,14 +51,14 @@ export default function ScenarioBuilderPage() {
         </div>
 
         <div className="w-72 shrink-0 space-y-3">
-          <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest block">Preset Scenarios</span>
-          {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-          {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+          <span className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Preset Scenarios</span>
+          {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+          {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
           {(presets || []).map((p, i) => (
             <button key={i} onClick={() => setActivePreset(p.config)}
-              className="w-full text-left p-3 bg-[#0A0A0F] border border-slate-800 rounded-lg hover:border-slate-600 transition-all group">
-              <span className="text-[10px] font-black text-white group-hover:text-cyan-400 transition-colors block">{p.name}</span>
-              <span className="text-[8px] text-slate-600">{p.desc}</span>
+              className="w-full text-left p-3 bg-canvas border border-hairline rounded-sm hover:border-hairline transition-all group">
+              <span className="text-[10px] font-normal text-ink group-hover:text-accent-breeze transition-colors block">{p.name}</span>
+              <span className="text-[8px] text-body-mid">{p.desc}</span>
             </button>
           ))}
         </div>

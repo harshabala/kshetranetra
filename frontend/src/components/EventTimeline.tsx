@@ -8,11 +8,11 @@ import type { SimulationEvent, EventDetail } from "@/lib/types";
 type EventCategory = "military" | "diplomatic" | "economic" | "intelligence" | "humanitarian";
 
 const categoryColors: Record<EventCategory, { dot: string; border: string; badge: string; text: string; glow: string }> = {
-  military:      { dot: "bg-kn-hostile",   border: "border-kn-hostile/40",   badge: "bg-kn-hostile/20 text-kn-hostile",   text: "text-kn-hostile",   glow: "shadow-[0_0_10px_rgba(255,0,68,0.4)]" },
-  diplomatic:    { dot: "bg-kn-friendly",  border: "border-kn-friendly/40",  badge: "bg-kn-friendly/20 text-kn-friendly", text: "text-kn-friendly",  glow: "shadow-[0_0_10px_rgba(0,255,136,0.4)]" },
-  economic:      { dot: "bg-kn-warning",   border: "border-kn-warning/40",   badge: "bg-kn-warning/20 text-kn-warning",   text: "text-kn-warning",   glow: "shadow-[0_0_10px_rgba(255,102,0,0.4)]" },
-  intelligence:  { dot: "bg-kn-info",      border: "border-kn-info/40",      badge: "bg-kn-info/20 text-kn-info",         text: "text-kn-info",      glow: "shadow-[0_0_10px_rgba(0,136,255,0.4)]" },
-  humanitarian:  { dot: "bg-kn-neutral",   border: "border-kn-neutral/40",   badge: "bg-kn-neutral/20 text-kn-neutral",   text: "text-kn-neutral",   glow: "shadow-[0_0_10px_rgba(153,102,255,0.4)]" },
+  military:      { dot: "bg-kn-hostile",   border: "border-kn-hostile/40",   badge: "bg-kn-hostile/20 text-kn-hostile",   text: "text-kn-hostile",   glow: "" },
+  diplomatic:    { dot: "bg-kn-friendly",  border: "border-kn-friendly/40",  badge: "bg-kn-friendly/20 text-kn-friendly", text: "text-kn-friendly",  glow: "" },
+  economic:      { dot: "bg-kn-warning",   border: "border-kn-warning/40",   badge: "bg-kn-warning/20 text-kn-warning",   text: "text-kn-warning",   glow: "" },
+  intelligence:  { dot: "bg-kn-info",      border: "border-kn-info/40",      badge: "bg-kn-info/20 text-kn-info",         text: "text-kn-info",      glow: "" },
+  humanitarian:  { dot: "bg-kn-neutral",   border: "border-kn-neutral/40",   badge: "bg-kn-neutral/20 text-kn-neutral",   text: "text-kn-neutral",   glow: "" },
 };
 
 const categoryKeywords: Record<EventCategory, string[]> = {
@@ -123,7 +123,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
   if (nodes.length === 0) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="font-mono text-[10px] tracking-[0.3em] text-gray-600">
+        <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
           NO EVENTS RECORDED
         </p>
       </div>
@@ -138,7 +138,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
           type="button"
           onClick={handleZoomIn}
           disabled={zoomIndex >= ZOOM_LEVELS.length - 1}
-          className="flex h-6 w-6 items-center justify-center rounded border border-white/10 bg-kn-bg/80 font-mono text-xs text-gray-400 transition hover:border-kn-info/40 hover:text-kn-info disabled:opacity-30 disabled:hover:border-white/10 disabled:hover:text-gray-400"
+          className="flex h-6 w-6 items-center justify-center rounded border border-hairline bg-kn-bg/80 font-mono text-xs text-body transition hover:border-kn-info/40 hover:text-kn-info disabled:opacity-30 disabled:hover:border-hairline disabled:hover:text-body"
           title="Zoom in (more detail)"
         >
           +
@@ -147,7 +147,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
           type="button"
           onClick={handleZoomOut}
           disabled={zoomIndex <= 0}
-          className="flex h-6 w-6 items-center justify-center rounded border border-white/10 bg-kn-bg/80 font-mono text-xs text-gray-400 transition hover:border-kn-info/40 hover:text-kn-info disabled:opacity-30 disabled:hover:border-white/10 disabled:hover:text-gray-400"
+          className="flex h-6 w-6 items-center justify-center rounded border border-hairline bg-kn-bg/80 font-mono text-xs text-body transition hover:border-kn-info/40 hover:text-kn-info disabled:opacity-30 disabled:hover:border-hairline disabled:hover:text-body"
           title="Zoom out (compact)"
         >
           &minus;
@@ -225,18 +225,12 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
 
                 {/* Connector line + Card */}
                 <div
-                  className={`absolute top-0.5 flex items-start ${
-                    isLeft
-                      ? "right-1/2 mr-4 flex-row-reverse"
-                      : "left-1/2 ml-4 flex-row"
-                  }`}
+                  className={`absolute top-0.5 flex items-start ${ isLeft ? "right-1/2 mr-4 flex-row-reverse" : "left-1/2 ml-4 flex-row" }`}
                   style={{ width: "calc(50% - 24px)" }}
                 >
                   {/* Connector line */}
                   <div
-                    className={`mt-1.5 h-px w-4 shrink-0 ${
-                      isCurrent ? "bg-kn-friendly/60" : "bg-white/10"
-                    }`}
+                    className={`mt-1.5 h-px w-4 shrink-0 ${ isCurrent ? "bg-kn-friendly/60" : "bg-white/10" }`}
                   />
 
                   {/* Card */}
@@ -246,23 +240,23 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                         ? "border-kn-info/50 bg-kn-info/5"
                         : isCurrent
                           ? `${colors.border} bg-white/[0.06] ${colors.glow}`
-                          : "border-white/8 bg-white/[0.03] hover:bg-white/[0.05]"
+                          : "border-hairline bg-white/[0.03] hover:bg-white/[0.05]"
                     }`}
                     onClick={() => toggleExpand(idx)}
                   >
                     {/* Time label */}
                     <div className="mb-1 flex items-center gap-2">
-                      <span className="font-mono text-[9px] tracking-[0.2em] text-gray-500">
+                      <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
                         {formatSimTime(node.simTime)}
                       </span>
                       {/* Event type badge */}
                       <span
-                        className={`rounded-full px-1.5 py-0.5 font-mono text-[7px] tracking-[0.15em] ${colors.badge}`}
+                        className={`rounded-full px-1.5 py-0.5 font-mono text-[7px] tracking-caption-mono-sm ${colors.badge}`}
                       >
                         {node.category.toUpperCase()}
                       </span>
                       {node.isBranch && (
-                        <span className="rounded-full bg-kn-info/20 px-1.5 py-0.5 font-mono text-[7px] tracking-[0.15em] text-kn-info">
+                        <span className="rounded-full bg-kn-info/20 px-1.5 py-0.5 font-mono text-[7px] tracking-caption-mono-sm text-kn-info">
                           FORK
                         </span>
                       )}
@@ -270,9 +264,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
 
                     {/* Description */}
                     <p
-                      className={`text-[11px] leading-[1.5] text-gray-300 ${
-                        isExpanded ? "" : "line-clamp-2"
-                      }`}
+                      className={`text-[11px] leading-[1.5] text-body ${ isExpanded ? "" : "line-clamp-2" }`}
                     >
                       {node.event.description}
                     </p>
@@ -283,7 +275,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                         {node.event.actors.map((actor, ai) => (
                           <span
                             key={ai}
-                            className="font-mono text-[8px] tracking-[0.12em] text-gray-500"
+                            className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid"
                           >
                             {actor}
                             {ai < node.event.actors.length - 1 ? " /" : ""}
@@ -297,22 +289,18 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                       {Array.from({ length: 3 }).map((_, si) => (
                         <div
                           key={si}
-                          className={`h-1 w-3 rounded-full ${
-                            si < significanceLevel(node.event.significance)
-                              ? colors.dot
-                              : "bg-white/10"
-                          }`}
+                          className={`h-1 w-3 rounded-full ${ si < significanceLevel(node.event.significance) ? colors.dot : "bg-white/10" }`}
                         />
                       ))}
-                      <span className="ml-1.5 font-mono text-[7px] tracking-[0.15em] text-gray-600">
+                      <span className="ml-1.5 font-mono text-[7px] tracking-caption-mono-sm text-body-mid">
                         {node.event.significance?.toUpperCase() || "LOW"}
                       </span>
                     </div>
 
                     {/* Expanded details */}
                     {isExpanded && node.event.location && (
-                      <div className="mt-2 border-t border-white/5 pt-2">
-                        <span className="font-mono text-[8px] tracking-[0.15em] text-gray-500">
+                      <div className="mt-2 border-t border-hairline pt-2">
+                        <span className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid">
                           LOC: {node.event.location.lat.toFixed(2)}, {node.event.location.lng.toFixed(2)}
                         </span>
                       </div>

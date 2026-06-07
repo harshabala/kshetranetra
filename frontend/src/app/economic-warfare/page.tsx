@@ -47,8 +47,8 @@ export default function EconomicWarfarePage() {
   return (
     <PageWrapper title="ECONOMIC WARFARE" subtitle="SANCTIONS, TRADE WARS, & GEO-ECONOMIC COERCION MONITORING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[

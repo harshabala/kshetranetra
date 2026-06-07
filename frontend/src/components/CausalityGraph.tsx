@@ -81,7 +81,7 @@ export default function CausalityGraph({ steps }: { steps: SimulationEvent[] }) 
   };
 
   if (nodes.length === 0) {
-    return <div className="p-10 text-center text-gray-500 font-mono text-xs">NO CAUSAL DATA</div>;
+    return <div className="p-10 text-center text-body-mid font-mono text-xs">NO CAUSAL DATA</div>;
   }
 
   // Calculate SVG bounds
@@ -89,7 +89,7 @@ export default function CausalityGraph({ steps }: { steps: SimulationEvent[] }) 
   const maxY = Math.max(...nodes.map(n => n.y)) + 100;
 
   return (
-    <div className="w-full h-full overflow-auto bg-[#0a0f12] p-4 relative font-mono">
+    <div className="w-full h-full overflow-auto bg-canvas p-4 relative font-mono">
       <svg width={Math.max(maxX, 800)} height={Math.max(maxY, 400)}>
         {/* Draw edges */}
         {nodes.map(node => 
@@ -135,8 +135,8 @@ export default function CausalityGraph({ steps }: { steps: SimulationEvent[] }) 
       </svg>
       
       {/* Legend overlay */}
-      <div className="absolute top-4 left-4 rounded border border-white/10 bg-black/40 p-2 text-[9px] backdrop-blur text-gray-400">
-        <p className="text-white mb-1 tracking-widest">CAUSALITY GRAPH</p>
+      <div className="absolute top-4 left-4 rounded border border-hairline bg-canvas-soft/40 p-2 text-[9px] backdrop-blur text-body">
+        <p className="text-ink mb-1 tracking-caption-mono-sm">CAUSALITY GRAPH</p>
         <p>Nodes: Events / Edges: Influence</p>
       </div>
     </div>

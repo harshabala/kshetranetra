@@ -7,6 +7,17 @@ jest.mock('next/link', () => {
   };
 });
 
+jest.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    isGuest: false,
+    devGuestMode: true,
+    isAuthenticated: false,
+    loading: false,
+    error: null,
+    user: null,
+  }),
+}));
+
 describe('GlobalSidebar', () => {
   it('renders simulate and research nav groups', () => {
     render(<GlobalSidebar currentPath="/war-room" />);

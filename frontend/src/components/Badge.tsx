@@ -9,12 +9,12 @@ interface BadgeProps {
 }
 
 const VARIANTS = {
-  default: 'bg-[#00e5ff]/10 text-[#00e5ff] border-[#00e5ff]/30',
-  success: 'bg-[#00ff41]/10 text-[#00ff41] border-[#00ff41]/30',
-  warning: 'bg-[#ffbf00]/10 text-[#ffbf00] border-[#ffbf00]/30',
-  danger: 'bg-[#ff0040]/10 text-[#ff0040] border-[#ff0040]/30',
-  info: 'bg-[#7c3aed]/10 text-[#7c3aed] border-[#7c3aed]/30',
-  neutral: 'bg-gray-500/10 text-gray-500 border-gray-500/30',
+  default: 'bg-accent-breeze/10 text-accent-breeze border-hairline/30',
+  success: 'bg-accent-breeze/10 text-accent-breeze border-hairline/30',
+  warning: 'bg-canvas-soft text-accent-sunset border-hairline/30',
+  danger: 'bg-hostile/10 text-hostile border-hostile/30',
+  info: 'bg-accent-dusk/10 text-accent-dusk border-hairline',
+  neutral: 'bg-canvas-mid/10 text-body-mid border-hairline/30',
 };
 
 export default function Badge({ 
@@ -24,12 +24,7 @@ export default function Badge({
   pulse = false 
 }: BadgeProps) {
   return (
-    <span className={`
-      inline-flex items-center rounded-full border px-2 py-0.5 font-mono font-bold uppercase tracking-widest
-      ${VARIANTS[variant]}
-      ${size === 'sm' ? 'text-[8px]' : 'text-[10px]'}
-      ${pulse ? 'animate-pulse' : ''}
-    `}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono font-normal uppercase tracking-caption-mono-sm ${VARIANTS[variant]} ${size === 'sm' ? 'text-[8px]' : 'text-[10px]'} ${pulse ? 'animate-pulse' : ''}`}>
       {label}
     </span>
   );

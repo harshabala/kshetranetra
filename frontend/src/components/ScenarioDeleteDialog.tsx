@@ -25,7 +25,7 @@ export default function ScenarioDeleteDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-canvas/80 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isDeleting) {
           onCancel();
@@ -39,15 +39,15 @@ export default function ScenarioDeleteDialog({
         <div className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-kn-hostile" />
 
         <p className="hud-kicker text-kn-hostile">Confirm Deletion</p>
-        <h2 className="mt-4 text-2xl font-semibold text-white">{title}</h2>
-        <p className="mt-3 max-w-lg text-sm leading-7 text-gray-400">{description}</p>
+        <h2 className="mt-4 text-2xl font-normal text-ink">{title}</h2>
+        <p className="mt-3 max-w-lg text-sm leading-7 text-body">{description}</p>
 
         <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="border border-white/10 px-4 py-2 text-[10px] font-mono tracking-[0.22em] text-gray-400 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="border border-hairline px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-body transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             CANCEL
           </button>
@@ -55,7 +55,7 @@ export default function ScenarioDeleteDialog({
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[10px] font-mono tracking-[0.22em] text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isDeleting ? "DELETING" : confirmLabel}
           </button>

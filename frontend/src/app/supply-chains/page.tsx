@@ -24,28 +24,28 @@ export default function SupplyChainPage() {
   return (
     <PageWrapper title="GLOBAL LOGISTICS" subtitle="SUPPLY CHAIN TOPOLOGY // SUSTAINMENT & RESUPPLY NETWORKS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
-        {loading && <div className="text-hud-cyan animate-pulse font-mono py-2 uppercase text-xs px-1">CALCULATING_LOGISTICS_TOPOLOGY...</div>}
-        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs px-1">NETWORK_ACCESS_DENIED: {error}</div>}
+        {loading && <div className="text-accent-twilight animate-pulse font-mono py-2 uppercase text-xs px-1">CALCULATING_LOGISTICS_TOPOLOGY...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-xs px-1">NETWORK_ACCESS_DENIED: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 bg-white/5 border border-white/10 text-[10px] uppercase text-white/60 leading-relaxed italic">
-            <span className="text-hud-cyan font-bold block mb-1 font-mono">Intelligence Advisory</span>
+          <div className="p-4 bg-white/5 border border-hairline text-[10px] uppercase text-ink/60 leading-relaxed italic">
+            <span className="text-accent-twilight font-normal block mb-1 font-mono">Intelligence Advisory</span>
             Supply chain nodes are currently vulnerable to regional choke point blockades. "Latency Days" are projected based on current maritime density and avoid-zones.
           </div>
-          <div className="p-4 bg-hud-amber/5 border border-hud-amber/20 text-[10px] uppercase text-hud-amber leading-relaxed italic">
-            <span className="font-bold block mb-1 font-mono">Resupply Bottleneck</span>
+          <div className="p-4 bg-canvas-soft border border-accent-sunset/20 text-[10px] uppercase text-accent-sunset leading-relaxed italic">
+            <span className="font-normal block mb-1 font-mono">Resupply Bottleneck</span>
             Extended transit times (GT 12 Days) detected in 40% of trans-pacific routes. Alternate air-bridge protocols suggested for high-priority munitions.
           </div>
         </div>
 
-        <div className="bg-hud-bg border border-white/5 rounded-2xl overflow-hidden shadow-[0_0_50px_-12px_rgba(0,229,255,0.05)] p-4">
+        <div className="bg-canvas border border-hairline rounded-sm overflow-hidden p-4">
           <SupplyChainGraph hubs={hubsData || []} />
         </div>
 
-        <div className="pt-8 border-t border-white/5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="pt-8 border-t border-hairline grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-widest leading-none font-mono">Throughput Definitions</h4>
-            <div className="space-y-1 text-[9px] text-white/40 uppercase font-mono">
+            <h4 className="text-xs font-normal text-ink uppercase tracking-caption-mono-sm leading-none font-mono">Throughput Definitions</h4>
+            <div className="space-y-1 text-[9px] text-body-mid uppercase font-mono">
               <div>Optimal: GT 90% (Zero Hub Saturation)</div>
               <div>Constrained: 70-90% (Active Delay Buffering)</div>
               <div>Critical: LT 70% (Network Segmentation Imminent)</div>

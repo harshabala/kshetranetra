@@ -7,28 +7,34 @@ import IntelligenceTicker from './IntelligenceTicker';
 
 const DashboardOverview: React.FC = () => {
   return (
-    <div className="space-y-6 font-mono uppercase">
+    <div className="space-y-6">
       <IntelligenceTicker />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 space-y-6">
-          <section className="p-6 border border-[rgba(55,68,100,0.40)] border-l-[3px] border-l-[#c9983a] bg-[#0e1220]">
+          <section className="kn-card p-6">
             <div className="flex justify-between items-end mb-6">
               <div>
-                <div className="font-mono text-[9px] tracking-[0.30em] uppercase text-[#6a788c] mb-1">Strategic Overview</div>
-                <h2 className="font-serif italic text-[28px] font-semibold text-[#f0e6cc] leading-none">Theater Overview</h2>
+                <div className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid mb-1">
+                  Strategic overview
+                </div>
+                <h2 className="font-sans text-display-sm font-normal tracking-display-sm text-ink leading-none">
+                  Theater overview
+                </h2>
               </div>
-              <div className="font-mono text-[9px] tracking-[0.25em] text-[#b84444]">DEFCON LEVEL: 3</div>
+              <div className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-hostile">
+                DEFCON 3
+              </div>
             </div>
-            <div className="aspect-video bg-black/40 border border-white/5 flex items-center justify-center relative overflow-hidden">
-              <div className="absolute inset-0 opacity-20 pointer-events-none bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
-              <div className="text-[10px] text-[#c9983a] font-bold animate-pulse">WAR_ROOM_MAP_FEED_OFFLINE // SIMULATING DATA</div>
-              {/* Abstract lines to simulate a map */}
-              <svg className="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 100 100">
-                <path d="M0,50 Q25,25 50,50 T100,50" fill="none" stroke="#c9983a" strokeWidth="0.5" />
-                <path d="M20,0 L80,100" fill="none" stroke="#c9983a" strokeWidth="0.2" />
-                <circle cx="45" cy="30" r="1.5" fill="#b84444" />
-                <circle cx="70" cy="60" r="1" fill="#c9983a" />
+            <div className="aspect-video bg-canvas-soft border border-hairline flex items-center justify-center relative overflow-hidden rounded-sm">
+              <div className="text-caption-mono-sm text-body-mid font-mono uppercase tracking-caption-mono-sm">
+                War room map feed offline
+              </div>
+              <svg className="absolute inset-0 w-full h-full opacity-10" viewBox="0 0 100 100" aria-hidden>
+                <path d="M0,50 Q25,25 50,50 T100,50" fill="none" stroke="#ffffff" strokeWidth="0.5" />
+                <path d="M20,0 L80,100" fill="none" stroke="#ffffff" strokeWidth="0.2" />
+                <circle cx="45" cy="30" r="1.5" fill="#e85d5d" />
+                <circle cx="70" cy="60" r="1" fill="#ff7a17" />
               </svg>
             </div>
           </section>
@@ -37,10 +43,14 @@ const DashboardOverview: React.FC = () => {
         </div>
 
         <div className="space-y-6">
-          <section className="p-6 border border-[rgba(55,68,100,0.40)] border-l-[3px] border-l-[#c9983a] bg-[#0e1220] h-full">
+          <section className="kn-card p-6 h-full">
             <div className="mb-6">
-              <div className="font-mono text-[9px] tracking-[0.30em] uppercase text-[#6a788c] mb-1">Combat Assessment</div>
-              <h2 className="font-serif italic text-[28px] font-semibold text-[#f0e6cc] leading-none">Force Readiness</h2>
+              <div className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid mb-1">
+                Combat assessment
+              </div>
+              <h2 className="font-sans text-display-sm font-normal tracking-display-sm text-ink leading-none">
+                Force readiness
+              </h2>
             </div>
             <div className="space-y-8">
               <ForceCompositionChart
@@ -51,20 +61,19 @@ const DashboardOverview: React.FC = () => {
                 ]}
               />
 
-              <div className="pt-6 border-t border-white/5 space-y-4">
-                <div className="font-mono text-[9px] tracking-[0.30em] uppercase text-[#6a788c] leading-none">Operational Status</div>
+              <div className="pt-6 border-t border-hairline space-y-4">
+                <div className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
+                  Operational status
+                </div>
                 <div className="space-y-2">
                   {[
-                    { label: 'Satellite Coverage', val: '98%', status: 'green' },
-                    { label: 'Nuclear Triad', val: 'STANDBY', status: 'amber' },
-                    { label: 'Cyber Defense', val: 'ATTACK_LOCKED', status: 'red' }
+                    { label: 'Satellite coverage', val: '98%', status: 'green' },
+                    { label: 'Nuclear triad', val: 'STANDBY', status: 'amber' },
+                    { label: 'Cyber defense', val: 'ATTACK_LOCKED', status: 'red' }
                   ].map((s, i) => (
-                    <div key={i} className="flex justify-between items-center text-[11px]">
-                      <span className="font-mono text-[#6a788c]">{s.label}</span>
-                      <span className={`font-mono font-bold ${
-                        s.status === 'green' ? 'text-[#4a9e7a]' :
-                        s.status === 'amber' ? 'text-[#c9983a]' : 'text-[#b84444]'
-                      }`}>{s.val}</span>
+                    <div key={i} className="flex justify-between items-center text-body-sm">
+                      <span className="font-mono text-body-mid">{s.label}</span>
+                      <span className={`font-mono ${ s.status === 'green' ? 'text-accent-breeze' : s.status === 'amber' ? 'text-accent-sunset' : 'text-hostile' }`}>{s.val}</span>
                     </div>
                   ))}
                 </div>

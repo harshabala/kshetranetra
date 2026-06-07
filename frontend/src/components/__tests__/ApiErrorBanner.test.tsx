@@ -2,6 +2,17 @@ import { render, screen } from '@/test/test-utils';
 import ApiErrorBanner from '@/components/ApiErrorBanner';
 import { ApiError } from '@/lib/api-errors';
 
+jest.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    isGuest: false,
+    devGuestMode: true,
+    isAuthenticated: false,
+    loading: false,
+    error: null,
+    user: null,
+  }),
+}));
+
 describe('ApiErrorBanner', () => {
   it('returns null when no error', () => {
     const { container } = render(<ApiErrorBanner error={null} />);

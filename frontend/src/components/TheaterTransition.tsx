@@ -20,9 +20,7 @@ export default function TheaterTransition({ label }: { label: string }) {
 
   return (
     <div
-      className={`pointer-events-none absolute inset-0 z-30 overflow-hidden transition-opacity duration-1000 ease-in-out ${
-        phase === "fading" ? "opacity-0" : "opacity-100"
-      }`}
+      className={`pointer-events-none absolute inset-0 z-30 overflow-hidden transition-opacity duration-1000 ease-in-out ${ phase === "fading" ? "opacity-0" : "opacity-100" }`}
     >
       {/* Dark backdrop with scan-line feel */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(72,175,255,0.08),rgba(6,8,18,0.92)_55%,rgba(4,6,13,0.98)_100%)]" />
@@ -33,7 +31,7 @@ export default function TheaterTransition({ label }: { label: string }) {
       </div>
 
       {/* Reticle */}
-      <div className="absolute left-1/2 top-1/2 flex h-[14rem] w-[14rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-kn-info/20 bg-black/10">
+      <div className="absolute left-1/2 top-1/2 flex h-[14rem] w-[14rem] -translate-x-1/2 -translate-y-1/2 items-center justify-center border border-kn-info/20 bg-canvas/10">
         <div className="hud-reticle h-[9rem] w-[9rem] animate-kn-pulse">
           <div className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-kn-highlight/40 to-transparent" />
           <div className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-gradient-to-r from-transparent via-kn-highlight/40 to-transparent" />
@@ -43,7 +41,7 @@ export default function TheaterTransition({ label }: { label: string }) {
       {/* Label */}
       <div className="absolute bottom-12 left-1/2 w-[min(90vw,30rem)] -translate-x-1/2 text-center">
         <p className="hud-kicker text-kn-info">Theater Transition</p>
-        <p className="mt-3 text-xl font-semibold tracking-[0.16em] text-white">{label}</p>
+        <p className="mt-3 text-xl font-normal tracking-caption-mono-sm text-ink">{label}</p>
       </div>
     </div>
   );

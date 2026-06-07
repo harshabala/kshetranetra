@@ -32,22 +32,22 @@ const SpecOpsDeployment: React.FC<Props> = ({ groups, paramilitary }) => {
 
   return (
     <div className="space-y-6 font-mono text-sm uppercase">
-      <div className="flex gap-4 border-b border-white/10 pb-4">
+      <div className="flex gap-4 border-b border-hairline pb-4">
         <button 
           onClick={() => setFilter('all')}
-          className={`text-[10px] font-bold tracking-widest px-3 py-1 ${filter === 'all' ? 'text-white bg-white/10' : 'text-white/40'}`}
+          className={`text-[10px] font-normal tracking-caption-mono-sm px-3 py-1 ${filter === 'all' ? 'text-ink bg-white/10' : 'text-body-mid'}`}
         >
           ALL_OPERATIONS
         </button>
         <button 
           onClick={() => setFilter('groups')}
-          className={`text-[10px] font-bold tracking-widest px-3 py-1 ${filter === 'groups' ? 'text-[#00e5ff] bg-[#00e5ff]/10' : 'text-white/40'}`}
+          className={`text-[10px] font-normal tracking-caption-mono-sm px-3 py-1 ${filter === 'groups' ? 'text-accent-breeze bg-accent-breeze/10' : 'text-body-mid'}`}
         >
           TIER_ONE_GROUPS
         </button>
         <button 
           onClick={() => setFilter('para')}
-          className={`text-[10px] font-bold tracking-widest px-3 py-1 ${filter === 'para' ? 'text-[#ffbf00] bg-[#ffbf00]/10' : 'text-white/40'}`}
+          className={`text-[10px] font-normal tracking-caption-mono-sm px-3 py-1 ${filter === 'para' ? 'text-accent-sunset bg-canvas-soft' : 'text-body-mid'}`}
         >
           PARAMILITARY_ACTORS
         </button>
@@ -56,18 +56,18 @@ const SpecOpsDeployment: React.FC<Props> = ({ groups, paramilitary }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Tier One Groups */}
         {(filter === 'all' || filter === 'groups') && groups.map(group => (
-          <div key={group.id} className="p-4 border border-[#00e5ff]/20 bg-[#111] space-y-4 hover:border-[#00e5ff]/50 transition-all">
+          <div key={group.id} className="p-4 border border-hairline/20 bg-canvas-card space-y-4 hover:border-hairline/50 transition-all">
             <div className="flex justify-between items-start">
-              <span className="text-[9px] text-white/30 font-bold">{group.country} // {group.status}</span>
-              <div className="h-2 w-2 bg-[#00e5ff] animate-pulse" />
+              <span className="text-[9px] text-body-mid font-normal">{group.country} // {group.status}</span>
+              <div className="h-2 w-2 bg-accent-breeze animate-pulse" />
             </div>
             <div className="space-y-1">
-              <div className="text-xl font-black text-white italic tracking-tighter leading-tight">{group.name}</div>
-              <div className="text-[10px] text-[#00e5ff] font-bold">{group.specialization}</div>
+              <div className="text-xl font-normal text-ink italic tracking-tighter leading-tight">{group.name}</div>
+              <div className="text-[10px] text-accent-breeze font-normal">{group.specialization}</div>
             </div>
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-white/5">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-hairline">
               {group.theaters.map(t => (
-                <span key={t} className="text-[8px] text-white/40 bg-white/5 px-1.5 py-0.5">{t}</span>
+                <span key={t} className="text-[8px] text-body-mid bg-white/5 px-1.5 py-0.5">{t}</span>
               ))}
             </div>
           </div>
@@ -75,26 +75,26 @@ const SpecOpsDeployment: React.FC<Props> = ({ groups, paramilitary }) => {
 
         {/* Paramilitary */}
         {(filter === 'all' || filter === 'para') && paramilitary.map(para => (
-          <div key={para.id} className="p-4 border border-[#ffbf00]/20 bg-[#111] space-y-4 hover:border-[#ffbf00]/50 transition-all">
+          <div key={para.id} className="p-4 border border-hairline/20 bg-canvas-card space-y-4 hover:border-hairline/50 transition-all">
             <div className="flex justify-between items-start">
-              <span className="text-[9px] text-white/30 font-bold">{para.country} // {para.operational_status}</span>
-              <div className="h-2 w-2 bg-[#ffbf00] animate-pulse" />
+              <span className="text-[9px] text-body-mid font-normal">{para.country} // {para.operational_status}</span>
+              <div className="h-2 w-2 bg-accent-sunset animate-pulse" />
             </div>
             <div className="space-y-1">
-              <div className="text-xl font-black text-white italic tracking-tighter leading-tight">{para.name}</div>
-              <div className="text-[10px] text-[#ffbf00] font-bold">EST: {para.manpower_est} PERSONNEL</div>
+              <div className="text-xl font-normal text-ink italic tracking-tighter leading-tight">{para.name}</div>
+              <div className="text-[10px] text-accent-sunset font-normal">EST: {para.manpower_est} PERSONNEL</div>
             </div>
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-white/5">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-hairline">
               {para.locations.map(l => (
-                <span key={l} className="text-[8px] text-white/40 bg-white/5 px-1.5 py-0.5">{l}</span>
+                <span key={l} className="text-[8px] text-body-mid bg-white/5 px-1.5 py-0.5">{l}</span>
               ))}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="p-4 bg-[#ff0040]/5 border border-[#ff0040]/20 text-[9px] text-[#ff0040] leading-relaxed italic uppercase">
-        <span className="font-black block mb-1">Warning: Deniable Activity</span>
+      <div className="p-4 bg-hostile/5 border border-hostile/20 text-[9px] text-hostile leading-relaxed italic uppercase">
+        <span className="font-normal block mb-1">Warning: Deniable Activity</span>
         Operational fingerprints for Tier One units are strictly speculative. Real-time geofencing of known SIGINT patterns suggests active engagement in highlighted theaters without official state recognition.
       </div>
     </div>

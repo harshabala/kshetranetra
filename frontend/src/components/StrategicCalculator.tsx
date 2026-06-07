@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react';
+import { colors } from '@/lib/design-tokens';
 
 interface CountryData {
   name: string;
@@ -64,14 +65,19 @@ export const StrategicCalculator = () => {
   const ratio = powerA / (powerA + powerB);
 
   return (
-    <div className="flex flex-col w-full h-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl relative">
-      <div className="absolute top-0 left-0 w-full h-1 bg-[linear-gradient(90deg,_#0088FF_0%,_#0088FF_calc(var(--ratio)*100%),_#FF0044_calc(var(--ratio)*100%),_#FF0044_100%)]" style={{ '--ratio': ratio } as any} />
+    <div className="flex flex-col w-full h-full bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden relative">
+      <div
+        className="absolute top-0 left-0 w-full h-1"
+        style={{
+          background: `linear-gradient(90deg, ${colors.accentBreeze} 0%, ${colors.accentBreeze} calc(${ratio * 100}%), ${colors.hostile} calc(${ratio * 100}%), ${colors.hostile} 100%)`,
+        }}
+      />
       
-      <div className="grid grid-cols-2 flex-1 divide-x divide-slate-800">
+      <div className="grid grid-cols-2 flex-1 divide-x divide-hairline">
         {/* SIDE A */}
         <div className="p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-blue-900/50 pb-4">
-            <h2 className="text-xl font-black text-blue-500 italic uppercase">Side Alpha</h2>
+            <h2 className="text-xl font-normal text-accent-breeze italic uppercase">Side Alpha</h2>
             <CountryMultiSelect selected={sideA} onAdd={(c) => setSideA([...sideA, c])} onRemove={(c) => setSideA(sideA.filter(x => x !== c))} />
           </div>
           <ForceStats stats={statsA} compareTo={statsB} color="blue" />
@@ -80,7 +86,7 @@ export const StrategicCalculator = () => {
         {/* SIDE B */}
         <div className="p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-red-900/50 pb-4">
-            <h2 className="text-xl font-black text-red-500 italic uppercase">Side Bravo</h2>
+            <h2 className="text-xl font-normal text-hostile italic uppercase">Side Bravo</h2>
             <CountryMultiSelect selected={sideB} onAdd={(c) => setSideB([...sideB, c])} onRemove={(c) => setSideB(sideB.filter(x => x !== c))} />
           </div>
           <ForceStats stats={statsB} compareTo={statsA} color="red" />
@@ -88,25 +94,25 @@ export const StrategicCalculator = () => {
       </div>
 
       {/* Outcome Bar */}
-      <div className="bg-slate-900/80 p-6 border-t border-slate-800 flex items-center justify-between relative">
+      <div className="bg-canvas-card/80 p-6 border-t border-hairline flex items-center justify-between relative">
         <div className="flex flex-col">
-          <span className="text-[10px] text-slate-500 uppercase font-bold">Projected Strategic Advantage</span>
-          <div className={`text-2xl font-black italic uppercase tracking-tighter ${ratio > 0.55 ? 'text-blue-500' : ratio < 0.45 ? 'text-red-500' : 'text-slate-400'}`}>
+          <span className="text-[10px] text-body-mid uppercase font-normal">Projected Strategic Advantage</span>
+          <div className={`text-2xl font-normal italic uppercase tracking-tighter ${ratio > 0.55 ? 'text-accent-breeze' : ratio < 0.45 ? 'text-hostile' : 'text-body'}`}>
             {ratio > 0.55 ? 'Side Alpha Advantage' : ratio < 0.45 ? 'Side Bravo Advantage' : 'Strategic Equilibrium'}
           </div>
         </div>
 
         <div className="flex gap-4 items-end">
           <div className="flex flex-col items-end">
-             <span className="text-[10px] text-slate-500 uppercase">Confidence</span>
-             <span className="text-xs font-bold text-slate-400">Low (Lanchester Model v1)</span>
+             <span className="text-[10px] text-body-mid uppercase">Confidence</span>
+             <span className="text-xs font-normal text-body">Low (Lanchester Model v1)</span>
           </div>
-          <div className="text-4xl font-black text-white/10 select-none">ORBAT_CALC</div>
+          <div className="text-4xl font-normal text-ink/10 select-none">ORBAT_CALC</div>
         </div>
 
         {/* Dynamic Glowing Separator */}
         <div 
-          className="absolute top-0 left-0 h-0.5 bg-white shadow-[0_0_10px_white] transition-all duration-1000" 
+          className="absolute top-0 left-0 h-0.5 bg-white transition-all duration-1000" 
           style={{ left: `${ratio * 100}%`, width: '40px', marginLeft: '-20px' }} 
         />
       </div>
@@ -115,7 +121,7 @@ export const StrategicCalculator = () => {
 };
 
 const ForceStats: React.FC<{ stats: any; compareTo: any; color: 'blue' | 'red' }> = ({ stats, compareTo, color }) => {
-  const accent = color === 'blue' ? 'text-blue-400' : 'text-red-400';
+  const accent = color === 'blue' ? 'text-accent-breeze' : 'text-hostile';
   const barColor = color === 'blue' ? 'bg-blue-600' : 'bg-red-600';
 
   return (
@@ -137,10 +143,10 @@ const StatRow: React.FC<any> = ({ label, value, other, accent, barColor, format,
   const displayVal = (value / div).toLocaleString();
 
   return (
-    <div className="space-y-1.5 p-3 bg-slate-900/20 rounded border border-slate-800/50">
+    <div className="space-y-1.5 p-3 bg-canvas-card/20 rounded border border-hairline/50">
       <div className="flex justify-between items-baseline">
-        <span className="text-[10px] text-slate-500 uppercase font-black tracking-tighter">{label}</span>
-        <span className={`text-sm font-black ${accent}`}>{prefix}{displayVal}{suffix}{format}</span>
+        <span className="text-[10px] text-body-mid uppercase font-normal tracking-tighter">{label}</span>
+        <span className={`text-sm font-normal ${accent}`}>{prefix}{displayVal}{suffix}{format}</span>
       </div>
       <div className="h-1 bg-slate-950 rounded-full overflow-hidden">
         <div className={`h-full opacity-60 transition-all duration-1000 ${barColor}`} style={{ width: `${p}%` }} />
@@ -152,12 +158,12 @@ const StatRow: React.FC<any> = ({ label, value, other, accent, barColor, format,
 const CountryMultiSelect: React.FC<{ selected: string[]; onAdd: (c: string) => void; onRemove: (c: string) => void }> = ({ selected, onAdd, onRemove }) => (
   <div className="flex flex-wrap gap-1 items-center">
     {selected.map(c => (
-      <span key={c} onClick={() => onRemove(c)} className="cursor-pointer px-2 py-0.5 bg-slate-800 text-[10px] font-bold rounded border border-slate-700 hover:border-red-500 transition-colors">
+      <span key={c} onClick={() => onRemove(c)} className="cursor-pointer px-2 py-0.5 bg-slate-800 text-[10px] font-normal rounded border border-hairline hover:border-hostile transition-colors">
         {c}
       </span>
     ))}
     <select 
-      className="bg-slate-950 border border-slate-800 text-[9px] px-1 py-0.5 rounded outline-none"
+      className="bg-slate-950 border border-hairline text-[9px] px-1 py-0.5 rounded outline-none"
       onChange={(e) => {
         if (e.target.value) onAdd(e.target.value);
         e.target.value = "";

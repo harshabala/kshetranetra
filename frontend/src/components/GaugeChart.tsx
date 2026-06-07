@@ -74,16 +74,16 @@ export default function GaugeChart({
         
         {/* Center Text */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-black text-white italic tracking-tighter leading-none">
+          <span className="text-xl font-normal text-ink italic tracking-tighter leading-none">
             {Math.round(value)}
           </span>
-          <span className="text-[10px] text-white/30 font-bold uppercase">
+          <span className="text-[10px] text-body-mid font-normal uppercase">
             {max === 100 ? '%' : `/ ${max}`}
           </span>
         </div>
       </div>
       
-      <div className="mt-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest text-center leading-tight">
+      <div className="mt-2 text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm text-center leading-tight">
         {label}
       </div>
     </div>

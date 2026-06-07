@@ -6,14 +6,14 @@ export default function LoadingScreen() {
   const [bootSequence, setBootSequence] = useState<string[]>([]);
 
   const bootMessages = [
-    'INITIALIZING KSHETRANETRA DEFENSE SYSTEM v2.0',
-    'ESTABLISHING SECURE COMMS CHANNEL...',
-    'LOADING STRATEGIC DATABASE...',
-    'CONNECTING TO GEOPOLITICAL INTELLIGENCE NETWORK...',
-    'SYNCHRONIZING SATELLITE TELEMETRY...',
-    'CALIBRATING PREDICTIVE ALGORITHMS...',
-    'VERIFYING CLASSIFIED CLEARANCE...',
-    'SYSTEM READY FOR OPERATION',
+    'Initializing KshetraNetra',
+    'Establishing secure channel',
+    'Loading strategic database',
+    'Connecting to intelligence network',
+    'Synchronizing telemetry',
+    'Calibrating predictive models',
+    'Verifying clearance',
+    'System ready',
   ];
 
   useEffect(() => {
@@ -35,73 +35,49 @@ export default function LoadingScreen() {
     };
   }, []);
 
+  const progress = (bootSequence.length / bootMessages.length) * 100;
+
   return (
-    <div className="w-full h-screen bg-black flex items-center justify-center font-mono relative overflow-hidden">
-      {/* Scanlines effect */}
-      <div className="absolute inset-0 pointer-events-none bg-[repeating-linear-gradient(0deg,rgba(0,255,65,0.03)_0px,rgba(0,255,65,0.03)_1px,transparent_1px,transparent_2px)] animate-pulse" />
-
-      {/* Vignette effect */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.7)_100%)]" />
-
-      <div className="relative z-10 max-w-2xl px-8">
-        {/* Title */}
+    <div className="w-full h-screen bg-canvas flex items-center justify-center relative overflow-hidden">
+      <div className="relative z-10 max-w-2xl px-8 w-full">
         <div className="text-center mb-12">
-          <div className="text-3xl font-bold text-[#00ff41] tracking-widest mb-2 animate-pulse">
-            ⚠ KSHETRANETRA ⚠
+          <div className="font-mono text-caption-mono uppercase tracking-caption-mono text-body-mid mb-3">
+            SYSTEM BOOT
           </div>
-          <div className="text-sm text-[#ffbf00] tracking-wider uppercase">
-            DEFENSE INTELLIGENCE PLATFORM
-          </div>
+          <h1 className="font-sans text-display-sm font-normal tracking-display-sm text-ink mb-2">
+            KshetraNetra
+          </h1>
+          <p className="font-sans text-body-sm text-body-mid">
+            Defense intelligence platform
+          </p>
         </div>
 
-        {/* Boot sequence */}
-        <div className="bg-black border border-[#00ff41]/30 p-6 space-y-3 min-h-48">
+        <div className="kn-card p-6 space-y-3 min-h-48">
           {bootSequence.map((msg, idx) => (
-            <div
-              key={idx}
-              className="text-[#00ff41] text-sm leading-relaxed animate-fadeIn"
-            >
-              <span className="text-[#ffbf00]">{'>'}</span> {msg}
+            <div key={idx} className="text-body text-body-sm leading-relaxed animate-kn-fade-in">
+              <span className="text-body-mid font-mono">{'>'}</span> {msg}
             </div>
           ))}
 
-          {/* Blinking cursor */}
           {bootSequence.length < bootMessages.length && (
-            <div className="flex items-center gap-2 text-[#00ff41]">
+            <div className="flex items-center gap-2 text-body-mid">
               <span>{'>'}</span>
-              <span className="w-2 h-4 bg-[#00ff41] animate-pulse" />
+              <span className="w-2 h-4 bg-ink loading-dot-pulse" />
             </div>
           )}
         </div>
 
-        {/* Progress bar */}
-        <div className="mt-6 border border-[#00ff41]/30 p-2 bg-black/50">
+        <div className="mt-6 kn-card p-2">
           <div
-            className="h-1 bg-[#00ff41] transition-all duration-300"
-            style={{
-              width: `${(bootSequence.length / bootMessages.length) * 100}%`,
-            }}
+            className="h-0.5 bg-ink transition-all duration-300"
+            style={{ width: `${progress}%` }}
           />
         </div>
 
-        <div className="mt-4 text-center text-[10px] text-[#00ff41]/50 tracking-widest">
-          {Math.round((bootSequence.length / bootMessages.length) * 100)}% COMPLETE
+        <div className="mt-4 text-center font-mono text-caption-mono-sm text-body-mid">
+          {Math.round(progress)}% complete
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.3s ease-in;
-        }
-      `}</style>
     </div>
   );
 }

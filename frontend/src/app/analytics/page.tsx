@@ -54,15 +54,15 @@ function fallbackColor(key: string): string {
 function StatCard({ icon, label, value }: { icon: string; label: string; value: string | number }) {
   return (
     <div
-      className="flex flex-col items-center justify-center gap-2 rounded-lg border px-6 py-5"
+      className="flex flex-col items-center justify-center gap-2 rounded-sm border px-6 py-5"
       style={{
         background: "rgba(0, 255, 65, 0.03)",
         borderColor: "rgba(0, 255, 65, 0.25)",
       }}
     >
       <span className="text-2xl">{icon}</span>
-      <span className="font-mono text-3xl font-bold text-hud-green">{value}</span>
-      <span className="font-mono text-xs uppercase tracking-widest text-gray-500">{label}</span>
+      <span className="font-mono text-3xl font-normal text-ink">{value}</span>
+      <span className="font-mono text-xs uppercase tracking-caption-mono-sm text-body-mid">{label}</span>
     </div>
   );
 }
@@ -86,19 +86,19 @@ function HorizontalBarChart({
         const pct = (count / max) * 100;
         return (
           <div key={label} className="flex items-center gap-3 font-mono text-sm">
-            <span className="w-28 shrink-0 text-right text-gray-400 capitalize">{label}</span>
+            <span className="w-28 shrink-0 text-right text-body capitalize">{label}</span>
             <div className="relative flex-1 h-5 rounded-sm overflow-hidden" style={{ background: "rgba(255,255,255,0.04)" }}>
               <div
                 className="h-full rounded-sm transition-all duration-700"
                 style={{ width: `${pct}%`, background: color, opacity: 0.85 }}
               />
             </div>
-            <span className="w-12 text-right text-gray-300">{count}</span>
+            <span className="w-12 text-right text-body">{count}</span>
           </div>
         );
       })}
       {entries.length === 0 && (
-        <span className="font-mono text-sm text-gray-600">No event data available</span>
+        <span className="font-mono text-sm text-body-mid">No event data available</span>
       )}
     </div>
   );
@@ -113,7 +113,7 @@ function DonutChart({ data, colorMap }: { data: Record<string, number>; colorMap
   if (total === 0) {
     return (
       <div className="flex items-center justify-center h-48">
-        <span className="font-mono text-sm text-gray-600">No run data</span>
+        <span className="font-mono text-sm text-body-mid">No run data</span>
       </div>
     );
   }
@@ -149,8 +149,8 @@ function DonutChart({ data, colorMap }: { data: Record<string, number>; colorMap
               className="inline-block shrink-0 w-3 h-3 rounded-sm"
               style={{ background: colorMap[key] || fallbackColor(key) }}
             />
-            <span className="capitalize text-gray-400 truncate">{key}</span>
-            <span className="text-gray-300 ml-auto pl-3 shrink-0">
+            <span className="capitalize text-body truncate">{key}</span>
+            <span className="text-body ml-auto pl-3 shrink-0">
               {value} ({total > 0 ? Math.round((value / total) * 100) : 0}%)
             </span>
           </div>
@@ -172,20 +172,20 @@ function CountryRanking({ countries }: { countries: { country: string; count: nu
         const pct = (c.count / max) * 100;
         return (
           <div key={c.country} className="flex items-center gap-3 font-mono text-sm">
-            <span className="w-6 text-right text-gray-600">{i + 1}.</span>
-            <span className="w-10 shrink-0 text-hud-cyan font-bold">{c.country}</span>
+            <span className="w-6 text-right text-body-mid">{i + 1}.</span>
+            <span className="w-10 shrink-0 text-accent-twilight font-normal">{c.country}</span>
             <div className="relative flex-1 h-4 rounded-sm overflow-hidden" style={{ background: "rgba(255,255,255,0.04)" }}>
               <div
                 className="h-full rounded-sm"
                 style={{ width: `${pct}%`, background: HUD.cyan, opacity: 0.6 }}
               />
             </div>
-            <span className="w-8 text-right text-gray-300">{c.count}</span>
+            <span className="w-8 text-right text-body">{c.count}</span>
           </div>
         );
       })}
       {top.length === 0 && (
-        <span className="font-mono text-sm text-gray-600">No country data available</span>
+        <span className="font-mono text-sm text-body-mid">No country data available</span>
       )}
     </div>
   );
@@ -218,8 +218,8 @@ export default function AnalyticsPage() {
 
   return (
     <PageWrapper title="ANALYTICS DASHBOARD" subtitle="SYSTEM PERFORMANCE AND SIMULATION METRICS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">LADING_ANALYTICS_GRID...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4">LADING_ANALYTICS_GRID...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="mx-auto max-w-6xl mb-10 px-4">
         <LiveCounters />
@@ -239,13 +239,13 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
             {/* Event Type Breakdown */}
             <div
-              className="rounded-lg border p-6"
+              className="rounded-sm border p-6"
               style={{
                 background: "rgba(255,255,255,0.02)",
                 borderColor: "rgba(255,255,255,0.08)",
               }}
             >
-              <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+              <h2 className="font-mono text-sm uppercase tracking-caption-mono-sm text-body-mid mb-4">
                 Event Type Breakdown
               </h2>
               <HorizontalBarChart data={data.event_type_breakdown} colorMap={EVENT_TYPE_COLORS} />
@@ -253,13 +253,13 @@ export default function AnalyticsPage() {
 
             {/* Runs by Status */}
             <div
-              className="rounded-lg border p-6"
+              className="rounded-sm border p-6"
               style={{
                 background: "rgba(255,255,255,0.02)",
                 borderColor: "rgba(255,255,255,0.08)",
               }}
             >
-              <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+              <h2 className="font-mono text-sm uppercase tracking-caption-mono-sm text-body-mid mb-4">
                 Runs by Status
               </h2>
               <DonutChart data={data.runs_by_status} colorMap={STATUS_COLORS} />
@@ -268,13 +268,13 @@ export default function AnalyticsPage() {
 
           {/* Country Involvement */}
           <div
-            className="rounded-lg border p-6 mb-10"
+            className="rounded-sm border p-6 mb-10"
             style={{
               background: "rgba(255,255,255,0.02)",
               borderColor: "rgba(255,255,255,0.08)",
             }}
           >
-            <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+            <h2 className="font-mono text-sm uppercase tracking-caption-mono-sm text-body-mid mb-4">
               Top Countries by Involvement
             </h2>
             <CountryRanking countries={data.country_involvement} />
@@ -282,22 +282,22 @@ export default function AnalyticsPage() {
 
           {/* Recent Scenarios Table */}
           <div
-            className="rounded-lg border p-6"
+            className="rounded-sm border p-6"
             style={{
               background: "rgba(255,255,255,0.02)",
               borderColor: "rgba(255,255,255,0.08)",
             }}
           >
-            <h2 className="font-mono text-sm uppercase tracking-widest text-gray-500 mb-4">
+            <h2 className="font-mono text-sm uppercase tracking-caption-mono-sm text-body-mid mb-4">
               Recent Scenarios
             </h2>
             {data.recent_scenarios.length === 0 ? (
-              <p className="font-mono text-sm text-gray-600">No scenarios yet</p>
+              <p className="font-mono text-sm text-body-mid">No scenarios yet</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full font-mono text-sm">
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-gray-500 text-xs uppercase tracking-wider">
+                    <tr className="border-b border-hairline text-left text-body-mid text-xs uppercase tracking-wider">
                       <th className="pb-2 pr-4">Prompt</th>
                       <th className="pb-2 pr-4 w-28">Status</th>
                       <th className="pb-2 w-40">Created</th>
@@ -308,15 +308,15 @@ export default function AnalyticsPage() {
                       <tr
                         key={s.id}
                         onClick={() => router.push(`/scenario/${s.id}`)}
-                        className="border-b border-white/5 cursor-pointer hover:bg-white/[0.03] transition-colors"
+                        className="border-b border-hairline cursor-pointer hover:bg-white/[0.03] transition-colors"
                       >
-                        <td className="py-3 pr-4 text-gray-300 truncate max-w-md">
+                        <td className="py-3 pr-4 text-body truncate max-w-md">
                           {s.prompt_text.length > 80 ? s.prompt_text.slice(0, 80) + "..." : s.prompt_text}
                         </td>
                         <td className="py-3 pr-4">
                           <StatusBadge status={s.status} />
                         </td>
-                        <td className="py-3 text-gray-500 text-xs">
+                        <td className="py-3 text-body-mid text-xs">
                           {s.created_at ? new Date(s.created_at).toLocaleDateString() : "—"}
                         </td>
                       </tr>

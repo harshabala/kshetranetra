@@ -38,7 +38,7 @@ export const Minimap: React.FC<Props> = ({ features, center, zoom }) => {
 
   return (
     <div className="relative inline-block font-mono">
-      <svg width="200" height="200" viewBox="0 0 200 150" className="bg-[#050508] border border-slate-800 rounded-lg"
+      <svg width="200" height="200" viewBox="0 0 200 150" className="bg-canvas border border-hairline rounded-sm"
         style={{ boxShadow: '0 0 15px rgba(6,182,212,0.1)' }}>
         {/* Grid */}
         {Array.from({ length: 5 }, (_, i) => (

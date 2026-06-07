@@ -43,8 +43,8 @@ export default function DiplomacyPage() {
 
   return (
     <PageWrapper title="DIPLOMATIC RELATIONS MATRIX" subtitle="BILATERAL RELATIONSHIP STATUS, TREATIES, AND KEY STRATEGIC ISSUES" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_DIPLOMATIC_CABLES...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4">DECRYPTION_FAILED: {error}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_DIPLOMATIC_CABLES...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4">DECRYPTION_FAILED: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -53,9 +53,9 @@ export default function DiplomacyPage() {
             { label: 'ALLIED PAIRS', value: alliedCount, color: HUD.cyan },
             { label: 'HOSTILE/AT WAR', value: hostileCount, color: HUD.red },
           ].map((s) => (
-            <div key={s.label} className="bg-[#111] border border-white/5 rounded-sm p-6 text-center shadow-lg">
-              <div className="text-white/30 text-[10px] uppercase font-black tracking-widest leading-none mb-2">{s.label}</div>
-              <div style={{ color: s.color }} className="text-3xl font-black mt-2 leading-none">{s.value}</div>
+            <div key={s.label} className="bg-canvas-card border border-hairline rounded-sm p-6 text-center">
+              <div className="text-body-mid text-[10px] uppercase font-normal tracking-caption-mono-sm leading-none mb-2">{s.label}</div>
+              <div style={{ color: s.color }} className="text-3xl font-normal mt-2 leading-none">{s.value}</div>
             </div>
           ))}
         </div>

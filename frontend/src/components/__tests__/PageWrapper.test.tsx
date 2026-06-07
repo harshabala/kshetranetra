@@ -2,6 +2,17 @@ import { render, screen } from '@/test/test-utils';
 import PageWrapper from '@/components/PageWrapper';
 import { ApiError } from '@/lib/api-errors';
 
+jest.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
+    isGuest: false,
+    devGuestMode: true,
+    isAuthenticated: false,
+    loading: false,
+    error: null,
+    user: null,
+  }),
+}));
+
 describe('PageWrapper', () => {
   it('renders title and subtitle', () => {
     render(
@@ -20,7 +31,7 @@ describe('PageWrapper', () => {
         <p>hidden</p>
       </PageWrapper>
     );
-    expect(screen.getByText(/RETRIEVING CLASSIFIED DATA/)).toBeInTheDocument();
+    expect(screen.getByText(/Retrieving data/i)).toBeInTheDocument();
     expect(screen.queryByText('hidden')).not.toBeInTheDocument();
   });
 

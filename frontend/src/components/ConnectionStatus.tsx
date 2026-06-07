@@ -33,11 +33,11 @@ export default function ConnectionStatus() {
   const getStatusColor = () => {
     switch (status) {
       case 'connected':
-        return 'text-[#00ff41] bg-[#00ff41]/10 border-[#00ff41]/30';
+        return 'text-accent-breeze bg-accent-breeze/10 border-hairline/30';
       case 'disconnected':
-        return 'text-[#ff0040] bg-[#ff0040]/10 border-[#ff0040]/30';
+        return 'text-hostile bg-hostile/10 border-hostile/30';
       case 'checking':
-        return 'text-[#ffbf00] bg-[#ffbf00]/10 border-[#ffbf00]/30 animate-pulse';
+        return 'text-accent-sunset bg-canvas-soft border-hairline/30 animate-pulse';
     }
   };
 
@@ -53,8 +53,8 @@ export default function ConnectionStatus() {
   };
 
   return (
-    <div className={`fixed top-4 right-4 px-4 py-2 border rounded-sm font-mono text-xs uppercase tracking-widest ${getStatusColor()} z-50 flex items-center gap-2`}>
-      <div className={`w-2 h-2 rounded-full ${status === 'connected' ? 'bg-[#00ff41]' : status === 'disconnected' ? 'bg-[#ff0040]' : 'bg-[#ffbf00]'} ${status === 'checking' ? 'animate-pulse' : ''}`} />
+    <div className={`fixed top-4 right-4 px-4 py-2 border rounded-sm font-mono text-xs uppercase tracking-caption-mono-sm ${getStatusColor()} z-50 flex items-center gap-2`}>
+      <div className={`w-2 h-2 rounded-full ${status === 'connected' ? 'bg-accent-breeze' : status === 'disconnected' ? 'bg-hostile' : 'bg-accent-sunset'} ${status === 'checking' ? 'animate-pulse' : ''}`} />
       {getStatusText()}
     </div>
   );

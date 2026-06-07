@@ -83,13 +83,13 @@ export function ForceCompositionChart({ forces }: ForceCompositionChartProps) {
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(pct => maxTotal * pct);
 
   return (
-    <div className="w-full bg-zinc-950 border border-cyan-900/40 p-6 rounded-xl font-sans text-cyan-50 shadow-2xl relative">
+    <div className="w-full bg-canvas border border-cyan-900/40 p-6 rounded-sm font-sans text-cyan-50 relative">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 border-b border-cyan-900/30 pb-4">
         <div>
-          <h2 className="text-xl font-bold tracking-widest text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)] uppercase">
+          <h2 className="text-xl font-normal tracking-caption-mono-sm text-accent-breeze uppercase">
             Force Composition
           </h2>
-          <p className="text-xs text-zinc-500 font-mono mt-1">TOTAL PERSONNEL BY BRANCH</p>
+          <p className="text-xs text-body-mid font-mono mt-1">TOTAL PERSONNEL BY BRANCH</p>
         </div>
         
         {/* Legend */}
@@ -148,7 +148,7 @@ export function ForceCompositionChart({ forces }: ForceCompositionChartProps) {
                   fontFamily="monospace"
                   fontWeight="bold"
                   textAnchor="end"
-                  className="drop-shadow-[0_0_5px_rgba(34,211,238,0.5)]"
+                  className=""
                 >
                   {force.country_code}
                 </text>
@@ -201,18 +201,18 @@ export function ForceCompositionChart({ forces }: ForceCompositionChartProps) {
         {/* Floating Tooltip */}
         {tooltipData.visible && (
           <div 
-            className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-full mb-2 bg-zinc-900 border border-zinc-700 shadow-xl rounded p-3 min-w-[150px]"
+            className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-full mb-2 bg-canvas-card border border-hairline rounded p-3 min-w-[150px]"
             style={{ left: tooltipData.x, top: tooltipData.y }}
           >
-            <div className="flex items-center justify-between mb-1 pb-1 border-b border-zinc-800">
-              <span className="font-bold text-zinc-300 font-mono text-xs">{tooltipData.country}</span>
-              <span className="text-[10px] uppercase text-zinc-500 ml-2" style={{color: tooltipData.color}}>{tooltipData.branch}</span>
+            <div className="flex items-center justify-between mb-1 pb-1 border-b border-hairline">
+              <span className="font-normal text-zinc-300 font-mono text-xs">{tooltipData.country}</span>
+              <span className="text-[10px] uppercase text-body-mid ml-2" style={{color: tooltipData.color}}>{tooltipData.branch}</span>
             </div>
             <div className="flex justify-between items-baseline mt-2">
               <span className="text-zinc-400 text-xs">Personnel:</span>
-              <span className="font-mono text-cyan-300 font-bold">{tooltipData.value.toLocaleString()}</span>
+              <span className="font-mono text-accent-breeze font-normal">{tooltipData.value.toLocaleString()}</span>
             </div>
-            <div className="absolute left-1/2 bottom-0 -mb-1.5 -translate-x-1/2 w-3 h-3 bg-zinc-900 border-b border-r border-zinc-700 rotate-45" />
+            <div className="absolute left-1/2 bottom-0 -mb-1.5 -translate-x-1/2 w-3 h-3 bg-canvas-card border-b border-r border-hairline rotate-45" />
           </div>
         )}
       </div>

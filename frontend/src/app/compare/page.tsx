@@ -73,7 +73,7 @@ const SIGNIFICANCE_COLORS: Record<string, string> = {
   critical: "text-kn-hostile",
   high: "text-kn-warning",
   medium: "text-kn-highlight",
-  low: "text-gray-400",
+  low: "text-body",
 };
 
 const BAR_COLORS = [
@@ -109,7 +109,7 @@ function EventTypeBar({ breakdown, total }: { breakdown: EventBreakdown; total: 
         {entries.map(([type, count], i) => (
           <div key={type} className="flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`} />
-            <span className="font-mono text-[8px] tracking-[0.18em] text-gray-500 uppercase">
+            <span className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid uppercase">
               {type} ({count})
             </span>
           </div>
@@ -127,11 +127,11 @@ const ScenarioColumn = memo(function ScenarioColumn({ data }: { data: ScenarioDa
   const top3 = topEvents(playback, 3);
 
   return (
-    <div className="flex flex-col rounded border border-white/10 bg-white/[0.02] overflow-hidden">
+    <div className="flex flex-col rounded border border-hairline bg-white/[0.02] overflow-hidden">
       {/* Column header */}
-      <div className="border-b border-white/10 px-4 py-3 bg-white/[0.02]">
+      <div className="border-b border-hairline px-4 py-3 bg-white/[0.02]">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="font-mono text-[10px] tracking-[0.22em] text-kn-info truncate">
+          <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-info truncate">
             {scenario.prompt_text.length > 60
               ? scenario.prompt_text.slice(0, 60) + "..."
               : scenario.prompt_text}
@@ -147,21 +147,21 @@ const ScenarioColumn = memo(function ScenarioColumn({ data }: { data: ScenarioDa
         {error ? (
           <p className="font-mono text-[10px] text-kn-hostile">{error}</p>
         ) : !playback ? (
-          <p className="font-mono text-[10px] text-gray-600 tracking-[0.2em]">NO RUN DATA</p>
+          <p className="font-mono text-[10px] text-body-mid tracking-caption-mono-sm">NO RUN DATA</p>
         ) : (
           <>
             {/* Run status */}
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <p className="font-mono text-[8px] tracking-[0.22em] text-gray-500 mb-1">TOTAL EVENTS</p>
+                <p className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid mb-1">TOTAL EVENTS</p>
                 <p className="font-mono text-lg text-kn-info">{events.length}</p>
               </div>
               <div>
-                <p className="font-mono text-[8px] tracking-[0.22em] text-gray-500 mb-1">SIM DAYS</p>
+                <p className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid mb-1">SIM DAYS</p>
                 <p className="font-mono text-lg text-kn-friendly">{duration}</p>
               </div>
               <div>
-                <p className="font-mono text-[8px] tracking-[0.22em] text-gray-500 mb-1">STEPS</p>
+                <p className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid mb-1">STEPS</p>
                 <p className="font-mono text-lg text-kn-warning">
                   {playback.run.total_steps ?? playback.steps.length}
                 </p>
@@ -170,13 +170,13 @@ const ScenarioColumn = memo(function ScenarioColumn({ data }: { data: ScenarioDa
 
             {/* Event type breakdown */}
             <div>
-              <p className="font-mono text-[8px] tracking-[0.22em] text-gray-500 mb-2">EVENT BREAKDOWN</p>
+              <p className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid mb-2">EVENT BREAKDOWN</p>
               <EventTypeBar breakdown={breakdown} total={events.length} />
             </div>
 
             {/* Top 3 events */}
             <div>
-              <p className="font-mono text-[8px] tracking-[0.22em] text-gray-500 mb-2">
+              <p className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid mb-2">
                 TOP EVENTS BY SIGNIFICANCE
               </p>
               {top3.length > 0 ? (
@@ -184,19 +184,19 @@ const ScenarioColumn = memo(function ScenarioColumn({ data }: { data: ScenarioDa
                   {top3.map((ev, i) => (
                     <div
                       key={i}
-                      className="rounded border border-white/5 bg-white/[0.02] px-3 py-2"
+                      className="rounded border border-hairline bg-white/[0.02] px-3 py-2"
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <span
-                          className={`font-mono text-[8px] tracking-[0.18em] uppercase ${SIGNIFICANCE_COLORS[ev.significance] || "text-gray-400"}`}
+                          className={`font-mono text-[8px] tracking-caption-mono-sm uppercase ${SIGNIFICANCE_COLORS[ev.significance] || "text-body"}`}
                         >
                           {ev.significance}
                         </span>
-                        <span className="font-mono text-[8px] tracking-[0.18em] text-gray-600 uppercase">
+                        <span className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid uppercase">
                           {ev.event_type}
                         </span>
                       </div>
-                      <p className="text-[11px] leading-4 text-gray-300">
+                      <p className="text-[11px] leading-4 text-body">
                         {ev.description.length > 120
                           ? ev.description.slice(0, 120) + "..."
                           : ev.description}
@@ -205,7 +205,7 @@ const ScenarioColumn = memo(function ScenarioColumn({ data }: { data: ScenarioDa
                   ))}
                 </div>
               ) : (
-                <p className="font-mono text-[9px] text-gray-600">No events recorded</p>
+                <p className="font-mono text-[9px] text-body-mid">No events recorded</p>
               )}
             </div>
           </>
@@ -276,10 +276,10 @@ function ComparisonSummary({ datasets }: { datasets: ScenarioData[] }) {
   }, [datasets]);
 
   return (
-    <div className="rounded border border-white/10 bg-white/[0.02] p-4">
+    <div className="rounded border border-hairline bg-white/[0.02] p-4">
       <div className="flex items-center gap-3 mb-3">
         <div className="h-px flex-1 bg-kn-info/20" />
-        <span className="font-mono text-[10px] tracking-[0.3em] text-kn-info">
+        <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-info">
           COMPARISON ANALYSIS
         </span>
         <div className="h-px flex-1 bg-kn-info/20" />
@@ -288,7 +288,7 @@ function ComparisonSummary({ datasets }: { datasets: ScenarioData[] }) {
         {insights.map((line, i) => (
           <div key={i} className="flex items-start gap-2">
             <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-kn-info/60" />
-            <p className="font-mono text-[11px] leading-5 text-gray-300">{line}</p>
+            <p className="font-mono text-[11px] leading-5 text-body">{line}</p>
           </div>
         ))}
       </div>
@@ -339,8 +339,8 @@ function ScenarioSelector({
   }, []);
 
   return (
-    <div className="rounded border border-white/10 bg-white/[0.02] p-5">
-      <p className="font-mono text-[10px] tracking-[0.3em] text-kn-warning mb-4">
+    <div className="rounded border border-hairline bg-white/[0.02] p-5">
+      <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning mb-4">
         SELECT SCENARIOS TO COMPARE (2-4)
       </p>
 
@@ -352,13 +352,13 @@ function ScenarioSelector({
               key={s.id}
               className="flex items-center gap-2 rounded-full border border-kn-info/30 bg-kn-info/10 px-3 py-1.5"
             >
-              <span className="font-mono text-[10px] tracking-[0.15em] text-kn-info truncate max-w-[200px]">
+              <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-info truncate max-w-[200px]">
                 {s.prompt_text.slice(0, 40)}...
               </span>
               <button
                 type="button"
                 onClick={() => removeScenario(s.id)}
-                className="font-mono text-[10px] text-kn-hostile hover:text-white transition"
+                className="font-mono text-[10px] text-kn-hostile hover:text-ink transition"
               >
                 X
               </button>
@@ -374,12 +374,12 @@ function ScenarioSelector({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search scenarios..."
-            className="w-full rounded border border-white/10 bg-black/40 px-3 py-2 font-mono text-xs text-gray-200 placeholder:text-gray-600 outline-none focus:border-kn-info/40 transition"
+            className="w-full rounded border border-hairline bg-canvas-soft/40 px-3 py-2 font-mono text-xs text-body placeholder:text-body-mid outline-none focus:border-kn-info/40 transition"
           />
           {!loading && (
-            <div className="mt-2 max-h-[200px] overflow-y-auto rounded border border-white/5 bg-black/30">
+            <div className="mt-2 max-h-[200px] overflow-y-auto rounded border border-hairline bg-canvas-soft/30">
               {filtered.length === 0 ? (
-                <p className="px-3 py-4 text-center font-mono text-[10px] text-gray-600">
+                <p className="px-3 py-4 text-center font-mono text-[10px] text-body-mid">
                   {allScenarios.length === 0 ? "No scenarios available" : "No matching scenarios"}
                 </p>
               ) : (
@@ -388,10 +388,10 @@ function ScenarioSelector({
                     key={s.id}
                     type="button"
                     onClick={() => addScenario(s.id)}
-                    className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-white/[0.04] border-b border-white/5 last:border-b-0"
+                    className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-white/[0.04] border-b border-hairline last:border-b-0"
                   >
                     <span className="font-mono text-[10px] text-kn-friendly">+</span>
-                    <span className="flex-1 font-mono text-[11px] text-gray-300 truncate">
+                    <span className="flex-1 font-mono text-[11px] text-body truncate">
                       {s.prompt_text}
                     </span>
                     <StatusBadge status={s.status} />
@@ -408,7 +408,7 @@ function ScenarioSelector({
         type="button"
         disabled={selected.length < 2}
         onClick={() => onCompare(selected)}
-        className="rounded-full border border-kn-info/40 bg-kn-info/10 px-6 py-2.5 font-mono text-[10px] tracking-[0.24em] text-kn-info transition hover:border-kn-info/60 hover:bg-kn-info/20 disabled:border-gray-800 disabled:bg-transparent disabled:text-gray-600 disabled:cursor-not-allowed"
+        className="rounded-full border border-kn-info/40 bg-kn-info/10 px-6 py-2.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:bg-kn-info/20 disabled:border-hairline disabled:bg-transparent disabled:text-body-mid disabled:cursor-not-allowed"
       >
         COMPARE {selected.length > 0 ? `(${selected.length})` : ""}
       </button>
@@ -511,14 +511,14 @@ function ComparePageInner() {
             {/* Selector to change scenarios */}
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] tracking-[0.22em] text-gray-500">
+                <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
                   COMPARING {datasets.length} SCENARIO{datasets.length !== 1 ? "S" : ""}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => router.push("/compare")}
-                className="rounded-full border border-white/10 px-4 py-2 font-mono text-[10px] tracking-[0.22em] text-gray-400 transition hover:border-kn-info/30 hover:text-kn-info"
+                className="rounded-full border border-hairline px-4 py-2 font-mono text-[10px] tracking-caption-mono-sm text-body transition hover:border-kn-info/30 hover:text-kn-info"
               >
                 CHANGE SELECTION
               </button>

@@ -54,8 +54,8 @@ export default function HeadToHeadPage() {
 
   return (
     <PageWrapper title="EQUIPMENT HEAD-TO-HEAD" subtitle="TECHNICAL SPECIFICATIONS & PERFORMANCE ANALYTICS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_MATCHUP_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4 uppercase">DECRYPTING_MATCHUP_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         {!loading && !error && formattedMatchups.length > 0 && (

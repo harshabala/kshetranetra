@@ -34,17 +34,14 @@ export default function EscalationLadder() {
 
   return (
     <PageWrapper title="ESCALATION LADDER" subtitle="KAHN-STYLE ESCALATION FRAMEWORK & CRISIS MANAGEMENT" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        <div className="flex justify-center items-center gap-6 mb-8 p-6 bg-black/40 border border-white/10 rounded">
-          <span className="text-gray-500 font-mono text-xs uppercase tracking-widest">Global Threat Index:</span>
+        <div className="flex justify-center items-center gap-6 mb-8 p-6 bg-canvas-soft/40 border border-hairline rounded">
+          <span className="text-body-mid font-mono text-xs uppercase tracking-caption-mono-sm">Global Threat Index:</span>
           <div className="flex gap-3">
             {[1, 2, 3, 4, 5, 6, 7].map((l) => (
-              <button key={l} onClick={() => setCurrentLevel(l)} className={`
-                w-10 h-10 rounded border transition flex items-center justify-center font-bold font-mono
-                ${l <= currentLevel ? 'bg-hud-red/10 border-hud-red text-hud-red' : 'bg-transparent border-white/10 text-gray-700'}
-              `}>
+              <button key={l} onClick={() => setCurrentLevel(l)} className={`w-10 h-10 rounded border transition flex items-center justify-center font-normal font-mono ${l <= currentLevel ? 'bg-hostile/10 border-hostile text-hostile' : 'bg-transparent border-hairline text-body-mid'}`}>
                 {l}
               </button>
             ))}
@@ -86,30 +83,30 @@ export default function EscalationLadder() {
 
         {/* Detail panel */}
         {selectedLevel && (
-          <div className="bg-[#111] border border-white/10 rounded-lg p-6 max-w-2xl mx-auto shadow-2xl" style={{ borderTop: `4px solid ${STEPS[selectedLevel - 1].color}` }}>
+          <div className="bg-canvas-card border border-hairline rounded-sm p-6 max-w-2xl mx-auto" style={{ borderTop: `4px solid ${STEPS[selectedLevel - 1].color}` }}>
             <div className="flex items-center gap-4 mb-4">
-              <span className="px-3 py-1 bg-white/5 text-white font-mono text-xs font-bold rounded">LEVEL {selectedLevel}</span>
-              <h3 className="text-xl font-bold text-white tracking-tight">{STEPS[selectedLevel - 1].name}</h3>
+              <span className="px-3 py-1 bg-white/5 text-ink font-mono text-xs font-normal rounded">LEVEL {selectedLevel}</span>
+              <h3 className="text-xl font-normal text-ink tracking-tight">{STEPS[selectedLevel - 1].name}</h3>
             </div>
-            <p className="text-gray-400 text-sm leading-relaxed mb-6 italic">{STEPS[selectedLevel - 1].description}</p>
+            <p className="text-body text-sm leading-relaxed mb-6 italic">{STEPS[selectedLevel - 1].description}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-3">
-                <h4 className="text-[10px] text-gray-500 uppercase tracking-widest font-black leading-none">Typical Indicators</h4>
+                <h4 className="text-[10px] text-body-mid uppercase tracking-caption-mono-sm font-normal leading-none">Typical Indicators</h4>
                 <ul className="space-y-2">
                   {STEPS[selectedLevel - 1].examples.map((e, i) => (
-                    <li key={i} className="text-[11px] text-gray-300 flex items-start gap-2">
-                       <span className="text-hud-red">•</span> {e}
+                    <li key={i} className="text-[11px] text-body flex items-start gap-2">
+                       <span className="text-hostile">•</span> {e}
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="space-y-3">
-                <h4 className="text-[10px] text-gray-500 uppercase tracking-widest font-black leading-none">Response Strategies</h4>
+                <h4 className="text-[10px] text-body-mid uppercase tracking-caption-mono-sm font-normal leading-none">Response Strategies</h4>
                 <ul className="space-y-2">
                   {STEPS[selectedLevel - 1].response_options.map((r, i) => (
-                    <li key={i} className="text-[11px] text-hud-green flex items-start gap-2">
-                       <span className="text-hud-green">▸</span> {r}
+                    <li key={i} className="text-[11px] text-ink flex items-start gap-2">
+                       <span className="text-ink">▸</span> {r}
                     </li>
                   ))}
                 </ul>

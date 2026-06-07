@@ -87,9 +87,9 @@ export function BattlefieldView({ scenario }: BattlefieldProps) {
   const getTimeTint = (time: string) => {
     switch(time) {
       case 'day': return 'bg-white/5'; // Bright tint
-      case 'night': return 'bg-blue-950/60'; // Dark blue overlay
+      case 'night': return 'bg-canvas-soft/60'; // Dark blue overlay
       case 'dawn':
-      case 'dusk': return 'bg-orange-900/30'; // Orange tint
+      case 'dusk': return 'bg-canvas-soft'; // Orange tint
       default: return '';
     }
   };
@@ -105,7 +105,7 @@ export function BattlefieldView({ scenario }: BattlefieldProps) {
   };
 
   return (
-    <div className={`relative w-full min-h-[400px] h-[60vh] rounded-xl overflow-hidden border-2 border-cyan-900 shadow-2xl bg-gradient-to-br ${getTerrainStyle(scenario.terrain)}`}>
+    <div className={`relative w-full min-h-[400px] h-[60vh] rounded-sm overflow-hidden border-2 border-cyan-900 bg-gradient-to-br ${getTerrainStyle(scenario.terrain)}`}>
       {/* Time of Day Overlay */}
       <div className={`absolute inset-0 z-10 pointer-events-none transition-colors duration-1000 ${getTimeTint(scenario.time_of_day)}`} />
       
@@ -121,8 +121,8 @@ export function BattlefieldView({ scenario }: BattlefieldProps) {
 
       <div className="relative z-30 h-full flex flex-col p-4">
         {/* Header Ribbon */}
-        <div className="flex justify-between items-center mb-6 bg-zinc-950/80 backdrop-blur-md border border-cyan-900/50 rounded p-3">
-          <h2 className="text-xl font-bold uppercase tracking-widest text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]">
+        <div className="flex justify-between items-center mb-6 bg-canvas/80 backdrop-blur-md border border-cyan-900/50 rounded p-3">
+          <h2 className="text-xl font-normal uppercase tracking-caption-mono-sm text-accent-breeze">
             {scenario.title}
           </h2>
           <div className="flex gap-4 text-xs font-mono text-cyan-200">
@@ -138,7 +138,7 @@ export function BattlefieldView({ scenario }: BattlefieldProps) {
           {/* Central Engagement Zone */}
           <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1/3 md:w-1/4 border-2 border-dashed border-rose-500/50 rounded-full flex items-center justify-center animate-[pulse_2s_ease-in-out_infinite] bg-rose-500/5">
             <div className="text-center">
-              <span className="block text-rose-500/60 font-mono text-xs tracking-widest font-bold rotate-90 md:rotate-0">
+              <span className="block text-hostile/60 font-mono text-xs tracking-caption-mono-sm font-normal rotate-90 md:rotate-0">
                 ENGAGEMENT ZONE
               </span>
             </div>
@@ -146,19 +146,19 @@ export function BattlefieldView({ scenario }: BattlefieldProps) {
 
           {/* BLUE FORCE (Left) */}
           <div className="w-1/3 lg:w-1/4 flex flex-col justify-center gap-4">
-            <div className="bg-blue-950/80 border border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.2)] rounded-lg p-4 backdrop-blur-md">
-              <h3 className="text-blue-400 font-bold mb-4 flex items-center gap-2 border-b border-blue-900/50 pb-2">
+            <div className="bg-canvas-soft/80 border border-hairline rounded-sm p-4 backdrop-blur-md">
+              <h3 className="text-accent-breeze font-normal mb-4 flex items-center gap-2 border-b border-blue-900/50 pb-2">
                 <span className="w-3 h-3 bg-blue-500 rounded-sm inline-block" />
                 BLUE FORCE
               </h3>
               <div className="space-y-3">
                 {scenario.forces_a.map((f, i) => (
-                  <div key={i} className="flex items-center justify-between text-blue-100 text-sm bg-blue-900/30 p-2 rounded">
+                  <div key={i} className="flex items-center justify-between text-blue-100 text-sm bg-canvas-card/30 p-2 rounded">
                     <div className="flex items-center gap-3">
-                      <UnitIcon type={f.type} className="text-blue-400" />
+                      <UnitIcon type={f.type} className="text-accent-breeze" />
                       <span className="font-mono">{f.name}</span>
                     </div>
-                    <span className="font-mono font-bold">{f.count.toLocaleString()}</span>
+                    <span className="font-mono font-normal">{f.count.toLocaleString()}</span>
                   </div>
                 ))}
               </div>
@@ -167,15 +167,15 @@ export function BattlefieldView({ scenario }: BattlefieldProps) {
 
           {/* RED FORCE (Right) */}
           <div className="w-1/3 lg:w-1/4 flex flex-col justify-center gap-4 z-40">
-            <div className="bg-rose-950/80 border border-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.2)] rounded-lg p-4 backdrop-blur-md">
-              <h3 className="text-rose-400 font-bold mb-4 flex justify-end items-center gap-2 border-b border-rose-900/50 pb-2">
+            <div className="bg-rose-950/80 border border-rose-500 rounded-sm p-4 backdrop-blur-md">
+              <h3 className="text-rose-400 font-normal mb-4 flex justify-end items-center gap-2 border-b border-rose-900/50 pb-2">
                 RED FORCE
                 <span className="w-3 h-3 bg-rose-500 rounded-sm inline-block" />
               </h3>
               <div className="space-y-3">
                 {scenario.forces_b.map((f, i) => (
                   <div key={i} className="flex items-center justify-between text-rose-100 text-sm bg-rose-900/30 p-2 rounded">
-                    <span className="font-mono font-bold">{f.count.toLocaleString()}</span>
+                    <span className="font-mono font-normal">{f.count.toLocaleString()}</span>
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-right">{f.name}</span>
                       <UnitIcon type={f.type} className="text-rose-400" />

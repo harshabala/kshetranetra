@@ -23,13 +23,13 @@ function permissionLabel(permission: PermissionStatus): string {
 function permissionColor(permission: PermissionStatus): string {
   switch (permission) {
     case "granted":
-      return "text-hud-green";
+      return "text-ink";
     case "denied":
-      return "text-hud-red";
+      return "text-hostile";
     case "default":
-      return "text-[#c9983a]";
+      return "text-accent-sunset";
     default:
-      return "text-[#6a788c]";
+      return "text-body-mid";
   }
 }
 
@@ -96,41 +96,35 @@ export default function NotificationsSettingsPage() {
       subtitle="DESKTOP ALERT CHANNEL // SIMULATION COMPLETION UPLINK"
     >
       <div className="max-w-2xl space-y-6 pb-20">
-        <div className="hud-panel rounded-2xl border-l-4 border-l-[#c9983a] p-6">
-          <div className="font-mono text-[10px] tracking-[0.28em] text-[#c9983a] mb-2">
+        <div className="hud-panel rounded-sm border-l-4 border-l-ink p-6">
+          <div className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset mb-2">
             CHANNEL STATUS
           </div>
-          <p className="text-sm text-white/60 mb-6">
+          <p className="text-sm text-ink/60 mb-6">
             Receive desktop alerts when long-running simulations complete, even if this tab is in
             the background.
           </p>
 
-          <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+          <div className="flex items-center justify-between border-b border-hairline pb-4 mb-4">
             <div>
-              <div className="font-mono text-[10px] tracking-[0.22em] text-[#6a788c] uppercase">
+              <div className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
                 Browser permission
               </div>
-              <div className={`font-mono text-lg font-bold mt-1 ${permissionColor(status)}`}>
+              <div className={`font-mono text-lg font-normal mt-1 ${permissionColor(status)}`}>
                 {permissionLabel(status)}
               </div>
             </div>
             <div
-              className={`w-2.5 h-2.5 rounded-full ${
-                status === "granted"
-                  ? "bg-hud-green animate-pulse"
-                  : status === "denied"
-                    ? "bg-hud-red"
-                    : "bg-[#c9983a]"
-              }`}
+              className={`w-2.5 h-2.5 rounded-full ${ status === "granted" ? "bg-accent-breeze animate-pulse" : status === "denied" ? "bg-hostile" : "bg-primary" }`}
             />
           </div>
 
           <label className="flex items-center justify-between gap-4 cursor-pointer group">
             <div>
-              <div className="font-mono text-[11px] tracking-[0.18em] text-[#ddd5c0] uppercase">
+              <div className="font-mono text-[11px] tracking-caption-mono-sm text-body uppercase">
                 Enable desktop notifications
               </div>
-              <p className="text-xs text-white/45 mt-1">
+              <p className="text-xs text-ink/45 mt-1">
                 Prompts the browser for permission and listens for simulation_complete uplinks.
               </p>
             </div>
@@ -140,41 +134,33 @@ export default function NotificationsSettingsPage() {
               aria-checked={isEnabled && isGranted}
               disabled={busy || !isSupported}
               onClick={() => handleToggle(!(isEnabled && isGranted))}
-              className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${
-                isEnabled && isGranted
-                  ? "border-hud-green/60 bg-hud-green/15"
-                  : "border-white/15 bg-black/40"
-              } ${!isSupported ? "opacity-40 cursor-not-allowed" : "hover:border-[#c9983a]/50"}`}
+              className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${ isEnabled && isGranted ? "border-accent-breeze/60 bg-accent-breeze/15" : "border-white/15 bg-canvas-soft/40" } ${!isSupported ? "opacity-40 cursor-not-allowed" : "hover:border-white/25"}`}
             >
               <span
-                className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full transition-transform ${
-                  isEnabled && isGranted
-                    ? "translate-x-5 bg-hud-green"
-                    : "translate-x-0 bg-[#6a788c]"
-                }`}
+                className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full transition-transform ${ isEnabled && isGranted ? "translate-x-5 bg-accent-breeze" : "translate-x-0 bg-body-mid" }`}
               />
             </button>
           </label>
         </div>
 
-        <div className="hud-panel rounded-2xl p-6 space-y-4">
-          <h2 className="font-mono text-[10px] tracking-[0.28em] text-[#c9983a]">
+        <div className="hud-panel rounded-sm p-6 space-y-4">
+          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
             DIAGNOSTIC PING
           </h2>
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-ink/60">
             Fire a test notification to verify the desktop alert channel on this workstation.
           </p>
           <button
             type="button"
             onClick={handleTest}
             disabled={!isSupported}
-            className="font-mono text-[10px] font-black tracking-widest px-6 py-2.5 rounded-xl border border-[#c9983a]/50 bg-[#c9983a]/10 text-[#c9983a] hover:bg-[#c9983a]/20 transition-all uppercase disabled:opacity-40 disabled:cursor-not-allowed"
+            className="font-mono text-[10px] font-normal tracking-caption-mono-sm px-6 py-2.5 rounded-sm border border-white/25 bg-canvas-soft text-accent-sunset hover:bg-primary/20 transition-all uppercase disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Send test notification
           </button>
         </div>
 
-        <p className="font-mono text-[9px] tracking-[0.2em] text-white/35 uppercase">
+        <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid uppercase">
           Alerts trigger on simulation_complete events with info severity via the global alerts
           websocket.
         </p>

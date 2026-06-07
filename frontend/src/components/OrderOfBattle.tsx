@@ -26,11 +26,11 @@ interface Props {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  combat_ready: 'text-green-400 border-green-800',
-  engaged: 'text-amber-400 border-amber-800',
-  reserves: 'text-blue-400 border-blue-800',
-  retreating: 'text-yellow-400 border-yellow-800',
-  destroyed: 'text-red-500 border-red-800 line-through opacity-50'
+  combat_ready: 'text-accent-breeze border-hairline',
+  engaged: 'text-accent-sunset-soft border-hairline',
+  reserves: 'text-accent-breeze border-blue-800',
+  retreating: 'text-accent-sunset-soft border-yellow-800',
+  destroyed: 'text-hostile border-hairline line-through opacity-50'
 };
 
 const TYPE_SYMBOLS: Record<string, string> = {
@@ -60,26 +60,26 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
   };
 
   return (
-    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 hud-panel">
+    <div className="w-full bg-canvas text-body font-mono border border-hairline hud-panel">
       {/* Header */}
-      <div className="p-4 bg-slate-900/50 border-b border-slate-800">
+      <div className="p-4 bg-canvas-soft border-b border-hairline">
         <div className="flex justify-between items-end">
           <div>
-            <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">Order of Battle</span>
-            <h2 className="text-xl font-black text-white uppercase tracking-tight">{orbat.side}</h2>
+            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Order of Battle</span>
+            <h2 className="text-xl font-normal text-ink uppercase tracking-tight">{orbat.side}</h2>
           </div>
           <div className="flex gap-6">
             <div className="flex flex-col text-right">
-              <span className="text-[8px] text-slate-600 font-bold uppercase">Formations</span>
-              <span className="text-lg font-black text-white">{totalDivisions}</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase">Formations</span>
+              <span className="text-lg font-normal text-ink">{totalDivisions}</span>
             </div>
             <div className="flex flex-col text-right">
-              <span className="text-[8px] text-slate-600 font-bold uppercase">Avg Strength</span>
-              <span className={`text-lg font-black ${avgStrength > 70 ? 'text-green-400' : 'text-amber-400'}`}>{avgStrength.toFixed(0)}%</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase">Avg Strength</span>
+              <span className={`text-lg font-normal ${avgStrength > 70 ? 'text-accent-breeze' : 'text-accent-sunset-soft'}`}>{avgStrength.toFixed(0)}%</span>
             </div>
             <div className="flex flex-col text-right">
-              <span className="text-[8px] text-slate-600 font-bold uppercase">Combat Ready</span>
-              <span className="text-lg font-black text-green-400">{combatReady}</span>
+              <span className="text-[8px] text-body-mid font-normal uppercase">Combat Ready</span>
+              <span className="text-lg font-normal text-accent-breeze">{combatReady}</span>
             </div>
           </div>
         </div>
@@ -90,56 +90,56 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
         {orbat.corps.map((corps, ci) => {
           const isExpanded = expandedCorps.has(corps.name);
           return (
-            <div key={ci} className="border border-slate-800 hud-panel">
+            <div key={ci} className="border border-hairline hud-panel">
               <button
                 onClick={() => toggleCorps(corps.name)}
-                className="w-full p-3 flex items-center justify-between bg-slate-900/30 hover:bg-slate-900/60 transition-colors text-left"
+                className="w-full p-3 flex items-center justify-between bg-canvas-soft hover:bg-canvas-card/60 transition-colors text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-7 border-2 border-slate-500 flex items-center justify-center text-[10px] font-bold text-slate-400">III</div>
+                  <div className="w-10 h-7 border-2 border-slate-500 flex items-center justify-center text-[10px] font-normal text-body">III</div>
                   <div>
-                    <span className="text-sm font-black text-white uppercase">{corps.name}</span>
-                    <span className="text-[9px] text-slate-500 block">CDR: {corps.commander}</span>
+                    <span className="text-sm font-normal text-ink uppercase">{corps.name}</span>
+                    <span className="text-[9px] text-body-mid block">CDR: {corps.commander}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[9px] text-slate-600 font-bold">{corps.divisions.length} DIV</span>
-                  <span className="text-slate-600 text-xs">{isExpanded ? '▾' : '▸'}</span>
+                  <span className="text-[9px] text-body-mid font-normal">{corps.divisions.length} DIV</span>
+                  <span className="text-body-mid text-xs">{isExpanded ? '▾' : '▸'}</span>
                 </div>
               </button>
 
               {isExpanded && (
-                <div className="border-t border-slate-800">
+                <div className="border-t border-hairline">
                   {corps.divisions.map((div, di) => {
                     const divKey = `${corps.name}-${div.name}`;
                     const isDivExpanded = expandedDivs.has(divKey);
                     const symbol = TYPE_SYMBOLS[div.type] || '□';
                     return (
-                      <div key={di} className="border-b border-slate-800/50 last:border-0">
+                      <div key={di} className="border-b border-hairline/50 last:border-0">
                         <button
                           onClick={() => toggleDiv(divKey)}
-                          className="w-full p-3 pl-12 flex items-center justify-between hover:bg-slate-900/30 transition-colors text-left"
+                          className="w-full p-3 pl-12 flex items-center justify-between hover:bg-canvas-soft transition-colors text-left"
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-8 h-6 border flex items-center justify-center text-[10px] font-bold ${STATUS_COLORS[div.status]}`}>
+                            <div className={`w-8 h-6 border flex items-center justify-center text-[10px] font-normal ${STATUS_COLORS[div.status]}`}>
                               {symbol}
                             </div>
                             <div>
-                              <span className={`text-xs font-bold uppercase ${STATUS_COLORS[div.status].split(' ')[0]}`}>{div.name}</span>
-                              <span className="text-[8px] text-slate-600 block uppercase">{div.type}</span>
+                              <span className={`text-xs font-normal uppercase ${STATUS_COLORS[div.status].split(' ')[0]}`}>{div.name}</span>
+                              <span className="text-[8px] text-body-mid block uppercase">{div.type}</span>
                             </div>
                           </div>
                           <div className="flex items-center gap-4">
                             <div className="w-20">
-                              <div className="flex justify-between text-[8px] text-slate-500 mb-0.5">
+                              <div className="flex justify-between text-[8px] text-body-mid mb-0.5">
                                 <span>STR</span><span>{div.strength}%</span>
                               </div>
-                              <div className="h-1 bg-slate-900 overflow-hidden">
-                                <div className={`h-full ${div.strength > 70 ? 'bg-green-500' : div.strength > 40 ? 'bg-amber-500' : 'bg-red-500'}`}
+                              <div className="h-1 bg-canvas-card overflow-hidden">
+                                <div className={`h-full ${div.strength > 70 ? 'bg-accent-breeze' : div.strength > 40 ? 'bg-amber-500' : 'bg-hostile'}`}
                                   style={{ width: `${div.strength}%` }} />
                               </div>
                             </div>
-                            <span className={`text-[8px] uppercase font-black px-1.5 py-0.5 border ${STATUS_COLORS[div.status]}`}>
+                            <span className={`text-[8px] uppercase font-normal px-1.5 py-0.5 border ${STATUS_COLORS[div.status]}`}>
                               {div.status.replace('_', ' ')}
                             </span>
                             <span className="text-slate-700 text-xs">{isDivExpanded ? '▾' : '▸'}</span>
@@ -148,7 +148,7 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
                         {isDivExpanded && (
                           <div className="pl-20 pr-4 pb-3 flex flex-wrap gap-2">
                             {div.equipment.map((eq, ei) => (
-                              <span key={ei} className="px-2 py-0.5 bg-slate-900 border border-slate-700 text-[9px] text-slate-400">{eq}</span>
+                              <span key={ei} className="px-2 py-0.5 bg-canvas-card border border-hairline text-[9px] text-body">{eq}</span>
                             ))}
                           </div>
                         )}

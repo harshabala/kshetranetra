@@ -22,48 +22,43 @@ const commsNodes: CommsNode[] = [
 const CommsStatusPanel: React.FC = () => {
   return (
     <div className="font-mono text-sm uppercase space-y-4">
-      <div className="flex justify-between items-center border-b border-white/10 pb-2">
-        <span className="text-white/40 text-[10px] font-bold tracking-widest leading-none">Global Signal Integrity</span>
-        <span className="text-[#00e5ff] text-[9px]">Encryption: NSA Suit-B (Active)</span>
+      <div className="flex justify-between items-center border-b border-hairline pb-2">
+        <span className="text-body-mid text-[10px] font-normal tracking-caption-mono-sm leading-none">Global Signal Integrity</span>
+        <span className="text-accent-breeze text-[9px]">Encryption: NSA Suit-B (Active)</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {commsNodes.map((node, i) => (
-          <div key={i} className={`p-4 border bg-[#111] transition-all relative group ${
-            node.status === 'compromised' || node.status === 'offline' ? 'border-[#ff0040]/30' : 'border-white/5 hover:border-white/20'
-          }`}>
+          <div key={i} className={`p-4 border bg-canvas-card transition-all relative group ${ node.status === 'compromised' || node.status === 'offline' ? 'border-hostile/30' : 'border-hairline hover:border-white/20' }`}>
             <div className="flex justify-between items-start mb-3">
               <div className="space-y-1">
-                <div className="text-[9px] text-white/30 leading-none">{node.type}</div>
-                <div className="text-sm font-black text-white italic tracking-tighter leading-none">{node.name}</div>
+                <div className="text-[9px] text-body-mid leading-none">{node.type}</div>
+                <div className="text-sm font-normal text-ink italic tracking-tighter leading-none">{node.name}</div>
               </div>
-              <div className={`w-2 h-2 rounded-full ${
-                node.status === 'operational' ? 'bg-[#00ff41]' :
-                node.status === 'congested' ? 'bg-[#ffbf00]' : 'bg-[#ff0040]'
-              }`} />
+              <div className={`w-2 h-2 rounded-full ${ node.status === 'operational' ? 'bg-accent-breeze' : node.status === 'congested' ? 'bg-accent-sunset' : 'bg-hostile' }`} />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <div className="text-[8px] text-white/40 leading-none">Latency</div>
-                <div className={`text-xs font-bold ${node.latency > 300 ? 'text-[#ffbf00]' : 'text-white'}`}>{node.latency}ms</div>
+                <div className="text-[8px] text-body-mid leading-none">Latency</div>
+                <div className={`text-xs font-normal ${node.latency > 300 ? 'text-accent-sunset' : 'text-ink'}`}>{node.latency}ms</div>
               </div>
               <div className="space-y-1">
-                <div className="text-[8px] text-white/40 leading-none">Coverage</div>
-                <div className="text-xs font-bold text-white">{Math.round(node.coverage * 100)}%</div>
+                <div className="text-[8px] text-body-mid leading-none">Coverage</div>
+                <div className="text-xs font-normal text-ink">{Math.round(node.coverage * 100)}%</div>
               </div>
             </div>
 
             {node.status === 'compromised' && (
-              <div className="absolute inset-0 bg-[#ff0040]/10 flex items-center justify-center pointer-events-none">
-                <div className="text-[8px] font-black text-[#ff0040] border border-[#ff0040] px-1 py-0.5 animate-pulse">INTEGRITY BREACH</div>
+              <div className="absolute inset-0 bg-hostile/10 flex items-center justify-center pointer-events-none">
+                <div className="text-[8px] font-normal text-hostile border border-hostile px-1 py-0.5 animate-pulse">INTEGRITY BREACH</div>
               </div>
             )}
           </div>
         ))}
       </div>
 
-      <div className="p-3 bg-white/5 border border-white/10 text-[9px] text-white/40 italic leading-relaxed">
+      <div className="p-3 bg-white/5 border border-hairline text-[9px] text-body-mid italic leading-relaxed">
         System wide health is calculated across 48 non-classified gateways. Signal jamming in the 1-2GHz S-band is currently affecting regional satellite downlinks in contested theaters.
       </div>
     </div>

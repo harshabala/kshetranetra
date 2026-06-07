@@ -8,8 +8,9 @@ import EnrichmentLoader from '@/components/EnrichmentLoader';
 import MissionBriefing from '@/components/MissionBriefing';
 import SimulationPhaseProgress from '@/components/SimulationPhaseProgress';
 import { DynamicTacticalMap } from '@/lib/dynamic-heavy';
-import Link from 'next/link';
 import ChatPanel from '@/components/ChatPanel';
+import { Button, Card, CardDescription, Eyebrow, SectionHeader } from '@/components/ui';
+import { knClasses } from '@/lib/design-tokens';
 import SimulationHistoryPanel from '@/components/SimulationHistoryPanel';
 import { 
   createScenario, 
@@ -19,7 +20,7 @@ import {
   downloadReport,
   getLLMSettings,
 } from '@/lib/api';
-import { AuthManager } from '@/lib/auth';
+import { useAuth } from '@/hooks/useAuth';
 import { log } from '@/lib/logger';
 import type { ForceMovementUpdate, SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
 
@@ -44,14 +45,16 @@ function QuickPromptChips({
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       {prompts.map((p, i) => (
-        <button
+        <Button
           key={i}
+          type="button"
+          variant="outline-sm"
           onClick={() => onSelect(p)}
-          className="text-left text-[11px] px-3 py-1.5 rounded-full border border-white/10 bg-white/5 hover:border-[#c9983a]/40 hover:text-[#c9983a] transition font-mono tracking-tight"
+          className="text-left text-caption-mono-sm normal-case tracking-normal"
           disabled={disabled}
         >
           {p.length > 72 ? p.slice(0, 69) + '…' : p}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -61,26 +64,36 @@ function QuickPromptChips({
  * AuthGate — small presentational component for the unauthenticated state.
  * Extracted to keep the main orchestrator focused on flow coordination.
  */
-function AuthGate() {
+function AuthGate({ devGuestMode, onGuest }: { devGuestMode: boolean; onGuest: () => void }) {
   return (
     <div className="max-w-3xl mx-auto px-6 pt-20 pb-16 text-center">
-      <div className="hud-panel rounded-3xl p-10 border-l-4 border-l-[#ff0040]">
-        <p className="hud-kicker text-[#ff0040]">ACCESS DENIED</p>
-        <h1 className="mt-3 text-5xl font-semibold tracking-tighter text-white">War Room requires authentication</h1>
-        <p className="mt-4 text-lg text-white/70 max-w-md mx-auto">
-          Live simulation launches the full LLM pipeline (parser → world state → runner). All operations are scoped to your secure session.
-        </p>
+      <Card padding="2xl" className="border-hostile/40">
+        <SectionHeader
+          eyebrow="Access denied"
+          title="War Room requires authentication"
+          subtitle="Live simulation launches the full LLM pipeline (parser → world state → runner). All operations are scoped to your secure session."
+          eyebrowClassName="text-hostile mb-3"
+          titleClassName="font-sans text-display-md font-normal tracking-display-md text-ink"
+          subtitleClassName="font-sans text-body-lg text-body-mid mt-4 max-w-md mx-auto"
+        />
         <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/login?next=/war-room" className="inline-block px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm hover:bg-[#c9983a] hover:text-black transition">
-            SIGN IN TO LAUNCH
-          </Link>
-          <Link href="/register?next=/war-room" className="inline-block px-10 py-3 rounded-full border border-white/30 text-white font-semibold tracking-widest text-sm hover:bg-white/5 transition">
-            CREATE SECURE ACCOUNT
-          </Link>
+          <Button href="/login?next=/war-room">Sign in to launch</Button>
+          <Button variant="outline" href="/register?next=/war-room">
+            Create secure account
+          </Button>
         </div>
-        <p className="mt-6 text-[10px] text-white/40 font-mono">JWT-protected. Tokens stored locally (XSS tradeoff noted in project docs).</p>
-      </div>
-      <div className="mt-6 text-xs text-white/30">The backend rejects unauthenticated WebSocket and chat/run creation.</div>
+        {devGuestMode && (
+          <Button type="button" variant="outline" onClick={onGuest} className="mt-4 text-accent-sunset">
+            Continue as guest (browse UI)
+          </Button>
+        )}
+        <p className="mt-6 font-mono text-caption-mono-sm text-body-mid">
+          JWT-protected. Tokens stored locally (XSS tradeoff noted in project docs).
+        </p>
+      </Card>
+      <p className="mt-6 text-body-sm text-body-mid">
+        The backend rejects unauthenticated WebSocket and chat/run creation.
+      </p>
     </div>
   );
 }
@@ -97,6 +110,7 @@ function PromptHero({
   showToast,
   launchSimulation,
   isSimulationEngineReady,
+  isGuest,
 }: {
   prompt: string;
   setPrompt: (p: string) => void;
@@ -105,6 +119,7 @@ function PromptHero({
   showToast: (msg: string, kind?: 'success' | 'error' | 'info', ms?: number) => void;
   launchSimulation: () => void;
   isSimulationEngineReady: boolean;
+  isGuest: boolean;
 }) {
   const QUICK_PROMPTS = [
     "China initiates a naval blockade of Taiwan. US Pacific Fleet intervenes; Japan declares emergency.",
@@ -116,19 +131,22 @@ function PromptHero({
   return (
     <div className="max-w-4xl mx-auto px-6 pt-10 pb-12">
       <div className="text-center mb-8">
-        <p className="hud-kicker text-[#c9983a]">CLASSIFIED // SIMULATION THEATER</p>
-        <h1 className="mt-3 text-6xl font-semibold tracking-tighter text-white">Describe the conflict.</h1>
-        <p className="mt-4 text-xl text-white/60 max-w-xl mx-auto">
-          The engine will parse intent, build the world state from live intelligence, and run a step-by-step simulation on the tactical map with analyst chat.
-        </p>
+        <SectionHeader
+          eyebrow="Classified // Simulation theater"
+          title="Describe the conflict."
+          subtitle="The engine will parse intent, build the world state from live intelligence, and run a step-by-step simulation on the tactical map with analyst chat."
+          eyebrowClassName="text-accent-sunset mb-3"
+          titleClassName="font-sans text-display-lg font-normal tracking-display-lg text-ink"
+          subtitleClassName="font-sans text-body-lg text-body-mid mt-4 max-w-xl mx-auto"
+        />
       </div>
 
-      <div className="hud-panel rounded-3xl p-8">
+      <Card padding="xl">
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="e.g. China initiates a naval blockade of Taiwan. The US Pacific Fleet moves to intervene, while Japan declares a state of emergency."
-          className="w-full h-32 bg-black/40 border border-white/10 rounded-2xl p-6 text-lg placeholder:text-white/30 focus:outline-none focus:border-[#c9983a]/50 font-light resize-y"
+          className={`${knClasses.input} h-32 resize-y text-body-lg`}
           disabled={isCreating}
         />
 
@@ -139,45 +157,57 @@ function PromptHero({
         />
 
         <div className="mt-4 flex items-center justify-between">
-          <div className="text-[10px] text-white/40 font-mono">⌘ + ENTER TO LAUNCH • ESC / ⌘R TO RESET</div>
-          <button
-            onClick={launchSimulation}
-            disabled={isCreating || !prompt.trim()}
-            className="px-10 py-3 rounded-full bg-white text-black font-semibold tracking-widest text-sm disabled:opacity-40 hover:bg-[#c9983a] hover:text-black transition"
-          >
-            {isCreating ? 'INITIALIZING THEATER...' : 'LAUNCH LIVE SIMULATION'}
-          </button>
+          <Eyebrow className="text-caption-mono-sm text-body-mid normal-case tracking-normal">
+            ⌘ + Enter to launch • Esc / ⌘R to reset
+          </Eyebrow>
+          <Button variant="primary" onClick={launchSimulation} disabled={isCreating || !prompt.trim()}>
+            {isCreating ? 'Initializing theater…' : 'Launch live simulation'}
+          </Button>
         </div>
 
-        {/* sdd-3: Prominent, beautiful, non-blocking status when LLM key is not yet configured */}
+        {isGuest && (
+          <Card padding="md" className="mt-4 border-accent-sunset/30 bg-canvas-soft">
+            <CardDescription className="text-accent-sunset">Guest mode</CardDescription>
+            <p className="mt-1 text-body-sm text-body-mid">
+              You can explore the War Room UI and configure the LLM engine. Launching a live simulation still requires a real account once auth is fixed.
+            </p>
+            <Button variant="outline-sm" href="/settings/llm" className="mt-2 text-accent-sunset">
+              Open LLM settings
+            </Button>
+          </Card>
+        )}
+
         {!isSimulationEngineReady && (
-          <div className="mt-4 p-4 rounded-2xl border border-[#c9983a]/30 bg-[#c9983a]/5 text-sm">
+          <Card padding="md" className="mt-4 bg-canvas-soft">
             <div className="flex items-start gap-3">
-              <div className="text-[#c9983a] font-bold mt-0.5">⚡</div>
+              <span className="text-accent-sunset mt-0.5">⚡</span>
               <div className="flex-1">
-                <div className="font-semibold text-[#c9983a]">Simulation Engine not configured yet</div>
-                <div className="text-white/70 mt-1 text-[13px]">
-                  The full live experience (enrichment → tactical map → AI analyst + forking) requires a Claude or OpenAI key. 
+                <CardDescription className="text-accent-sunset">Simulation engine not configured yet</CardDescription>
+                <p className="mt-1 text-body-sm text-body-mid">
+                  The full live experience (enrichment → tactical map → AI analyst + forking) requires a Claude or OpenAI key.
                   Everything else is fully built and ready.
-                </div>
-                <Link href="/settings/llm" className="inline-block mt-2 text-xs text-[#c9983a] underline hover:no-underline">
-                  Configure simulation engine in-app →
-                </Link>
+                </p>
+                <Button variant="outline-sm" href="/settings/llm" className="mt-2 text-accent-sunset">
+                  Configure simulation engine
+                </Button>
               </div>
             </div>
-          </div>
+          </Card>
         )}
 
         {error && (
-          <div className="mt-4 text-[#ff0040] text-sm font-mono border border-[#ff0040]/30 bg-[#ff0040]/5 p-3 rounded">
+          <div className="mt-4 rounded-sm border border-hostile/30 bg-canvas-soft p-3 font-mono text-body-sm text-hostile">
             {error}
           </div>
         )}
-      </div>
+      </Card>
 
-      <div className="mt-8 text-center text-[10px] text-white/30 font-mono tracking-widest">
-        REAL-TIME • FORKABLE FROM CHAT • PDF / HTML REPLAY EXPORT • TACTICAL MAP + ANALYST CHANNEL<br />
-        <span className="text-[#c9983a]/70">Requires valid LLM key (Claude/OpenAI recommended) in backend .env</span>
+      <div className="mt-8 text-center font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
+        Real-time • Forkable from chat • PDF / HTML replay export • Tactical map + analyst channel
+        <br />
+        <span className="text-accent-sunset/70 normal-case tracking-normal">
+          Requires valid LLM key (Claude/OpenAI recommended) in backend .env
+        </span>
       </div>
     </div>
   );
@@ -234,17 +264,16 @@ function LivePhaseRenderer({
 
   return (
     <div className="max-w-[1600px] mx-auto px-4 pb-12">
-      {/* Slim persistent session status strip (excellent UX) */}
-      <div className="flex items-center justify-between py-3 px-2 text-xs font-mono border-b border-white/10 mb-4">
-        <div className="flex items-center gap-3 text-white/60">
-          <span className="text-[#c9983a] tracking-[2px]">OPERATIONAL THEATER</span>
-          <span className="text-white/80">{prompt.slice(0, 92)}{prompt.length > 92 ? '…' : ''}</span>
+      <div className="mb-4 flex items-center justify-between border-b border-hairline px-2 py-3 font-mono text-body-sm">
+        <div className="flex items-center gap-3 text-body-mid">
+          <Eyebrow className="text-accent-sunset">Operational theater</Eyebrow>
+          <span className="text-body">{prompt.slice(0, 92)}{prompt.length > 92 ? '…' : ''}</span>
         </div>
-        <div className="flex items-center gap-4 text-white/50">
-          <span>STEP {sim.events.length}</span>
-          <span className={sim.phase === 'complete' ? 'text-[#00ff41]' : ''}>{sim.phase.toUpperCase()}</span>
-          {!isConnected && reconnecting && <span className="text-[#ffbf00]">WS RECONNECTING…</span>}
-          {!isConnected && !reconnecting && <span className="text-[#ff0040]">WS DISCONNECTED</span>}
+        <div className="flex items-center gap-4 text-body-mid">
+          <span>Step {sim.events.length}</span>
+          <span className={sim.phase === 'complete' ? 'text-accent-breeze' : ''}>{sim.phase}</span>
+          {!isConnected && reconnecting && <span className="text-accent-sunset">WS reconnecting…</span>}
+          {!isConnected && !reconnecting && <span className="text-hostile">WS disconnected</span>}
         </div>
       </div>
 
@@ -272,11 +301,10 @@ function LivePhaseRenderer({
       {showSimulation && (
         <div className="pt-2">
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-4 h-[calc(100vh-210px)] min-h-[620px]">
-            {/* Tactical Map — now receives effectiveRunId for live layers/annotations/drawings */}
-            <div className="hud-panel rounded-3xl overflow-hidden border border-white/10 bg-black flex flex-col">
-              <div className="px-4 py-2 border-b border-white/10 text-[10px] font-mono flex items-center justify-between text-white/50">
-                <span>TACTICAL MAP • BACKEND LAYERS + DRAWINGS + HEATMAP</span>
-                <span>{effectiveRunId ? `RUN:${effectiveRunId.slice(0,8)}` : 'AWAITING RUN ID'}</span>
+            <Card padding="none" className="flex flex-col overflow-hidden bg-canvas">
+              <div className="flex items-center justify-between border-b border-hairline px-4 py-2 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
+                <span>Tactical map • Backend layers + drawings + heatmap</span>
+                <span>{effectiveRunId ? `Run:${effectiveRunId.slice(0, 8)}` : 'Awaiting run id'}</span>
               </div>
               <div className="flex-1">
                 <DynamicTacticalMap
@@ -288,36 +316,35 @@ function LivePhaseRenderer({
                   movementUpdates={movementUpdates}
                 />
               </div>
-            </div>
+            </Card>
 
-            {/* Right Panel: Chat / History tabs + Session */}
             <div className="flex flex-col gap-4">
-              <div className="flex-1 min-h-0 flex flex-col">
-                <div className="flex border border-white/10 rounded-t-2xl overflow-hidden bg-black/40">
+              <div className="flex min-h-0 flex-1 flex-col">
+                <div className="flex overflow-hidden rounded-t-sm border border-hairline bg-canvas-soft">
                   <button
                     type="button"
                     onClick={() => setRightPanelTab('chat')}
-                    className={`flex-1 py-2 text-[10px] font-mono tracking-[0.22em] uppercase transition ${
+                    className={`flex-1 py-2 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm transition ${
                       rightPanelTab === 'chat'
-                        ? 'bg-white/10 text-[#c9983a] border-b-2 border-[#c9983a]'
-                        : 'text-white/50 hover:text-white/80'
+                        ? 'border-b-2 border-ink bg-canvas-mid text-accent-sunset'
+                        : 'text-body-mid'
                     }`}
                   >
-                    CHAT
+                    Chat
                   </button>
                   <button
                     type="button"
                     onClick={() => setRightPanelTab('history')}
-                    className={`flex-1 py-2 text-[10px] font-mono tracking-[0.22em] uppercase transition ${
+                    className={`flex-1 py-2 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm transition ${
                       rightPanelTab === 'history'
-                        ? 'bg-white/10 text-[#c9983a] border-b-2 border-[#c9983a]'
-                        : 'text-white/50 hover:text-white/80'
+                        ? 'border-b-2 border-ink bg-canvas-mid text-accent-sunset'
+                        : 'text-body-mid'
                     }`}
                   >
-                    HISTORY
+                    History
                   </button>
                 </div>
-                <div className="flex-1 min-h-0">
+                <div className="min-h-0 flex-1">
                   {rightPanelTab === 'chat' ? (
                     <ChatPanel
                       messages={chatMessages}
@@ -330,40 +357,42 @@ function LivePhaseRenderer({
                 </div>
               </div>
 
-              {/* Compact Session Controls — production polish */}
-              <div className="hud-panel rounded-3xl p-4 text-sm space-y-2.5 border border-white/10">
-                <div className="text-[10px] font-mono tracking-[1.5px] text-white/50 pb-1">SESSION CONTROLS</div>
+              <Card padding="md" className="space-y-2.5 text-body-sm">
+                <Eyebrow className="pb-1 text-body-mid">Session controls</Eyebrow>
                 <div className="flex gap-2">
-                  <button 
+                  <Button
+                    variant="outline-sm"
                     onClick={() => send({ type: 'control', action: 'pause' })}
-                    className="flex-1 py-2 border border-white/20 rounded-xl hover:bg-white/5 text-xs"
+                    className="flex-1"
                     disabled={sim.phase !== 'simulating'}
                   >
-                    PAUSE STREAM
-                  </button>
-                  <button 
+                    Pause stream
+                  </Button>
+                  <Button
+                    variant="outline-sm"
                     onClick={() => send({ type: 'control', action: 'resume' })}
-                    className="flex-1 py-2 border border-white/20 rounded-xl hover:bg-white/5 text-xs"
+                    className="flex-1"
                     disabled={sim.phase !== 'simulating'}
                   >
-                    RESUME
-                  </button>
+                    Resume
+                  </Button>
                 </div>
 
                 {sim.phase === 'complete' && outcomeSummary && (
-                  <div className="pt-2 border-t border-white/10 text-[11px] text-white/70">
-                    <div className="font-mono text-[9px] tracking-widest text-[#00ff41] mb-1">OUTCOME SUMMARY</div>
+                  <div className="border-t border-hairline pt-2 text-body-sm text-body-mid">
+                    <Eyebrow className="mb-1 text-accent-breeze">Outcome summary</Eyebrow>
                     <div className="line-clamp-3">{JSON.stringify(outcomeSummary).slice(0, 220)}…</div>
                   </div>
                 )}
 
-                <button 
+                <Button
+                  variant="outline-sm"
                   onClick={resetToPrompt}
-                  className="w-full py-2 text-[#ff0040] border border-[#ff0040]/30 rounded-xl text-xs tracking-widest hover:bg-[#ff0040]/10 mt-1"
+                  className="mt-1 w-full text-hostile border-hostile/30"
                 >
-                  END SESSION &amp; NEW SCENARIO
-                </button>
-              </div>
+                  End session &amp; new scenario
+                </Button>
+              </Card>
             </div>
           </div>
         </div>
@@ -371,42 +400,36 @@ function LivePhaseRenderer({
 
       {/* Error state — LLM / WS fault panel with recovery actions */}
       {(simError || sim.phase === 'error') && (
-        <div className="max-w-xl mx-auto mt-12 border border-[#ff0040] bg-[#1a0008] rounded p-4 space-y-3">
-          <p className="text-[#ff0040] font-mono text-sm font-bold">
-            ⚠ SIMULATION ENGINE ERROR
-          </p>
-          <p className="text-gray-300 font-mono text-xs">
+        <Card padding="md" className="mx-auto mt-12 max-w-xl space-y-3 border-hostile bg-canvas-soft">
+          <Eyebrow className="text-hostile">⚠ Simulation engine error</Eyebrow>
+          <p className="font-mono text-body-sm text-body">
             {simError || sim.error || 'Unknown error during theater simulation.'}
           </p>
           <div className="flex gap-3">
-            <button
-              onClick={onTryAgain}
-              className="px-3 py-1 border border-[#00ff41] text-[#00ff41] font-mono text-xs hover:bg-[#00ff41] hover:text-black transition-colors"
-            >
-              TRY AGAIN
-            </button>
-            <Link
-              href="/settings/llm"
-              className="px-3 py-1 border border-[#ffbf00] text-[#ffbf00] font-mono text-xs hover:bg-[#ffbf00] hover:text-black transition-colors"
-            >
-              CHECK SETTINGS
-            </Link>
+            <Button variant="outline-sm" onClick={onTryAgain} className="text-accent-breeze">
+              Try again
+            </Button>
+            <Button variant="outline-sm" href="/settings/llm" className="text-accent-sunset">
+              Check settings
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
-      {/* Complete success state reinforcement */}
       {sim.phase === 'complete' && (
-        <div className="max-w-2xl mx-auto mt-6 p-5 hud-panel text-center text-sm border border-[#00ff41]/20">
-          <div className="text-[#00ff41] font-mono tracking-widest text-xs mb-1">THEATER CLOSED</div>
-          <div>Simulation run complete. Use top-bar or panel buttons for PDF/HTML export, fork, or start a fresh scenario. Analyst chat remains available on the completed run.</div>
-        </div>
+        <Card padding="lg" className="mx-auto mt-6 max-w-2xl text-center text-body-sm">
+          <Eyebrow className="mb-1 text-accent-breeze">Theater closed</Eyebrow>
+          <p className="text-body-mid">
+            Simulation run complete. Use top-bar or panel buttons for PDF/HTML export, fork, or start a fresh scenario. Analyst chat remains available on the completed run.
+          </p>
+        </Card>
       )}
     </div>
   );
 }
 
 export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimulationWorkspaceProps) {
+  const { isAuthenticated, isGuest, continueAsGuest, devGuestMode, loading: authLoading } = useAuth();
   // Architectural note: LiveSimulationWorkspace remains the single source of truth for the entire prompt-to-live-simulation
   // hero flow (state, WS hooks, handlers, derived phase flags). We decompose at three natural UI seams (AuthGate,
   // PromptHero, LivePhaseRenderer) as small co-located components inside this file. This keeps the flagship view
@@ -426,22 +449,20 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
   // Simple HUD toast system (no external deps)
   const [toast, setToast] = useState<{ msg: string; kind: 'success' | 'error' | 'info' } | null>(null);
 
-  // Auth state for robust gate
-  const [isAuthed, setIsAuthed] = useState<boolean>(false);
-  const [authChecked, setAuthChecked] = useState(false);
+  const isAuthed = isAuthenticated;
+  const authChecked = !authLoading;
 
   // sdd-3: Simulation Engine readiness (user will add real LLM key later)
   // When false, we show beautiful, helpful "not configured" states instead of hard failures.
   const [isSimulationEngineReady, setIsSimulationEngineReady] = useState(true);
 
   useEffect(() => {
-    if (!isAuthed) return;
     getLLMSettings()
       .then((s: { api_key_set: boolean; engine_ready?: boolean }) =>
         setIsSimulationEngineReady(s.engine_ready ?? s.api_key_set)
       )
       .catch(() => setIsSimulationEngineReady(false));
-  }, [isAuthed]);
+  }, []);
 
   const { messages, isConnected, reconnecting, send } = useWebSocket(scenarioId);
   const sim = useSimulation(messages);
@@ -542,6 +563,12 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       return;
     }
 
+    if (isGuest) {
+      setError('Guest mode cannot launch live simulations yet. Configure the LLM engine, then sign in when auth is fixed.');
+      showToast('Guest mode is UI-only for launches. Use Settings → LLM to add your API key.', 'info', 5000);
+      return;
+    }
+
     if (!isSimulationEngineReady) {
       showToast(
         'LLM key not configured — launch may fail at enrichment. Open Settings → LLM.',
@@ -568,7 +595,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     } finally {
       setIsCreating(false);
     }
-  }, [prompt, isAuthed, showToast, isSimulationEngineReady]);
+  }, [prompt, isAuthed, isGuest, showToast, isSimulationEngineReady]);
 
   // Send start command when user clicks Begin in MissionBriefing
   // Immediately discover the freshly-created run for chat + live map layers during simulation
@@ -591,20 +618,6 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       }
     }
   }, [scenarioId, send, showToast]);
-
-  // Auth check on mount + when token changes (robust gate)
-  useEffect(() => {
-    const check = () => {
-      const authed = AuthManager.isAuthenticated();
-      setIsAuthed(authed);
-      setAuthChecked(true);
-    };
-    check();
-    // Listen for storage changes (login in other tab)
-    const onStorage = (ev: StorageEvent) => { if (ev.key?.includes('token')) check(); };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
 
   // Capture outcome + clear early runId on terminal complete
   useEffect(() => {
@@ -712,107 +725,113 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
     id: `evt-${idx}`,
   })) as any;
 
-  // Quick-start examples (makes War Room the obvious launch point)
-  const QUICK_PROMPTS = [
-    "China initiates a naval blockade of Taiwan. US Pacific Fleet intervenes; Japan declares emergency.",
-    "India-Pakistan escalation over Kashmir — limited strikes, international mediation attempt.",
-    "Arctic resource conflict: Russia, China, and NATO members contest new shipping lanes.",
-    "Iran closes Strait of Hormuz after proxy clash; global energy markets spike.",
-  ];
-
   return (
-    <div className="min-h-screen bg-[#0d0f15] text-[#ddd5c0]">
-      {/* Top Command Bar — HUD centerpiece */}
-      <div className="border-b border-white/10 bg-black/70 backdrop-blur sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+    <div className="min-h-screen bg-canvas text-body">
+      <div className="sticky top-0 z-50 border-b border-hairline bg-canvas">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
           <div className="flex items-center gap-4">
             <div>
-              <div className="font-mono text-[10px] tracking-[0.3em] text-[#c9983a] uppercase">KSHETRANETRA // WAR ROOM</div>
-              <div className="text-2xl font-semibold tracking-tight text-white">Live Geopolitical Simulation</div>
+              <Eyebrow className="text-accent-sunset">KshetraNetra // War room</Eyebrow>
+              <h2 className="font-sans text-display-xs font-normal tracking-display-sm text-ink">
+                Live geopolitical simulation
+              </h2>
             </div>
             {scenarioId && (
-              <div className="ml-4 px-3 py-1 rounded-full border border-white/10 bg-white/5 text-[10px] font-mono tracking-widest text-white/70">
-                {sim.phase.toUpperCase()} • {effectiveRunId ? `RUN ${effectiveRunId.slice(0,6)}` : 'PENDING RUN'}
+              <div className="ml-4 rounded-pill border border-hairline bg-canvas-soft px-3 py-1 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
+                {sim.phase} • {effectiveRunId ? `Run ${effectiveRunId.slice(0, 6)}` : 'Pending run'}
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-4 text-right text-[10px] font-mono">
-            <div className="text-white/40">
-              {scenarioId ? `SCENARIO ${scenarioId.slice(0, 8).toUpperCase()}` : 'AWAITING INPUT'}
+          <div className="flex items-center gap-4 text-right font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm">
+            <div className="text-body-mid">
+              {scenarioId ? `Scenario ${scenarioId.slice(0, 8)}` : 'Awaiting input'}
             </div>
-            <div className={isConnected ? 'text-[#00ff41]' : 'text-[#ff0040]'}>
-              {isConnected ? 'SECURE LINK' : 'LINK PENDING'}
+            <div className={isConnected ? 'text-accent-breeze' : 'text-hostile'}>
+              {isConnected ? 'Secure link' : 'Link pending'}
             </div>
 
-            {/* sdd-3: LLM / Simulation Engine status (visible at all times) */}
-            <Link
+            <Button
+              variant="outline-sm"
               href="/settings/llm"
-              className="pl-3 border-l border-white/10 text-[9px] tracking-widest text-[#c9983a]/70 hover:text-[#c9983a]"
+              className="border-l border-hairline pl-3 text-accent-sunset/70 normal-case tracking-normal"
               title="Configure LLM_PROVIDER + LLM_API_KEY in backend .env"
             >
-              SIM ENGINE: {isSimulationEngineReady ? 'READY' : 'KEY REQUIRED'}
-            </Link>
+              Sim engine: {isSimulationEngineReady ? 'Ready' : 'Key required'}
+            </Button>
 
-            {/* Session Controls in top bar (always visible when active) */}
             {scenarioId && (
-              <div className="flex items-center gap-2 pl-4 border-l border-white/10">
-                <button
+              <div className="flex items-center gap-2 border-l border-hairline pl-4">
+                <Button
+                  variant="outline-sm"
                   onClick={resetToPrompt}
-                  className="px-3 py-1 text-xs border border-white/20 rounded hover:bg-white/5 transition"
                   title="End session (Esc / ⌘R)"
                 >
-                  NEW SCENARIO
-                </button>
-                <button
+                  New scenario
+                </Button>
+                <Button
+                  variant="outline-sm"
                   onClick={handleFork}
-                  className="px-3 py-1 text-xs border border-[#c9983a]/40 text-[#c9983a] rounded hover:bg-[#c9983a]/10 transition"
+                  className="text-accent-sunset"
                   title="Clone current scenario as fork"
                 >
-                  FORK
-                </button>
+                  Fork
+                </Button>
                 {effectiveRunId && (
                   <>
-                    <button
+                    <Button
+                      variant="outline-sm"
                       onClick={() => handleExport('pdf')}
-                      className="px-3 py-1 text-xs border border-white/20 rounded hover:bg-white/5 transition"
                       title="Download classified PDF report"
                     >
                       PDF
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline-sm"
                       onClick={() => handleExport('replay')}
-                      className="px-3 py-1 text-xs border border-white/20 rounded hover:bg-white/5 transition"
                       title="Download self-contained HTML replay"
                     >
                       HTML
-                    </button>
+                    </Button>
                   </>
                 )}
-                <button
+                <Button
+                  variant="outline-sm"
                   onClick={() => window.location.reload()}
-                  className="px-3 py-1 text-xs text-[#ff0040] border border-[#ff0040]/30 rounded hover:bg-[#ff0040]/10"
+                  className="text-hostile border-hostile/30"
                 >
-                  HARD RESET
-                </button>
+                  Hard reset
+                </Button>
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Global Toast (HUD style) */}
       {toast && (
-        <div className={`fixed top-20 right-6 z-[60] px-5 py-2 rounded-xl font-mono text-xs tracking-widest border shadow-xl
-          ${toast.kind === 'success' ? 'bg-[#00ff41]/10 text-[#00ff41] border-[#00ff41]/30' : ''}
-          ${toast.kind === 'error' ? 'bg-[#ff0040]/10 text-[#ff0040] border-[#ff0040]/30' : ''}
-          ${toast.kind === 'info' ? 'bg-[#c9983a]/10 text-[#c9983a] border-[#c9983a]/30' : ''}`}>
+        <Card
+          padding="md"
+          className={`fixed right-6 top-20 z-[60] font-mono text-body-sm ${
+            toast.kind === 'success'
+              ? 'border-accent-breeze/30 bg-canvas-soft text-accent-breeze'
+              : toast.kind === 'error'
+                ? 'border-hostile/30 bg-canvas-soft text-hostile'
+                : 'text-accent-sunset'
+          }`}
+        >
           {toast.msg}
-        </div>
+        </Card>
       )}
 
       {/* AUTH GATE — robust, clear messaging if not logged in (core requirement) */}
-      {authChecked && !isAuthed && !scenarioId && <AuthGate />}
+      {authChecked && !isAuthed && !scenarioId && (
+        <AuthGate
+          devGuestMode={devGuestMode}
+          onGuest={() => {
+            continueAsGuest();
+          }}
+        />
+      )}
 
       {/* New Scenario Prompt - Hero when idle (only for authed users) */}
       {!scenarioId && isAuthed && (
@@ -824,6 +843,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
           showToast={showToast}
           launchSimulation={launchSimulation}
           isSimulationEngineReady={isSimulationEngineReady}
+          isGuest={isGuest}
         />
       )}
 

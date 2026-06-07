@@ -1,7 +1,5 @@
 "use client";
 
-import { useToasts } from "@/hooks/useToasts";
-import { useThemeContext } from "@/components/ThemeProvider";
 import PageWrapper from "@/components/PageWrapper";
 import { useApiData } from "@/hooks/useApiData";
 
@@ -13,89 +11,51 @@ interface LLMSettings {
 
 export default function SettingsPage() {
   const { data: llmSettings, loading, error, apiError, isDemoData } = useApiData<LLMSettings>('/api/settings/llm', null as any);
-  const { success } = useToasts();
-  const { theme, setTheme } = useThemeContext();
-
   return (
-    <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL CONFIGURATION // LLM PROVIDER & INTERFACE CONTROL" isDemoData={isDemoData} error={apiError}>
-      <div className="max-w-2xl mx-auto space-y-8 pb-20">
+    <PageWrapper title="SYSTEM SETTINGS" subtitle="Global configuration — LLM provider and interface control" isDemoData={isDemoData} error={apiError}>
+      <div className="space-y-8 pb-20">
         
-        <div className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner">
-          <h2 className="text-hud-cyan font-mono text-[10px] font-black tracking-widest mb-4 uppercase">// APPEARANCE_PROFILE</h2>
-          <p className="text-sm text-gray-500 mb-6 font-mono italic">
-            Toggle between tactical dark HUD and standard luminosity profiles.
+        <div className="kn-card p-6">
+          <h2 className="font-mono text-caption-mono uppercase tracking-caption-mono text-ink mb-4">
+            APPEARANCE
+          </h2>
+          <p className="text-body-sm text-body-mid mb-4">
+            Dark canvas interface — per brand design system.
           </p>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setTheme("dark")}
-              className={`font-mono text-[10px] font-black tracking-widest px-6 py-2.5 rounded-xl border transition-all ${
-                theme === "dark"
-                  ? "border-hud-cyan bg-hud-cyan/10 text-hud-cyan shadow-[0_0_15px_-5px_rgba(0,229,255,0.3)]"
-                  : "border-white/5 text-gray-600 hover:border-white/20"
-              }`}
-            >
-              DARK_HUD
-            </button>
-            <button
-              onClick={() => setTheme("light")}
-              className={`font-mono text-[10px] font-black tracking-widest px-6 py-2.5 rounded-xl border transition-all ${
-                theme === "light"
-                  ? "border-hud-green bg-hud-green/10 text-hud-green shadow-[0_0_15px_-5px_rgba(0,255,65,0.3)]"
-                  : "border-white/5 text-gray-600 hover:border-white/20"
-              }`}
-            >
-              LUMINOSITY_HIGH
-            </button>
+          <div className="inline-flex items-center rounded-pill border border-white/25 px-4 py-2 text-body-sm text-ink">
+            Dark mode (fixed)
           </div>
         </div>
 
-        <div className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner">
-          <h2 className="text-hud-amber font-mono text-[10px] font-black tracking-widest mb-4 uppercase">// LLM_ORCHESTRATION_LAYER</h2>
+        <div className="kn-card p-6">
+          <h2 className="font-mono text-caption-mono uppercase tracking-caption-mono text-ink mb-4">
+            LLM ORCHESTRATION
+          </h2>
           
-          {loading && <div className="text-hud-amber animate-pulse font-mono text-[10px] uppercase">QUERYING_CONFIG_REGISTRY...</div>}
-          {error && <div className="text-hud-red font-mono text-[10px] uppercase">CONFIG_ACCESS_DENIED: {error}</div>}
+          {loading && <div className="text-body-mid animate-pulse font-mono text-body-sm">Querying config registry…</div>}
+          {error && <div className="text-hostile font-mono text-body-sm">Config access denied: {error}</div>}
           
           {llmSettings && (
-            <div className="space-y-4 text-sm font-mono">
-              <div className="flex justify-between border-b border-white/5 pb-2">
-                <span className="text-gray-600 text-[10px] font-black uppercase">PROVIDER_ID</span>
-                <span className="text-white font-black italic">{llmSettings.provider}</span>
+            <div className="space-y-4 text-body-sm">
+              <div className="flex justify-between border-b border-hairline pb-2">
+                <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">Provider</span>
+                <span className="text-ink">{llmSettings.provider}</span>
               </div>
-              <div className="flex justify-between border-b border-white/5 pb-2">
-                <span className="text-gray-600 text-[10px] font-black uppercase">NEURAL_MODEL</span>
-                <span className="text-white font-black italic">{llmSettings.model}</span>
+              <div className="flex justify-between border-b border-hairline pb-2">
+                <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">Model</span>
+                <span className="text-ink">{llmSettings.model}</span>
               </div>
-              <div className="flex justify-between border-b border-white/5 pb-2">
-                <span className="text-gray-600 text-[10px] font-black uppercase">AUTHENTICATION_STATUS</span>
-                <span className={`font-black italic ${llmSettings.api_key_set ? "text-hud-green" : "text-hud-amber"}`}>
-                  {llmSettings.api_key_set ? "●_ENCRYPTED_KEY_DETECTED" : "●_OVERSIGHT_REQUIRED"}
+              <div className="flex justify-between border-b border-hairline pb-2">
+                <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">API key</span>
+                <span className={llmSettings.api_key_set ? "text-accent-breeze" : "text-accent-sunset"}>
+                  {llmSettings.api_key_set ? "Configured" : "Required"}
                 </span>
               </div>
-              <p className="text-gray-600 text-[8px] mt-6 uppercase leading-relaxed font-black">
-                RE-CONFIGURE_VIA_ENV_VARIABLES: LLM_PROVIDER, LLM_MODEL, LLM_API_KEY
+              <p className="text-body-mid text-caption-mono-sm mt-6 leading-relaxed">
+                Re-configure via environment variables: LLM_PROVIDER, LLM_MODEL, LLM_API_KEY
               </p>
             </div>
           )}
-        </div>
-
-        <div className="bg-[#111] border border-white/5 rounded-2xl p-6 shadow-inner">
-          <h2 className="text-hud-red font-mono text-[10px] font-black tracking-widest mb-4 uppercase">// OPERATIONAL_ONBOARDING</h2>
-          <p className="text-sm text-gray-500 mb-6 font-mono italic">
-            Re-initialize first-run tactical briefing and personnel induction protocols.
-          </p>
-          <button
-            onClick={() => {
-              try {
-                localStorage.removeItem("kn_onboarding_complete");
-              } catch {
-                // ignore
-              }
-              success({ title: "PROTOCOL_RESET: PERSONNEL_BRIEFING_INITIALIZED" });
-            }}
-            className="font-mono text-[10px] font-black tracking-widest px-6 py-2.5 rounded-xl border border-hud-red/30 bg-hud-red/10 text-hud-red hover:bg-hud-red/20 transition-all shadow-[0_0_15px_-5px_rgba(255,0,64,0.2)] uppercase"
-          >
-            RESET_INDUCTION_SEQUENCE
-          </button>
         </div>
       </div>
     </PageWrapper>

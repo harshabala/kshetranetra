@@ -34,7 +34,7 @@ const THREAT_COLORS: Record<string, string> = {
   none: 'bg-slate-700',
   low: 'bg-blue-500',
   medium: 'bg-amber-500',
-  high: 'bg-red-500',
+  high: 'bg-hostile',
   critical: 'bg-red-600 animate-pulse'
 };
 
@@ -52,74 +52,74 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
   const highThreatCount = feeds.filter(f => f.threat_level === 'high' || f.threat_level === 'critical').length;
 
   return (
-    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl flex flex-col">
+    <div className="w-full bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden flex flex-col">
       {/* Header */}
-      <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex justify-between items-center shrink-0">
+      <div className="p-4 bg-canvas-soft border-b border-hairline flex justify-between items-center shrink-0">
         <div className="flex items-center gap-4">
           <div>
-            <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">Reconnaissance</span>
-            <h2 className="text-lg font-black text-white uppercase tracking-tight">Live Recon Feed</h2>
+            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Reconnaissance</span>
+            <h2 className="text-lg font-normal text-ink uppercase tracking-tight">Live Recon Feed</h2>
           </div>
           <div className="flex items-center gap-1">
-            <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-            <span className="text-[8px] text-green-500 font-bold uppercase">Live</span>
+            <div className="w-1.5 h-1.5 bg-accent-breeze rounded-full animate-pulse" />
+            <span className="text-[8px] text-accent-breeze font-normal uppercase">Live</span>
           </div>
         </div>
         <div className="flex gap-6 text-right">
           <div className="flex flex-col">
-            <span className="text-[8px] text-slate-600 font-bold uppercase">Observations</span>
-            <span className="text-lg font-black text-white">{feeds.length}</span>
+            <span className="text-[8px] text-body-mid font-normal uppercase">Observations</span>
+            <span className="text-lg font-normal text-ink">{feeds.length}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[8px] text-slate-600 font-bold uppercase">High Threat</span>
-            <span className="text-lg font-black text-red-400">{highThreatCount}</span>
+            <span className="text-[8px] text-body-mid font-normal uppercase">High Threat</span>
+            <span className="text-lg font-normal text-hostile">{highThreatCount}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[8px] text-slate-600 font-bold uppercase">Active Sensors</span>
-            <span className="text-lg font-black text-cyan-400">{new Set(feeds.map(f => f.source)).size}</span>
+            <span className="text-[8px] text-body-mid font-normal uppercase">Active Sensors</span>
+            <span className="text-lg font-normal text-accent-breeze">{new Set(feeds.map(f => f.source)).size}</span>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="p-3 bg-slate-900/10 border-b border-slate-800/50 flex gap-3 shrink-0">
+      <div className="p-3 bg-canvas-card/10 border-b border-hairline/50 flex gap-3 shrink-0">
         <select value={filters.source} onChange={e => setFilters(f => ({ ...f, source: e.target.value }))}
-          className="bg-slate-950 border border-slate-800 text-[9px] uppercase font-bold text-slate-400 px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL SOURCES</option>
           {['SATELLITE', 'DRONE', 'AIRCRAFT', 'GROUND_SENSOR', 'CYBER', 'SIGINT', 'HUMINT', 'OSINT', 'ELINT', 'MASINT'].map(s => <option key={s} value={s}>{s}</option>)}
         </select>
         <select value={filters.threat} onChange={e => setFilters(f => ({ ...f, threat: e.target.value }))}
-          className="bg-slate-950 border border-slate-800 text-[9px] uppercase font-bold text-slate-400 px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL THREATS</option>
           {['none', 'low', 'medium', 'high', 'critical'].map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
         </select>
         <div className="flex-1" />
-        <span className="text-[8px] text-slate-700 uppercase font-bold self-center">Last Updated: <span className="text-slate-500">{sorted[0]?.timestamp || 'N/A'}</span></span>
+        <span className="text-[8px] text-slate-700 uppercase font-normal self-center">Last Updated: <span className="text-body-mid">{sorted[0]?.timestamp || 'N/A'}</span></span>
       </div>
 
       {/* Feed */}
       <div className="flex-1 overflow-y-auto max-h-[400px]">
         {filtered.map(entry => (
-          <div key={entry.id} className="flex border-b border-slate-800/30 hover:bg-slate-900/20 transition-colors">
+          <div key={entry.id} className="flex border-b border-hairline/30 hover:bg-canvas-card/20 transition-colors">
             {/* Threat Strip */}
             <div className={`w-1 shrink-0 ${THREAT_COLORS[entry.threat_level]}`} />
             <div className="flex-1 p-3 flex items-start gap-3">
               <span className="text-lg shrink-0">{SOURCE_ICONS[entry.source]}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[8px] font-black text-slate-500 uppercase">{entry.source}</span>
-                  <span className="text-[8px] text-slate-600">{entry.timestamp}</span>
-                  <span className="text-[8px] text-slate-500 italic">{entry.location}</span>
+                  <span className="text-[8px] font-normal text-body-mid uppercase">{entry.source}</span>
+                  <span className="text-[8px] text-body-mid">{entry.timestamp}</span>
+                  <span className="text-[8px] text-body-mid italic">{entry.location}</span>
                 </div>
-                <p className="text-[10px] text-slate-300 leading-relaxed">{entry.observation}</p>
+                <p className="text-[10px] text-body leading-relaxed">{entry.observation}</p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
-                <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded ${entry.confidence > 80 ? 'bg-green-950/30 text-green-400' : entry.confidence > 50 ? 'bg-amber-950/30 text-amber-400' : 'bg-red-950/30 text-red-400'}`}>
+                <span className={`text-[8px] font-normal px-1.5 py-0.5 rounded ${entry.confidence > 80 ? 'bg-green-950/30 text-accent-breeze' : entry.confidence > 50 ? 'bg-amber-950/30 text-accent-sunset-soft' : 'bg-canvas-soft text-hostile'}`}>
                   {entry.confidence}%
                 </span>
                 {entry.image_available && (
                   <button onClick={() => setShowImage(showImage === entry.id ? null : entry.id)}
-                    className="text-[8px] text-cyan-500 hover:text-cyan-400 flex items-center gap-1">
+                    className="text-[8px] text-accent-breeze hover:text-accent-breeze flex items-center gap-1">
                     📷 IMG
                   </button>
                 )}
@@ -131,9 +131,9 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
 
       {/* Image Modal */}
       {showImage && (
-        <div className="p-4 border-t border-slate-800 bg-slate-900/50">
-          <div className="h-40 bg-slate-950 border-2 border-dashed border-slate-700 rounded flex flex-col items-center justify-center">
-            <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest">CLASSIFIED IMAGE</span>
+        <div className="p-4 border-t border-hairline bg-canvas-soft">
+          <div className="h-40 bg-slate-950 border-2 border-dashed border-hairline rounded flex flex-col items-center justify-center">
+            <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">CLASSIFIED IMAGE</span>
             <span className="text-[8px] text-slate-700 mt-1">Access restricted — SCI clearance required</span>
           </div>
         </div>

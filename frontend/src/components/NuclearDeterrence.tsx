@@ -57,8 +57,8 @@ export default function NuclearDeterrence({ forces }: NuclearDeterrenceProps) {
   const maxWarheads = Math.max(...sortedForces.map(f => f.estimated_warheads_total), 1);
 
   return (
-    <div className="bg-[#0d0f15] p-6 text-gray-300 font-mono w-full max-w-5xl mx-auto border border-white/10 rounded-md">
-      <h2 className="text-2xl font-bold mb-6 text-[#ff0040] tracking-widest border-b border-white/10 pb-2 flex items-center gap-3">
+    <div className="bg-canvas p-6 text-body font-mono w-full max-w-5xl mx-auto border border-hairline rounded-md">
+      <h2 className="text-2xl font-normal mb-6 text-hostile tracking-caption-mono-sm border-b border-hairline pb-2 flex items-center gap-3">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10"/>
           <circle cx="12" cy="12" r="4"/>
@@ -74,32 +74,28 @@ export default function NuclearDeterrence({ forces }: NuclearDeterrenceProps) {
           const hasBombers = force.delivery_systems?.strategic_bombers && force.delivery_systems.strategic_bombers.length > 0;
           
           return (
-            <div key={force.country_code} className="bg-black/60 border border-white/10 rounded p-4 flex flex-col gap-3">
-              <div className="flex justify-between items-center border-b border-white/10 pb-2">
-                <span className="text-lg font-bold text-white tracking-widest">{force.country_name || force.country_code}</span>
-                <span className={`text-xs px-2 py-1 font-bold rounded uppercase border ${
-                  force.no_first_use_policy 
-                    ? 'border-[#00ff41] text-[#00ff41]' 
-                    : 'border-[#ff0040] text-[#ff0040]'
-                }`}>
+            <div key={force.country_code} className="bg-canvas-soft/60 border border-hairline rounded p-4 flex flex-col gap-3">
+              <div className="flex justify-between items-center border-b border-hairline pb-2">
+                <span className="text-lg font-normal text-ink tracking-caption-mono-sm">{force.country_name || force.country_code}</span>
+                <span className={`text-xs px-2 py-1 font-normal rounded uppercase border ${ force.no_first_use_policy ? 'border-hairline text-accent-breeze' : 'border-hostile text-hostile' }`}>
                   {force.no_first_use_policy ? 'NFU: YES' : 'NFU: NO'}
                 </span>
               </div>
 
               {/* Bar Chart Section */}
               <div>
-                <div className="flex justify-between text-xs text-gray-400 mb-1">
+                <div className="flex justify-between text-xs text-body mb-1">
                   <span>EST. TOTAL WARHEADS</span>
-                  <span className="text-[#00e5ff] font-bold">{force.estimated_warheads_total.toLocaleString()}</span>
+                  <span className="text-accent-breeze font-normal">{force.estimated_warheads_total.toLocaleString()}</span>
                 </div>
-                <div className="w-full h-3 bg-gray-800 rounded overflow-hidden">
+                <div className="w-full h-3 bg-canvas-soft rounded overflow-hidden">
                   <div 
-                    className="h-full bg-gradient-to-r from-[#ff0040] to-[#ffbf00]"
+                    className="h-full bg-gradient-to-r from-hostile to-accent-sunset"
                     style={{ width: `${(force.estimated_warheads_total / maxWarheads) * 100}%` }}
                   />
                 </div>
                 {force.estimated_deployed !== undefined && (
-                  <div className="text-[10px] text-gray-500 mt-1 uppercase">
+                  <div className="text-[10px] text-body-mid mt-1 uppercase">
                     Deployed: {force.estimated_deployed.toLocaleString()}
                   </div>
                 )}
@@ -107,21 +103,21 @@ export default function NuclearDeterrence({ forces }: NuclearDeterrenceProps) {
 
               {/* Triad Delivery Systems */}
               <div className="flex gap-2 text-xs">
-                <div className={`flex items-center gap-1 px-2 py-1 rounded border ${hasIcbm ? 'border-[#ffbf00] text-[#ffbf00]' : 'border-gray-800 text-gray-600'}`}>
+                <div className={`flex items-center gap-1 px-2 py-1 rounded border ${hasIcbm ? 'border-hairline text-accent-sunset' : 'border-hairline text-body-mid'}`}>
                   <IcbmIcon /> ICBM
                 </div>
-                <div className={`flex items-center gap-1 px-2 py-1 rounded border ${hasSlbm ? 'border-[#00e5ff] text-[#00e5ff]' : 'border-gray-800 text-gray-600'}`}>
+                <div className={`flex items-center gap-1 px-2 py-1 rounded border ${hasSlbm ? 'border-hairline text-accent-breeze' : 'border-hairline text-body-mid'}`}>
                   <SlbmIcon /> SLBM
                 </div>
-                <div className={`flex items-center gap-1 px-2 py-1 rounded border ${hasBombers ? 'border-white/80 text-white/80' : 'border-gray-800 text-gray-600'}`}>
+                <div className={`flex items-center gap-1 px-2 py-1 rounded border ${hasBombers ? 'border-hairline0 text-ink/80' : 'border-hairline text-body-mid'}`}>
                   <BomberIcon /> BOMBER
                 </div>
               </div>
 
               {/* Doctrine Snippet */}
               {force.nuclear_doctrine && (
-                <div className="mt-2 text-xs text-gray-400 leading-relaxed border-t border-white/5 pt-2">
-                  <span className="text-white/50 block mb-1">DOCTRINE:</span>
+                <div className="mt-2 text-xs text-body leading-relaxed border-t border-hairline pt-2">
+                  <span className="text-body-mid block mb-1">DOCTRINE:</span>
                   <p className="line-clamp-3">{force.nuclear_doctrine}</p>
                 </div>
               )}

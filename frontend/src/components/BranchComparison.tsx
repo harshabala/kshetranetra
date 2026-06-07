@@ -31,10 +31,10 @@ function EventCard({
       dot: "bg-kn-friendly",
     },
     gray: {
-      border: "border-white/10",
+      border: "border-hairline",
       bg: "bg-white/[0.02]",
-      label: "text-gray-400",
-      dot: "bg-gray-500",
+      label: "text-body",
+      dot: "bg-canvas-mid",
     },
   };
 
@@ -44,18 +44,18 @@ function EventCard({
     <div className={`rounded border ${c.border} ${c.bg} px-3 py-2.5`}>
       <div className="flex items-center gap-2 mb-1.5">
         <span className={`h-1.5 w-1.5 rounded-full ${c.dot}`} />
-        <span className={`font-mono text-[9px] tracking-[0.22em] ${c.label} uppercase`}>
+        <span className={`font-mono text-[9px] tracking-caption-mono-sm ${c.label} uppercase`}>
           {event.event_type}
         </span>
-        <span className="ml-auto font-mono text-[9px] text-gray-600">
+        <span className="ml-auto font-mono text-[9px] text-body-mid">
           STEP {event.step_number}
         </span>
       </div>
-      <p className="text-xs leading-5 text-gray-300">{event.description}</p>
+      <p className="text-xs leading-5 text-body">{event.description}</p>
       <div className="mt-1.5 flex items-center gap-3">
-        <span className="font-mono text-[9px] text-gray-600">{event.sim_time}</span>
+        <span className="font-mono text-[9px] text-body-mid">{event.sim_time}</span>
         {event.location ? (
-          <span className="font-mono text-[9px] text-gray-600">
+          <span className="font-mono text-[9px] text-body-mid">
             {event.location.lat.toFixed(2)}, {event.location.lng.toFixed(2)}
           </span>
         ) : null}
@@ -112,12 +112,12 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative mx-4 flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden rounded border border-white/10 bg-kn-bg shadow-2xl shadow-black/50">
+      <div className="relative mx-4 flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden rounded border border-hairline bg-kn-bg">
         {/* Augmented corners */}
         <div className="pointer-events-none absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-kn-info" />
         <div className="pointer-events-none absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-kn-info" />
@@ -130,20 +130,20 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
         }} />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
           <div className="flex items-center gap-4">
-            <span className="font-sans text-sm tracking-[0.3em] text-kn-info">
+            <span className="font-sans text-sm tracking-caption-mono-sm text-kn-info">
               BRANCH COMPARISON
             </span>
             {data ? (
               <div className="flex items-center gap-3">
-                <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2.5 py-0.5 font-mono text-[9px] tracking-[0.2em] text-kn-warning">
+                <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2.5 py-0.5 font-mono text-[9px] tracking-caption-mono-sm text-kn-warning">
                   RUN A: {data.diff_summary.divergent_a_count} EVENTS
                 </span>
-                <span className="rounded-full border border-kn-friendly/30 bg-kn-friendly/10 px-2.5 py-0.5 font-mono text-[9px] tracking-[0.2em] text-kn-friendly">
+                <span className="rounded-full border border-kn-friendly/30 bg-kn-friendly/10 px-2.5 py-0.5 font-mono text-[9px] tracking-caption-mono-sm text-kn-friendly">
                   RUN B: {data.diff_summary.divergent_b_count} EVENTS
                 </span>
-                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[9px] tracking-[0.2em] text-gray-400">
+                <span className="rounded-full border border-hairline bg-white/5 px-2.5 py-0.5 font-mono text-[9px] tracking-caption-mono-sm text-body">
                   SHARED: {data.diff_summary.shared_event_count}
                 </span>
               </div>
@@ -152,7 +152,7 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded border border-white/10 font-mono text-xs text-gray-400 transition hover:border-kn-hostile/40 hover:text-kn-hostile"
+            className="flex h-8 w-8 items-center justify-center rounded border border-hairline font-mono text-xs text-body transition hover:border-kn-hostile/40 hover:text-kn-hostile"
           >
             X
           </button>
@@ -173,8 +173,8 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
           <div className="flex flex-1 flex-col overflow-hidden">
             {/* Summary bar */}
             {data.diff_summary.divergence_step !== null ? (
-              <div className="border-b border-white/10 px-6 py-3">
-                <p className="font-mono text-[10px] tracking-[0.2em] text-gray-400">
+              <div className="border-b border-hairline px-6 py-3">
+                <p className="font-mono text-[10px] tracking-caption-mono-sm text-body">
                   {data.diff_summary.summary}
                 </p>
               </div>
@@ -183,13 +183,13 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
             {/* Content area */}
             <div className="flex flex-col lg:flex-row flex-1 overflow-y-auto lg:overflow-hidden">
               {/* Run A column */}
-              <div className="flex w-full lg:w-1/2 flex-col shrink-0 lg:shrink border-b lg:border-b-0 lg:border-r border-white/10">
-                <div className="border-b border-white/10 px-4 py-2.5">
+              <div className="flex w-full lg:w-1/2 flex-col shrink-0 lg:shrink border-b lg:border-b-0 lg:border-r border-hairline">
+                <div className="border-b border-hairline px-4 py-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] tracking-[0.22em] text-kn-warning">
+                    <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning">
                       RUN A
                     </span>
-                    <span className="font-mono text-[9px] text-gray-600">
+                    <span className="font-mono text-[9px] text-body-mid">
                       {data.run_a.total_steps ?? "?"} STEPS
                     </span>
                   </div>
@@ -204,7 +204,7 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
                   {data.diff_summary.divergence_step !== null && data.divergent_events_a.length > 0 ? (
                     <div className="relative my-3 flex items-center gap-3">
                       <div className="flex-1 border-t border-dashed border-kn-hostile/40" />
-                      <span className="font-mono text-[9px] tracking-[0.3em] text-kn-hostile">
+                      <span className="font-mono text-[9px] tracking-caption-mono-sm text-kn-hostile">
                         DIVERGENCE POINT
                       </span>
                       <div className="flex-1 border-t border-dashed border-kn-hostile/40" />
@@ -217,7 +217,7 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
                   ))}
 
                   {data.divergent_events_a.length === 0 && data.shared_events.length === 0 ? (
-                    <p className="py-8 text-center font-mono text-[10px] text-gray-600 tracking-[0.2em]">
+                    <p className="py-8 text-center font-mono text-[10px] text-body-mid tracking-caption-mono-sm">
                       NO EVENTS
                     </p>
                   ) : null}
@@ -226,12 +226,12 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
 
               {/* Run B column */}
               <div className="flex w-full lg:w-1/2 flex-col shrink-0 lg:shrink">
-                <div className="border-b border-white/10 px-4 py-2.5">
+                <div className="border-b border-hairline px-4 py-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] tracking-[0.22em] text-kn-friendly">
+                    <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-friendly">
                       RUN B
                     </span>
-                    <span className="font-mono text-[9px] text-gray-600">
+                    <span className="font-mono text-[9px] text-body-mid">
                       {data.run_b.total_steps ?? "?"} STEPS
                     </span>
                   </div>
@@ -246,7 +246,7 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
                   {data.diff_summary.divergence_step !== null && data.divergent_events_b.length > 0 ? (
                     <div className="relative my-3 flex items-center gap-3">
                       <div className="flex-1 border-t border-dashed border-kn-hostile/40" />
-                      <span className="font-mono text-[9px] tracking-[0.3em] text-kn-hostile">
+                      <span className="font-mono text-[9px] tracking-caption-mono-sm text-kn-hostile">
                         DIVERGENCE POINT
                       </span>
                       <div className="flex-1 border-t border-dashed border-kn-hostile/40" />
@@ -259,7 +259,7 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
                   ))}
 
                   {data.divergent_events_b.length === 0 && data.shared_events.length === 0 ? (
-                    <p className="py-8 text-center font-mono text-[10px] text-gray-600 tracking-[0.2em]">
+                    <p className="py-8 text-center font-mono text-[10px] text-body-mid tracking-caption-mono-sm">
                       NO EVENTS
                     </p>
                   ) : null}
@@ -270,11 +270,11 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
         ) : null}
 
         {/* Footer */}
-        <div className="border-t border-white/10 px-6 py-2.5 flex items-center justify-between">
-          <span className="font-mono text-[9px] text-gray-600 tracking-[0.2em]">
+        <div className="border-t border-hairline px-6 py-2.5 flex items-center justify-between">
+          <span className="font-mono text-[9px] text-body-mid tracking-caption-mono-sm">
             ESC TO CLOSE
           </span>
-          <span className="font-mono text-[9px] text-gray-600 tracking-[0.2em]">
+          <span className="font-mono text-[9px] text-body-mid tracking-caption-mono-sm">
             KSHETRANETRA BRANCH DIFF
           </span>
         </div>

@@ -7,16 +7,16 @@ import { useApiData } from '@/hooks/useApiData';
 import type { AnalyticsOverview } from '@/lib/api';
 
 const FALLBACK_STATS = [
-  { label: 'SCENARIOS', value: '—', color: 'text-hud-cyan' },
-  { label: 'COMPLETED RUNS', value: '—', color: 'text-hud-green' },
-  { label: 'SIMULATION EVENTS', value: '—', color: 'text-hud-amber' },
-  { label: 'AVG EVENTS/RUN', value: '—', color: 'text-hud-cyan' },
+  { label: 'SCENARIOS', value: '—', color: 'text-accent-twilight' },
+  { label: 'COMPLETED RUNS', value: '—', color: 'text-ink' },
+  { label: 'SIMULATION EVENTS', value: '—', color: 'text-accent-sunset' },
+  { label: 'AVG EVENTS/RUN', value: '—', color: 'text-accent-twilight' },
 ];
 
 const FALLBACK_WARGAMES = [
-  { name: 'South China Sea Blockade', difficulty: 'HARD', difficultyColor: 'text-orange-400', difficultyBg: 'bg-orange-900/30' },
-  { name: 'Baltic Incursion', difficulty: 'MEDIUM', difficultyColor: 'text-yellow-400', difficultyBg: 'bg-yellow-900/30' },
-  { name: 'Himalayan Standoff', difficulty: 'EXTREME', difficultyColor: 'text-red-400', difficultyBg: 'bg-red-900/30' },
+  { name: 'South China Sea Blockade', difficulty: 'HARD', difficultyColor: 'text-accent-sunset', difficultyBg: 'bg-canvas-soft' },
+  { name: 'Baltic Incursion', difficulty: 'MEDIUM', difficultyColor: 'text-accent-sunset-soft', difficultyBg: 'bg-canvas-soft' },
+  { name: 'Himalayan Standoff', difficulty: 'EXTREME', difficultyColor: 'text-hostile', difficultyBg: 'bg-canvas-soft' },
 ];
 
 const FALLBACK_BUDGETS = [
@@ -50,10 +50,10 @@ const quickNav = [
 function buildStatsFromAnalytics(analytics: AnalyticsOverview | null) {
   if (!analytics) return FALLBACK_STATS;
   return [
-    { label: 'SCENARIOS', value: analytics.total_scenarios, color: 'text-hud-cyan' },
-    { label: 'COMPLETED RUNS', value: analytics.completed_runs, color: 'text-hud-green' },
-    { label: 'SIMULATION EVENTS', value: analytics.total_events, color: 'text-hud-amber' },
-    { label: 'AVG EVENTS/RUN', value: analytics.avg_events_per_run, color: 'text-hud-cyan' },
+    { label: 'SCENARIOS', value: analytics.total_scenarios, color: 'text-accent-twilight' },
+    { label: 'COMPLETED RUNS', value: analytics.completed_runs, color: 'text-ink' },
+    { label: 'SIMULATION EVENTS', value: analytics.total_events, color: 'text-accent-sunset' },
+    { label: 'AVG EVENTS/RUN', value: analytics.avg_events_per_run, color: 'text-accent-twilight' },
   ];
 }
 
@@ -77,55 +77,55 @@ export default function DashboardPage() {
       <div className="max-w-7xl mx-auto space-y-8">
         {error && (
           <div className="text-center py-2">
-            <div className="font-mono text-xs text-hud-amber tracking-widest">
+            <div className="font-mono text-xs text-accent-sunset tracking-caption-mono-sm">
               USING CACHED DATA // API: {error}
             </div>
           </div>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#0e1220] border border-[rgba(55,68,100,0.40)] rounded-lg p-6">
-            <h2 className="font-mono text-sm text-[#6a788c] font-bold mb-4 tracking-widest">ACTIVE FLASHPOINTS</h2>
-            <div className="text-4xl font-bold text-[#f0e6cc] mb-2">
+          <div className="bg-canvas-card border border-hairline rounded-sm p-6">
+            <h2 className="font-mono text-sm text-body-mid font-normal mb-4 tracking-caption-mono-sm">ACTIVE FLASHPOINTS</h2>
+            <div className="text-4xl font-normal text-ink mb-2">
               {flashpoints.critical + flashpoints.high + flashpoints.elevated}
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="text-red-400">{flashpoints.critical} CRITICAL</span>
-              <span className="text-orange-400">{flashpoints.high} HIGH</span>
-              <span className="text-yellow-400">{flashpoints.elevated} ELEVATED</span>
+              <span className="text-hostile">{flashpoints.critical} CRITICAL</span>
+              <span className="text-accent-sunset">{flashpoints.high} HIGH</span>
+              <span className="text-accent-sunset-soft">{flashpoints.elevated} ELEVATED</span>
             </div>
           </div>
 
-          <div className="bg-[#0e1220] border border-[rgba(55,68,100,0.40)] rounded-lg p-6">
-            <h2 className="font-mono text-sm text-[#6a788c] font-bold mb-4 tracking-widest">TOTAL SCENARIOS</h2>
-            <div className="text-4xl font-bold text-[#f0e6cc] mb-2">
+          <div className="bg-canvas-card border border-hairline rounded-sm p-6">
+            <h2 className="font-mono text-sm text-body-mid font-normal mb-4 tracking-caption-mono-sm">TOTAL SCENARIOS</h2>
+            <div className="text-4xl font-normal text-ink mb-2">
               {analytics?.total_scenarios ?? '—'}
             </div>
-            <div className="font-mono text-xs text-[#6a788c]">TENANT-SCOPED SIMULATION LIBRARY</div>
+            <div className="font-mono text-xs text-body-mid">TENANT-SCOPED SIMULATION LIBRARY</div>
           </div>
 
-          <div className="bg-[#0e1220] border border-[rgba(55,68,100,0.40)] rounded-lg p-6">
-            <h2 className="font-mono text-sm text-[#6a788c] font-bold mb-4 tracking-widest">COMPLETED RUNS</h2>
-            <div className="text-4xl font-bold text-[#f0e6cc] mb-2">
+          <div className="bg-canvas-card border border-hairline rounded-sm p-6">
+            <h2 className="font-mono text-sm text-body-mid font-normal mb-4 tracking-caption-mono-sm">COMPLETED RUNS</h2>
+            <div className="text-4xl font-normal text-ink mb-2">
               {analytics?.completed_runs ?? '—'}
             </div>
-            <div className="font-mono text-xs text-[#6a788c]">
+            <div className="font-mono text-xs text-body-mid">
               {analytics ? `${analytics.total_runs} total runs` : 'LIVE ANALYTICS'}
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-[#0e1220] border border-[rgba(55,68,100,0.40)] rounded-lg p-6">
-            <h2 className="font-mono text-sm text-[#6a788c] font-bold mb-4 tracking-widest">RECENT WARGAME SCENARIOS</h2>
+          <div className="bg-canvas-card border border-hairline rounded-sm p-6">
+            <h2 className="font-mono text-sm text-body-mid font-normal mb-4 tracking-caption-mono-sm">RECENT WARGAME SCENARIOS</h2>
             <ul className="space-y-4">
               {FALLBACK_WARGAMES.map((wg, i) => (
                 <li
                   key={wg.name}
-                  className={`flex justify-between items-center ${i < FALLBACK_WARGAMES.length - 1 ? 'border-b border-[rgba(55,68,100,0.40)] pb-2' : ''}`}
+                  className={`flex justify-between items-center ${i < FALLBACK_WARGAMES.length - 1 ? 'border-b border-hairline pb-2' : ''}`}
                 >
-                  <span className="text-[#f0e6cc] font-bold text-sm sm:text-base">{wg.name}</span>
-                  <span className={`text-xs font-bold ${wg.difficultyColor} ${wg.difficultyBg} px-2 py-1 rounded`}>
+                  <span className="text-ink font-normal text-sm sm:text-base">{wg.name}</span>
+                  <span className={`text-xs font-normal ${wg.difficultyColor} ${wg.difficultyBg} px-2 py-1 rounded`}>
                     {wg.difficulty}
                   </span>
                 </li>
@@ -133,16 +133,16 @@ export default function DashboardPage() {
             </ul>
           </div>
 
-          <div className="bg-[#0e1220] border border-[rgba(55,68,100,0.40)] rounded-lg p-6">
-            <h2 className="font-mono text-sm text-[#6a788c] font-bold mb-4 tracking-widest">TOP DEFENSE BUDGETS</h2>
+          <div className="bg-canvas-card border border-hairline rounded-sm p-6">
+            <h2 className="font-mono text-sm text-body-mid font-normal mb-4 tracking-caption-mono-sm">TOP DEFENSE BUDGETS</h2>
             <div className="space-y-3">
               {FALLBACK_BUDGETS.map((item) => (
                 <div key={item.country} className="flex items-center gap-4">
-                  <div className="w-8 flex-shrink-0 font-bold text-sm text-[#6a788c]">{item.country}</div>
-                  <div className="flex-1 h-3 bg-[#0d0f15] rounded overflow-hidden">
-                    <div className="h-full bg-[#c9983a]/70" style={{ width: `${item.pct}%` }} />
+                  <div className="w-8 flex-shrink-0 font-normal text-sm text-body-mid">{item.country}</div>
+                  <div className="flex-1 h-3 bg-canvas rounded overflow-hidden">
+                    <div className="h-full bg-accent-sunset/70" style={{ width: `${item.pct}%` }} />
                   </div>
-                  <div className="w-16 flex-shrink-0 text-right text-sm text-[#f0e6cc]">${item.val}B</div>
+                  <div className="w-16 flex-shrink-0 text-right text-sm text-ink">${item.val}B</div>
                 </div>
               ))}
             </div>
@@ -150,19 +150,19 @@ export default function DashboardPage() {
         </div>
 
         <div>
-          <h2 className="font-mono text-sm text-[#6a788c] font-bold mb-6 tracking-widest">QUICK NAVIGATION</h2>
+          <h2 className="font-mono text-sm text-body-mid font-normal mb-6 tracking-caption-mono-sm">QUICK NAVIGATION</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {quickNav.map((nav) => (
               <Link
                 key={nav.path}
                 href={nav.path}
-                className="group bg-[#0e1220] border border-[rgba(55,68,100,0.40)] rounded-lg p-4 hover:border-[#c9983a]/50 hover:shadow-[0_0_15px_rgba(201,152,58,0.1)] transition-all cursor-pointer"
+                className="group bg-canvas-card border border-hairline rounded-sm p-4 hover:border-white/25 transition-all cursor-pointer"
               >
-                <div className="font-mono text-[10px] text-[#c9983a] font-bold mb-2">{nav.code}</div>
-                <h3 className="font-bold text-[#f0e6cc] text-sm group-hover:text-[#c9983a] transition-colors">
+                <div className="font-mono text-[10px] text-accent-sunset font-normal mb-2">{nav.code}</div>
+                <h3 className="font-normal text-ink text-sm group-hover:text-accent-sunset transition-colors">
                   {nav.label}
                 </h3>
-                <p className="text-xs text-[#6a788c] mt-1 truncate">{nav.desc}</p>
+                <p className="text-xs text-body-mid mt-1 truncate">{nav.desc}</p>
               </Link>
             ))}
           </div>

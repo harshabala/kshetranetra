@@ -55,9 +55,9 @@ export const PoliticalMap: React.FC<Props> = ({ countries }) => {
   });
 
   return (
-    <div className="w-full bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden font-mono">
-      <div className="p-3 bg-slate-900/50 border-b border-slate-800">
-        <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">Strategic Overview</span>
+    <div className="w-full bg-canvas border border-hairline rounded-sm overflow-hidden font-mono">
+      <div className="p-3 bg-canvas-soft border-b border-hairline">
+        <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Strategic Overview</span>
       </div>
 
       <svg viewBox="0 0 1000 500" className="w-full" style={{ minHeight: 400 }}>
@@ -133,11 +133,11 @@ export const PoliticalMap: React.FC<Props> = ({ countries }) => {
       </svg>
 
       {/* Legend */}
-      <div className="p-3 border-t border-slate-800 flex items-center gap-4 flex-wrap">
+      <div className="p-3 border-t border-hairline flex items-center gap-4 flex-wrap">
         {Object.entries(ALLIANCE_COLORS).map(([name, color]) => (
           <div key={name} className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
-            <span className="text-[8px] text-slate-500 font-bold">{name}</span>
+            <span className="text-[8px] text-body-mid font-normal">{name}</span>
           </div>
         ))}
         <span className="text-[7px] text-slate-700 ml-auto">Dot size = military strength rank (larger = stronger)</span>

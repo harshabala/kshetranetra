@@ -93,25 +93,25 @@ export default function ResourcesPage() {
 
   return (
     <PageWrapper title="RESOURCE SECURITY" subtitle="STRATEGIC COMMODITY RESERVES & ENERGY INDEPENDENCE TRACKER" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <div className="max-w-7xl mx-auto space-y-8 pb-20 text-hud-cyan">
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 text-accent-twilight">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-4 bg-black/40 border border-hud-green/20 text-[11px] leading-relaxed text-gray-400 font-mono">
-             <span className="font-black block mb-2 text-white">// ANALYTICAL FRAMEWORK</span>
+          <div className="p-4 bg-canvas-soft/40 border border-accent-breeze/20 text-[11px] leading-relaxed text-body font-mono">
+             <span className="font-normal block mb-2 text-ink">// ANALYTICAL FRAMEWORK</span>
              Reserves are calculated based on active consumption rates under peacetime conditions. In conflict scenarios, "Days Coverage" is expected to decrease significantly.
           </div>
-          <div className="p-4 bg-black/40 border border-hud-red/20 text-[11px] leading-relaxed text-gray-400 font-mono">
-             <span className="font-black block mb-2 text-white">// RARE EARTH WARNING</span>
+          <div className="p-4 bg-canvas-soft/40 border border-hostile/20 text-[11px] leading-relaxed text-body font-mono">
+             <span className="font-normal block mb-2 text-ink">// RARE EARTH WARNING</span>
              Critical reliance on external providers for high-tech manufacturing remains a primary vulnerability for Western and Indo-Pacific blocs.
           </div>
         </div>
 
         <ResourceSecurityDashboard reserves={reserves} />
 
-        <div className="pt-8 border-t border-white/10 space-y-4">
-          <div className="text-[10px] text-white/40 uppercase font-black tracking-widest leading-none text-right">Node Impact: {mostVulnerable}</div>
-          <p className="text-[10px] text-white/20 leading-relaxed italic max-w-3xl">
+        <div className="pt-8 border-t border-hairline space-y-4">
+          <div className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none text-right">Node Impact: {mostVulnerable}</div>
+          <p className="text-[10px] text-ink/20 leading-relaxed italic max-w-3xl">
             Strategic Reserves data is derived from IEA records and national security declarations. Underground mineral wealth estimates are based on proven recoverable reserves as of 2024.
           </p>
         </div>

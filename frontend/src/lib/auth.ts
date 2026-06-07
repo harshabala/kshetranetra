@@ -1,8 +1,25 @@
 import { fetchApi } from './api';
+import { DEV_GUEST_USER } from './dev-guest';
 import { log } from './logger';
 
 const TOKEN_KEY = 'kshetra_token';
 const USER_KEY = 'kshetra_user';
+const GUEST_KEY = 'kshetra_guest';
+export const AUTH_CHANGE_EVENT = 'kshetra-auth-change';
+
+function notifyAuthChange(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+}
+
+function hadStoredSession(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    localStorage.getItem(TOKEN_KEY) !== null ||
+    localStorage.getItem(USER_KEY) !== null ||
+    localStorage.getItem(GUEST_KEY) === '1'
+  );
+}
 
 export interface AuthUser {
   id: string;
@@ -21,6 +38,8 @@ export function getWebSocketUrl(path: string, token: string | null = null): stri
 }
 
 export class AuthManager {
+  static readonly AUTH_CHANGE_EVENT = AUTH_CHANGE_EVENT;
+
   /** WebSocket-only: JWT kept in localStorage for WS query-param auth (cookies are not sent over WS). */
   static getToken(): string | null {
     if (typeof window === 'undefined') return null;
@@ -34,10 +53,12 @@ export class AuthManager {
     if (meta?.email) {
       log.info('auth', 'login success', { email: meta.email });
     }
+    notifyAuthChange();
   }
 
   static removeToken(reason: 'logout' | 'expired' = 'logout'): void {
     if (typeof window === 'undefined') return;
+    const hadSession = hadStoredSession();
     if (reason === 'expired') {
       log.warn('auth', 'token expired or invalid — redirecting to login');
     } else {
@@ -45,11 +66,33 @@ export class AuthManager {
     }
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(GUEST_KEY);
+    if (hadSession) notifyAuthChange();
+  }
+
+  static isGuestSession(): boolean {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(GUEST_KEY) === '1';
+  }
+
+  static setGuestSession(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.setItem(GUEST_KEY, '1');
+    this.setUser(DEV_GUEST_USER);
+    log.info('auth', 'dev guest session started');
+    notifyAuthChange();
+  }
+
+  static clearGuestSession(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(GUEST_KEY);
+    notifyAuthChange();
   }
 
   static isAuthenticated(): boolean {
     if (typeof window === 'undefined') return false;
-    return this.getUser() !== null || this.getToken() !== null;
+    return this.isGuestSession() || this.getUser() !== null || this.getToken() !== null;
   }
 
   static getUser(): AuthUser | null {
@@ -61,6 +104,7 @@ export class AuthManager {
   static setUser(user: AuthUser): void {
     if (typeof window === 'undefined') return;
     localStorage.setItem(USER_KEY, JSON.stringify(user));
+    notifyAuthChange();
   }
 
   static clearUser(): void {

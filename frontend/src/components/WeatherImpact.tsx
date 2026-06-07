@@ -73,7 +73,7 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
   }, [conditions]);
 
   return (
-    <div className="w-[300px] h-[400px] bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden flex flex-col font-mono shadow-xl relative">
+    <div className="w-[300px] h-[400px] bg-canvas border border-hairline rounded-sm overflow-hidden flex flex-col font-mono relative">
        {/* Animated Ambient Background */}
        <div className="absolute inset-0 pointer-events-none opacity-20 overflow-hidden">
           {conditions.precipitation === 'rain' && <RainOverlay />}
@@ -82,16 +82,16 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
        </div>
 
        {/* Header */}
-       <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex flex-col z-10">
+       <div className="p-4 bg-canvas-soft border-b border-hairline flex flex-col z-10">
           <div className="flex justify-between items-center mb-1">
-             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Atmospheric Intel</span>
+             <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Atmospheric Intel</span>
              <span className="text-[9px] text-slate-700">COORD: AUTOALIGNED</span>
           </div>
           <div className="flex items-center gap-3">
              <WeatherIcon type={conditions.precipitation} />
              <div className="flex flex-col">
-                <span className="text-sm font-black text-white uppercase">{conditions.precipitation}</span>
-                <span className="text-[10px] text-slate-400">{conditions.temperature_c}°C | {conditions.wind_speed_kph} KPH</span>
+                <span className="text-sm font-normal text-ink uppercase">{conditions.precipitation}</span>
+                <span className="text-[10px] text-body">{conditions.temperature_c}°C | {conditions.wind_speed_kph} KPH</span>
              </div>
           </div>
        </div>
@@ -104,25 +104,23 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
           
           <div className="grid grid-cols-2 gap-4 pt-2">
              <div className="flex flex-col">
-                <span className="text-[8px] text-slate-600 font-bold uppercase mb-1">Visibility</span>
-                <span className="text-xs font-black text-slate-300">{conditions.visibility_km} KM</span>
+                <span className="text-[8px] text-body-mid font-normal uppercase mb-1">Visibility</span>
+                <span className="text-xs font-normal text-body">{conditions.visibility_km} KM</span>
              </div>
              <div className="flex flex-col text-right">
-                <span className="text-[8px] text-slate-600 font-bold uppercase mb-1">Comm Status</span>
-                <span className={`text-xs font-black ${assessment.comms > 80 ? 'text-green-500' : 'text-amber-500'}`}>{assessment.comms}%</span>
+                <span className="text-[8px] text-body-mid font-normal uppercase mb-1">Comm Status</span>
+                <span className={`text-xs font-normal ${assessment.comms > 80 ? 'text-accent-breeze' : 'text-accent-sunset'}`}>{assessment.comms}%</span>
              </div>
           </div>
        </div>
 
        {/* Final Decision Overlay */}
-       <div className="p-3 bg-slate-900/80 border-t border-slate-800 flex flex-col gap-1 z-10">
-          <div className="flex justify-between text-[8px] font-bold text-slate-600 uppercase">
+       <div className="p-3 bg-canvas-card/80 border-t border-hairline flex flex-col gap-1 z-10">
+          <div className="flex justify-between text-[8px] font-normal text-body-mid uppercase">
              <span>Combined Operability Verdict</span>
              <span className="text-slate-700">REF: WEATHER_DEGRADATION_V12</span>
           </div>
-          <div className={`text-center py-1 font-black text-sm uppercase tracking-widest ${
-            assessment.verdicts.air === 'NO-GO' || assessment.verdicts.ground === 'NO-GO' ? 'text-red-500' : 'text-blue-500'
-          }`}>
+          <div className={`text-center py-1 font-normal text-sm uppercase tracking-caption-mono-sm ${ assessment.verdicts.air === 'NO-GO' || assessment.verdicts.ground === 'NO-GO' ? 'text-hostile' : 'text-accent-breeze' }`}>
             {assessment.verdicts.air === 'NO-GO' ? 'SEVERE DEGRADATION' : 'ADVERSE CONDITIONS ACTIVE'}
           </div>
        </div>
@@ -133,14 +131,14 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
 const ImpactGauge: React.FC<{ label: string; value: number; verdict: string }> = ({ label, value, verdict }) => (
   <div className="space-y-1">
      <div className="flex justify-between items-end">
-        <span className="text-[9px] text-slate-500 font-bold uppercase tracking-tighter">{label}</span>
-        <span className={`text-[9px] font-black uppercase ${verdict === 'GO' ? 'text-green-400' : verdict === 'MARGINAL' ? 'text-amber-400' : 'text-red-500'}`}>
+        <span className="text-[9px] text-body-mid font-normal uppercase tracking-tighter">{label}</span>
+        <span className={`text-[9px] font-normal uppercase ${verdict === 'GO' ? 'text-accent-breeze' : verdict === 'MARGINAL' ? 'text-accent-sunset-soft' : 'text-hostile'}`}>
           {verdict} [{value}%]
         </span>
      </div>
-     <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800/50 relative">
+     <div className="h-1.5 bg-canvas-card rounded-full overflow-hidden border border-hairline/50 relative">
         <div 
-          className={`h-full transition-all duration-1000 ${verdict === 'GO' ? 'bg-green-500' : verdict === 'MARGINAL' ? 'bg-amber-500' : 'bg-red-600'}`}
+          className={`h-full transition-all duration-1000 ${verdict === 'GO' ? 'bg-accent-breeze' : verdict === 'MARGINAL' ? 'bg-amber-500' : 'bg-red-600'}`}
           style={{ width: `${value}%` }} 
         />
      </div>
@@ -155,7 +153,7 @@ const WeatherIcon: React.FC<{ type: string }> = ({ type }) => {
     sandstorm: "🏜️",
     fog: "🌫️"
   };
-  return <span className="text-3xl filter drop-shadow-[0_0_8px_rgba(255,255,255,0.2)]">{icons[type] || "☁️"}</span>;
+  return <span className="text-3xl filter">{icons[type] || "☁️"}</span>;
 };
 
 // CSS-only animated Overlays

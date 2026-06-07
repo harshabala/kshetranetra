@@ -88,11 +88,11 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
   };
 
   return (
-    <div className="flex flex-col w-full max-w-4xl bg-slate-950 border border-white/10 font-mono text-slate-300 shadow-2xl overflow-hidden rounded-sm">
+    <div className="flex flex-col w-full max-w-4xl bg-slate-950 border border-hairline font-mono text-body overflow-hidden rounded-sm">
       {/* Header */}
-      <div className="p-4 bg-black flex justify-between items-center border-b border-white/10">
-        <h2 className="text-cyan-500 font-bold uppercase tracking-widest flex items-center gap-3">
-          <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+      <div className="p-4 bg-canvas flex justify-between items-center border-b border-hairline">
+        <h2 className="text-accent-breeze font-normal uppercase tracking-caption-mono-sm flex items-center gap-3">
+          <svg className="w-5 h-5 text-accent-breeze" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
           Scenario Data Exporter
         </h2>
         <div className="flex gap-2">
@@ -100,7 +100,7 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
             <button
               key={f}
               onClick={() => setFormat(f as FormatType)}
-              className={`text-[10px] px-3 py-1.5 rounded tracking-widest uppercase transition-all font-bold ${format === f ? 'bg-cyan-900 text-cyan-400 border border-cyan-500/50 shadow-[0_0_8px_rgba(6,182,212,0.3)]' : 'bg-white/5 hover:bg-white/10 text-white/50 border border-transparent'}`}
+              className={`text-[10px] px-3 py-1.5 rounded tracking-caption-mono-sm uppercase transition-all font-normal ${format === f ? 'bg-canvas-soft text-accent-breeze border border-accent-breeze/50' : 'bg-white/5 hover:bg-white/10 text-body-mid border border-transparent'}`}
             >
               .{f}
             </button>
@@ -109,7 +109,7 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/10 bg-slate-900/50">
+      <div className="flex border-b border-hairline bg-canvas-soft">
         {[
           { id: 'briefing', label: 'Export Briefing' },
           { id: 'timeline', label: 'Export Timeline' },
@@ -118,7 +118,7 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
           <button
              key={tab.id}
              onClick={() => setActiveTab(tab.id as TabType)}
-             className={`flex-1 py-4 text-xs font-bold tracking-widest uppercase transition-all border-b-2 flex items-center justify-center gap-2 ${activeTab === tab.id ? 'border-cyan-500 text-cyan-400 bg-cyan-950/20' : 'border-transparent text-white/40 hover:text-white/80 hover:bg-white/5'}`}
+             className={`flex-1 py-4 text-xs font-normal tracking-caption-mono-sm uppercase transition-all border-b-2 flex items-center justify-center gap-2 ${activeTab === tab.id ? 'border-hairline text-accent-breeze bg-cyan-950/20' : 'border-transparent text-body-mid hover:text-ink/80 hover:bg-canvas-soft'}`}
           >
              {tab.label}
           </button>
@@ -126,8 +126,8 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
       </div>
 
       {/* Preview Pane Container */}
-      <div className="p-6 bg-black/60 relative group flex flex-col gap-3">
-        <div className="flex justify-between items-center text-[10px] font-bold tracking-widest uppercase text-white/30 border-b border-white/5 pb-2">
+      <div className="p-6 bg-canvas-soft/60 relative group flex flex-col gap-3">
+        <div className="flex justify-between items-center text-[10px] font-normal tracking-caption-mono-sm uppercase text-body-mid border-b border-hairline pb-2">
           <span>Preview Generator Engine Active</span>
           <span>{format.toUpperCase()} FORMAT</span>
         </div>
@@ -135,7 +135,7 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
         <div className="relative">
           <button 
             onClick={handleCopy}
-            className={`absolute top-4 right-4 px-4 py-2 text-xs font-bold rounded uppercase tracking-widest transition-all z-10 flex items-center gap-2 ${copied ? 'bg-green-600 text-white border border-green-400' : 'bg-slate-800 hover:bg-cyan-900 hover:text-cyan-100 text-white/80 border border-white/20 hover:border-cyan-500/50 opacity-100 md:opacity-0 md:group-hover:opacity-100'}`}
+            className={`absolute top-4 right-4 px-4 py-2 text-xs font-normal rounded uppercase tracking-caption-mono-sm transition-all z-10 flex items-center gap-2 ${copied ? 'bg-green-600 text-ink border border-green-400' : 'bg-slate-800 hover:bg-canvas-soft hover:text-cyan-100 text-ink/80 border border-white/20 hover:border-accent-breeze/50 opacity-100 md:opacity-0 md:group-hover:opacity-100'}`}
           >
             {copied ? (
               <>
@@ -150,7 +150,7 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
             )}
           </button>
           
-          <pre className="w-full h-[400px] overflow-auto p-5 bg-[#0a0f18] text-slate-300 font-mono text-sm leading-relaxed border border-white/5 rounded whitespace-pre-wrap select-all scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+          <pre className="w-full h-[400px] overflow-auto p-5 bg-canvas-card text-body font-mono text-sm leading-relaxed border border-hairline rounded whitespace-pre-wrap select-all scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
             {generateContent}
           </pre>
         </div>

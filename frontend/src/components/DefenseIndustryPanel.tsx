@@ -38,19 +38,19 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
   const totalRevenue = companies.reduce((sum, c) => sum + c.revenue_usd_billions, 0);
 
   return (
-    <div className="space-y-8 font-mono text-sm text-[#00ff41]">
+    <div className="space-y-8 font-mono text-sm text-accent-breeze">
       <div className="flex flex-col md:flex-row gap-8">
         {/* Left: Ranked List */}
         <div className="w-full md:w-1/2 space-y-4">
-          <div className="flex justify-between items-center bg-[#0d0f15] p-3 border border-[#00ff41]/20">
-            <span className="text-xs uppercase text-[#00e5ff]">Industry Revenue</span>
-            <span className="text-xl font-bold">${totalRevenue.toFixed(1)}B</span>
+          <div className="flex justify-between items-center bg-canvas p-3 border border-hairline/20">
+            <span className="text-xs uppercase text-accent-breeze">Industry Revenue</span>
+            <span className="text-xl font-normal">${totalRevenue.toFixed(1)}B</span>
           </div>
 
           <input
             type="text"
             placeholder="FILTER BY NAME / COUNTRY / SPEC..."
-            className="w-full bg-[#0d0f15] border border-[#00ff41]/30 p-2 text-xs focus:outline-none focus:border-[#00ff41] text-[#00ff41]"
+            className="w-full bg-canvas border border-hairline/30 p-2 text-xs focus:outline-none focus:border-hairline text-accent-breeze"
             onChange={(e) => setFilter(e.target.value)}
           />
 
@@ -59,22 +59,20 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               <div 
                 key={company.name}
                 onClick={() => setSelectedCompany(company)}
-                className={`p-3 border transition-all cursor-pointer flex justify-between items-center group ${
-                  selectedCompany?.name === company.name ? 'border-[#00ff41] bg-[#00ff41]/10' : 'border-[#00ff41]/20 bg-[#0d0f15]/50 hover:bg-[#00ff41]/5'
-                }`}
+                className={`p-3 border transition-all cursor-pointer flex justify-between items-center group ${ selectedCompany?.name === company.name ? 'border-hairline bg-accent-breeze/10' : 'border-hairline/20 bg-canvas/50 hover:bg-accent-breeze/5' }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] text-white/30">{idx + 1}</span>
+                  <span className="text-[10px] text-body-mid">{idx + 1}</span>
                   <div>
-                    <div className="font-bold text-white uppercase group-hover:text-[#00ff41] transition-colors">{company.name}</div>
-                    <div className="text-[10px] text-[#00e5ff] uppercase">{company.country}</div>
+                    <div className="font-normal text-ink uppercase group-hover:text-accent-breeze transition-colors">{company.name}</div>
+                    <div className="text-[10px] text-accent-breeze uppercase">{company.country}</div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold">${company.revenue_usd_billions}B</div>
+                  <div className="font-normal">${company.revenue_usd_billions}B</div>
                   <div className="w-24 h-1 bg-white/5 mt-1 overflow-hidden">
                     <div 
-                      className="h-full bg-[#00ff41]" 
+                      className="h-full bg-accent-breeze" 
                       style={{ width: `${(company.revenue_usd_billions / maxRevenue) * 100}%` }}
                     />
                   </div>
@@ -87,23 +85,23 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
         {/* Right: Detail View */}
         <div className="w-full md:w-1/2">
           {selectedCompany ? (
-            <div className="border border-[#00ff41]/40 bg-[#0d0f15] p-6 space-y-6 sticky top-8">
-              <header className="border-b border-[#00ff41]/20 pb-4">
+            <div className="border border-hairline/40 bg-canvas p-6 space-y-6 sticky top-8">
+              <header className="border-b border-hairline/20 pb-4">
                 <div className="flex justify-between items-start">
-                  <h2 className="text-2xl font-black text-white uppercase tracking-tighter">{selectedCompany.name}</h2>
-                  <div className="text-[10px] bg-[#00ff41]/20 text-[#00ff41] px-2 py-0.5 font-bold uppercase">{selectedCompany.country}</div>
+                  <h2 className="text-2xl font-normal text-ink uppercase tracking-tighter">{selectedCompany.name}</h2>
+                  <div className="text-[10px] bg-accent-breeze/20 text-accent-breeze px-2 py-0.5 font-normal uppercase">{selectedCompany.country}</div>
                 </div>
                 <div className="flex gap-4 mt-2">
-                  <div className="text-[10px] text-white/40">REVENUE: <span className="text-[#00ff41]">${selectedCompany.revenue_usd_billions}B</span></div>
-                  <div className="text-[10px] text-white/40">WORKFORCE: <span className="text-[#00ff41]">{selectedCompany.employees.toLocaleString()}</span></div>
+                  <div className="text-[10px] text-body-mid">REVENUE: <span className="text-accent-breeze">${selectedCompany.revenue_usd_billions}B</span></div>
+                  <div className="text-[10px] text-body-mid">WORKFORCE: <span className="text-accent-breeze">{selectedCompany.employees.toLocaleString()}</span></div>
                 </div>
               </header>
 
               <section className="space-y-2">
-                <h4 className="text-[10px] text-white/40 uppercase font-bold tracking-widest leading-none">Specializations</h4>
+                <h4 className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Specializations</h4>
                 <div className="flex flex-wrap gap-2">
                   {selectedCompany.specializations.map(s => (
-                    <span key={s} className="px-2 py-1 bg-[#00e5ff]/10 text-[#00e5ff] text-[10px] border border-[#00e5ff]/20">
+                    <span key={s} className="px-2 py-1 bg-accent-breeze/10 text-accent-breeze text-[10px] border border-hairline/20">
                       {s}
                     </span>
                   ))}
@@ -111,10 +109,10 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               </section>
 
               <section className="space-y-4">
-                <h4 className="text-[10px] text-white/40 uppercase font-bold tracking-widest leading-none">Key Systems & Products</h4>
+                <h4 className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Key Systems & Products</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {selectedCompany.key_products.map(p => (
-                    <div key={p} className="p-2 border border-[#00ff41]/10 bg-[#1a1a1a] text-xs text-white/80">
+                    <div key={p} className="p-2 border border-hairline/10 bg-canvas-card text-xs text-ink/80">
                       {p}
                     </div>
                   ))}
@@ -122,10 +120,10 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               </section>
 
               <section className="space-y-4">
-                <h4 className="text-[10px] text-white/40 uppercase font-bold tracking-widest leading-none">Strategic Contracts</h4>
+                <h4 className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Strategic Contracts</h4>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="text-[10px] text-white/30 uppercase border-b border-[#00ff41]/10">
+                    <thead className="text-[10px] text-body-mid uppercase border-b border-hairline/10">
                       <tr>
                         <th className="pb-2">Client</th>
                         <th className="pb-2">Product</th>
@@ -135,11 +133,11 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
                     </thead>
                     <tbody className="divide-y divide-white/5">
                       {selectedCompany.major_contracts.map((c, i) => (
-                        <tr key={i} className="group hover:bg-white/5">
-                          <td className="py-2 text-[#00e5ff]">{c.client}</td>
-                          <td className="py-2 text-white/70">{c.product}</td>
-                          <td className="py-2 text-right text-[#00ff41]">${c.value_b}B</td>
-                          <td className="py-2 text-right text-white/30">{c.year}</td>
+                        <tr key={i} className="group hover:bg-canvas-soft">
+                          <td className="py-2 text-accent-breeze">{c.client}</td>
+                          <td className="py-2 text-ink/70">{c.product}</td>
+                          <td className="py-2 text-right text-accent-breeze">${c.value_b}B</td>
+                          <td className="py-2 text-right text-body-mid">{c.year}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -148,7 +146,7 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               </section>
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center border border-[#00ff41]/10 bg-[#0d0f15] p-12 text-center text-white/30 italic">
+            <div className="h-full flex flex-col items-center justify-center border border-hairline/10 bg-canvas p-12 text-center text-body-mid italic">
               <svg className="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>

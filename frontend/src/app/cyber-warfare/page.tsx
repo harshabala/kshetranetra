@@ -40,37 +40,37 @@ export default function CyberWarfarePage() {
   return (
     <PageWrapper title="CYBER WARFARE OPERATIONS" subtitle="OFFENSIVE & DEFENSIVE OPERATION PLANNING">
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {(loadingIncidents || loadingCaps) && <div className="text-hud-green animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_WARFARE_MATRIX...</div>}
+        {(loadingIncidents || loadingCaps) && <div className="text-ink animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_WARFARE_MATRIX...</div>}
         
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 tracking-widest font-mono">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 tracking-caption-mono-sm font-mono">
           {stats.map((s) => (
-            <div key={s.label} className="bg-black/40 p-6 border border-white/10 text-center">
-              <div className="text-[10px] text-gray-500 uppercase mb-2 leading-none">{s.label}</div>
-              <div className="text-2xl font-bold italic" style={{ color: s.color }}>{s.value}</div>
+            <div key={s.label} className="bg-canvas-soft/40 p-6 border border-hairline text-center">
+              <div className="text-[10px] text-body-mid uppercase mb-2 leading-none">{s.label}</div>
+              <div className="text-2xl font-normal italic" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>
 
-        <div className="hud-panel p-8 bg-black/40 border border-white/5">
-           <h2 className="text-white text-lg font-bold mb-6 uppercase tracking-widest border-l-2 border-kn-hostile pl-4">Network Threat Matrix</h2>
+        <div className="hud-panel p-8 bg-canvas-soft/40 border border-hairline">
+           <h2 className="text-ink text-lg font-normal mb-6 uppercase tracking-caption-mono-sm border-l-2 border-kn-hostile pl-4">Network Threat Matrix</h2>
            <CyberAttackMap />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
            <div className="hud-panel p-6 border border-kn-info/20">
-              <h3 className="text-kn-info text-sm font-bold mb-4 uppercase tracking-widest">Offensive Vectors</h3>
-              <ul className="space-y-3 text-xs font-mono text-gray-400">
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>SCADA Vulnerability Scan</span> <span className="text-hud-green">READY</span></li>
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Zero-Day Deployment</span> <span className="text-kn-warning">AUTHORIZED</span></li>
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>DDoS Swarm Control</span> <span className="text-gray-600">INACTIVE</span></li>
+              <h3 className="text-kn-info text-sm font-normal mb-4 uppercase tracking-caption-mono-sm">Offensive Vectors</h3>
+              <ul className="space-y-3 text-xs font-mono text-body">
+                 <li className="flex justify-between border-b border-hairline pb-2"><span>SCADA Vulnerability Scan</span> <span className="text-ink">READY</span></li>
+                 <li className="flex justify-between border-b border-hairline pb-2"><span>Zero-Day Deployment</span> <span className="text-kn-warning">AUTHORIZED</span></li>
+                 <li className="flex justify-between border-b border-hairline pb-2"><span>DDoS Swarm Control</span> <span className="text-body-mid">INACTIVE</span></li>
               </ul>
            </div>
            <div className="hud-panel p-6 border border-kn-friendly/20">
-              <h3 className="text-kn-friendly text-sm font-bold mb-4 uppercase tracking-widest">Defensive Protocols</h3>
-              <ul className="space-y-3 text-xs font-mono text-gray-400">
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Air-Gap integrity</span> <span className="text-hud-green">NOMINAL</span></li>
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Encrypted Redundancy</span> <span className="text-hud-green">ACTIVE</span></li>
-                 <li className="flex justify-between border-b border-white/5 pb-2"><span>Firewall Burst Mode</span> <span className="text-gray-600">STANDBY</span></li>
+              <h3 className="text-kn-friendly text-sm font-normal mb-4 uppercase tracking-caption-mono-sm">Defensive Protocols</h3>
+              <ul className="space-y-3 text-xs font-mono text-body">
+                 <li className="flex justify-between border-b border-hairline pb-2"><span>Air-Gap integrity</span> <span className="text-ink">NOMINAL</span></li>
+                 <li className="flex justify-between border-b border-hairline pb-2"><span>Encrypted Redundancy</span> <span className="text-ink">ACTIVE</span></li>
+                 <li className="flex justify-between border-b border-hairline pb-2"><span>Firewall Burst Mode</span> <span className="text-body-mid">STANDBY</span></li>
               </ul>
            </div>
         </div>

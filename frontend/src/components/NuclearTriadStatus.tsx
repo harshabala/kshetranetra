@@ -38,19 +38,19 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
   return (
     <div className="space-y-8 font-mono text-sm">
       {/* Global Stockpile Tracker */}
-      <div className="bg-[#0d0f15] border border-[#ff0040]/30 p-6 flex flex-col md:flex-row justify-between items-center gap-8">
+      <div className="bg-canvas border border-hostile/30 p-6 flex flex-col md:flex-row justify-between items-center gap-8">
         <div className="text-center md:text-left">
-          <div className="text-[10px] text-[#ff0040] uppercase tracking-[0.3em] font-bold">Global Nuclear Stockpile</div>
-          <div className="text-4xl font-black text-white">{totalGlobal.toLocaleString()} <span className="text-lg text-white/40 font-normal">WARHEADS</span></div>
+          <div className="text-[10px] text-hostile uppercase tracking-caption-mono-sm font-normal">Global Nuclear Stockpile</div>
+          <div className="text-4xl font-normal text-ink">{totalGlobal.toLocaleString()} <span className="text-lg text-body-mid font-normal">WARHEADS</span></div>
         </div>
         <div className="h-12 w-px bg-white/10 hidden md:block" />
         <div className="text-center md:text-left">
-          <div className="text-[10px] text-[#ffbf00] uppercase tracking-[0.3em] font-bold">Operational / Deployed</div>
-          <div className="text-4xl font-black text-[#ffbf00]">{totalDeployed.toLocaleString()}</div>
+          <div className="text-[10px] text-accent-sunset uppercase tracking-caption-mono-sm font-normal">Operational / Deployed</div>
+          <div className="text-4xl font-normal text-accent-sunset">{totalDeployed.toLocaleString()}</div>
         </div>
         <div className="flex gap-1">
           {Array.from({ length: 40 }).map((_, i) => (
-            <div key={i} className={`w-1 h-8 ${i < (totalDeployed / totalGlobal) * 40 ? 'bg-[#ff0040]' : 'bg-white/5'}`} />
+            <div key={i} className={`w-1 h-8 ${i < (totalDeployed / totalGlobal) * 40 ? 'bg-hostile' : 'bg-white/5'}`} />
           ))}
         </div>
       </div>
@@ -62,12 +62,10 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
             <div 
               key={a.country}
               onClick={() => setSelectedCountry(a)}
-              className={`p-3 border cursor-pointer transition-all flex justify-between items-center ${
-                selectedCountry?.country === a.country ? 'border-[#ff0040] bg-[#ff0040]/10' : 'border-white/5 bg-[#111] hover:bg-white/5'
-              }`}
+              className={`p-3 border cursor-pointer transition-all flex justify-between items-center ${ selectedCountry?.country === a.country ? 'border-hostile bg-hostile/10' : 'border-hairline bg-canvas-card hover:bg-canvas-soft' }`}
             >
-              <span className="font-bold text-white text-base">{a.country}</span>
-              <span className="text-[#ff0040] font-bold">{a.total_warheads}</span>
+              <span className="font-normal text-ink text-base">{a.country}</span>
+              <span className="text-hostile font-normal">{a.total_warheads}</span>
             </div>
           ))}
         </div>
@@ -75,17 +73,17 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
         {/* Detail View */}
         <div className="lg:col-span-3">
           {selectedCountry ? (
-            <div className="bg-[#0d0f15] border border-white/10 p-8 space-y-8 relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-4 text-8xl font-black text-white/5 pointer-events-none">{selectedCountry.country}</div>
+            <div className="bg-canvas border border-hairline p-8 space-y-8 relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-4 text-8xl font-normal text-ink/5 pointer-events-none">{selectedCountry.country}</div>
               
-              <header className="flex justify-between items-end border-b border-white/10 pb-6">
+              <header className="flex justify-between items-end border-b border-hairline pb-6">
                 <div>
-                  <h2 className="text-3xl font-black text-white uppercase italic tracking-tighter">Strategic Force Posture</h2>
-                  <div className="text-xs text-[#ff0040] font-bold mt-2 uppercase">Doctrine: {selectedCountry.doctrine}</div>
+                  <h2 className="text-3xl font-normal text-ink uppercase italic tracking-tighter">Strategic Force Posture</h2>
+                  <div className="text-xs text-hostile font-normal mt-2 uppercase">Doctrine: {selectedCountry.doctrine}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] text-white/40 uppercase">Modernization Level</div>
-                  <div className="text-xl font-bold text-[#00ff41]">{Math.round(selectedCountry.delivery_systems_modernization * 100)}%</div>
+                  <div className="text-[10px] text-body-mid uppercase">Modernization Level</div>
+                  <div className="text-xl font-normal text-accent-breeze">{Math.round(selectedCountry.delivery_systems_modernization * 100)}%</div>
                 </div>
               </header>
 
@@ -95,47 +93,47 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
                   const icon = branch === 'land' ? '◈' : branch === 'sea' ? '⚓' : '✈';
                   return (
                     <div key={branch} className="space-y-4">
-                      <div className="flex items-center gap-2 text-[#ff0040] font-bold uppercase tracking-widest text-[10px]">
+                      <div className="flex items-center gap-2 text-hostile font-normal uppercase tracking-caption-mono-sm text-[10px]">
                         <span className="text-lg">{icon}</span>
                         {branch} LEG
                       </div>
                       
                       {data.status ? (
-                        <div className="text-xs text-white/30 italic">{data.status}</div>
+                        <div className="text-xs text-body-mid italic">{data.status}</div>
                       ) : (
                         <div className="space-y-4">
                           <div className="grid grid-cols-2 gap-2">
                             {data.icbms && (
-                              <div className="p-2 bg-[#111] border border-white/5">
-                                <div className="text-[8px] text-white/40 uppercase">ICBMs</div>
-                                <div className="text-lg font-bold text-white">{data.icbms}</div>
+                              <div className="p-2 bg-canvas-card border border-hairline">
+                                <div className="text-[8px] text-body-mid uppercase">ICBMs</div>
+                                <div className="text-lg font-normal text-ink">{data.icbms}</div>
                               </div>
                             )}
                             {data.slbms && (
-                              <div className="p-2 bg-[#111] border border-white/5">
-                                <div className="text-[8px] text-white/40 uppercase">SLBMs</div>
-                                <div className="text-lg font-bold text-white">{data.slbms}</div>
+                              <div className="p-2 bg-canvas-card border border-hairline">
+                                <div className="text-[8px] text-body-mid uppercase">SLBMs</div>
+                                <div className="text-lg font-normal text-ink">{data.slbms}</div>
                               </div>
                             )}
                             {data.submarines && (
-                              <div className="p-2 bg-[#111] border border-white/5">
-                                <div className="text-[8px] text-white/40 uppercase">SSBNs</div>
-                                <div className="text-lg font-bold text-white">{data.submarines}</div>
+                              <div className="p-2 bg-canvas-card border border-hairline">
+                                <div className="text-[8px] text-body-mid uppercase">SSBNs</div>
+                                <div className="text-lg font-normal text-ink">{data.submarines}</div>
                               </div>
                             )}
                             {data.bombers && (
-                              <div className="p-2 bg-[#111] border border-white/5">
-                                <div className="text-[8px] text-white/40 uppercase">Bombers</div>
-                                <div className="text-lg font-bold text-white">{data.bombers}</div>
+                              <div className="p-2 bg-canvas-card border border-hairline">
+                                <div className="text-[8px] text-body-mid uppercase">Bombers</div>
+                                <div className="text-lg font-normal text-ink">{data.bombers}</div>
                               </div>
                             )}
                           </div>
                           
                           <div className="space-y-1">
-                            <div className="text-[9px] text-white/30 uppercase font-bold">Primary Platforms</div>
+                            <div className="text-[9px] text-body-mid uppercase font-normal">Primary Platforms</div>
                             <div className="flex flex-wrap gap-1">
                               {data.platforms.map(p => (
-                                <span key={p} className="px-1.5 py-0.5 bg-white/5 text-[9px] text-white/70 border border-white/10 uppercase">{p}</span>
+                                <span key={p} className="px-1.5 py-0.5 bg-white/5 text-[9px] text-ink/70 border border-hairline uppercase">{p}</span>
                               ))}
                             </div>
                           </div>
@@ -146,12 +144,12 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
                 })}
               </div>
 
-              <div className="p-4 bg-[#ff0040]/5 border-l-4 border-[#ff0040] text-xs text-white/60 italic leading-relaxed">
+              <div className="p-4 bg-hostile/5 border-l-4 border-hostile text-xs text-ink/60 italic leading-relaxed">
                 "Nuclear dynamics are calibrated for Mutually Assured Destruction (MAD). Any breach of NFU (No First Use) or significant deployment shift results in immediate DEFCON escalation across all coupled systems."
               </div>
             </div>
           ) : (
-            <div className="h-full min-h-[400px] flex flex-col items-center justify-center border border-white/5 bg-[#111] text-white/20 uppercase tracking-[0.2em] text-xs">
+            <div className="h-full min-h-[400px] flex flex-col items-center justify-center border border-hairline bg-canvas-card text-ink/20 uppercase tracking-caption-mono-sm text-xs">
               Select Strategic Command Node for Arsenal Breakdown
             </div>
           )}

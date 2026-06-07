@@ -18,19 +18,19 @@ interface WeaponRangeOverlayProps {
 }
 
 const WEAPON_STYLES: Record<WeaponType, { icon: string; color: string; bg: string }> = {
-  sam: { icon: '🛡', color: 'text-amber-500', bg: 'bg-amber-500' },
-  cruise_missile: { icon: '→', color: 'text-cyan-500', bg: 'bg-cyan-500' },
-  ballistic_missile: { icon: '↑', color: 'text-red-500', bg: 'bg-red-500' },
-  artillery: { icon: '•', color: 'text-green-500', bg: 'bg-green-500' },
-  naval_gun: { icon: '⚓', color: 'text-blue-500', bg: 'bg-blue-500' },
+  sam: { icon: '🛡', color: 'text-accent-sunset', bg: 'bg-amber-500' },
+  cruise_missile: { icon: '→', color: 'text-accent-breeze', bg: 'bg-accent-breeze' },
+  ballistic_missile: { icon: '↑', color: 'text-hostile', bg: 'bg-hostile' },
+  artillery: { icon: '•', color: 'text-accent-breeze', bg: 'bg-accent-breeze' },
+  naval_gun: { icon: '⚓', color: 'text-accent-breeze', bg: 'bg-blue-500' },
 };
 
 export default function WeaponRangeOverlay({ weapons }: WeaponRangeOverlayProps) {
   return (
-    <div className="flex flex-col gap-3 p-4 bg-slate-950 border border-white/10 rounded font-mono text-slate-300 w-full max-w-md">
-      <div className="text-xs text-white/50 tracking-widest uppercase border-b border-white/10 pb-2 mb-2 flex justify-between">
+    <div className="flex flex-col gap-3 p-4 bg-slate-950 border border-hairline rounded font-mono text-body w-full max-w-md">
+      <div className="text-xs text-body-mid tracking-caption-mono-sm uppercase border-b border-hairline pb-2 mb-2 flex justify-between">
         <span>Weapon Systems Range</span>
-        <span className="text-cyan-500">{weapons.length} DETECTED</span>
+        <span className="text-accent-breeze">{weapons.length} DETECTED</span>
       </div>
       
       <div className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-white/10">
@@ -40,36 +40,36 @@ export default function WeaponRangeOverlay({ weapons }: WeaponRangeOverlayProps)
           const widthPercent = Math.min(100, Math.max(1, (w.range_km / 5000) * 100));
 
           return (
-            <div key={idx} className="bg-black/40 border border-white/5 p-3 rounded-sm flex gap-4 items-center hover:bg-white/5 transition-colors">
+            <div key={idx} className="bg-canvas-soft/40 border border-hairline p-3 rounded-sm flex gap-4 items-center hover:bg-canvas-soft transition-colors">
               {/* Concentric Circle Viz */}
-              <div className="w-12 h-12 shrink-0 relative flex items-center justify-center bg-black/50 rounded shadow-[inset_0_0_8px_rgba(255,255,255,0.05)] border border-white/5">
+              <div className="w-12 h-12 shrink-0 relative flex items-center justify-center bg-canvas-soft/50 rounded border border-hairline">
                 <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full opacity-40">
                   <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" strokeWidth="1" className={style.color} strokeDasharray="4 4"/>
                   <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="1" className={style.color} opacity="0.5"/>
                   <circle cx="50" cy="50" r="15" fill="none" stroke="currentColor" strokeWidth="1" className={style.color} opacity="0.8"/>
                 </svg>
-                <span className={`text-lg relative z-10 ${style.color} font-bold drop-shadow-[0_0_5px_currentColor]`}>{style.icon}</span>
+                <span className={`text-lg relative z-10 ${style.color} font-normal`}>{style.icon}</span>
               </div>
               
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-baseline mb-1">
                   <div className="flex items-center gap-2 truncate pr-2">
-                    <span className="text-[10px] font-bold bg-white/10 border border-white/20 px-1 rounded text-white shrink-0">
+                    <span className="text-[10px] font-normal bg-white/10 border border-white/20 px-1 rounded text-ink shrink-0">
                       {w.country_code}
                     </span>
-                    <span className="font-bold text-sm truncate uppercase text-white/90" title={w.name}>
+                    <span className="font-normal text-sm truncate uppercase text-ink/90" title={w.name}>
                       {w.name}
                     </span>
                   </div>
-                  <div className={`text-[10px] font-bold tracking-widest ${style.color} shrink-0`}>
+                  <div className={`text-[10px] font-normal tracking-caption-mono-sm ${style.color} shrink-0`}>
                     {w.range_km.toLocaleString()} KM
                   </div>
                 </div>
                 
                 {/* Visual Bar */}
-                <div className="w-full h-1.5 bg-black mt-2 overflow-hidden border border-white/5 relative">
+                <div className="w-full h-1.5 bg-canvas mt-2 overflow-hidden border border-hairline relative">
                   <div 
-                    className={`absolute left-0 top-0 bottom-0 ${style.bg} shadow-[0_0_8px_currentColor] opacity-80`}
+                    className={`absolute left-0 top-0 bottom-0 ${style.bg} opacity-80`}
                     style={{ width: `${widthPercent}%` }}
                   />
                   {/* Grid lines in progress bar */}
@@ -81,7 +81,7 @@ export default function WeaponRangeOverlay({ weapons }: WeaponRangeOverlayProps)
                   </div>
                 </div>
                 
-                <div className="text-[8px] flex justify-between tracking-widest text-white/30 mt-1 uppercase">
+                <div className="text-[8px] flex justify-between tracking-caption-mono-sm text-body-mid mt-1 uppercase">
                   <span>0</span>
                   <span>5000+ MAX</span>
                 </div>

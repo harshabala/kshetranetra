@@ -50,20 +50,14 @@ const FALLBACK_HIERARCHY: CommandNode = {
 const NodeCard: React.FC<{ node: CommandNode, depth: number }> = ({ node, depth }) => {
   return (
     <div className="space-y-4">
-      <div className={`p-4 border transition-all font-mono ${
-        node.status === 'active' ? 'border-[#00ff41]/30 bg-[#111]' :
-        node.status === 'degraded' ? 'border-[#ffbf00]/40 bg-[#ffbf00]/5' : 'border-[#ff0040]/40 bg-[#ff0040]/5'
-      }`}
+      <div className={`p-4 border transition-all font-mono ${ node.status === 'active' ? 'border-hairline/30 bg-canvas-card' : node.status === 'degraded' ? 'border-hairline/40 bg-accent-sunset/5' : 'border-hostile/40 bg-hostile/5' }`}
       style={{ marginLeft: `${depth * 20}px` }}>
         <div className="flex justify-between items-start">
           <div>
-            <div className="text-[10px] text-white/30 uppercase font-black leading-none">{node.role}</div>
-            <div className="text-lg font-black text-white italic tracking-tighter uppercase mt-1">{node.name}</div>
+            <div className="text-[10px] text-body-mid uppercase font-normal leading-none">{node.role}</div>
+            <div className="text-lg font-normal text-ink italic tracking-tighter uppercase mt-1">{node.name}</div>
           </div>
-          <div className={`text-[9px] font-black px-1.5 py-0.5 border ${
-            node.status === 'active' ? 'text-[#00ff41] border-[#00ff41]/30' :
-            node.status === 'degraded' ? 'text-[#ffbf00] border-[#ffbf00]/30' : 'text-[#ff0040] border-[#ff0040]/30'
-          }`}>
+          <div className={`text-[9px] font-normal px-1.5 py-0.5 border ${ node.status === 'active' ? 'text-accent-breeze border-hairline/30' : node.status === 'degraded' ? 'text-accent-sunset border-hairline/30' : 'text-hostile border-hostile/30' }`}>
             {node.status.toUpperCase()}
           </div>
         </div>
@@ -88,16 +82,16 @@ const C2Hierarchy: React.FC = () => {
 
   return (
     <div className="font-mono text-sm uppercase space-y-8">
-      {loading && <div className="text-[#00ff41] animate-pulse text-[10px]">SYNCING_C2_HIERARCHY...</div>}
-      {error && <div className="text-[#ff0040] text-[10px]">C2_INTEL_FAILURE: {error}</div>}
+      {loading && <div className="text-accent-breeze animate-pulse text-[10px]">SYNCING_C2_HIERARCHY...</div>}
+      {error && <div className="text-hostile text-[10px]">C2_INTEL_FAILURE: {error}</div>}
 
-      <div className="flex justify-between items-center border-b border-white/5 pb-4">
+      <div className="flex justify-between items-center border-b border-hairline pb-4">
         <div>
-          <h3 className="text-xl font-black text-white italic tracking-tighter leading-none">Command Structure</h3>
-          <p className="text-[10px] text-white/30 mt-1">Classified Hierarchy // Real-Time Node Connectivity Status</p>
+          <h3 className="text-xl font-normal text-ink italic tracking-tighter leading-none">Command Structure</h3>
+          <p className="text-[10px] text-body-mid mt-1">Classified Hierarchy // Real-Time Node Connectivity Status</p>
         </div>
         <div className="text-right">
-          <div className="text-[9px] text-[#00ff41] font-bold animate-pulse">ENCRYPTION: AES-256 ACTIVE</div>
+          <div className="text-[9px] text-accent-breeze font-normal animate-pulse">ENCRYPTION: AES-256 ACTIVE</div>
         </div>
       </div>
 
@@ -107,25 +101,25 @@ const C2Hierarchy: React.FC = () => {
         </div>
 
         <div className="space-y-6">
-          <section className="p-6 border border-white/10 bg-[#0d0f15] relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-4 text-6xl font-black text-white/5 pointer-events-none select-none italic">LOG</div>
-            <h4 className="text-xs font-bold text-white mb-4 tracking-widest leading-none">C2 Integrity Log</h4>
+          <section className="p-6 border border-hairline bg-canvas relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 text-6xl font-normal text-ink/5 pointer-events-none select-none italic">LOG</div>
+            <h4 className="text-xs font-normal text-ink mb-4 tracking-caption-mono-sm leading-none">C2 Integrity Log</h4>
             <div className="space-y-3">
               {logs.map((log, i) => (
                 <div key={i} className="flex gap-4 text-[10px] items-start">
-                  <span className="text-white/30">{log.time}</span>
-                  <span className={log.status === 'warning' ? 'text-[#ffbf00]' : 'text-[#00ff41]'}>▶ {log.event}</span>
+                  <span className="text-body-mid">{log.time}</span>
+                  <span className={log.status === 'warning' ? 'text-accent-sunset' : 'text-accent-breeze'}>▶ {log.event}</span>
                 </div>
               ))}
-              {logs.length === 0 && <div className="text-white/20 italic text-[10px]">No active events recorded.</div>}
+              {logs.length === 0 && <div className="text-ink/20 italic text-[10px]">No active events recorded.</div>}
             </div>
           </section>
 
-          <section className={`p-6 border bg-opacity-5 ${cog.protocol === 'Standby' ? 'border-[#ffbf00]/30 bg-[#ffbf00]' : 'border-[#ff0040]/30 bg-[#ff0040]'}`}>
-            <h4 className={`text-xs font-bold mb-3 leading-none ${cog.protocol === 'Standby' ? 'text-[#ffbf00]' : 'text-[#ff0040]'}`}>
+          <section className={`p-6 border bg-opacity-5 ${cog.protocol === 'Standby' ? 'border-hairline/30 bg-accent-sunset' : 'border-hostile/30 bg-hostile'}`}>
+            <h4 className={`text-xs font-normal mb-3 leading-none ${cog.protocol === 'Standby' ? 'text-accent-sunset' : 'text-hostile'}`}>
               Continuity of Government (COG): {cog.protocol}
             </h4>
-            <p className={`text-[10px] leading-relaxed italic normal-case ${cog.protocol === 'Standby' ? 'text-[#ffbf00]/70' : 'text-[#ff0040]/70'}`}>
+            <p className={`text-[10px] leading-relaxed italic normal-case ${cog.protocol === 'Standby' ? 'text-accent-sunset/70' : 'text-hostile/70'}`}>
               {cog.description}
             </p>
           </section>

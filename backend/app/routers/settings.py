@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import httpx
 from fastapi import APIRouter
 
@@ -9,6 +11,13 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 
 _RECOGNISED_PROVIDERS = frozenset({"ollama", "anthropic", "openai", "gemini"})
 _PING_TIMEOUT = 5.0
+
+
+def _effective_api_key(provider: str, api_key: str) -> str:
+    """Gemini keys live in GEMINI_API_KEY; litellm reads that env var directly."""
+    if provider == "gemini":
+        return (os.getenv("GEMINI_API_KEY") or "").strip() or api_key
+    return api_key
 
 
 def check_provider_reachable(
@@ -73,13 +82,14 @@ def check_provider_reachable(
 
 @router.get("/llm")
 def get_llm_settings():
+    api_key = _effective_api_key(settings.llm_provider, settings.llm_api_key)
     reachable, reachable_error = check_provider_reachable(
         settings.llm_provider,
         settings.llm_model,
-        settings.llm_api_key,
+        api_key,
         settings.llm_base_url,
     )
-    api_key_set = bool(settings.llm_api_key)
+    api_key_set = bool(api_key)
     needs_key = settings.llm_provider != "ollama"
     engine_ready = reachable and (not needs_key or api_key_set)
     return {

@@ -30,21 +30,21 @@ export default function WMDPage() {
   return (
     <PageWrapper title="WMD PROLIFERATION" subtitle="NUCLEAR, CHEMICAL & BIOLOGICAL WEAPONS TRACKER">
       {/* Flagship states */}
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 tracking-widest">MONITORING PROLIFERATION NETWORKS...</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 tracking-caption-mono-sm">MONITORING PROLIFERATION NETWORKS...</div>}
       {error && (
-        <div className="hud-panel p-5 border border-hud-red/30 mb-6 flex items-center justify-between">
-          <div className="text-sm text-hud-red">PROLIFERATION FEED FAULT: {error}. Using seed.</div>
-          <button onClick={refetch} className="text-xs px-3 py-1 border border-hud-red/40 rounded tracking-widest hover:bg-hud-red/10">RETRY</button>
+        <div className="hud-panel p-5 border border-hostile/30 mb-6 flex items-center justify-between">
+          <div className="text-sm text-hostile">PROLIFERATION FEED FAULT: {error}. Using seed.</div>
+          <button onClick={refetch} className="text-xs px-3 py-1 border border-hostile/40 rounded tracking-caption-mono-sm hover:bg-hostile/10">RETRY</button>
         </div>
       )}
 
       {/* sdd-2: War Room integration callout */}
       <div className="max-w-7xl mx-auto mb-6">
-        <div className="hud-panel p-4 border border-[#c9983a]/30 text-sm flex items-center justify-between">
+        <div className="hud-panel p-4 border border-hairline text-sm flex items-center justify-between">
           <div>
-            <span className="text-[#c9983a] font-semibold">Proliferation data available for simulation seeding.</span> Launch War Room with WMD context.
+            <span className="text-accent-sunset font-normal">Proliferation data available for simulation seeding.</span> Launch War Room with WMD context.
           </div>
-          <Link href="/war-room?prompt=WMD proliferation scenario: Model escalation risk and international response if a non-state actor acquires tactical nuclear material from one of the tracked programs." className="text-xs px-4 py-2 border border-[#c9983a]/60 rounded-full text-[#c9983a] hover:bg-[#c9983a]/10">LAUNCH WITH WMD CONTEXT</Link>
+          <Link href="/war-room?prompt=WMD proliferation scenario: Model escalation risk and international response if a non-state actor acquires tactical nuclear material from one of the tracked programs." className="text-xs px-4 py-2 border border-white/25 rounded-full text-accent-sunset hover:bg-canvas-soft">LAUNCH WITH WMD CONTEXT</Link>
         </div>
       </div>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
@@ -53,9 +53,9 @@ export default function WMDPage() {
             { label: 'PROGRAMS TRACKED', value: PROGRAMS.length, color: HUD.red },
             { label: 'CRITICAL THREATS', value: PROGRAMS.filter((p) => p.threat_level === 'critical').length, color: HUD.amber },
           ].map((s) => (
-            <div key={s.label} className="hud-panel p-6 border border-white/10 text-center text-gray-400">
-               <div className="text-[10px] tracking-widest uppercase mb-2">{s.label}</div>
-               <div className="text-3xl font-bold font-mono" style={{ color: s.color }}>{s.value}</div>
+            <div key={s.label} className="hud-panel p-6 border border-hairline text-center text-body">
+               <div className="text-[10px] tracking-caption-mono-sm uppercase mb-2">{s.label}</div>
+               <div className="text-3xl font-normal font-mono" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>
@@ -67,38 +67,38 @@ export default function WMDPage() {
             return (
               <div key={prog.country} 
                    onClick={() => setSelectedProgram(isSelected ? null : prog)} 
-                   className="bg-[#111] border border-white/5 rounded-lg p-5 cursor-pointer hover:border-white/20 transition-all shadow-xl"
+                   className="bg-canvas-card border border-hairline rounded-sm p-5 cursor-pointer hover:border-white/20 transition-all"
                    style={{ borderLeft: `4px solid ${color}` }}>
                 <div className="flex justify-between items-center mb-3">
-                  <span className="text-white font-bold text-lg">{FLAG[prog.country]} {prog.country}</span>
-                  <span className="text-[10px] px-2 py-1 bg-black/40 border rounded font-black tracking-tighter" style={{ color, borderColor: color + '44' }}>
+                  <span className="text-ink font-normal text-lg">{FLAG[prog.country]} {prog.country}</span>
+                  <span className="text-[10px] px-2 py-1 bg-canvas-soft/40 border rounded font-normal tracking-tighter" style={{ color, borderColor: color + '44' }}>
                     THREAT: {prog.threat_level.toUpperCase()}
                   </span>
                 </div>
-                <p className="text-gray-400 text-xs leading-relaxed max-w-2xl">{prog.description}</p>
+                <p className="text-body text-xs leading-relaxed max-w-2xl">{prog.description}</p>
                 
                 {isSelected && (
-                  <div className="mt-8 pt-6 border-t border-white/5 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <div className="mt-8 pt-6 border-t border-hairline animate-in fade-in slide-in-from-top-2 duration-300">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-hud-red font-black tracking-widest uppercase">☢ Nuclear Posture</h4>
-                         <p className="text-[11px] text-gray-300 leading-relaxed font-mono">{prog.nuclear_status}</p>
+                         <h4 className="text-[9px] text-hostile font-normal tracking-caption-mono-sm uppercase">☢ Nuclear Posture</h4>
+                         <p className="text-[11px] text-body leading-relaxed font-mono">{prog.nuclear_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-hud-amber font-black tracking-widest uppercase">☣ Chemical Agents</h4>
-                         <p className="text-[11px] text-gray-300 leading-relaxed font-mono">{prog.chemical_status}</p>
+                         <h4 className="text-[9px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase">☣ Chemical Agents</h4>
+                         <p className="text-[11px] text-body leading-relaxed font-mono">{prog.chemical_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-hud-green font-black tracking-widest uppercase">🧬 Bio-Capability</h4>
-                         <p className="text-[11px] text-gray-300 leading-relaxed font-mono">{prog.biological_status}</p>
+                         <h4 className="text-[9px] text-ink font-normal tracking-caption-mono-sm uppercase">🧬 Bio-Capability</h4>
+                         <p className="text-[11px] text-body leading-relaxed font-mono">{prog.biological_status}</p>
                        </div>
                     </div>
                     
                     <div className="mt-8">
-                      <h4 className="text-[9px] text-gray-500 font-black tracking-widest uppercase mb-3">Treaty Compliance Network</h4>
+                      <h4 className="text-[9px] text-body-mid font-normal tracking-caption-mono-sm uppercase mb-3">Treaty Compliance Network</h4>
                       <div className="flex flex-wrap gap-2">
                         {prog.treaty_compliance.map((t) => (
-                          <span key={t} className="px-2 py-1 bg-[#aa66ff]/5 border border-[#aa66ff]/20 text-[#aa66ff] text-[9px] font-bold rounded uppercase">
+                          <span key={t} className="px-2 py-1 bg-accent-dusk/5 border border-hairline/20 text-accent-dusk text-[9px] font-normal rounded uppercase">
                             {t}
                           </span>
                         ))}

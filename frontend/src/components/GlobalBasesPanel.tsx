@@ -23,12 +23,12 @@ interface Props {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  air_base: "text-blue-400 border-blue-900 bg-blue-950/20",
-  naval_base: "text-cyan-400 border-cyan-900 bg-cyan-950/20",
-  army_base: "text-green-400 border-green-900 bg-green-950/20",
+  air_base: "text-accent-breeze border-blue-900 bg-canvas-soft/20",
+  naval_base: "text-accent-breeze border-cyan-900 bg-cyan-950/20",
+  army_base: "text-accent-breeze border-hairline bg-canvas-soft",
   joint: "text-purple-400 border-purple-900 bg-purple-950/20",
-  missile: "text-red-400 border-red-900 bg-red-950/20",
-  space: "text-amber-400 border-amber-900 bg-amber-950/20",
+  missile: "text-hostile border-red-900 bg-canvas-soft",
+  space: "text-accent-sunset-soft border-amber-900 bg-canvas-soft",
   cyber: "text-emerald-400 border-emerald-900 bg-emerald-950/20"
 };
 
@@ -61,9 +61,9 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
   }, [filteredBases, groupByCountry, limit]);
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl relative">
+    <div className="flex flex-col h-full w-full bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden relative">
       {/* Stats Bar */}
-      <div className="grid grid-cols-4 divide-x divide-slate-800 bg-slate-900/50 border-b border-slate-800">
+      <div className="grid grid-cols-4 divide-x divide-hairline bg-canvas-soft border-b border-hairline">
          <StatItem label="Total Bases" value={bases.length.toString()} />
          <StatItem label="Active Search" value={filteredBases.length.toString()} />
          <StatItem label="Filtered Force" value={`${(filteredBases.reduce((a, b) => a + b.personnel, 0) / 1000).toFixed(1)}k`} />
@@ -71,11 +71,11 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
       </div>
 
       {/* Filter Controls */}
-      <div className="p-4 bg-slate-900/10 border-b border-slate-800/50 flex flex-wrap items-center gap-4 shrink-0">
+      <div className="p-4 bg-canvas-card/10 border-b border-hairline/50 flex flex-wrap items-center gap-4 shrink-0">
          <select 
            value={filter.type} 
            onChange={(e) => setFilter(f => ({ ...f, type: e.target.value }))}
-           className="bg-slate-950 border border-slate-800 text-[10px] uppercase font-bold text-slate-400 px-2 py-1 rounded"
+           className="bg-slate-950 border border-hairline text-[10px] uppercase font-normal text-body px-2 py-1 rounded"
          >
            <option value="all">ALL TYPES</option>
            {types.map(t => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
@@ -84,7 +84,7 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
          <select 
            value={filter.country} 
            onChange={(e) => setFilter(f => ({ ...f, country: e.target.value }))}
-           className="bg-slate-950 border border-slate-800 text-[10px] uppercase font-bold text-slate-400 px-2 py-1 rounded"
+           className="bg-slate-950 border border-hairline text-[10px] uppercase font-normal text-body px-2 py-1 rounded"
          >
            <option value="all">ALL COUNTRIES</option>
            {countries.map(c => <option key={c} value={c}>{c}</option>)}
@@ -95,14 +95,14 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
            placeholder="SEARCH INSTALLATIONS..." 
            value={filter.search}
            onChange={(e) => setFilter(f => ({ ...f, search: e.target.value }))}
-           className="bg-slate-950 border border-slate-800 text-[10px] px-3 py-1 rounded outline-none focus:border-cyan-500 flex-1 min-w-[200px]"
+           className="bg-slate-950 border border-hairline text-[10px] px-3 py-1 rounded outline-none focus:border-accent-breeze flex-1 min-w-[200px]"
          />
 
          <div className="flex items-center gap-2">
-            <span className="text-[9px] font-bold text-slate-600 uppercase">Group By Country</span>
+            <span className="text-[9px] font-normal text-body-mid uppercase">Group By Country</span>
             <button 
               onClick={() => setGroupByCountry(!groupByCountry)}
-              className={`w-10 h-5 rounded-full border border-slate-700 relative transition-colors ${groupByCountry ? 'bg-cyan-900/50' : 'bg-slate-900'}`}
+              className={`w-10 h-5 rounded-full border border-hairline relative transition-colors ${groupByCountry ? 'bg-canvas-soft/50' : 'bg-canvas-card'}`}
             >
                <div className={`absolute top-1 w-2.5 h-2.5 rounded-full transition-all ${groupByCountry ? 'right-1 bg-cyan-400' : 'left-1 bg-slate-600'}`} />
             </button>
@@ -114,9 +114,9 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
          {Object.entries(groupedData).map(([group, list]) => (
            <div key={group} className="space-y-4">
               <div className="flex items-center gap-4">
-                 <h3 className="text-[10px] font-black italic text-slate-600 uppercase tracking-[0.2em]">{group}</h3>
+                 <h3 className="text-[10px] font-normal italic text-body-mid uppercase tracking-caption-mono-sm">{group}</h3>
                  <div className="flex-1 h-[1px] bg-slate-800/50" />
-                 <span className="text-[9px] text-slate-700 font-bold">{list.length} SITES</span>
+                 <span className="text-[9px] text-slate-700 font-normal">{list.length} SITES</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  {list.map((base, i) => (
@@ -130,7 +130,7 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
            <div className="flex justify-center pt-8 pb-4">
               <button 
                 onClick={() => setLimit(l => l + 20)}
-                className="px-8 py-2 bg-slate-900 border border-slate-800 hover:border-cyan-700 text-[10px] font-black tracking-widest text-slate-400 hover:text-cyan-400 transition-all rounded"
+                className="px-8 py-2 bg-canvas-card border border-hairline hover:border-cyan-700 text-[10px] font-normal tracking-caption-mono-sm text-body hover:text-accent-breeze transition-all rounded"
               >
                 FETCH NEXT RECORD SET ↴
               </button>
@@ -140,7 +140,7 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
          {filteredBases.length === 0 && (
            <div className="h-64 flex flex-col items-center justify-center opacity-20">
               <div className="w-12 h-[1px] bg-slate-500 mb-4" />
-              <span className="text-[10px] uppercase font-bold tracking-widest">No matching installations found</span>
+              <span className="text-[10px] uppercase font-normal tracking-caption-mono-sm">No matching installations found</span>
            </div>
          )}
       </div>
@@ -149,37 +149,37 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
 };
 
 const BaseCard: React.FC<{ base: MilitaryBase }> = ({ base }) => (
-  <div className="p-4 bg-slate-900/20 border border-slate-800 rounded group hover:border-slate-600 transition-all cursor-default">
+  <div className="p-4 bg-canvas-card/20 border border-hairline rounded group hover:border-hairline transition-all cursor-default">
      <div className="flex justify-between items-start mb-3">
         <div>
-           <h4 className="text-sm font-black text-white uppercase group-hover:text-cyan-400 transition-colors">{base.name}</h4>
+           <h4 className="text-sm font-normal text-ink uppercase group-hover:text-accent-breeze transition-colors">{base.name}</h4>
            <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-[10px] font-bold text-slate-500">{base.country_code}</span>
-              <span className={`text-[8px] px-1.5 py-0.5 rounded border uppercase font-black ${TYPE_COLORS[base.type]}`}>
+              <span className="text-[10px] font-normal text-body-mid">{base.country_code}</span>
+              <span className={`text-[8px] px-1.5 py-0.5 rounded border uppercase font-normal ${TYPE_COLORS[base.type]}`}>
                  {base.type.replace('_', ' ')}
               </span>
            </div>
         </div>
         <div className="text-right">
-           <span className={`text-[8px] font-bold uppercase ${base.status === 'expanding' ? 'text-cyan-500' : base.status === 'reduced' ? 'text-amber-500' : 'text-slate-600'}`}>
+           <span className={`text-[8px] font-normal uppercase ${base.status === 'expanding' ? 'text-accent-breeze' : base.status === 'reduced' ? 'text-accent-sunset' : 'text-body-mid'}`}>
               {base.status}
            </span>
-           <div className="text-[10px] font-black text-slate-400 mt-0.5">{(base.personnel/1000).toFixed(1)}k PRS</div>
+           <div className="text-[10px] font-normal text-body mt-0.5">{(base.personnel/1000).toFixed(1)}k PRS</div>
         </div>
      </div>
      
-     <p className="text-[10px] text-slate-500 leading-relaxed line-clamp-2 mb-4 italic">
+     <p className="text-[10px] text-body-mid leading-relaxed line-clamp-2 mb-4 italic">
         {base.strategic_role}
      </p>
 
-     <div className="grid grid-cols-2 gap-2 border-t border-slate-800/50 pt-3">
+     <div className="grid grid-cols-2 gap-2 border-t border-hairline/50 pt-3">
         <div className="flex flex-col">
-           <span className="text-[8px] text-slate-700 font-bold uppercase">Primary Branch</span>
-           <span className="text-[9px] text-slate-400 truncate">{base.branch}</span>
+           <span className="text-[8px] text-slate-700 font-normal uppercase">Primary Branch</span>
+           <span className="text-[9px] text-body truncate">{base.branch}</span>
         </div>
         <div className="flex flex-col text-right">
-           <span className="text-[8px] text-slate-700 font-bold uppercase">Coordinates</span>
-           <span className="text-[9px] text-slate-400 font-mono tracking-tighter">
+           <span className="text-[8px] text-slate-700 font-normal uppercase">Coordinates</span>
+           <span className="text-[9px] text-body font-mono tracking-tighter">
               {base.lat.toFixed(2)}, {base.lng.toFixed(2)}
            </span>
         </div>
@@ -189,7 +189,7 @@ const BaseCard: React.FC<{ base: MilitaryBase }> = ({ base }) => (
 
 const StatItem: React.FC<{ label: string, value: string }> = ({ label, value }) => (
   <div className="p-3 flex flex-col">
-     <span className="text-[9px] text-slate-600 font-bold uppercase tracking-tighter">{label}</span>
-     <span className="text-xl font-black text-white italic tracking-tighter leading-none">{value}</span>
+     <span className="text-[9px] text-body-mid font-normal uppercase tracking-tighter">{label}</span>
+     <span className="text-xl font-normal text-ink italic tracking-tighter leading-none">{value}</span>
   </div>
 );

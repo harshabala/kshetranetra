@@ -3,6 +3,14 @@ from unittest.mock import patch
 import httpx
 
 
+def test_get_llm_settings_public_without_auth(client):
+    resp = client.get("/api/settings/llm")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert "provider" in body
+    assert "engine_ready" in body
+
+
 def test_get_llm_settings_returns_config(client, auth_headers):
     resp = client.get("/api/settings/llm", headers=auth_headers)
     assert resp.status_code == 200
@@ -49,6 +57,14 @@ def test_get_llm_settings_unreachable_with_error(mock_ping, client, auth_headers
     assert body["reachable"] is False
     assert "connection refused" in body["reachable_error"]
     mock_ping.assert_called_once()
+
+
+def test_effective_api_key_reads_gemini_env(monkeypatch):
+    from app.routers.settings import _effective_api_key
+
+    monkeypatch.setenv("GEMINI_API_KEY", "gemini-test-key")
+    assert _effective_api_key("gemini", "") == "gemini-test-key"
+    assert _effective_api_key("openai", "sk-openai") == "sk-openai"
 
 
 def test_check_provider_reachable_recognises_gemini():

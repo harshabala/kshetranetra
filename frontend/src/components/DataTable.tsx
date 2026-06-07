@@ -63,18 +63,18 @@ export default function DataTable({
   };
 
   return (
-    <div className="w-full bg-[#111] border border-white/10 rounded overflow-hidden font-mono uppercase">
+    <div className="w-full bg-canvas-card border border-hairline rounded overflow-hidden font-mono uppercase">
       {/* Search Header */}
       {searchable && (
-        <div className="p-4 border-b border-white/10 flex justify-between items-center">
+        <div className="p-4 border-b border-hairline flex justify-between items-center">
           <input
             type="text"
             placeholder="FILTER DATA..."
-            className="bg-black/40 border border-white/20 px-3 py-1.5 text-xs text-[#00ff41] focus:outline-none focus:border-[#00ff41]/50 w-full max-w-xs"
+            className="bg-canvas-soft/40 border border-white/20 px-3 py-1.5 text-xs text-accent-breeze focus:outline-none focus:border-hairline/50 w-full max-w-xs"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <div className="text-[10px] text-gray-500 font-bold ml-4">
+          <div className="text-[10px] text-body-mid font-normal ml-4">
             ENTRIES: {filteredData.length}
           </div>
         </div>
@@ -83,13 +83,13 @@ export default function DataTable({
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-[11px]">
-          <thead className="bg-white/5 border-b border-white/10">
+          <thead className="bg-white/5 border-b border-hairline">
             <tr>
               {columns.map((col) => (
                 <th 
                   key={col.key}
                   onClick={() => col.sortable && handleSort(col.key)}
-                  className={`px-4 py-3 font-black tracking-tighter cursor-pointer select-none transition-colors hover:bg-white/5 ${col.sortable ? 'group' : ''}`}
+                  className={`px-4 py-3 font-normal tracking-tighter cursor-pointer select-none transition-colors hover:bg-canvas-soft ${col.sortable ? 'group' : ''}`}
                 >
                   <div className="flex items-center gap-2">
                     {col.label}
@@ -116,7 +116,7 @@ export default function DataTable({
               ))
             ) : (
               <tr>
-                <td colSpan={columns.length} className="px-4 py-12 text-center text-gray-600 italic">
+                <td colSpan={columns.length} className="px-4 py-12 text-center text-body-mid italic">
                   NO MATCHING RECORDS FOUND
                 </td>
               </tr>
@@ -127,22 +127,22 @@ export default function DataTable({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="p-4 border-t border-white/10 flex justify-between items-center bg-black/20">
-          <div className="text-[10px] text-gray-600">
+        <div className="p-4 border-t border-hairline flex justify-between items-center bg-canvas-soft/20">
+          <div className="text-[10px] text-body-mid">
             PAGE {currentPage} OF {totalPages}
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-1 border border-white/10 text-[9px] hover:bg-white/5 disabled:opacity-30"
+              className="px-3 py-1 border border-hairline text-[9px] hover:bg-canvas-soft disabled:opacity-30"
             >
               PREVIOUS
             </button>
             <button
               onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
               disabled={currentPage === totalPages}
-              className="px-3 py-1 border border-white/10 text-[9px] hover:bg-white/5 disabled:opacity-30"
+              className="px-3 py-1 border border-hairline text-[9px] hover:bg-canvas-soft disabled:opacity-30"
             >
               NEXT
             </button>

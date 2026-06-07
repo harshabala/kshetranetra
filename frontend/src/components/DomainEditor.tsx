@@ -221,10 +221,10 @@ export default function DomainEditor({
     <div className="w-full">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="font-mono text-sm font-black uppercase tracking-widest text-[#00ff41]">
+          <h2 className="font-mono text-sm font-normal uppercase tracking-caption-mono-sm text-accent-breeze">
             {domain} Domain
           </h2>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-body-mid">
             API: {apiPath} · {rows.length} records
           </p>
         </div>
@@ -237,33 +237,33 @@ export default function DomainEditor({
               setAddForm(emptyForm(columns));
             }}
             disabled={saving}
-            className="border border-[#00ff41]/40 bg-[#00ff41]/10 px-4 py-2 font-mono text-[10px] font-black uppercase tracking-widest text-[#00ff41] transition-all hover:bg-[#00ff41]/20 disabled:opacity-50"
+            className="border border-hairline/40 bg-accent-breeze/10 px-4 py-2 font-mono text-[10px] font-normal uppercase tracking-caption-mono-sm text-accent-breeze transition-all hover:bg-accent-breeze/20 disabled:opacity-50"
           >
             {showAddForm ? 'Cancel Add' : 'Add New'}
           </button>
         )}
       </div>
 
-      <div className="overflow-hidden rounded border border-white/10 bg-[#0d0f15] font-mono uppercase">
+      <div className="overflow-hidden rounded border border-hairline bg-canvas font-mono uppercase">
         {loading ? (
-          <div className="px-4 py-12 text-center text-[11px] tracking-widest text-[#00ff41] animate-pulse">
+          <div className="px-4 py-12 text-center text-[11px] tracking-caption-mono-sm text-accent-breeze animate-pulse">
             LOADING DOMAIN DATA...
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[11px]">
-              <thead className="border-b border-white/10 bg-black/60">
+              <thead className="border-b border-hairline bg-canvas-soft/60">
                 <tr>
                   {columns.map((col) => (
                     <th
                       key={col.key}
-                      className="px-4 py-3 font-black tracking-tighter text-[#00ff41]"
+                      className="px-4 py-3 font-normal tracking-tighter text-accent-breeze"
                     >
                       {col.label}
                     </th>
                   ))}
                   {!readOnly && (
-                    <th className="px-4 py-3 text-right font-black tracking-tighter text-[#00ff41]">
+                    <th className="px-4 py-3 text-right font-normal tracking-tighter text-accent-breeze">
                       Actions
                     </th>
                   )}
@@ -271,7 +271,7 @@ export default function DomainEditor({
               </thead>
               <tbody className="divide-y divide-white/5">
                 {showAddForm && !readOnly && (
-                  <tr className="bg-[#00ff41]/5">
+                  <tr className="bg-accent-breeze/5">
                     {columns.map((col) => (
                       <td key={col.key} className="px-4 py-3 align-top">
                         {col.editable ? (
@@ -281,10 +281,10 @@ export default function DomainEditor({
                               setAddForm((prev) => ({ ...prev, [col.key]: e.target.value }))
                             }
                             placeholder={col.label}
-                            className="w-full min-w-[120px] border border-white/20 bg-black/60 px-2 py-1.5 text-[10px] normal-case text-white focus:border-[#00ff41]/50 focus:outline-none"
+                            className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[10px] normal-case text-ink focus:border-hairline/50 focus:outline-none"
                           />
                         ) : (
-                          <span className="text-gray-600">—</span>
+                          <span className="text-body-mid">—</span>
                         )}
                       </td>
                     ))}
@@ -293,7 +293,7 @@ export default function DomainEditor({
                         type="button"
                         onClick={handleCreate}
                         disabled={saving}
-                        className="border border-[#00ff41]/30 px-3 py-1 text-[9px] font-black text-[#00ff41] hover:bg-[#00ff41]/10 disabled:opacity-50"
+                        className="border border-hairline/30 px-3 py-1 text-[9px] font-normal text-accent-breeze hover:bg-accent-breeze/10 disabled:opacity-50"
                       >
                         Save
                       </button>
@@ -309,14 +309,14 @@ export default function DomainEditor({
                     return (
                       <tr key={rowId} className="transition-colors hover:bg-white/[0.02]">
                         {columns.map((col) => (
-                          <td key={col.key} className="px-4 py-3 align-top normal-case text-gray-300">
+                          <td key={col.key} className="px-4 py-3 align-top normal-case text-body">
                             {isEditing && col.editable ? (
                               <input
                                 value={editForm[col.key] ?? ''}
                                 onChange={(e) =>
                                   setEditForm((prev) => ({ ...prev, [col.key]: e.target.value }))
                                 }
-                                className="w-full min-w-[120px] border border-white/20 bg-black/60 px-2 py-1.5 text-[10px] text-white focus:border-[#00ff41]/50 focus:outline-none"
+                                className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[10px] text-ink focus:border-hairline/50 focus:outline-none"
                               />
                             ) : (
                               <span className="break-all">{formatCellValue(row[col.key])}</span>
@@ -331,7 +331,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={() => handleSaveEdit(row)}
                                   disabled={saving}
-                                  className="text-[9px] font-black text-[#00ff41] hover:underline disabled:opacity-50"
+                                  className="text-[9px] font-normal text-accent-breeze hover:underline disabled:opacity-50"
                                 >
                                   Save
                                 </button>
@@ -339,7 +339,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={handleCancelEdit}
                                   disabled={saving}
-                                  className="text-[9px] font-black text-gray-500 hover:underline disabled:opacity-50"
+                                  className="text-[9px] font-normal text-body-mid hover:underline disabled:opacity-50"
                                 >
                                   Cancel
                                 </button>
@@ -350,7 +350,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={() => handleStartEdit(row)}
                                   disabled={saving}
-                                  className="text-[9px] font-black text-[#00e5ff] hover:underline disabled:opacity-50"
+                                  className="text-[9px] font-normal text-accent-breeze hover:underline disabled:opacity-50"
                                 >
                                   Edit
                                 </button>
@@ -358,7 +358,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={() => handleDelete(row)}
                                   disabled={saving}
-                                  className="text-[9px] font-black text-[#ff0040] hover:underline disabled:opacity-50"
+                                  className="text-[9px] font-normal text-hostile hover:underline disabled:opacity-50"
                                 >
                                   Delete
                                 </button>
@@ -373,7 +373,7 @@ export default function DomainEditor({
                   <tr>
                     <td
                       colSpan={columns.length + (readOnly ? 0 : 1)}
-                      className="px-4 py-12 text-center italic text-gray-600"
+                      className="px-4 py-12 text-center italic text-body-mid"
                     >
                       NO RECORDS FOUND
                     </td>

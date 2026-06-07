@@ -44,45 +44,45 @@ export default function NuclearForcesPage() {
       {/* Elevated HUD loading / error / empty states */}
       {loading && <LoadingFallback label="GLOBAL ARSENAL MATRIX" />}
       {error && (
-        <div className="hud-panel p-5 border border-hud-red/30 mb-6 flex items-center justify-between">
-          <div className="text-sm text-hud-red">FORCES FEED FAULT: {error}. Using authoritative fallback seed.</div>
-          <button onClick={refetch} className="text-xs px-3 py-1 border border-hud-red/40 rounded tracking-widest hover:bg-hud-red/10">REFETCH</button>
+        <div className="hud-panel p-5 border border-hostile/30 mb-6 flex items-center justify-between">
+          <div className="text-sm text-hostile">FORCES FEED FAULT: {error}. Using authoritative fallback seed.</div>
+          <button onClick={refetch} className="text-xs px-3 py-1 border border-hostile/40 rounded tracking-caption-mono-sm hover:bg-hostile/10">REFETCH</button>
         </div>
       )}
       {!loading && !hasData && (
-        <div className="hud-panel p-8 text-center text-white/60 mb-6">No force data. Seed healthy — check backend nuclear router.</div>
+        <div className="hud-panel p-8 text-center text-ink/60 mb-6">No force data. Seed healthy — check backend nuclear router.</div>
       )}
 
       <div className="max-w-7xl mx-auto space-y-6 pb-12">
         <NuclearForces arsenals={ARSENALS} />
 
         {/* sdd-2: Premium flagship integration with the Live War Room hero flow */}
-        <div className="hud-panel p-7 border border-[#c9983a]/30 mt-10">
-          <div className="hud-kicker text-[#c9983a] tracking-[2px] mb-1">LIVE SIMULATION FEED — NUCLEAR POSTURE</div>
-          <div className="text-xl font-semibold tracking-tight text-white mb-3">Feed Current Arsenals into the War Room</div>
-          <p className="text-sm text-white/70 max-w-3xl mb-5">
+        <div className="hud-panel p-7 border border-hairline mt-10">
+          <div className="hud-kicker text-accent-sunset tracking-[2px] mb-1">LIVE SIMULATION FEED — NUCLEAR POSTURE</div>
+          <div className="text-xl font-normal tracking-tight text-ink mb-3">Feed Current Arsenals into the War Room</div>
+          <p className="text-sm text-ink/70 max-w-3xl mb-5">
             These authoritative SIPRI + national declaration numbers (triad counts, doctrine, modernization) are directly injected as the starting world_state for the LLM simulation engine.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <Link 
               href="/war-room?prompt=Global nuclear forces status: model deterrence stability and second-strike outcomes between the two largest arsenals under current deployed numbers, policies, and alert conditions using live seed data." 
-              className="hud-panel p-4 border border-[#c9983a]/40 hover:border-[#c9983a] text-sm transition"
+              className="hud-panel p-4 border border-white/25 hover:border-ink text-sm transition"
             >
-              <div className="text-[#c9983a] text-xs tracking-widest mb-1">PRE-FILLED • P2P STABILITY</div>
-              <div className="font-semibold">Current Global Posture — Live Run</div>
+              <div className="text-accent-sunset text-xs tracking-caption-mono-sm mb-1">PRE-FILLED • P2P STABILITY</div>
+              <div className="font-normal">Current Global Posture — Live Run</div>
             </Link>
             <Link 
               href="/war-room?prompt=What-if: One major nuclear power surges tactical deployed systems 35%. Assess adversary response, escalation ladders, and second-strike survivability with current triad data from seed." 
-              className="hud-panel p-4 border border-white/10 hover:border-white/30 text-sm transition"
+              className="hud-panel p-4 border border-hairline hover:border-white/30 text-sm transition"
             >
-              <div className="text-xs text-white/50 tracking-widest mb-1">PRE-FILLED • WHAT-IF SURGE</div>
-              <div className="font-semibold">Tactical Deployment Surge Scenario</div>
+              <div className="text-xs text-body-mid tracking-caption-mono-sm mb-1">PRE-FILLED • WHAT-IF SURGE</div>
+              <div className="font-normal">Tactical Deployment Surge Scenario</div>
             </Link>
           </div>
 
           <div className="mt-3 text-right">
-            <Link href="/nuclear-c2" className="text-xs text-white/50 hover:text-white tracking-widest">CORRELATE WITH NC2 COMMAND HIERARCHY →</Link>
+            <Link href="/nuclear-c2" className="text-xs text-body-mid hover:text-ink tracking-caption-mono-sm">CORRELATE WITH NC2 COMMAND HIERARCHY →</Link>
           </div>
         </div>
       </div>

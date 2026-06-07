@@ -30,22 +30,22 @@ export default function BasesPage() {
 
   return (
     <PageWrapper title="GLOBAL MILITARY BASES" subtitle="INSTALLATION REGISTRY // FORWARD-DEPLOYMENT HUBS & ASSET TRACKING" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_INSTALLATION_ORBAT...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4 uppercase">RETRIEVING_INSTALLATION_ORBAT...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8">
-        <div className="flex gap-8 bg-slate-900/40 p-6 border border-slate-800 rounded-lg shadow-inner">
+        <div className="flex gap-8 bg-canvas-soft p-6 border border-hairline rounded-sm">
            <div className="flex flex-col">
-              <span className="text-[10px] text-slate-500 uppercase font-black mb-1">Total Force Presence</span>
-              <span className="text-2xl font-black text-cyan-500 italic tracking-tighter">{(totalPersonnel / 1000).toFixed(1)}K</span>
+              <span className="text-[10px] text-body-mid uppercase font-normal mb-1">Total Force Presence</span>
+              <span className="text-2xl font-normal text-accent-breeze italic tracking-tighter">{(totalPersonnel / 1000).toFixed(1)}K</span>
            </div>
            <div className="flex flex-col">
-              <span className="text-[10px] text-slate-500 uppercase font-black mb-1">Active Expansions</span>
-              <span className="text-2xl font-black text-white italic tracking-tighter">{expandingCount} SITES</span>
+              <span className="text-[10px] text-body-mid uppercase font-normal mb-1">Active Expansions</span>
+              <span className="text-2xl font-normal text-ink italic tracking-tighter">{expandingCount} SITES</span>
            </div>
            <div className="flex flex-col">
-              <span className="text-[10px] text-slate-500 uppercase font-black mb-1">Site Count</span>
-              <span className="text-2xl font-black text-hud-green italic tracking-tighter">{bases.length}</span>
+              <span className="text-[10px] text-body-mid uppercase font-normal mb-1">Site Count</span>
+              <span className="text-2xl font-normal text-ink italic tracking-tighter">{bases.length}</span>
            </div>
         </div>
 

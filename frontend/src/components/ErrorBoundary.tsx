@@ -50,22 +50,22 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
       }
 
       return (
-        <div className="flex items-center justify-center rounded border border-kn-hostile/40 bg-black/80 p-6">
+        <div className="flex items-center justify-center rounded border border-kn-hostile/40 bg-canvas/80 p-6">
           <div className="w-full max-w-md">
             <div className="mb-4 flex items-center gap-3">
               <span className="h-2 w-2 rounded-full bg-kn-hostile animate-pulse" />
-              <span className="font-mono text-xs tracking-[0.3em] text-kn-hostile">
+              <span className="font-mono text-xs tracking-caption-mono-sm text-kn-hostile">
                 SYSTEM ERROR
               </span>
               {this.props.label && (
-                <span className="font-mono text-[9px] tracking-[0.2em] text-gray-600">
+                <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
                   // {this.props.label}
                 </span>
               )}
             </div>
 
-            <div className="mb-4 rounded border border-white/5 bg-black/60 p-3">
-              <p className="font-mono text-[11px] leading-5 text-gray-400 break-words">
+            <div className="mb-4 rounded border border-hairline bg-canvas-soft/60 p-3">
+              <p className="font-mono text-[11px] leading-5 text-body break-words">
                 {this.state.error?.message || "An unexpected error occurred."}
               </p>
             </div>
@@ -74,14 +74,14 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
               <button
                 type="button"
                 onClick={this.handleRetry}
-                className="rounded-full border border-kn-info/40 bg-kn-info/10 px-4 py-1.5 font-mono text-[10px] tracking-[0.22em] text-kn-info transition hover:border-kn-info/60 hover:bg-kn-info/20"
+                className="rounded-pill border border-kn-info/40 bg-kn-info/10 px-4 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:bg-kn-info/20"
               >
                 RETRY
               </button>
               <button
                 type="button"
                 onClick={this.handleReport}
-                className="rounded-full border border-white/10 px-4 py-1.5 font-mono text-[10px] tracking-[0.22em] text-gray-500 transition hover:border-white/20 hover:text-gray-300"
+                className="rounded-pill border border-hairline px-4 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-body-mid transition hover:border-white/20 hover:text-body"
               >
                 REPORT
               </button>

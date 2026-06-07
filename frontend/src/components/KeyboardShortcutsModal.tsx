@@ -70,20 +70,20 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
 
   return (
     <div ref={backdropRef} onClick={e => { if (e.target === backdropRef.current) onClose(); }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm font-mono">
-      <div className="bg-[#0A0A0F] border border-[#223041] w-full max-w-xl mx-4 overflow-hidden">
-        <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex items-center justify-between">
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas-soft/60 backdrop-blur-sm font-mono">
+      <div className="bg-canvas border border-hairline w-full max-w-xl mx-4 overflow-hidden">
+        <div className="p-4 bg-canvas-soft border-b border-hairline flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-sm">⌨️</span>
-            <span className="text-xs font-black text-white uppercase tracking-widest">Keyboard Shortcuts</span>
+            <span className="text-xs font-normal text-ink uppercase tracking-caption-mono-sm">Keyboard Shortcuts</span>
           </div>
-          <button onClick={onClose} className="text-slate-600 hover:text-white text-sm">✕</button>
+          <button onClick={onClose} className="text-body-mid hover:text-ink text-sm">✕</button>
         </div>
 
         <div className="p-4 grid grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto">
           {GROUPS.map(group => (
             <div key={group.title}>
-              <span className="text-[7px] font-black text-slate-600 uppercase tracking-[0.3em] block mb-2">{group.title}</span>
+              <span className="text-[7px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-2">{group.title}</span>
               <div className="space-y-1.5">
                 {group.shortcuts.map((sc, i) => (
                   <div key={i} className="flex items-center justify-between gap-2">
@@ -91,13 +91,13 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
                       {sc.keys.map((k, j) => (
                         <React.Fragment key={j}>
                           {j > 0 && <span className="text-[8px] text-slate-700">+</span>}
-                          <kbd className="px-1.5 py-0.5 text-[8px] font-bold text-white bg-slate-800 border border-[#223041] min-w-[22px] text-center">
+                          <kbd className="px-1.5 py-0.5 text-[8px] font-normal text-ink bg-slate-800 border border-hairline min-w-[22px] text-center">
                             {k}
                           </kbd>
                         </React.Fragment>
                       ))}
                     </div>
-                    <span className="text-[8px] text-slate-500">{sc.desc}</span>
+                    <span className="text-[8px] text-body-mid">{sc.desc}</span>
                   </div>
                 ))}
               </div>
@@ -105,8 +105,8 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
           ))}
         </div>
 
-        <div className="p-3 border-t border-slate-800 text-center">
-          <span className="text-[7px] text-slate-700">Press <kbd className="px-1 py-0.5 text-[7px] bg-slate-800 border border-[#223041]">?</kbd> to toggle this modal</span>
+        <div className="p-3 border-t border-hairline text-center">
+          <span className="text-[7px] text-slate-700">Press <kbd className="px-1 py-0.5 text-[7px] bg-slate-800 border border-hairline">?</kbd> to toggle this modal</span>
         </div>
       </div>
     </div>

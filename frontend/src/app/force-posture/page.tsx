@@ -38,15 +38,15 @@ export default function ForcePosturePage() {
 
   return (
     <PageWrapper title="GLOBAL FORCE POSTURE" subtitle="STRATEGIC DISPOSITION // MILITARY COMPOSITION & READINESS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4 uppercase">SYNCHRONIZING_GLOBAL_ORBAT...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4 uppercase">SYNCHRONIZING_GLOBAL_ORBAT...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4 uppercase">INTEL_LINK_FAILURE: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-12 pb-20">
         
         {/* Force Composition Section */}
         <section className="space-y-4">
           <div className="flex items-center gap-4">
-            <h2 className="text-xl font-black text-white tracking-widest uppercase">Force Composition</h2>
+            <h2 className="text-xl font-normal text-ink tracking-caption-mono-sm uppercase">Force Composition</h2>
             <div className="h-[1px] flex-1 bg-white/10"></div>
           </div>
           <ForceCompositionChart forces={chartData} />
@@ -55,22 +55,22 @@ export default function ForcePosturePage() {
         {/* Forward Deployment Section (Keeping original flavor) */}
         <section className="space-y-4">
           <div className="flex items-center gap-4">
-            <h2 className="text-xl font-black text-white tracking-widest uppercase">Forward Deployment Nodes</h2>
+            <h2 className="text-xl font-normal text-ink tracking-caption-mono-sm uppercase">Forward Deployment Nodes</h2>
             <div className="h-[1px] flex-1 bg-white/10"></div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {BASES.map(base => (
-              <div key={base.name} className="bg-[#111] border border-white/5 p-4 rounded-sm">
+              <div key={base.name} className="bg-canvas-card border border-hairline p-4 rounded-sm">
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-hud-cyan font-bold text-sm">{base.name}</span>
-                  <span className="text-[10px] bg-hud-green/10 text-hud-green px-2 py-0.5 rounded-full uppercase">{base.type}</span>
+                  <span className="text-accent-twilight font-normal text-sm">{base.name}</span>
+                  <span className="text-[10px] bg-canvas-soft text-ink px-2 py-0.5 rounded-full uppercase">{base.type}</span>
                 </div>
-                <div className="text-[11px] text-white/40 uppercase mb-3">
+                <div className="text-[11px] text-body-mid uppercase mb-3">
                   {base.country} force in {base.host_country} // {base.personnel.toLocaleString()} Personnel
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {base.key_assets.slice(0, 3).map(asset => (
-                    <span key={asset} className="text-[9px] bg-white/5 border border-white/10 px-2 py-0.5 text-white/60">
+                    <span key={asset} className="text-[9px] bg-white/5 border border-hairline px-2 py-0.5 text-ink/60">
                       {asset}
                     </span>
                   ))}

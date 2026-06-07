@@ -70,20 +70,20 @@ export const SatelliteTracker: React.FC<Props> = ({ satellites }) => {
   };
 
   return (
-    <div className="font-mono bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden">
+    <div className="font-mono bg-canvas border border-hairline rounded-sm overflow-hidden">
       {/* Filters */}
-      <div className="p-3 bg-slate-900/50 border-b border-slate-800 flex items-center gap-4 flex-wrap">
-        <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest">Filters:</span>
-        <select value={filterCountry} onChange={e => setFilterCountry(e.target.value)} className="bg-slate-950 border border-slate-800 text-[9px] text-white px-2 py-1 rounded">
+      <div className="p-3 bg-canvas-soft border-b border-hairline flex items-center gap-4 flex-wrap">
+        <span className="text-[8px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Filters:</span>
+        <select value={filterCountry} onChange={e => setFilterCountry(e.target.value)} className="bg-slate-950 border border-hairline text-[9px] text-ink px-2 py-1 rounded">
           {countries.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <select value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-slate-950 border border-slate-800 text-[9px] text-white px-2 py-1 rounded">
+        <select value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-slate-950 border border-hairline text-[9px] text-ink px-2 py-1 rounded">
           {types.map(t => <option key={t} value={t}>{t === 'ALL' ? 'ALL' : TYPE_LABELS[t] || t}</option>)}
         </select>
-        <select value={filterOrbit} onChange={e => setFilterOrbit(e.target.value)} className="bg-slate-950 border border-slate-800 text-[9px] text-white px-2 py-1 rounded">
+        <select value={filterOrbit} onChange={e => setFilterOrbit(e.target.value)} className="bg-slate-950 border border-hairline text-[9px] text-ink px-2 py-1 rounded">
           {orbits.map(o => <option key={o} value={o}>{o}</option>)}
         </select>
-        <span className="ml-auto text-[9px] text-slate-600">{filtered.length} satellites tracked</span>
+        <span className="ml-auto text-[9px] text-body-mid">{filtered.length} satellites tracked</span>
       </div>
 
       <div className="flex">
@@ -131,11 +131,11 @@ export const SatelliteTracker: React.FC<Props> = ({ satellites }) => {
         </div>
 
         {/* Detail / Summary Panel */}
-        <div className="w-64 shrink-0 border-l border-slate-800 p-3 space-y-3 overflow-y-auto">
+        <div className="w-64 shrink-0 border-l border-hairline p-3 space-y-3 overflow-y-auto">
           {selectedSat ? (
             <div className="space-y-2">
-              <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block">Selected Satellite</span>
-              <h4 className="text-xs font-black text-white">{selectedSat.name}</h4>
+              <span className="text-[8px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Selected Satellite</span>
+              <h4 className="text-xs font-normal text-ink">{selectedSat.name}</h4>
               <div className="space-y-1">
                 {[
                   ['NORAD ID', selectedSat.norad_id],
@@ -148,41 +148,41 @@ export const SatelliteTracker: React.FC<Props> = ({ satellites }) => {
                   ['Status', selectedSat.status],
                 ].map(([label, val]) => (
                   <div key={label} className="flex justify-between text-[8px]">
-                    <span className="text-slate-600">{label}</span>
-                    <span className={`font-bold ${selectedSat.status === 'defunct' ? 'text-red-400' : 'text-white'}`}>{val}</span>
+                    <span className="text-body-mid">{label}</span>
+                    <span className={`font-normal ${selectedSat.status === 'defunct' ? 'text-hostile' : 'text-ink'}`}>{val}</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
             <>
-              <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block">Constellation Summary</span>
+              <span className="text-[8px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Constellation Summary</span>
               <div className="space-y-3">
                 <div>
-                  <span className="text-[7px] text-slate-600 uppercase block mb-1">By Country</span>
+                  <span className="text-[7px] text-body-mid uppercase block mb-1">By Country</span>
                   {Object.entries(countBy('country')).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
                     <div key={k} className="flex items-center gap-2 mb-0.5">
                       <div className="w-2 h-2 rounded-full" style={{ backgroundColor: COUNTRY_COLORS[k] || '#6b7280' }} />
-                      <span className="text-[8px] text-slate-400 flex-1">{k}</span>
-                      <span className="text-[8px] font-bold text-white">{v}</span>
+                      <span className="text-[8px] text-body flex-1">{k}</span>
+                      <span className="text-[8px] font-normal text-ink">{v}</span>
                     </div>
                   ))}
                 </div>
                 <div>
-                  <span className="text-[7px] text-slate-600 uppercase block mb-1">By Type</span>
+                  <span className="text-[7px] text-body-mid uppercase block mb-1">By Type</span>
                   {Object.entries(countBy('type')).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
                     <div key={k} className="flex justify-between text-[8px] mb-0.5">
-                      <span className="text-slate-400">{TYPE_LABELS[k] || k}</span>
-                      <span className="font-bold text-white">{v}</span>
+                      <span className="text-body">{TYPE_LABELS[k] || k}</span>
+                      <span className="font-normal text-ink">{v}</span>
                     </div>
                   ))}
                 </div>
                 <div>
-                  <span className="text-[7px] text-slate-600 uppercase block mb-1">By Orbit</span>
+                  <span className="text-[7px] text-body-mid uppercase block mb-1">By Orbit</span>
                   {Object.entries(countBy('orbit')).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
                     <div key={k} className="flex justify-between text-[8px] mb-0.5">
-                      <span className="text-slate-400">{k}</span>
-                      <span className="font-bold text-white">{v}</span>
+                      <span className="text-body">{k}</span>
+                      <span className="font-normal text-ink">{v}</span>
                     </div>
                   ))}
                 </div>

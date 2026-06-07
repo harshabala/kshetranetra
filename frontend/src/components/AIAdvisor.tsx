@@ -80,32 +80,29 @@ export const AIAdvisor = () => {
   };
 
   return (
-    <div className="flex flex-col h-[500px] w-full bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden font-mono shadow-xl relative">
+    <div className="flex flex-col h-[500px] w-full bg-canvas border border-hairline rounded-sm overflow-hidden font-mono relative">
       {/* Header */}
-      <div className="p-3 bg-slate-900/80 border-b border-slate-800 flex justify-between items-center whitespace-nowrap overflow-x-auto z-10 shrink-0">
+      <div className="p-3 bg-canvas-card/80 border-b border-hairline flex justify-between items-center whitespace-nowrap overflow-x-auto z-10 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-2 h-2 bg-green-500 animate-pulse" />
-          <span className="text-xs font-black text-slate-300 tracking-[0.2em] uppercase">Advisor Link: Active</span>
+          <div className="w-2 h-2 bg-accent-breeze animate-pulse" />
+          <span className="text-xs font-normal text-body tracking-caption-mono-sm uppercase">Advisor Link: Active</span>
         </div>
         <div className="flex gap-2">
-          <button onClick={exportLog} className="text-[9px] px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 uppercase transition-colors">Export Log</button>
-          <button onClick={clearChat} className="text-[9px] px-2 py-1 bg-red-950/20 hover:bg-red-900/50 text-red-500 border border-red-900/40 uppercase transition-colors">Clear</button>
+          <button onClick={exportLog} className="text-[9px] px-2 py-1 bg-slate-800 hover:bg-slate-700 text-body border border-hairline uppercase transition-colors">Export Log</button>
+          <button onClick={clearChat} className="text-[9px] px-2 py-1 bg-canvas-soft hover:bg-red-900/50 text-hostile border border-red-900/40 uppercase transition-colors">Clear</button>
         </div>
       </div>
 
       {/* Messages Window */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide bg-[radial-gradient(circle_at_bottom,_#111827_0%,_transparent_50%)]">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide bg-canvas-card/30">
         {messages.map(m => (
           <div key={m.id} className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}>
-            <div className={`
-              max-w-[85%] px-4 py-2 text-xs leading-relaxed
-              ${m.sender === 'user' ? 'bg-blue-600/20 text-blue-100 border border-blue-900/50' : 'bg-slate-900/80 text-emerald-100 border border-slate-800'}
-            `}>
+            <div className={`max-w-[85%] px-4 py-2 text-xs leading-relaxed ${m.sender === 'user' ? 'bg-blue-600/20 text-blue-100 border border-blue-900/50' : 'bg-canvas-card/80 text-emerald-100 border border-hairline'}`}>
               <div className="flex justify-between items-center gap-4 mb-1">
-                <span className={`text-[8px] font-black uppercase tracking-widest ${m.sender === 'user' ? 'text-blue-500' : 'text-emerald-500'}`}>
+                <span className={`text-[8px] font-normal uppercase tracking-caption-mono-sm ${m.sender === 'user' ? 'text-accent-breeze' : 'text-emerald-500'}`}>
                   {m.sender === 'user' ? 'Command' : 'Advisor'}
                 </span>
-                <span className="text-[8px] text-slate-600">{m.timestamp}Z</span>
+                <span className="text-[8px] text-body-mid">{m.timestamp}Z</span>
               </div>
               {m.text}
             </div>
@@ -124,18 +121,18 @@ export const AIAdvisor = () => {
       </div>
 
       {/* Input Area */}
-      <div className="p-4 bg-slate-900/50 border-t border-slate-800 flex gap-2 z-10 shrink-0">
+      <div className="p-4 bg-canvas-soft border-t border-hairline flex gap-2 z-10 shrink-0">
         <input 
           type="text" 
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
           placeholder="SEND INQUIRY TO ADVISOR..."
-          className="flex-1 bg-slate-950 border border-slate-800 px-4 py-2 rounded text-xs outline-none focus:border-red-500 text-emerald-500 placeholder:text-slate-700 uppercase"
+          className="flex-1 bg-slate-950 border border-hairline px-4 py-2 rounded text-xs outline-none focus:border-hostile text-emerald-500 placeholder:text-slate-700 uppercase"
         />
         <button 
           onClick={handleSend}
-          className="px-4 py-2 bg-slate-950 border border-slate-800 text-emerald-500 hover:bg-slate-800 hover:border-emerald-500 transition-all font-black"
+          className="px-4 py-2 bg-slate-950 border border-hairline text-emerald-500 hover:bg-slate-800 hover:border-hairline transition-all font-normal"
         >
           <span className="text-[10px] uppercase">Send</span>
         </button>

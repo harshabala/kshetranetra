@@ -69,21 +69,21 @@ export default function AdminPage() {
       error={apiError}
       loading={loading}
       stats={[
-        { label: 'System Status', value: data?.system_status ?? FALLBACK_DATA.system_status, color: 'text-hud-green' },
-        { label: 'Last Sync', value: (data?.last_sync ?? FALLBACK_DATA.last_sync).slice(0, 19), color: 'text-hud-cyan' },
-        { label: 'LLM Provider', value: data?.llm_provider ?? FALLBACK_DATA.llm_provider, color: 'text-hud-amber' },
+        { label: 'System Status', value: data?.system_status ?? FALLBACK_DATA.system_status, color: 'text-ink' },
+        { label: 'Last Sync', value: (data?.last_sync ?? FALLBACK_DATA.last_sync).slice(0, 19), color: 'text-accent-twilight' },
+        { label: 'LLM Provider', value: data?.llm_provider ?? FALLBACK_DATA.llm_provider, color: 'text-accent-sunset' },
       ]}
     >
       <div className="mx-auto max-w-7xl space-y-8 pb-20">
         {error && (
-          <div className="font-mono text-[10px] uppercase text-hud-red">
+          <div className="font-mono text-[10px] uppercase text-hostile">
             SYSTEM_ERROR: {formatApiError(error)}
           </div>
         )}
 
         <section>
           <div className="mb-4 flex items-center gap-3">
-            <h2 className="font-mono text-xs font-black uppercase tracking-widest text-hud-green">
+            <h2 className="font-mono text-xs font-normal uppercase tracking-caption-mono-sm text-ink">
               Admin Modules
             </h2>
             <Badge label="AUTHORIZED" variant="success" />
@@ -94,15 +94,15 @@ export default function AdminPage() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="group border border-white/10 bg-hud-bg p-6 transition-all hover:border-hud-green/30 hover:bg-black/60"
+                className="group border border-hairline bg-canvas p-6 transition-all hover:border-hairline hover:bg-canvas-soft/60"
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="font-mono text-sm font-black uppercase tracking-wider text-white group-hover:text-hud-green">
+                  <h3 className="font-mono text-sm font-normal uppercase tracking-wider text-ink group-hover:text-ink">
                     {link.title}
                   </h3>
                   <Badge label={link.badge} variant="info" />
                 </div>
-                <p className="font-mono text-[10px] normal-case leading-relaxed text-gray-500">
+                <p className="font-mono text-[10px] normal-case leading-relaxed text-body-mid">
                   {link.description}
                 </p>
               </Link>

@@ -26,36 +26,36 @@ export default function StatusBar() {
   };
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 h-8 bg-slate-950 border-t border-slate-800 flex items-center justify-between px-4 z-[50] font-mono text-[10px] uppercase tracking-widest text-slate-500 shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+    <footer className="fixed bottom-0 left-0 right-0 h-8 bg-slate-950 border-t border-hairline flex items-center justify-between px-4 z-[50] font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid">
       
       {/* Left: System Status */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-slate-400 font-black">KSHETRANETRA v1.0</span>
-          <div className="flex items-center gap-1.5 ml-2 border-l border-slate-800 pl-4">
-             <div className="h-1.5 w-1.5 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)] animate-pulse"></div>
-             <span className="text-green-500 font-bold">SYSTEM ONLINE</span>
+          <span className="text-body font-normal">KSHETRANETRA v1.0</span>
+          <div className="flex items-center gap-1.5 ml-2 border-l border-hairline pl-4">
+             <div className="h-1.5 w-1.5 rounded-full bg-accent-breeze animate-pulse"></div>
+             <span className="text-accent-breeze font-normal">SYSTEM ONLINE</span>
           </div>
         </div>
         
-        <div className="hidden sm:flex items-center gap-4 border-l border-slate-800 pl-4">
-          <span className="flex gap-1">CPU <span className="text-slate-300">12%</span></span>
-          <span className="flex gap-1">MEM <span className="text-slate-300">4.2/16GB</span></span>
+        <div className="hidden sm:flex items-center gap-4 border-l border-hairline pl-4">
+          <span className="flex gap-1">CPU <span className="text-body">12%</span></span>
+          <span className="flex gap-1">MEM <span className="text-body">4.2/16GB</span></span>
         </div>
       </div>
 
       {/* Center: Military Clock */}
-      <div className="absolute left-1/2 -translate-x-1/2 text-slate-300 font-bold tabular-nums">
+      <div className="absolute left-1/2 -translate-x-1/2 text-body font-normal tabular-nums">
         {formatMilitaryTime(time)}
       </div>
 
       {/* Right: Controls & User */}
-      <div className="flex items-center gap-4 border-l border-slate-800 pl-4">
+      <div className="flex items-center gap-4 border-l border-hairline pl-4">
         
         {/* Theme Toggle */}
         <button 
           onClick={() => setIsDark(!isDark)}
-          className="p-1 hover:text-cyan-400 transition-colors"
+          className="p-1 hover:text-accent-breeze transition-colors"
           title="Toggle Simulation HUD Theme"
         >
           {isDark ? (
@@ -70,15 +70,15 @@ export default function StatusBar() {
         </button>
 
         {/* User Profile Placeholder */}
-        <div className="flex items-center gap-2 border-l border-slate-800 pl-4">
+        <div className="flex items-center gap-2 border-l border-hairline pl-4">
           <div className="text-right flex flex-col items-end leading-none">
-             <span className="text-slate-400 font-bold mb-0.5">OPS_COMMANDER</span>
+             <span className="text-body font-normal mb-0.5">OPS_COMMANDER</span>
              <span className="text-[8px] text-cyan-700">L7_CLEARANCE</span>
           </div>
-          <div className="h-5 w-5 rounded bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden">
+          <div className="h-5 w-5 rounded bg-slate-800 border border-hairline flex items-center justify-center overflow-hidden">
              <div className="w-full h-full bg-gradient-to-br from-cyan-900 to-slate-950 p-[2px]">
-                <div className="w-full h-full bg-slate-900 rounded-sm flex items-center justify-center">
-                  <span className="text-[8px] text-cyan-500 font-black">KN</span>
+                <div className="w-full h-full bg-canvas-card rounded-sm flex items-center justify-center">
+                  <span className="text-[8px] text-accent-breeze font-normal">KN</span>
                 </div>
              </div>
           </div>

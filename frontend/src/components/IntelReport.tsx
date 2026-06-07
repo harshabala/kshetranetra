@@ -25,10 +25,10 @@ interface IntelReportProps {
 }
 
 const CLASS_CONFIG: Record<Classification, { color: string; bg: string; text: string; header: string }> = {
-  UNCLASSIFIED: { color: 'text-green-700', bg: 'bg-green-600', text: 'text-white', header: 'bg-green-100' },
-  CONFIDENTIAL: { color: 'text-blue-700', bg: 'bg-blue-600', text: 'text-white', header: 'bg-blue-100' },
-  SECRET: { color: 'text-red-700', bg: 'bg-red-600', text: 'text-white', header: 'bg-red-100' },
-  TOP_SECRET: { color: 'text-yellow-500', bg: 'bg-black', text: 'text-yellow-500', header: 'bg-yellow-100' },
+  UNCLASSIFIED: { color: 'text-green-700', bg: 'bg-green-600', text: 'text-ink', header: 'bg-green-100' },
+  CONFIDENTIAL: { color: 'text-blue-700', bg: 'bg-blue-600', text: 'text-ink', header: 'bg-blue-100' },
+  SECRET: { color: 'text-red-700', bg: 'bg-red-600', text: 'text-ink', header: 'bg-red-100' },
+  TOP_SECRET: { color: 'text-accent-sunset-soft', bg: 'bg-canvas', text: 'text-accent-sunset-soft', header: 'bg-yellow-100' },
 };
 
 export default function IntelReport({ report }: IntelReportProps) {
@@ -36,15 +36,15 @@ export default function IntelReport({ report }: IntelReportProps) {
   const formattedClass = report.classification.replace('_', ' ');
 
   return (
-    <div className="bg-white text-slate-900 font-serif max-w-4xl mx-auto shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden print:shadow-none print:w-full">
+    <div className="bg-white text-slate-900 font-sans max-w-4xl mx-auto relative overflow-hidden print: print:w-full">
       {/* Action Buttons */}
       <div className="absolute top-4 right-4 flex gap-2 print:hidden z-10">
-        <button className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-xs font-sans font-bold tracking-widest rounded shadow-sm transition-colors uppercase">Copy</button>
-        <button className="px-3 py-1.5 bg-slate-900 hover:bg-black text-white text-xs font-sans font-bold tracking-widest rounded shadow-sm transition-colors uppercase">Export PDF</button>
+        <button className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-xs font-sans font-normal tracking-caption-mono-sm rounded transition-colors uppercase">Copy</button>
+        <button className="px-3 py-1.5 bg-canvas-card hover:bg-canvas text-ink text-xs font-sans font-normal tracking-caption-mono-sm rounded transition-colors uppercase">Export PDF</button>
       </div>
 
       {/* Top Banner */}
-      <div className={`w-full py-2.5 text-center font-bold tracking-[0.4em] font-sans text-sm ${cfg.bg} ${cfg.text}`}>
+      <div className={`w-full py-2.5 text-center font-normal tracking-caption-mono-sm font-sans text-sm ${cfg.bg} ${cfg.text}`}>
         {formattedClass} // {formattedClass} // {formattedClass}
       </div>
 
@@ -60,40 +60,40 @@ export default function IntelReport({ report }: IntelReportProps) {
             <circle cx="50" cy="50" r="30" fill="none" stroke="#0f172a" strokeWidth="0.5" strokeDasharray="3 3"/>
           </svg>
           
-          <div className="text-2xl font-bold tracking-widest mb-1 font-sans uppercase text-slate-900">Department of Strategic Assessment</div>
-          <div className="text-sm font-sans tracking-[0.2em] text-slate-500 mb-10 uppercase">Classified Intelligence Report</div>
+          <div className="text-2xl font-normal tracking-caption-mono-sm mb-1 font-sans uppercase text-slate-900">Department of Strategic Assessment</div>
+          <div className="text-sm font-sans tracking-caption-mono-sm text-body-mid mb-10 uppercase">Classified Intelligence Report</div>
           
-          <h1 className="text-3xl md:text-4xl font-bold text-center leading-tight mb-8 max-w-2xl text-slate-900">{report.title}</h1>
+          <h1 className="text-3xl md:text-4xl font-normal text-center leading-tight mb-8 max-w-2xl text-slate-900">{report.title}</h1>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-3 text-sm w-full max-w-2xl font-sans mt-4 bg-slate-50 p-5 border border-slate-300">
             <div className="flex justify-between border-b border-slate-300 pb-1.5">
-              <span className="font-bold text-slate-500 uppercase">Date of Assessment:</span>
-              <span className="font-bold text-slate-900">{report.date}</span>
+              <span className="font-normal text-body-mid uppercase">Date of Assessment:</span>
+              <span className="font-normal text-slate-900">{report.date}</span>
             </div>
             <div className="flex justify-between border-b border-slate-300 pb-1.5">
-              <span className="font-bold text-slate-500 uppercase">Subject Nation:</span>
-              <span className="font-bold text-slate-900">{report.subject_country}</span>
+              <span className="font-normal text-body-mid uppercase">Subject Nation:</span>
+              <span className="font-normal text-slate-900">{report.subject_country}</span>
             </div>
             <div className="flex justify-between border-b border-slate-300 pb-1.5 md:border-b-0 pt-1.5 md:pt-0">
-              <span className="font-bold text-slate-500 uppercase">Primary Analyst:</span>
+              <span className="font-normal text-body-mid uppercase">Primary Analyst:</span>
               <span className="text-slate-900">{report.analyst}</span>
             </div>
             <div className="flex justify-between pt-1.5 md:pt-0">
-              <span className="font-bold text-slate-500 uppercase">Handling Rules:</span>
-              <span className="font-bold text-red-700 tracking-wider">NOFORN / ORCON</span>
+              <span className="font-normal text-body-mid uppercase">Handling Rules:</span>
+              <span className="font-normal text-red-700 tracking-wider">NOFORN / ORCON</span>
             </div>
           </div>
         </div>
 
         {/* Key Judgments */}
-        <div className={`mb-14 border-l-4 border-slate-900 bg-slate-100/50 p-6 md:p-8 shadow-sm`}>
-          <h2 className="text-lg font-bold uppercase tracking-widest mb-5 font-sans justify-start flex items-center gap-3 text-slate-900 border-b-2 border-slate-200 pb-2">
+        <div className={`mb-14 border-l-4 border-slate-900 bg-slate-100/50 p-6 md:p-8`}>
+          <h2 className="text-lg font-normal uppercase tracking-caption-mono-sm mb-5 font-sans justify-start flex items-center gap-3 text-slate-900 border-b-2 border-slate-200 pb-2">
             <svg className="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             Key Judgments
           </h2>
           <ul className="list-disc pl-5 space-y-4">
             {report.key_judgments.map((kj, i) => (
-              <li key={i} className="leading-relaxed text-slate-800 text-lg font-medium">{kj}</li>
+              <li key={i} className="leading-relaxed text-slate-800 text-lg font-normal">{kj}</li>
             ))}
           </ul>
         </div>
@@ -104,15 +104,11 @@ export default function IntelReport({ report }: IntelReportProps) {
             <div key={i} className="text-slate-800 break-inside-avoid">
               <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mb-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl font-bold font-sans text-slate-300">{i + 1}.0</span>
-                  <h3 className="text-xl font-bold uppercase tracking-wide text-slate-900">{sec.heading}</h3>
+                  <span className="text-3xl font-normal font-sans text-body">{i + 1}.0</span>
+                  <h3 className="text-xl font-normal uppercase tracking-wide text-slate-900">{sec.heading}</h3>
                 </div>
                 <div className="md:ml-auto">
-                  <span className={`text-[10px] font-sans font-bold px-2.5 py-1 border rounded shrink-0 uppercase tracking-widest ${
-                    sec.confidence === 'HIGH' ? 'bg-green-50 text-green-700 border-green-300' :
-                    sec.confidence === 'MEDIUM' ? 'bg-yellow-50 text-yellow-700 border-yellow-300' :
-                    'bg-red-50 text-red-700 border-red-300'
-                  }`}>
+                  <span className={`text-[10px] font-sans font-normal px-2.5 py-1 border rounded shrink-0 uppercase tracking-caption-mono-sm ${ sec.confidence === 'HIGH' ? 'bg-green-50 text-green-700 border-green-300' : sec.confidence === 'MEDIUM' ? 'bg-yellow-50 text-yellow-700 border-yellow-300' : 'bg-red-50 text-red-700 border-red-300' }`}>
                     {sec.confidence} CONFIDENCE
                   </span>
                 </div>
@@ -126,11 +122,11 @@ export default function IntelReport({ report }: IntelReportProps) {
 
         {/* Sources Footer */}
         <div className="mt-20 pt-8 border-t-2 border-slate-200 font-sans text-sm pb-8">
-          <h3 className="font-bold uppercase tracking-widest mb-4 text-slate-500 text-xs">Sourced Intelligence Streams</h3>
-          <ul className="space-y-2 text-xs text-slate-600 font-mono">
+          <h3 className="font-normal uppercase tracking-caption-mono-sm mb-4 text-body-mid text-xs">Sourced Intelligence Streams</h3>
+          <ul className="space-y-2 text-xs text-body-mid font-mono">
             {report.sources.map((s, i) => (
               <li key={i} className="flex gap-2 items-start">
-                <span className="text-slate-400">[{`${String(i + 1).padStart(2, '0')}`}]</span>
+                <span className="text-body">[{`${String(i + 1).padStart(2, '0')}`}]</span>
                 <span className="uppercase">{s}</span>
               </li>
             ))}
@@ -139,7 +135,7 @@ export default function IntelReport({ report }: IntelReportProps) {
       </div>
 
       {/* Bottom Banner */}
-      <div className={`w-full py-2.5 text-center font-bold tracking-[0.4em] font-sans text-sm ${cfg.bg} ${cfg.text}`}>
+      <div className={`w-full py-2.5 text-center font-normal tracking-caption-mono-sm font-sans text-sm ${cfg.bg} ${cfg.text}`}>
         {formattedClass} // {formattedClass} // {formattedClass}
       </div>
     </div>

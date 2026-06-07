@@ -54,8 +54,8 @@ export default function AARPage() {
   return (
     <PageWrapper title="AFTER-ACTION REPORTS" subtitle="INTELLIGENCE LIBRARY // COMPREHENSIVE POST-CONFLICT ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-hud-cyan animate-pulse font-mono py-2 uppercase text-xs px-1">ACCESSING_SECURE_ARCHIVES...</div>}
-        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs px-1">ARCHIVE_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-twilight animate-pulse font-mono py-2 uppercase text-xs px-1">ACCESSING_SECURE_ARCHIVES...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-xs px-1">ARCHIVE_LINK_FAILURE: {error}</div>}
 
         {selectedIdx === null ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -66,49 +66,45 @@ export default function AARPage() {
                 <div 
                   key={i} 
                   onClick={() => setSelectedIdx(i)}
-                  className="bg-[#111] border border-white/5 rounded-2xl p-6 hover:border-hud-cyan/30 transition-all cursor-pointer group shadow-inner flex flex-col h-full"
+                  className="bg-canvas-card border border-hairline rounded-sm p-6 hover:border-accent-twilight/30 transition-all cursor-pointer group flex flex-col h-full"
                 >
                   <div className="flex items-start justify-between mb-4">
-                    <h3 className="text-sm font-black text-white group-hover:text-hud-cyan transition-colors uppercase font-mono tracking-tighter leading-tight italic">
+                    <h3 className="text-sm font-normal text-ink group-hover:text-accent-twilight transition-colors uppercase font-mono tracking-tighter leading-tight italic">
                       {r.scenario_name}
                     </h3>
-                    <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-lg border font-mono tracking-tighter shrink-0 ${
-                      r.outcome.includes('DECISIVE') ? 'text-hud-green border-hud-green/30 bg-hud-green/10' :
-                      r.outcome.includes('STALEMATE') ? 'text-hud-amber border-hud-amber/30 bg-hud-amber/10' :
-                      'text-hud-green border-hud-green/30 bg-hud-green/10'
-                    }`}>
+                    <span className={`text-[8px] font-normal uppercase px-2 py-0.5 rounded-sm border font-mono tracking-tighter shrink-0 ${ r.outcome.includes('DECISIVE') ? 'text-ink border-hairline bg-canvas-soft' : r.outcome.includes('STALEMATE') ? 'text-accent-sunset border-accent-sunset/30 bg-accent-sunset/10' : 'text-ink border-hairline bg-canvas-soft' }`}>
                       {r.outcome}
                     </span>
                   </div>
                   
-                  <div className="flex flex-col gap-1 text-[9px] text-gray-500 mb-4 font-mono uppercase tracking-widest font-black">
+                  <div className="flex flex-col gap-1 text-[9px] text-body-mid mb-4 font-mono uppercase tracking-caption-mono-sm font-normal">
                     <div className="flex justify-between">
                       <span>OPERATIONAL_DURATION:</span>
-                      <span className="text-white italic">{r.duration_turns}_DAYS</span>
+                      <span className="text-ink italic">{r.duration_turns}_DAYS</span>
                     </div>
                     <div className="flex justify-between">
                       <span>PRIMARY_VICTOR:</span>
-                      <span className="text-white italic">{r.winner}</span>
+                      <span className="text-ink italic">{r.winner}</span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-[9px] mb-6 border-t border-white/5 pt-4">
+                  <div className="grid grid-cols-2 gap-4 text-[9px] mb-6 border-t border-hairline pt-4">
                     <div className="flex flex-col">
-                      <span className="text-blue-500 font-black font-mono">BLUE_CASUALTIES</span>
-                      <span className="text-white font-black font-mono tracking-tighter">{totalCasA.toLocaleString()}</span>
+                      <span className="text-accent-breeze font-normal font-mono">BLUE_CASUALTIES</span>
+                      <span className="text-ink font-normal font-mono tracking-tighter">{totalCasA.toLocaleString()}</span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-red-500 font-black font-mono">RED_CASUALTIES</span>
-                      <span className="text-white font-black font-mono tracking-tighter">{totalCasB.toLocaleString()}</span>
+                      <span className="text-hostile font-normal font-mono">RED_CASUALTIES</span>
+                      <span className="text-ink font-normal font-mono tracking-tighter">{totalCasB.toLocaleString()}</span>
                     </div>
                   </div>
 
-                  <p className="text-[10px] text-gray-600 font-mono italic mt-auto line-clamp-3 leading-relaxed normal-case">
+                  <p className="text-[10px] text-body-mid font-mono italic mt-auto line-clamp-3 leading-relaxed normal-case">
                     {r.strategic_assessment}
                   </p>
                   
-                  <div className="mt-6 pt-4 border-t border-white/5 text-center group-hover:text-hud-cyan">
-                    <span className="text-[10px] font-black font-mono tracking-widest uppercase animate-pulse">DECRYPT_REPORT_DATA &gt;&gt;</span>
+                  <div className="mt-6 pt-4 border-t border-hairline text-center group-hover:text-accent-twilight">
+                    <span className="text-[10px] font-normal font-mono tracking-caption-mono-sm uppercase animate-pulse">DECRYPT_REPORT_DATA &gt;&gt;</span>
                   </div>
                 </div>
               );
@@ -118,12 +114,12 @@ export default function AARPage() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <button 
               onClick={() => setSelectedIdx(null)}
-              className="mb-8 px-6 py-3 text-[10px] font-black uppercase border border-white/10 text-gray-500 rounded-xl hover:text-hud-cyan hover:border-hud-cyan/30 transition-all font-mono tracking-widest bg-[#111]"
+              className="mb-8 px-6 py-3 text-[10px] font-normal uppercase border border-hairline text-body-mid rounded-sm hover:text-accent-twilight hover:border-accent-twilight/30 transition-all font-mono tracking-caption-mono-sm bg-canvas-card"
             >
               &lt;&lt; RETURN_TO_ARCHIVE_INDEX
             </button>
-            <div className="bg-[#111] border border-white/5 rounded-3xl p-8 shadow-2xl relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-4 font-mono text-[8px] text-hud-cyan/20 font-black uppercase tracking-[1em] pointer-events-none">
+            <div className="bg-canvas-card border border-hairline rounded-sm p-8 relative overflow-hidden group">
+              <div className="absolute top-0 right-0 p-4 font-mono text-[8px] text-accent-twilight/20 font-normal uppercase tracking-[1em] pointer-events-none">
                 SECURE_DOCUMENT // CLASSIFIED_EYES_ONLY
               </div>
               <AfterActionReport report={mappedReports[selectedIdx]} />

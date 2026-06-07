@@ -40,23 +40,23 @@ export default function DifficultyBadge({ scenarioId }: { scenarioId: string }) 
 
   return (
     <div className="group relative inline-block">
-      <div className={`flex items-center gap-2 border px-3 py-1 font-mono text-[10px] tracking-widest ${colorClass}`}>
+      <div className={`flex items-center gap-2 border px-3 py-1 font-mono text-[10px] tracking-caption-mono-sm ${colorClass}`}>
         <span>COMPLEXITY: {overall}/10</span>
-        <div className="flex h-1 w-8 overflow-hidden bg-black/40">
+        <div className="flex h-1 w-8 overflow-hidden bg-canvas-soft/40">
           <div className={`h-full ${barColor}`} style={{ width: `${(overall / 10) * 100}%` }} />
         </div>
       </div>
 
-      <div className="invisible absolute bottom-full left-1/2 mb-2 w-64 -translate-x-1/2 border border-white/10 bg-[#1a1c23] p-3 text-left opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100 z-50">
-        <p className="mb-2 font-mono text-[10px] text-gray-500 tracking-wider">DIFFICULTY FACTORS</p>
+      <div className="invisible absolute bottom-full left-1/2 mb-2 w-64 -translate-x-1/2 border border-hairline bg-canvas-card p-3 text-left opacity-0 transition-all group-hover:visible group-hover:opacity-100 z-50">
+        <p className="mb-2 font-mono text-[10px] text-body-mid tracking-wider">DIFFICULTY FACTORS</p>
         <div className="space-y-2">
           {factors.map((f, i) => (
             <div key={i} className="text-xs">
               <div className="flex justify-between font-mono">
-                <span className="text-gray-300">{f.name}</span>
+                <span className="text-body">{f.name}</span>
                 <span className={f.score >= 3 ? "text-kn-hostile" : "text-kn-warning"}>+{f.score}</span>
               </div>
-              <p className="mt-0.5 text-[10px] text-gray-500">{f.explanation}</p>
+              <p className="mt-0.5 text-[10px] text-body-mid">{f.explanation}</p>
             </div>
           ))}
         </div>

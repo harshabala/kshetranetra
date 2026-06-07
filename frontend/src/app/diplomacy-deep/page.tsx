@@ -51,8 +51,8 @@ export default function DiplomacyDeepDivePage() {
   return (
     <PageWrapper title="DIPLOMATIC DEEP DIVE" subtitle="BILATERAL TENSION INDEX // RELATIONSHIP MATRIX // STRATEGIC POSTURE ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-cyan-400 animate-pulse font-mono text-[10px] uppercase py-2">DECRYPTING_DIPLOMATIC_CABLES...</div>}
-        {error && <div className="text-red-500 font-mono text-[10px] uppercase py-2">CHANNEL_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-breeze animate-pulse font-mono text-[10px] uppercase py-2">DECRYPTING_DIPLOMATIC_CABLES...</div>}
+        {error && <div className="text-hostile font-mono text-[10px] uppercase py-2">CHANNEL_FAILURE: {error}</div>}
 
         {/* Stats Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -62,9 +62,9 @@ export default function DiplomacyDeepDivePage() {
             { label: 'HOSTILE / AT WAR', value: stats.hostile, color: HUD.red },
             { label: 'AVG TENSION IDX', value: stats.avgTension, color: '#ff9800' },
           ].map(s => (
-            <div key={s.label} className="border border-white/5 bg-black/40 p-5 text-center">
-              <div className="text-[8px] text-white/20 uppercase font-black tracking-widest mb-2">{s.label}</div>
-              <div className="text-3xl font-black italic" style={{ color: s.color }}>{s.value}</div>
+            <div key={s.label} className="border border-hairline bg-canvas-soft/40 p-5 text-center">
+              <div className="text-[8px] text-ink/20 uppercase font-normal tracking-caption-mono-sm mb-2">{s.label}</div>
+              <div className="text-3xl font-normal italic" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>
@@ -75,11 +75,7 @@ export default function DiplomacyDeepDivePage() {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3 py-1 text-[9px] uppercase font-black border transition-all ${
-                filter === f
-                  ? 'border-white/30 text-white bg-white/10'
-                  : 'border-white/5 text-white/30 hover:border-white/20 hover:text-white/60'
-              }`}
+              className={`px-3 py-1 text-[9px] uppercase font-normal border transition-all ${ filter === f ? 'border-white/30 text-ink bg-white/10' : 'border-hairline text-body-mid hover:border-white/20 hover:text-ink/60' }`}
             >
               {f.replace('_', ' ')}
             </button>
@@ -92,28 +88,28 @@ export default function DiplomacyDeepDivePage() {
             const cfg = STATUS_CONFIG[rel.status] || STATUS_CONFIG['neutral'];
             const tensionPct = Math.round((rel.tension_index || 0) * 100);
             return (
-              <div key={i} className="border border-white/5 hover:border-white/20 bg-black/30 p-6 transition-all group relative overflow-hidden">
+              <div key={i} className="border border-hairline hover:border-white/20 bg-canvas-soft/30 p-6 transition-all group relative overflow-hidden">
                 <div className="absolute top-0 left-0 h-full w-1" style={{ backgroundColor: cfg.color, opacity: 0.5 }} />
 
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <div className="text-xl font-black text-white italic tracking-tighter">
-                      {rel.country_a} <span className="text-white/20 font-mono text-xs">⇌</span> {rel.country_b}
+                    <div className="text-xl font-normal text-ink italic tracking-tighter">
+                      {rel.country_a} <span className="text-ink/20 font-mono text-xs">⇌</span> {rel.country_b}
                     </div>
-                    <div className="text-[8px] text-white/30 font-mono uppercase tracking-widest mt-0.5">
+                    <div className="text-[8px] text-body-mid font-mono uppercase tracking-caption-mono-sm mt-0.5">
                       Last Contact: {rel.last_high_level_meeting}
                     </div>
                   </div>
-                  <span className="text-[9px] font-black uppercase px-2 py-1 border" style={{ color: cfg.color, borderColor: cfg.color + '40', backgroundColor: cfg.bg }}>
+                  <span className="text-[9px] font-normal uppercase px-2 py-1 border" style={{ color: cfg.color, borderColor: cfg.color + '40', backgroundColor: cfg.bg }}>
                     {cfg.label}
                   </span>
                 </div>
 
                 {/* Tension Bar */}
                 <div className="space-y-1 mb-4">
-                  <div className="flex justify-between text-[8px] font-mono text-white/30">
+                  <div className="flex justify-between text-[8px] font-mono text-body-mid">
                     <span>TENSION INDEX</span>
-                    <span className="font-black" style={{ color: cfg.color }}>{tensionPct}%</span>
+                    <span className="font-normal" style={{ color: cfg.color }}>{tensionPct}%</span>
                   </div>
                   <div className="w-full h-1 bg-white/5 overflow-hidden">
                     <div className="h-full transition-all duration-1000" style={{ width: `${tensionPct}%`, backgroundColor: cfg.color + '60' }} />
@@ -122,26 +118,26 @@ export default function DiplomacyDeepDivePage() {
 
                 <div className="grid grid-cols-2 gap-4 text-[9px]">
                   <div className="space-y-2">
-                    <div className="text-white/20 uppercase font-black">Trade Volume</div>
-                    <div className="text-white font-black">${rel.trade_volume_usd_billions}B</div>
-                    <div className="text-white/20 uppercase font-black mt-2">Channels</div>
-                    <div className="text-white/60 font-mono uppercase">{rel.diplomatic_channels}</div>
+                    <div className="text-ink/20 uppercase font-normal">Trade Volume</div>
+                    <div className="text-ink font-normal">${rel.trade_volume_usd_billions}B</div>
+                    <div className="text-ink/20 uppercase font-normal mt-2">Channels</div>
+                    <div className="text-ink/60 font-mono uppercase">{rel.diplomatic_channels}</div>
                   </div>
                   <div className="space-y-2">
-                    <div className="text-white/20 uppercase font-black">Active Treaties</div>
+                    <div className="text-ink/20 uppercase font-normal">Active Treaties</div>
                     <div className="flex flex-wrap gap-1">
                       {rel.treaties.slice(0, 3).map((t, ti) => (
-                        <span key={ti} className="bg-white/5 text-white/50 px-1 py-0.5 text-[8px] font-mono">{t}</span>
+                        <span key={ti} className="bg-white/5 text-body-mid px-1 py-0.5 text-[8px] font-mono">{t}</span>
                       ))}
                     </div>
                   </div>
                 </div>
 
                 {rel.key_issues?.length > 0 && (
-                  <div className="mt-4 pt-3 border-t border-white/5 space-y-1">
+                  <div className="mt-4 pt-3 border-t border-hairline space-y-1">
                     {rel.key_issues.slice(0, 2).map((issue, ii) => (
-                      <div key={ii} className="flex items-start gap-2 text-[9px] text-white/40 italic">
-                        <span className="text-red-500/60 mt-0.5">▸</span>{issue}
+                      <div key={ii} className="flex items-start gap-2 text-[9px] text-body-mid italic">
+                        <span className="text-hostile/60 mt-0.5">▸</span>{issue}
                       </div>
                     ))}
                   </div>

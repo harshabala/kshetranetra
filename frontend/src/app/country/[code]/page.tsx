@@ -50,12 +50,12 @@ const FALLBACK_ARSENAL: Record<string, any> = {
 const SectionCard = ({ title, children, defaultOpen = false }: { title: string, children: React.ReactNode, defaultOpen?: boolean }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   return (
-    <div className="border border-cyan-900/40 rounded-lg overflow-hidden bg-zinc-900/30 backdrop-blur-sm mb-6">
+    <div className="border border-cyan-900/40 rounded-sm overflow-hidden bg-canvas-card/30 backdrop-blur-sm mb-6">
       <button 
         onClick={() => setIsOpen(!isOpen)} 
-        className="w-full flex items-center justify-between p-4 bg-zinc-900/80 hover:bg-zinc-800 transition-colors border-b border-cyan-900/30 font-semibold tracking-wider text-cyan-50"
+        className="w-full flex items-center justify-between p-4 bg-canvas-card/80 hover:bg-zinc-800 transition-colors border-b border-cyan-900/30 font-normal tracking-wider text-cyan-50"
       >
-        <span className="uppercase text-sm tracking-widest text-cyan-400">{title}</span>
+        <span className="uppercase text-sm tracking-caption-mono-sm text-accent-breeze">{title}</span>
         <span className="text-cyan-600 font-mono">{isOpen ? '[-]' : '[+]'}</span>
       </button>
       {isOpen && <div className="p-4 sm:p-6 text-zinc-300 text-sm">{children}</div>}
@@ -94,10 +94,10 @@ export default function CountryProfile() {
   const [activeDocTab, setActiveDocTab] = useState<'land' | 'naval' | 'air'>('land');
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-cyan-50 p-4 md:p-8 font-sans selection:bg-cyan-900 selection:text-cyan-50">
+    <div className="min-h-screen bg-canvas text-cyan-50 p-4 md:p-8 font-sans selection:bg-canvas-soft selection:text-cyan-50">
       <div className="max-w-5xl mx-auto">
         <div className="mb-6 flex items-center gap-4">
-          <Link href="/country" className="text-cyan-600 hover:text-cyan-400 font-mono transition-colors text-sm">
+          <Link href="/country" className="text-cyan-600 hover:text-accent-breeze font-mono transition-colors text-sm">
             &larr; BACK TO INDEX
           </Link>
         </div>
@@ -106,47 +106,47 @@ export default function CountryProfile() {
           <div className="flex items-center gap-6">
             <CountryFlag code={code} size="lg" />
             <div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold uppercase tracking-tighter text-cyan-400 drop-shadow-[0_0_15px_rgba(34,211,238,0.4)]">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-normal uppercase tracking-tighter text-accent-breeze">
                 {fullName}
               </h1>
-              <p className="mt-2 text-zinc-400 tracking-widest text-sm">— STRATEGIC PROFILE —</p>
+              <p className="mt-2 text-zinc-400 tracking-caption-mono-sm text-sm">— STRATEGIC PROFILE —</p>
             </div>
           </div>
           {supply && (
-            <div className="flex gap-6 font-mono text-sm bg-zinc-900/50 p-4 rounded-lg border border-cyan-900/20">
+            <div className="flex gap-6 font-mono text-sm bg-canvas-card/50 p-4 rounded-sm border border-cyan-900/20">
               <div className="flex flex-col">
-                <span className="text-zinc-500 text-xs">DEFENSE BUDGET</span>
-                <span className="text-cyan-300">${supply.defense_budget_usd_billions}B ({supply.defense_budget_pct_gdp}%)</span>
+                <span className="text-body-mid text-xs">DEFENSE BUDGET</span>
+                <span className="text-accent-breeze">${supply.defense_budget_usd_billions}B ({supply.defense_budget_pct_gdp}%)</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-zinc-500 text-xs">INDIGENOUS PROD.</span>
-                <span className="text-cyan-300">{supply.indigenous_production_capability}%</span>
+                <span className="text-body-mid text-xs">INDIGENOUS PROD.</span>
+                <span className="text-accent-breeze">{supply.indigenous_production_capability}%</span>
               </div>
             </div>
           )}
         </header>
 
-        {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+        {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
         {/* 1. Overview / Status Card was handled in Header (Budget, GDP, Ind. Prod) */}
 
         {/* 2. Military Doctrine */}
         {(docLand || docNaval || docAir) && (
           <SectionCard title="Military Doctrine" defaultOpen={true}>
-            <div className="flex gap-4 border-b border-zinc-800 mb-4 pb-2">
-              <button onClick={() => setActiveDocTab('land')} className={`uppercase font-mono text-xs tracking-wider pb-2 border-b-2 ${activeDocTab === 'land' ? 'border-cyan-400 text-cyan-400' : 'border-transparent text-zinc-500 hover:text-cyan-200'} transition-all`}>Land Warfare</button>
-              <button onClick={() => setActiveDocTab('naval')} className={`uppercase font-mono text-xs tracking-wider pb-2 border-b-2 ${activeDocTab === 'naval' ? 'border-cyan-400 text-cyan-400' : 'border-transparent text-zinc-500 hover:text-cyan-200'} transition-all`}>Naval Warfare</button>
-              <button onClick={() => setActiveDocTab('air')} className={`uppercase font-mono text-xs tracking-wider pb-2 border-b-2 ${activeDocTab === 'air' ? 'border-cyan-400 text-cyan-400' : 'border-transparent text-zinc-500 hover:text-cyan-200'} transition-all`}>Air Warfare</button>
+            <div className="flex gap-4 border-b border-hairline mb-4 pb-2">
+              <button onClick={() => setActiveDocTab('land')} className={`uppercase font-mono text-xs tracking-wider pb-2 border-b-2 ${activeDocTab === 'land' ? 'border-accent-breeze text-accent-breeze' : 'border-transparent text-body-mid hover:text-cyan-200'} transition-all`}>Land Warfare</button>
+              <button onClick={() => setActiveDocTab('naval')} className={`uppercase font-mono text-xs tracking-wider pb-2 border-b-2 ${activeDocTab === 'naval' ? 'border-accent-breeze text-accent-breeze' : 'border-transparent text-body-mid hover:text-cyan-200'} transition-all`}>Naval Warfare</button>
+              <button onClick={() => setActiveDocTab('air')} className={`uppercase font-mono text-xs tracking-wider pb-2 border-b-2 ${activeDocTab === 'air' ? 'border-accent-breeze text-accent-breeze' : 'border-transparent text-body-mid hover:text-cyan-200'} transition-all`}>Air Warfare</button>
             </div>
             
             <div className="min-h-[100px]">
               {activeDocTab === 'land' && docLand && (
                 <div className="space-y-4">
-                  <p><strong className="text-cyan-400">Core Philosophy:</strong> {docLand.core_philosophy}</p>
-                  <p><strong className="text-cyan-400">Force Structure:</strong> {docLand.force_structure}</p>
+                  <p><strong className="text-accent-breeze">Core Philosophy:</strong> {docLand.core_philosophy}</p>
+                  <p><strong className="text-accent-breeze">Force Structure:</strong> {docLand.force_structure}</p>
                   <div>
-                    <strong className="text-cyan-400 mb-2 block">Key Concepts:</strong>
+                    <strong className="text-accent-breeze mb-2 block">Key Concepts:</strong>
                     <ul className="list-disc pl-5 space-y-1 text-zinc-400 text-sm">
                       {docLand.key_concepts?.map((c: string, i: number) => <li key={i}>{c}</li>)}
                     </ul>
@@ -155,9 +155,9 @@ export default function CountryProfile() {
               )}
               {activeDocTab === 'naval' && docNaval && (
                 <div className="space-y-4">
-                  <p><strong className="text-cyan-400">Core Philosophy:</strong> {docNaval.core_philosophy}</p>
+                  <p><strong className="text-accent-breeze">Core Philosophy:</strong> {docNaval.core_philosophy}</p>
                   <div>
-                    <strong className="text-cyan-400 mb-2 block">Strategic Priorities:</strong>
+                    <strong className="text-accent-breeze mb-2 block">Strategic Priorities:</strong>
                     <ul className="list-disc pl-5 space-y-1 text-zinc-400 text-sm">
                       {docNaval.strategic_priorities?.map((c: string, i: number) => <li key={i}>{c}</li>)}
                     </ul>
@@ -166,9 +166,9 @@ export default function CountryProfile() {
               )}
               {activeDocTab === 'air' && docAir && (
                 <div className="space-y-4">
-                  <p><strong className="text-cyan-400">Core Philosophy:</strong> {docAir.core_philosophy}</p>
+                  <p><strong className="text-accent-breeze">Core Philosophy:</strong> {docAir.core_philosophy}</p>
                   <div>
-                    <strong className="text-cyan-400 mb-2 block">Strategic Priorities:</strong>
+                    <strong className="text-accent-breeze mb-2 block">Strategic Priorities:</strong>
                     <ul className="list-disc pl-5 space-y-1 text-zinc-400 text-sm">
                       {docAir.strategic_priorities?.map((c: string, i: number) => <li key={i}>{c}</li>)}
                     </ul>
@@ -184,30 +184,30 @@ export default function CountryProfile() {
           <SectionCard title="Nuclear Status">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 className="text-cyan-400 font-mono text-xs mb-3">WARHEADS</h3>
+                <h3 className="text-accent-breeze font-mono text-xs mb-3">WARHEADS</h3>
                 <div className="space-y-2 text-sm">
-                  <div className="flex justify-between border-b border-zinc-800 pb-1">
+                  <div className="flex justify-between border-b border-hairline pb-1">
                     <span className="text-zinc-400">Total Estimated</span>
-                    <span className="font-mono text-rose-400 font-bold">{nuke.estimated_warheads_total}</span>
+                    <span className="font-mono text-rose-400 font-normal">{nuke.estimated_warheads_total}</span>
                   </div>
-                  <div className="flex justify-between border-b border-zinc-800 pb-1">
+                  <div className="flex justify-between border-b border-hairline pb-1">
                     <span className="text-zinc-400">Deployed</span>
-                    <span className="font-mono text-amber-400">{nuke.estimated_deployed}</span>
+                    <span className="font-mono text-accent-sunset-soft">{nuke.estimated_deployed}</span>
                   </div>
-                  <div className="flex justify-between border-b border-zinc-800 pb-1">
+                  <div className="flex justify-between border-b border-hairline pb-1">
                     <span className="text-zinc-400">Reserve</span>
                     <span className="font-mono">{nuke.estimated_reserve}</span>
                   </div>
                 </div>
-                <div className="mt-4 p-3 bg-zinc-900 border border-zinc-800 rounded">
-                  <span className="text-zinc-500 text-xs block mb-1">NFU POLICY</span>
+                <div className="mt-4 p-3 bg-canvas-card border border-hairline rounded">
+                  <span className="text-body-mid text-xs block mb-1">NFU POLICY</span>
                   <span className={`text-sm ${nuke.no_first_use_policy ? 'text-emerald-400' : 'text-rose-400'}`}>
                     {nuke.no_first_use_policy ? 'Strict No First Use' : 'No strict NFU policy / Ambiguous'}
                   </span>
                 </div>
               </div>
               <div>
-                <h3 className="text-cyan-400 font-mono text-xs mb-3">DOCTRINE</h3>
+                <h3 className="text-accent-breeze font-mono text-xs mb-3">DOCTRINE</h3>
                 <p className="text-sm text-zinc-400 leading-relaxed mb-4">{nuke.nuclear_doctrine}</p>
                 <div className="text-sm">
                   <strong className="text-zinc-300">Second Strike capability:</strong> {nuke.second_strike_capability}
@@ -216,18 +216,18 @@ export default function CountryProfile() {
             </div>
             {nuke.delivery_systems && (
                <div className="mt-6">
-                  <h3 className="text-cyan-400 font-mono text-xs mb-3">DELIVERY SYSTEMS</h3>
+                  <h3 className="text-accent-breeze font-mono text-xs mb-3">DELIVERY SYSTEMS</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                     <div className="bg-zinc-900 p-3 rounded">
-                       <span className="block text-xs text-zinc-500 mb-2">ICBMs</span>
+                     <div className="bg-canvas-card p-3 rounded">
+                       <span className="block text-xs text-body-mid mb-2">ICBMs</span>
                        <ul className="list-disc pl-4 text-xs text-zinc-300">{nuke.delivery_systems.icbm?.map((i:any, idx:number) => <li key={idx}>{i.name}</li>)}</ul>
                      </div>
-                     <div className="bg-zinc-900 p-3 rounded">
-                       <span className="block text-xs text-zinc-500 mb-2">SLBMs</span>
+                     <div className="bg-canvas-card p-3 rounded">
+                       <span className="block text-xs text-body-mid mb-2">SLBMs</span>
                        <ul className="list-disc pl-4 text-xs text-zinc-300">{nuke.delivery_systems.slbm?.map((i:any, idx:number) => <li key={idx}>{i.name}</li>)}</ul>
                      </div>
-                     <div className="bg-zinc-900 p-3 rounded">
-                       <span className="block text-xs text-zinc-500 mb-2">BOMBERS</span>
+                     <div className="bg-canvas-card p-3 rounded">
+                       <span className="block text-xs text-body-mid mb-2">BOMBERS</span>
                        <ul className="list-disc pl-4 text-xs text-zinc-300">{nuke.delivery_systems.strategic_bombers?.map((i:any, idx:number) => <li key={idx}>{i.name}</li>)}</ul>
                      </div>
                   </div>
@@ -240,7 +240,7 @@ export default function CountryProfile() {
         <SectionCard title="Arsenal Summary">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <h3 className="text-cyan-400 font-mono text-xs mb-3 border-b border-cyan-900/50 pb-2">LAND FORCES</h3>
+              <h3 className="text-accent-breeze font-mono text-xs mb-3 border-b border-cyan-900/50 pb-2">LAND FORCES</h3>
               <ul className="space-y-2 mt-2">
                 {arsenal.Land.map((w: string, i: number) => (
                   <li key={i} className="text-sm text-zinc-300 flex items-center before:content-['▸'] before:mr-2 before:text-cyan-600">{w}</li>
@@ -248,7 +248,7 @@ export default function CountryProfile() {
               </ul>
             </div>
             <div>
-              <h3 className="text-cyan-400 font-mono text-xs mb-3 border-b border-cyan-900/50 pb-2">NAVAL FORCES</h3>
+              <h3 className="text-accent-breeze font-mono text-xs mb-3 border-b border-cyan-900/50 pb-2">NAVAL FORCES</h3>
               <ul className="space-y-2 mt-2">
                 {arsenal.Naval.map((w: string, i: number) => (
                   <li key={i} className="text-sm text-zinc-300 flex items-center before:content-['▸'] before:mr-2 before:text-cyan-600">{w}</li>
@@ -256,7 +256,7 @@ export default function CountryProfile() {
               </ul>
             </div>
             <div>
-              <h3 className="text-cyan-400 font-mono text-xs mb-3 border-b border-cyan-900/50 pb-2">AIR FORCES</h3>
+              <h3 className="text-accent-breeze font-mono text-xs mb-3 border-b border-cyan-900/50 pb-2">AIR FORCES</h3>
               <ul className="space-y-2 mt-2">
                 {arsenal.Air.map((w: string, i: number) => (
                   <li key={i} className="text-sm text-zinc-300 flex items-center before:content-['▸'] before:mr-2 before:text-cyan-600">{w}</li>
@@ -271,12 +271,12 @@ export default function CountryProfile() {
           <SectionCard title="Supply Chain & Logistics">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h3 className="text-cyan-400 font-mono text-xs mb-3">KEY SUPPLIERS</h3>
+                <h3 className="text-accent-breeze font-mono text-xs mb-3">KEY SUPPLIERS</h3>
                 <div className="space-y-4">
                   {supply.key_suppliers?.map((s: any, idx: number) => (
-                    <div key={idx} className="bg-zinc-900/80 p-3 rounded border border-zinc-800 flex justify-between">
+                    <div key={idx} className="bg-canvas-card/80 p-3 rounded border border-hairline flex justify-between">
                       <div>
-                        <span className="font-bold text-zinc-200 block mb-1">{s.country}</span>
+                        <span className="font-normal text-body block mb-1">{s.country}</span>
                         <div className="flex flex-wrap gap-1">
                           {s.items?.map((item: string, i: number) => (
                             <span key={i} className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">{item}</span>
@@ -291,7 +291,7 @@ export default function CountryProfile() {
                 </div>
               </div>
               <div>
-                <h3 className="text-cyan-400 font-mono text-xs mb-3">VULNERABILITIES</h3>
+                <h3 className="text-accent-breeze font-mono text-xs mb-3">VULNERABILITIES</h3>
                 <ul className="space-y-2 pl-4 list-disc text-sm text-rose-300/80">
                   {supply.vulnerabilities?.map((v: string, i: number) => <li key={i}>{v}</li>)}
                 </ul>
@@ -303,40 +303,40 @@ export default function CountryProfile() {
         {/* 6. Cyber Capability */}
         {cyber && (
           <SectionCard title="Cyber Capability">
-            <div className="mb-6 flex items-center justify-between border-b border-zinc-800 pb-4">
+            <div className="mb-6 flex items-center justify-between border-b border-hairline pb-4">
               <div>
-                <span className="text-zinc-500 font-mono text-xs block mb-1">COMMAND</span>
-                <span className="text-lg text-cyan-300">{cyber.cyber_command_name}</span>
+                <span className="text-body-mid font-mono text-xs block mb-1">COMMAND</span>
+                <span className="text-lg text-accent-breeze">{cyber.cyber_command_name}</span>
               </div>
               <div className="text-right">
-                <span className="text-zinc-500 font-mono text-xs block mb-1">TIER</span>
-                <span className="text-2xl font-bold bg-cyan-900/30 text-cyan-400 px-3 py-1 rounded border border-cyan-700/50">{cyber.tier}</span>
+                <span className="text-body-mid font-mono text-xs block mb-1">TIER</span>
+                <span className="text-2xl font-normal bg-canvas-soft text-accent-breeze px-3 py-1 rounded border border-cyan-700/50">{cyber.tier}</span>
               </div>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h3 className="text-cyan-400 font-mono text-xs mb-3">APT GROUPS</h3>
+                <h3 className="text-accent-breeze font-mono text-xs mb-3">APT GROUPS</h3>
                 <div className="space-y-3">
                   {cyber.offensive_capabilities?.apt_groups?.map((g: any, i: number) => (
-                    <div key={i} className="p-3 bg-zinc-900 rounded border border-zinc-800 text-sm">
-                      <strong className="text-zinc-200 block">{g.name}</strong>
-                      <span className="text-zinc-500 text-xs block mb-2 font-mono">Aliases: {g.known_aliases}</span>
+                    <div key={i} className="p-3 bg-canvas-card rounded border border-hairline text-sm">
+                      <strong className="text-body block">{g.name}</strong>
+                      <span className="text-body-mid text-xs block mb-2 font-mono">Aliases: {g.known_aliases}</span>
                       <p className="text-zinc-400 leading-relaxed">{g.notable_operations}</p>
                     </div>
                   ))}
                 </div>
               </div>
               <div>
-                <h3 className="text-cyan-400 font-mono text-xs mb-3">NOTABLE INCIDENTS</h3>
+                <h3 className="text-accent-breeze font-mono text-xs mb-3">NOTABLE INCIDENTS</h3>
                 <div className="space-y-4 relative before:absolute before:inset-0 before:ml-2 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-zinc-800 before:to-transparent">
                   {cyber.notable_incidents?.map((inc: any, i: number) => (
                     <div key={i} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                      <div className="flex items-center justify-center w-5 h-5 rounded-full border-2 border-zinc-950 bg-cyan-500 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10" />
-                      <div className="w-[calc(100%-2.5rem)] md:w-[calc(50%-1.5rem)] p-3 bg-zinc-900/60 rounded border border-zinc-800/80 shadow">
+                      <div className="flex items-center justify-center w-5 h-5 rounded-full border-2 border-zinc-950 bg-accent-breeze shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10" />
+                      <div className="w-[calc(100%-2.5rem)] md:w-[calc(50%-1.5rem)] p-3 bg-canvas-card/60 rounded border border-hairline/80">
                         <div className="flex justify-between mb-1">
-                          <span className="font-bold text-zinc-300 text-sm">{inc.name}</span>
-                          <span className="text-xs font-mono text-cyan-500">{inc.year}</span>
+                          <span className="font-normal text-zinc-300 text-sm">{inc.name}</span>
+                          <span className="text-xs font-mono text-accent-breeze">{inc.year}</span>
                         </div>
                         <p className="text-xs text-zinc-400">{inc.description}</p>
                       </div>
@@ -353,17 +353,17 @@ export default function CountryProfile() {
           <SectionCard title={`Active Flashpoints (${flashpoints.length})`}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {flashpoints.map((fp: any, idx: number) => (
-                <div key={idx} className="bg-zinc-900/50 border border-zinc-800 p-4 rounded-lg relative overflow-hidden">
-                  <div className={`absolute top-0 left-0 w-1.5 h-full ${fp.severity > 8 ? 'bg-rose-500' : fp.severity > 6 ? 'bg-amber-500' : 'bg-cyan-500'}`} />
+                <div key={idx} className="bg-canvas-card/50 border border-hairline p-4 rounded-sm relative overflow-hidden">
+                  <div className={`absolute top-0 left-0 w-1.5 h-full ${fp.severity > 8 ? 'bg-rose-500' : fp.severity > 6 ? 'bg-amber-500' : 'bg-accent-breeze'}`} />
                   <div className="pl-3">
                     <div className="flex justify-between items-start mb-2">
-                       <h4 className="font-bold text-zinc-200">{fp.name}</h4>
-                       <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-mono ${fp.status === 'active' ? 'bg-rose-900/30 text-rose-400 border border-rose-900/50' : fp.status === 'escalating' ? 'bg-amber-900/30 text-amber-400 border border-amber-900/50' : 'bg-zinc-800 text-zinc-400 border border-zinc-700'}`}>
+                       <h4 className="font-normal text-body">{fp.name}</h4>
+                       <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-mono ${fp.status === 'active' ? 'bg-rose-900/30 text-rose-400 border border-rose-900/50' : fp.status === 'escalating' ? 'bg-amber-900/30 text-accent-sunset-soft border border-amber-900/50' : 'bg-zinc-800 text-zinc-400 border border-hairline'}`}>
                          {fp.status}
                        </span>
                     </div>
                     <p className="text-xs text-zinc-400 mb-3 line-clamp-2">{fp.background}</p>
-                    <div className="text-[10px] text-zinc-500 font-mono">
+                    <div className="text-[10px] text-body-mid font-mono">
                       SEVERITY: {fp.severity}/10 
                       <span className="mx-2">|</span> 
                       PARTIES: {fp.parties_involved.join(', ')}
@@ -380,15 +380,15 @@ export default function CountryProfile() {
           <SectionCard title="Intelligence Agencies">
              <div className="space-y-4">
                 {intels.map((intel: any, i: number) => (
-                   <div key={i} className="bg-zinc-900/40 p-4 rounded border border-cyan-900/20">
+                   <div key={i} className="bg-canvas-card/40 p-4 rounded border border-cyan-900/20">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                          <div>
-                            <h3 className="text-lg font-bold text-emerald-400/90 drop-shadow">{intel.agency_name}</h3>
+                            <h3 className="text-lg font-normal text-accent-breeze">{intel.agency_name}</h3>
                             <span className="text-xs text-zinc-400 font-mono">{intel.type}</span>
                          </div>
                          <div className="text-right">
                            {intel.estimated_budget_usd && (
-                              <span className="text-xs bg-zinc-800/50 text-zinc-300 px-2 py-1 rounded border border-zinc-700">
+                              <span className="text-xs bg-zinc-800/50 text-zinc-300 px-2 py-1 rounded border border-hairline">
                                 Est. Budget: {typeof intel.estimated_budget_usd === 'number' ? `$${(intel.estimated_budget_usd / 1e9).toFixed(1)}B` : intel.estimated_budget_usd}
                               </span>
                            )}
@@ -397,13 +397,13 @@ export default function CountryProfile() {
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                          <div>
-                           <strong className="text-cyan-500/80 uppercase mb-1 block">Focus Areas</strong>
+                           <strong className="text-accent-breeze/80 uppercase mb-1 block">Focus Areas</strong>
                            <ul className="list-disc pl-4 text-zinc-300 space-y-1">
                               {intel.focus_areas?.map((item: string, idx: number) => <li key={idx}>{item}</li>)}
                            </ul>
                          </div>
                          <div>
-                           <strong className="text-cyan-500/80 uppercase mb-1 block">Known Capabilities</strong>
+                           <strong className="text-accent-breeze/80 uppercase mb-1 block">Known Capabilities</strong>
                            <ul className="list-disc pl-4 text-zinc-300 space-y-1">
                               {intel.known_capabilities?.map((item: string, idx: number) => <li key={idx}>{item}</li>)}
                            </ul>

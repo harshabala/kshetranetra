@@ -89,16 +89,16 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
   return (
     <div className="w-full max-w-sm mx-auto hud-panel p-4 md:p-6 font-mono flex flex-col items-center">
       <div className="w-full mb-4 text-center">
-        <h2 className="text-xl font-bold tracking-widest text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.4)] uppercase">
+        <h2 className="text-xl font-normal tracking-caption-mono-sm text-accent-breeze uppercase">
           Readiness Gauge
         </h2>
-        <div className="text-xs text-zinc-500 font-mono mt-1 mt-2">
+        <div className="text-xs text-body-mid font-mono mt-1 mt-2">
           OPERATIONAL CAPACITY [{country_code}]
         </div>
       </div>
 
       <div className="relative w-full aspect-square max-w-[260px] flex items-center justify-center">
-        <svg width="100%" height="100%" viewBox={`0 0 ${size} ${size}`} className="overflow-visible drop-shadow-xl">
+        <svg width="100%" height="100%" viewBox={`0 0 ${size} ${size}`} className="overflow-visible drop-">
           {/* Background rings / tick marks could go here */}
 
           {metrics.map((m, index) => {
@@ -154,7 +154,7 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
                   fontFamily="monospace"
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  className="uppercase tracking-widest"
+                  className="uppercase tracking-caption-mono-sm"
                 >
                   {m.label}
                 </text>
@@ -178,8 +178,8 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
 
         {/* Center UI */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[10px] text-zinc-500 font-mono tracking-widest uppercase mb-1">Overall</span>
-          <span className="text-4xl font-bold font-mono tracking-tighter" style={{ color: getColor(overall) }}>
+          <span className="text-[10px] text-body-mid font-mono tracking-caption-mono-sm uppercase mb-1">Overall</span>
+          <span className="text-4xl font-normal font-mono tracking-tighter" style={{ color: getColor(overall) }}>
             {Math.round(overall)}
           </span>
           <span className="text-[10px] text-zinc-600 mt-1 font-mono">/ 100</span>
@@ -187,10 +187,10 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
       </div>
       
       {/* Legend / Key */}
-      <div className="w-full mt-6 flex justify-center gap-4 text-[10px] font-mono uppercase text-zinc-500 border-t border-cyan-900/30 pt-4">
+      <div className="w-full mt-6 flex justify-center gap-4 text-[10px] font-mono uppercase text-body-mid border-t border-cyan-900/30 pt-4">
         <div className="flex items-center gap-1"><span className="w-2 h-2 bg-emerald-500" /> &gt;80</div>
         <div className="flex items-center gap-1"><span className="w-2 h-2 bg-amber-500" /> 60-80</div>
-        <div className="flex items-center gap-1"><span className="w-2 h-2 bg-orange-500" /> 40-60</div>
+        <div className="flex items-center gap-1"><span className="w-2 h-2 bg-accent-sunset" /> 40-60</div>
         <div className="flex items-center gap-1"><span className="w-2 h-2 bg-rose-500" /> &lt;40</div>
       </div>
     </div>

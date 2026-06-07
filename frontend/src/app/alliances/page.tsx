@@ -49,41 +49,41 @@ export default function AlliancesPage() {
 
   return (
     <PageWrapper title="GLOBAL ALLIANCES" subtitle="MULTI-LATERAL BLOC TRACKING // STRATEGIC COHESION ANALYSIS" isDemoData={isDemoData} error={apiError}>
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4 px-4">LADING_BLOC_INTEL...</div>}
-      {error && <div className="text-hud-red font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      {loading && <div className="text-ink animate-pulse font-mono py-4 px-4">LADING_BLOC_INTEL...</div>}
+      {error && <div className="text-hostile font-mono py-4 px-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {(alliancesData || []).map((alliance) => (
-            <div key={alliance.id} className="p-5 border border-white/5 bg-[#111] space-y-4 hover:border-hud-green/30 transition-all">
+            <div key={alliance.id} className="p-5 border border-hairline bg-canvas-card space-y-4 hover:border-hairline transition-all">
               <div className="flex justify-between items-start">
-                <span className="text-[9px] text-white/30 font-black tracking-widest">{alliance.id.toUpperCase()}</span>
-                <div className={`h-1.5 w-1.5 rounded-full ${alliance.status.includes('Enhanced') ? 'bg-hud-red animate-pulse' : 'bg-hud-green'}`} />
+                <span className="text-[9px] text-body-mid font-normal tracking-caption-mono-sm">{alliance.id.toUpperCase()}</span>
+                <div className={`h-1.5 w-1.5 rounded-full ${alliance.status.includes('Enhanced') ? 'bg-hostile animate-pulse' : 'bg-accent-breeze'}`} />
               </div>
               <div className="space-y-1">
-                <div className="text-xl font-black text-white italic tracking-tighter leading-tight">{alliance.name}</div>
-                <div className="text-[10px] text-hud-green font-bold">{alliance.status}</div>
+                <div className="text-xl font-normal text-ink italic tracking-tighter leading-tight">{alliance.name}</div>
+                <div className="text-[10px] text-ink font-normal">{alliance.status}</div>
               </div>
-              <div className="pt-4 border-t border-white/5 space-y-2">
-                <div className="flex justify-between text-[9px] text-white/40">
+              <div className="pt-4 border-t border-hairline space-y-2">
+                <div className="flex justify-between text-[9px] text-body-mid">
                   <span>Signatory Count</span>
-                  <span className="text-white">{alliance.members} Nations</span>
+                  <span className="text-ink">{alliance.members} Nations</span>
                 </div>
-                <div className="flex justify-between text-[9px] text-white/40">
+                <div className="flex justify-between text-[9px] text-body-mid">
                   <span>Primary Lens</span>
-                  <span className="text-white text-right">{alliance.primary_threat}</span>
+                  <span className="text-ink text-right">{alliance.primary_threat}</span>
                 </div>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="p-6 border border-hud-red/30 bg-hud-red/5 space-y-4">
-          <h3 className="text-sm font-black text-hud-red uppercase tracking-widest leading-none">Bloc Collision Feedback</h3>
-          <p className="text-[10px] text-hud-red/70 leading-relaxed italic normal-case">
+        <div className="p-6 border border-hostile/30 bg-hostile/5 space-y-4">
+          <h3 className="text-sm font-normal text-hostile uppercase tracking-caption-mono-sm leading-none">Bloc Collision Feedback</h3>
+          <p className="text-[10px] text-hostile/70 leading-relaxed italic normal-case">
             Overlapping mandates between BRICS+ economic frameworks and SCO security protocols are creating a secondary "Gray Market" block. Alignment between NATO and AUKUS is increasingly viewed by the Global South as an exclusionary maritime perimeter.
           </p>
-          <div className="text-[9px] text-hud-red font-black underline uppercase">Systemic Stability Warning: Fragmenting Consensus</div>
+          <div className="text-[9px] text-hostile font-normal underline uppercase">Systemic Stability Warning: Fragmenting Consensus</div>
         </div>
       </div>
     </PageWrapper>

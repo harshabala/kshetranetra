@@ -54,11 +54,11 @@ export default function SimulationControls({
   const status = getStatusText();
 
   return (
-    <div className="w-full bg-slate-900 border-t border-white/10 p-4 text-slate-300 font-mono text-sm flex flex-col gap-2">
+    <div className="w-full bg-canvas-card border-t border-hairline p-4 text-body font-mono text-sm flex flex-col gap-2">
       {/* Progress Bar */}
       <div className="w-full h-1 bg-slate-800 rounded mx-auto overflow-hidden">
         <div 
-          className={`h-full transition-all duration-300 ${status === 'COMPLETE' ? 'bg-cyan-500' : 'bg-green-500'}`}
+          className={`h-full transition-all duration-300 ${status === 'COMPLETE' ? 'bg-accent-breeze' : 'bg-accent-breeze'}`}
           style={{ width: `${(turn / maxTurns) * 100}%` }}
         />
       </div>
@@ -67,24 +67,14 @@ export default function SimulationControls({
         {/* Status Indicator & Turn */}
         <div className="flex items-center gap-6 w-1/4">
           <div className="flex items-center gap-2">
-            <div className={`w-3 h-3 rounded-full ${
-              status === 'COMPLETE' ? 'bg-cyan-500 shadow-[0_0_8px_theme(colors.cyan.500)]' :
-              status === 'RUNNING' ? 'bg-green-500 animate-pulse shadow-[0_0_8px_theme(colors.green.500)]' :
-              status === 'PAUSED' ? 'bg-amber-500 animate-pulse' :
-              'bg-amber-500/50'
-            }`} />
-            <span className={`font-bold ${
-              status === 'COMPLETE' ? 'text-cyan-500' :
-              status === 'RUNNING' ? 'text-green-500' :
-              status === 'PAUSED' ? 'text-amber-500' :
-              'text-amber-500/50'
-            }`}>{status}</span>
+            <div className={`w-3 h-3 rounded-full ${ status === 'COMPLETE' ? 'bg-accent-breeze' : status === 'RUNNING' ? 'bg-accent-breeze animate-pulse' : status === 'PAUSED' ? 'bg-amber-500 animate-pulse' : 'bg-amber-500/50' }`} />
+            <span className={`font-normal ${ status === 'COMPLETE' ? 'text-accent-breeze' : status === 'RUNNING' ? 'text-accent-breeze' : status === 'PAUSED' ? 'text-accent-sunset' : 'text-accent-sunset/50' }`}>{status}</span>
           </div>
-          <div className="text-lg md:text-xl tracking-widest font-bold text-slate-100 flex items-center bg-black/50 px-3 py-1 rounded border border-white/5">
-            <span className="text-white/40 mr-2">TURN</span>
-            <span className="text-cyan-400">{turn.toString().padStart(2, '0')}</span>
-            <span className="text-white/40 mx-2">/</span>
-            <span className="text-white/60">{maxTurns.toString().padStart(2, '0')}</span>
+          <div className="text-lg md:text-xl tracking-caption-mono-sm font-normal text-slate-100 flex items-center bg-canvas-soft/50 px-3 py-1 rounded border border-hairline">
+            <span className="text-body-mid mr-2">TURN</span>
+            <span className="text-accent-breeze">{turn.toString().padStart(2, '0')}</span>
+            <span className="text-body-mid mx-2">/</span>
+            <span className="text-ink/60">{maxTurns.toString().padStart(2, '0')}</span>
           </div>
         </div>
 
@@ -92,11 +82,7 @@ export default function SimulationControls({
         <div className="flex items-center gap-4 justify-center w-1/2">
           <button
             onClick={handleReset}
-            className={`px-4 py-2 text-xs md:text-sm border rounded font-bold tracking-widest transition-colors ${
-              resetConfirm 
-                ? 'border-red-500 text-red-500 bg-red-500/10' 
-                : 'border-white/20 hover:border-white/40 hover:bg-white/5'
-            }`}
+            className={`px-4 py-2 text-xs md:text-sm border rounded font-normal tracking-caption-mono-sm transition-colors ${ resetConfirm ? 'border-hostile text-hostile bg-hostile/10' : 'border-white/20 hover:border-white/40 hover:bg-canvas-soft' }`}
           >
             {resetConfirm ? 'CONFIRM' : 'RESET'}
           </button>
@@ -104,11 +90,7 @@ export default function SimulationControls({
           <button
             onClick={isRunning ? onPause : onStart}
             disabled={turn >= maxTurns}
-            className={`w-16 h-16 rounded-full flex items-center justify-center border-2 transition-all ${
-              isRunning 
-                ? 'border-green-500 text-green-500 bg-green-500/10 shadow-[0_0_15px_theme(colors.green.500)] animate-pulse' 
-                : 'border-white/30 text-white hover:border-cyan-400 hover:text-cyan-400 hover:bg-white/5'
-            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`w-16 h-16 rounded-full flex items-center justify-center border-2 transition-all ${ isRunning ? 'border-accent-breeze text-accent-breeze bg-accent-breeze/10 animate-pulse' : 'border-white/30 text-ink hover:border-accent-breeze hover:text-accent-breeze hover:bg-canvas-soft' } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {isRunning ? (
               <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
@@ -120,7 +102,7 @@ export default function SimulationControls({
           <button
             onClick={onStepForward}
             disabled={isRunning || turn >= maxTurns}
-            className="px-4 py-2 text-xs md:text-sm border border-white/20 rounded font-bold tracking-widest hover:border-white/40 hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-4 py-2 text-xs md:text-sm border border-white/20 rounded font-normal tracking-caption-mono-sm hover:border-white/40 hover:bg-canvas-soft disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             STEP
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -131,16 +113,12 @@ export default function SimulationControls({
 
         {/* Speed Selector */}
         <div className="flex items-center justify-end w-1/4">
-          <div className="flex bg-slate-950 rounded p-1 border border-white/10">
+          <div className="flex bg-slate-950 rounded p-1 border border-hairline">
             {[0.5, 1, 2, 5].map(s => (
               <button
                 key={s}
                 onClick={() => onSpeedChange(s)}
-                className={`px-3 py-1 text-xs font-bold rounded transition-all ${
-                  speed === s 
-                    ? 'bg-cyan-900 text-cyan-400 border border-cyan-500/50 shadow-[inset_0_0_8px_theme(colors.cyan.900)]' 
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent'
-                }`}
+                className={`px-3 py-1 text-xs font-normal rounded transition-all ${ speed === s ? 'bg-canvas-soft text-accent-breeze border border-accent-breeze/50' : 'text-body hover:text-slate-200 hover:bg-canvas-soft border border-transparent' }`}
               >
                 {s}x
               </button>

@@ -68,32 +68,32 @@ export default function EquipmentDetailModal({
       onClick={onClose}
     >
       {/* Dark overlay */}
-      <div className="absolute inset-0 bg-black/85 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-canvas/85 backdrop-blur-sm" />
 
       {/* Modal content */}
       <div
-        className="relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg border border-[#00ff41]/20 bg-[#0d0f15] shadow-[0_0_60px_rgba(0,255,65,0.08)]"
+        className="relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-sm border border-hairline/20 bg-canvas"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded border border-white/10 bg-[#111] text-gray-500 hover:text-[#00ff41] hover:border-[#00ff41]/30 transition-colors font-mono text-sm"
+          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded border border-hairline bg-canvas-card text-body-mid hover:text-accent-breeze hover:border-hairline/30 transition-colors font-mono text-sm"
         >
           &times;
         </button>
 
         {/* HUD header line */}
-        <div className="border-b border-[#00ff41]/15 px-6 py-3 flex items-center gap-3">
-          <span className="w-2 h-2 rounded-full bg-[#00ff41] animate-pulse" />
-          <span className="font-mono text-[10px] tracking-[0.3em] text-[#00ff41]/60 uppercase">
+        <div className="border-b border-hairline/15 px-6 py-3 flex items-center gap-3">
+          <span className="w-2 h-2 rounded-full bg-accent-breeze animate-pulse" />
+          <span className="font-mono text-[10px] tracking-caption-mono-sm text-accent-breeze/60 uppercase">
             Equipment Detail // {item.category}
           </span>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-0">
           {/* Left: 3D Viewer */}
-          <div className="lg:w-1/2 p-6 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-white/5">
+          <div className="lg:w-1/2 p-6 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-hairline">
             <EquipmentViewer
               equipmentType={eqType}
               name={item.item_name}
@@ -106,7 +106,7 @@ export default function EquipmentDetailModal({
           {/* Right: Specs panel */}
           <div className="lg:w-1/2 p-6">
             {/* Name */}
-            <h2 className="font-mono text-lg font-bold text-gray-100 tracking-wider uppercase mb-1">
+            <h2 className="font-mono text-lg font-normal text-ink tracking-wider uppercase mb-1">
               {item.item_name}
             </h2>
 
@@ -126,38 +126,38 @@ export default function EquipmentDetailModal({
             <div className="grid grid-cols-2 gap-3 mb-5">
               {item.origin_country && (
                 <div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-gray-600 mb-0.5">
+                  <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
                     Origin Country
                   </div>
-                  <div className="font-mono text-sm text-gray-200">
+                  <div className="font-mono text-sm text-body">
                     {item.origin_country}
                   </div>
                 </div>
               )}
               {item.year_inducted && (
                 <div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-gray-600 mb-0.5">
+                  <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
                     Year Inducted
                   </div>
-                  <div className="font-mono text-sm text-gray-200">
+                  <div className="font-mono text-sm text-body">
                     {item.year_inducted}
                   </div>
                 </div>
               )}
               <div>
-                <div className="font-mono text-[9px] uppercase tracking-wider text-gray-600 mb-0.5">
+                <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
                   Quantity
                 </div>
-                <div className="font-mono text-sm font-bold text-[#00ff41]">
+                <div className="font-mono text-sm font-normal text-accent-breeze">
                   {item.quantity.toLocaleString()}
                 </div>
               </div>
               <div>
-                <div className="font-mono text-[9px] uppercase tracking-wider text-gray-600 mb-0.5">
+                <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
                   Status
                 </div>
                 <span
-                  className="inline-block rounded px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider"
+                  className="inline-block rounded px-1.5 py-0.5 text-[10px] font-mono font-normal uppercase tracking-wider"
                   style={{
                     color: statusColor,
                     border: `1px solid ${statusColor}33`,
@@ -172,10 +172,10 @@ export default function EquipmentDetailModal({
             {/* Description */}
             {item.description && (
               <div className="mb-5">
-                <div className="font-mono text-[9px] uppercase tracking-wider text-gray-600 mb-1">
+                <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-1">
                   Description
                 </div>
-                <p className="text-xs text-gray-400 leading-relaxed">
+                <p className="text-xs text-body leading-relaxed">
                   {item.description}
                 </p>
               </div>
@@ -184,16 +184,16 @@ export default function EquipmentDetailModal({
             {/* Specifications */}
             {specEntries.length > 0 && (
               <div>
-                <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#00ff41]/50 mb-2 border-b border-[#00ff41]/10 pb-1">
+                <div className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-breeze/50 mb-2 border-b border-hairline/10 pb-1">
                   Specifications
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                   {specEntries.map(({ label, value }) => (
                     <div key={label}>
-                      <div className="font-mono text-[9px] uppercase tracking-wider text-[#00ff41]/40">
+                      <div className="font-mono text-[9px] uppercase tracking-wider text-accent-breeze/40">
                         {label}
                       </div>
-                      <div className="font-mono text-[11px] text-[#00ff41] leading-tight">
+                      <div className="font-mono text-[11px] text-accent-breeze leading-tight">
                         {value}
                       </div>
                     </div>

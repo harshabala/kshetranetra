@@ -77,7 +77,7 @@ function EquipmentCard({
 
   return (
     <div
-      className="group relative flex flex-col rounded-lg border border-white/10 bg-[#111] transition-all hover:border-hud-green/30 hover:shadow-[0_0_20px_rgba(0,255,65,0.06)]"
+      className="group relative flex flex-col rounded-sm border border-hairline bg-canvas-card transition-all hover:border-hairline"
     >
       {/* 3D Viewer / Silhouette */}
       <div
@@ -99,7 +99,7 @@ function EquipmentCard({
         onClick={() => onSelect(item)}
       >
         <div className="flex-1 min-w-0">
-          <h3 className="font-mono text-sm font-bold text-gray-100 tracking-wider uppercase truncate">
+          <h3 className="font-mono text-sm font-normal text-ink tracking-wider uppercase truncate">
             {item.item_name.replace(/\s*\([^)]*\)\s*$/, "")}
           </h3>
           <span
@@ -114,28 +114,28 @@ function EquipmentCard({
           </span>
         </div>
         <div className="text-right shrink-0">
-          <div className="font-mono text-2xl font-bold text-hud-green">
+          <div className="font-mono text-2xl font-normal text-ink">
             &times;{formatNumber(item.quantity)}
           </div>
         </div>
       </div>
 
       {/* Meta row */}
-      <div className="flex items-center gap-4 px-4 py-2 text-[11px] font-mono text-gray-500">
+      <div className="flex items-center gap-4 px-4 py-2 text-[11px] font-mono text-body-mid">
         {item.origin_country && (
           <span>
-            <span className="text-gray-600 mr-1">ORIGIN</span>
-            <span className="text-gray-300">{item.origin_country}</span>
+            <span className="text-body-mid mr-1">ORIGIN</span>
+            <span className="text-body">{item.origin_country}</span>
           </span>
         )}
         {item.year_inducted && (
           <span>
-            <span className="text-gray-600 mr-1">INDUCTED</span>
-            <span className="text-gray-300">{item.year_inducted}</span>
+            <span className="text-body-mid mr-1">INDUCTED</span>
+            <span className="text-body">{item.year_inducted}</span>
           </span>
         )}
         <span
-          className="ml-auto rounded px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider"
+          className="ml-auto rounded px-1.5 py-0.5 text-[10px] font-mono font-normal uppercase tracking-wider"
           style={{
             color: statusColor,
             border: `1px solid ${statusColor}33`,
@@ -148,7 +148,7 @@ function EquipmentCard({
 
       {/* Description */}
       {item.description && (
-        <p className="px-4 py-2 text-xs text-gray-500 leading-relaxed line-clamp-3">
+        <p className="px-4 py-2 text-xs text-body-mid leading-relaxed line-clamp-3">
           {item.description}
         </p>
       )}
@@ -158,7 +158,7 @@ function EquipmentCard({
         <>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="mx-4 mb-2 mt-1 flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-hud-cyan/70 hover:text-hud-cyan transition-colors"
+            className="mx-4 mb-2 mt-1 flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-accent-twilight/70 hover:text-accent-twilight transition-colors"
           >
             <span
               className="inline-block transition-transform"
@@ -170,14 +170,14 @@ function EquipmentCard({
           </button>
 
           {expanded && (
-            <div className="mx-4 mb-4 rounded border border-hud-green/15 bg-hud-bg p-3">
+            <div className="mx-4 mb-4 rounded border border-accent-breeze/15 bg-canvas p-3">
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                 {specEntries.map(({ label, value }) => (
                   <div key={label} className="flex flex-col">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-hud-green/50">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-ink/50">
                       {label}
                     </span>
-                    <span className="text-[11px] font-mono text-hud-green leading-tight">
+                    <span className="text-[11px] font-mono text-ink leading-tight">
                       {value}
                     </span>
                   </div>
@@ -293,7 +293,7 @@ export default function InventoryPage() {
                   router.push("/");
                 }
               }}
-              className="text-gray-600 hover:text-gray-300 font-mono text-xs tracking-wider transition-colors"
+              className="text-body-mid hover:text-body font-mono text-xs tracking-wider transition-colors"
             >
               {selectedIso ? "\u2190 ALL COUNTRIES" : "\u2190 HOME"}
             </button>
@@ -301,7 +301,7 @@ export default function InventoryPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/orbat"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold tracking-wider border border-hud-amber/30 rounded text-hud-amber hover:bg-hud-amber/10 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-normal tracking-wider border border-accent-sunset/30 rounded text-accent-sunset hover:bg-canvas-soft transition-colors"
             >
               COMPARE FORCES
             </Link>
@@ -315,21 +315,21 @@ export default function InventoryPage() {
             {/* Search */}
             <div className="mb-6">
               <div className="relative max-w-md">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 font-mono text-xs">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-body-mid font-mono text-xs">
                   {">"}
                 </span>
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search countries..."
-                  className="w-full bg-[#111] border border-white/10 rounded-lg pl-8 pr-4 py-2.5 font-mono text-sm text-gray-100 placeholder:text-gray-600 outline-none focus:border-hud-green/40 transition-colors"
+                  className="w-full bg-canvas-card border border-hairline rounded-sm pl-8 pr-4 py-2.5 font-mono text-sm text-ink placeholder:text-body-mid outline-none focus:border-accent-breeze/40 transition-colors"
                 />
               </div>
             </div>
 
             {loading ? (
               <div className="flex items-center justify-center py-20">
-                <div className="font-mono text-sm text-hud-green animate-pulse tracking-wider">
+                <div className="font-mono text-sm text-ink animate-pulse tracking-wider">
                   LOADING ARSENAL DATA...
                 </div>
               </div>
@@ -339,24 +339,24 @@ export default function InventoryPage() {
                   <button
                     key={c.iso_code}
                     onClick={() => selectCountry(c.iso_code)}
-                    className="group flex flex-col items-center gap-2 rounded-lg border border-white/10 bg-[#111] p-5 text-center transition-all hover:border-hud-green/30 hover:shadow-[0_0_20px_rgba(0,255,65,0.06)] hover:bg-[#0f1a0f]"
+                    className="group flex flex-col items-center gap-2 rounded-sm border border-hairline bg-canvas-card p-5 text-center transition-all hover:border-hairline hover:bg-canvas-soft"
                   >
                     <span className="text-4xl">{c.flag}</span>
-                    <span className="font-mono text-sm font-bold tracking-wider text-gray-100 group-hover:text-hud-green transition-colors">
+                    <span className="font-mono text-sm font-normal tracking-wider text-ink group-hover:text-ink transition-colors">
                       {c.name.toUpperCase()}
                     </span>
-                    <span className="font-mono text-[10px] text-gray-600 tracking-wider">
+                    <span className="font-mono text-[10px] text-body-mid tracking-wider">
                       {c.region || ""}
                     </span>
                     <div className="mt-1 flex items-center gap-3">
-                      <span className="font-mono text-lg font-bold text-hud-green">
+                      <span className="font-mono text-lg font-normal text-ink">
                         {formatNumber(c.total_equipment)}
                       </span>
-                      <span className="font-mono text-[10px] text-gray-600 uppercase tracking-wider">
+                      <span className="font-mono text-[10px] text-body-mid uppercase tracking-wider">
                         assets
                       </span>
                     </div>
-                    <span className="font-mono text-[10px] text-gray-600">
+                    <span className="font-mono text-[10px] text-body-mid">
                       Budget: {formatBudget(c.defense_budget_usd)}
                     </span>
                   </button>
@@ -371,47 +371,47 @@ export default function InventoryPage() {
           <>
             {detailLoading ? (
               <div className="flex items-center justify-center py-20">
-                <div className="font-mono text-sm text-hud-green animate-pulse tracking-wider">
+                <div className="font-mono text-sm text-ink animate-pulse tracking-wider">
                   LOADING INVENTORY...
                 </div>
               </div>
             ) : detail ? (
               <>
                 {/* Country header */}
-                <div className="mb-6 rounded-lg border border-white/10 bg-[#111] p-5">
+                <div className="mb-6 rounded-sm border border-hairline bg-canvas-card p-5">
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="text-5xl">{detail.country.flag}</span>
                     <div>
-                      <h2 className="font-mono text-xl font-bold tracking-wider text-gray-100">
+                      <h2 className="font-mono text-xl font-normal tracking-wider text-ink">
                         {detail.country.name.toUpperCase()}
                       </h2>
-                      <p className="font-mono text-xs text-gray-500 tracking-wider">
+                      <p className="font-mono text-xs text-body-mid tracking-wider">
                         {detail.country.iso_code} &middot;{" "}
                         {detail.country.region || ""}
                       </p>
                     </div>
                     <div className="ml-auto flex flex-wrap gap-6 text-center">
                       <div>
-                        <div className="font-mono text-lg font-bold text-hud-green">
+                        <div className="font-mono text-lg font-normal text-ink">
                           {formatBudget(detail.defense_budget_usd)}
                         </div>
-                        <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider">
+                        <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider">
                           Defense Budget
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-lg font-bold text-hud-amber">
+                        <div className="font-mono text-lg font-normal text-accent-sunset">
                           {formatNumber(detail.total_personnel)}
                         </div>
-                        <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider">
+                        <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider">
                           Total Personnel
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-lg font-bold text-hud-cyan">
+                        <div className="font-mono text-lg font-normal text-accent-twilight">
                           {formatNumber(totalItems)}
                         </div>
-                        <div className="font-mono text-[9px] text-gray-600 uppercase tracking-wider">
+                        <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider">
                           Equipment Items
                         </div>
                       </div>
@@ -431,11 +431,7 @@ export default function InventoryPage() {
                     <button
                       key={branch}
                       onClick={() => setActiveBranch(branch)}
-                      className={`flex items-center gap-1.5 rounded px-4 py-2 font-mono text-xs font-bold tracking-wider transition-all ${
-                        activeBranch === branch
-                          ? "bg-hud-green/15 text-hud-green border border-hud-green/30"
-                          : "text-gray-500 border border-white/10 hover:text-gray-300 hover:border-white/20"
-                      }`}
+                      className={`flex items-center gap-1.5 rounded px-4 py-2 font-mono text-xs font-normal tracking-wider transition-all ${ activeBranch === branch ? "bg-accent-breeze/15 text-ink border border-hairline" : "text-body-mid border border-hairline hover:text-body hover:border-white/20" }`}
                     >
                       <span>{emoji}</span>
                       {label}
@@ -451,12 +447,12 @@ export default function InventoryPage() {
                       value={equipSearch}
                       onChange={(e) => setEquipSearch(e.target.value)}
                       placeholder="Filter equipment..."
-                      className="bg-[#111] border border-white/10 rounded px-3 py-1.5 font-mono text-[11px] text-gray-100 placeholder:text-gray-600 outline-none focus:border-hud-green/40 w-48 transition-colors"
+                      className="bg-canvas-card border border-hairline rounded px-3 py-1.5 font-mono text-[11px] text-ink placeholder:text-body-mid outline-none focus:border-accent-breeze/40 w-48 transition-colors"
                     />
                     <select
                       value={sortKey}
                       onChange={(e) => setSortKey(e.target.value as SortKey)}
-                      className="bg-[#111] border border-white/10 rounded px-2 py-1.5 font-mono text-[11px] text-gray-400 outline-none focus:border-hud-green/40 transition-colors"
+                      className="bg-canvas-card border border-hairline rounded px-2 py-1.5 font-mono text-[11px] text-body outline-none focus:border-accent-breeze/40 transition-colors"
                     >
                       <option value="quantity">Sort: Quantity</option>
                       <option value="name">Sort: Name</option>
@@ -467,7 +463,7 @@ export default function InventoryPage() {
 
                 {/* Equipment grid */}
                 {branchEquipment.length === 0 ? (
-                  <div className="py-16 text-center font-mono text-sm text-gray-600 tracking-wider">
+                  <div className="py-16 text-center font-mono text-sm text-body-mid tracking-wider">
                     NO EQUIPMENT DATA FOR THIS BRANCH
                   </div>
                 ) : (
@@ -483,7 +479,7 @@ export default function InventoryPage() {
                 )}
               </>
             ) : (
-              <div className="py-20 text-center font-mono text-sm text-red-400 tracking-wider">
+              <div className="py-20 text-center font-mono text-sm text-hostile tracking-wider">
                 FAILED TO LOAD INVENTORY DATA
               </div>
             )}

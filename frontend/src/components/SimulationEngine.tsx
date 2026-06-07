@@ -192,34 +192,34 @@ export const SimulationEngine: React.FC = () => {
   const handleExecute = () => { setPhase('EXECUTE'); setIsRunning(true); setIsPaused(false); };
 
   const CAT_COLORS: Record<EventCategory, string> = {
-    ENGAGEMENT: 'text-red-400 border-red-900 bg-red-950/20',
-    MOVEMENT: 'text-blue-400 border-blue-900 bg-blue-950/20',
+    ENGAGEMENT: 'text-hostile border-red-900 bg-canvas-soft',
+    MOVEMENT: 'text-accent-breeze border-blue-900 bg-canvas-soft/20',
     INTELLIGENCE: 'text-purple-400 border-purple-900 bg-purple-950/20',
-    LOGISTICS: 'text-amber-400 border-amber-900 bg-amber-950/20',
-    DIPLOMATIC: 'text-cyan-400 border-cyan-900 bg-cyan-950/20'
+    LOGISTICS: 'text-accent-sunset-soft border-amber-900 bg-canvas-soft',
+    DIPLOMATIC: 'text-accent-breeze border-cyan-900 bg-cyan-950/20'
   };
 
   return (
-    <div className="w-full min-h-[600px] bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden flex flex-col shadow-2xl">
+    <div className="w-full min-h-[600px] bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden flex flex-col">
       {/* Top Status Bar */}
-      <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex items-center justify-between shrink-0">
+      <div className="p-4 bg-canvas-soft border-b border-hairline flex items-center justify-between shrink-0">
         <div className="flex items-center gap-6">
           <div className="flex flex-col">
-            <span className="text-[8px] text-slate-600 font-bold uppercase">Phase</span>
-            <span className={`text-sm font-black uppercase tracking-widest ${phase === 'COMPLETE' ? 'text-cyan-400' : 'text-white'}`}>{phase}</span>
+            <span className="text-[8px] text-body-mid font-normal uppercase">Phase</span>
+            <span className={`text-sm font-normal uppercase tracking-caption-mono-sm ${phase === 'COMPLETE' ? 'text-accent-breeze' : 'text-ink'}`}>{phase}</span>
           </div>
           <div className="h-8 w-[1px] bg-slate-800" />
           <div className="flex flex-col">
-            <span className="text-[8px] text-slate-600 font-bold uppercase">Turn</span>
-            <span className="text-sm font-black text-white">{currentTurn} / {maxTurns}</span>
+            <span className="text-[8px] text-body-mid font-normal uppercase">Turn</span>
+            <span className="text-sm font-normal text-ink">{currentTurn} / {maxTurns}</span>
           </div>
           <div className="h-8 w-[1px] bg-slate-800" />
           <div className="flex flex-col">
-            <span className="text-[8px] text-slate-600 font-bold uppercase">Speed</span>
+            <span className="text-[8px] text-body-mid font-normal uppercase">Speed</span>
             <div className="flex gap-1">
               {[1, 2, 4].map(s => (
                 <button key={s} onClick={() => setSpeed(s)}
-                  className={`px-2 py-0.5 text-[9px] font-bold border rounded ${speed === s ? 'bg-cyan-900/40 border-cyan-600 text-cyan-400' : 'border-slate-800 text-slate-600'}`}
+                  className={`px-2 py-0.5 text-[9px] font-normal border rounded ${speed === s ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid'}`}
                 >{s}x</button>
               ))}
             </div>
@@ -239,40 +239,40 @@ export const SimulationEngine: React.FC = () => {
       {/* Main Content */}
       <div className="flex flex-1 overflow-hidden">
         {/* Force Strength Panel */}
-        <div className="w-72 p-4 border-r border-slate-800 flex flex-col gap-6 shrink-0">
+        <div className="w-72 p-4 border-r border-hairline flex flex-col gap-6 shrink-0">
           <ForcePanel label="SIDE A — BLUE FORCE" forces={forcesA} color="blue" />
           <div className="h-[1px] bg-slate-800" />
           <ForcePanel label="SIDE B — RED FORCE" forces={forcesB} color="red" />
 
           {outcome && (
-            <div className="mt-auto p-4 bg-slate-900 border border-cyan-800 rounded text-center">
-              <span className="text-[9px] text-slate-500 uppercase font-bold block mb-2">Final Verdict</span>
-              <span className="text-sm font-black text-cyan-400 uppercase">{outcome}</span>
+            <div className="mt-auto p-4 bg-canvas-card border border-cyan-800 rounded text-center">
+              <span className="text-[9px] text-body-mid uppercase font-normal block mb-2">Final Verdict</span>
+              <span className="text-sm font-normal text-accent-breeze uppercase">{outcome}</span>
             </div>
           )}
         </div>
 
         {/* Event Log */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="p-3 bg-slate-900/30 border-b border-slate-800 flex justify-between items-center shrink-0">
-            <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Combat Event Log</span>
+          <div className="p-3 bg-canvas-soft border-b border-hairline flex justify-between items-center shrink-0">
+            <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Combat Event Log</span>
             <span className="text-[9px] text-slate-700">{events.length} events recorded</span>
           </div>
           <div ref={logRef} className="flex-1 overflow-y-auto p-4 space-y-2">
             {events.length === 0 && (
               <div className="h-full flex items-center justify-center opacity-20">
-                <span className="text-[10px] uppercase font-bold tracking-widest">Awaiting simulation start...</span>
+                <span className="text-[10px] uppercase font-normal tracking-caption-mono-sm">Awaiting simulation start...</span>
               </div>
             )}
             {events.map((ev, i) => (
               <div key={i} className={`p-3 border rounded flex gap-3 items-start ${CAT_COLORS[ev.category]}`}>
                 <div className="flex flex-col items-center shrink-0 w-10">
-                  <span className="text-[8px] font-bold opacity-60">T-{ev.turn}</span>
+                  <span className="text-[8px] font-normal opacity-60">T-{ev.turn}</span>
                   <span className="text-[7px] mt-0.5 opacity-40">{ev.category.slice(0, 3)}</span>
                 </div>
                 <p className="text-[10px] leading-relaxed flex-1">{ev.description}</p>
                 {(ev.impact_a !== 0 || ev.impact_b !== 0) && (
-                  <span className="text-[8px] font-bold text-red-500 shrink-0">
+                  <span className="text-[8px] font-normal text-hostile shrink-0">
                     {ev.impact_a !== 0 ? `A:${ev.impact_a}%` : `B:${ev.impact_b}%`}
                   </span>
                 )}
@@ -287,12 +287,12 @@ export const SimulationEngine: React.FC = () => {
 
 const PhaseBtn: React.FC<{ label: string; onClick: () => void; color: string }> = ({ label, onClick, color }) => {
   const colors: Record<string, string> = {
-    blue: 'bg-blue-900/30 border-blue-700 text-blue-400 hover:bg-blue-900/50',
-    amber: 'bg-amber-900/30 border-amber-700 text-amber-400 hover:bg-amber-900/50',
-    red: 'bg-red-900/30 border-red-700 text-red-400 hover:bg-red-900/50',
+    blue: 'bg-canvas-card/30 border-blue-700 text-accent-breeze hover:bg-canvas-card/50',
+    amber: 'bg-amber-900/30 border-amber-700 text-accent-sunset-soft hover:bg-amber-900/50',
+    red: 'bg-canvas-soft border-red-700 text-hostile hover:bg-red-900/50',
   };
   return (
-    <button onClick={onClick} className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest border rounded transition-all ${colors[color]}`}>
+    <button onClick={onClick} className={`px-4 py-1.5 text-[10px] font-normal uppercase tracking-caption-mono-sm border rounded transition-all ${colors[color]}`}>
       {label}
     </button>
   );
@@ -301,21 +301,21 @@ const PhaseBtn: React.FC<{ label: string; onClick: () => void; color: string }> 
 const ForcePanel: React.FC<{ label: string; forces: Forces; color: string }> = ({ label, forces, color }) => {
   const branches = ['infantry', 'armor', 'artillery', 'air', 'naval'] as const;
   const avg = totalStrength(forces);
-  const barColor = color === 'blue' ? 'bg-blue-500' : 'bg-red-500';
-  const textColor = color === 'blue' ? 'text-blue-400' : 'text-red-400';
+  const barColor = color === 'blue' ? 'bg-blue-500' : 'bg-hostile';
+  const textColor = color === 'blue' ? 'text-accent-breeze' : 'text-hostile';
 
   return (
     <div className="space-y-3">
       <div className="flex justify-between items-end">
-        <span className={`text-[9px] font-black uppercase tracking-widest ${textColor}`}>{label}</span>
-        <span className={`text-lg font-black ${avg < 50 ? 'text-red-500' : textColor}`}>{avg.toFixed(0)}%</span>
+        <span className={`text-[9px] font-normal uppercase tracking-caption-mono-sm ${textColor}`}>{label}</span>
+        <span className={`text-lg font-normal ${avg < 50 ? 'text-hostile' : textColor}`}>{avg.toFixed(0)}%</span>
       </div>
       {branches.map(b => (
         <div key={b} className="space-y-0.5">
-          <div className="flex justify-between text-[8px] text-slate-500 uppercase font-bold">
+          <div className="flex justify-between text-[8px] text-body-mid uppercase font-normal">
             <span>{b}</span><span>{forces[b]}%</span>
           </div>
-          <div className="h-1 bg-slate-900 rounded-full overflow-hidden">
+          <div className="h-1 bg-canvas-card rounded-full overflow-hidden">
             <div className={`h-full ${barColor} transition-all duration-500`} style={{ width: `${forces[b]}%` }} />
           </div>
         </div>

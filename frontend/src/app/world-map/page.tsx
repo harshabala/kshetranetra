@@ -58,48 +58,48 @@ export default function WorldMapPage() {
   const alliances = apiData?.alliances ?? FALLBACK_ALLIANCES;
 
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <div className="border-b border-slate-800 pb-6">
-        <div className="text-blue-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Geopolitical Intelligence</div>
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Strategic World Map</h1>
-        <p className="text-slate-500 text-sm mt-2 italic">Alliance mapping, military strength positioning, and threat level assessment for 30 nations.</p>
+    <div className="min-h-screen bg-canvas p-8 space-y-6 font-mono">
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <div className="border-b border-hairline pb-6">
+        <div className="text-accent-breeze text-xs font-normal tracking-caption-mono-sm mb-2 uppercase">Geopolitical Intelligence</div>
+        <h1 className="text-4xl md:text-5xl font-normal text-ink tracking-tighter uppercase">Strategic World Map</h1>
+        <p className="text-body-mid text-sm mt-2 italic">Alliance mapping, military strength positioning, and threat level assessment for 30 nations.</p>
       </div>
 
       <PoliticalMap countries={countriesData} />
 
       {/* Alliance Summary Table */}
-      <div className="bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden">
-        <div className="p-3 bg-slate-900/50 border-b border-slate-800">
-          <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">Alliance Membership & Combined Strength</span>
+      <div className="bg-canvas border border-hairline rounded-sm overflow-hidden">
+        <div className="p-3 bg-canvas-soft border-b border-hairline">
+          <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Alliance Membership & Combined Strength</span>
         </div>
         <table className="w-full">
           <thead>
-            <tr className="border-b border-slate-800">
-              <th className="text-left text-[8px] text-slate-600 font-black uppercase p-3">Alliance</th>
-              <th className="text-center text-[8px] text-slate-600 font-black uppercase p-3">Members</th>
-              <th className="text-center text-[8px] text-slate-600 font-black uppercase p-3">Combined Budget ($B)</th>
-              <th className="text-center text-[8px] text-slate-600 font-black uppercase p-3">Combined Personnel (M)</th>
-              <th className="text-left text-[8px] text-slate-600 font-black uppercase p-3">Member Nations</th>
+            <tr className="border-b border-hairline">
+              <th className="text-left text-[8px] text-body-mid font-normal uppercase p-3">Alliance</th>
+              <th className="text-center text-[8px] text-body-mid font-normal uppercase p-3">Members</th>
+              <th className="text-center text-[8px] text-body-mid font-normal uppercase p-3">Combined Budget ($B)</th>
+              <th className="text-center text-[8px] text-body-mid font-normal uppercase p-3">Combined Personnel (M)</th>
+              <th className="text-left text-[8px] text-body-mid font-normal uppercase p-3">Member Nations</th>
             </tr>
           </thead>
           <tbody>
             {alliances.map(a => (
-              <tr key={a.name} className="border-b border-slate-900 hover:bg-slate-900/20">
+              <tr key={a.name} className="border-b border-slate-900 hover:bg-canvas-card/20">
                 <td className="p-3">
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: ALLIANCE_COLORS[a.name] }} />
-                    <span className="text-[10px] font-black text-white">{a.name}</span>
+                    <span className="text-[10px] font-normal text-ink">{a.name}</span>
                   </div>
                 </td>
-                <td className="p-3 text-center text-[10px] font-bold text-white">{a.members}</td>
-                <td className="p-3 text-center text-[10px] font-bold text-white">${a.budget_b}B</td>
-                <td className="p-3 text-center text-[10px] font-bold text-white">{a.personnel_m}M</td>
+                <td className="p-3 text-center text-[10px] font-normal text-ink">{a.members}</td>
+                <td className="p-3 text-center text-[10px] font-normal text-ink">${a.budget_b}B</td>
+                <td className="p-3 text-center text-[10px] font-normal text-ink">{a.personnel_m}M</td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1">
                     {countriesData.filter(c => c.alliance === a.name).map(c => (
-                      <span key={c.code} className="text-[7px] text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">{c.code}</span>
+                      <span key={c.code} className="text-[7px] text-body-mid bg-canvas-card px-1.5 py-0.5 rounded">{c.code}</span>
                     ))}
                   </div>
                 </td>

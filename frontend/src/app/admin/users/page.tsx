@@ -17,29 +17,27 @@ export default function AdminUsers() {
   return (
     <PageWrapper title="USER MANAGEMENT" subtitle="ACCESS CONTROL & CLEARANCE HIERARCHY" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+        {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <table className="w-full border-collapse font-mono text-[11px]">
           <thead>
-            <tr className="border-b border-white/10 text-gray-500 uppercase tracking-widest">
-              <th className="py-4 text-left font-black">Operator</th>
-              <th className="py-4 text-left font-black">Clearance</th>
-              <th className="py-4 text-left font-black">Status</th>
-              <th className="py-4 text-right font-black">Actions</th>
+            <tr className="border-b border-hairline text-body-mid uppercase tracking-caption-mono-sm">
+              <th className="py-4 text-left font-normal">Operator</th>
+              <th className="py-4 text-left font-normal">Clearance</th>
+              <th className="py-4 text-left font-normal">Status</th>
+              <th className="py-4 text-right font-normal">Actions</th>
             </tr>
           </thead>
           <tbody>
             {(users ?? FALLBACK_USERS).map((u) => (
-              <tr key={u.id} className="border-b border-white/5 hover:bg-white/5 transition-all group">
-                <td className="py-4 text-white font-bold">{u.id}</td>
-                <td className="py-4 text-gray-400">{u.clearance}</td>
+              <tr key={u.id} className="border-b border-hairline hover:bg-canvas-soft transition-all group">
+                <td className="py-4 text-ink font-normal">{u.id}</td>
+                <td className="py-4 text-body">{u.clearance}</td>
                 <td className="py-4">
-                  <span className={`px-2 py-0.5 border text-[9px] font-black ${
-                    u.status === 'ACTIVE' ? 'text-hud-green border-hud-green/20' : 'text-hud-red border-hud-red/20'
-                  }`}>{u.status}</span>
+                  <span className={`px-2 py-0.5 border text-[9px] font-normal ${ u.status === 'ACTIVE' ? 'text-ink border-accent-breeze/20' : 'text-hostile border-hostile/20' }`}>{u.status}</span>
                 </td>
                 <td className="py-4 text-right">
-                  <button className="text-hud-cyan hover:underline uppercase font-black text-[9px] tracking-widest">Re-Auth</button>
+                  <button className="text-accent-twilight hover:underline uppercase font-normal text-[9px] tracking-caption-mono-sm">Re-Auth</button>
                 </td>
               </tr>
             ))}

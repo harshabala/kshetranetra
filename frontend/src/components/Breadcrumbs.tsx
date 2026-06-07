@@ -14,9 +14,9 @@ export const Breadcrumbs: React.FC<Props> = ({ items }) => {
           <React.Fragment key={i}>
             {i > 0 && <span className="text-[9px] text-slate-700 select-none">›</span>}
             {isLast ? (
-              <span className="text-[9px] font-bold text-cyan-400">{item.label}</span>
+              <span className="text-[9px] font-normal text-accent-breeze">{item.label}</span>
             ) : (
-              <Link href={item.href} className="text-[9px] text-slate-500 hover:text-white transition-colors">
+              <Link href={item.href} className="text-[9px] text-body-mid hover:text-ink transition-colors">
                 {item.label}
               </Link>
             )}

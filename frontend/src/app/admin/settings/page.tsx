@@ -18,41 +18,41 @@ export default function AdminSettings() {
   return (
     <PageWrapper title="SYSTEM SETTINGS" subtitle="GLOBAL PARAMETERS & API CONFIGURATION" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-3xl mx-auto space-y-12 pb-20">
-        {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-        {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+        {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+        {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <section className="space-y-6">
-          <h3 className="text-xs font-black text-hud-cyan uppercase tracking-widest border-b border-hud-cyan/20 pb-2">API Configuration</h3>
+          <h3 className="text-xs font-normal text-accent-twilight uppercase tracking-caption-mono-sm border-b border-accent-twilight/20 pb-2">API Configuration</h3>
           <div className="space-y-4">
             <div className="flex justify-between items-center group">
-              <label className="text-[11px] text-gray-400 font-mono uppercase">Primary LLM Provider</label>
-              <select defaultValue={data?.llm_provider ?? FALLBACK_DATA.llm_provider} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 focus:border-hud-cyan">
+              <label className="text-[11px] text-body font-mono uppercase">Primary LLM Provider</label>
+              <select defaultValue={data?.llm_provider ?? FALLBACK_DATA.llm_provider} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 focus:border-accent-twilight">
                 {(data?.providers ?? FALLBACK_DATA.providers).map((p: string) => (
                   <option key={p}>{p}</option>
                 ))}
               </select>
             </div>
             <div className="flex justify-between items-center">
-              <label className="text-[11px] text-gray-400 font-mono uppercase">Context Window (Tokens)</label>
-              <input type="number" defaultValue={data?.context_window ?? FALLBACK_DATA.context_window} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 w-32 focus:border-hud-cyan" />
+              <label className="text-[11px] text-body font-mono uppercase">Context Window (Tokens)</label>
+              <input type="number" defaultValue={data?.context_window ?? FALLBACK_DATA.context_window} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 w-32 focus:border-accent-twilight" />
             </div>
           </div>
         </section>
 
         <section className="space-y-6">
-          <h3 className="text-xs font-black text-hud-amber uppercase tracking-widest border-b border-hud-amber/20 pb-2">Simulation Limits</h3>
+          <h3 className="text-xs font-normal text-accent-sunset uppercase tracking-caption-mono-sm border-b border-accent-sunset/20 pb-2">Simulation Limits</h3>
           <div className="space-y-4">
              <div className="flex justify-between items-center">
-                <label className="text-[11px] text-gray-400 font-mono uppercase">Max Concurrent Actors</label>
+                <label className="text-[11px] text-body font-mono uppercase">Max Concurrent Actors</label>
                 <input type="range" className="w-48 appearance-none bg-white/5 h-1 rounded" />
              </div>
              <div className="flex justify-between items-center">
-                <label className="text-[11px] text-gray-400 font-mono uppercase">Tick Rate (Hz)</label>
-                <input type="number" defaultValue={data?.tick_rate ?? FALLBACK_DATA.tick_rate} className="bg-black/40 border border-white/10 text-white font-mono text-[11px] p-2 w-32 focus:border-hud-amber" />
+                <label className="text-[11px] text-body font-mono uppercase">Tick Rate (Hz)</label>
+                <input type="number" defaultValue={data?.tick_rate ?? FALLBACK_DATA.tick_rate} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 w-32 focus:border-accent-sunset" />
              </div>
           </div>
         </section>
 
-        <button className="w-full py-4 bg-hud-green/10 border border-hud-green/30 text-hud-green text-xs font-black uppercase tracking-widest hover:bg-hud-green/20 transition-all font-mono">
+        <button className="w-full py-4 bg-canvas-soft border border-hairline text-ink text-xs font-normal uppercase tracking-caption-mono-sm hover:bg-canvas-soft transition-all font-mono">
            Commit Configuration Overrides
         </button>
       </div>

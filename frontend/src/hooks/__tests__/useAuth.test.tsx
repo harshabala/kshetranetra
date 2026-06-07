@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
-import { useAuth } from '@/hooks/useAuth';
+import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { AuthManager } from '@/lib/auth';
 import { fetchApi } from '@/lib/api';
 
@@ -7,7 +7,21 @@ jest.mock('@/lib/api', () => ({
   fetchApi: jest.fn(),
 }));
 
+jest.mock('@/lib/dev-guest', () => ({
+  DEV_GUEST_USER: {
+    id: 'dev-guest',
+    email: 'guest@local.dev',
+    display_name: 'Guest Analyst',
+    role: 'guest',
+  },
+  isDevGuestModeEnabled: () => true,
+}));
+
 const mockFetchApi = fetchApi as jest.MockedFunction<typeof fetchApi>;
+
+function authWrapper({ children }: { children: React.ReactNode }) {
+  return <AuthProvider>{children}</AuthProvider>;
+}
 
 describe('useAuth', () => {
   beforeEach(() => {
@@ -17,7 +31,7 @@ describe('useAuth', () => {
   });
 
   it('starts unauthenticated when session check fails', async () => {
-    const { result } = renderHook(() => useAuth());
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.user).toBeNull();
@@ -31,7 +45,7 @@ describe('useAuth', () => {
       role: 'user',
     });
 
-    const { result } = renderHook(() => useAuth());
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.isAuthenticated).toBe(true);
@@ -47,7 +61,7 @@ describe('useAuth', () => {
         email: 'agent@test.mil',
       });
 
-    const { result } = renderHook(() => useAuth());
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     let ok = false;
@@ -59,6 +73,33 @@ describe('useAuth', () => {
     expect(result.current.isAuthenticated).toBe(true);
     expect(AuthManager.getToken()).toBe('tok-abc');
     expect(result.current.user?.email).toBe('agent@test.mil');
+  });
+
+  it('continueAsGuest sets local guest session without calling auth API', async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    let ok = false;
+    await act(async () => {
+      ok = result.current.continueAsGuest();
+    });
+
+    expect(ok).toBe(true);
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(result.current.isGuest).toBe(true);
+    expect(result.current.user?.email).toBe('guest@local.dev');
+    expect(AuthManager.isGuestSession()).toBe(true);
+  });
+
+  it('restores guest session on mount without /me', async () => {
+    AuthManager.setGuestSession();
+
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(result.current.isGuest).toBe(true);
+    expect(mockFetchApi).not.toHaveBeenCalledWith('/api/auth/me');
   });
 
   it('logout clears session and calls logout endpoint', async () => {
@@ -73,7 +114,7 @@ describe('useAuth', () => {
     AuthManager.setToken('tok');
     AuthManager.setUser({ id: '1', email: 'a@b.c', role: 'user' });
 
-    const { result } = renderHook(() => useAuth());
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(async () => {

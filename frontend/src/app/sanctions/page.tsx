@@ -54,33 +54,33 @@ export default function SanctionsPage() {
 
         {/* Global Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-xl p-6 flex flex-col gap-2 group hover:border-cyan-500/30 transition-all duration-300">
-             <span className="text-[10px] text-cyan-500 uppercase tracking-widest font-black">TOTAL_REGIMES_ACTIVE</span>
-             <span className="text-4xl font-black text-white group-hover:text-cyan-400 transition-colors">{totalEntities}</span>
+          <div className="bg-canvas-soft backdrop-blur-md border border-hairline rounded-sm p-6 flex flex-col gap-2 group hover:border-hairline transition-all duration-300">
+             <span className="text-[10px] text-accent-breeze uppercase tracking-caption-mono-sm font-normal">TOTAL_REGIMES_ACTIVE</span>
+             <span className="text-4xl font-normal text-ink group-hover:text-accent-breeze transition-colors">{totalEntities}</span>
              <div className="w-full h-1 bg-white/5 mt-2 overflow-hidden">
-                <div className="h-full bg-cyan-500 w-full animate-pulse"></div>
+                <div className="h-full bg-accent-breeze w-full animate-pulse"></div>
              </div>
           </div>
           
-          <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-xl p-6 flex flex-col gap-2 group hover:border-red-500/30 transition-all duration-300">
-             <span className="text-[10px] text-red-500 uppercase tracking-widest font-black">PEAK_COERCION_TARGET</span>
+          <div className="bg-canvas-soft backdrop-blur-md border border-hairline rounded-sm p-6 flex flex-col gap-2 group hover:border-hostile/30 transition-all duration-300">
+             <span className="text-[10px] text-hostile uppercase tracking-caption-mono-sm font-normal">PEAK_COERCION_TARGET</span>
              <div className="flex items-baseline gap-3">
-               <span className="text-4xl font-black text-white group-hover:text-red-400 transition-colors">
+               <span className="text-4xl font-normal text-ink group-hover:text-hostile transition-colors">
                  {mostSanctioned?.target_country || 'N/A'}
                </span>
-               <span className="text-xs text-slate-500 font-bold tracking-tighter uppercase">[{maxBodies}_BODIES]</span>
+               <span className="text-xs text-body-mid font-normal tracking-tighter uppercase">[{maxBodies}_BODIES]</span>
              </div>
              <div className="w-full h-1 bg-white/5 mt-2 overflow-hidden">
-                <div className="h-full bg-red-500 w-full"></div>
+                <div className="h-full bg-hostile w-full"></div>
              </div>
           </div>
 
-          <div className="bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-xl p-6 flex flex-col gap-2 group hover:border-amber-500/30 transition-all duration-300">
-             <span className="text-[10px] text-amber-500 uppercase tracking-widest font-black">CRITICAL_SECTOR_PRESSURE</span>
-             <div className="flex gap-2 text-[10px] text-slate-400 mt-1 flex-wrap font-black">
+          <div className="bg-canvas-soft backdrop-blur-md border border-hairline rounded-sm p-6 flex flex-col gap-2 group hover:border-accent-sunset/30 transition-all duration-300">
+             <span className="text-[10px] text-accent-sunset uppercase tracking-caption-mono-sm font-normal">CRITICAL_SECTOR_PRESSURE</span>
+             <div className="flex gap-2 text-[10px] text-body mt-1 flex-wrap font-normal">
                {sortedSectors.map(([sec, count]) => (
-                  <span key={sec} className="bg-black/40 border border-white/5 px-2 py-1 flex items-center gap-2 rounded hover:bg-amber-500/10 hover:text-amber-400 transition-colors">
-                    {sec} <span className="text-slate-600">x{count}</span>
+                  <span key={sec} className="bg-canvas-soft/40 border border-hairline px-2 py-1 flex items-center gap-2 rounded hover:bg-amber-500/10 hover:text-accent-sunset-soft transition-colors">
+                    {sec} <span className="text-body-mid">x{count}</span>
                   </span>
                ))}
              </div>

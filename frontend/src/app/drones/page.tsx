@@ -54,36 +54,36 @@ export default function DroneSwarmPage() {
   return (
     <PageWrapper title="UNMANNED COMBAT SYSTEMS" subtitle="GLOBAL DRONE ARSENALS // UCAVs, ISR, LOITERING MUNITIONS & STEALTH SYSTEMS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-hud-cyan animate-pulse font-mono py-2 uppercase text-xs px-1">CALIBRATING_DRONE_NETWORK...</div>}
-        {error && <div className="text-hud-red font-mono py-2 uppercase text-xs px-1">UAV_COMM_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-twilight animate-pulse font-mono py-2 uppercase text-xs px-1">CALIBRATING_DRONE_NETWORK...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-xs px-1">UAV_COMM_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#111] border border-hud-cyan/15 rounded-2xl p-6 text-center shadow-inner">
-            <div className="text-[#555] text-[10px] font-black tracking-widest uppercase font-mono mb-2">SYSTEMS_TRACKED</div>
-            <div className="text-hud-cyan text-3xl font-black font-mono italic tracking-tighter">{stats.total}</div>
+          <div className="bg-canvas-card border border-accent-twilight/15 rounded-sm p-6 text-center">
+            <div className="text-body-mid text-[10px] font-normal tracking-caption-mono-sm uppercase font-mono mb-2">SYSTEMS_TRACKED</div>
+            <div className="text-accent-twilight text-3xl font-normal font-mono italic tracking-tighter">{stats.total}</div>
           </div>
-          <div className="bg-[#111] border border-hud-red/15 rounded-2xl p-6 text-center shadow-inner">
-            <div className="text-[#555] text-[10px] font-black tracking-widest uppercase font-mono mb-2">COMBAT_PROVEN</div>
-            <div className="text-hud-red text-3xl font-black font-mono italic tracking-tighter">{stats.proven}</div>
+          <div className="bg-canvas-card border border-hostile/15 rounded-sm p-6 text-center">
+            <div className="text-body-mid text-[10px] font-normal tracking-caption-mono-sm uppercase font-mono mb-2">COMBAT_PROVEN</div>
+            <div className="text-hostile text-3xl font-normal font-mono italic tracking-tighter">{stats.proven}</div>
           </div>
-          <div className="bg-[#111] border border-hud-green/15 rounded-2xl p-6 text-center shadow-inner">
-            <div className="text-[#555] text-[10px] font-black tracking-widest uppercase font-mono mb-2">STEALTH_CLASS</div>
-            <div className="text-hud-green text-3xl font-black font-mono italic tracking-tighter">{stats.stealth}</div>
+          <div className="bg-canvas-card border border-accent-breeze/15 rounded-sm p-6 text-center">
+            <div className="text-body-mid text-[10px] font-normal tracking-caption-mono-sm uppercase font-mono mb-2">STEALTH_CLASS</div>
+            <div className="text-ink text-3xl font-normal font-mono italic tracking-tighter">{stats.stealth}</div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-b border-white/5 pb-4">
+        <div className="flex items-center justify-between border-b border-hairline pb-4">
           <select 
             value={filterType} 
             onChange={(e) => setFilterType(e.target.value)} 
-            className="bg-[#111] text-hud-cyan border border-hud-cyan/30 rounded-lg px-4 py-2 font-mono text-xs cursor-pointer outline-none focus:ring-1 focus:ring-hud-cyan/50 uppercase font-bold"
+            className="bg-canvas-card text-accent-twilight border border-accent-twilight/30 rounded-sm px-4 py-2 font-mono text-xs cursor-pointer outline-none focus:ring-1 focus:ring-accent-twilight/50 uppercase font-normal"
           >
             <option value="">ALL_SYSTEM_TYPES</option>
             {Object.keys(TYPE_COLORS).map((t) => (
               <option key={t} value={t}>{t.replace('_', ' ').toUpperCase()}</option>
             ))}
           </select>
-          <div className="text-[10px] text-gray-600 font-mono font-black tracking-widest">DRONE_SWARM_INDEX_V4.2</div>
+          <div className="text-[10px] text-body-mid font-mono font-normal tracking-caption-mono-sm">DRONE_SWARM_INDEX_V4.2</div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -94,55 +94,55 @@ export default function DroneSwarmPage() {
               <div 
                 key={drone.name} 
                 onClick={() => setSelectedDroneName(isSelected ? null : drone.name)} 
-                className="bg-[#111] border rounded-2xl p-6 cursor-pointer group transition-all shadow-inner relative overflow-hidden"
+                className="bg-canvas-card border rounded-sm p-6 cursor-pointer group transition-all relative overflow-hidden"
                 style={{ borderColor: `${color}33` }}
               >
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center gap-3">
                     <span className="text-xl">{FLAG[drone.country_code] || '🏳️'}</span>
                     <div>
-                      <span className="text-white text-sm font-black font-mono uppercase italic tracking-tight block">{drone.name}</span>
-                      <span className="text-[9px] text-gray-500 font-mono font-black">{drone.country_code}</span>
+                      <span className="text-ink text-sm font-normal font-mono uppercase italic tracking-tight block">{drone.name}</span>
+                      <span className="text-[9px] text-body-mid font-mono font-normal">{drone.country_code}</span>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <span 
-                      className="px-2 py-0.5 rounded text-[8px] font-black uppercase font-mono tracking-tighter"
+                      className="px-2 py-0.5 rounded text-[8px] font-normal uppercase font-mono tracking-tighter"
                       style={{ background: `${color}22`, color: color, border: `1px solid ${color}44` }}
                     >
                       {drone.type.replace('_', ' ')}
                     </span>
                     {drone.combat_proven && (
-                      <span className="text-hud-red text-[8px] font-bold font-mono animate-pulse">⚔ COMBAT_PROVEN</span>
+                      <span className="text-hostile text-[8px] font-normal font-mono animate-pulse">⚔ COMBAT_PROVEN</span>
                     )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 mb-6">
                   <div className="flex flex-col">
-                    <span className="text-[8px] text-gray-600 font-mono font-black uppercase mb-1">RANGE</span>
-                    <span className="text-hud-cyan text-xs font-black font-mono italic">{drone.max_range_km}KM</span>
+                    <span className="text-[8px] text-body-mid font-mono font-normal uppercase mb-1">RANGE</span>
+                    <span className="text-accent-twilight text-xs font-normal font-mono italic">{drone.max_range_km}KM</span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[8px] text-gray-600 font-mono font-black uppercase mb-1">ENDUR</span>
-                    <span className="text-hud-amber text-xs font-black font-mono italic">{drone.endurance_hrs}H</span>
+                    <span className="text-[8px] text-body-mid font-mono font-normal uppercase mb-1">ENDUR</span>
+                    <span className="text-accent-sunset text-xs font-normal font-mono italic">{drone.endurance_hrs}H</span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[8px] text-gray-600 font-mono font-black uppercase mb-1">COST</span>
-                    <span className="text-hud-green text-xs font-black font-mono italic">${drone.unit_cost_m}M</span>
+                    <span className="text-[8px] text-body-mid font-mono font-normal uppercase mb-1">COST</span>
+                    <span className="text-ink text-xs font-normal font-mono italic">${drone.unit_cost_m}M</span>
                   </div>
                 </div>
 
                 {isSelected && (
-                  <div className="mt-6 pt-6 border-t border-white/10 animate-in fade-in slide-in-from-top-2 duration-300">
-                    <div className="text-gray-400 text-[11px] leading-relaxed font-mono italic mb-4 normal-case">
+                  <div className="mt-6 pt-6 border-t border-hairline animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="text-body text-[11px] leading-relaxed font-mono italic mb-4 normal-case">
                       {drone.description}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {drone.weapons.map((w) => (
                         <span 
                           key={w} 
-                          className="px-2 py-1 rounded text-[9px] font-bold font-mono uppercase tracking-tight"
+                          className="px-2 py-1 rounded text-[9px] font-normal font-mono uppercase tracking-tight"
                           style={{ background: `${color}15`, color: color, border: `1px solid ${color}22` }}
                         >
                           {w}

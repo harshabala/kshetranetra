@@ -277,7 +277,7 @@ const adminNavGroup: NavGroup = {
 };
 
 export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, isGuest } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
@@ -305,7 +305,7 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
       <button
         type="button"
         onClick={() => setIsMobileOpen(true)}
-        className="md:hidden fixed top-3 left-3 z-[60] flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(201,152,58,0.35)] bg-[#080a10]/95 text-[#c9983a] font-mono text-lg shadow-lg backdrop-blur-sm"
+        className="md:hidden fixed top-3 left-3 z-[60] flex h-10 w-10 items-center justify-center rounded-pill border border-white/25 bg-canvas/95 text-ink font-mono text-lg backdrop-blur-sm"
         aria-label="Open navigation menu"
       >
         ☰
@@ -315,41 +315,31 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
         <button
           type="button"
           aria-label="Close navigation menu"
-          className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-[1px]"
+          className="md:hidden fixed inset-0 z-40 bg-canvas-soft/60 backdrop-blur-[1px]"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
       <div
-        className={`fixed md:relative inset-y-0 left-0 z-50 md:z-auto h-screen flex flex-col bg-[#080a10] border-r border-[rgba(55,68,100,0.35)] transition-all duration-300 ease-in-out overflow-hidden ${
-          isCollapsed ? 'w-14 md:w-14' : 'w-60'
-        } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        className={`fixed md:relative inset-y-0 left-0 z-50 md:z-auto h-screen flex flex-col bg-canvas border-r border-hairline transition-all duration-300 ease-in-out overflow-hidden ${ isCollapsed ? 'w-14 md:w-14' : 'w-60' } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
       >
-      {/* Left amber brand accent line */}
-      <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#c9983a] opacity-80 pointer-events-none" />
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <div className="flex items-start justify-between px-4 pt-5 pb-4 shrink-0 pl-5">
         {!isCollapsed && (
           <div className="flex flex-col gap-1 min-w-0">
             {/* Brand name */}
-            <span
-              className="font-serif italic text-[18px] leading-tight tracking-wide text-[#f0e6cc] truncate"
-            >
+            <span className="font-sans text-display-xs font-normal text-ink truncate">
               KSHETRA·NETRA
             </span>
 
-            {/* Sub-label */}
-            <span
-              className="font-mono text-[8px] tracking-[0.25em] uppercase text-[#c9983a]"
-            >
+            <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
               GEOPOLITICAL INTELLIGENCE SYSTEM
             </span>
 
-            {/* Uplink status */}
             <div className="flex items-center gap-1.5 mt-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
-              <span className="font-mono text-[8px] tracking-[0.2em] uppercase text-[#6a788c]">
+              <span className="w-1.5 h-1.5 rounded-full bg-ink shrink-0" />
+              <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
                 UPLINK SECURE
               </span>
             </div>
@@ -360,7 +350,7 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
           <button
             type="button"
             onClick={() => setIsMobileOpen(false)}
-            className="md:hidden p-1 rounded text-[#6a788c] hover:text-[#c9983a] transition-colors"
+            className="md:hidden p-1 rounded text-body-mid hover:text-ink transition-colors"
             aria-label="Close navigation menu"
           >
             ✕
@@ -368,9 +358,7 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
 
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className={`hidden md:block p-1 rounded text-[#6a788c] hover:text-[#c9983a] transition-colors focus:outline-none ${
-              isCollapsed ? 'mx-auto mt-1' : 'mt-1'
-            }`}
+            className={`hidden md:block p-1 rounded text-body-mid hover:text-ink transition-colors focus-visible:ring-2 focus-visible:ring-ink/40 focus:outline-none ${ isCollapsed ? 'mx-auto mt-1' : 'mt-1' }`}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             <svg
@@ -397,7 +385,7 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
           return (
           <div key={group.title} className="mb-1">
             <div className={`${groupIndex === 0 ? 'mt-1' : 'mt-3'}`}>
-              <div className="h-px bg-[rgba(201,152,58,0.10)] mx-0" />
+              <div className="h-px bg-hairline mx-0" />
               {!isCollapsed && (
                 <button
                   type="button"
@@ -407,12 +395,12 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
                       [group.title]: !prev[group.title],
                     }))
                   }
-                  className="w-full px-5 pt-2 pb-1 flex items-center justify-between text-left hover:text-[#c9983a]"
+                  className="w-full px-5 pt-2 pb-1 flex items-center justify-between text-left hover:text-ink"
                 >
-                  <span className="font-mono text-[9px] tracking-[0.28em] uppercase text-[#6a788c]">
+                  <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
                     {group.title}
                   </span>
-                  <span className="text-[#6a788c] text-[10px]">{groupCollapsed ? '+' : '−'}</span>
+                  <span className="text-body-mid text-body-sm">{groupCollapsed ? '+' : '−'}</span>
                 </button>
               )}
               {isCollapsed && <div className="h-2" />}
@@ -428,26 +416,18 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
                   <li key={link.path} className="relative group">
                     <Link href={link.path} className="block" onClick={() => setIsMobileOpen(false)}>
                       <div
-                        className={`flex items-center h-9 transition-colors ${
-                          isCollapsed ? 'justify-center px-0' : 'pl-5 pr-3'
-                        } ${
-                          isActive
-                            ? 'border-l-[3px] border-[#c9983a] bg-[rgba(201,152,58,0.08)] text-[#e8b84b]'
-                            : 'border-l-[3px] border-transparent hover:bg-white/[0.04] hover:text-[#ddd5c0] text-[#6a788c]'
-                        }`}
+                        className={`flex items-center h-9 transition-colors ${ isCollapsed ? 'justify-center px-0' : 'pl-5 pr-3' } ${ isActive ? 'border-l-2 border-ink bg-canvas-soft text-ink' : 'border-l-2 border-transparent hover:bg-canvas-soft hover:text-ink text-body-mid' }`}
                       >
                         {/* Icon */}
                         <span
-                          className={`shrink-0 flex items-center justify-center transition-colors ${
-                            isActive ? 'text-[#c9983a]' : 'text-[#6a788c] group-hover:text-[#9aabb8]'
-                          } ${isCollapsed ? '' : 'mr-3'}`}
+                          className={`shrink-0 flex items-center justify-center transition-colors ${ isActive ? 'text-ink' : 'text-body-mid group-hover:text-ink' } ${isCollapsed ? '' : 'mr-3'}`}
                         >
                           {link.icon}
                         </span>
 
                         {/* Label — hidden when collapsed */}
                         {!isCollapsed && (
-                          <span className="font-sans font-semibold text-[13px] tracking-widest uppercase truncate leading-none">
+                          <span className="font-sans text-body-sm font-normal truncate leading-none">
                             {link.label}
                           </span>
                         )}
@@ -457,7 +437,7 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
                     {/* Collapsed tooltip */}
                     {isCollapsed && (
                       <div className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 z-50 hidden group-hover:flex items-center">
-                        <div className="ml-1 bg-[#080a10] border border-[rgba(201,152,58,0.4)] text-[#c9983a] font-mono text-[10px] tracking-[0.15em] uppercase px-2.5 py-1 rounded whitespace-nowrap shadow-lg">
+                        <div className="ml-1 bg-canvas-card border border-hairline text-ink font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm px-2.5 py-1 rounded-sm whitespace-nowrap">
                           {link.label}
                         </div>
                       </div>
@@ -473,21 +453,20 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
 
       {/* ── Footer ─────────────────────────────────────────────── */}
       <div
-        className={`shrink-0 border-t border-[rgba(255,255,255,0.06)] px-4 py-3 flex flex-col gap-2 ${
-          isCollapsed ? 'items-center px-2' : 'items-start px-5'
-        }`}
+        className={`shrink-0 border-t border-hairline px-4 py-3 flex flex-col gap-2 ${ isCollapsed ? 'items-center px-2' : 'items-start px-5' }`}
       >
         {isCollapsed ? (
-          <div className="w-6 h-6 rounded-full border border-dashed border-[rgba(201,152,58,0.4)] animate-[spin_12s_linear_infinite]" />
+          <div className="w-6 h-6 rounded-full border border-dashed border-white/25" />
         ) : user ? (
           <>
-            <div className="font-mono text-[8px] tracking-[0.2em] uppercase text-[#6a788c] truncate w-full">
+            <div className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid truncate w-full">
               {user.display_name ?? user.email}
+              {isGuest && <span className="text-accent-sunset ml-1">(GUEST)</span>}
             </div>
             <button
               type="button"
               onClick={() => void logout()}
-              className="font-mono text-[8px] tracking-[0.2em] uppercase text-[#c9983a] hover:text-[#e8b84b] transition-colors text-left"
+              className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-ink hover:text-body transition-colors text-left"
             >
               SIGN OUT
             </button>
@@ -496,13 +475,13 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
           <>
             <Link
               href="/login"
-              className="font-mono text-[9px] tracking-[0.2em] uppercase text-[#c9983a] hover:text-[#e8b84b]"
+              className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-ink hover:text-body"
             >
               SIGN IN →
             </Link>
             <Link
               href="/register"
-              className="font-mono text-[8px] tracking-[0.2em] uppercase text-[#6a788c] hover:text-[#c9983a]"
+              className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid hover:text-ink"
             >
               CREATE ACCOUNT
             </Link>

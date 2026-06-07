@@ -49,9 +49,9 @@ const FALLBACK_MISSIONS: PastMission[] = [
 ];
 
 const RESULT_COLORS: Record<string, string> = {
-  SUCCESS: 'text-green-400 bg-green-950/20 border-green-800',
-  PARTIAL: 'text-amber-400 bg-amber-950/20 border-amber-800',
-  FAILED: 'text-red-400 bg-red-950/20 border-red-800'
+  SUCCESS: 'text-accent-breeze bg-canvas-soft border-hairline',
+  PARTIAL: 'text-accent-sunset-soft bg-canvas-soft border-hairline',
+  FAILED: 'text-hostile bg-canvas-soft border-hairline'
 };
 
 export default function MissionsPage() {
@@ -60,13 +60,13 @@ export default function MissionsPage() {
   const pastMissions = missions || FALLBACK_MISSIONS;
 
   return (
-    <div className="min-h-screen bg-[#050508] p-8 space-y-6 font-mono">
-      {loading && <div className="text-hud-green animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hud-red font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
-      <div className="border-b border-slate-800 pb-6">
-        <div className="text-amber-500 text-xs font-bold tracking-[0.3em] mb-2 uppercase">Operations Command</div>
-        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tighter uppercase">Mission Planning Center</h1>
-        <p className="text-slate-500 text-sm mt-2 italic">Plan, approve, and review air and ground missions with integrated risk assessment and asset management.</p>
+    <div className="min-h-screen bg-canvas p-8 space-y-6 font-mono">
+      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
+      <div className="border-b border-hairline pb-6">
+        <div className="text-accent-sunset text-xs font-normal tracking-caption-mono-sm mb-2 uppercase">Operations Command</div>
+        <h1 className="text-4xl md:text-5xl font-normal text-ink tracking-tighter uppercase">Mission Planning Center</h1>
+        <p className="text-body-mid text-sm mt-2 italic">Plan, approve, and review air and ground missions with integrated risk assessment and asset management.</p>
       </div>
 
       <div className="flex gap-8">
@@ -76,39 +76,39 @@ export default function MissionsPage() {
         </div>
 
         {/* Right: Mission History */}
-        <div className="w-[40%] bg-[#0A0A0F] border border-slate-800 rounded-lg overflow-hidden">
-          <div className="p-4 bg-slate-900/50 border-b border-slate-800">
-            <span className="text-[9px] text-slate-600 font-black uppercase tracking-widest">After-Action Reports</span>
-            <h3 className="text-lg font-black text-white uppercase tracking-tight">Mission History</h3>
+        <div className="w-[40%] bg-canvas border border-hairline rounded-sm overflow-hidden">
+          <div className="p-4 bg-canvas-soft border-b border-hairline">
+            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">After-Action Reports</span>
+            <h3 className="text-lg font-normal text-ink uppercase tracking-tight">Mission History</h3>
           </div>
-          <div className="divide-y divide-slate-800/50">
+          <div className="divide-y divide-hairline/50">
             {pastMissions.map(m => (
               <div key={m.id}>
                 <button onClick={() => setSelectedMission(selectedMission === m.id ? null : m.id)}
-                  className="w-full p-4 text-left hover:bg-slate-900/30 transition-colors">
+                  className="w-full p-4 text-left hover:bg-canvas-soft transition-colors">
                   <div className="flex justify-between items-start mb-2">
                     <div>
-                      <span className="text-xs font-black text-white uppercase">{m.name}</span>
+                      <span className="text-xs font-normal text-ink uppercase">{m.name}</span>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[8px] text-slate-500 font-bold">{m.type}</span>
-                        <span className="text-[8px] text-slate-600">{m.date}</span>
+                        <span className="text-[8px] text-body-mid font-normal">{m.type}</span>
+                        <span className="text-[8px] text-body-mid">{m.date}</span>
                       </div>
                     </div>
-                    <span className={`text-[8px] font-black uppercase px-2 py-0.5 border rounded ${RESULT_COLORS[m.result]}`}>
+                    <span className={`text-[8px] font-normal uppercase px-2 py-0.5 border rounded-pill ${RESULT_COLORS[m.result]}`}>
                       {m.result}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {m.assets.map((a, i) => (
-                      <span key={i} className="text-[7px] text-slate-500 bg-slate-900 px-1.5 py-0.5 rounded">{a}</span>
+                      <span key={i} className="text-[7px] text-body-mid bg-canvas-card px-1.5 py-0.5 rounded">{a}</span>
                     ))}
                   </div>
                 </button>
                 {selectedMission === m.id && (
                   <div className="px-4 pb-4">
-                    <div className="p-3 bg-slate-900/40 border border-slate-800 rounded">
-                      <span className="text-[8px] font-black text-slate-500 uppercase block mb-2">After-Action Summary</span>
-                      <p className="text-[10px] text-slate-400 leading-relaxed">{m.summary}</p>
+                    <div className="p-3 bg-canvas-soft border border-hairline rounded">
+                      <span className="text-[8px] font-normal text-body-mid uppercase block mb-2">After-Action Summary</span>
+                      <p className="text-[10px] text-body leading-relaxed">{m.summary}</p>
                     </div>
                   </div>
                 )}

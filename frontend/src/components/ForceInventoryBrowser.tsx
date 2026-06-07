@@ -33,7 +33,7 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
   const getAir = (cc: string) => airForces.find((a: any) => a.country_code === cc);
 
   const renderArmyCards = (army: any) => {
-    if (!army) return <div className="text-slate-600 text-xs">No data</div>;
+    if (!army) return <div className="text-body-mid text-xs">No data</div>;
     const items: { name: string; type: string; quantity: number; detail: string }[] = [];
     army.main_battle_tanks?.forEach((t: any) => items.push({ name: t.name, type: 'MBT', quantity: t.quantity, detail: t.generation }));
     army.ifvs?.forEach((t: any) => items.push({ name: t.name, type: 'IFV', quantity: t.quantity, detail: '' }));
@@ -47,7 +47,7 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
   };
 
   const renderNavyCards = (navy: any) => {
-    if (!navy) return <div className="text-slate-600 text-xs">No data</div>;
+    if (!navy) return <div className="text-body-mid text-xs">No data</div>;
     const items: { name: string; type: string; quantity: number; detail: string }[] = [];
     navy.aircraft_carriers?.forEach((s: any) => items.push({ name: s.name, type: 'CV', quantity: 1, detail: `${s.displacement_tons.toLocaleString()}t` }));
     navy.submarines?.forEach((s: any) => items.push({ name: s.name, type: s.type === 'nuclear_ballistic' ? 'SSBN' : s.type === 'nuclear_attack' ? 'SSN' : 'SSK', quantity: 1, detail: `${s.displacement_tons.toLocaleString()}t` }));
@@ -59,7 +59,7 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
   };
 
   const renderAirCards = (air: any) => {
-    if (!air) return <div className="text-slate-600 text-xs">No data</div>;
+    if (!air) return <div className="text-body-mid text-xs">No data</div>;
     const items: { name: string; type: string; quantity: number; detail: string }[] = [];
     air.fighters?.forEach((f: any) => items.push({ name: f.name, type: `${f.generation} Fighter`, quantity: f.quantity, detail: `Mach ${f.max_speed_mach}` }));
     air.bombers?.forEach((b: any) => items.push({ name: b.name, type: 'Bomber', quantity: b.quantity, detail: `${b.combat_radius_km}km` }));
@@ -81,18 +81,18 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
     return (
       <div className="space-y-1.5">
         {sorted.map((item, i) => (
-          <div key={i} className="flex items-center gap-3 p-2 bg-slate-900/20 border border-slate-800/50 rounded hover:border-slate-700 transition-colors">
-            <span className="text-[7px] font-black text-cyan-600 bg-cyan-950/20 border border-cyan-900/30 px-1.5 py-0.5 rounded w-20 text-center shrink-0 uppercase truncate">{item.type}</span>
+          <div key={i} className="flex items-center gap-3 p-2 bg-canvas-card/20 border border-hairline/50 rounded hover:border-hairline transition-colors">
+            <span className="text-[7px] font-normal text-cyan-600 bg-cyan-950/20 border border-cyan-900/30 px-1.5 py-0.5 rounded w-20 text-center shrink-0 uppercase truncate">{item.type}</span>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-bold text-slate-300 block truncate">{item.name}</span>
-              {item.detail && <span className="text-[8px] text-slate-600">{item.detail}</span>}
+              <span className="text-[10px] font-normal text-body block truncate">{item.name}</span>
+              {item.detail && <span className="text-[8px] text-body-mid">{item.detail}</span>}
             </div>
             <div className="w-32 shrink-0">
-              <div className="h-1 bg-slate-900 rounded-full overflow-hidden">
-                <div className="h-full bg-cyan-500 transition-all duration-500" style={{ width: `${(item.quantity / maxQty) * 100}%` }} />
+              <div className="h-1 bg-canvas-card rounded-full overflow-hidden">
+                <div className="h-full bg-accent-breeze transition-all duration-500" style={{ width: `${(item.quantity / maxQty) * 100}%` }} />
               </div>
             </div>
-            <span className="text-[10px] font-black text-white w-12 text-right shrink-0">{item.quantity.toLocaleString()}</span>
+            <span className="text-[10px] font-normal text-ink w-12 text-right shrink-0">{item.quantity.toLocaleString()}</span>
           </div>
         ))}
         {sorted.length === 0 && <div className="text-slate-700 text-[10px] text-center py-4">No matching equipment</div>}
@@ -119,12 +119,12 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
         <div className="flex items-center gap-3 mb-4">
           <span className="text-2xl">{FLAGS[cc]}</span>
           <div>
-            <span className="text-sm font-black text-white uppercase">{NAMES[cc]}</span>
+            <span className="text-sm font-normal text-ink uppercase">{NAMES[cc]}</span>
             <div className="flex gap-4 mt-1">
-              <span className="text-[8px] text-slate-500"><b className="text-white">{s.personnel.toLocaleString()}</b> Personnel</span>
-              <span className="text-[8px] text-slate-500"><b className="text-white">{s.tanks.toLocaleString()}</b> MBTs</span>
-              <span className="text-[8px] text-slate-500"><b className="text-white">{s.aircraft.toLocaleString()}</b> Aircraft</span>
-              <span className="text-[8px] text-slate-500"><b className="text-white">{s.vessels.toLocaleString()}</b> Vessels</span>
+              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.personnel.toLocaleString()}</b> Personnel</span>
+              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.tanks.toLocaleString()}</b> MBTs</span>
+              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.aircraft.toLocaleString()}</b> Aircraft</span>
+              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.vessels.toLocaleString()}</b> Vessels</span>
             </div>
           </div>
         </div>
@@ -136,32 +136,32 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
   };
 
   return (
-    <div className="w-full bg-[#0A0A0F] text-slate-300 font-mono border border-slate-800 rounded-lg overflow-hidden shadow-2xl">
-      <div className="p-4 bg-slate-900/50 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+    <div className="w-full bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden">
+      <div className="p-4 bg-canvas-soft border-b border-hairline flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <select value={selected} onChange={e => setSelected(e.target.value)}
-            className="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded font-bold">
+            className="bg-slate-950 border border-hairline text-xs text-ink px-3 py-1.5 rounded font-normal">
             {countries.map(cc => <option key={cc} value={cc}>{FLAGS[cc]} {NAMES[cc]}</option>)}
           </select>
-          <label className="flex items-center gap-2 text-[9px] text-slate-500 font-bold uppercase cursor-pointer">
+          <label className="flex items-center gap-2 text-[9px] text-body-mid font-normal uppercase cursor-pointer">
             <input type="checkbox" checked={compareMode} onChange={e => { setCompareMode(e.target.checked); if (!e.target.checked) setCompareWith(null); else setCompareWith(countries.find(c => c !== selected) || null); }}
               className="accent-cyan-500" />
             Compare
           </label>
           {compareMode && (
             <select value={compareWith || ''} onChange={e => setCompareWith(e.target.value)}
-              className="bg-slate-950 border border-slate-800 text-xs text-white px-3 py-1.5 rounded font-bold">
+              className="bg-slate-950 border border-hairline text-xs text-ink px-3 py-1.5 rounded font-normal">
               {countries.filter(c => c !== selected).map(cc => <option key={cc} value={cc}>{FLAGS[cc]} {NAMES[cc]}</option>)}
             </select>
           )}
         </div>
         <div className="flex items-center gap-3">
           <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment..."
-            className="bg-slate-950 border border-slate-800 text-[10px] text-white px-3 py-1.5 rounded w-48" />
+            className="bg-slate-950 border border-hairline text-[10px] text-ink px-3 py-1.5 rounded w-48" />
           <div className="flex gap-1">
             {(['ARMY', 'NAVY', 'AIR FORCE'] as Branch[]).map(b => (
               <button key={b} onClick={() => setBranch(b)}
-                className={`px-3 py-1.5 text-[9px] font-black uppercase border rounded transition-all ${branch === b ? 'bg-cyan-900/30 border-cyan-600 text-cyan-400' : 'border-slate-800 text-slate-600 hover:text-white'}`}>
+                className={`px-3 py-1.5 text-[9px] font-normal uppercase border rounded transition-all ${branch === b ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>
                 {b}
               </button>
             ))}

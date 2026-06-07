@@ -40,18 +40,18 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
 
   const getAttritionColorClass = (pct: number, includeFlash: boolean = true) => {
     if (pct < 10) return 'text-emerald-400';
-    if (pct < 30) return 'text-amber-400';
+    if (pct < 30) return 'text-accent-sunset-soft';
     if (pct < 50) return 'text-rose-400';
-    return includeFlash ? 'text-red-500 animate-pulse font-black' : 'text-red-500';
+    return includeFlash ? 'text-hostile animate-pulse font-normal' : 'text-hostile';
   };
 
   const getEffectivenessColorClass = (effect: string) => {
     switch (effect) {
-      case 'OPTIMAL': return 'text-emerald-400 border-emerald-500/50 bg-emerald-950/30';
-      case 'NOMINAL': return 'text-amber-400 border-amber-500/50 bg-amber-950/30';
+      case 'OPTIMAL': return 'text-emerald-400 border-hairline/50 bg-emerald-950/30';
+      case 'NOMINAL': return 'text-accent-sunset-soft border-accent-sunset/50 bg-amber-950/30';
       case 'DEGRADED': return 'text-rose-400 border-rose-500/50 bg-rose-950/30';
-      case 'CRITICAL': return 'text-red-500 border-red-600/50 bg-red-950/50 animate-pulse';
-      default: return 'text-zinc-500 border-zinc-700 bg-zinc-900';
+      case 'CRITICAL': return 'text-hostile border-red-600/50 bg-red-950/50 animate-pulse';
+      default: return 'text-body-mid border-hairline bg-canvas-card';
     }
   };
 
@@ -67,19 +67,19 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
     return (
       <div className="flex-1 flex flex-col gap-4">
         {/* Header */}
-        <div className={`p-4 border-b-2 bg-zinc-900/50 ${themeColor === 'blue' ? 'border-blue-500' : 'border-rose-500'}`}>
-          <h2 className={`text-xl font-bold tracking-widest ${themeColor === 'blue' ? 'text-blue-400' : 'text-rose-400'}`}>
+        <div className={`p-4 border-b-2 bg-canvas-card/50 ${themeColor === 'blue' ? 'border-hairline' : 'border-rose-500'}`}>
+          <h2 className={`text-xl font-normal tracking-caption-mono-sm ${themeColor === 'blue' ? 'text-accent-breeze' : 'text-rose-400'}`}>
             {title}
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-4">
             <div>
-              <span className="text-zinc-500 text-[10px] uppercase block">Combat Effectiveness</span>
-              <div className={`mt-1 inline-block px-2 py-0.5 text-xs font-bold border ${getEffectivenessColorClass(totals.effectiveness)}`}>
+              <span className="text-body-mid text-[10px] uppercase block">Combat Effectiveness</span>
+              <div className={`mt-1 inline-block px-2 py-0.5 text-xs font-normal border ${getEffectivenessColorClass(totals.effectiveness)}`}>
                 {totals.effectiveness}
               </div>
             </div>
             <div className="text-right">
-              <span className="text-zinc-500 text-[10px] uppercase block">Total Attrition</span>
+              <span className="text-body-mid text-[10px] uppercase block">Total Attrition</span>
               <div className={`text-xl font-mono ${getAttritionColorClass(totals.attritionPct)}`}>
                 {totals.attritionPct.toFixed(1)}%
               </div>
@@ -94,14 +94,14 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
             const branchRemaining = 100 - branchAttrition;
             
             return (
-              <div key={idx} className="bg-zinc-900/40 p-3 border border-cyan-900/30">
+              <div key={idx} className="bg-canvas-card/40 p-3 border border-cyan-900/30">
                 <div className="flex justify-between items-end mb-2">
-                  <span className="font-bold text-cyan-50">{force.branch.toUpperCase()}</span>
+                  <span className="font-normal text-cyan-50">{force.branch.toUpperCase()}</span>
                   <div className="text-right text-xs font-mono">
                     <span className={getAttritionColorClass(branchAttrition, false)}>
                       -{force.casualties.toLocaleString()} 
                     </span>
-                    <span className="text-zinc-500 ml-1">
+                    <span className="text-body-mid ml-1">
                       / {force.initial.toLocaleString()}
                     </span>
                   </div>
@@ -117,13 +117,13 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
 
                 {/* Equipment Losses */}
                 {force.destroyed_equipment.length > 0 && (
-                  <div className="border-t border-zinc-800/50 pt-2 mt-2">
-                    <span className="text-[10px] text-zinc-500 tracking-wider mb-2 block uppercase">Equipment Losses</span>
+                  <div className="border-t border-hairline/50 pt-2 mt-2">
+                    <span className="text-[10px] text-body-mid tracking-wider mb-2 block uppercase">Equipment Losses</span>
                     <div className="flex flex-wrap gap-2">
                       {force.destroyed_equipment.map((eq, i) => (
-                        <div key={i} className="flex items-center text-xs bg-zinc-950 border border-zinc-800 overflow-hidden">
+                        <div key={i} className="flex items-center text-xs bg-canvas border border-hairline overflow-hidden">
                           <span className="px-2 py-1 text-zinc-300">{eq.name}</span>
-                          <span className="px-2 py-1 bg-red-950/40 text-rose-400 font-mono border-l border-zinc-800/50">
+                          <span className="px-2 py-1 bg-red-950/40 text-rose-400 font-mono border-l border-hairline/50">
                             {eq.count}
                           </span>
                         </div>
@@ -140,12 +140,12 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
   };
 
   return (
-    <div className="w-full bg-zinc-950 p-4 md:p-6 border border-cyan-900/40 font-sans">
+    <div className="w-full bg-canvas p-4 md:p-6 border border-cyan-900/40 font-sans">
       <div className="flex items-center justify-between mb-6 pb-4 border-b border-cyan-900/30">
-        <h1 className="text-2xl font-bold tracking-widest text-cyan-500">
+        <h1 className="text-2xl font-normal tracking-caption-mono-sm text-accent-breeze">
           CASUALTY TRACKER
         </h1>
-        <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 bg-zinc-900/80 px-3 py-1.5 border border-zinc-800">
+        <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 bg-canvas-card/80 px-3 py-1.5 border border-hairline">
           <span className="w-2 h-2 bg-rose-500 animate-pulse" />
           LIVE ATTRITION INTEL
         </div>
