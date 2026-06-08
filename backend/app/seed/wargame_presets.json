@@ -1,0 +1,296 @@
+[
+  {
+    "id": "errant-missile",
+    "title": "ERRANT MISSILE",
+    "subtitle": "BrahMos misfire — India / Pakistan",
+    "briefing": "Night of 9 March 2022: an Indian BrahMos cruise missile accidentally crosses the Line of Control and impacts near Mian Channu, Pakistan. No warheads were armed, but Islamabad treats this as a potential decapitation strike. Both nuclear arsenals are on hair-trigger alert. You command one side as the crisis unfolds hour by hour.",
+    "prompt": "An Indian BrahMos cruise missile accidentally lands in Pakistan near the Line of Control (March 2022 incident). Play out the escalation: Pakistan's response, potential Chinese involvement, nuclear thresholds, and who prevails based on each side's actual forces.",
+    "sides": ["IND", "PAK"],
+    "default_side": "IND",
+    "tags": ["asia", "missile", "nuclear-risk", "canonical"],
+    "region": { "lat": 32.5, "lng": 74.5 },
+    "context_file": "errant-missile",
+    "flashpoint_ids": ["fp_brahmos_misfire", "fp_india_pakistan_loc"],
+    "hidden_objective": {
+      "id": "de-escalate-no-nuclear",
+      "label": "De-escalate below level 5 without nuclear release",
+      "reveal_at_turn": 3
+    },
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Errant Missile",
+      "countries": [
+        { "iso_code": "IND", "role": "defender", "name": "India" },
+        { "iso_code": "PAK", "role": "aggressor", "name": "Pakistan" }
+      ],
+      "trigger_event": "Indian BrahMos cruise missile accidentally impacts Pakistani territory near Mian Channu (March 2022)",
+      "conflict_type": "border_crisis",
+      "geographic_scope": {
+        "primary_theaters": ["Punjab_border", "LoC", "Kashmir"],
+        "region": "South_Asia"
+      },
+      "implied_alliances": ["CHN observer"],
+      "time_horizon_days": 14,
+      "time_resolution": "day",
+      "opening_escalation": 4
+    }
+  },
+  {
+    "id": "india-china-lac",
+    "title": "LAC ESCALATION",
+    "subtitle": "India vs China — Ladakh Border",
+    "briefing": "A patrol clash in eastern Ladakh spirals into sustained mobilization along the Line of Actual Control. Both sides rush armor, artillery, and air assets into the high-altitude theater while diplomats scramble to prevent a repeat of 1962 — or 2020 Galwan.",
+    "prompt": "Simulate a military escalation between India and China along the Line of Actual Control in Ladakh, including air force deployments and naval positioning in the Indian Ocean",
+    "sides": ["IND", "CHN"],
+    "default_side": "IND",
+    "tags": ["asia", "border", "conventional"],
+    "region": { "lat": 34.5, "lng": 77.5 },
+    "context_file": "india-china-lac",
+    "flashpoint_ids": ["fp_india_china_lac"],
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "LAC Escalation",
+      "countries": [
+        { "iso_code": "IND", "role": "defender", "name": "India" },
+        { "iso_code": "CHN", "role": "aggressor", "name": "China" }
+      ],
+      "trigger_event": "PLA and Indian Army patrol clash escalates to artillery exchanges in Ladakh",
+      "conflict_type": "border_crisis",
+      "geographic_scope": {
+        "primary_theaters": ["ladakh", "Aksai_Chin"],
+        "region": "South_Asia"
+      },
+      "implied_alliances": [],
+      "time_horizon_days": 21,
+      "time_resolution": "day",
+      "opening_escalation": 5
+    }
+  },
+  {
+    "id": "india-pakistan-two-front",
+    "title": "TWO-FRONT WAR",
+    "subtitle": "India vs China + Pakistan",
+    "briefing": "Pakistan opens a LoC offensive hours after China probes the LAC in Ladakh. India's military must fight a two-front conventional war while keeping nuclear thresholds in view. Arabian Sea naval posture and alliance signaling will decide whether the conflict stays regional.",
+    "prompt": "Simulate a two-front war where India faces simultaneous military pressure from China along the LAC and Pakistan along the Line of Control, with naval engagements in the Arabian Sea",
+    "sides": ["IND", "CHN", "PAK"],
+    "default_side": "IND",
+    "tags": ["asia", "multi-front", "conventional", "nuclear-risk"],
+    "region": { "lat": 28.5, "lng": 77.0 },
+    "context_file": "two-front-war",
+    "flashpoint_ids": ["fp_india_pakistan_loc", "fp_india_china_lac"],
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Two-Front War",
+      "countries": [
+        { "iso_code": "IND", "role": "defender", "name": "India" },
+        { "iso_code": "PAK", "role": "aggressor", "name": "Pakistan" },
+        { "iso_code": "CHN", "role": "aggressor", "name": "China" }
+      ],
+      "trigger_event": "Coordinated pressure on India from Pakistan along the LoC and China along the LAC",
+      "conflict_type": "conventional_war",
+      "geographic_scope": {
+        "primary_theaters": ["LoC", "ladakh", "Arabian_Sea"],
+        "region": "South_Asia"
+      },
+      "implied_alliances": [],
+      "time_horizon_days": 30,
+      "time_resolution": "day",
+      "opening_escalation": 6
+    }
+  },
+  {
+    "id": "kashmir-flashpoint",
+    "title": "KASHMIR FLASHPOINT",
+    "subtitle": "LoC crisis — India / Pakistan",
+    "briefing": "A mass-casualty attack in the Kashmir valley is attributed to Pakistan-based militants. India considers cross-LoC punitive strikes while Pakistan mobilizes strike corps and issues nuclear warnings. The 2019 Balakot playbook hangs over every decision.",
+    "prompt": "Simulate a Kashmir Line of Control crisis after a major terrorist attack, with India considering punitive airstrikes and Pakistan threatening nuclear escalation",
+    "sides": ["IND", "PAK"],
+    "default_side": "IND",
+    "tags": ["asia", "kashmir", "nuclear-risk"],
+    "region": { "lat": 34.0, "lng": 74.8 },
+    "context_file": "kashmir-flashpoint",
+    "flashpoint_ids": ["fp_india_pakistan_loc"],
+    "hidden_objective": {
+      "id": "contain-without-nuclear",
+      "label": "Contain the crisis below level 7 without nuclear release",
+      "reveal_at_turn": 4
+    },
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Kashmir Flashpoint",
+      "countries": [
+        { "iso_code": "IND", "role": "defender", "name": "India" },
+        { "iso_code": "PAK", "role": "aggressor", "name": "Pakistan" }
+      ],
+      "trigger_event": "Major militant attack in Kashmir triggers Indian retaliatory planning across the LoC",
+      "conflict_type": "border_crisis",
+      "geographic_scope": {
+        "primary_theaters": ["Kashmir", "LoC"],
+        "region": "South_Asia"
+      },
+      "implied_alliances": [],
+      "time_horizon_days": 14,
+      "time_resolution": "day",
+      "opening_escalation": 5
+    }
+  },
+  {
+    "id": "taiwan-strait",
+    "title": "TAIWAN STRAIT CRISIS",
+    "subtitle": "China vs Taiwan + US Intervention",
+    "briefing": "The PLA establishes a maritime quarantine around Taiwan after a pro-independence election. Taipei scrambles defenses while the US 7th Fleet surges from Yokosuka. Every move risks the first great-power naval clash of the decade.",
+    "prompt": "Simulate a Chinese military blockade of Taiwan with US Navy carrier group intervention in the Taiwan Strait",
+    "sides": ["TWN", "CHN", "USA"],
+    "default_side": "TWN",
+    "tags": ["asia", "naval", "great-power"],
+    "region": { "lat": 24.0, "lng": 121.0 },
+    "context_file": "taiwan-strait",
+    "flashpoint_ids": ["fp_taiwan_strait"],
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Taiwan Strait Crisis",
+      "countries": [
+        { "iso_code": "TWN", "role": "defender", "name": "Taiwan" },
+        { "iso_code": "CHN", "role": "aggressor", "name": "China" },
+        { "iso_code": "USA", "role": "ally", "name": "United States" }
+      ],
+      "trigger_event": "PLA maritime quarantine around Taiwan after election crisis",
+      "conflict_type": "naval_standoff",
+      "geographic_scope": {
+        "primary_theaters": ["taiwan_strait"],
+        "region": "Indo-Pacific"
+      },
+      "implied_alliances": ["US-TWN mutual defense ambiguity"],
+      "time_horizon_days": 21,
+      "time_resolution": "day",
+      "opening_escalation": 6
+    }
+  },
+  {
+    "id": "south-china-sea",
+    "title": "SOUTH CHINA SEA STANDOFF",
+    "subtitle": "China vs Philippines + ASEAN",
+    "briefing": "China Coast Guard vessels block a Philippine resupply mission to Second Thomas Shoal. Manila invokes its US mutual defense treaty while ASEAN patrols shadow the confrontation. A single lethal incident could internationalize the Spratly dispute.",
+    "prompt": "Simulate a South China Sea standoff where China enforces territorial claims around the Spratly Islands, Philippines invokes mutual defense treaty with the US, and ASEAN naval patrols escalate tensions",
+    "sides": ["PHL", "CHN", "USA"],
+    "default_side": "PHL",
+    "tags": ["asia", "naval", "territorial"],
+    "region": { "lat": 14.6, "lng": 114.3 },
+    "context_file": "south-china-sea",
+    "flashpoint_ids": ["fp_south_china_sea_spratly"],
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "South China Sea Standoff",
+      "countries": [
+        { "iso_code": "PHL", "role": "defender", "name": "Philippines" },
+        { "iso_code": "CHN", "role": "aggressor", "name": "China" },
+        { "iso_code": "USA", "role": "ally", "name": "United States" }
+      ],
+      "trigger_event": "China Coast Guard blocks Philippine resupply at Second Thomas Shoal",
+      "conflict_type": "naval_standoff",
+      "geographic_scope": {
+        "primary_theaters": ["south_china_sea"],
+        "region": "Southeast_Asia"
+      },
+      "implied_alliances": ["US-PHL mutual defense"],
+      "time_horizon_days": 14,
+      "time_resolution": "day",
+      "opening_escalation": 5
+    }
+  },
+  {
+    "id": "iran-israel",
+    "title": "PERSIAN GULF FLASHPOINT",
+    "subtitle": "Iran vs Israel + Gulf States",
+    "briefing": "Iran launches a ballistic missile barrage after Israeli strikes on nuclear facilities. Israel retaliates while Hezbollah opens a northern front. The Strait of Hormuz becomes a chessboard of mines, drones, and carrier diplomacy.",
+    "prompt": "Simulate an Iran-Israel conflict with Iranian missile barrages, Israeli air strikes on nuclear facilities, Strait of Hormuz blockade, and Hezbollah opening a northern front from Lebanon",
+    "sides": ["ISR", "IRN"],
+    "default_side": "ISR",
+    "tags": ["middle-east", "missile", "proxy"],
+    "region": { "lat": 32.0, "lng": 50.0 },
+    "context_file": "iran-israel",
+    "flashpoint_ids": [],
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Persian Gulf Flashpoint",
+      "countries": [
+        { "iso_code": "ISR", "role": "defender", "name": "Israel" },
+        { "iso_code": "IRN", "role": "aggressor", "name": "Iran" }
+      ],
+      "trigger_event": "Israeli strikes on Iranian nuclear sites trigger Iranian missile retaliation",
+      "conflict_type": "conventional_war",
+      "geographic_scope": {
+        "primary_theaters": ["hormuz", "gaza", "golan"],
+        "region": "Middle_East"
+      },
+      "implied_alliances": ["Hezbollah proxy"],
+      "time_horizon_days": 21,
+      "time_resolution": "day",
+      "opening_escalation": 7
+    }
+  },
+  {
+    "id": "nato-russia-ukraine",
+    "title": "NATO-RUSSIA ESCALATION",
+    "subtitle": "Ukraine Theater — NATO Article 5",
+    "briefing": "Russian strikes on NATO logistics hubs in Poland trigger Article 5 consultations. Baltic states mobilize while Washington debates a measured response versus rapid escalation. Nuclear signaling from Moscow shadows every conventional option.",
+    "prompt": "Simulate a NATO-Russia escalation originating from the Ukraine conflict, with Russian strikes on NATO logistics in Poland triggering Article 5 collective defense and Baltic theater mobilization",
+    "sides": ["USA", "RUS", "UKR"],
+    "default_side": "USA",
+    "tags": ["europe", "nuclear-risk", "great-power"],
+    "region": { "lat": 50.4, "lng": 30.5 },
+    "context_file": "nato-russia-ukraine",
+    "flashpoint_ids": [],
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "NATO-Russia Escalation",
+      "countries": [
+        { "iso_code": "USA", "role": "defender", "name": "United States" },
+        { "iso_code": "RUS", "role": "aggressor", "name": "Russia" },
+        { "iso_code": "UKR", "role": "defender", "name": "Ukraine" }
+      ],
+      "trigger_event": "Russian strikes on NATO logistics in Poland trigger Article 5 debate",
+      "conflict_type": "conventional_war",
+      "geographic_scope": {
+        "primary_theaters": ["donbas", "crimea"],
+        "region": "Eastern_Europe"
+      },
+      "implied_alliances": ["NATO"],
+      "time_horizon_days": 30,
+      "time_resolution": "day",
+      "opening_escalation": 7
+    }
+  },
+  {
+    "id": "korean-peninsula",
+    "title": "KOREAN PENINSULA CRISIS",
+    "subtitle": "North Korea vs South Korea + US",
+    "briefing": "North Korean artillery opens on Seoul's northern approaches. Combined US-ROK forces execute OPLAN scenarios while Beijing watches the Yalu. Pyongyang's nuclear rhetoric turns each conventional move into a strategic gamble.",
+    "prompt": "Simulate a North Korean artillery bombardment of Seoul triggering US-South Korean combined forces response, with potential Chinese intervention along the Yalu River and Japanese Self-Defense Force activation",
+    "sides": ["KOR", "PRK", "USA"],
+    "default_side": "KOR",
+    "tags": ["asia", "nuclear-risk", "alliance"],
+    "region": { "lat": 37.5, "lng": 127.0 },
+    "context_file": "korean-peninsula",
+    "flashpoint_ids": ["fp_korean_peninsula_dmz"],
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Korean Peninsula Crisis",
+      "countries": [
+        { "iso_code": "KOR", "role": "defender", "name": "South Korea" },
+        { "iso_code": "PRK", "role": "aggressor", "name": "North Korea" },
+        { "iso_code": "USA", "role": "ally", "name": "United States" }
+      ],
+      "trigger_event": "DPRK artillery bombardment of Seoul metropolitan area",
+      "conflict_type": "conventional_war",
+      "geographic_scope": {
+        "primary_theaters": ["korean_peninsula"],
+        "region": "East_Asia"
+      },
+      "implied_alliances": ["US-ROK alliance"],
+      "time_horizon_days": 14,
+      "time_resolution": "day",
+      "opening_escalation": 6
+    }
+  }
+]

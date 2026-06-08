@@ -85,6 +85,13 @@ PROMPT_FIXTURES: dict[str, dict[str, str]] = {
         "focus_region": "Punjab sector",
         "sim_time": "Day 7, 0400 local",
     },
+    "video/recap_clip": {
+        "turn": "3",
+        "sim_time": "Day 2, 0600",
+        "focus_region": "Punjab border / LoC",
+        "situation_excerpt": "PAF scrambles fighters as both governments trade accusations.",
+        "video_prompt": "Breaking news: missile incident on the India-Pakistan border.",
+    },
 }
 
 # Static system prompts — no substitution; must load cleanly as-is.

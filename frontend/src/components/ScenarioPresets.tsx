@@ -4,7 +4,9 @@ import type { ScenarioPreset } from "@/lib/scenarioPresets";
 import { SCENARIO_PRESETS } from "@/lib/scenarioPresets";
 
 interface ScenarioPresetsProps {
+  presets?: ScenarioPreset[];
   onSelect: (preset: ScenarioPreset) => void;
+  selectedId?: string | null;
   disabled?: boolean;
 }
 
@@ -30,7 +32,12 @@ function getTagClasses(tag: string): string {
   return TAG_COLORS[tag] || "border-white/20 text-body";
 }
 
-export default function ScenarioPresets({ onSelect, disabled }: ScenarioPresetsProps) {
+export default function ScenarioPresets({
+  presets = SCENARIO_PRESETS,
+  onSelect,
+  selectedId,
+  disabled,
+}: ScenarioPresetsProps) {
   return (
     <div className="mt-6">
       <div className="mb-4 flex items-center gap-3">
@@ -42,13 +49,20 @@ export default function ScenarioPresets({ onSelect, disabled }: ScenarioPresetsP
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {SCENARIO_PRESETS.map((preset) => (
+        {presets.map((preset) => {
+          const isSelected = selectedId === preset.id;
+          return (
           <button
             key={preset.id}
             type="button"
             disabled={disabled}
             onClick={() => onSelect(preset)}
-            className="group relative overflow-hidden rounded-sm border border-hairline bg-white/[0.03] px-4 py-4 text-left transition-all duration-300 hover:border-kn-info/40 hover:bg-white/[0.06] disabled:pointer-events-none disabled:opacity-40"
+            aria-pressed={isSelected}
+            className={`group relative overflow-hidden rounded-sm border px-4 py-4 text-left transition-all duration-300 disabled:pointer-events-none disabled:opacity-40 ${
+              isSelected
+                ? 'border-accent-breeze/60 bg-accent-breeze/10 ring-1 ring-accent-breeze/40'
+                : 'border-hairline bg-white/[0.03] hover:border-kn-info/40 hover:bg-white/[0.06]'
+            }`}
           >
             {/* Corner accents */}
             <div className="pointer-events-none absolute left-0 top-0 h-3 w-3 border-l border-t border-kn-info/0 transition-all duration-300 group-hover:border-kn-info/50" />
@@ -77,15 +91,23 @@ export default function ScenarioPresets({ onSelect, disabled }: ScenarioPresetsP
               ))}
             </div>
 
-            {/* Launch indicator on hover */}
-            <div className="mt-3 flex items-center gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-              <div className="h-1 w-1 rounded-full bg-kn-friendly animate-pulse" />
-              <span className="font-mono text-[8px] tracking-caption-mono-sm text-kn-friendly">
-                QUICK LAUNCH
+            <div
+              className={`mt-3 flex items-center gap-1.5 transition-opacity duration-300 ${
+                isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+              }`}
+            >
+              <div className={`h-1 w-1 rounded-full animate-pulse ${isSelected ? 'bg-accent-breeze' : 'bg-kn-friendly'}`} />
+              <span
+                className={`font-mono text-[8px] tracking-caption-mono-sm ${
+                  isSelected ? 'text-accent-breeze' : 'text-kn-friendly'
+                }`}
+              >
+                {isSelected ? 'SELECTED' : 'QUICK LAUNCH'}
               </span>
             </div>
           </button>
-        ))}
+        );
+        })}
       </div>
     </div>
   );
