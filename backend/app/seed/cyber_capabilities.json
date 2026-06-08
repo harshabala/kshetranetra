@@ -39,9 +39,63 @@
     "country": "PRK",
     "cyber_command": "Bureau 121",
     "offensive_capability": 0.82,
-    "defensive_capacity": 0.40,
+    "defensive_capability": 0.40,
     "key_units": ["Lazarus Group (APT38)"],
     "specializations": ["Financial Theft / Crypto", "Ransomware", "Disruptive Malware"],
     "budget_est_billion": 1.0
+  },
+  {
+    "country": "IND",
+    "cyber_command": "Defence Cyber Agency / NTRO",
+    "offensive_capability": 0.78,
+    "defensive_capability": 0.72,
+    "key_units": ["CERT-In", "Service cyber cells"],
+    "specializations": ["Critical Infrastructure Defense", "Cross-border CNE", "Disinformation counter"],
+    "budget_est_billion": 0.8
+  },
+  {
+    "country": "PAK",
+    "cyber_command": "National Cyber Security Authority",
+    "offensive_capability": 0.70,
+    "defensive_capability": 0.55,
+    "key_units": ["Military cyber directorate"],
+    "specializations": ["Influence Operations", "Financial System Probes", "Proxy-linked hacktivism"],
+    "budget_est_billion": 0.3
+  },
+  {
+    "country": "IRN",
+    "cyber_command": "IRGC Cyber Command",
+    "offensive_capability": 0.80,
+    "defensive_capability": 0.65,
+    "key_units": ["APT33", "APT34"],
+    "specializations": ["ICS/SCADA", "Satellite Disruption", "Regional Grid Attacks"],
+    "budget_est_billion": 1.2
+  },
+  {
+    "country": "TWN",
+    "cyber_command": "National Security Bureau / MOD Cyber",
+    "offensive_capability": 0.68,
+    "defensive_capability": 0.85,
+    "key_units": ["Taiwan CERT"],
+    "specializations": ["Election Security", "Semiconductor Supply Chain Defense", "PLA C2 Disruption"],
+    "budget_est_billion": 0.5
+  },
+  {
+    "country": "KOR",
+    "cyber_command": "ROK Cyber Operations Command",
+    "offensive_capability": 0.75,
+    "defensive_capability": 0.82,
+    "key_units": ["National Intelligence Service cyber"],
+    "specializations": ["DPRK Infrastructure Mapping", "Financial Sector Defense", "Allied Intel Sharing"],
+    "budget_est_billion": 0.6
+  },
+  {
+    "country": "PHL",
+    "cyber_command": "Armed Forces of the Philippines C4ISR",
+    "offensive_capability": 0.55,
+    "defensive_capability": 0.60,
+    "key_units": ["DICT Cybersecurity Bureau"],
+    "specializations": ["Maritime C2 Protection", "Coast Guard Network Defense"],
+    "budget_est_billion": 0.15
   }
 ]

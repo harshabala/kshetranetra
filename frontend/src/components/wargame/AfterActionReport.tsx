@@ -1,0 +1,164 @@
+'use client';
+
+import { Button, Eyebrow } from '@/components/ui';
+import CommanderStats from '@/components/wargame/CommanderStats';
+import TurnLog from '@/components/wargame/TurnLog';
+import WargameRecap from '@/components/wargame/WargameRecap';
+import type { GameStateSnapshot, GameTurnRecord, OutcomeType, Scene } from '@/lib/wargame';
+import OutcomeCelebration from '@/components/wargame/OutcomeCelebration';
+import { OUTCOME_STYLES, countryLabel, isCelebrationOutcome } from '@/lib/wargame-ui';
+
+interface AfterActionReportProps {
+  sessionId: string;
+  outcome: OutcomeType;
+  finalScene: Scene;
+  turnHistory: GameTurnRecord[];
+  playerSide: string;
+  cumulativeScore: number;
+  decisiveFactors?: string[];
+  scenarioTitle?: string;
+  resolvedState?: GameStateSnapshot | null;
+  onNewWar: () => void;
+}
+
+export default function AfterActionReport({
+  sessionId,
+  outcome,
+  finalScene,
+  turnHistory,
+  playerSide,
+  cumulativeScore,
+  decisiveFactors = [],
+  scenarioTitle,
+  resolvedState,
+  onNewWar,
+}: AfterActionReportProps) {
+  const style = OUTCOME_STYLES[outcome] || OUTCOME_STYLES.stalemate;
+  const belligerents = Object.keys(finalScene.forces_status);
+  const celebrate = isCelebrationOutcome(outcome);
+  const hiddenObjective = resolvedState?.hidden_objective;
+  const hiddenObjectiveMet = resolvedState?.hidden_objective_met;
+
+  return (
+    <section
+      className={`relative hud-panel overflow-hidden border-l-4 p-5 sm:p-6 ${style.border}`}
+      aria-labelledby="aar-heading"
+      aria-describedby="aar-outcome-summary"
+    >
+      {celebrate ? <OutcomeCelebration outcome={outcome} /> : null}
+      <Eyebrow className={style.color}>After-action report</Eyebrow>
+      <h3
+        id="aar-heading"
+        className={`mt-2 font-sans text-display-xs tracking-display-sm ${style.color} ${
+          celebrate ? 'wargame-outcome-glow' : ''
+        }`}
+      >
+        {style.label}
+      </h3>
+
+      <p
+        id="aar-outcome-summary"
+        className="mt-4 font-sans text-body-md leading-relaxed text-body"
+      >
+        {finalScene.situation}
+      </p>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="rounded-sm border border-hairline bg-canvas-soft p-4">
+          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+            Final score
+          </p>
+          <p
+            className={`mt-2 font-mono text-2xl ${
+              cumulativeScore >= 0 ? 'text-accent-breeze' : 'text-hostile'
+            }`}
+          >
+            {cumulativeScore >= 0 ? '+' : ''}
+            {cumulativeScore}
+          </p>
+          <p className="mt-2 font-mono text-[10px] hud-text-readable">
+            Turns fought: {turnHistory.length || finalScene.turn}
+          </p>
+        </div>
+
+        <div className="rounded-sm border border-hairline bg-canvas-soft p-4">
+          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+            Belligerents
+          </p>
+          <ul className="mt-2 space-y-1 font-mono text-[10px] hud-text-readable">
+            {belligerents.map((code) => (
+              <li key={code}>
+                {code} · {countryLabel(code)}
+                {code === playerSide ? ' (you)' : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {hiddenObjective && hiddenObjectiveMet !== null && hiddenObjectiveMet !== undefined ? (
+        <div className="mt-4 rounded-sm border border-hairline bg-canvas-soft p-4">
+          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+            Classified objective
+          </p>
+          <p className="mt-2 font-mono text-[10px] hud-text-readable">{hiddenObjective.label}</p>
+          <p
+            className={`mt-2 font-mono text-[11px] ${
+              hiddenObjectiveMet ? 'text-accent-breeze' : 'text-hostile'
+            }`}
+          >
+            {hiddenObjectiveMet ? 'Achieved' : 'Not achieved'}
+          </p>
+        </div>
+      ) : null}
+
+      {decisiveFactors.length > 0 ? (
+        <div className="mt-4 rounded-sm border border-hairline bg-canvas-soft p-4">
+          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-sunset">
+            What turned the war
+          </p>
+          <ul className="mt-2 space-y-1.5 font-mono text-[10px] hud-text-readable">
+            {decisiveFactors.map((factor) => (
+              <li key={factor}>▸ {factor}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <CommanderStats
+        sessionId={sessionId}
+        outcome={outcome}
+        turnHistory={turnHistory}
+        cumulativeScore={cumulativeScore}
+        finalScene={finalScene}
+        resolvedState={resolvedState}
+        playerSide={playerSide}
+        scenarioTitle={scenarioTitle}
+      />
+
+      <div className="mt-6 overflow-hidden rounded-sm border border-hairline">
+        <div className="border-b border-hairline px-4 py-2 font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+          Turn timeline
+        </div>
+        <div className="max-h-[320px] overflow-y-auto p-3">
+          <TurnLog turns={turnHistory} playerSide={playerSide} />
+        </div>
+      </div>
+
+      <WargameRecap
+        sessionId={sessionId}
+        turnCount={turnHistory.length || finalScene.turn}
+        scenarioTitle={scenarioTitle}
+      />
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button variant="primary" type="button" onClick={onNewWar}>
+          Start new war
+        </Button>
+        <Button variant="outline-sm" href="/play">
+          Return to hub
+        </Button>
+      </div>
+    </section>
+  );
+}

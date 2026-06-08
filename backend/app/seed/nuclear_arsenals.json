@@ -106,5 +106,53 @@
     },
     "doctrine": "Pre-emptive Strike (Law 2022)",
     "delivery_systems_modernization": 0.95
+  },
+  {
+    "country": "IRN",
+    "total_warheads": 0,
+    "deployed": 0,
+    "triad": {
+      "land": { "status": "Enrichment program; no confirmed warheads" },
+      "sea": { "status": "N/A" },
+      "air": { "status": "N/A" }
+    },
+    "doctrine": "Threshold / Breakout Ambiguity",
+    "delivery_systems_modernization": 0.70
+  },
+  {
+    "country": "TWN",
+    "total_warheads": 0,
+    "deployed": 0,
+    "triad": {
+      "land": { "status": "N/A" },
+      "sea": { "status": "N/A" },
+      "air": { "status": "N/A" }
+    },
+    "doctrine": "Non-nuclear; US extended deterrence",
+    "delivery_systems_modernization": 0.0
+  },
+  {
+    "country": "KOR",
+    "total_warheads": 0,
+    "deployed": 0,
+    "triad": {
+      "land": { "status": "N/A" },
+      "sea": { "status": "N/A" },
+      "air": { "status": "N/A" }
+    },
+    "doctrine": "Non-nuclear; US extended deterrence",
+    "delivery_systems_modernization": 0.0
+  },
+  {
+    "country": "PHL",
+    "total_warheads": 0,
+    "deployed": 0,
+    "triad": {
+      "land": { "status": "N/A" },
+      "sea": { "status": "N/A" },
+      "air": { "status": "N/A" }
+    },
+    "doctrine": "Non-nuclear; US extended deterrence",
+    "delivery_systems_modernization": 0.0
   }
 ]

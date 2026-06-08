@@ -1,0 +1,143 @@
+"""Domain mechanics, nuclear gating, and outcome hooks for turn resolution."""
+
+from __future__ import annotations
+
+from sqlalchemy.orm import Session
+
+from app.schemas.wargame import Choice, GameStateSnapshot, HiddenObjective, Scene
+from app.services.nuclear_adjudicator import (
+    NUCLEAR_CHOICE_MIN_ESCALATION,
+    adjudicate_strike,
+    freetext_implies_nuclear_release,
+    is_nuclear_choice,
+)
+from app.services.outcome_engine import evaluate_forced_outcome
+from app.services.wargame_events import apply_turn_extras
+
+
+def filter_nuclear_choices(scene: Scene) -> Scene:
+    """Hide nuclear courses of action until escalation unlocks them."""
+    if scene.escalation_level >= NUCLEAR_CHOICE_MIN_ESCALATION:
+        return scene
+    filtered = [c for c in scene.choices if not is_nuclear_choice(str(c.domain))]
+    return scene.model_copy(update={"choices": filtered})
+
+
+def apply_post_llm_mechanics(scene: Scene, state: GameStateSnapshot) -> Scene:
+    """Normalize scene after LLM enrichment (choice gating, etc.)."""
+    _ = state
+    return filter_nuclear_choices(scene)
+
+
+def process_player_decision(
+    db: Session,
+    *,
+    scene: Scene,
+    prior_scene: Scene,
+    choice: Choice | None,
+    state: GameStateSnapshot,
+    nuclear_release_confirmed: bool = False,
+    freetext: str | None = None,
+) -> tuple[Scene, GameStateSnapshot, bool]:
+    """
+    Apply domain mechanics for the resolved turn.
+    Returns (updated_scene, updated_state, mad_detected).
+    """
+    mad_detected = False
+    history = list(state.escalation_history or [])
+    if not history or history[-1] != prior_scene.escalation_level:
+        history.append(prior_scene.escalation_level)
+    history.append(scene.escalation_level)
+
+    decisive = list(state.decisive_factors or [])
+    nuclear_authorized = state.nuclear_release_authorized
+
+    nuclear_order = (
+        choice is not None and is_nuclear_choice(str(choice.domain))
+    ) or (
+        freetext is not None
+        and prior_scene.escalation_level >= NUCLEAR_CHOICE_MIN_ESCALATION
+        and freetext_implies_nuclear_release(freetext)
+    )
+
+    if nuclear_order:
+        if not nuclear_release_confirmed and not nuclear_authorized:
+            raise ValueError(
+                "Nuclear release authority required — confirm ROE gate before this order."
+            )
+        nuclear_authorized = True
+        belligerents = list(scene.forces_status.keys())
+        defender = next(
+            (code for code in belligerents if code.upper() != state.player_side.upper()),
+            state.player_side,
+        )
+        result = adjudicate_strike(
+            db,
+            attacker=state.player_side,
+            defender=defender,
+            escalation_level=scene.escalation_level,
+        )
+        mad_detected = result.mad_detected
+        decisive.append(result.summary)
+        situation = f"{scene.situation}\n\nNUCLEAR ADJUDICATION: {result.summary}"
+        scene = scene.model_copy(
+            update={
+                "situation": situation,
+                "escalation_level": min(10, max(scene.escalation_level, 9)),
+            }
+        )
+
+    forced_outcome, extra_score, forced_factors = evaluate_forced_outcome(
+        scene,
+        cumulative_score=state.cumulative_score + scene.score_delta,
+        mad_detected=mad_detected,
+    )
+    if forced_outcome:
+        decisive.extend(forced_factors)
+        scene = scene.model_copy(
+            update={
+                "outcome": forced_outcome,
+                "score_delta": scene.score_delta + extra_score,
+            }
+        )
+
+    new_state = state.model_copy(
+        update={
+            "escalation_history": history[-12:],
+            "nuclear_release_authorized": nuclear_authorized,
+            "decisive_factors": decisive[-8:],
+        }
+    )
+    return scene, new_state, mad_detected
+
+
+def init_session_state(
+    scene: Scene,
+    *,
+    scenario_config: dict,
+    world_state: dict,
+    player_side: str,
+    scenario_title: str,
+    hidden_objective: dict | HiddenObjective | None = None,
+) -> GameStateSnapshot:
+    parsed_objective: HiddenObjective | None = None
+    if hidden_objective:
+        parsed_objective = (
+            hidden_objective
+            if isinstance(hidden_objective, HiddenObjective)
+            else HiddenObjective.model_validate(hidden_objective)
+        )
+
+    state = GameStateSnapshot(
+        scenario_config=scenario_config,
+        world_state=world_state,
+        player_side=player_side,
+        cumulative_score=scene.score_delta,
+        scenario_title=scenario_title,
+        escalation_history=[scene.escalation_level],
+        nuclear_release_authorized=False,
+        decisive_factors=[],
+        hidden_objective=parsed_objective,
+        hidden_objective_met=None,
+    )
+    return apply_turn_extras(scene, state)

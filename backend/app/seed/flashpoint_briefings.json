@@ -89,6 +89,35 @@
     "economic_impact_usd_billions": 30
   },
   {
+    "id": "fp_brahmos_misfire",
+    "name": "BrahMos Accidental Strike (Mian Channu 2022)",
+    "region": "South Asia",
+    "lat": 30.44,
+    "lng": 72.35,
+    "severity": 7,
+    "status": "active",
+    "parties_involved": ["IND", "PAK"],
+    "background": "On 9 March 2022 an Indian BrahMos cruise missile flew into Pakistani territory and impacted near Mian Channu, Punjab. India attributed the incident to a technical malfunction during routine maintenance. Pakistan treated the event as a potential deliberate or decapitation strike given the missile's accuracy profile.",
+    "current_situation": "Both governments issued calibrated statements while militaries raised readiness. PAF air defense went on alert; Indian strike corps and PAF forward deployments increased. Diplomatic hotlines activated but public rhetoric remained sharp.",
+    "escalation_triggers": [
+      "PAF shoot-down of Indian aircraft on a reconnaissance mission",
+      "Indian cross-LoC punitive strikes framed as retaliation for the misfire",
+      "Pakistani demand for joint investigation rejected or stonewalled"
+    ],
+    "de_escalation_factors": [
+      "Public Indian apology with transparent technical investigation",
+      "Third-party mediation (US, UAE, UN)",
+      "Mutual LoC ceasefire reaffirmation"
+    ],
+    "military_assets_deployed": {
+      "IND": ["BrahMos regiment (conventional)", "Su-30MKI CAP", "Western Command alert"],
+      "PAK": ["PAF air defense", "Army strike corps readiness", "Ghauri/Ghaznavi deterrent signaling"]
+    },
+    "last_incident_date": "2022-03-09",
+    "casualties_estimate": 0,
+    "economic_impact_usd_billions": 2
+  },
+  {
     "id": "fp_india_pakistan_loc",
     "name": "India-Pakistan LOC (Kashmir)",
     "region": "South Asia",

@@ -19,8 +19,6 @@ import GeoSearch from "@/components/GeoSearch";
 import HeatmapLayer from "@/components/HeatmapLayer";
 import { useAnnotationSync } from "@/hooks/useAnnotationSync";
 
-import "leaflet/dist/leaflet.css";
-
 const SIGNIFICANCE_OPTIONS = ["low", "medium", "high", "critical"] as const;
 const DEFAULT_EVENT_TYPES = ["combat", "movement", "diplomatic", "supply", "cyber", "escalation", "naval"] as const;
 type EventTypeFilter = string;
@@ -39,6 +37,8 @@ interface Props {
   wargameMap?: MapState | null;
   /** Simplified map chrome for the turn-based game shell. */
   wargameMode?: boolean;
+  /** Increment to replay highlight pulse animation after a new turn. */
+  highlightPulseKey?: number;
 }
 
 const WARGAME_INTENSITY_COLORS: Record<IntensityLevel, string> = {
@@ -124,6 +124,7 @@ export default function TacticalMap({
   movementUpdates = [],
   wargameMap = null,
   wargameMode = false,
+  highlightPulseKey = 0,
 }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<L.Map | null>(null);
@@ -713,13 +714,20 @@ export default function TacticalMap({
         const color = WARGAME_INTENSITY_COLORS[intensity] || WARGAME_INTENSITY_COLORS.medium;
         const radius = WARGAME_INTENSITY_RADIUS[intensity] || 8;
 
+        const pulseClass =
+          highlightPulseKey > 0
+            ? "wargame-highlight-pulse"
+            : intensity === "critical"
+              ? "wargame-highlight-critical"
+              : undefined;
+
         const marker = L.circleMarker([highlight.coords[0], highlight.coords[1]], {
           radius,
           fillColor: color,
           fillOpacity: intensity === "critical" ? 0.95 : 0.82,
           color,
           weight: intensity === "critical" ? 2.4 : 1.6,
-          className: intensity === "critical" ? "wargame-highlight-critical" : undefined,
+          className: pulseClass,
         });
 
         marker.bindTooltip(
@@ -740,7 +748,7 @@ export default function TacticalMap({
         map.flyTo(coords[0], 7, { duration: 1.2 });
       }
     });
-  }, [wargameMap]);
+  }, [highlightPulseKey, wargameMap]);
 
   // Render API map layers (force positions, supply lines, air defense zones)
   useEffect(() => {
