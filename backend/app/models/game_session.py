@@ -23,6 +23,16 @@ class GameSession(Base):
     player_side: Mapped[str] = mapped_column(String(3))
     status: Mapped[str] = mapped_column(String(20), default="active")
     current_turn: Mapped[int] = mapped_column(Integer, default=0)
+    parent_session_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("game_sessions.id"), nullable=True, index=True
+    )
+    branch_from_turn_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("game_turns.id"), nullable=True
+    )
+    share_token: Mapped[str | None] = mapped_column(String(12), nullable=True, unique=True, index=True)
+    title: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    outcome: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    final_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

@@ -369,6 +369,66 @@ def test_geography_context_includes_real_coords():
     assert "nuclear" in ESCALATION_THRESHOLDS[8].lower()
 
 
+def _mock_scene_with_outcome(outcome: str = "victory", *, score_delta: int = 15):
+    scene = dict(MOCK_SCENE_TURN_1)
+    scene.update(
+        {
+            "turn": 2,
+            "outcome": outcome,
+            "score_delta": score_delta,
+            "choices": [],
+            "situation": "Crisis resolved through decisive diplomacy.",
+        }
+    )
+    return scene
+
+
+def test_completing_wargame_persists_session_outcome(client_db, db, auth_user):
+    scenario = _create_ready_scenario(db, auth_user["user_id"])
+    turn_2 = _mock_scene_with_outcome("victory", score_delta=15)
+
+    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+        MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2]
+        start_resp = client_db.post(
+            "/api/wargame/start",
+            json={"scenario_id": str(scenario.id), "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+        assert start_resp.status_code == 200, start_resp.text
+        session_id = start_resp.json()["session_id"]
+
+        decide_resp = client_db.post(
+            f"/api/wargame/{session_id}/decide",
+            json={"choice_id": "c1"},
+            headers=auth_user["headers"],
+        )
+        assert decide_resp.status_code == 200, decide_resp.text
+        assert decide_resp.json()["outcome"] == "victory"
+
+    detail_resp = client_db.get(
+        f"/api/wargame/{session_id}",
+        headers=auth_user["headers"],
+    )
+    assert detail_resp.status_code == 200
+    session = detail_resp.json()["session"]
+    assert session["status"] == "complete"
+    assert session["outcome"] == "victory"
+    assert session["final_score"] == 15
+
+    list_resp = client_db.get(
+        "/api/wargame/sessions",
+        headers=auth_user["headers"],
+    )
+    assert list_resp.status_code == 200
+    summary = list_resp.json()["sessions"][0]
+    assert summary["outcome"] == "victory"
+    assert summary["final_score"] == 15
+
+    db_session = db.query(GameSession).filter(GameSession.id == session_id).one()
+    assert db_session.outcome == "victory"
+    assert db_session.final_score == 15
+
+
 def test_wargame_master_enriches_invalid_highlight_coords(db):
     user_id = uuid.uuid4()
     session = GameSession(

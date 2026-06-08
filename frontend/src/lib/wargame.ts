@@ -100,16 +100,45 @@ export interface Scene {
 /** Alias used in plan/docs. */
 export type Turn = Scene;
 
+export interface HiddenObjective {
+  id: string;
+  label: string;
+  reveal_at_turn: number;
+}
+
 export interface GameStateSnapshot {
   scenario_config: Record<string, unknown>;
   world_state: Record<string, unknown>;
   player_side: string;
   cumulative_score: number;
   scenario_title: string;
+  escalation_history?: number[];
+  nuclear_release_authorized?: boolean;
+  decisive_factors?: string[];
+  random_event?: string | null;
+  hidden_objective?: HiddenObjective | null;
+  hidden_objective_met?: boolean | null;
+}
+
+export interface WargamePresetSummary {
+  id: string;
+  title: string;
+  subtitle: string;
+  briefing: string;
+  prompt: string;
+  sides: string[];
+  default_side: string;
+  tags: string[];
+  region: Record<string, number>;
+}
+
+export interface WargamePresetsListResponse {
+  presets: WargamePresetSummary[];
 }
 
 export interface WargameStartRequest {
   scenario_id?: string;
+  preset_id?: string;
   prompt?: string;
   player_side: string;
 }
@@ -117,6 +146,7 @@ export interface WargameStartRequest {
 export interface WargameDecideRequest {
   choice_id?: string;
   freetext?: string;
+  nuclear_release_confirmed?: boolean;
 }
 
 export interface GameSessionResponse {
@@ -126,8 +156,56 @@ export interface GameSessionResponse {
   player_side: string;
   status: string;
   current_turn: number;
+  parent_session_id?: string | null;
+  branch_from_turn_id?: string | null;
+  share_token?: string | null;
+  title?: string | null;
+  outcome?: OutcomeType | null;
+  final_score?: number | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface WargameSessionSummary {
+  id: string;
+  title: string | null;
+  scenario_title: string | null;
+  player_side: string;
+  status: string;
+  current_turn: number;
+  parent_session_id: string | null;
+  branch_from_turn_id: string | null;
+  share_token: string | null;
+  outcome?: OutcomeType | null;
+  final_score?: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WargameSessionsListResponse {
+  sessions: WargameSessionSummary[];
+}
+
+export interface WargameBranchRequest {
+  turn_id: string;
+}
+
+export interface WargameBranchResponse {
+  session_id: string;
+  session: GameSessionResponse;
+}
+
+export interface WargameShareResponse {
+  share_url: string;
+}
+
+export interface SharedWargameResponse {
+  title: string | null;
+  scenario_title: string | null;
+  player_side: string;
+  status: string;
+  current_turn: number;
+  turns: GameTurnRecord[];
 }
 
 export interface GameTurnRecord {
@@ -162,6 +240,35 @@ export interface WargameImageStatusResponse {
   session_id: string;
   turn: number;
   image_status: Record<string, string>;
+}
+
+export interface WargameRecapCostEstimate {
+  clip_count: number;
+  turn_count: number;
+  estimated_usd: number;
+  estimated_seconds: number;
+  provider: string;
+}
+
+export interface WargameRecapStatusResponse {
+  session_id: string;
+  status: string;
+  clip_count: number;
+  clips_ready: number;
+  turn_count: number;
+  estimated_usd: number;
+  estimated_seconds: number;
+  provider: string;
+  error?: string | null;
+  requested_at?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+  duration_target_seconds?: number | null;
+}
+
+export interface WargameRecapRequestResponse {
+  session_id: string;
+  recap: WargameRecapStatusResponse;
 }
 
 /** Key Scene fields required by the §4 contract (for contract tests). */

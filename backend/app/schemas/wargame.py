@@ -90,6 +90,14 @@ class Scene(BaseModel):
 Turn = Scene
 
 
+class HiddenObjective(BaseModel):
+    """Optional preset victory condition revealed mid-game."""
+
+    id: str
+    label: str
+    reveal_at_turn: int = 3
+
+
 class GameStateSnapshot(BaseModel):
     """Persisted adjudication state between turns."""
 
@@ -98,10 +106,33 @@ class GameStateSnapshot(BaseModel):
     player_side: str
     cumulative_score: int = 0
     scenario_title: str = ""
+    escalation_history: list[int] = Field(default_factory=list)
+    nuclear_release_authorized: bool = False
+    decisive_factors: list[str] = Field(default_factory=list)
+    random_event: Optional[str] = None
+    hidden_objective: Optional[HiddenObjective] = None
+    hidden_objective_met: Optional[bool] = None
+
+
+class WargamePresetSummary(BaseModel):
+    id: str
+    title: str
+    subtitle: str
+    briefing: str
+    prompt: str
+    sides: list[str]
+    default_side: str
+    tags: list[str] = Field(default_factory=list)
+    region: dict[str, float] = Field(default_factory=dict)
+
+
+class WargamePresetsListResponse(BaseModel):
+    presets: list[WargamePresetSummary]
 
 
 class WargameStartRequest(BaseModel):
     scenario_id: Optional[UUID] = None
+    preset_id: Optional[str] = Field(default=None, min_length=1, max_length=64)
     prompt: Optional[str] = Field(default=None, min_length=1, max_length=10000)
     player_side: str = Field(..., min_length=2, max_length=3)
 
@@ -109,6 +140,7 @@ class WargameStartRequest(BaseModel):
 class WargameDecideRequest(BaseModel):
     choice_id: Optional[str] = None
     freetext: Optional[str] = Field(default=None, max_length=2000)
+    nuclear_release_confirmed: bool = False
 
 
 class GameSessionResponse(BaseModel):
@@ -118,10 +150,58 @@ class GameSessionResponse(BaseModel):
     player_side: str
     status: str
     current_turn: int
+    parent_session_id: Optional[UUID] = None
+    branch_from_turn_id: Optional[UUID] = None
+    share_token: Optional[str] = None
+    title: Optional[str] = None
+    outcome: Optional[OutcomeType] = None
+    final_score: Optional[int] = None
     created_at: datetime
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class WargameSessionSummary(BaseModel):
+    id: UUID
+    title: Optional[str] = None
+    scenario_title: Optional[str] = None
+    player_side: str
+    status: str
+    current_turn: int
+    parent_session_id: Optional[UUID] = None
+    branch_from_turn_id: Optional[UUID] = None
+    share_token: Optional[str] = None
+    outcome: Optional[OutcomeType] = None
+    final_score: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class WargameSessionsListResponse(BaseModel):
+    sessions: list[WargameSessionSummary]
+
+
+class WargameBranchRequest(BaseModel):
+    turn_id: UUID
+
+
+class WargameBranchResponse(BaseModel):
+    session_id: UUID
+    session: GameSessionResponse
+
+
+class WargameShareResponse(BaseModel):
+    share_url: str
+
+
+class SharedWargameResponse(BaseModel):
+    title: Optional[str] = None
+    scenario_title: Optional[str] = None
+    player_side: str
+    status: str
+    current_turn: int
+    turns: list[GameTurnRecord]
 
 
 class GameTurnRecord(BaseModel):
@@ -158,3 +238,32 @@ class WargameImageStatusResponse(BaseModel):
     session_id: UUID
     turn: int
     image_status: dict[str, str]
+
+
+class WargameRecapCostEstimate(BaseModel):
+    clip_count: int
+    turn_count: int
+    estimated_usd: float
+    estimated_seconds: int
+    provider: str
+
+
+class WargameRecapStatusResponse(BaseModel):
+    session_id: UUID
+    status: str
+    clip_count: int = 0
+    clips_ready: int = 0
+    turn_count: int = 0
+    estimated_usd: float = 0.0
+    estimated_seconds: int = 0
+    provider: str = "mock"
+    error: Optional[str] = None
+    requested_at: Optional[str] = None
+    started_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    duration_target_seconds: Optional[int] = None
+
+
+class WargameRecapRequestResponse(BaseModel):
+    session_id: UUID
+    recap: WargameRecapStatusResponse

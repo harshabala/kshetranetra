@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.models.game_session import GameSession, GameTurn
 from app.prompts import load_prompt
-from app.schemas.wargame import GameStateSnapshot, MapHighlight, Scene
+from app.schemas.wargame import Choice, GameStateSnapshot, MapHighlight, Scene
 from app.services.image_gen import attach_pending_image_status
 from app.services.llm_adapter import create_llm_adapter
 from app.services.wargame_context import (
@@ -22,6 +22,17 @@ from app.services.wargame_context import (
     resolve_highlight_coords,
     resolve_theater_center,
 )
+from app.services.wargame_events import apply_turn_extras
+from app.services.nuclear_adjudicator import (
+    NUCLEAR_CHOICE_MIN_ESCALATION,
+    freetext_implies_nuclear_release,
+)
+from app.services.wargame_mechanics import (
+    apply_post_llm_mechanics,
+    init_session_state,
+    process_player_decision,
+)
+from app.services.wargame_telemetry import append_session_telemetry, record_llm_calls
 
 
 class WargameMaster:
@@ -36,6 +47,8 @@ class WargameMaster:
         world_state: dict,
         player_side: str,
         session: GameSession,
+        scenario_context: str = "",
+        hidden_objective: dict | None = None,
     ) -> Scene:
         """Open a new game session with turn 1."""
         iso_codes = [
@@ -53,6 +66,7 @@ class WargameMaster:
             scenario_title=scenario_title,
             world_context=world_context,
             geography_context=geography_context,
+            scenario_context=scenario_context,
         )
         user_prompt = load_prompt(
             "game_master/opening",
@@ -69,19 +83,21 @@ class WargameMaster:
             world_context=world_context,
         )
 
-        scene = self._call_llm_with_validation(
+        scene, llm_calls = self._call_llm_with_validation(
             system_prompt,
             user_prompt,
             expected_turn=1,
             scenario_config=scenario_config,
             world_state=world_state,
         )
-        resolved_state = GameStateSnapshot(
+        record_llm_calls(session.id, calls=llm_calls)
+        resolved_state = init_session_state(
+            scene,
             scenario_config=scenario_config,
             world_state=world_state,
             player_side=player_side,
-            cumulative_score=scene.score_delta,
             scenario_title=scenario_title,
+            hidden_objective=hidden_objective,
         ).model_dump()
 
         turn = GameTurn(
@@ -95,8 +111,12 @@ class WargameMaster:
         db.add(turn)
         session.current_turn = 1
         session.status = "complete" if scene.outcome else "active"
+        if scene.outcome:
+            session.outcome = scene.outcome
+            session.final_score = resolved_state.get("cumulative_score")
         db.commit()
         db.refresh(turn)
+        append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
         return scene
 
     def resolve_turn(
@@ -106,6 +126,7 @@ class WargameMaster:
         session: GameSession,
         choice_id: str | None = None,
         freetext: str | None = None,
+        nuclear_release_confirmed: bool = False,
     ) -> Scene:
         """Resolve the player's decision and emit the next turn."""
         prior_turn = (
@@ -136,6 +157,7 @@ class WargameMaster:
 
         chosen_choice_json = "null"
         player_decision = ""
+        matching: Choice | None = None
         if choice_id:
             matching = next((c for c in prior_scene.choices if c.id == choice_id), None)
             if not matching:
@@ -144,6 +166,15 @@ class WargameMaster:
             player_decision = f"choice:{choice_id} — {matching.label}"
         elif freetext:
             player_decision = f"freetext: {freetext.strip()}"
+            if (
+                prior_scene.escalation_level >= NUCLEAR_CHOICE_MIN_ESCALATION
+                and freetext_implies_nuclear_release(freetext)
+                and not nuclear_release_confirmed
+                and not resolved_state.nuclear_release_authorized
+            ):
+                raise ValueError(
+                    "Nuclear release authority required — confirm ROE gate before this order."
+                )
         else:
             raise ValueError("choice_id or freetext required")
 
@@ -169,22 +200,33 @@ class WargameMaster:
             world_context=world_context,
         )
 
-        scene = self._call_llm_with_validation(
+        scene, llm_calls = self._call_llm_with_validation(
             system_prompt,
             user_prompt,
             expected_turn=next_turn_number,
             scenario_config=scenario_config,
             world_state=resolved_state.world_state,
         )
-
-        cumulative_score = resolved_state.cumulative_score + scene.score_delta
-        new_resolved_state = GameStateSnapshot(
-            scenario_config=scenario_config,
-            world_state=resolved_state.world_state,
-            player_side=player_side,
-            cumulative_score=cumulative_score,
-            scenario_title=scenario_title,
-        ).model_dump()
+        record_llm_calls(session.id, calls=llm_calls)
+        scene = apply_post_llm_mechanics(scene, resolved_state)
+        scene, new_resolved_state, _mad = process_player_decision(
+            db,
+            scene=scene,
+            prior_scene=prior_scene,
+            choice=matching,
+            state=resolved_state,
+            nuclear_release_confirmed=nuclear_release_confirmed,
+            freetext=freetext,
+        )
+        cumulative_score = new_resolved_state.cumulative_score + scene.score_delta
+        new_resolved_state = new_resolved_state.model_copy(
+            update={"cumulative_score": cumulative_score}
+        )
+        new_resolved_state = apply_turn_extras(
+            scene,
+            new_resolved_state,
+            inject_random_event=True,
+        )
 
         turn = GameTurn(
             session_id=session.id,
@@ -192,13 +234,17 @@ class WargameMaster:
             parent_turn_id=prior_turn.id,
             scene=scene.model_dump(mode="json"),
             player_decision=player_decision,
-            resolved_state=new_resolved_state,
+            resolved_state=new_resolved_state.model_dump(),
         )
         db.add(turn)
         session.current_turn = scene.turn
         session.status = "complete" if scene.outcome else "active"
+        if scene.outcome:
+            session.outcome = scene.outcome
+            session.final_score = new_resolved_state.cumulative_score
         db.commit()
         db.refresh(turn)
+        append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
         return scene
 
     def _build_system_prompt(
@@ -208,14 +254,21 @@ class WargameMaster:
         scenario_title: str,
         world_context: str,
         geography_context: str = "",
+        scenario_context: str = "",
     ) -> str:
         world_knowledge = load_prompt("context/world_knowledge")
         system_contract = load_prompt("game_master/system")
         escalation_reference = format_escalation_reference()
+        scenario_block = (
+            f"---\n\n{scenario_context.strip()}\n\n"
+            if scenario_context and scenario_context.strip()
+            else ""
+        )
         return (
             f"{system_contract}\n\n"
             f"---\n\n{world_knowledge}\n\n"
             f"---\n\n{escalation_reference}\n\n"
+            f"{scenario_block}"
             f"Active session:\n"
             f"- player_side: {player_side}\n"
             f"- scenario_title: {scenario_title}\n"
@@ -231,9 +284,10 @@ class WargameMaster:
         expected_turn: int,
         scenario_config: dict,
         world_state: dict,
-    ) -> Scene:
+    ) -> tuple[Scene, int]:
         last_error: Exception | None = None
         prompt = user_prompt
+        llm_calls = 0
 
         for attempt in range(2):
             try:
@@ -241,13 +295,18 @@ class WargameMaster:
                     messages=[{"role": "user", "content": prompt}],
                     system_prompt=system_prompt,
                 )
+                llm_calls += 1
                 scene = self._validate_scene(raw, expected_turn=expected_turn)
-                return self._enrich_scene(
-                    scene,
-                    scenario_config=scenario_config,
-                    world_state=world_state,
+                return (
+                    self._enrich_scene(
+                        scene,
+                        scenario_config=scenario_config,
+                        world_state=world_state,
+                    ),
+                    llm_calls,
                 )
             except (ValidationError, ValueError, TypeError) as exc:
+                llm_calls += 1
                 last_error = exc
                 if attempt == 0:
                     prompt = (
@@ -319,7 +378,16 @@ class WargameMaster:
                 "active_domains": active_domains,
             }
         )
-        return attach_pending_image_status(enriched)
+        enriched = attach_pending_image_status(enriched)
+        return apply_post_llm_mechanics(
+            enriched,
+            GameStateSnapshot(
+                scenario_config=scenario_config,
+                world_state=world_state,
+                player_side="",
+                scenario_title="",
+            ),
+        )
 
 
 def _scenario_title(scenario_config: dict) -> str:

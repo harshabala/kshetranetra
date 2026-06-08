@@ -1,3 +1,4 @@
+import secrets
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -14,17 +15,39 @@ from app.schemas.wargame import (
     GameStateSnapshot,
     GameTurnRecord,
     Scene,
+    WargameBranchRequest,
+    WargameBranchResponse,
     WargameDecideRequest,
     WargameDetailResponse,
     WargameImageStatusResponse,
+    WargameRecapCostEstimate,
+    WargameRecapRequestResponse,
+    WargameRecapStatusResponse,
+    WargameSessionSummary,
+    WargameSessionsListResponse,
+    WargameShareResponse,
     WargameStartRequest,
     WargameStartResponse,
     WargameTurnsResponse,
 )
+from app.services.wargame_branch import branch_wargame_session
+from app.services.wargame_presets import (
+    build_preset_world_state,
+    get_wargame_preset,
+    load_scenario_context,
+)
+from app.services.wargame_serializers import session_to_summary, turn_to_record
 from app.services.image_gen import (
     generate_scene_images,
     get_turn_image_status,
-    image_output_path,
+    resolve_image_path,
+)
+from app.services.video_gen import (
+    estimate_recap_cost,
+    generate_session_recap,
+    get_recap_status,
+    queue_session_recap,
+    recap_output_path,
 )
 from app.services.scenario_parser import ScenarioParser
 from app.services.wargame_master import WargameMaster
@@ -37,6 +60,35 @@ def _strip_snapshot_metadata(snapshot: dict) -> dict:
     return {key: value for key, value in snapshot.items() if not key.startswith("_")}
 
 
+def _recap_status_response(session_id: UUID) -> WargameRecapStatusResponse:
+    raw = get_recap_status(session_id)
+    return WargameRecapStatusResponse(
+        session_id=session_id,
+        status=raw.get("status", "idle"),
+        clip_count=raw.get("clip_count", 0),
+        clips_ready=raw.get("clips_ready", 0),
+        turn_count=raw.get("turn_count", 0),
+        estimated_usd=raw.get("estimated_usd", 0.0),
+        estimated_seconds=raw.get("estimated_seconds", 0),
+        provider=raw.get("provider", "mock"),
+        error=raw.get("error"),
+        requested_at=raw.get("requested_at"),
+        started_at=raw.get("started_at"),
+        completed_at=raw.get("completed_at"),
+        duration_target_seconds=raw.get("duration_target_seconds"),
+    )
+
+
+def _load_session_scenes(db: Session, session: GameSession) -> list[Scene]:
+    turns = (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session.id)
+        .order_by(GameTurn.turn_number.asc())
+        .all()
+    )
+    return [Scene.model_validate(turn.scene) for turn in turns]
+
+
 @router.post("/start", response_model=WargameStartResponse)
 def start_wargame(
     body: WargameStartRequest,
@@ -44,19 +96,30 @@ def start_wargame(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if not body.scenario_id and not body.prompt:
-        raise HTTPException(status_code=400, detail="scenario_id or prompt is required")
-    if body.scenario_id and body.prompt:
+    sources = [bool(body.scenario_id), bool(body.preset_id), bool(body.prompt)]
+    if sum(sources) != 1:
         raise HTTPException(
             status_code=400,
-            detail="Provide scenario_id or prompt, not both",
+            detail="Provide exactly one of: scenario_id, preset_id, or prompt",
         )
 
     scenario_id: UUID | None = None
     scenario_config: dict
     world_state: dict
+    scenario_context = ""
+    session_title: str | None = None
+    hidden_objective: dict | None = None
 
-    if body.scenario_id:
+    if body.preset_id:
+        preset = get_wargame_preset(body.preset_id)
+        if not preset:
+            raise HTTPException(status_code=404, detail="Wargame preset not found")
+        scenario_config = dict(preset.get("scenario_config") or {})
+        world_state = build_preset_world_state(db, preset)
+        scenario_context = load_scenario_context(preset.get("context_file"))
+        session_title = preset.get("title")
+        hidden_objective = preset.get("hidden_objective")
+    elif body.scenario_id:
         scenario = get_owned_scenario(body.scenario_id, current_user, db)
         scenario_id = scenario.id
         snapshot = dict(scenario.world_state_snapshot or {})
@@ -101,6 +164,7 @@ def start_wargame(
         player_side=player_side,
         status="active",
         current_turn=0,
+        title=session_title,
     )
     db.add(session)
     db.flush()
@@ -113,6 +177,8 @@ def start_wargame(
             world_state=world_state,
             player_side=player_side,
             session=session,
+            scenario_context=scenario_context,
+            hidden_objective=hidden_objective,
         )
     except ValueError as exc:
         db.rollback()
@@ -160,6 +226,7 @@ def decide_wargame(
             session=session,
             choice_id=body.choice_id,
             freetext=body.freetext,
+            nuclear_release_confirmed=body.nuclear_release_confirmed,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -168,6 +235,68 @@ def decide_wargame(
 
     background_tasks.add_task(generate_scene_images, session.id, scene)
     return scene
+
+
+@router.get("/sessions", response_model=WargameSessionsListResponse)
+def list_wargame_sessions(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    sessions = (
+        db.query(GameSession)
+        .filter(GameSession.user_id == current_user.id)
+        .order_by(GameSession.updated_at.desc())
+        .all()
+    )
+    summaries: list[WargameSessionSummary] = []
+    for session in sessions:
+        latest_turn = (
+            db.query(GameTurn)
+            .filter(GameTurn.session_id == session.id)
+            .order_by(GameTurn.turn_number.desc())
+            .first()
+        )
+        summaries.append(session_to_summary(session, latest_turn))
+    return WargameSessionsListResponse(sessions=summaries)
+
+
+@router.post("/{session_id}/branch", response_model=WargameBranchResponse)
+def branch_wargame(
+    session_id: UUID,
+    body: WargameBranchRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    source = get_owned_game_session(session_id, current_user, db)
+    try:
+        new_session = branch_wargame_session(
+            db,
+            source_session=source,
+            turn_id=body.turn_id,
+            user=current_user,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return WargameBranchResponse(
+        session_id=new_session.id,
+        session=GameSessionResponse.model_validate(new_session),
+    )
+
+
+@router.post("/{session_id}/share", response_model=WargameShareResponse)
+def share_wargame(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    session = get_owned_game_session(session_id, current_user, db)
+    if session.share_token:
+        return WargameShareResponse(share_url=f"/shared/wargame/{session.share_token}")
+
+    token = secrets.token_urlsafe(9)[:12]
+    session.share_token = token
+    db.commit()
+    return WargameShareResponse(share_url=f"/shared/wargame/{token}")
 
 
 @router.get("/{session_id}/image/{turn}/{slot}")
@@ -179,7 +308,10 @@ def get_wargame_image(
     current_user: User = Depends(get_current_user),
 ):
     get_owned_game_session(session_id, current_user, db)
-    image_path = image_output_path(session_id, turn, slot)
+    try:
+        image_path = resolve_image_path(session_id, turn, slot)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not image_path.is_file():
         raise HTTPException(status_code=404, detail="Image not ready")
     return FileResponse(image_path, media_type="image/png")
@@ -198,6 +330,88 @@ def get_wargame_image_status(
         turn=turn,
         image_status=get_turn_image_status(session_id, turn),
     )
+
+
+@router.get("/{session_id}/recap/estimate", response_model=WargameRecapCostEstimate)
+def get_wargame_recap_estimate(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    session = get_owned_game_session(session_id, current_user, db)
+    if session.status != "complete":
+        raise HTTPException(
+            status_code=400,
+            detail="Recap is available only after the war is complete",
+        )
+    scenes = _load_session_scenes(db, session)
+    estimate = estimate_recap_cost(len(scenes))
+    return WargameRecapCostEstimate(
+        clip_count=estimate.clip_count,
+        turn_count=estimate.turn_count,
+        estimated_usd=estimate.estimated_usd,
+        estimated_seconds=estimate.estimated_seconds,
+        provider=estimate.provider,
+    )
+
+
+@router.get("/{session_id}/recap/status", response_model=WargameRecapStatusResponse)
+def get_wargame_recap_status(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    get_owned_game_session(session_id, current_user, db)
+    return _recap_status_response(session_id)
+
+
+@router.post("/{session_id}/recap", response_model=WargameRecapRequestResponse)
+def request_wargame_recap(
+    session_id: UUID,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    session = get_owned_game_session(session_id, current_user, db)
+    if session.status != "complete":
+        raise HTTPException(
+            status_code=400,
+            detail="Recap is available only after the war is complete",
+        )
+
+    scenes = _load_session_scenes(db, session)
+    if not scenes:
+        raise HTTPException(status_code=400, detail="No turns found for recap")
+
+    status = queue_session_recap(
+        session_id,
+        user_id=current_user.id,
+        scenes=scenes,
+    )
+    if status.get("status") == "rate_limited":
+        raise HTTPException(status_code=429, detail=status.get("error", "Rate limited"))
+
+    if status.get("status") == "queued":
+        background_tasks.add_task(generate_session_recap, session_id, scenes)
+
+    return WargameRecapRequestResponse(
+        session_id=session_id,
+        recap=_recap_status_response(session_id),
+    )
+
+
+@router.get("/{session_id}/recap/video")
+def get_wargame_recap_video(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    get_owned_game_session(session_id, current_user, db)
+    recap_path = recap_output_path(session_id)
+    status = get_recap_status(session_id)
+    if status.get("status") != "ready" or not recap_path.is_file():
+        raise HTTPException(status_code=404, detail="Recap video not ready")
+    return FileResponse(recap_path, media_type="video/mp4", filename="recap.mp4")
 
 
 @router.get("/{session_id}", response_model=WargameDetailResponse)
@@ -242,22 +456,5 @@ def get_wargame_turns(
         .all()
     )
 
-    records = []
-    for turn in turns:
-        resolved = None
-        if turn.resolved_state:
-            resolved = GameStateSnapshot.model_validate(turn.resolved_state)
-        records.append(
-            GameTurnRecord(
-                id=turn.id,
-                session_id=turn.session_id,
-                turn_number=turn.turn_number,
-                parent_turn_id=turn.parent_turn_id,
-                scene=Scene.model_validate(turn.scene),
-                player_decision=turn.player_decision,
-                resolved_state=resolved,
-                created_at=turn.created_at,
-            )
-        )
-
+    records = [turn_to_record(turn) for turn in turns]
     return WargameTurnsResponse(session_id=session.id, turns=records)
