@@ -22,8 +22,8 @@ function LoginForm() {
     }
   };
 
-  const handleGuest = () => {
-    if (continueAsGuest()) {
+  const handleGuest = async () => {
+    if (await continueAsGuest()) {
       router.push(next);
     }
   };

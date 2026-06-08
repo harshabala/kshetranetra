@@ -63,7 +63,7 @@ export default function OnboardingPage() {
                     Register
                   </Button>
                   {devGuestMode && (
-                    <Button type="button" variant="outline" onClick={() => continueAsGuest()}>
+                    <Button type="button" variant="outline" onClick={() => void continueAsGuest()}>
                       Continue as guest
                     </Button>
                   )}

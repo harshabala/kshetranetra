@@ -49,39 +49,42 @@ const DashboardOverview: React.FC = () => {
                 Combat assessment
               </div>
               <h2 className="font-sans text-display-sm font-normal tracking-display-sm text-ink leading-none">
-                Force readiness
+                Operational status
               </h2>
             </div>
-            <div className="space-y-8">
-              <ForceCompositionChart
-                forces={[
-                  { country_code: 'USA', army: 480000, navy: 340000, air_force: 320000, special_forces: 50000, reserves: 800000 },
-                  { country_code: 'CHN', army: 970000, navy: 240000, air_force: 390000, special_forces: 30000, reserves: 510000 },
-                  { country_code: 'RUS', army: 550000, navy: 150000, air_force: 160000, special_forces: 20000, reserves: 2000000 }
-                ]}
-              />
-
-              <div className="pt-6 border-t border-hairline space-y-4">
-                <div className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
-                  Operational status
+            <div className="space-y-2">
+              {[
+                { label: 'Satellite coverage', val: '98%', status: 'green' },
+                { label: 'Nuclear triad', val: 'STANDBY', status: 'amber' },
+                { label: 'Cyber defense', val: 'ATTACK_LOCKED', status: 'red' }
+              ].map((s, i) => (
+                <div key={i} className="flex justify-between items-center text-body-sm py-2 border-b border-hairline/50 last:border-0">
+                  <span className="font-mono text-body-mid">{s.label}</span>
+                  <span className={`font-mono ${ s.status === 'green' ? 'text-accent-breeze' : s.status === 'amber' ? 'text-accent-sunset' : 'text-hostile' }`}>{s.val}</span>
                 </div>
-                <div className="space-y-2">
-                  {[
-                    { label: 'Satellite coverage', val: '98%', status: 'green' },
-                    { label: 'Nuclear triad', val: 'STANDBY', status: 'amber' },
-                    { label: 'Cyber defense', val: 'ATTACK_LOCKED', status: 'red' }
-                  ].map((s, i) => (
-                    <div key={i} className="flex justify-between items-center text-body-sm">
-                      <span className="font-mono text-body-mid">{s.label}</span>
-                      <span className={`font-mono ${ s.status === 'green' ? 'text-accent-breeze' : s.status === 'amber' ? 'text-accent-sunset' : 'text-hostile' }`}>{s.val}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              ))}
             </div>
           </section>
         </div>
       </div>
+
+      <section className="kn-card p-6">
+        <div className="mb-6">
+          <div className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid mb-1">
+            Combat assessment
+          </div>
+          <h2 className="font-sans text-display-sm font-normal tracking-display-sm text-ink leading-none">
+            Force readiness
+          </h2>
+        </div>
+        <ForceCompositionChart
+          forces={[
+            { country_code: 'USA', army: 480000, navy: 340000, air_force: 320000, special_forces: 50000, reserves: 800000 },
+            { country_code: 'CHN', army: 970000, navy: 240000, air_force: 390000, special_forces: 30000, reserves: 510000 },
+            { country_code: 'RUS', army: 550000, navy: 150000, air_force: 160000, special_forces: 20000, reserves: 2000000 }
+          ]}
+        />
+      </section>
     </div>
   );
 };

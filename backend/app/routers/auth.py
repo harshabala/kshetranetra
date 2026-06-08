@@ -1,7 +1,9 @@
 import os
 
+import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
+from app.config import is_dev_guest_mode_enabled
 from app.database import get_db
 from app.models.user import User
 from app.schemas.auth import UserCreate, UserLogin, TokenResponse, UserResponse, ChangePasswordRequest, CurrentUserResponse
@@ -9,6 +11,8 @@ from app.services.auth_service import AuthService
 from app.dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+DEV_GUEST_EMAIL = "guest@local.dev"
 
 AUTH_COOKIE_NAME = "kshetra_token"
 AUTH_COOKIE_MAX_AGE = 86400 * 7
@@ -58,6 +62,46 @@ async def register(user_data: UserCreate, response: Response, db: Session = Depe
         email=new_user.email,
         role=new_user.role,
     )
+
+def _get_or_create_dev_guest_user(db: Session) -> User:
+    user = db.query(User).filter(User.email == DEV_GUEST_EMAIL).first()
+    if user:
+        return user
+
+    # Guest accounts are JWT-only; use bcrypt directly (passlib+bcrypt 4.x can fail in Docker).
+    guest_hash = bcrypt.hashpw(b"guest-dev-local", bcrypt.gensalt()).decode("utf-8")
+    user = User(
+        email=DEV_GUEST_EMAIL,
+        hashed_password=guest_hash,
+        display_name="Guest Analyst",
+        role="guest",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@router.post("/dev-guest", response_model=TokenResponse)
+async def dev_guest_login(response: Response, db: Session = Depends(get_db)):
+    """Issue a real JWT for local guest War Room sessions (development only)."""
+    if not is_dev_guest_mode_enabled():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dev guest mode is disabled",
+        )
+
+    user = _get_or_create_dev_guest_user(db)
+    access_token = AuthService.create_access_token(str(user.id), user.email)
+    _set_auth_cookie(response, access_token)
+
+    return TokenResponse(
+        access_token=access_token,
+        user_id=str(user.id),
+        email=user.email,
+        role=user.role,
+    )
+
 
 @router.post("/login", response_model=TokenResponse)
 async def login(credentials: UserLogin, response: Response, db: Session = Depends(get_db)):

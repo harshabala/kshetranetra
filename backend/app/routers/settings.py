@@ -1,23 +1,49 @@
 from __future__ import annotations
 
-import os
-
 import httpx
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.services.llm_catalog import catalog_payload, invalidate_catalog_cache, pick_best_available_model
+from app.services.llm_runtime_config import normalize_model_id
+from app.services.llm_health import invalidate_generation_cache, probe_llm_generation
+from app.services.llm_runtime_config import (
+    get_api_keys_for_provider,
+    get_resolved_config,
+    public_settings_payload,
+    update_runtime_config,
+)
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
-_RECOGNISED_PROVIDERS = frozenset({"ollama", "anthropic", "openai", "gemini"})
+_RECOGNISED_PROVIDERS = frozenset({
+    "ollama", "anthropic", "openai", "gemini", "composer",
+    # Free / OpenAI-compatible providers
+    "openrouter", "groq", "nvidia", "together", "mistral",
+})
+
+# Default base URLs for OpenAI-compatible free-tier providers.
+# These are used for reachability pings when the user hasn't set a custom base_url.
+_OPENAI_COMPAT_BASE_URLS: dict[str, str] = {
+    "openrouter": "https://openrouter.ai/api/v1",
+    "groq": "https://api.groq.com/openai/v1",
+    "nvidia": "https://integrate.api.nvidia.com/v1",
+    "together": "https://api.together.xyz/v1",
+    "mistral": "https://api.mistral.ai/v1",
+}
+
 _PING_TIMEOUT = 5.0
 
 
-def _effective_api_key(provider: str, api_key: str) -> str:
-    """Gemini keys live in GEMINI_API_KEY; litellm reads that env var directly."""
-    if provider == "gemini":
-        return (os.getenv("GEMINI_API_KEY") or "").strip() or api_key
-    return api_key
+class LLMSettingsUpdate(BaseModel):
+    provider: str = Field(..., min_length=1)
+    model: str = Field(..., min_length=1)
+    api_key_primary: str | None = None
+    api_key_secondary: str | None = None
+    clear_primary: bool = False
+    clear_secondary: bool = False
+    base_url: str | None = None
 
 
 def check_provider_reachable(
@@ -36,6 +62,17 @@ def check_provider_reachable(
             response = httpx.get(f"{root}/api/tags", timeout=_PING_TIMEOUT)
             response.raise_for_status()
             return True, None
+
+        if provider == "composer":
+            from app.services.agent_llm_engine import agent_complete
+
+            probe = agent_complete(
+                [{"role": "user", "content": "ok"}],
+                'Return JSON only: {"ok": true}',
+            )
+            if probe.get("ok"):
+                return True, None
+            return False, "Composer agent probe failed"
 
         if not api_key:
             return False, "API key not configured"
@@ -70,6 +107,16 @@ def check_provider_reachable(
             response.raise_for_status()
             return True, None
 
+        if provider in _OPENAI_COMPAT_BASE_URLS:
+            base = (base_url or _OPENAI_COMPAT_BASE_URLS[provider]).rstrip("/")
+            response = httpx.get(
+                f"{base}/models",
+                headers={"Authorization": f"Bearer {api_key}"},
+                timeout=_PING_TIMEOUT,
+            )
+            response.raise_for_status()
+            return True, None
+
         return False, f"Unrecognised provider: {provider}"
     except httpx.HTTPStatusError as exc:
         detail = exc.response.text[:200] if exc.response is not None else str(exc)
@@ -80,24 +127,132 @@ def check_provider_reachable(
         return False, f"Reachability check failed: {exc}"
 
 
+def _build_status(*, run_generation_probe: bool = False) -> dict:
+    cfg = get_resolved_config()
+    primary, _secondary = get_api_keys_for_provider(cfg.provider)
+    reachable, reachable_error = check_provider_reachable(
+        cfg.provider,
+        cfg.model,
+        primary,
+        cfg.base_url,
+    )
+    _no_key_providers = {"ollama", "composer"}
+    has_key = bool(primary) or cfg.provider in _no_key_providers
+
+    generation_ok: bool | None = None
+    generation_error: str | None = None
+    if cfg.provider == "ollama":
+        generation_ok = reachable
+        generation_error = reachable_error
+    elif not has_key:
+        generation_ok = False
+        generation_error = "API key not configured"
+    elif not reachable:
+        generation_ok = False
+        generation_error = reachable_error
+    elif run_generation_probe:
+        generation_ok, generation_error = probe_llm_generation(bypass_cache=True)
+    else:
+        from app.services.llm_health import get_cached_generation_status
+
+        generation_ok, generation_error = get_cached_generation_status()
+
+    engine_ready = bool(
+        reachable
+        and has_key
+        and (generation_ok is True or (cfg.provider == "ollama" and reachable))
+    )
+    return public_settings_payload(
+        reachable=reachable,
+        reachable_error=reachable_error,
+        engine_ready=engine_ready,
+        generation_ok=generation_ok,
+        generation_error=generation_error,
+    )
+
+
 @router.get("/llm")
 def get_llm_settings():
-    api_key = _effective_api_key(settings.llm_provider, settings.llm_api_key)
-    reachable, reachable_error = check_provider_reachable(
-        settings.llm_provider,
-        settings.llm_model,
-        api_key,
-        settings.llm_base_url,
+    return _build_status()
+
+
+@router.put("/llm")
+def put_llm_settings(body: LLMSettingsUpdate):
+    if body.provider not in _RECOGNISED_PROVIDERS:
+        raise HTTPException(status_code=400, detail=f"Unsupported provider: {body.provider}")
+
+    normalized_model = normalize_model_id(body.provider, body.model)
+    update_runtime_config(
+        provider=body.provider,
+        model=normalized_model,
+        api_key_primary=body.api_key_primary,
+        api_key_secondary=body.api_key_secondary,
+        clear_primary=body.clear_primary,
+        clear_secondary=body.clear_secondary,
+        base_url=body.base_url,
     )
-    api_key_set = bool(api_key)
-    needs_key = settings.llm_provider != "ollama"
-    engine_ready = reachable and (not needs_key or api_key_set)
+    invalidate_generation_cache()
+    invalidate_catalog_cache()
+    # Save should be fast; run a generation probe without scanning every model.
+    return _build_status(run_generation_probe=True)
+
+
+@router.post("/llm/test")
+def test_llm_settings(scan_all: bool = False):
+    invalidate_generation_cache()
+    if scan_all:
+        invalidate_catalog_cache()
+    status = _build_status(run_generation_probe=True)
+    catalog = catalog_payload(include_scan=scan_all, bypass_cache=scan_all)
+    return {**status, "catalog": catalog}
+
+
+@router.get("/llm/models")
+def get_llm_models(scan: bool = False):
+    return catalog_payload(include_scan=scan)
+
+
+@router.post("/llm/models/scan")
+def scan_llm_models():
+    invalidate_catalog_cache()
+    return catalog_payload(include_scan=True, scan_all=True, bypass_cache=True)
+
+
+@router.post("/llm/models/apply-recommended")
+def apply_recommended_llm_model():
+    """Switch to the best available model for the configured provider/key."""
+    cfg = get_resolved_config()
+    primary, _secondary = get_api_keys_for_provider(cfg.provider)
+
+    if cfg.provider != "ollama" and not primary:
+        raise HTTPException(status_code=400, detail="API key not configured")
+
+    recommended = pick_best_available_model(cfg.provider, primary, cfg.base_url)
+    if not recommended:
+        raise HTTPException(
+            status_code=400,
+            detail="No available model found for this API key. Check billing or try another provider.",
+        )
+
+    current = normalize_model_id(cfg.provider, cfg.model)
+    if recommended == current:
+        invalidate_catalog_cache()
+        return {
+            "applied": False,
+            "model": current,
+            "message": f"Already using available model {current}.",
+            "status": _build_status(run_generation_probe=True),
+            "catalog": catalog_payload(include_scan=True, scan_all=True, bypass_cache=True),
+        }
+
+    update_runtime_config(provider=cfg.provider, model=recommended)
+    invalidate_generation_cache()
+    invalidate_catalog_cache()
     return {
-        "provider": settings.llm_provider,
-        "model": settings.llm_model,
-        "api_key_set": api_key_set,
-        "recognised": settings.llm_provider in _RECOGNISED_PROVIDERS,
-        "reachable": reachable,
-        "reachable_error": reachable_error,
-        "engine_ready": engine_ready,
+        "applied": True,
+        "model": recommended,
+        "previous_model": current,
+        "message": f"Switched from {current} to {recommended}.",
+        "status": _build_status(run_generation_probe=True),
+        "catalog": catalog_payload(include_scan=True, scan_all=True, bypass_cache=True),
     }

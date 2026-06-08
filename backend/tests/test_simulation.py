@@ -25,7 +25,7 @@ def test_run_step_returns_simulation_event():
         },
     }
 
-    with patch("app.services.simulation_runner.LLMAdapter") as MockAdapter:
+    with patch("app.services.simulation_runner.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = mock_event
 
         runner = SimulationRunner()
@@ -49,7 +49,7 @@ def test_run_step_includes_operator_profile_in_prompt():
         },
     }
 
-    with patch("app.services.simulation_runner.LLMAdapter") as MockAdapter:
+    with patch("app.services.simulation_runner.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = mock_event
 
         runner = SimulationRunner()

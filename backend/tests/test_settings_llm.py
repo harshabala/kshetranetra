@@ -24,20 +24,27 @@ def test_get_llm_settings_returns_config(client, auth_headers):
     assert "engine_ready" in body
 
 
+@patch("app.routers.settings.get_resolved_config")
 @patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
-def test_engine_ready_true_when_ollama_reachable_no_key(mock_ping, client, auth_headers, monkeypatch):
-    monkeypatch.setenv("LLM_PROVIDER", "ollama")
-    monkeypatch.setenv("LLM_API_KEY", "")
-    from app.config import Settings
+def test_engine_ready_true_when_ollama_reachable_no_key(mock_ping, mock_cfg, client, auth_headers):
+    from app.services.llm_runtime_config import ResolvedLLMConfig
 
-    with patch("app.routers.settings.settings", Settings()):
-        resp = client.get("/api/settings/llm", headers=auth_headers)
+    mock_cfg.return_value = ResolvedLLMConfig(
+        provider="ollama",
+        model="llama3.1",
+        api_key_primary="",
+        api_key_secondary="",
+        base_url=None,
+        source="env",
+    )
+    resp = client.get("/api/settings/llm", headers=auth_headers)
     assert resp.status_code == 200
     assert resp.json()["engine_ready"] is True
 
 
+@patch("app.routers.settings.probe_llm_generation", return_value=(True, None))
 @patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
-def test_get_llm_settings_reachable_when_ping_ok(mock_ping, client, auth_headers):
+def test_get_llm_settings_reachable_when_ping_ok(mock_ping, mock_gen, client, auth_headers):
     resp = client.get("/api/settings/llm", headers=auth_headers)
     assert resp.status_code == 200
     body = resp.json()
@@ -46,11 +53,12 @@ def test_get_llm_settings_reachable_when_ping_ok(mock_ping, client, auth_headers
     mock_ping.assert_called_once()
 
 
+@patch("app.routers.settings.probe_llm_generation", return_value=(False, "Provider unreachable"))
 @patch(
     "app.routers.settings.check_provider_reachable",
     return_value=(False, "Provider unreachable: connection refused"),
 )
-def test_get_llm_settings_unreachable_with_error(mock_ping, client, auth_headers):
+def test_get_llm_settings_unreachable_with_error(mock_ping, mock_gen, client, auth_headers):
     resp = client.get("/api/settings/llm", headers=auth_headers)
     assert resp.status_code == 200
     body = resp.json()
@@ -60,11 +68,38 @@ def test_get_llm_settings_unreachable_with_error(mock_ping, client, auth_headers
 
 
 def test_effective_api_key_reads_gemini_env(monkeypatch):
-    from app.routers.settings import _effective_api_key
+    from app.services.llm_runtime_config import _effective_env_api_key
 
     monkeypatch.setenv("GEMINI_API_KEY", "gemini-test-key")
-    assert _effective_api_key("gemini", "") == "gemini-test-key"
-    assert _effective_api_key("openai", "sk-openai") == "sk-openai"
+    assert _effective_env_api_key("gemini") == "gemini-test-key"
+
+
+@patch("app.routers.settings.probe_llm_generation", return_value=(True, None))
+@patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
+def test_put_llm_settings_persists_keys(mock_ping, mock_gen, client, auth_headers, tmp_path, monkeypatch):
+    from app.services import llm_runtime_config
+
+    config_file = tmp_path / "llm_runtime_config.json"
+    monkeypatch.setattr(llm_runtime_config, "_CONFIG_PATH", config_file)
+
+    resp = client.put(
+        "/api/settings/llm",
+        headers=auth_headers,
+        json={
+            "provider": "gemini",
+            "model": "gemini-2.0-flash",
+            "api_key_primary": "primary-secret-key",
+            "api_key_secondary": "secondary-secret-key",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["provider"] == "gemini"
+    assert body["api_key_primary_set"] is True
+    assert body["api_key_secondary_set"] is True
+    assert body["api_key_primary_masked"] is not None
+    assert "primary" not in (body["api_key_primary_masked"] or "")
+    mock_ping.assert_called()
 
 
 def test_check_provider_reachable_recognises_gemini():

@@ -1,0 +1,218 @@
+"""User-editable LLM settings persisted on disk (overrides env defaults)."""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from app.config import settings as env_settings
+
+
+def normalize_model_id(provider: str, model: str) -> str:
+    cleaned = model.strip()
+    if not cleaned:
+        return cleaned
+    for prefix in ("gemini/", "models/", "openai/", "anthropic/"):
+        if cleaned.startswith(prefix):
+            cleaned = cleaned[len(prefix) :]
+    return cleaned
+
+
+# Default base URLs for OpenAI-compatible providers.
+_OPENAI_COMPAT_BASE_URLS: dict[str, str] = {
+    "openrouter": "https://openrouter.ai/api/v1",
+    "groq": "https://api.groq.com/openai/v1",
+    "nvidia": "https://integrate.api.nvidia.com/v1",
+    "together": "https://api.together.xyz/v1",
+    "mistral": "https://api.mistral.ai/v1",
+}
+
+# Provider-specific environment variables for server-side (operator) key config.
+# Set any of these in .env to make the app boot ready without UI configuration.
+_PROVIDER_ENV_KEYS: dict[str, str] = {
+    "gemini": "GEMINI_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "nvidia": "NVIDIA_API_KEY",
+    "together": "TOGETHER_API_KEY",
+    "mistral": "MISTRAL_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+}
+
+
+def resolve_base_url(provider: str, base_url: str | None) -> str | None:
+    """Auto-fill the base URL for OpenAI-compatible providers when unset."""
+    if base_url:
+        return base_url
+    return _OPENAI_COMPAT_BASE_URLS.get(provider)
+
+_CONFIG_PATH = Path(__file__).resolve().parents[2] / "data" / "llm_runtime_config.json"
+
+
+@dataclass
+class ResolvedLLMConfig:
+    provider: str
+    model: str
+    api_key_primary: str
+    api_key_secondary: str
+    base_url: str | None
+    source: str  # "runtime" | "env"
+
+
+def _mask_key(key: str) -> str | None:
+    if not key:
+        return None
+    if len(key) <= 8:
+        return "••••••••"
+    return f"{key[:4]}••••{key[-4:]}"
+
+
+def _load_raw() -> dict:
+    if not _CONFIG_PATH.exists():
+        return {}
+    try:
+        with _CONFIG_PATH.open(encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def _save_raw(data: dict) -> None:
+    _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = _CONFIG_PATH.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    tmp.replace(_CONFIG_PATH)
+    try:
+        os.chmod(_CONFIG_PATH, 0o600)
+    except OSError:
+        pass
+
+
+def _effective_env_api_key(provider: str) -> str:
+    """Read the provider-specific env var (e.g. OPENROUTER_API_KEY), falling back to LLM_API_KEY."""
+    env_var = _PROVIDER_ENV_KEYS.get(provider)
+    if env_var:
+        specific = (os.getenv(env_var) or "").strip()
+        if specific:
+            return specific
+    return env_settings.llm_api_key
+
+
+def get_resolved_config() -> ResolvedLLMConfig:
+    raw = _load_raw()
+    if raw:
+        provider = str(raw.get("provider") or env_settings.llm_provider)
+        model = normalize_model_id(provider, str(raw.get("model") or env_settings.llm_model))
+        # If a saved provider has no stored key but a matching env var exists, use it.
+        primary = str(raw.get("api_key_primary") or "") or _effective_env_api_key(provider)
+        return ResolvedLLMConfig(
+            provider=provider,
+            model=model,
+            api_key_primary=primary,
+            api_key_secondary=str(raw.get("api_key_secondary") or ""),
+            base_url=resolve_base_url(provider, raw.get("base_url") or env_settings.llm_base_url),
+            source="runtime",
+        )
+    return ResolvedLLMConfig(
+        provider=env_settings.llm_provider,
+        model=env_settings.llm_model,
+        api_key_primary=_effective_env_api_key(env_settings.llm_provider),
+        api_key_secondary="",
+        base_url=resolve_base_url(env_settings.llm_provider, env_settings.llm_base_url),
+        source="env",
+    )
+
+
+def get_api_keys_for_provider(provider: str) -> tuple[str, str]:
+    """Return (primary, secondary) keys; applies provider-specific env fallback when no key is stored."""
+    cfg = get_resolved_config()
+    primary = cfg.api_key_primary
+    secondary = cfg.api_key_secondary
+    if not primary:
+        primary = _effective_env_api_key(provider)
+    return primary, secondary
+
+
+def update_runtime_config(
+    *,
+    provider: str,
+    model: str,
+    api_key_primary: str | None = None,
+    api_key_secondary: str | None = None,
+    clear_primary: bool = False,
+    clear_secondary: bool = False,
+    base_url: str | None = None,
+) -> ResolvedLLMConfig:
+    raw = _load_raw()
+    if not raw:
+        raw = {
+            "provider": env_settings.llm_provider,
+            "model": env_settings.llm_model,
+            "api_key_primary": _effective_env_api_key(env_settings.llm_provider),
+            "api_key_secondary": "",
+            "base_url": env_settings.llm_base_url,
+        }
+
+    raw["provider"] = provider
+    raw["model"] = normalize_model_id(provider, model)
+    if base_url is not None:
+        raw["base_url"] = base_url
+
+    if clear_primary:
+        raw["api_key_primary"] = ""
+    elif api_key_primary is not None and api_key_primary.strip():
+        raw["api_key_primary"] = api_key_primary.strip()
+
+    if clear_secondary:
+        raw["api_key_secondary"] = ""
+    elif api_key_secondary is not None and api_key_secondary.strip():
+        raw["api_key_secondary"] = api_key_secondary.strip()
+
+    _save_raw(raw)
+    return get_resolved_config()
+
+
+def public_settings_payload(
+    *,
+    reachable: bool,
+    reachable_error: str | None,
+    engine_ready: bool,
+    generation_ok: bool | None = None,  # None = not tested since last cache window
+    generation_error: str | None = None,
+) -> dict:
+    cfg = get_resolved_config()
+    primary = cfg.api_key_primary
+    secondary = cfg.api_key_secondary
+    if cfg.source == "env" and cfg.provider == "gemini":
+        primary = _effective_env_api_key("gemini")
+
+    _all_recognised = {
+        "ollama", "anthropic", "openai", "gemini", "composer",
+        "openrouter", "groq", "nvidia", "together", "mistral",
+    }
+    needs_key = cfg.provider not in {"ollama", "composer"}
+    api_key_set = bool(primary)
+    secondary_set = bool(secondary)
+
+    return {
+        "provider": cfg.provider,
+        "model": cfg.model,
+        "base_url": cfg.base_url,
+        "api_key_set": api_key_set,
+        "api_key_primary_set": api_key_set,
+        "api_key_secondary_set": secondary_set,
+        "api_key_primary_masked": _mask_key(primary),
+        "api_key_secondary_masked": _mask_key(secondary),
+        "config_source": cfg.source,
+        "recognised": cfg.provider in _all_recognised,
+        "reachable": reachable,
+        "reachable_error": reachable_error,
+        "generation_ok": generation_ok,
+        "generation_error": generation_error,
+        "engine_ready": engine_ready,
+    }

@@ -75,13 +75,22 @@ describe('useAuth', () => {
     expect(result.current.user?.email).toBe('agent@test.mil');
   });
 
-  it('continueAsGuest sets local guest session without calling auth API', async () => {
+  it('continueAsGuest obtains backend guest JWT', async () => {
+    mockFetchApi
+      .mockRejectedValueOnce(new Error('unauthenticated'))
+      .mockResolvedValueOnce({
+        access_token: 'guest-tok',
+        user_id: 'guest-uuid',
+        email: 'guest@local.dev',
+        role: 'guest',
+      });
+
     const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     let ok = false;
     await act(async () => {
-      ok = result.current.continueAsGuest();
+      ok = await result.current.continueAsGuest();
     });
 
     expect(ok).toBe(true);
@@ -89,17 +98,26 @@ describe('useAuth', () => {
     expect(result.current.isGuest).toBe(true);
     expect(result.current.user?.email).toBe('guest@local.dev');
     expect(AuthManager.isGuestSession()).toBe(true);
+    expect(AuthManager.getToken()).toBe('guest-tok');
+    expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/dev-guest', expect.objectContaining({ method: 'POST' }));
   });
 
-  it('restores guest session on mount without /me', async () => {
+  it('restores guest session on mount and refreshes missing token', async () => {
     AuthManager.setGuestSession();
+    mockFetchApi.mockResolvedValueOnce({
+      access_token: 'guest-tok',
+      user_id: 'guest-uuid',
+      email: 'guest@local.dev',
+      role: 'guest',
+    });
 
     const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.isAuthenticated).toBe(true);
     expect(result.current.isGuest).toBe(true);
-    expect(mockFetchApi).not.toHaveBeenCalledWith('/api/auth/me');
+    expect(AuthManager.getToken()).toBe('guest-tok');
+    expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/dev-guest', expect.objectContaining({ method: 'POST' }));
   });
 
   it('logout clears session and calls logout endpoint', async () => {

@@ -29,7 +29,7 @@ export default function ApiErrorBanner({ error }: { error: string | ApiError | n
       </div>
       <div className="font-mono text-[11px] text-body/80 mt-1">
         {guestAuthBlocked
-          ? 'You are browsing as a guest. This page is visible, but live API actions (simulation launch, saving data) need a real account once auth is fixed.'
+          ? 'Guest session expired. Continue as guest again from the War Room or sign in to restore API access.'
           : apiErr.message}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -39,8 +39,8 @@ export default function ApiErrorBanner({ error }: { error: string | ApiError | n
           </Button>
         )}
         {guestAuthBlocked && devGuestMode && (
-          <Button variant="outline-sm" href="/settings/llm" className="text-accent-sunset">
-            CONFIGURE ENGINE
+          <Button variant="outline-sm" href="/war-room" className="text-accent-sunset">
+            WAR ROOM
           </Button>
         )}
         {(apiErr.code === 'ENGINE_NOT_CONFIGURED' || apiErr.code === 'LLM_UNAVAILABLE') && (

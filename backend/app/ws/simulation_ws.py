@@ -18,6 +18,7 @@ from app.services.map_layer_extractor import extract_map_layers
 from app.services.simulation_runner import normalize_run_profile
 from app.services.playback import normalize_step_payload
 from app.services.scenario_parser import ScenarioParser
+from app.services.llm_health import format_llm_error_for_user
 from app.services.simulation_runner import SimulationRunner
 from app.services.changelog import record_change
 from app.services.world_state_builder import WorldStateBuilder
@@ -43,16 +44,24 @@ def _friendly_error(exc: Exception) -> dict:
             "error_kind": "llm_parse_error",
         }
     if isinstance(exc, RuntimeError) and "LLM" in message:
+        lower = message.lower()
+        if any(token in lower for token in ("quota", "rate limit", "ratelimit", "429")):
+            return {
+                "type": "error",
+                "message": format_llm_error_for_user(exc),
+                "recoverable": True,
+                "error_kind": "llm_quota",
+            }
         if "API error" in message:
             return {
                 "type": "error",
-                "message": "Could not reach the LLM provider. Check your API key and provider settings.",
+                "message": format_llm_error_for_user(exc),
                 "recoverable": True,
                 "error_kind": "llm_api_error",
             }
         return {
             "type": "error",
-            "message": "The simulation engine encountered an error. Check LLM configuration in Settings.",
+            "message": format_llm_error_for_user(exc),
             "recoverable": True,
             "error_kind": "llm_error",
         }

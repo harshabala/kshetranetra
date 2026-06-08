@@ -20,7 +20,7 @@ def test_parse_prompt_extracts_countries():
         "time_resolution": "day",
     }
 
-    with patch("app.services.scenario_parser.LLMAdapter") as MockAdapter:
+    with patch("app.services.scenario_parser.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = mock_config
         parser = ScenarioParser()
         result = parser.parse("Galwan Valley escalation. China and Pakistan vs India.")
@@ -33,7 +33,7 @@ def test_parse_prompt_extracts_countries():
 def test_parse_invalid_prompt():
     mock_config = {"valid": False, "reason": "This does not describe a geopolitical scenario"}
 
-    with patch("app.services.scenario_parser.LLMAdapter") as MockAdapter:
+    with patch("app.services.scenario_parser.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = mock_config
         parser = ScenarioParser()
         result = parser.parse("How to bake a cake")

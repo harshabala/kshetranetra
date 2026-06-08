@@ -1,6 +1,13 @@
 import { fetchApi } from './api';
-import { DEV_GUEST_USER } from './dev-guest';
+import { DEV_GUEST_USER, isDevGuestModeEnabled } from './dev-guest';
 import { log } from './logger';
+
+interface GuestTokenResponse {
+  access_token: string;
+  user_id: string;
+  email: string;
+  role?: string;
+}
 
 const TOKEN_KEY = 'kshetra_token';
 const USER_KEY = 'kshetra_user';
@@ -75,13 +82,39 @@ export class AuthManager {
     return localStorage.getItem(GUEST_KEY) === '1';
   }
 
-  static setGuestSession(): void {
+  static setGuestSession(user: AuthUser = DEV_GUEST_USER, token?: string): void {
     if (typeof window === 'undefined') return;
-    localStorage.removeItem(TOKEN_KEY);
     localStorage.setItem(GUEST_KEY, '1');
-    this.setUser(DEV_GUEST_USER);
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+    }
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
     log.info('auth', 'dev guest session started');
     notifyAuthChange();
+  }
+
+  static async ensureGuestBackendSession(): Promise<boolean> {
+    if (!isDevGuestModeEnabled()) return false;
+    if (this.getToken() && this.isGuestSession()) return true;
+
+    try {
+      const response = await fetchApi<GuestTokenResponse>('/api/auth/dev-guest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const user: AuthUser = {
+        id: response.user_id,
+        email: response.email,
+        display_name: 'Guest Analyst',
+        role: response.role ?? 'guest',
+      };
+      this.setGuestSession(user, response.access_token);
+      return true;
+    } catch (error) {
+      log.error('auth', 'dev guest backend session failed', { error: String(error) });
+      return false;
+    }
   }
 
   static clearGuestSession(): void {

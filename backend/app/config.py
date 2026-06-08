@@ -50,9 +50,10 @@ class Settings(BaseSettings):
 
     # Production / ops
     environment: str = "development"
+    dev_guest_mode: bool | None = None
     debug: bool = False
     log_level: str = "INFO"
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://localhost:3001"
     rate_limit_auth_per_minute: int = 20
     rate_limit_api_per_minute: int = 300
     sentry_dsn: str = ""
@@ -64,3 +65,15 @@ settings = Settings()
 
 def get_cors_origins() -> list[str]:
     return [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+
+
+def is_dev_guest_mode_enabled() -> bool:
+    """Allow local guest JWT sessions for War Room without full account signup."""
+    env_flag = os.getenv("DEV_GUEST_MODE")
+    if env_flag == "false":
+        return False
+    if env_flag == "true":
+        return True
+    if settings.dev_guest_mode is not None:
+        return settings.dev_guest_mode
+    return settings.environment == "development"

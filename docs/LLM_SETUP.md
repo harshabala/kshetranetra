@@ -7,7 +7,7 @@ This requires a configured LLM provider via litellm.
 ## First-Run Checklist
 
 1. Copy `.env.example` to `.env` and set `JWT_SECRET`, `DB_USER`, and `DB_PASSWORD`.
-2. Choose an LLM provider below and set `LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY` (except Ollama).
+2. Choose an LLM provider below and set `LLM_PROVIDER`, `LLM_MODEL`, and `LLM_API_KEY` (or `GEMINI_API_KEY` for Gemini; Ollama needs no key).
 3. Restart the stack: `docker compose down && docker compose up --build`.
 4. Open **Settings → Simulation Engine** (`/settings/llm`) and confirm:
    - **ENGINE READY** (or API key set for cloud providers)
@@ -15,7 +15,32 @@ This requires a configured LLM provider via litellm.
 5. Open **War Room** (`/war-room`), enter a scenario prompt, and confirm enrichment + simulation stream.
 6. (Optional) Enable **Data Enrichment** env vars for World Bank metrics and ACLED conflict context.
 
-## Recommended Setup (Best Experience)
+## Fastest Free Setup (Recommended) — OpenRouter
+
+**One key unlocks 50+ free models. No billing, no per-provider signups.**
+
+1. Get a free key at https://openrouter.ai/keys (takes ~30 seconds).
+2. Either configure in the UI (**Settings → Simulation Engine → OpenRouter**, paste key, Save),
+   or set it once server-side so the app boots ready for everyone:
+
+```env
+LLM_PROVIDER=openrouter
+LLM_MODEL=meta-llama/llama-3.1-8b-instruct:free
+OPENROUTER_API_KEY=sk-or-...
+```
+
+3. Switch between free models (Llama, Mistral, Gemma, Qwen, Phi-3) anytime — same key.
+   Models ending in `:free` never bill.
+
+**Provider-specific env keys** (set any once, app auto-detects the base URL):
+`OPENROUTER_API_KEY`, `GROQ_API_KEY`, `NVIDIA_API_KEY`, `TOGETHER_API_KEY`,
+`MISTRAL_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`.
+
+> Note: every hosted provider requires its own API key — there is no keyless hosted
+> inference. OpenRouter minimizes this to a single key for many models. For truly
+> keyless operation, use **Ollama** (local) or the built-in **Composer Agent**.
+
+## Recommended Setup (Best Quality)
 
 **Use Anthropic Claude (recommended for quality and reliability):**
 
@@ -46,19 +71,26 @@ LLM_API_KEY=sk-...
 ```
 
 ### Google Gemini
-```env
-LLM_PROVIDER=gemini
-LLM_MODEL=gemini-2.0-flash
-LLM_API_KEY=AIza...
-```
+
+**Recommended:** Configure via the Settings UI (`/settings/llm`) — no restart needed.
 
 1. Get an API key from https://aistudio.google.com/apikey
-2. Set the three variables above in `.env` or `docker-compose.yml` backend environment.
-3. Restart the backend. The settings page (`/settings/llm`) shows a reachability dot — green means the Gemini API responded to a lightweight ping.
+2. Open **Settings → Simulation Engine**, choose Gemini, paste the key, select a model, and click **Save settings**.
+3. Use **Scan models** to see which models have free-tier quota for your key. Recommended: `gemini-2.5-flash` or `gemini-2.5-flash-lite`.
+
+Alternatively, configure via environment variables (requires restart):
+
+```env
+LLM_PROVIDER=gemini
+LLM_MODEL=gemini-2.5-flash
+GEMINI_API_KEY=AIza...
+```
 
 **Notes:**
-- litellm resolves Gemini models with the `gemini/` prefix automatically (e.g. `gemini-2.0-flash` → `gemini/gemini-2.0-flash`).
-- `gemini-2.0-flash` is fast and cost-effective; use `gemini-2.5-pro` for heavier reasoning if needed.
+- Use `GEMINI_API_KEY` (not `LLM_API_KEY`) for Gemini — litellm reads it directly.
+- `gemini-2.5-flash` is recommended; `gemini-2.0-flash` may have free-tier quota exhaustion (`limit: 0`).
+- litellm resolves Gemini models with the `gemini/` prefix automatically — the backend handles this.
+- If you see `ENGINE NOT READY` but `PROVIDER REACHABLE`, your key is valid but the selected model has no generation quota. Use **Scan models** in the UI to find an available model and click **Apply recommended**.
 
 ### Local (Ollama) — Fast but lower quality for complex simulation
 ```env
@@ -123,8 +155,8 @@ The War Room top bar shows a small **SIM ENGINE** status in the upper right. The
 - **Database connection errors** → `DB_USER` and `DB_PASSWORD` must be set.
 - **LLM timeouts or poor quality** → Use Claude Sonnet for best simulation reasoning. Smaller local models struggle with consistent structured JSON for the simulation loop.
 - **No events appearing** → Check backend logs. The simulation runner calls the LLM on every step.
-- **Gemini: PROVIDER UNREACHABLE** → Verify `LLM_API_KEY` at https://aistudio.google.com/apikey; ensure Generative Language API is enabled for the key; check backend logs for HTTP 403/401 from Google.
-- **Gemini: model not found** → Use a current model id (e.g. `gemini-2.0-flash`); avoid bare Vertex model names without the `gemini/` prefix (handled automatically by the backend adapter).
+- **Gemini: PROVIDER UNREACHABLE** → Verify `GEMINI_API_KEY` at https://aistudio.google.com/apikey; ensure Generative Language API is enabled for the key; check backend logs for HTTP 403/401 from Google.
+- **Gemini: model not found / quota exhausted** → Use a supported model (`gemini-2.5-flash` or `gemini-2.5-flash-lite`); `gemini-2.0-flash` has `limit: 0` on the free tier. Use **Scan models** in Settings → Simulation Engine to auto-detect an available model.
 - **Enrichment not running** → Confirm `ENABLE_EXTERNAL_ENRICHMENT=true` and restart; scheduler only starts on backend boot when the flag is set.
 - **ACLED / World Bank stale** → Trigger admin refresh or wait for `ENRICHMENT_REFRESH_INTERVAL_HOURS`; check ingestion status on `/system/health`.
 

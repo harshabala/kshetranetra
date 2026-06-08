@@ -1,7 +1,7 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-06-06 (Platform Fix Plan — `feature/platform-fix`)
+2026-06-08 (API Issues Review — LLM settings UX hardening)
 
 ## Current State
 KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership enforcement:
@@ -260,6 +260,13 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 - [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`) — script ready, needs Docker + `.env`
 - [ ] Live LLM War Room hero-path validation — Gemini wired; user sets `GEMINI_API_KEY`
 - [ ] User research (5 sessions) — `docs/USER_RESEARCH.md`
+
+## API Issues Review (2026-06-08)
+- [x] LLM settings status badge renamed: `KEY VALID/INVALID` → `PROVIDER REACHABLE/UNREACHABLE` (semantically accurate — key may be valid but model quota exhausted)
+- [x] Scan debounce added (8s cooldown, countdown shown) — prevents rate-limit self-harm from repeated scans
+- [x] Auto-prompt banner: when provider is reachable but generation fails and no scan has run, shows inline CTA to scan models
+- [x] `docs/LLM_SETUP.md` updated: `gemini-2.0-flash` → `gemini-2.5-flash`, `LLM_API_KEY` → `GEMINI_API_KEY` for Gemini, added UI-based setup flow, updated troubleshooting section
+- [x] Verified all P0-P3 PLATFORM_FIX_PLAN items already resolved by prior session work
 
 ## Platform Fix (2026-06-06) — `feature/platform-fix`
 

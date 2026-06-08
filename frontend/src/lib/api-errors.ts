@@ -25,6 +25,16 @@ export function classifyHttpError(status: number, detail?: string): ApiError {
   if (status === 403) return new ApiError(msg, 'FORBIDDEN', status);
   if (status === 404) return new ApiError(msg, 'NOT_FOUND', status);
   if (status === 503) return new ApiError('Simulation engine unavailable. Check LLM configuration.', 'LLM_UNAVAILABLE', status);
+  if (status === 502) {
+    const short = msg.length > 220 ? `${msg.slice(0, 220)}…` : msg;
+    return new ApiError(
+      short.includes('validate') || short.includes('Scene')
+        ? 'Game engine could not generate this turn. Retry or switch LLM provider.'
+        : short || 'Upstream service error. Try again shortly.',
+      'LLM_UNAVAILABLE',
+      status
+    );
+  }
   if (status >= 500) return new ApiError('Server error. Try again shortly.', 'UNKNOWN', status);
   return new ApiError(msg, 'UNKNOWN', status);
 }

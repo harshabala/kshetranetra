@@ -42,7 +42,7 @@ export interface AuthContextValue extends AuthState {
   login: (credentials: LoginCredentials) => Promise<boolean>;
   register: (data: RegisterData) => Promise<boolean>;
   logout: () => Promise<void>;
-  continueAsGuest: () => boolean;
+  continueAsGuest: () => Promise<boolean>;
   devGuestMode: boolean;
 }
 
@@ -59,6 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const syncFromStorage = useCallback(async () => {
     if (AuthManager.isGuestSession()) {
+      if (!AuthManager.getToken()) {
+        await AuthManager.ensureGuestBackendSession();
+      }
       const user = AuthManager.getUser() ?? DEV_GUEST_USER;
       setState({
         user,
@@ -147,11 +150,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const continueAsGuest = useCallback(() => {
+  const continueAsGuest = useCallback(async () => {
     if (!isDevGuestModeEnabled()) return false;
-    AuthManager.setGuestSession();
+    const ok = await AuthManager.ensureGuestBackendSession();
+    if (!ok) return false;
+    const user = AuthManager.getUser() ?? DEV_GUEST_USER;
     setState({
-      user: DEV_GUEST_USER,
+      user,
       loading: false,
       error: null,
       isAuthenticated: true,
