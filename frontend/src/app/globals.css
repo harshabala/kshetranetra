@@ -1,3 +1,5 @@
+@import 'leaflet/dist/leaflet.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -183,6 +185,39 @@ textarea {
   background: var(--kn-bg);
 }
 
+/* ─── Accessibility utilities (wargame HUD) ─────────────────────── */
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--kn-text);
+  color: var(--kn-bg);
+  font-family: var(--font-mono, Geist Mono, ui-monospace, monospace);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 0 0 8px 0;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0;
+  outline: 2px solid var(--kn-friendly);
+  outline-offset: 2px;
+}
+
+.hud-text-readable {
+  color: var(--kn-text-secondary);
+}
+
+.hud-focus-ring:focus-visible {
+  outline: 2px solid rgb(var(--kn-friendly-rgb) / 0.85);
+  outline-offset: 2px;
+}
+
 .hud-panel::before {
   content: none;
 }
@@ -228,6 +263,86 @@ textarea {
 @keyframes knPulse {
   0%, 100% { opacity: 0.30; }
   50% { opacity: 0.80; }
+}
+
+@keyframes wargameHighlightPulse {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+
+.wargame-highlight-pulse {
+  animation: wargameHighlightPulse 1.1s ease-in-out 3;
+}
+
+@keyframes wargameHighlightCritical {
+  0%, 100% { opacity: 0.85; stroke-width: 2; }
+  50% { opacity: 1; stroke-width: 3.5; }
+}
+
+.wargame-highlight-critical {
+  animation: wargameHighlightCritical 1.4s ease-in-out infinite;
+}
+
+@keyframes wargameDiagramHighlightPulse {
+  0%, 100% { opacity: 0.15; stroke-opacity: 0.55; }
+  50% { opacity: 0.5; stroke-opacity: 1; }
+}
+
+.wargame-diagram-highlight-pulse {
+  animation: wargameDiagramHighlightPulse 1.1s ease-in-out 3;
+}
+
+@keyframes wargameTheaterReveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wargame-theater-reveal {
+  animation: wargameTheaterReveal 0.55s ease-out both;
+}
+
+@keyframes wargameEscalationPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 122, 23, 0.55); transform: scale(1); }
+  35% { box-shadow: 0 0 0 6px rgba(255, 122, 23, 0); transform: scale(1.04); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 122, 23, 0); transform: scale(1); }
+}
+
+.wargame-escalation-pulse {
+  animation: wargameEscalationPulse 1.1s ease-out 2;
+}
+
+@keyframes wargameEscalationRungPulse {
+  0%, 100% { opacity: 1; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.45); }
+}
+
+.wargame-escalation-rung-pulse {
+  animation: wargameEscalationRungPulse 0.9s ease-in-out 3;
+}
+
+@keyframes wargameOutcomeGlow {
+  0%, 100% { text-shadow: 0 0 0 transparent; }
+  40% { text-shadow: 0 0 18px currentColor; }
+  70% { text-shadow: 0 0 8px currentColor; }
+}
+
+.wargame-outcome-glow {
+  animation: wargameOutcomeGlow 2.4s ease-in-out 2;
+}
+
+@keyframes wargameConfettiFall {
+  0% { opacity: 1; transform: translateY(-8px) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(72px) rotate(280deg); }
+}
+
+.wargame-confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  opacity: 0;
+  animation: wargameConfettiFall 1.8s ease-out forwards;
 }
 
 @keyframes knReveal {
@@ -431,6 +546,7 @@ textarea {
   .animate-kn-reveal,
   .animate-kn-fade-in,
   .animate-kn-stamp,
+  .animate-spin,
   .toast-enter,
   .animate-palette-enter,
   .animate-palette-overlay,
@@ -444,7 +560,34 @@ textarea {
   .loading-dot-pulse-delay-1,
   .loading-dot-pulse-delay-2,
   .equipment-scan-line,
-  .equipment-glow-pulse {
+  .equipment-glow-pulse,
+  .wargame-highlight-pulse,
+  .wargame-highlight-critical,
+  .wargame-diagram-highlight-pulse,
+  .wargame-theater-reveal,
+  .wargame-escalation-pulse,
+  .wargame-escalation-rung-pulse,
+  .wargame-outcome-glow,
+  .wargame-confetti-piece,
+  .wargame-tutorial-highlight {
     animation: none !important;
+  }
+
+  .wargame-theater-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .wargame-confetti-piece {
+    display: none;
+  }
+
+  .wargame-tutorial-highlight {
+    box-shadow: 0 0 0 2px rgb(var(--kn-friendly-rgb) / 0.75) !important;
+  }
+
+  .wargame-escalation-pulse,
+  .wargame-escalation-rung-pulse {
+    ring: none;
   }
 }
