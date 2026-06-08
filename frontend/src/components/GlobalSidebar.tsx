@@ -220,50 +220,32 @@ function IconNotifications() {
   );
 }
 
+function IconLogs() {
+  return (
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+      <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+    </svg>
+  );
+}
+
+function IconCodex() {
+  return (
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+    </svg>
+  );
+}
+
 const baseNavGroups: NavGroup[] = [
   {
-    title: 'SIMULATE',
+    title: 'COMMAND',
     links: [
       { path: '/play', label: 'PLAY', icon: <IconWargames /> },
-      { path: '/war-room', label: 'WAR ROOM', icon: <IconMap /> },
-      { path: '/dashboard', label: 'DASHBOARD', icon: <IconDashboard /> },
-      { path: '/scenarios', label: 'SCENARIOS', icon: <IconScenarios /> },
-      { path: '/map', label: 'TACTICAL MAP', icon: <IconMap /> },
-      { path: '/theaters', label: 'THEATERS', icon: <IconTheaters /> },
-      { path: '/country', label: 'COUNTRIES', icon: <IconMap /> },
-      { path: '/wargames', label: 'WARGAMES', icon: <IconWargames /> },
-      { path: '/flashpoints', label: 'FLASHPOINTS', icon: <IconFlashpoints /> },
-    ],
-  },
-  {
-    title: 'RESEARCH',
-    links: [
-      { path: '/intel', label: 'INTEL', icon: <IconIntel /> },
-      { path: '/orbat', label: 'ORBAT', icon: <IconOrbat /> },
-      { path: '/inventory', label: 'ARSENAL', icon: <IconArsenal /> },
-      { path: '/alliances', label: 'ALLIANCES', icon: <IconAlliances /> },
-      { path: '/analytics', label: 'ANALYTICS', icon: <IconAnalytics /> },
-      { path: '/compare', label: 'COMPARE', icon: <IconCompare /> },
-      { path: '/nuclear', label: 'NUCLEAR', icon: <IconNuclear /> },
-      { path: '/cyber', label: 'CYBER', icon: <IconCyber /> },
-      { path: '/doctrines', label: 'DOCTRINES', icon: <IconDoctrines /> },
-      { path: '/head-to-head', label: 'HEAD-TO-HEAD', icon: <IconHeadToHead /> },
-      { path: '/supply-chains', label: 'SUPPLY CHAINS', icon: <IconSupplyChains /> },
-    ],
-  },
-  {
-    title: 'SETTINGS',
-    links: [
-      { path: '/settings/llm', label: 'SIMULATION ENGINE', icon: <IconDoctrines /> },
-      { path: '/settings/notifications', label: 'NOTIFICATIONS', icon: <IconNotifications /> },
-    ],
-  },
-  {
-    title: 'SUPPORT',
-    links: [
-      { path: '/help', label: 'HELP', icon: <IconDoctrines /> },
-      { path: '/onboarding', label: 'ONBOARDING', icon: <IconTemplates /> },
-      { path: '/templates', label: 'TEMPLATES', icon: <IconTemplates /> },
+      { path: '/codex', label: 'CODEX', icon: <IconCodex /> },
+      { path: '/my-wars', label: 'MY WARS', icon: <IconMap /> },
+      { path: '/settings', label: 'SETTINGS', icon: <IconSettings /> },
     ],
   },
 ];
@@ -411,7 +393,12 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
               {group.links.map((link) => {
                 const isActive =
                   currentPath === link.path ||
-                  (link.path !== '/' && currentPath.startsWith(link.path));
+                  (link.path === '/codex' && currentPath.startsWith('/codex')) ||
+                  (link.path === '/settings' && currentPath.startsWith('/settings')) ||
+                  (link.path !== '/' &&
+                    link.path !== '/codex' &&
+                    link.path !== '/settings' &&
+                    currentPath.startsWith(link.path));
 
                 return (
                   <li key={link.path} className="relative group">
