@@ -2,31 +2,69 @@
 
 > *"Kshetra" (field/territory) + "Netra" (eye/vision)*
 
-**AI-powered geopolitical war simulation platform** — design conflict scenarios in natural language, watch them unfold on a tactical map in real-time, and analyze outcomes with AI-driven insights.
+**Turn-based geopolitical wargame** — command a nation, make decisions each turn, watch crises escalate on a tactical map, and finish with an after-action report. Powered by an LLM game master grounded in real-world military data.
 
-![Stack](https://img.shields.io/badge/Next.js_14-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-142_passing-brightgreen)
+![Stack](https://img.shields.io/badge/Next.js_14-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-330_passing-brightgreen)
+
+---
+
+## Play · Codex · My Wars · Settings
+
+| Nav | Route | What you do |
+|-----|-------|-------------|
+| **Play** | `/play` | Pick a scenario, choose your side, fight turn-by-turn |
+| **Codex** | `/codex` | Browse forces, nuclear, cyber, diplomacy, history — reference library |
+| **My Wars** | `/my-wars` | Replay past wars, branch timelines, share read-only links |
+| **Settings** | `/settings/simulation` | Configure LLM game master, image art, and video recap providers |
+
+The **War Room** (`/war-room`) remains for free-form LLM simulation; the primary product loop is **Play**.
+
+---
+
+## Quick Start — Play Errant Missile
+
+```bash
+# 1. Start the stack
+docker compose up
+
+# 2. Automated API pre-check
+./scripts/smoke-errant-missile.sh
+
+# 3. Open the game
+open http://localhost:3000/play
+```
+
+| Service | URL |
+|---------|-----|
+| **Play (game hub)** | http://localhost:3000/play |
+| Frontend | http://localhost:3000 |
+| Backend | http://localhost:8000 |
+| API Docs | http://localhost:8000/docs |
+
+**First playthrough (5 minutes to first turn):**
+
+1. Sign in at `/login` — or **Continue as guest** in development
+2. Go to **Play** → select **Errant Missile (BrahMos 2022)** → side **India**
+3. Click **Start war** (or **Start tutorial** for a guided first 3 turns)
+4. Each turn: read the situation → pick a choice or type a free-text order → watch the map and escalation meter update
+5. When the war ends: review the **after-action report**, then check **My Wars** for replay/share
+
+Full manual smoke checklist: [`docs/SMOKE_ERRANT_MISSILE.md`](docs/SMOKE_ERRANT_MISSILE.md)
 
 ---
 
 ## What It Does
 
-1. **Describe a scenario** in plain English — *"India-China border escalation in Ladakh with Pakistan joining as a third front"*
-2. **AI enriches** your scenario with real-world military data, geopolitical context, and recent news
-3. **Watch the simulation unfold** step-by-step on an interactive tactical map with force movements, diplomatic events, and strategic decisions
-4. **Chat with the AI** to ask questions, get analysis, or fork the simulation with "what if" scenarios
-5. **Export and share** — PDF briefings, HTML replays, shareable links
+1. **Pick a war** — curated presets (Errant Missile, Taiwan Strait, Kashmir, …) or a custom prompt
+2. **Command one side** — India, Pakistan, China, etc.; the LLM controls all other belligerents
+3. **Decide each turn** — 3–4 structured choices + optional free-text orders
+4. **Watch it unfold** — tactical map highlights, escalation ladder, contextual domain panels (nuclear, cyber, naval)
+5. **Finish strong** — after-action report, commander rating, optional cinematic recap
+6. **Branch & share** — fork from any turn, replay in My Wars, share a read-only link
 
-## Quick Start
+The **Codex** (`/codex`) holds 100+ reference pages (forces, treaties, chokepoints, etc.) — useful mid-game, not the primary entry point.
 
-```bash
-docker compose up
-```
-
-| Service | URL |
-|---------|-----|
-| Frontend | http://localhost:3000 |
-| Backend | http://localhost:8000 |
-| API Docs | http://localhost:8000/docs |
+---
 
 ## Architecture
 
@@ -34,115 +72,108 @@ docker compose up
 ┌─────────────────────────────────────────────────────────┐
 │  Frontend (Next.js 14 + TypeScript + Tailwind)          │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐  │
-│  │ Globe.gl  │ │ Leaflet  │ │ Chat     │ │ Analytics │  │
-│  │ Landing   │ │ Tactical │ │ Panel    │ │ Dashboard │  │
+│  │ /play    │ │ Tactical │ │ Domain   │ │ /my-wars  │  │
+│  │ Wargame  │ │ Map      │ │ Panels   │ │ Replay    │  │
 │  └──────────┘ └──────────┘ └──────────┘ └───────────┘  │
 └─────────────────────┬───────────────────────────────────┘
                       │ REST + WebSocket
 ┌─────────────────────┴───────────────────────────────────┐
 │  Backend (FastAPI + SQLAlchemy + litellm)                │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐  │
-│  │ Scenario  │ │ World    │ │ Sim      │ │ Research  │  │
-│  │ Parser    │ │ State    │ │ Runner   │ │ Agent     │  │
+│  │ Wargame  │ │ World    │ │ Image/   │ │ Outcome   │  │
+│  │ Master   │ │ State    │ │ Video    │ │ Engine    │  │
 │  └──────────┘ └──────────┘ └──────────┘ └───────────┘  │
 └─────────────────────┬───────────────────────────────────┘
                       │
 ┌─────────────────────┴───────────────────────────────────┐
 │  PostgreSQL 16 + PostGIS                                │
-│  SCD Type 2 versioning │ 9 Alembic migrations           │
+│  game_sessions / game_turns │ 87 seed datasets           │
 └─────────────────────────────────────────────────────────┘
 ```
+
+---
 
 ## Capability matrix
 
 | Area | Route | Live data | Auth | Notes |
 |------|-------|-----------|------|-------|
-| War Room | `/war-room` | Yes | JWT | Full LLM simulation pipeline |
+| **Play (wargame)** | `/play` | Yes | JWT | Turn-based game loop — primary product |
+| **My Wars** | `/my-wars` | Yes | JWT | Replay, branch, share token |
+| **Codex** | `/codex` | Partial | — | Reference library; seed fallback where noted |
+| **Shared war** | `/shared/wargame/[token]` | Yes | Public | Read-only replay link |
+| **Simulation settings** | `/settings/simulation` | Yes | JWT | LLM + image + video tabs |
+| War Room | `/war-room` | Yes | JWT | Legacy free-form LLM simulation |
 | Scenarios | `/scenarios` | Yes | JWT | Create, clone, playback |
 | Tactical map | `/map` | Yes | JWT | Layers, drawings, heatmap |
-| Intel / ORBAT | `/intel`, `/orbat` | Partial | JWT | Seed fallback when API empty (DEMO DATA badge) |
 | Analytics | `/analytics` | Yes | JWT | Tenant-scoped overview |
-| Shared briefing | `/shared/[token]` | Yes | Public | Read-only link |
 | Admin | `/admin` | Yes | Admin | Ingestion refresh, bulk ops |
-| Help | `/help` | — | — | Operator guide + matrix |
-| Onboarding | `/onboarding` | — | JWT | Account → engine → War Room |
-| System health | `/system/health` | Yes | JWT | API, DB, LLM, ingestion sample |
 
-See also [http://localhost:3000/help](http://localhost:3000/help) when the frontend is running.
+---
 
 ## Features
 
-### Simulation Engine
+### Wargame Engine
+- Turn-based commander loop: situation → choices → resolve → next turn
+- LLM game master with centralized prompt templates (`backend/app/prompts/`)
+- Scene schema drives map highlights, domain panels, escalation, and async imagery
+- Preset scenarios with seeded world state (`wargame_presets.json`)
+- Nuclear release-authority gate, escalation adjudication, outcome scoring
+- Branching, replay, shareable playthrough links
+
+### Simulation Engine (War Room)
 - Natural language scenario creation with AI parsing
 - 4 LLM agents: Scenario Parser, World State Builder, Simulation Runner, Research Agent
-- Provider-agnostic LLM via [litellm](https://github.com/BerriAI/litellm) (Claude, OpenAI, Ollama, vLLM)
+- Provider-agnostic LLM via [litellm](https://github.com/BerriAI/litellm)
 - Mid-simulation forking — ask "what if?" and branch into alternate timelines
-- Operator tempo/intensity controls for simulation pacing
 
 ### Tactical Map
-- Interactive Leaflet map with dark tactical tiles + Terraink terrain
-- Heatmap overlay showing conflict event density
-- Force position, supply line, and air defense zone layers (backend-driven)
-- Collaborative annotations — pin notes on the map, synced in real-time
-- Drawing tools — polygons, lines, rectangles, circles with color picker
-- Event filtering, search, and type-based categorization
+- Interactive Leaflet map with dark tactical tiles
+- Scene-driven highlights with intensity-coded markers
+- Force position, supply line, and air defense zone layers
+- Collaborative annotations and drawing tools
 
-### Data Pipeline
-- World Bank economic indicators (GDP, population, military spending)
-- GDELT/ACLED conflict event feeds
-- News context adapter (headline summarization)
-- SIPRI arms transfers and IISS Military Balance data
-- SCD Type 2 versioning — enrichment data is never lost, always versioned
-- Admin refresh API with background scheduler
+### Data & Codex
+- 87 seed datasets: nuclear arsenals, forces, missiles, cyber, treaties, alliances
+- World Bank / ACLED enrichment (optional background scheduler)
+- 100+ Codex reference pages grouped by domain
 
 ### Export & Sharing
-- PDF briefings (HUD-styled dark theme via reportlab)
-- Markdown reports
-- Self-contained HTML replay files (offline, no dependencies)
-- Shareable public briefing links
+- After-action reports with commander stats
+- PDF briefings, HTML replays (War Room runs)
+- Shareable public war links (`/shared/wargame/{token}`)
+- Opt-in cinematic recap reels (video generation)
 
-### Analytics
-- Dashboard with event type breakdowns, status charts, country rankings
-- Multi-scenario comparison (side-by-side analysis)
-- Branch comparison (shared vs divergent events)
-
-### UX
-- Top Gun Maverick / Modern Warfare HUD aesthetic
-- 3D globe landing page (globe.gl) with cinematic theater transition
-- Ctrl+K command palette with fuzzy search
-- Notification center with history
-- 4-step guided onboarding
-- Mobile-responsive layout
-- Scenario templates (5 builtin + custom)
+---
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 14, TypeScript, Tailwind CSS, globe.gl, Leaflet, leaflet.heat |
+| Frontend | Next.js 14, TypeScript, Tailwind CSS, Leaflet, globe.gl |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2.0, litellm, reportlab |
 | Database | PostgreSQL 16 + PostGIS, Alembic migrations |
 | Infrastructure | Docker Compose, healthchecks, migration-first startup |
-| LLM | Provider-agnostic — Claude, OpenAI, Ollama, or any litellm-supported model |
+| LLM | Provider-agnostic — Composer, Claude, Gemini, OpenRouter, Ollama |
+| Media | Image gen (OpenAI/Imagen/Flux/mock), video recap (Veo/mock) |
+
+---
 
 ## Configuration
 
-LLM provider is configured via environment variables in `docker-compose.yml`:
+Simulation engine (game master) via environment or **Settings → Simulation Engine**:
 
 ```yaml
 environment:
-  LLM_PROVIDER: ollama          # or "anthropic", "openai"
-  LLM_MODEL: llama3.1           # or "claude-sonnet-4-20250514", "gpt-4o"
-  LLM_API_KEY: ""               # required for cloud providers
+  LLM_PROVIDER: composer       # or gemini, openrouter, ollama, …
+  LLM_MODEL: gemini-2.5-flash    # provider-specific
+  GEMINI_API_KEY: ""             # when using Gemini
+  IMAGE_PROVIDER: mock           # or openai, imagen, flux
+  VIDEO_PROVIDER: mock           # or veo, fal
 ```
 
-Data enrichment (disabled by default):
-```yaml
-  ENABLE_EXTERNAL_ENRICHMENT: "true"
-  ENABLE_COUNTRY_METRICS_REFRESH: "true"
-  ENABLE_NEWS_CONTEXT: "true"
-  ENABLE_CONFLICT_CONTEXT: "true"
-```
+See [`docs/LLM_SETUP.md`](docs/LLM_SETUP.md), [`docs/IMAGE_SETUP.md`](docs/IMAGE_SETUP.md), [`docs/VIDEO_SETUP.md`](docs/VIDEO_SETUP.md).
+
+---
 
 ## Development
 
@@ -151,7 +182,7 @@ Data enrichment (disabled by default):
 cd backend
 python3.12 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m pytest tests/ -v    # 142 tests
+.venv/bin/python -m pytest tests/ -v    # 330 tests
 ```
 
 ### Frontend
@@ -163,29 +194,41 @@ npm run dev                              # dev server on :3000
 npm run build                            # production build
 ```
 
+### Smoke tests
+```bash
+./scripts/smoke-errant-missile.sh        # API pre-check (health + presets + settings)
+./scripts/verify-stack.sh                # pytest + tsc (no Docker)
+./scripts/docker-smoke.sh                # full Compose up/down (needs Docker + .env)
+```
+
+---
+
 ## Project Structure
 
 ```
 ├── backend/
 │   ├── app/
-│   │   ├── models/          # SQLAlchemy models (12 tables)
-│   │   ├── routers/         # FastAPI endpoints (11 routers)
-│   │   ├── schemas/         # Pydantic request/response schemas
-│   │   ├── services/        # Business logic + LLM agents
-│   │   │   └── ingestion/   # External data adapters
-│   │   ├── seed/            # Initial country + template data
-│   │   └── ws/              # WebSocket handlers
-│   ├── alembic/             # Database migrations
-│   └── tests/               # 142 pytest tests
+│   │   ├── prompts/         # Centralized LLM prompt templates
+│   │   ├── models/          # game_sessions, game_turns, scenarios, …
+│   │   ├── routers/         # wargame, settings, shared, …
+│   │   ├── services/        # wargame_master, image_gen, outcome_engine, …
+│   │   └── seed/            # wargame_presets.json + 87 datasets
+│   └── tests/               # 330 pytest tests
 ├── frontend/
 │   └── src/
-│       ├── app/             # Next.js pages (8 routes)
-│       ├── components/      # React components (25+)
-│       ├── hooks/           # Custom hooks (WebSocket, toasts, notifications)
-│       └── lib/             # API client, types, utilities
-├── docs/                    # Architecture, status, handoff docs
-└── docker-compose.yml       # One-command startup
+│       ├── app/play/        # Wargame hub + shell
+│       ├── app/my-wars/     # Session list + replay
+│       ├── app/codex/       # Reference library
+│       ├── components/wargame/  # Shell, decisions, AAR, imagery
+│       └── hooks/useWargame.ts  # Client state machine
+├── docs/
+│   ├── WARGAME_MASTER_PLAN.md   # Implementation plan
+│   └── SMOKE_ERRANT_MISSILE.md  # E2E smoke checklist
+└── scripts/
+    └── smoke-errant-missile.sh  # Automated API pre-check
 ```
+
+---
 
 ## License
 

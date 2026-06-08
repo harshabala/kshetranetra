@@ -1,10 +1,42 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-06-08 (API Issues Review — LLM settings UX hardening)
+2026-06-08 (Phase 11.6 + 12.5 — wargame-first docs & Errant Missile smoke script)
+
+## Product Focus
+**KshetraNetra is a turn-based geopolitical wargame** — not an encyclopedia-first dashboard. Primary nav: **Play · Codex · My Wars · Settings**. The canonical demo is **Errant Missile (BrahMos 2022)**: command India, make decisions each turn, watch escalation on the map, finish with an after-action report.
+
+| Area | Route | Purpose |
+|------|-------|---------|
+| Play | `/play` | Scenario hub + live turn-based wargame shell |
+| Codex | `/codex` | Reference library (forces, nuclear, cyber, history, etc.) |
+| My Wars | `/my-wars` | Session list, replay, branch, share |
+| Settings | `/settings`, `/settings/simulation` | LLM / image / video engine tabs |
+
+**Wargame implementation plan:** [`docs/WARGAME_MASTER_PLAN.md`](./WARGAME_MASTER_PLAN.md)  
+**E2E smoke test:** [`docs/SMOKE_ERRANT_MISSILE.md`](./SMOKE_ERRANT_MISSILE.md) · `./scripts/smoke-errant-missile.sh`
+
+## Wargame Phases (Master Plan)
+
+| Phase | Status | Summary |
+|-------|--------|---------|
+| 0 Prompts | ✅ Complete | Centralized `prompts/`, `load_prompt`, tests |
+| 1 Turn engine | ✅ Complete | `wargame_master`, `game_sessions`/`game_turns`, API |
+| 2 Scene schema | ✅ Complete | TS contract, `useWargame` state machine |
+| 3 Game shell | ✅ Complete | `/play`, shell, map, decisions, ops log |
+| 4 Images | ✅ Complete | Async pipeline, `SceneImagery`, settings tab |
+| 5 Mission brief | ✅ Complete | Loading screen, escalation flash, sound cues |
+| 6 Domains/nuclear/AAR | ✅ Complete | Contextual panels, nuclear gate, outcome engine, AAR |
+| 7 My Wars | ✅ Complete | Branch lineage, replay scrubber, share token |
+| 8 Presets/data | ✅ Complete | `wargame_presets.json`, errant-missile canonical |
+| 9 Nav restructure | ✅ Complete | Play/Codex/My Wars/Settings; landing hero |
+| 10 Video recap | ✅ Complete | `video_gen.py`, opt-in recap, `VIDEO_SETUP.md` |
+| 11 Polish/game-feel | ✅ Complete | Tutorial, commander stats, a11y, random events |
+| 12 Hardening | ✅ Complete | 337 pytest + 131 Jest; admin telemetry; smoke script |
+| Deferred settings | ✅ Complete | `/settings/simulation` tabbed LLM / Image / Video |
 
 ## Current State
-KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership enforcement:
+KshetraNetra v4.0 (wargame product): Consolidated baseline on `main`. Authentication and ownership enforcement:
 - JWT secret required (no hardcoded fallback)
 - **All `/api/*` routers require JWT** except `POST/GET /api/auth/*` (register/login) and **public** `GET /api/shared/{token}` (read-only shared briefing)
 - `list_scenarios` filtered by `user_id` (admins see all)
@@ -256,9 +288,13 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
   - All pages use Dark HUD aesthetic (bg `#0a0a0a`, green `#00ff41`, amber `#ffbf00`, red `#ff0040`, cyan `#00e5ff`, monospace)
   - All components are `'use client'` TypeScript with interactive expandable cards, SVG visualizations, and filtering
 
-## In Progress
+## Phase 12 Complete (2026-06-08)
+- [x] 337 backend pytest + 131 frontend Jest green
+- [x] Wargame cost telemetry — `/admin/wargame-telemetry`
+- [x] Async image/video jobs (turn loop never blocks on media generation)
+- [x] Errant Missile E2E smoke script — `docs/SMOKE_ERRANT_MISSILE.md` + `scripts/smoke-errant-missile.sh`
+- [ ] Full manual smoke pass on running stack (optional — requires Docker + LLM key or Composer)
 - [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`) — script ready, needs Docker + `.env`
-- [ ] Live LLM War Room hero-path validation — Gemini wired; user sets `GEMINI_API_KEY`
 - [ ] User research (5 sessions) — `docs/USER_RESEARCH.md`
 
 ## API Issues Review (2026-06-08)
@@ -313,15 +349,14 @@ KshetraNetra v3.5: Consolidated baseline on `main`. Authentication and ownership
 - ~~Background enrichment scheduler off by default~~ **Enabled in docker-compose 2026-06-06:** set `ENABLE_EXTERNAL_ENRICHMENT=true` (now default in compose)
 - ~~2026-04-15: localStorage tokens have XSS risk~~ **Mitigated 2026-06-06:** JWT stored in HttpOnly `kshetra_token` cookie; localStorage token retained only for WebSocket query-param auth
 - ~~2026-04-05 review: Alembic revisions had multiple heads~~ **Reconciled 2026-06-06:** single head `20260606_0002`; linear chain
-- Backend pytest uses **SQLite in-memory** by default (`TESTING=true`) — **199 tests in ~4s**. Frontend Jest: **74 tests**.
+- Backend pytest uses **SQLite in-memory** by default (`TESTING=true`) — **337 tests in ~14s**. Frontend Jest: **131 tests**.
 
 ## Next Up
-- End-to-end Docker Compose smoke test with Docker Desktop + real `.env`
-- Live LLM War Room hero-path validation
+- Run full Errant Missile manual smoke (`docs/SMOKE_ERRANT_MISSILE.md`) on Docker stack (optional validation)
+- Wire real Imagen/Veo/Sora providers when API keys available
 - User research sessions (5)
 - Real-time multiplayer (multiple users in same scenario)
 - SIPRI/IISS military data import adapters
-- Wave 14+ (3D map, widgets)
 
 ## Handoff Notes
 - Backend venv at `backend/.venv` (Python 3.12), run tests with `.venv/bin/python -m pytest tests/ -v`

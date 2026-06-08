@@ -227,7 +227,7 @@ Game-relevant already-built: `DecisionTree`, `EscalationLadder`, `WargameLog`, `
 **11.3** `[FE]` "Commander rating"/progression + post-war stats.
 **11.4** `[FE]` Random events + hidden victory conditions for replayability.
 **11.5** `[FE]` Accessibility pass (keyboard nav, reduced-motion, color-contrast).
-**11.6** `[DOC]` Update `docs/STATUS.md`, `README`, `CLAUDE.md` to reflect the game product.
+**11.6** `[DOC]` Update `docs/STATUS.md`, `README`, `CLAUDE.md` to reflect the game product. ✅
 
 ---
 
@@ -237,7 +237,52 @@ Game-relevant already-built: `DecisionTree`, `EscalationLadder`, `WargameLog`, `
 **12.2** `[FE]` `tsc --noEmit` clean + Jest for new hooks/components.
 **12.3** `[INFRA]` Token/cost telemetry per game (LLM + image + video) surfaced in admin.
 **12.4** `[INFRA]` Load/latency check: a full 10-turn game stays responsive; image gen is async and never blocks the turn.
-**12.5** `[DOC]` End-to-end manual smoke script for the errant-missile playthrough.
+**12.5** `[DOC]` End-to-end manual smoke script for the errant-missile playthrough. ✅ → `docs/SMOKE_ERRANT_MISSILE.md`, `scripts/smoke-errant-missile.sh`
+
+---
+
+### DEFERRED — Simulation Engine Settings (post-milestone)
+
+> **Saved 2026-06-08.** Do **after** Phases 6–12 core gameplay. Do **not** block current pipeline.
+
+Expand **Settings → Simulation Engine** into a **tabbed control panel**:
+
+| Tab | Purpose |
+|-----|---------|
+| **Simulation** | LLM game master (existing `/settings/llm` — Composer, OpenRouter, etc.) |
+| **Image generation** | Provider + model for per-turn theater art (`scene.visuals.image_requests`) |
+| **Video generation** | Provider + model for cinematic recap (`scene.video_prompt` → Phase 10) |
+
+**Auth options per tab:**
+- OAuth / “Log in with” flows where available (e.g. **xAI Super Grok**, **Google** for Imagen/Veo) — auto-provision credentials when the platform supports it.
+- Manual **API key** fallback (same pattern as LLM settings today).
+
+**Runtime behavior:** image/video jobs fire asynchronously on turn resolve (already architected in Phases 4 & 10); settings only choose the provider/model — no change to turn loop blocking.
+
+**Depends on:** Phase 4.2 (image settings UI stub), Phase 10 (video subsystem).
+
+---
+
+### PROGRESS SNAPSHOT (2026-06-08)
+
+| Phase | Status | Notes |
+|-------|--------|-------|
+| 0 Prompts | ✅ Done | `prompts/`, `load_prompt`, tests |
+| 1 Turn engine | ✅ Done | `wargame_master`, API, DB |
+| 2 Scene schema | ✅ Done | TS contract, `useWargame` |
+| 3 Game shell | ✅ Done | `/play`, shell, map, decisions, ops log |
+| 4 Images | ✅ Done | Pipeline + mock + `SceneImagery`; settings tab at `/settings/simulation?tab=image` |
+| 5 Mission brief | ✅ Done | Loading screen, escalation flash, sounds |
+| 6 Domains/nuclear/AAR | ✅ Done | Domain panels, nuclear gate, adjudicator, outcome engine, AAR |
+| 7 My Wars | ✅ Done | Branch lineage, `/my-wars`, replay scrubber, share token |
+| 8 Presets/data | ✅ Done | `wargame_presets.json`, preset loader API, scenario context MD, dataset gaps |
+| 9 Nav restructure | ✅ Done | Play / Codex / My Wars / Settings; landing hero; /codex/* redirects |
+| 10 Video recap | ✅ Done | `video_gen.py`, opt-in recap API, AAR `WargameRecap`, `VIDEO_SETUP.md` |
+| 11 Polish/game-feel | ✅ Done | Tutorial, commander stats, a11y, random events, hidden objectives; **11.6 docs** |
+| 12 Hardening | ✅ Done | 337 pytest + 131 Jest green; admin telemetry; async image/video jobs; smoke script |
+| Deferred settings | ✅ Done | Tabbed `/settings/simulation` (LLM / Image / Video) |
+
+**Milestone complete.** Optional follow-up: live-stack manual smoke (`docs/SMOKE_ERRANT_MISSILE.md`), wire real Imagen/Veo providers.
 
 ---
 
