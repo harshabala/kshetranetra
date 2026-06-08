@@ -312,6 +312,15 @@ _api(sanctions.router)
 _api(scenarios.router)
 app.include_router(settings.router, prefix="/api")  # Public read-only LLM status (no secrets exposed)
 app.include_router(shared.router, prefix="/api")
+
+from app.schemas.wargame import WargamePresetsListResponse
+from app.services.wargame_presets import list_wargame_preset_summaries
+
+
+@app.get("/api/wargame/presets", response_model=WargamePresetsListResponse)
+def list_wargame_presets_public():
+    """Public catalog of curated wargame presets (no auth required)."""
+    return WargamePresetsListResponse(presets=list_wargame_preset_summaries())
 _api(shipping.router)
 _api(arctic_infra.router)
 _api(undersea_cables.router)

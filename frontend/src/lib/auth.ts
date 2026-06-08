@@ -1,6 +1,7 @@
 import { fetchApi } from './api';
 import { DEV_GUEST_USER, isDevGuestModeEnabled } from './dev-guest';
 import { log } from './logger';
+import { opsLog } from './ops-log';
 
 interface GuestTokenResponse {
   access_token: string;
@@ -110,9 +111,23 @@ export class AuthManager {
         role: response.role ?? 'guest',
       };
       this.setGuestSession(user, response.access_token);
+      opsLog.record({
+        category: 'auth',
+        level: 'success',
+        action: 'AUTH_GUEST_OK',
+        message: 'Guest backend session established',
+        detail: { user_id: response.user_id },
+      });
       return true;
     } catch (error) {
       log.error('auth', 'dev guest backend session failed', { error: String(error) });
+      opsLog.record({
+        category: 'auth',
+        level: 'error',
+        action: 'AUTH_GUEST_FAIL',
+        message: 'Guest backend session failed',
+        detail: { error: String(error) },
+      });
       return false;
     }
   }

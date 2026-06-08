@@ -45,6 +45,12 @@ const ADMIN_LINKS = [
     badge: 'LOG',
   },
   {
+    href: '/admin/wargame-telemetry',
+    title: 'Wargame Telemetry',
+    description: 'Per-session LLM, image, and video cost estimates across games.',
+    badge: 'COST',
+  },
+  {
     href: '/admin/settings',
     title: 'Admin Settings',
     description: 'Platform configuration and governance controls.',

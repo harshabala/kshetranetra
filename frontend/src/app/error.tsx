@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { formatUserFacingError, isChunkLoadError, reloadApp } from '@/lib/chunk-error';
 
 export default function Error({
   error,
@@ -13,59 +14,62 @@ export default function Error({
     console.error(error);
   }, [error]);
 
+  const friendlyMessage = formatUserFacingError(error.message);
+  const chunkError = isChunkLoadError(error.message);
+
   return (
-    <div className="w-full h-screen bg-canvas flex items-center justify-center font-mono relative overflow-hidden">
-      {/* Scanlines */}
-      <div className="absolute inset-0 pointer-events-none bg-[repeating-linear-gradient(0deg,rgba(255,0,64,0.05)_0px,rgba(255,0,64,0.05)_1px,transparent_1px,transparent_2px)]" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-canvas px-4 font-mono">
+      <div className="absolute inset-0 pointer-events-none bg-[repeating-linear-gradient(0deg,rgba(255,0,64,0.04)_0px,rgba(255,0,64,0.04)_1px,transparent_1px,transparent_2px)]" />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.75)_100%)]" />
 
-      {/* Vignette */}
-      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.8)_100%)]" />
-
-      <div className="relative z-10 text-center max-w-xl">
-        <div className="text-6xl font-normal text-hostile mb-4 tracking-caption-mono-sm animate-pulse">
-          ⚠ SYSTEM ERROR ⚠
-        </div>
-        <div className="text-lg text-accent-sunset mb-4 tracking-wider uppercase">
-          CRITICAL MALFUNCTION DETECTED
-        </div>
-
-        {/* Error details box */}
-        <div className="bg-canvas border border-hostile/50 p-6 mb-6 text-left">
-          <div className="text-hostile text-xs font-mono mb-2 uppercase tracking-wider">Error Message</div>
-          <div className="text-ink/70 text-sm font-mono break-words mb-4">
-            {error.message || 'An unknown error occurred'}
-          </div>
-          {error.digest && (
-            <>
-              <div className="text-hostile text-xs font-mono mb-2 uppercase tracking-wider">Error ID</div>
-              <div className="text-body-mid text-xs font-mono">{error.digest}</div>
-            </>
-          )}
+      <div className="relative z-10 w-full max-w-lg">
+        <div className="mb-6 flex items-center justify-center gap-2 text-hostile">
+          <span className="text-lg" aria-hidden>
+            ⚠
+          </span>
+          <h1 className="text-xl font-normal uppercase tracking-wider">System error</h1>
+          <span className="text-lg" aria-hidden>
+            ⚠
+          </span>
         </div>
 
-        <div className="text-body-mid text-xs mb-8 leading-relaxed">
-          A critical system failure has occurred. Please contact your intelligence officer for assistance.
+        <p className="mb-4 text-center text-[11px] uppercase tracking-wider text-accent-sunset">
+          Critical malfunction detected
+        </p>
+
+        <div className="mb-6 rounded-sm border border-hostile/40 bg-canvas-soft p-4 text-left">
+          <p className="mb-2 text-[10px] uppercase tracking-wider text-hostile">Error message</p>
+          <p className="text-sm leading-relaxed text-ink/80 break-words">{friendlyMessage}</p>
+          {error.digest ? (
+            <p className="mt-3 font-mono text-[10px] text-body-mid">ID: {error.digest}</p>
+          ) : null}
         </div>
 
-        <div className="space-y-3">
+        <p className="mb-6 text-center text-xs leading-relaxed text-body-mid">
+          {chunkError
+            ? 'This usually clears after a full reload when the app was just updated.'
+            : 'A critical system failure has occurred. Try reinitializing or return to the dashboard.'}
+        </p>
+
+        <div className="space-y-2">
           <button
-            onClick={() => reset()}
-            className="block w-full px-6 py-3 bg-hostile/10 border border-hostile/50 text-hostile hover:bg-hostile/20 transition-colors uppercase text-sm tracking-wider"
+            type="button"
+            onClick={() => (chunkError ? reloadApp() : reset())}
+            className="block w-full rounded-sm border border-hostile/50 bg-hostile/10 px-6 py-3 text-sm uppercase tracking-wider text-hostile transition hover:bg-hostile/20"
           >
-            Reinitialize System
+            {chunkError ? 'Reload application' : 'Reinitialize system'}
           </button>
           <a
             href="/dashboard"
-            className="block px-6 py-3 bg-canvas-soft border border-hairline text-ink hover:bg-canvas-soft transition-colors uppercase text-sm tracking-wider"
+            className="block rounded-sm border border-hairline bg-canvas-soft px-6 py-3 text-center text-sm uppercase tracking-wider text-ink transition hover:bg-canvas-mid/40"
           >
-            Return to Dashboard
+            Return to dashboard
           </a>
         </div>
 
-        <div className="mt-8 text-[10px] text-ink/20 space-y-1">
-          <div>TIMESTAMP: {new Date().toISOString()}</div>
-          <div>STATUS: CRITICAL</div>
-          <div>ACTION: MANUAL INTERVENTION REQUIRED</div>
+        <div className="mt-8 space-y-1 text-center text-[10px] text-ink/25">
+          <p>Timestamp: {new Date().toISOString()}</p>
+          <p>Status: critical · Action: manual intervention required</p>
         </div>
       </div>
     </div>

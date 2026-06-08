@@ -41,3 +41,4 @@ import_time.log
 backend/test_venv/
 backend/import_time.log
 backend/data/generated/
+backend/data/telemetry/

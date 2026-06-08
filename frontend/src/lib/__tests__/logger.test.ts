@@ -31,9 +31,12 @@ test('log.info does NOT ship to /api/client-logs', () => {
   expect(mockFetch).not.toHaveBeenCalled();
 });
 
-test('log.warn does NOT ship to /api/client-logs', () => {
+test('log.warn ships to /api/client-logs via operations log', () => {
   log.warn('TestModule', 'heads up');
-  expect(mockFetch).not.toHaveBeenCalled();
+  expect(mockFetch).toHaveBeenCalledWith(
+    '/api/client-logs',
+    expect.objectContaining({ method: 'POST' })
+  );
 });
 
 test('logger never throws even if fetch rejects', () => {

@@ -5,6 +5,8 @@
  * - Never throws — a broken logger must not break the app.
  */
 
+import { opsLog } from './ops-log';
+
 type Level = 'debug' | 'info' | 'warn' | 'error';
 
 interface LogEntry {
@@ -30,6 +32,10 @@ function emit(level: Level, module: string, message: string, data?: unknown): vo
       console.warn(tag, message, data ?? '');
     } else if (isDev) {
       console.log(tag, message, data ?? '');
+    }
+
+    if (typeof window !== 'undefined' && level !== 'debug') {
+      opsLog.ingestFromLogger(level, module, message, data);
     }
 
     // Ship error level to backend

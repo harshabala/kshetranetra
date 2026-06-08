@@ -11,6 +11,7 @@ import { PushNotificationListener } from "@/hooks/usePushNotifications";
 import LayoutShell from "@/components/LayoutShell";
 import { AuthProvider } from "@/hooks/useAuth";
 import SessionLogger from "@/components/SessionLogger";
+import NavigationLogger from "@/components/NavigationLogger";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="bg-canvas text-ink antialiased overflow-x-hidden font-sans font-normal">
         <SessionLogger />
+        <NavigationLogger />
         <ToastRoot>
           <GlobalAlertBanner />
           <PushNotificationListener />

@@ -1,6 +1,8 @@
 "use client";
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { formatUserFacingError, isChunkLoadError, reloadApp } from "@/lib/chunk-error";
+import { opsLog } from "@/lib/ops-log";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -25,10 +27,25 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    opsLog.record({
+      category: 'ui',
+      level: 'error',
+      action: 'REACT_ERROR_BOUNDARY',
+      message: error.message,
+      detail: {
+        label: this.props.label ?? 'Unknown',
+        component: errorInfo.componentStack?.slice(0, 400),
+      },
+    });
     this.props.onError?.(error, errorInfo);
   }
 
   handleRetry = () => {
+    const message = this.state.error?.message ?? '';
+    if (isChunkLoadError(message)) {
+      reloadApp();
+      return;
+    }
     this.setState({ hasError: false, error: null });
   };
 
@@ -49,25 +66,27 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
         return this.props.fallback;
       }
 
+      const message = this.state.error?.message ?? '';
+      const friendly = formatUserFacingError(message);
+      const chunkError = isChunkLoadError(message);
+
       return (
         <div className="flex items-center justify-center rounded border border-kn-hostile/40 bg-canvas/80 p-6">
           <div className="w-full max-w-md">
-            <div className="mb-4 flex items-center gap-3">
+            <div className="mb-4 flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-kn-hostile animate-pulse" />
               <span className="font-mono text-xs tracking-caption-mono-sm text-kn-hostile">
-                SYSTEM ERROR
+                System error
               </span>
-              {this.props.label && (
+              {this.props.label ? (
                 <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
-                  // {this.props.label}
+                  · {this.props.label}
                 </span>
-              )}
+              ) : null}
             </div>
 
             <div className="mb-4 rounded border border-hairline bg-canvas-soft/60 p-3">
-              <p className="font-mono text-[11px] leading-5 text-body break-words">
-                {this.state.error?.message || "An unexpected error occurred."}
-              </p>
+              <p className="font-mono text-[11px] leading-5 text-body break-words">{friendly}</p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -76,7 +95,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
                 onClick={this.handleRetry}
                 className="rounded-pill border border-kn-info/40 bg-kn-info/10 px-4 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:bg-kn-info/20"
               >
-                RETRY
+                {chunkError ? 'RELOAD' : 'RETRY'}
               </button>
               <button
                 type="button"

@@ -244,6 +244,64 @@ def _extract_field(text: str, key: str) -> str | None:
     return None
 
 
+def _extract_json_after_heading(text: str, heading: str) -> dict | list | None:
+    """Parse a fenced JSON block that follows a markdown heading."""
+    pattern = rf"{re.escape(heading)}.*?```(?:json)?\s*\n(.*?)\n```"
+    match = re.search(pattern, text, re.I | re.S)
+    if not match:
+        return None
+    try:
+        return json.loads(match.group(1))
+    except json.JSONDecodeError:
+        return None
+
+
+def _extract_escalation_level(user_text: str) -> int | None:
+    """Read the escalation level embedded in resolve_turn session state."""
+    match = re.search(
+        r"\*\*Escalation \(start of turn\):\*\*\s*(\d+)/10",
+        user_text,
+        re.I,
+    )
+    if match:
+        return int(match.group(1))
+    return None
+
+
+def _compute_escalation_delta(player_decision: str) -> int:
+    order = player_decision.lower()
+    if any(k in order for k in ("nuclear", "punitive", "first strike", "mobiliz")):
+        return 2
+    if any(k in order for k in ("strike", "fire", "attack", "offensive")):
+        return 2
+    if any(k in order for k in ("apolog", "de-escalat", "hotline", "stand down", "withdraw")):
+        return -1
+    if any(k in order for k in ("scramble", "cap", "isr", "satellite", "air defense", "notam")):
+        return 1
+    return 1
+
+
+def _extract_player_decision(user_text: str) -> str:
+    """Pull the player's order from resolve_turn prompt formatting."""
+    direct = _extract_field(user_text, "player_decision")
+    if direct:
+        return direct
+
+    match = re.search(
+        r"Player's decision this turn:\s*```\s*\n(.+?)\n```",
+        user_text,
+        re.I | re.S,
+    )
+    if match:
+        return match.group(1).strip()
+
+    match = re.search(r"(?im)(?:freetext|choice):[^\n]+", user_text)
+    if match:
+        return match.group(0).strip()
+
+    return ""
+
+
 def _extract_json_after_label(text: str, label: str) -> dict | list | None:
     marker = f"{label}"
     idx = text.lower().find(marker.lower())
@@ -281,12 +339,38 @@ def _iso_codes_from_config(config: dict) -> list[str]:
     return codes[:4]
 
 
+def _resolve_expected_turn(user_text: str) -> int:
+    """Infer the Scene.turn the game master prompt expects."""
+    next_turn_s = _extract_field(user_text, "next_turn_number")
+    if next_turn_s and next_turn_s.isdigit():
+        return int(next_turn_s)
+
+    match = re.search(r"`?turn`? must equal \*\*(\d+)\*\*", user_text, re.I)
+    if match:
+        return int(match.group(1))
+
+    match = re.search(r"Generate \*\*turn (\d+)\*\*", user_text, re.I)
+    if match:
+        return int(match.group(1))
+
+    prior_scene = _extract_json_after_label(user_text, "prior_scene_json")
+    if not isinstance(prior_scene, dict) or not prior_scene:
+        prior_scene = _extract_json_after_heading(
+            user_text, "## Prior Turn (for continuity)"
+        )
+    if isinstance(prior_scene, dict) and prior_scene.get("turn"):
+        return int(prior_scene["turn"]) + 1
+
+    match = re.search(r"Adjudicate \*\*turn (\d+)\*\*", user_text, re.I)
+    if match:
+        return int(match.group(1)) + 1
+
+    return 1
+
+
 def _wargame_scene(user_text: str, system_text: str) -> dict:
     """Build a valid Scene JSON for turn-based wargame (composer provider)."""
-    combined = f"{system_text}\n{user_text}"
-
-    next_turn_s = _extract_field(user_text, "next_turn_number")
-    turn = int(next_turn_s) if next_turn_s and next_turn_s.isdigit() else 1
+    turn = _resolve_expected_turn(user_text)
 
     player_side = (_extract_field(user_text, "player_side") or _extract_field(system_text, "player_side") or "IND").upper()
     if len(player_side) != 3:
@@ -297,10 +381,14 @@ def _wargame_scene(user_text: str, system_text: str) -> dict:
         scenario_config = {}
 
     prior_scene = _extract_json_after_label(user_text, "prior_scene_json") or {}
+    if not isinstance(prior_scene, dict) or not prior_scene:
+        prior_scene = _extract_json_after_heading(
+            user_text, "## Prior Turn (for continuity)"
+        ) or {}
     if not isinstance(prior_scene, dict):
         prior_scene = {}
 
-    player_decision = _extract_field(user_text, "player_decision") or ""
+    player_decision = _extract_player_decision(user_text)
     trigger = str(scenario_config.get("trigger_event") or user_text[:200])
     theaters = scenario_config.get("geographic_scope", {}).get("primary_theaters", [])
     theater_name = theaters[0] if theaters else _theater_from_text(trigger)[0]
@@ -314,8 +402,22 @@ def _wargame_scene(user_text: str, system_text: str) -> dict:
     opponents = [c for c in iso_codes if c != player_side]
     opponent = opponents[0] if opponents else ("PAK" if player_side == "IND" else "IND")
 
-    prior_escalation = int(prior_scene.get("escalation_level", 2)) if prior_scene else 2
-    escalation = min(10, prior_escalation + (2 if "strike" in player_decision.lower() or "mobiliz" in player_decision.lower() else 1))
+    prompt_escalation = _extract_escalation_level(user_text)
+    if turn == 1:
+        trigger_lower = trigger.lower()
+        escalation = (
+            4
+            if any(k in trigger_lower for k in ("missile", "border", "strike", "war"))
+            else 3
+        )
+    else:
+        prior_escalation = prompt_escalation
+        if prior_escalation is None and prior_scene:
+            prior_escalation = int(prior_scene.get("escalation_level", 3))
+        if prior_escalation is None:
+            prior_escalation = 3
+        delta = _compute_escalation_delta(player_decision)
+        escalation = max(1, min(10, prior_escalation + delta))
 
     if turn == 1:
         situation = (
@@ -323,8 +425,22 @@ def _wargame_scene(user_text: str, system_text: str) -> dict:
             f"You command {player_side}. {opponent} demands answers as both capitals go to heightened alert."
         )
     else:
+        order_lower = player_decision.lower()
+        if any(k in order_lower for k in ("scramble", "air", "isr", "satellite")):
+            action = (
+                "Your air-defense and ISR posture surges: combat air patrols are airborne and "
+                "space-based assets retask over forward bases."
+            )
+        elif any(k in order_lower for k in ("civilian", "notam", "alert")):
+            action = (
+                "Civil-aviation warnings are issued over the crisis box while the military "
+                "posture tightens across the theater."
+            )
+        else:
+            action = f"After your orders ({player_decision[:120]}), commanders execute within political limits."
+
         situation = (
-            f"Turn {turn}: After your orders ({player_decision[:120]}), "
+            f"Turn {turn}: {action} "
             f"{opponent} counters with mobilization and sharp diplomatic warnings. "
             f"The {theater_name} sector remains the focal point."
         )
@@ -388,7 +504,15 @@ def _wargame_scene(user_text: str, system_text: str) -> dict:
                     "slot": "hero",
                     "type": "map_brief",
                     "prompt_hint": f"tactical map {theater_name} border crisis turn {turn}",
-                }
+                },
+                {
+                    "slot": "inset",
+                    "type": "mission_loading",
+                    "prompt_hint": (
+                        f"mission loading diagram {theater_name} turn {turn} — "
+                        f"{trigger.strip()[:80]}"
+                    ),
+                },
             ],
         },
         "video_prompt": f"News broadcast: breaking crisis on the {theater_name} front, day {turn}.",
