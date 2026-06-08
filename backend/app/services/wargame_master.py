@@ -1,0 +1,289 @@
+"""Turn-based wargame adjudication via LLM game master."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from pydantic import ValidationError
+from sqlalchemy.orm import Session
+
+from app.models.game_session import GameSession, GameTurn
+from app.prompts import load_prompt
+from app.schemas.wargame import GameStateSnapshot, Scene
+from app.services.llm_adapter import create_llm_adapter
+from app.services.wargame_context import build_wargame_context
+
+
+class WargameMaster:
+    def __init__(self):
+        self.adapter = create_llm_adapter()
+
+    def start_game(
+        self,
+        db: Session,
+        *,
+        scenario_config: dict,
+        world_state: dict,
+        player_side: str,
+        session: GameSession,
+    ) -> Scene:
+        """Open a new game session with turn 1."""
+        iso_codes = [
+            c.get("iso_code")
+            for c in scenario_config.get("countries", [])
+            if c.get("iso_code")
+        ]
+        world_context = build_wargame_context(db, iso_codes)
+        scenario_title = _scenario_title(scenario_config)
+        player_side = player_side.upper()
+
+        system_prompt = self._build_system_prompt(
+            player_side=player_side,
+            scenario_title=scenario_title,
+            world_context=world_context,
+        )
+        user_prompt = load_prompt(
+            "game_master/opening",
+            scenario_title=scenario_title,
+            player_side=player_side,
+            player_side_name=_country_name(world_state, player_side),
+            scenario_config_json=json.dumps(scenario_config, indent=2),
+            trigger_event=scenario_config.get("trigger_event", ""),
+            belligerents_summary=_belligerents_summary(scenario_config),
+            primary_theaters=", ".join(
+                scenario_config.get("geographic_scope", {}).get("primary_theaters", [])
+            ),
+            time_horizon_days=scenario_config.get("time_horizon_days", 30),
+            world_context=world_context,
+        )
+
+        scene = self._call_llm_with_validation(
+            system_prompt,
+            user_prompt,
+            expected_turn=1,
+        )
+        resolved_state = GameStateSnapshot(
+            scenario_config=scenario_config,
+            world_state=world_state,
+            player_side=player_side,
+            cumulative_score=scene.score_delta,
+            scenario_title=scenario_title,
+        ).model_dump()
+
+        turn = GameTurn(
+            session_id=session.id,
+            turn_number=1,
+            parent_turn_id=None,
+            scene=scene.model_dump(mode="json"),
+            player_decision=None,
+            resolved_state=resolved_state,
+        )
+        db.add(turn)
+        session.current_turn = 1
+        session.status = "complete" if scene.outcome else "active"
+        db.commit()
+        db.refresh(turn)
+        return scene
+
+    def resolve_turn(
+        self,
+        db: Session,
+        *,
+        session: GameSession,
+        choice_id: str | None = None,
+        freetext: str | None = None,
+    ) -> Scene:
+        """Resolve the player's decision and emit the next turn."""
+        prior_turn = (
+            db.query(GameTurn)
+            .filter(GameTurn.session_id == session.id)
+            .order_by(GameTurn.turn_number.desc())
+            .first()
+        )
+        if not prior_turn:
+            raise ValueError("No prior turn found for session")
+
+        prior_scene = Scene.model_validate(prior_turn.scene)
+        resolved_state = GameStateSnapshot.model_validate(prior_turn.resolved_state or {})
+        player_side = resolved_state.player_side
+        scenario_config = resolved_state.scenario_config
+        scenario_title = resolved_state.scenario_title or _scenario_title(scenario_config)
+
+        iso_codes = [
+            c.get("iso_code")
+            for c in scenario_config.get("countries", [])
+            if c.get("iso_code")
+        ]
+        world_context = build_wargame_context(db, iso_codes)
+
+        chosen_choice_json = "null"
+        player_decision = ""
+        if choice_id:
+            matching = next((c for c in prior_scene.choices if c.id == choice_id), None)
+            if not matching:
+                raise ValueError(f"Unknown choice_id: {choice_id}")
+            chosen_choice_json = json.dumps(matching.model_dump(mode="json"))
+            player_decision = f"choice:{choice_id} — {matching.label}"
+        elif freetext:
+            player_decision = f"freetext: {freetext.strip()}"
+        else:
+            raise ValueError("choice_id or freetext required")
+
+        next_turn_number = prior_scene.turn + 1
+        system_prompt = self._build_system_prompt(
+            player_side=player_side,
+            scenario_title=scenario_title,
+            world_context=world_context,
+        )
+        user_prompt = load_prompt(
+            "game_master/resolve_turn",
+            turn_number=prior_scene.turn,
+            next_turn_number=next_turn_number,
+            scenario_title=scenario_title,
+            player_side=player_side,
+            sim_time=prior_scene.sim_time,
+            escalation_level=prior_scene.escalation_level,
+            player_decision=player_decision,
+            chosen_choice_json=chosen_choice_json,
+            prior_scene_json=json.dumps(prior_scene.model_dump(mode="json"), indent=2),
+            turn_history_summary=_turn_history_summary(db, session.id),
+            world_context=world_context,
+        )
+
+        scene = self._call_llm_with_validation(
+            system_prompt,
+            user_prompt,
+            expected_turn=next_turn_number,
+        )
+
+        cumulative_score = resolved_state.cumulative_score + scene.score_delta
+        new_resolved_state = GameStateSnapshot(
+            scenario_config=scenario_config,
+            world_state=resolved_state.world_state,
+            player_side=player_side,
+            cumulative_score=cumulative_score,
+            scenario_title=scenario_title,
+        ).model_dump()
+
+        turn = GameTurn(
+            session_id=session.id,
+            turn_number=scene.turn,
+            parent_turn_id=prior_turn.id,
+            scene=scene.model_dump(mode="json"),
+            player_decision=player_decision,
+            resolved_state=new_resolved_state,
+        )
+        db.add(turn)
+        session.current_turn = scene.turn
+        session.status = "complete" if scene.outcome else "active"
+        db.commit()
+        db.refresh(turn)
+        return scene
+
+    def _build_system_prompt(
+        self,
+        *,
+        player_side: str,
+        scenario_title: str,
+        world_context: str,
+    ) -> str:
+        world_knowledge = load_prompt("context/world_knowledge")
+        system_contract = load_prompt("game_master/system")
+        return (
+            f"{system_contract}\n\n"
+            f"---\n\n{world_knowledge}\n\n"
+            f"Active session:\n"
+            f"- player_side: {player_side}\n"
+            f"- scenario_title: {scenario_title}\n"
+            f"- world_context:\n{world_context}"
+        )
+
+    def _call_llm_with_validation(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        *,
+        expected_turn: int,
+    ) -> Scene:
+        last_error: Exception | None = None
+        prompt = user_prompt
+
+        for attempt in range(2):
+            try:
+                raw = self.adapter.complete(
+                    messages=[{"role": "user", "content": prompt}],
+                    system_prompt=system_prompt,
+                )
+                scene = self._validate_scene(raw, expected_turn=expected_turn)
+                return scene
+            except (ValidationError, ValueError, TypeError) as exc:
+                last_error = exc
+                if attempt == 0:
+                    prompt = (
+                        f"{user_prompt}\n\n"
+                        "PREVIOUS OUTPUT WAS INVALID. "
+                        f"Error: {exc}\n"
+                        f"Emit one valid Scene JSON object with turn={expected_turn}. "
+                        "No markdown, no commentary."
+                    )
+                    continue
+                break
+
+        raise ValueError(f"Failed to validate LLM scene output: {last_error}") from last_error
+
+    def _validate_scene(self, raw: Any, *, expected_turn: int) -> Scene:
+        if not isinstance(raw, dict):
+            raise ValueError("LLM output must be a JSON object")
+        scene = Scene.model_validate(raw)
+        if scene.turn != expected_turn:
+            raise ValueError(f"Expected turn {expected_turn}, got {scene.turn}")
+        return scene
+
+
+def _scenario_title(scenario_config: dict) -> str:
+    trigger = scenario_config.get("trigger_event", "Unnamed conflict")
+    theaters = scenario_config.get("geographic_scope", {}).get("primary_theaters", [])
+    if theaters:
+        return f"{trigger} ({', '.join(theaters[:2])})"
+    return str(trigger)[:120]
+
+
+def _country_name(world_state: dict, iso: str) -> str:
+    for actor in world_state.get("actors", []):
+        country = actor.get("country", {})
+        if country.get("iso_code", "").upper() == iso.upper():
+            return country.get("name", iso)
+    return iso.upper()
+
+
+def _belligerents_summary(scenario_config: dict) -> str:
+    lines = []
+    for country in scenario_config.get("countries", []):
+        iso = country.get("iso_code", "???")
+        role = country.get("role", "belligerent")
+        name = country.get("name", iso)
+        lines.append(f"- {iso} ({name}): {role}")
+    return "\n".join(lines) or "- none identified"
+
+
+def _turn_history_summary(db: Session, session_id) -> str:
+    turns = (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session_id)
+        .order_by(GameTurn.turn_number.asc())
+        .all()
+    )
+    if not turns:
+        return "No prior turns."
+
+    lines = []
+    for turn in turns[-5:]:
+        scene = turn.scene if isinstance(turn.scene, dict) else {}
+        decision = turn.player_decision or "opening"
+        lines.append(
+            f"Turn {turn.turn_number}: decision={decision}; "
+            f"escalation={scene.get('escalation_level', '?')}; "
+            f"summary={str(scene.get('situation', ''))[:180]}"
+        )
+    return "\n".join(lines)

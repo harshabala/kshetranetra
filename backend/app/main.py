@@ -97,6 +97,7 @@ from app.routers import (
     training,
     treaties,
     uavs,
+    wargame,
     wargames,
     arctic_infra,
     undersea_cables,
@@ -333,6 +334,7 @@ _api(theaters.router)
 _api(training.router)
 _api(treaties.router)
 _api(uavs.router)
+_api(wargame.router)
 _api(wargames.router)
 
 

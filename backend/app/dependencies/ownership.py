@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.batch_run import BatchRun
+from app.models.game_session import GameSession
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
 from app.models.user import User
@@ -66,3 +67,22 @@ def get_owned_batch_run(batch_run_id: UUID, user: User, db: Session) -> BatchRun
         raise HTTPException(status_code=404, detail="Batch run not found")
     check_batch_run_ownership(batch_run, user)
     return batch_run
+
+
+def check_game_session_ownership(session: GameSession, user: User) -> None:
+    """Ensure the user may access this wargame session (admins bypass)."""
+    if user.role == "admin":
+        return
+    if str(session.user_id) != str(user.id):
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized to access this game session",
+        )
+
+
+def get_owned_game_session(session_id: UUID, user: User, db: Session) -> GameSession:
+    session = db.get(GameSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="Game session not found")
+    check_game_session_ownership(session, user)
+    return session
