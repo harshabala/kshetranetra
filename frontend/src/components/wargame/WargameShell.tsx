@@ -1,9 +1,17 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import WargameAnimatedBanner from '@/components/wargame/WargameAnimatedBanner';
 import WargameMapPanel from '@/components/wargame/WargameMapPanel';
+import WargameMotionOverlay from '@/components/wargame/WargameMotionOverlay';
 import { Button, Eyebrow } from '@/components/ui';
+import {
+  useInputModality,
+  usePulseReveal,
+  useTabMotion,
+  motionDataAttr,
+} from '@/hooks/useWargameMotion';
 import type { useWargame } from '@/hooks/useWargame';
 import AfterActionReport from '@/components/wargame/AfterActionReport';
 import CampaignObjectives from '@/components/wargame/CampaignObjectives';
@@ -67,6 +75,10 @@ export default function WargameShell({
   const [sideTab, setSideTab] = useState<SidePanelTab>('forces');
   const [pendingNuclearChoice, setPendingNuclearChoice] = useState<Choice | null>(null);
   const [tutorialDismissed, setTutorialDismissed] = useState(false);
+  const inputModality = useInputModality();
+  const { phase: theaterPhase } = usePulseReveal(mapPulseKey);
+  const tabMotionPhase = useTabMotion(sideTab);
+  const [aarMotion, setAarMotion] = useState<'enter' | 'visible'>('enter');
 
   const scene = currentScene;
   const playerSide = session?.player_side || '';
@@ -89,6 +101,18 @@ export default function WargameShell({
     showTheater &&
     !!scene &&
     scene.turn <= 3;
+
+  useEffect(() => {
+    if (isComplete) {
+      setAarMotion('enter');
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setAarMotion('visible'));
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [isComplete]);
+
+  const resolveOverlayInstant = isResolving && inputModality === 'keyboard';
 
   const handleChoice = useCallback(
     async (choiceId: string) => {
@@ -180,42 +204,49 @@ export default function WargameShell({
         </a>
       </nav>
 
-      {isResolving ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/75 backdrop-blur-sm">
-          <div className="hud-panel mx-4 max-w-md border border-accent-sunset/40 px-8 py-7 text-center shadow-lg">
-            <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-accent-sunset border-t-transparent" />
-            <p className="font-mono text-[12px] uppercase tracking-caption-mono-sm text-accent-sunset">
-              Executing orders
-            </p>
-            <p className="mt-3 font-mono text-[11px] text-ink">
-              {statusMessage || 'Game master adjudicating theater reactions…'}
-            </p>
-            <p className="mt-2 text-[10px] hud-text-readable">
-              Resolving enemy moves, escalation, and force posture
-            </p>
-          </div>
+      <WargameMotionOverlay
+        open={isResolving}
+        instant={resolveOverlayInstant}
+        className="bg-canvas/75 backdrop-blur-sm"
+        role="status"
+        aria-label="Executing orders"
+      >
+        <div className="hud-panel wargame-modal-panel mx-auto max-w-md border border-accent-sunset/40 px-8 py-7 text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-accent-sunset border-t-transparent" />
+          <p className="font-mono text-[12px] uppercase tracking-caption-mono-sm text-accent-sunset">
+            Executing orders
+          </p>
+          <p className="mt-3 font-mono text-[11px] text-ink">
+            {statusMessage || 'Game master adjudicating theater reactions…'}
+          </p>
+          <p className="mt-2 text-[10px] hud-text-readable">
+            Resolving enemy moves, escalation, and force posture
+          </p>
         </div>
-      ) : null}
+      </WargameMotionOverlay>
 
-      {phase === 'escalation_flash' && escalationFlashLevel && briefingScene && sessionId ? (
-        <EscalationFlash
-          level={escalationFlashLevel}
-          priorLevel={priorEscalation}
-          onDismiss={dismissEscalationFlash}
-        />
-      ) : null}
+      <EscalationFlash
+        open={
+          phase === 'escalation_flash' &&
+          !!escalationFlashLevel &&
+          !!briefingScene &&
+          !!sessionId
+        }
+        level={escalationFlashLevel ?? priorEscalation}
+        priorLevel={priorEscalation}
+        onDismiss={dismissEscalationFlash}
+      />
 
-      {isBriefing && briefingScene && sessionId ? (
-        <MissionLoadingScreen
-          scene={briefingScene}
-          sessionId={sessionId}
-          playerSide={playerSide}
-          onComplete={completeMissionBriefing}
-        />
-      ) : null}
+      <MissionLoadingScreen
+        open={isBriefing && !!briefingScene && !!sessionId}
+        scene={briefingScene ?? displayScene}
+        sessionId={sessionId ?? ''}
+        playerSide={playerSide}
+        onComplete={completeMissionBriefing}
+      />
 
       {showTheater ? (
-        <div key={mapPulseKey} className="wargame-theater-reveal">
+        <div className="wargame-theater-reveal" {...motionDataAttr(theaterPhase)}>
           <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
             <div className="mx-auto flex max-w-[1800px] flex-col gap-3 px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
@@ -251,17 +282,19 @@ export default function WargameShell({
           </header>
 
           <div className="mx-auto max-w-[1800px] space-y-4 px-3 py-4 sm:px-4">
-            {error ? (
-              <div className="rounded-sm border border-hostile/30 bg-canvas-soft p-3 font-mono text-body-sm text-hostile">
-                {error}
-              </div>
-            ) : null}
+            <WargameAnimatedBanner
+              visible={!!error}
+              className="rounded-sm border border-hostile/30 bg-canvas-soft p-3 font-mono text-body-sm text-hostile"
+            >
+              {error}
+            </WargameAnimatedBanner>
 
-            {!error && statusMessage && !isResolving ? (
-              <div className="rounded-sm border border-accent-breeze/30 bg-accent-breeze/5 p-3 font-mono text-[11px] text-accent-breeze">
-                {statusMessage}
-              </div>
-            ) : null}
+            <WargameAnimatedBanner
+              visible={!error && !!statusMessage && !isResolving}
+              className="rounded-sm border border-accent-breeze/30 bg-accent-breeze/5 p-3 font-mono text-[11px] text-accent-breeze"
+            >
+              {statusMessage}
+            </WargameAnimatedBanner>
 
             {resolvedState?.random_event ? (
               <RandomEventBanner event={resolvedState.random_event} />
@@ -378,48 +411,63 @@ export default function WargameShell({
                     aria-labelledby={`wargame-tab-${sideTab}`}
                     className="max-h-[420px] overflow-y-auto p-3 sm:max-h-[480px]"
                   >
-                    {sideTab === 'forces' ? (
-                      <ForceReadout
-                        forcesStatus={scene!.forces_status}
-                        playerSide={playerSide}
-                      />
-                    ) : null}
-                    {sideTab === 'escalation' ? (
-                      <WargameEscalation currentLevel={scene!.escalation_level} />
-                    ) : null}
-                    {sideTab === 'log' ? (
-                      <TurnLog turns={turnHistory} playerSide={playerSide} />
-                    ) : null}
+                    <div
+                      key={sideTab}
+                      className="wargame-tab-panel"
+                      {...motionDataAttr(tabMotionPhase)}
+                    >
+                      {sideTab === 'forces' ? (
+                        <ForceReadout
+                          forcesStatus={scene!.forces_status}
+                          playerSide={playerSide}
+                        />
+                      ) : null}
+                      {sideTab === 'escalation' ? (
+                        <WargameEscalation currentLevel={scene!.escalation_level} />
+                      ) : null}
+                      {sideTab === 'log' ? (
+                        <TurnLog turns={turnHistory} playerSide={playerSide} />
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             {isComplete && scene!.outcome ? (
-              <AfterActionReport
-                sessionId={sessionId!}
-                outcome={scene!.outcome}
-                finalScene={scene!}
-                turnHistory={turnHistory}
-                playerSide={playerSide}
-                cumulativeScore={resolvedState?.cumulative_score ?? scene!.score_delta}
-                decisiveFactors={resolvedState?.decisive_factors}
-                scenarioTitle={session?.title ?? resolvedState?.scenario_title}
-                resolvedState={resolvedState}
-                onNewWar={handleExit}
-              />
+              <div className="wargame-aar-enter" data-motion={aarMotion}>
+                <AfterActionReport
+                  sessionId={sessionId!}
+                  outcome={scene!.outcome}
+                  finalScene={scene!}
+                  turnHistory={turnHistory}
+                  playerSide={playerSide}
+                  cumulativeScore={resolvedState?.cumulative_score ?? scene!.score_delta}
+                  decisiveFactors={resolvedState?.decisive_factors}
+                  scenarioTitle={session?.title ?? resolvedState?.scenario_title}
+                  resolvedState={resolvedState}
+                  onNewWar={handleExit}
+                />
+              </div>
             ) : null}
           </div>
 
-          {pendingNuclearChoice ? (
-            <NuclearReleaseGate
-              choice={pendingNuclearChoice}
-              playerSide={playerSide}
-              escalationLevel={scene!.escalation_level}
-              onConfirm={() => void handleConfirmNuclear()}
-              onCancel={() => setPendingNuclearChoice(null)}
-            />
-          ) : null}
+          <NuclearReleaseGate
+            open={!!pendingNuclearChoice}
+            choice={
+              pendingNuclearChoice ?? {
+                id: 'pending',
+                label: '',
+                domain: 'nuclear',
+                risk: 'high',
+                description: '',
+              }
+            }
+            playerSide={playerSide}
+            escalationLevel={scene!.escalation_level}
+            onConfirm={() => void handleConfirmNuclear()}
+            onCancel={() => setPendingNuclearChoice(null)}
+          />
 
           {showTutorial ? (
             <TutorialOverlay

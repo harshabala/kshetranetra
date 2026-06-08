@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { MapState } from '@/lib/wargame';
 
 const INTENSITY_COLORS: Record<string, string> = {
@@ -74,7 +74,12 @@ export default function TheaterDiagram({
                 stroke={color}
                 strokeOpacity="0.55"
                 className={pulseHighlights ? 'wargame-diagram-highlight-pulse' : undefined}
-                style={{ transformOrigin: `${x}px ${y}px` }}
+                style={
+                  {
+                    transformOrigin: `${x}px ${y}px`,
+                    '--highlight-index': index,
+                  } as CSSProperties
+                }
               />
               <circle cx={x} cy={y} r="6" fill={color} />
               <text

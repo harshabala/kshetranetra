@@ -46,24 +46,26 @@ export default function AfterActionReport({
       aria-describedby="aar-outcome-summary"
     >
       {celebrate ? <OutcomeCelebration outcome={outcome} /> : null}
-      <Eyebrow className={style.color}>After-action report</Eyebrow>
-      <h3
-        id="aar-heading"
-        className={`mt-2 font-sans text-display-xs tracking-display-sm ${style.color} ${
-          celebrate ? 'wargame-outcome-glow' : ''
-        }`}
-      >
-        {style.label}
-      </h3>
+      <div className="wargame-aar-stagger">
+        <Eyebrow className={style.color}>After-action report</Eyebrow>
+        <h3
+          id="aar-heading"
+          className={`mt-2 font-sans text-display-xs tracking-display-sm ${style.color} ${
+            celebrate ? 'wargame-outcome-glow' : ''
+          }`}
+        >
+          {style.label}
+        </h3>
 
-      <p
-        id="aar-outcome-summary"
-        className="mt-4 font-sans text-body-md leading-relaxed text-body"
-      >
-        {finalScene.situation}
-      </p>
+        <p
+          id="aar-outcome-summary"
+          className="mt-4 font-sans text-body-md leading-relaxed text-body"
+        >
+          {finalScene.situation}
+        </p>
+      </div>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+      <div className="wargame-aar-stagger mt-6 grid gap-4 md:grid-cols-2">
         <div className="rounded-sm border border-hairline bg-canvas-soft p-4">
           <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
             Final score

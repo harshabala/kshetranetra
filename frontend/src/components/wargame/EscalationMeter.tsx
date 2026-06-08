@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ESCALATION_LEVEL_COLORS } from '@/lib/wargame-ui';
 
 interface EscalationMeterProps {
@@ -11,8 +11,15 @@ interface EscalationMeterProps {
 export default function EscalationMeter({ level, compact = false }: EscalationMeterProps) {
   const prevLevel = useRef(level);
   const [pulsing, setPulsing] = useState(false);
+  const [displayColor, setDisplayColor] = useState(
+    ESCALATION_LEVEL_COLORS[Math.max(0, Math.min(9, level - 1))]
+  );
 
   useEffect(() => {
+    const clamped = Math.max(1, Math.min(10, level));
+    const nextColor = ESCALATION_LEVEL_COLORS[clamped - 1];
+    setDisplayColor(nextColor);
+
     if (level > prevLevel.current) {
       setPulsing(true);
       const timer = window.setTimeout(() => setPulsing(false), 2200);
@@ -27,19 +34,20 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
   const clamped = Math.max(1, Math.min(10, level));
   const color = ESCALATION_LEVEL_COLORS[clamped - 1];
   const meterLabel = `Escalation level ${clamped} of 10`;
+  const fillScale = clamped / 10;
 
   if (compact) {
     return (
       <div
-        className={`flex items-center gap-2 rounded-sm border border-hairline bg-canvas-soft px-3 py-2 font-mono ${
-          pulsing ? 'wargame-escalation-pulse' : ''
-        }`}
+        className="wargame-escalation-pulse flex items-center gap-2 rounded-sm border border-hairline bg-canvas-soft px-3 py-2 font-mono"
+        data-pulsing={pulsing ? 'true' : 'false'}
         role="meter"
         aria-label={meterLabel}
         aria-valuemin={1}
         aria-valuemax={10}
         aria-valuenow={clamped}
         aria-valuetext={`Level ${clamped}`}
+        style={{ '--escalation-meter-color': displayColor } as CSSProperties}
       >
         <span className="text-[8px] uppercase tracking-caption-mono-sm hud-text-readable">
           Escalation
@@ -56,8 +64,11 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
           aria-valuenow={clamped}
         >
           <div
-            className="h-full transition-all duration-700"
-            style={{ width: `${clamped * 10}%`, backgroundColor: color }}
+            className="wargame-escalation-meter-fill h-full w-full origin-left"
+            style={{
+              transform: `scaleX(${fillScale})`,
+              '--escalation-meter-color': displayColor,
+            } as CSSProperties}
           />
         </div>
       </div>
@@ -85,7 +96,7 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
           return (
             <div
               key={rung}
-              className={`flex-1 rounded-sm transition-all duration-500 ${
+              className={`flex-1 rounded-sm transition-[opacity,filter] duration-[250ms] ease-out ${
                 active ? 'opacity-100' : 'opacity-25'
               } ${rung === clamped && pulsing ? 'wargame-escalation-rung-pulse' : ''}`}
               style={{
@@ -97,7 +108,7 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
           );
         })}
       </div>
-      <p className="mt-3 text-[11px]" style={{ color }}>
+      <p className="mt-3 text-[11px] transition-colors duration-[250ms] ease-out" style={{ color }}>
         Level {clamped} active
       </p>
     </div>

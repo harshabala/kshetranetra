@@ -15,6 +15,7 @@ import type { WargamePresetSummary } from '@/lib/wargame';
 import { GRADE_STYLES, getLifetimeSummary, loadCommanderStats } from '@/lib/commander-stats';
 import { countryLabel } from '@/lib/wargame-ui';
 import { isWargameTutorialDone } from '@/lib/wargame-tutorial';
+import { useTabMotion, motionDataAttr } from '@/hooks/useWargameMotion';
 
 interface WargameHubProps {
   onStart: (options: {
@@ -183,6 +184,8 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
   };
 
   const usingComposer = provider === 'composer';
+  const engineCardState = !engineReady ? 'blocked' : usingComposer ? 'composer' : 'ready';
+  const engineCardMotion = useTabMotion(engineCardState);
 
   return (
     <div className="relative mx-auto max-w-5xl px-4 py-8 pb-16 sm:px-6">
@@ -282,7 +285,7 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
                       setPlayerSide(code);
                     }
                   }}
-                  className={`hud-focus-ring rounded-sm border px-3 py-2 font-mono text-[10px] uppercase tracking-caption-mono-sm transition ${
+                  className={`wargame-pressable hud-focus-ring rounded-sm border px-3 py-2 font-mono text-[10px] uppercase tracking-caption-mono-sm transition ${
                     active
                       ? 'border-accent-breeze bg-accent-breeze/10 text-accent-breeze'
                       : 'border-hairline hud-text-readable hover:border-accent-breeze/40 hover:text-ink'
@@ -295,27 +298,31 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
           </div>
         </div>
 
-        {!engineReady ? (
-          <Card padding="md" className="mt-6 border-accent-sunset/30 bg-canvas-soft">
-            <Eyebrow className="text-accent-sunset">Simulation engine</Eyebrow>
-            <p className="mt-2 text-body-sm text-body-mid">
-              {engineStatus ||
-                'Configure an LLM provider in Settings. Use Composer for a no-key smoke path.'}
-            </p>
-            <Button variant="outline-sm" href="/settings/llm" className="mt-3 text-accent-sunset">
-              Open LLM settings
-            </Button>
-          </Card>
-        ) : usingComposer ? (
-          <Card padding="md" className="mt-6 border-accent-breeze/30 bg-canvas-soft">
-            <Eyebrow className="text-accent-breeze">Composer provider</Eyebrow>
-            <p className="mt-2 text-body-sm text-body-mid">
-              Ready to play — no API key or Settings save required.
-            </p>
-            {engineWarning ? (
-              <p className="mt-2 font-mono text-[10px] text-accent-sunset">{engineWarning}</p>
-            ) : null}
-          </Card>
+        {!engineReady || usingComposer ? (
+          <div className="wargame-card-enter mt-6" {...motionDataAttr(engineCardMotion)}>
+            {!engineReady ? (
+              <Card padding="md" className="border-accent-sunset/30 bg-canvas-soft">
+                <Eyebrow className="text-accent-sunset">Simulation engine</Eyebrow>
+                <p className="mt-2 text-body-sm text-body-mid">
+                  {engineStatus ||
+                    'Configure an LLM provider in Settings. Use Composer for a no-key smoke path.'}
+                </p>
+                <Button variant="outline-sm" href="/settings/llm" className="mt-3 text-accent-sunset">
+                  Open LLM settings
+                </Button>
+              </Card>
+            ) : (
+              <Card padding="md" className="border-accent-breeze/30 bg-canvas-soft">
+                <Eyebrow className="text-accent-breeze">Composer provider</Eyebrow>
+                <p className="mt-2 text-body-sm text-body-mid">
+                  Ready to play — no API key or Settings save required.
+                </p>
+                {engineWarning ? (
+                  <p className="mt-2 font-mono text-[10px] text-accent-sunset">{engineWarning}</p>
+                ) : null}
+              </Card>
+            )}
+          </div>
         ) : null}
 
         {error ? (

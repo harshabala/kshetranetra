@@ -2,32 +2,41 @@
 
 import { useEffect } from 'react';
 import { Button, Eyebrow } from '@/components/ui';
+import WargameMotionOverlay from '@/components/wargame/WargameMotionOverlay';
 import { ESCALATION_LEVEL_COLORS, ESCALATION_THRESHOLDS } from '@/lib/wargame-ui';
 import { playWargameCue } from '@/lib/wargame-sounds';
 
 interface EscalationFlashProps {
+  open: boolean;
   level: number;
   priorLevel: number;
   onDismiss: () => void;
 }
 
-export default function EscalationFlash({ level, priorLevel, onDismiss }: EscalationFlashProps) {
+export default function EscalationFlash({
+  open,
+  level,
+  priorLevel,
+  onDismiss,
+}: EscalationFlashProps) {
   const label = ESCALATION_THRESHOLDS[level] ?? `Escalation level ${level}`;
   const color = ESCALATION_LEVEL_COLORS[Math.min(9, Math.max(0, level - 1))];
   const isNuclear = level >= 8;
 
   useEffect(() => {
+    if (!open) return;
     playWargameCue(isNuclear ? 'nuclear' : 'escalation');
-  }, [isNuclear, level]);
+  }, [isNuclear, level, open]);
 
   return (
-    <div
-      className={`fixed inset-0 z-[70] flex items-center justify-center ${
-        isNuclear ? 'bg-hostile/20' : 'bg-canvas/90'
-      } backdrop-blur-md`}
+    <WargameMotionOverlay
+      open={open}
+      zIndexClass="z-[70]"
+      className={isNuclear ? 'bg-hostile/20 backdrop-blur-md' : 'bg-canvas/90 backdrop-blur-md'}
+      backdropClassName={isNuclear ? 'wargame-nuclear-vignette' : undefined}
     >
       <div
-        className={`hud-panel mx-4 max-w-lg border-2 px-8 py-10 text-center ${
+        className={`hud-panel wargame-modal-panel mx-auto max-w-lg border-2 px-8 py-10 text-center ${
           isNuclear ? 'border-hostile/60 animate-pulse' : 'border-accent-sunset/40'
         }`}
       >
@@ -58,6 +67,6 @@ export default function EscalationFlash({ level, priorLevel, onDismiss }: Escala
           Acknowledge &amp; continue
         </Button>
       </div>
-    </div>
+    </WargameMotionOverlay>
   );
 }

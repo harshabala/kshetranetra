@@ -109,7 +109,7 @@ describe('wargame accessibility', () => {
         'aria-busy',
         'true'
       );
-      expect(screen.getByRole('status', { name: 'Executing orders' })).toBeInTheDocument();
+      expect(screen.queryByRole('status', { name: 'Executing orders' })).not.toBeInTheDocument();
     });
   });
 

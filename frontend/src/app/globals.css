@@ -280,7 +280,7 @@ textarea {
 }
 
 .wargame-highlight-critical {
-  animation: wargameHighlightCritical 1.4s ease-in-out infinite;
+  animation: wargameHighlightCritical 1.4s ease-in-out 3;
 }
 
 @keyframes wargameDiagramHighlightPulse {
@@ -290,25 +290,57 @@ textarea {
 
 .wargame-diagram-highlight-pulse {
   animation: wargameDiagramHighlightPulse 1.1s ease-in-out 3;
+  animation-delay: calc(var(--highlight-index, 0) * -0.15s);
 }
 
-@keyframes wargameTheaterReveal {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
+/* Transition-based theater reveal (interruptible; blur per Jakub recipe) */
 .wargame-theater-reveal {
-  animation: wargameTheaterReveal 0.55s ease-out both;
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(4px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes wargameEscalationPulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 122, 23, 0.55); transform: scale(1); }
-  35% { box-shadow: 0 0 0 6px rgba(255, 122, 23, 0); transform: scale(1.04); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 122, 23, 0); transform: scale(1); }
+.wargame-theater-reveal[data-motion="enter"],
+.wargame-theater-reveal[data-motion="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.wargame-theater-reveal[data-motion="exit"] {
+  opacity: 0;
+  transform: translateY(-8px);
+  filter: blur(4px);
+}
+
+.wargame-theater-reveal[data-motion="instant"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+
+/* Escalation meter pulse — linear() easing + transition interruptibility */
+@property --wargame-escalation-ring {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
 .wargame-escalation-pulse {
-  animation: wargameEscalationPulse 1.1s ease-out 2;
+  --wargame-escalation-ring: 0px;
+  transition:
+    transform 0.28s linear(0, 0.02, 0.08, 0.18, 0.32, 0.5, 0.68, 0.82, 0.92, 0.98, 1),
+    box-shadow 0.28s linear(0, 0.02, 0.08, 0.18, 0.32, 0.5, 0.68, 0.82, 0.92, 0.98, 1);
+}
+
+.wargame-escalation-pulse[data-pulsing="true"] {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 6px rgba(255, 122, 23, 0);
 }
 
 @keyframes wargameEscalationRungPulse {
@@ -343,6 +375,240 @@ textarea {
   border-radius: 1px;
   opacity: 0;
   animation: wargameConfettiFall 1.8s ease-out forwards;
+}
+
+/* ─── Wargame motion utilities (overlays, banners, tabs, art) ───── */
+
+.wargame-overlay-backdrop {
+  opacity: 0;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-overlay-backdrop[data-motion="enter"],
+.wargame-overlay-backdrop[data-motion="visible"] {
+  opacity: 1;
+}
+
+.wargame-overlay-backdrop[data-motion="exit"] {
+  opacity: 0;
+}
+
+.wargame-overlay-backdrop[data-motion="instant"] {
+  opacity: 1;
+  transition: none;
+}
+
+.wargame-overlay-panel {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(4px);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-overlay-panel[data-motion="enter"],
+.wargame-overlay-panel[data-motion="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.wargame-overlay-panel[data-motion="exit"] {
+  opacity: 0;
+  transform: translateY(-8px);
+  filter: blur(4px);
+}
+
+.wargame-overlay-panel[data-motion="instant"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+
+.wargame-modal-panel {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.wargame-banner-enter {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(2px);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-banner-enter[data-motion="enter"],
+.wargame-banner-enter[data-motion="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.wargame-tab-panel {
+  opacity: 0;
+  transform: translateY(4px);
+  filter: blur(2px);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-tab-panel[data-motion="enter"],
+.wargame-tab-panel[data-motion="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.wargame-aar-enter {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(4px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-aar-enter[data-motion="enter"],
+.wargame-aar-enter[data-motion="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.wargame-aar-stagger > * {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: wargameAarStagger 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.wargame-aar-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.wargame-aar-stagger > *:nth-child(2) { animation-delay: 80ms; }
+.wargame-aar-stagger > *:nth-child(3) { animation-delay: 160ms; }
+.wargame-aar-stagger > *:nth-child(4) { animation-delay: 240ms; }
+.wargame-aar-stagger > *:nth-child(5) { animation-delay: 320ms; }
+.wargame-aar-stagger > *:nth-child(6) { animation-delay: 400ms; }
+
+@keyframes wargameAarStagger {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wargame-card-enter {
+  opacity: 0;
+  transform: translateY(8px);
+  filter: blur(3px);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-card-enter[data-motion="enter"],
+.wargame-card-enter[data-motion="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.wargame-art-reveal {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.wargame-art-reveal[data-revealed="true"] {
+  clip-path: inset(0 0 0 0);
+}
+
+.wargame-art-crossfade {
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-art-crossfade[data-visible="true"] {
+  opacity: 1;
+}
+
+.wargame-event-slide {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-event-slide[data-motion="enter"],
+.wargame-event-slide[data-motion="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.wargame-tutorial-highlight {
+  transition:
+    top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@property --nuclear-vignette {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.wargame-nuclear-vignette {
+  --nuclear-vignette: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 35%,
+    rgba(180, 40, 40, calc(var(--nuclear-vignette) * 0.5)) 100%
+  );
+  animation: wargameNuclearVignette 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes wargameNuclearVignette {
+  from { --nuclear-vignette: 0; }
+  to { --nuclear-vignette: 1; }
+}
+
+.wargame-choice-btn {
+  transition:
+    opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wargame-choice-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.wargame-pressable:active:not(:disabled) {
+  transform: scale(0.97);
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@property --escalation-meter-color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #48afff;
+}
+
+.wargame-escalation-meter-fill {
+  background-color: var(--escalation-meter-color);
+  transition:
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes knReveal {
@@ -547,6 +813,8 @@ textarea {
   .animate-kn-fade-in,
   .animate-kn-stamp,
   .animate-spin,
+  .animate-pulse,
+  .animate-ping,
   .toast-enter,
   .animate-palette-enter,
   .animate-palette-overlay,
@@ -564,18 +832,45 @@ textarea {
   .wargame-highlight-pulse,
   .wargame-highlight-critical,
   .wargame-diagram-highlight-pulse,
-  .wargame-theater-reveal,
-  .wargame-escalation-pulse,
   .wargame-escalation-rung-pulse,
   .wargame-outcome-glow,
   .wargame-confetti-piece,
-  .wargame-tutorial-highlight {
+  .wargame-aar-stagger > *,
+  .wargame-nuclear-vignette {
     animation: none !important;
   }
 
-  .wargame-theater-reveal {
-    opacity: 1;
-    transform: none;
+  .wargame-theater-reveal,
+  .wargame-overlay-backdrop,
+  .wargame-overlay-panel,
+  .wargame-banner-enter,
+  .wargame-tab-panel,
+  .wargame-aar-enter,
+  .wargame-card-enter,
+  .wargame-art-reveal,
+  .wargame-art-crossfade,
+  .wargame-event-slide,
+  .wargame-escalation-pulse,
+  .wargame-choice-btn,
+  .wargame-pressable,
+  .wargame-tutorial-highlight,
+  .wargame-escalation-meter-fill {
+    transition: none !important;
+  }
+
+  .wargame-theater-reveal,
+  .wargame-overlay-backdrop,
+  .wargame-overlay-panel,
+  .wargame-banner-enter,
+  .wargame-tab-panel,
+  .wargame-aar-enter,
+  .wargame-card-enter,
+  .wargame-art-crossfade,
+  .wargame-event-slide {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
   }
 
   .wargame-confetti-piece {
@@ -586,8 +881,13 @@ textarea {
     box-shadow: 0 0 0 2px rgb(var(--kn-friendly-rgb) / 0.75) !important;
   }
 
-  .wargame-escalation-pulse,
-  .wargame-escalation-rung-pulse {
-    ring: none;
+  .wargame-escalation-pulse[data-pulsing="true"] {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .wargame-aar-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

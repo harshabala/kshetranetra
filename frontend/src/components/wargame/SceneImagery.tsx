@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import TheaterDiagram from '@/components/wargame/TheaterDiagram';
 import { useWargameImageSlot } from '@/hooks/useWargameImageSlot';
 import type { ImageRequest, MapState, SceneVisuals } from '@/lib/wargame';
@@ -35,8 +36,31 @@ function SceneImageSlot({
     turn,
     slot: request.slot,
   });
+  const [imageVisible, setImageVisible] = useState(false);
+  const [badgeMotion, setBadgeMotion] = useState<'enter' | 'visible'>('enter');
 
   const isLoading = status === 'loading' || status === 'pending';
+
+  useEffect(() => {
+    if (objectUrl) {
+      setImageVisible(false);
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setImageVisible(true));
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    setImageVisible(false);
+  }, [objectUrl]);
+
+  useEffect(() => {
+    if (isLoading) {
+      setBadgeMotion('enter');
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setBadgeMotion('visible'));
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [isLoading]);
 
   return (
     <article className="overflow-hidden rounded-sm border border-hairline bg-canvas-soft">
@@ -46,7 +70,8 @@ function SceneImageSlot({
           <img
             src={objectUrl}
             alt={`${request.type} — ${request.prompt_hint}`}
-            className="h-full w-full object-cover"
+            className="wargame-art-crossfade h-full w-full object-cover"
+            data-visible={imageVisible ? 'true' : 'false'}
           />
         ) : (
           <TheaterDiagram
@@ -59,7 +84,10 @@ function SceneImageSlot({
           />
         )}
         {isLoading ? (
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center p-3">
+          <div
+            className="wargame-banner-enter pointer-events-none absolute inset-x-0 top-0 flex justify-center p-3"
+            data-motion={badgeMotion}
+          >
             <span className="rounded-sm border border-accent-sunset/30 bg-canvas/80 px-2 py-1 font-mono text-[8px] uppercase tracking-caption-mono-sm text-accent-sunset">
               Rendering…
             </span>

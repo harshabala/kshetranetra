@@ -1,10 +1,12 @@
 'use client';
 
 import { Button, Eyebrow } from '@/components/ui';
+import WargameMotionOverlay from '@/components/wargame/WargameMotionOverlay';
 import type { Choice } from '@/lib/wargame';
 import { countryLabel } from '@/lib/wargame-ui';
 
 interface NuclearReleaseGateProps {
+  open: boolean;
   choice: Choice;
   playerSide: string;
   escalationLevel: number;
@@ -13,6 +15,7 @@ interface NuclearReleaseGateProps {
 }
 
 export default function NuclearReleaseGate({
+  open,
   choice,
   playerSide,
   escalationLevel,
@@ -20,8 +23,14 @@ export default function NuclearReleaseGate({
   onCancel,
 }: NuclearReleaseGateProps) {
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-canvas/90 backdrop-blur-md px-4">
-      <div className="hud-panel w-full max-w-lg border border-hostile/50 p-6 shadow-2xl">
+    <WargameMotionOverlay
+      open={open}
+      zIndexClass="z-[70]"
+      className="bg-canvas/90 backdrop-blur-md px-4"
+      role="alertdialog"
+      aria-label="Nuclear order confirmation"
+    >
+      <div className="hud-panel wargame-modal-panel w-full border border-hostile/50 p-6">
         <Eyebrow className="text-hostile">Release authority required</Eyebrow>
         <h2 className="mt-2 font-mono text-[13px] uppercase tracking-caption-mono-sm text-ink">
           Nuclear order confirmation
@@ -52,6 +61,6 @@ export default function NuclearReleaseGate({
           </Button>
         </div>
       </div>
-    </div>
+    </WargameMotionOverlay>
   );
 }

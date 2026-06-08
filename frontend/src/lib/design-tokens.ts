@@ -81,11 +81,11 @@ export const knClasses = {
   bodyMd: 'font-sans text-body-md text-body',
   bodySm: 'font-sans text-body-sm text-body-mid',
   btnPrimary:
-    'inline-flex items-center justify-center rounded-pill bg-primary text-on-primary border border-primary px-3 py-1 text-button-md font-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40',
+    'wargame-pressable inline-flex items-center justify-center rounded-pill bg-primary text-on-primary border border-primary px-3 py-1 text-button-md font-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40',
   btnOutline:
-    'inline-flex items-center justify-center rounded-pill bg-canvas text-ink border border-white/25 px-4 py-2 text-button-md font-normal transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40',
+    'wargame-pressable inline-flex items-center justify-center rounded-pill bg-canvas text-ink border border-white/25 px-4 py-2 text-button-md font-normal transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40',
   btnOutlineSm:
-    'inline-flex items-center justify-center rounded-pill bg-canvas text-ink border border-white/25 px-3 py-1 text-button-md font-normal transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40',
+    'wargame-pressable inline-flex items-center justify-center rounded-pill bg-canvas text-ink border border-white/25 px-3 py-1 text-button-md font-normal transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40',
   input:
     'w-full bg-canvas-soft text-ink border border-hairline rounded-sm px-4 py-3 text-body-md placeholder:text-body-mid focus:outline-none focus:border-white/40',
 } as const;

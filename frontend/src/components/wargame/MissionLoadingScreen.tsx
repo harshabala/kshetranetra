@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Eyebrow } from '@/components/ui';
 import TheaterDiagram from '@/components/wargame/TheaterDiagram';
+import WargameMotionOverlay from '@/components/wargame/WargameMotionOverlay';
 import { useWargameImageSlot } from '@/hooks/useWargameImageSlot';
 import type { Choice, LoadingBrief, Scene } from '@/lib/wargame';
 
@@ -10,6 +11,7 @@ const MIN_DISPLAY_MS = 2600;
 const AUTO_ADVANCE_MS = 4200;
 
 interface MissionLoadingScreenProps {
+  open: boolean;
   scene: Scene;
   sessionId: string;
   playerSide: string;
@@ -21,6 +23,7 @@ function objectivesFromChoices(choices: Choice[]): string[] {
 }
 
 export default function MissionLoadingScreen({
+  open,
   scene,
   sessionId,
   playerSide,
@@ -28,6 +31,7 @@ export default function MissionLoadingScreen({
 }: MissionLoadingScreenProps) {
   const brief: LoadingBrief = scene.visuals.loading_brief;
   const [progress, setProgress] = useState(0);
+  const [artRevealed, setArtRevealed] = useState(false);
   const objectives = objectivesFromChoices(scene.choices);
   const insetImage = useWargameImageSlot({
     sessionId,
@@ -53,6 +57,11 @@ export default function MissionLoadingScreen({
   }, [onComplete]);
 
   useEffect(() => {
+    if (!open) {
+      setProgress(0);
+      return;
+    }
+
     const started = Date.now();
     const tick = window.setInterval(() => {
       const elapsed = Date.now() - started;
@@ -67,14 +76,30 @@ export default function MissionLoadingScreen({
       window.clearInterval(tick);
       window.clearTimeout(autoTimer);
     };
-  }, [finish]);
+  }, [finish, open]);
+
+  useEffect(() => {
+    if (artUrl) {
+      setArtRevealed(false);
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setArtRevealed(true));
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    setArtRevealed(false);
+  }, [artUrl]);
 
   const canSkip = progress >= (MIN_DISPLAY_MS / AUTO_ADVANCE_MS) * 100;
   const showDiagram = !artUrl;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/95 backdrop-blur-md">
-      <div className="mx-4 flex w-full max-w-4xl flex-col gap-6">
+    <WargameMotionOverlay
+      open={open}
+      zIndexClass="z-[60]"
+      panelClassName="max-w-4xl"
+      className="bg-canvas/95 backdrop-blur-md"
+    >
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <div className="text-center">
           <Eyebrow className="text-accent-sunset">Mission brief · Turn {scene.turn}</Eyebrow>
           <h2 className="mt-2 font-mono text-[13px] uppercase tracking-caption-mono-sm text-ink">
@@ -89,7 +114,12 @@ export default function MissionLoadingScreen({
           <div className="hud-panel relative aspect-video overflow-hidden md:aspect-auto md:min-h-[280px]">
             {artUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={artUrl} alt="Mission loading diagram" className="h-full w-full object-cover" />
+              <img
+                src={artUrl}
+                alt="Mission loading diagram"
+                className="wargame-art-reveal h-full w-full object-cover"
+                data-revealed={artRevealed ? 'true' : 'false'}
+              />
             ) : showDiagram ? (
               <TheaterDiagram map={scene.map} />
             ) : (
@@ -139,7 +169,7 @@ export default function MissionLoadingScreen({
         <div className="space-y-3">
           <div className="h-1 overflow-hidden rounded-full bg-canvas-mid">
             <div
-              className="h-full bg-accent-sunset transition-all duration-150"
+              className="h-full bg-accent-sunset transition-[width] duration-150 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -158,6 +188,6 @@ export default function MissionLoadingScreen({
           </div>
         </div>
       </div>
-    </div>
+    </WargameMotionOverlay>
   );
 }

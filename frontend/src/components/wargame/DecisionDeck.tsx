@@ -93,7 +93,7 @@ export default function DecisionDeck({
                 aria-label={`${choice.label}, ${choice.risk} risk, ${choice.domain}`}
                 onClick={() => handleChoiceSelect(choice.id)}
                 onKeyDown={(event) => handleChoiceKeyDown(event, choice.id)}
-                className={`hud-focus-ring text-left rounded-sm border p-4 transition-all ${
+                className={`wargame-choice-btn hud-focus-ring text-left rounded-sm border p-4 ${
                   nuclear ? 'border-hostile/50 bg-hostile/10' : `${rc.bg} ${rc.border}`
                 } ${isSelected ? 'ring-1 ring-accent-breeze/50' : 'hover:opacity-90'}`}
               >
@@ -157,27 +157,6 @@ export default function DecisionDeck({
         ) : null}
       </div>
 
-      {resolving ? (
-        <div
-          className="absolute inset-0 flex items-center justify-center bg-canvas/80 backdrop-blur-sm"
-          role="status"
-          aria-live="polite"
-          aria-label="Executing orders"
-        >
-          <div className="hud-panel border border-accent-sunset/30 px-6 py-5 text-center">
-            <div
-              className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-accent-sunset border-t-transparent"
-              aria-hidden
-            />
-            <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">
-              Executing orders…
-            </p>
-            <p className="mt-2 text-[10px] hud-text-readable">
-              Adjudicating theater reactions and enemy counter-moves
-            </p>
-          </div>
-        </div>
-      ) : null}
     </section>
   );
 }
