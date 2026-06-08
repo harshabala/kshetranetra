@@ -93,6 +93,14 @@ def test_get_llm_settings_unreachable_with_error(mock_ping, mock_gen, client, au
     mock_ping.assert_called_once()
 
 
+def test_resolve_base_url_ignores_stale_groq_url_for_gemini():
+    from app.services.llm_runtime_config import resolve_base_url
+
+    assert resolve_base_url("gemini", "https://api.groq.com/openai/v1") is None
+    assert resolve_base_url("groq", "https://api.groq.com/openai/v1") == "https://api.groq.com/openai/v1"
+    assert resolve_base_url("groq", "https://openrouter.ai/api/v1") == "https://api.groq.com/openai/v1"
+
+
 def test_effective_api_key_reads_gemini_env(monkeypatch):
     from app.services.llm_runtime_config import _effective_env_api_key
 

@@ -219,10 +219,14 @@ export default function LLMSettingsPanel() {
     const savedProvider = isProviderOption(data.provider) ? data.provider : 'gemini';
     setProvider(savedProvider);
     setModel(data.model.replace(/^gemini\//, ''));
-    if (data.base_url) setBaseUrl(data.base_url);
+    const option = PROVIDER_OPTIONS.find((o) => o.id === savedProvider);
+    if (option?.defaultBaseUrl) {
+      setBaseUrl(data.base_url || option.defaultBaseUrl);
+    } else {
+      setBaseUrl('');
+    }
     // Populate model dropdown from static list immediately — no backend fetch.
     // Scan models button is the explicit path to live availability data.
-    const option = PROVIDER_OPTIONS.find((o) => o.id === savedProvider);
     if (option) setCatalog(staticCatalogFor(option));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
@@ -436,7 +440,7 @@ export default function LLMSettingsPanel() {
       const updated = await updateLLMSettings({
         provider,
         model: model.trim(),
-        base_url: baseUrl.trim() || null,
+        base_url: providerConfig.defaultBaseUrl ? baseUrl.trim() || null : null,
         ...(primaryKey.trim() ? { api_key_primary: primaryKey.trim() } : {}),
         ...(secondaryKey.trim() ? { api_key_secondary: secondaryKey.trim() } : {}),
         ...(clearPrimary ? { clear_primary: true } : {}),

@@ -7,6 +7,7 @@ import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlparse
 
 from app.config import settings as env_settings
 
@@ -54,11 +55,33 @@ _PROVIDER_ENV_KEYS: dict[str, str] = {
 }
 
 
+_NATIVE_PROVIDERS = frozenset({"gemini", "openai", "anthropic", "composer"})
+
+
 def resolve_base_url(provider: str, base_url: str | None) -> str | None:
-    """Auto-fill the base URL for OpenAI-compatible providers when unset."""
-    if base_url:
-        return base_url
-    return _OPENAI_COMPAT_BASE_URLS.get(provider)
+    """Resolve provider base URL, ignoring stale cross-provider URLs from prior saves."""
+    if provider == "ollama":
+        return (base_url or "http://localhost:11434").strip() or "http://localhost:11434"
+    if provider in _NATIVE_PROVIDERS:
+        return None
+
+    default = _OPENAI_COMPAT_BASE_URLS.get(provider)
+    if not base_url or not str(base_url).strip():
+        return default
+
+    url = str(base_url).strip().rstrip("/")
+    if default:
+        default_host = urlparse(default).netloc
+        url_host = urlparse(url).netloc
+        if default_host and url_host and default_host != url_host:
+            logger.warning(
+                "Ignoring stale base_url %s for provider %s; using %s",
+                url,
+                provider,
+                default,
+            )
+            return default
+    return url
 
 _CONFIG_PATH = Path(__file__).resolve().parents[2] / "data" / "llm_runtime_config.json"
 
@@ -177,8 +200,11 @@ def update_runtime_config(
 
     raw["provider"] = provider
     raw["model"] = normalize_model_id(provider, model)
-    if base_url is not None:
-        raw["base_url"] = base_url
+    resolved_base = resolve_base_url(provider, base_url if base_url is not None else raw.get("base_url"))
+    if resolved_base:
+        raw["base_url"] = resolved_base
+    else:
+        raw.pop("base_url", None)
 
     if clear_primary:
         raw["api_key_primary"] = ""
