@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     image_api_key: str = ""
     image_max_per_session: int = 3
 
+    # Video recap (cinematic reel on game completion — opt-in)
+    video_provider: str = "mock"
+    video_api_key: str = ""
+    video_max_clips: int = 8
+    video_max_per_user_per_day: int = 3
+
     # Security (read directly in auth_service for early failure; declared here for validation/docs)
     jwt_secret: str | None = None
     jwt_algorithm: str = "HS256"

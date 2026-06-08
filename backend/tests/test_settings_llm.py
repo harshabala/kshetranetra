@@ -26,6 +26,24 @@ def test_get_llm_settings_returns_config(client, auth_headers):
 
 @patch("app.routers.settings.get_resolved_config")
 @patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
+def test_engine_ready_true_when_composer_reachable_no_probe(mock_ping, mock_cfg, client, auth_headers):
+    from app.services.llm_runtime_config import ResolvedLLMConfig
+
+    mock_cfg.return_value = ResolvedLLMConfig(
+        provider="composer",
+        model="grok-composer",
+        api_key_primary="",
+        api_key_secondary="",
+        base_url=None,
+        source="env",
+    )
+    resp = client.get("/api/settings/llm", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.json()["engine_ready"] is True
+
+
+@patch("app.routers.settings.get_resolved_config")
+@patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
 def test_engine_ready_true_when_ollama_reachable_no_key(mock_ping, mock_cfg, client, auth_headers):
     from app.services.llm_runtime_config import ResolvedLLMConfig
 

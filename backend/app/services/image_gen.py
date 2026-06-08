@@ -18,7 +18,9 @@ import httpx
 
 from app.config import settings
 from app.prompts import load_prompt
+from app.services.media_runtime_config import get_resolved_image_config
 from app.schemas.wargame import ImageRequest, Scene
+from app.services.wargame_telemetry import record_images_generated
 
 logger = logging.getLogger(__name__)
 
@@ -85,14 +87,15 @@ class OpenAIImageProvider(ImageGenAdapter):
         size: ImageSize = "1024x576",
         style: ImageStyle = "tactical",
     ) -> bytes:
-        if not settings.image_api_key:
+        api_key = get_resolved_image_config().api_key
+        if not api_key:
             raise RuntimeError("IMAGE_API_KEY is required for openai image provider")
 
         api_size = _openai_size(size)
         response = httpx.post(
             "https://api.openai.com/v1/images/generations",
             headers={
-                "Authorization": f"Bearer {settings.image_api_key}",
+                "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             },
             json={
@@ -164,8 +167,8 @@ class ReplicateImageProvider(ImageGenAdapter):
 
 
 def create_image_adapter() -> ImageGenAdapter:
-    """Build an image adapter from settings."""
-    provider = (settings.image_provider or "mock").lower()
+    """Build an image adapter from runtime config (env fallback)."""
+    provider = get_resolved_image_config().provider
     providers: dict[str, type[ImageGenAdapter]] = {
         "mock": MockImageProvider,
         "openai": OpenAIImageProvider,
@@ -184,18 +187,27 @@ def create_image_adapter() -> ImageGenAdapter:
 
 def expand_image_prompt(request: ImageRequest, scene: Scene) -> str:
     """Expand an image request into a full generation prompt via templates."""
-    load_prompt(
-        f"image/{request.type}",
-        prompt_hint=request.prompt_hint,
-        focus_region=scene.map.focus_region,
-        sim_time=scene.sim_time,
-    )
-    style = _STYLE_KEYWORDS.get(request.type, "military simulation art, cinematic")
-    return (
-        f"{style}. Scene: {request.prompt_hint}. "
-        f"Theater: {scene.map.focus_region}. Time: {scene.sim_time}. "
-        f"Context: {scene.situation[:240]}"
-    )
+    belligerents = ", ".join(scene.forces_status.keys())
+    template_vars: dict[str, str] = {
+        "prompt_hint": request.prompt_hint,
+        "focus_region": scene.map.focus_region,
+        "sim_time": scene.sim_time,
+        "escalation_level": str(scene.escalation_level),
+        "active_domains": ", ".join(str(d) for d in scene.active_domains),
+        "loading_brief_text": scene.visuals.loading_brief.text,
+        "player_side": next(iter(scene.forces_status), "UNK"),
+        "scenario_title": scene.map.focus_region,
+        "belligerents": belligerents,
+    }
+    try:
+        return load_prompt(f"image/{request.type}", **template_vars).strip()
+    except Exception:
+        style = _STYLE_KEYWORDS.get(request.type, "military simulation art, cinematic")
+        return (
+            f"{style}. Scene: {request.prompt_hint}. "
+            f"Theater: {scene.map.focus_region}. Time: {scene.sim_time}. "
+            f"Context: {scene.situation[:240]}"
+        )
 
 
 def attach_pending_image_status(scene: Scene) -> Scene:
@@ -210,8 +222,30 @@ def attach_pending_image_status(scene: Scene) -> Scene:
     )
 
 
+ALLOWED_IMAGE_SLOTS = frozenset({"hero", "inset", "thumbnail"})
+
+
+def validate_image_slot(slot: str) -> str:
+    """Reject path traversal or unknown slots."""
+    if not slot or slot != slot.strip():
+        raise ValueError("Invalid image slot")
+    if slot not in ALLOWED_IMAGE_SLOTS or "/" in slot or "\\" in slot or ".." in slot:
+        raise ValueError("Invalid image slot")
+    return slot
+
+
 def image_output_path(session_id: UUID, turn: int, slot: str) -> Path:
-    return GENERATED_ROOT / str(session_id) / f"{turn}_{slot}.png"
+    safe_slot = validate_image_slot(slot)
+    return GENERATED_ROOT / str(session_id) / f"{turn}_{safe_slot}.png"
+
+
+def resolve_image_path(session_id: UUID, turn: int, slot: str) -> Path:
+    """Return a resolved image path confined to the session directory."""
+    path = image_output_path(session_id, turn, slot).resolve()
+    session_root = (GENERATED_ROOT / str(session_id)).resolve()
+    if not path.is_relative_to(session_root):
+        raise ValueError("Invalid image slot")
+    return path
 
 
 def generate_scene_images(session_id: UUID, scene: Scene) -> None:
@@ -222,7 +256,8 @@ def generate_scene_images(session_id: UUID, scene: Scene) -> None:
     session_dir = GENERATED_ROOT / str(session_id)
     session_dir.mkdir(parents=True, exist_ok=True)
     adapter = create_image_adapter()
-    generated_count = _count_session_images(session_id)
+    generated_count = _count_billed_images(session_id)
+    newly_generated = 0
 
     for request in scene.visuals.image_requests:
         slot = request.slot
@@ -232,7 +267,7 @@ def generate_scene_images(session_id: UUID, scene: Scene) -> None:
             _set_image_status(session_id, scene.turn, slot, "ready")
             continue
 
-        if generated_count >= settings.image_max_per_session:
+        if generated_count >= get_resolved_image_config().max_per_session:
             _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
             logger.info(
                 "Image budget exceeded for session=%s turn=%s slot=%s",
@@ -252,8 +287,11 @@ def generate_scene_images(session_id: UUID, scene: Scene) -> None:
                 png_bytes = adapter.generate_image(prompt)
                 dest.write_bytes(png_bytes)
                 _register_cache(prompt, dest)
-                source = "mock" if settings.image_provider == "mock" else "generated"
+                source = "mock" if get_resolved_image_config().provider == "mock" else "generated"
                 generated_count += 1
+                _increment_billed_images(session_id)
+                if source == "generated":
+                    newly_generated += 1
 
             _set_image_status(session_id, scene.turn, slot, "ready")
             logger.info(
@@ -271,14 +309,24 @@ def generate_scene_images(session_id: UUID, scene: Scene) -> None:
                 scene.turn,
                 slot,
             )
-            _write_placeholder(dest)
+            _write_placeholder(dest, image_type=request.type)
             _set_image_status(session_id, scene.turn, slot, "failed")
+
+    if newly_generated:
+        record_images_generated(session_id, count=newly_generated)
 
 
 def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:
     """Return slot → status for a turn."""
     data = _load_status_file(session_id)
-    return dict(data.get(str(turn), {}))
+    status = dict(data.get(str(turn), {}))
+    session_dir = GENERATED_ROOT / str(session_id)
+    if session_dir.is_dir():
+        for path in session_dir.glob(f"{turn}_*.png"):
+            slot = path.stem.removeprefix(f"{turn}_")
+            if path.is_file():
+                status[slot] = "ready"
+    return status
 
 
 def get_session_image_status(session_id: UUID) -> dict[str, dict[str, str]]:
@@ -315,11 +363,20 @@ def _save_status_file(session_id: UUID, data: dict[str, dict[str, str]]) -> None
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def _count_session_images(session_id: UUID) -> int:
-    session_dir = GENERATED_ROOT / str(session_id)
-    if not session_dir.exists():
-        return 0
-    return len(list(session_dir.glob("*.png")))
+def _count_billed_images(session_id: UUID) -> int:
+    data = _load_status_file(session_id)
+    billed = data.get("_meta", {}).get("billed_generations")
+    if billed is not None:
+        return int(billed)
+    return 0
+
+
+def _increment_billed_images(session_id: UUID) -> None:
+    data = _load_status_file(session_id)
+    meta = dict(data.get("_meta", {}))
+    meta["billed_generations"] = int(meta.get("billed_generations", 0)) + 1
+    data["_meta"] = meta
+    _save_status_file(session_id, data)
 
 
 def _prompt_hash(prompt: str) -> str:
@@ -356,9 +413,20 @@ def _register_cache(prompt: str, image_path: Path) -> None:
     _save_prompt_cache(cache)
 
 
-def _write_placeholder(path: Path) -> None:
+_PLACEHOLDER_ACCENTS: dict[str, tuple[int, int, int]] = {
+    "map_brief": (72, 130, 180),
+    "combat_moment": (180, 60, 50),
+    "satellite": (56, 120, 90),
+    "nuclear": (140, 40, 55),
+    "newsroom": (200, 140, 40),
+    "mission_loading": (255, 122, 23),
+}
+
+
+def _write_placeholder(path: Path, *, image_type: str = "map_brief") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(_build_placeholder_png(256, 144))
+    accent = _PLACEHOLDER_ACCENTS.get(image_type, (255, 122, 23))
+    path.write_bytes(_build_placeholder_png(512, 288, accent=accent, label=image_type))
 
 
 def _parse_size(size: str) -> tuple[int, int]:
@@ -384,13 +452,32 @@ def _png_chunk(chunk_type: bytes, data: bytes) -> bytes:
     return chunk_len + chunk_type + data + chunk_crc
 
 
-def _build_placeholder_png(width: int, height: int) -> bytes:
+def _build_placeholder_png(
+    width: int,
+    height: int,
+    *,
+    accent: tuple[int, int, int] = (255, 122, 23),
+    label: str = "",
+) -> bytes:
     """Build a minimal valid PNG without external image libraries."""
     raw = b""
-    gray = 48
-    row = bytes([gray, gray, gray] * width)
-    for _ in range(height):
-        raw += b"\x00" + row
+    cx, cy = width // 2, height // 2
+    grid_r, grid_g, grid_b = 72, 82, 102
+    base_r, base_g, base_b = 18, 20, 24
+    accent_r, accent_g, accent_b = accent
+    for y in range(height):
+        row = bytearray()
+        for x in range(width):
+            if x % 32 == 0 or y % 32 == 0:
+                r, g, b = grid_r, grid_g, grid_b
+            elif abs(x - cx) < max(18, width // 16) and abs(y - cy) < max(18, height // 16):
+                r, g, b = accent_r, accent_g, accent_b
+            elif (x + y) % 64 == 0:
+                r, g, b = 56, 64, 78
+            else:
+                r, g, b = base_r, base_g, base_b
+            row.extend((r, g, b))
+        raw += b"\x00" + bytes(row)
 
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     idat = zlib.compress(raw, 9)

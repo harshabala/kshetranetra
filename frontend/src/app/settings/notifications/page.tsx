@@ -4,6 +4,11 @@ import { useCallback, useState } from "react";
 import PageWrapper from "@/components/PageWrapper";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useToasts } from "@/hooks/useToasts";
+import {
+  isWargameSoundEnabled,
+  setWargameSoundEnabled,
+} from "@/lib/wargame-preferences";
+import { playWargameCue } from "@/lib/wargame-sounds";
 
 type PermissionStatus = "granted" | "denied" | "default" | "unsupported";
 
@@ -38,6 +43,7 @@ export default function NotificationsSettingsPage() {
     usePushNotifications();
   const { success, error } = useToasts();
   const [busy, setBusy] = useState(false);
+  const [wargameSound, setWargameSound] = useState(() => isWargameSoundEnabled());
 
   const status = (isSupported ? permission : "unsupported") as PermissionStatus;
 
@@ -138,6 +144,45 @@ export default function NotificationsSettingsPage() {
             >
               <span
                 className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full transition-transform ${ isEnabled && isGranted ? "translate-x-5 bg-accent-breeze" : "translate-x-0 bg-body-mid" }`}
+              />
+            </button>
+          </label>
+        </div>
+
+        <div className="hud-panel rounded-sm p-6 space-y-4">
+          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
+            WARGAME AUDIO CUES
+          </h2>
+          <p className="text-sm text-ink/60">
+            Short tactical tones when turns resolve, escalation thresholds are crossed, or nuclear
+            brink is reached during play.
+          </p>
+          <label className="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div className="font-mono text-[11px] tracking-caption-mono-sm text-body uppercase">
+                Enable wargame sound cues
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={wargameSound}
+              onClick={() => {
+                const next = !wargameSound;
+                setWargameSound(next);
+                setWargameSoundEnabled(next);
+                if (next) playWargameCue('resolve');
+              }}
+              className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${
+                wargameSound
+                  ? 'border-accent-breeze/60 bg-accent-breeze/15'
+                  : 'border-white/15 bg-canvas-soft/40'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full transition-transform ${
+                  wargameSound ? 'translate-x-5 bg-accent-breeze' : 'translate-x-0 bg-body-mid'
+                }`}
               />
             </button>
           </label>

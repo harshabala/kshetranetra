@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.dependencies.auth import get_current_user
+from app.models.user import User
 from app.services.llm_catalog import catalog_payload, invalidate_catalog_cache, pick_best_available_model
 from app.services.llm_runtime_config import normalize_model_id
 from app.services.llm_health import invalidate_generation_cache, probe_llm_generation
@@ -13,6 +15,14 @@ from app.services.llm_runtime_config import (
     get_resolved_config,
     public_settings_payload,
     update_runtime_config,
+)
+from app.services.media_runtime_config import (
+    _RECOGNISED_IMAGE_PROVIDERS,
+    _RECOGNISED_VIDEO_PROVIDERS,
+    public_image_settings_payload,
+    public_video_settings_payload,
+    update_image_runtime_config,
+    update_video_runtime_config,
 )
 
 router = APIRouter(prefix="/settings", tags=["settings"])
@@ -44,6 +54,18 @@ class LLMSettingsUpdate(BaseModel):
     clear_primary: bool = False
     clear_secondary: bool = False
     base_url: str | None = None
+
+
+class ImageSettingsUpdate(BaseModel):
+    provider: str = Field(..., min_length=1)
+    api_key: str | None = None
+    clear_key: bool = False
+
+
+class VideoSettingsUpdate(BaseModel):
+    provider: str = Field(..., min_length=1)
+    api_key: str | None = None
+    clear_key: bool = False
 
 
 def check_provider_reachable(
@@ -157,10 +179,15 @@ def _build_status(*, run_generation_probe: bool = False) -> dict:
 
         generation_ok, generation_error = get_cached_generation_status()
 
+    # Local / agent providers are ready when reachable — no generation probe required.
+    _probe_optional_providers = {"ollama", "composer"}
     engine_ready = bool(
         reachable
         and has_key
-        and (generation_ok is True or (cfg.provider == "ollama" and reachable))
+        and (
+            generation_ok is True
+            or (cfg.provider in _probe_optional_providers and reachable)
+        )
     )
     return public_settings_payload(
         reachable=reachable,
@@ -177,7 +204,10 @@ def get_llm_settings():
 
 
 @router.put("/llm")
-def put_llm_settings(body: LLMSettingsUpdate):
+def put_llm_settings(
+    body: LLMSettingsUpdate,
+    _current_user: User = Depends(get_current_user),
+):
     if body.provider not in _RECOGNISED_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported provider: {body.provider}")
 
@@ -198,7 +228,10 @@ def put_llm_settings(body: LLMSettingsUpdate):
 
 
 @router.post("/llm/test")
-def test_llm_settings(scan_all: bool = False):
+def test_llm_settings(
+    scan_all: bool = False,
+    _current_user: User = Depends(get_current_user),
+):
     invalidate_generation_cache()
     if scan_all:
         invalidate_catalog_cache()
@@ -213,13 +246,55 @@ def get_llm_models(scan: bool = False):
 
 
 @router.post("/llm/models/scan")
-def scan_llm_models():
+def scan_llm_models(_current_user: User = Depends(get_current_user)):
     invalidate_catalog_cache()
     return catalog_payload(include_scan=True, scan_all=True, bypass_cache=True)
 
 
+@router.get("/image")
+def get_image_settings():
+    return public_image_settings_payload()
+
+
+@router.put("/image")
+def put_image_settings(
+    body: ImageSettingsUpdate,
+    _current_user: User = Depends(get_current_user),
+):
+    if body.provider not in _RECOGNISED_IMAGE_PROVIDERS:
+        raise HTTPException(status_code=400, detail=f"Unsupported image provider: {body.provider}")
+
+    update_image_runtime_config(
+        provider=body.provider,
+        api_key=body.api_key,
+        clear_key=body.clear_key,
+    )
+    return public_image_settings_payload()
+
+
+@router.get("/video")
+def get_video_settings():
+    return public_video_settings_payload()
+
+
+@router.put("/video")
+def put_video_settings(
+    body: VideoSettingsUpdate,
+    _current_user: User = Depends(get_current_user),
+):
+    if body.provider not in _RECOGNISED_VIDEO_PROVIDERS:
+        raise HTTPException(status_code=400, detail=f"Unsupported video provider: {body.provider}")
+
+    update_video_runtime_config(
+        provider=body.provider,
+        api_key=body.api_key,
+        clear_key=body.clear_key,
+    )
+    return public_video_settings_payload()
+
+
 @router.post("/llm/models/apply-recommended")
-def apply_recommended_llm_model():
+def apply_recommended_llm_model(_current_user: User = Depends(get_current_user)):
     """Switch to the best available model for the configured provider/key."""
     cfg = get_resolved_config()
     primary, _secondary = get_api_keys_for_provider(cfg.provider)

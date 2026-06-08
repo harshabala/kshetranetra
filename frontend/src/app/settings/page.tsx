@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import PageWrapper from "@/components/PageWrapper";
 import { useApiData } from "@/hooks/useApiData";
 
@@ -14,7 +15,21 @@ export default function SettingsPage() {
   return (
     <PageWrapper title="SYSTEM SETTINGS" subtitle="Global configuration — LLM provider and interface control" isDemoData={isDemoData} error={apiError}>
       <div className="space-y-8 pb-20">
-        
+        <div className="kn-card p-6">
+          <h2 className="font-mono text-caption-mono uppercase tracking-caption-mono text-ink mb-4">
+            OPERATIONS LOG
+          </h2>
+          <p className="text-body-sm text-body-mid mb-4">
+            SITREP trace of your actions, API calls, wargame orders, and errors — copy and share when debugging.
+          </p>
+          <Link
+            href="/settings/operations-log"
+            className="inline-flex items-center rounded-pill border border-accent-breeze/40 px-4 py-2 font-mono text-body-sm text-accent-breeze transition hover:bg-accent-breeze/10"
+          >
+            Open Operations Log
+          </Link>
+        </div>
+
         <div className="kn-card p-6">
           <h2 className="font-mono text-caption-mono uppercase tracking-caption-mono text-ink mb-4">
             APPEARANCE
@@ -29,16 +44,19 @@ export default function SettingsPage() {
 
         <div className="kn-card p-6">
           <h2 className="font-mono text-caption-mono uppercase tracking-caption-mono text-ink mb-4">
-            LLM ORCHESTRATION
+            SIMULATION ENGINE
           </h2>
-          
+          <p className="text-body-sm text-body-mid mb-4">
+            Configure the LLM game master, per-turn image art, and cinematic recap video providers.
+          </p>
+
           {loading && <div className="text-body-mid animate-pulse font-mono text-body-sm">Querying config registry…</div>}
           {error && <div className="text-hostile font-mono text-body-sm">Config access denied: {error}</div>}
-          
+
           {llmSettings && (
-            <div className="space-y-4 text-body-sm">
+            <div className="space-y-4 text-body-sm mb-4">
               <div className="flex justify-between border-b border-hairline pb-2">
-                <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">Provider</span>
+                <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">LLM provider</span>
                 <span className="text-ink">{llmSettings.provider}</span>
               </div>
               <div className="flex justify-between border-b border-hairline pb-2">
@@ -51,11 +69,15 @@ export default function SettingsPage() {
                   {llmSettings.api_key_set ? "Configured" : "Required"}
                 </span>
               </div>
-              <p className="text-body-mid text-caption-mono-sm mt-6 leading-relaxed">
-                Re-configure via environment variables: LLM_PROVIDER, LLM_MODEL, LLM_API_KEY
-              </p>
             </div>
           )}
+
+          <Link
+            href="/settings/simulation"
+            className="inline-flex items-center rounded-pill border border-accent-sunset/40 px-4 py-2 font-mono text-body-sm text-accent-sunset transition hover:bg-accent-sunset/10"
+          >
+            Open Simulation Engine
+          </Link>
         </div>
       </div>
     </PageWrapper>

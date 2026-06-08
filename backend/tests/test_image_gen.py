@@ -14,6 +14,7 @@ from app.services.image_gen import (
     generate_scene_images,
     get_turn_image_status,
     image_output_path,
+    validate_image_slot,
 )
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
@@ -43,6 +44,13 @@ def test_create_image_adapter_defaults_to_mock(monkeypatch):
     monkeypatch.setenv("IMAGE_PROVIDER", "mock")
     adapter = create_image_adapter()
     assert isinstance(adapter, MockImageProvider)
+
+
+def test_validate_image_slot_rejects_traversal():
+    with pytest.raises(ValueError):
+        validate_image_slot("../etc/passwd")
+    with pytest.raises(ValueError):
+        validate_image_slot("hero/extra")
 
 
 def test_expand_image_prompt_uses_template():
@@ -167,3 +175,13 @@ def test_wargame_image_endpoints(client_db: TestClient, db, auth_user):
     assert status_response.status_code == 200
     payload = status_response.json()
     assert payload["image_status"]["hero"] == "ready"
+
+
+def test_get_turn_image_status_reconciles_existing_files(isolated_generated_root):
+    session_id = uuid.uuid4()
+    session_dir = isolated_generated_root / str(session_id)
+    session_dir.mkdir(parents=True)
+    (session_dir / "1_hero.png").write_bytes(MockImageProvider().generate_image("hero"))
+
+    status = get_turn_image_status(session_id, 1)
+    assert status["hero"] == "ready"
