@@ -21,6 +21,7 @@ import {
   getLLMSettings,
 } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
+import { AuthManager } from '@/lib/auth';
 import { log } from '@/lib/logger';
 import type { ForceMovementUpdate, SimulationRunProfile, WSMessage, Run, ChatReply } from '@/lib/types';
 
@@ -84,16 +85,13 @@ function AuthGate({ devGuestMode, onGuest }: { devGuestMode: boolean; onGuest: (
         </div>
         {devGuestMode && (
           <Button type="button" variant="outline" onClick={onGuest} className="mt-4 text-accent-sunset">
-            Continue as guest (browse UI)
+            Continue as guest
           </Button>
         )}
         <p className="mt-6 font-mono text-caption-mono-sm text-body-mid">
-          JWT-protected. Tokens stored locally (XSS tradeoff noted in project docs).
+          Guest mode issues a local dev session. Configure your LLM key in Settings to launch live simulations.
         </p>
       </Card>
-      <p className="mt-6 text-body-sm text-body-mid">
-        The backend rejects unauthenticated WebSocket and chat/run creation.
-      </p>
     </div>
   );
 }
@@ -169,11 +167,15 @@ function PromptHero({
           <Card padding="md" className="mt-4 border-accent-sunset/30 bg-canvas-soft">
             <CardDescription className="text-accent-sunset">Guest mode</CardDescription>
             <p className="mt-1 text-body-sm text-body-mid">
-              You can explore the War Room UI and configure the LLM engine. Launching a live simulation still requires a real account once auth is fixed.
+              {isSimulationEngineReady
+                ? 'LLM engine is ready. You can launch live simulations from this session.'
+                : 'Configure a valid LLM API key in Settings before launching a live simulation.'}
             </p>
-            <Button variant="outline-sm" href="/settings/llm" className="mt-2 text-accent-sunset">
-              Open LLM settings
-            </Button>
+            {!isSimulationEngineReady && (
+              <Button variant="outline-sm" href="/settings/llm" className="mt-2 text-accent-sunset">
+                Open LLM settings
+              </Button>
+            )}
           </Card>
         )}
 
@@ -206,7 +208,7 @@ function PromptHero({
         Real-time • Forkable from chat • PDF / HTML replay export • Tactical map + analyst channel
         <br />
         <span className="text-accent-sunset/70 normal-case tracking-normal">
-          Requires valid LLM key (Claude/OpenAI recommended) in backend .env
+          Requires a valid LLM key — configure in Settings → Simulation Engine
         </span>
       </div>
     </div>
@@ -558,23 +560,24 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
       return;
     }
     if (!isAuthed) {
-      setError('Authentication required. Please sign in to launch live simulations.');
-      showToast('Login required for War Room operations.', 'error');
+      setError('Authentication required. Please sign in or continue as guest to launch live simulations.');
+      showToast('Sign in or continue as guest to use the War Room.', 'error');
       return;
     }
 
     if (isGuest) {
-      setError('Guest mode cannot launch live simulations yet. Configure the LLM engine, then sign in when auth is fixed.');
-      showToast('Guest mode is UI-only for launches. Use Settings → LLM to add your API key.', 'info', 5000);
-      return;
+      const guestReady = await AuthManager.ensureGuestBackendSession();
+      if (!guestReady) {
+        setError('Could not start guest session. Retry Continue as guest or sign in.');
+        showToast('Guest session failed — try again.', 'error');
+        return;
+      }
     }
 
     if (!isSimulationEngineReady) {
-      showToast(
-        'LLM key not configured — launch may fail at enrichment. Open Settings → LLM.',
-        'info',
-        5000,
-      );
+      setError('Simulation engine not configured. Add a valid LLM API key in Settings → Simulation Engine.');
+      showToast('Configure your LLM key in Settings before launching.', 'error', 5000);
+      return;
     }
 
     setIsCreating(true);
@@ -727,83 +730,93 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
 
   return (
     <div className="min-h-screen bg-canvas text-body">
-      <div className="sticky top-0 z-50 border-b border-hairline bg-canvas">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-4">
-            <div>
-              <Eyebrow className="text-accent-sunset">KshetraNetra // War room</Eyebrow>
-              <h2 className="font-sans text-display-xs font-normal tracking-display-sm text-ink">
-                Live geopolitical simulation
-              </h2>
-            </div>
-            {scenarioId && (
-              <div className="ml-4 rounded-pill border border-hairline bg-canvas-soft px-3 py-1 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
-                {sim.phase} • {effectiveRunId ? `Run ${effectiveRunId.slice(0, 6)}` : 'Pending run'}
+      <div className="sticky top-0 z-50 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
+        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <div className="min-w-0">
+                <Eyebrow className="text-accent-sunset">KshetraNetra // War room</Eyebrow>
+                <h2 className="font-sans text-display-xs font-normal tracking-display-sm text-ink truncate">
+                  Live geopolitical simulation
+                </h2>
               </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-4 text-right font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm">
-            <div className="text-body-mid">
-              {scenarioId ? `Scenario ${scenarioId.slice(0, 8)}` : 'Awaiting input'}
-            </div>
-            <div className={isConnected ? 'text-accent-breeze' : 'text-hostile'}>
-              {isConnected ? 'Secure link' : 'Link pending'}
+              {scenarioId && (
+                <div className="rounded-sm border border-hairline bg-canvas-soft px-3 py-1.5 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid shrink-0">
+                  {sim.phase} · {effectiveRunId ? `Run ${effectiveRunId.slice(0, 6)}` : 'Pending run'}
+                </div>
+              )}
             </div>
 
-            <Button
-              variant="outline-sm"
-              href="/settings/llm"
-              className="border-l border-hairline pl-3 text-accent-sunset/70 normal-case tracking-normal"
-              title="Configure LLM_PROVIDER + LLM_API_KEY in backend .env"
-            >
-              Sim engine: {isSimulationEngineReady ? 'Ready' : 'Key required'}
-            </Button>
-
-            {scenarioId && (
-              <div className="flex items-center gap-2 border-l border-hairline pl-4">
-                <Button
-                  variant="outline-sm"
-                  onClick={resetToPrompt}
-                  title="End session (Esc / ⌘R)"
-                >
-                  New scenario
-                </Button>
-                <Button
-                  variant="outline-sm"
-                  onClick={handleFork}
-                  className="text-accent-sunset"
-                  title="Clone current scenario as fork"
-                >
-                  Fork
-                </Button>
-                {effectiveRunId && (
-                  <>
-                    <Button
-                      variant="outline-sm"
-                      onClick={() => handleExport('pdf')}
-                      title="Download classified PDF report"
-                    >
-                      PDF
-                    </Button>
-                    <Button
-                      variant="outline-sm"
-                      onClick={() => handleExport('replay')}
-                      title="Download self-contained HTML replay"
-                    >
-                      HTML
-                    </Button>
-                  </>
-                )}
-                <Button
-                  variant="outline-sm"
-                  onClick={() => window.location.reload()}
-                  className="text-hostile border-hostile/30"
-                >
-                  Hard reset
-                </Button>
+            <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+              <Button variant="outline-sm" href="/play" className="shrink-0 text-accent-breeze">
+                Play wargame
+              </Button>
+              <div className="flex items-center gap-3 rounded-sm border border-hairline bg-canvas-soft px-3 py-2 font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm">
+                <span className="text-body-mid whitespace-nowrap">
+                  {scenarioId ? `Scenario ${scenarioId.slice(0, 8)}` : 'Awaiting input'}
+                </span>
+                <span className={`whitespace-nowrap ${isConnected ? 'text-accent-breeze' : 'text-hostile'}`}>
+                  {isConnected ? 'Secure link' : 'Link pending'}
+                </span>
               </div>
-            )}
+
+              <Button
+                variant="outline-sm"
+                href="/settings/llm"
+                className="shrink-0 normal-case tracking-normal"
+                title="Configure LLM API keys in Settings"
+              >
+                Sim engine: {isSimulationEngineReady ? 'Ready' : 'Not ready'}
+              </Button>
+
+              {scenarioId && (
+                <div className="flex flex-wrap items-center gap-2 rounded-sm border border-hairline bg-canvas-soft p-1.5">
+                  <Button
+                    variant="outline-sm"
+                    onClick={resetToPrompt}
+                    title="End session (Esc / ⌘R)"
+                    className="shrink-0"
+                  >
+                    New scenario
+                  </Button>
+                  <Button
+                    variant="outline-sm"
+                    onClick={handleFork}
+                    className="text-accent-sunset shrink-0"
+                    title="Clone current scenario as fork"
+                  >
+                    Fork
+                  </Button>
+                  {effectiveRunId && (
+                    <>
+                      <Button
+                        variant="outline-sm"
+                        onClick={() => handleExport('pdf')}
+                        title="Download classified PDF report"
+                        className="shrink-0"
+                      >
+                        PDF
+                      </Button>
+                      <Button
+                        variant="outline-sm"
+                        onClick={() => handleExport('replay')}
+                        title="Download self-contained HTML replay"
+                        className="shrink-0"
+                      >
+                        HTML
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    variant="outline-sm"
+                    onClick={() => window.location.reload()}
+                    className="text-hostile border-hostile/30 shrink-0"
+                  >
+                    Hard reset
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -828,7 +841,7 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
         <AuthGate
           devGuestMode={devGuestMode}
           onGuest={() => {
-            continueAsGuest();
+            void continueAsGuest();
           }}
         />
       )}

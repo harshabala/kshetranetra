@@ -224,6 +224,7 @@ const baseNavGroups: NavGroup[] = [
   {
     title: 'SIMULATE',
     links: [
+      { path: '/play', label: 'PLAY', icon: <IconWargames /> },
       { path: '/war-room', label: 'WAR ROOM', icon: <IconMap /> },
       { path: '/dashboard', label: 'DASHBOARD', icon: <IconDashboard /> },
       { path: '/scenarios', label: 'SCENARIOS', icon: <IconScenarios /> },
@@ -253,7 +254,7 @@ const baseNavGroups: NavGroup[] = [
   {
     title: 'SETTINGS',
     links: [
-      { path: '/settings/llm', label: 'LLM ENGINE', icon: <IconDoctrines /> },
+      { path: '/settings/llm', label: 'SIMULATION ENGINE', icon: <IconDoctrines /> },
       { path: '/settings/notifications', label: 'NOTIFICATIONS', icon: <IconNotifications /> },
     ],
   },

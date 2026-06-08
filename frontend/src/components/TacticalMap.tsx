@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ApiMapLayerData, CreateAnnotation, CreateDrawing, EventDetail, ForceMovementUpdate, MapAnnotation, MapDrawing, SimulationEvent } from "@/lib/types";
+import type { IntensityLevel, MapState } from "@/lib/wargame";
 import { 
   createAnnotation as createAnnotationApi, 
   deleteAnnotation as deleteAnnotationApi, 
@@ -34,7 +35,25 @@ interface Props {
   onStepSelect?: (step: number) => void;
   liveMode?: boolean;
   movementUpdates?: ForceMovementUpdate[];
+  /** Wargame scene map — fly-to focus_region and render intensity-coded highlights. */
+  wargameMap?: MapState | null;
+  /** Simplified map chrome for the turn-based game shell. */
+  wargameMode?: boolean;
 }
+
+const WARGAME_INTENSITY_COLORS: Record<IntensityLevel, string> = {
+  low: "#48afff",
+  medium: "#ffbf00",
+  high: "#ff4d6d",
+  critical: "#ff0000",
+};
+
+const WARGAME_INTENSITY_RADIUS: Record<IntensityLevel, number> = {
+  low: 6,
+  medium: 8,
+  high: 10,
+  critical: 13,
+};
 
 function movementBearingDegrees(from: { lat: number; lng: number }, to: { lat: number; lng: number }): number {
   const lat1 = (from.lat * Math.PI) / 180;
@@ -103,11 +122,14 @@ export default function TacticalMap({
   onStepSelect,
   liveMode = false,
   movementUpdates = [],
+  wargameMap = null,
+  wargameMode = false,
 }: Props) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<L.Map | null>(null);
   const baseMapLayerRef = useRef<L.TileLayer | null>(null);
   const apiLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const wargameLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const movementLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const movementLayersRef = useRef<Map<string, L.Layer[]>>(new Map());
   const annotateModeRef = useRef(false);
@@ -419,6 +441,7 @@ export default function TacticalMap({
 
       baseMapLayerRef.current = tileLayer;
       apiLayerGroupRef.current = L.layerGroup().addTo(map);
+      wargameLayerGroupRef.current = L.layerGroup().addTo(map);
       movementLayerGroupRef.current = L.layerGroup().addTo(map);
 
       mapInstance.current = map;
@@ -570,6 +593,7 @@ export default function TacticalMap({
       mapInstance.current?.remove();
       mapInstance.current = null;
       apiLayerGroupRef.current = null;
+      wargameLayerGroupRef.current = null;
       movementLayerGroupRef.current = null;
       movementLayersRef.current.clear();
       baseMapLayerRef.current = null;
@@ -653,13 +677,70 @@ export default function TacticalMap({
         }
       });
 
-      if (coordinates.length > 1) {
+      if (!wargameMap && coordinates.length > 1) {
         map.fitBounds(coordinates, { padding: [48, 48], maxZoom: 6 });
-      } else if (coordinates.length === 1) {
+      } else if (!wargameMap && coordinates.length === 1) {
         map.setView(coordinates[0], 6);
       }
     });
-  }, [filteredEvents]);
+  }, [filteredEvents, wargameMap]);
+
+  // Wargame highlights + fly-to focus region
+  useEffect(() => {
+    import("leaflet").then((L) => {
+      const layerGroup = wargameLayerGroupRef.current;
+      const map = mapInstance.current;
+      if (!layerGroup || !map) {
+        return;
+      }
+
+      layerGroup.clearLayers();
+
+      if (!wargameMap) {
+        return;
+      }
+
+      const coords = wargameMap.highlights
+        .filter((h) => Array.isArray(h.coords) && h.coords.length === 2)
+        .map((h) => [h.coords[0], h.coords[1]] as [number, number]);
+
+      wargameMap.highlights.forEach((highlight) => {
+        if (!highlight.coords || highlight.coords.length !== 2) {
+          return;
+        }
+
+        const intensity = (highlight.intensity || "medium") as IntensityLevel;
+        const color = WARGAME_INTENSITY_COLORS[intensity] || WARGAME_INTENSITY_COLORS.medium;
+        const radius = WARGAME_INTENSITY_RADIUS[intensity] || 8;
+
+        const marker = L.circleMarker([highlight.coords[0], highlight.coords[1]], {
+          radius,
+          fillColor: color,
+          fillOpacity: intensity === "critical" ? 0.95 : 0.82,
+          color,
+          weight: intensity === "critical" ? 2.4 : 1.6,
+          className: intensity === "critical" ? "wargame-highlight-critical" : undefined,
+        });
+
+        marker.bindTooltip(
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;font-family:'Space Mono',monospace;font-size:10px;max-width:220px;">
+            <strong style="color:${color};display:block;margin-bottom:4px;">${highlight.label || highlight.region}</strong>
+            <span style="color:#94a3b8;font-size:9px;text-transform:uppercase;">${highlight.region} · ${intensity}</span>
+            <p style="margin:6px 0 0;color:#cbd5e1;font-size:9px;line-height:1.4;">${highlight.why}</p>
+          </div>`,
+          { className: "hud-tooltip", direction: "top", sticky: true },
+        );
+
+        layerGroup.addLayer(marker);
+      });
+
+      if (coords.length > 1) {
+        map.flyToBounds(coords, { padding: [56, 56], maxZoom: 7, duration: 1.2 });
+      } else if (coords.length === 1) {
+        map.flyTo(coords[0], 7, { duration: 1.2 });
+      }
+    });
+  }, [wargameMap]);
 
   // Render API map layers (force positions, supply lines, air defense zones)
   useEffect(() => {
@@ -902,6 +983,18 @@ export default function TacticalMap({
         <div className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-gradient-to-r from-transparent via-kn-info/20 to-transparent" />
       </div>
 
+      {wargameMode && wargameMap ? (
+        <div className="pointer-events-none absolute left-4 top-4 border border-hairline bg-[rgba(6,10,22,0.82)] px-3 py-2 backdrop-blur-md">
+          <p className="font-mono text-[8px] tracking-caption-mono-sm text-kn-info uppercase">Theater focus</p>
+          <p className="mt-1 font-mono text-[10px] text-ink">{wargameMap.focus_region}</p>
+          <p className="mt-1 font-mono text-[8px] text-body-mid">
+            {wargameMap.highlights.length} highlight{wargameMap.highlights.length === 1 ? '' : 's'}
+          </p>
+        </div>
+      ) : null}
+
+      {!wargameMode ? (
+      <>
       <div className="pointer-events-auto absolute left-5 top-5 w-[min(92vw,24rem)] border border-hairline bg-[rgba(6,10,22,0.78)] px-4 py-4 backdrop-blur-md">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -1123,6 +1216,8 @@ export default function TacticalMap({
           {baseView === "terraink" ? "TERRAINK.APP (ON)" : "TERRAINK.APP (OFF)"}
         </button>
       </div>
+      </>
+      ) : null}
 
       {/* Heatmap Overlay */}
       {heatmapEnabled && (
@@ -1142,6 +1237,7 @@ export default function TacticalMap({
         />
       )}
 
+      {!wargameMode ? (
       <div className="pointer-events-none absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
         <div className="border border-hairline bg-[rgba(6,10,22,0.74)] px-4 py-3 backdrop-blur-md">
           <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">LATEST EVENT</p>
@@ -1156,8 +1252,9 @@ export default function TacticalMap({
           </div>
         </div>
       </div>
+      ) : null}
 
-      {events.length > 0 && visibleEventCount === 0 ? (
+      {!wargameMode && events.length > 0 && visibleEventCount === 0 ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="border border-kn-warning/20 bg-[rgba(6,10,22,0.84)] px-5 py-4 text-center backdrop-blur-md">
             <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning">NO MATCHING EVENTS</p>
