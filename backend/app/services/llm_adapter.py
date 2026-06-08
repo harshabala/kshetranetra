@@ -6,6 +6,29 @@ import litellm
 
 logger = logging.getLogger(__name__)
 
+LLM_USAGE_KEY = "_llm_usage"
+
+
+def _extract_usage_tokens(response: object) -> int | None:
+    """Return total tokens from a litellm completion response when available."""
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return None
+    total = getattr(usage, "total_tokens", None)
+    if total is not None:
+        return int(total)
+    prompt = getattr(usage, "prompt_tokens", None) or 0
+    completion = getattr(usage, "completion_tokens", None) or 0
+    if prompt or completion:
+        return int(prompt) + int(completion)
+    return None
+
+
+def _attach_usage_metadata(result: dict, total_tokens: int | None) -> dict:
+    if total_tokens is None:
+        return result
+    return {**result, LLM_USAGE_KEY: {"total_tokens": total_tokens}}
+
 
 def _is_quota_or_rate_limit_error(exc: Exception) -> bool:
     status_code = getattr(exc, "status_code", None)
@@ -160,6 +183,7 @@ class LLMAdapter:
             **self._completion_kwargs(max_tokens=max_tokens, json_mode=json_mode),
         )
         content = response.choices[0].message.content
+        total_tokens = _extract_usage_tokens(response)
         try:
             result = json.loads(content)
         except json.JSONDecodeError as e:
@@ -174,9 +198,9 @@ class LLMAdapter:
         duration_ms = int((time.monotonic() - started) * 1000)
         logger.info(
             "LLM complete request succeeded",
-            extra={**log_extra, "duration_ms": duration_ms},
+            extra={**log_extra, "duration_ms": duration_ms, "total_tokens": total_tokens},
         )
-        return result
+        return _attach_usage_metadata(result, total_tokens)
 
     def complete(
         self,

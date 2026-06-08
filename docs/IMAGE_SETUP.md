@@ -48,6 +48,10 @@ Uses the OpenAI Images API (`gpt-image-1`). Costs apply per image.
 
 Turn responses include `visuals.image_status` with each slot marked `pending` immediately; background jobs flip slots to `ready` when files exist.
 
+## Background jobs
+
+Image generation uses FastAPI `BackgroundTasks` (in-process, single-worker). Jobs are lost on server restart. For production, migrate to a durable queue (Celery/RQ). **Turn resolution is never blocked** — the API returns the scene immediately while images generate asynchronously.
+
 ## Frontend
 
 `SceneImagery.tsx` polls image status and fetches authenticated image blobs for display in `WargameShell`.

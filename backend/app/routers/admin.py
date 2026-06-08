@@ -17,10 +17,12 @@ from app.models.annotation import MapAnnotation
 from app.models.chat import ChatMessage, UserNote
 from app.models.ingestion import DataIngestionLog
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
+from app.models.game_session import GameSession
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
 from app.services.enrichment_scheduler import VALID_SOURCES, run_refresh
+from app.services.wargame_telemetry import list_recent_session_telemetry
 from fastapi import Response
 from uuid import UUID
 
@@ -52,6 +54,33 @@ class BulkDeleteScenarios(BaseModel):
 
 class RecentLogsResponse(BaseModel):
     lines: list[str]
+
+
+class WargameTelemetryEntry(BaseModel):
+    session_id: str
+    event: str | None = None
+    turn: int | None = None
+    timestamp: str
+    llm_calls: int = 0
+    estimated_llm_tokens: int = 0
+    actual_llm_tokens: int | None = None
+    images_generated: int = 0
+    videos_generated: int = 0
+    llm_usd: float = 0.0
+    image_usd: float = 0.0
+    video_usd: float = 0.0
+    estimated_usd: float = 0.0
+    last_event: str | None = None
+    last_turn: int | None = None
+    player_side: str | None = None
+    status: str | None = None
+    title: str | None = None
+    user_email: str | None = None
+
+
+class WargameTelemetryResponse(BaseModel):
+    sessions: list[WargameTelemetryEntry]
+    total_estimated_usd: float
 
 
 def _run_refresh_in_background(source: str | None) -> None:
@@ -97,6 +126,69 @@ def get_recent_admin_logs(
 ):
     """Return recent application log lines from the in-memory ring buffer."""
     return RecentLogsResponse(lines=get_recent_logs())
+
+
+@router.get("/wargame-telemetry", response_model=WargameTelemetryResponse)
+def get_wargame_telemetry(
+    limit: int = 50,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_admin_user),
+):
+    """Return recent per-session LLM/image/video cost telemetry."""
+    records = list_recent_session_telemetry(limit=max(1, min(limit, 200)))
+    session_ids: list[UUID] = []
+    for record in records:
+        try:
+            session_ids.append(UUID(str(record["session_id"])))
+        except (TypeError, ValueError):
+            continue
+
+    sessions_by_id: dict[UUID, GameSession] = {}
+    users_by_id: dict[UUID, User] = {}
+    if session_ids:
+        rows = db.query(GameSession).filter(GameSession.id.in_(session_ids)).all()
+        sessions_by_id = {row.id: row for row in rows}
+        user_ids = {row.user_id for row in rows}
+        if user_ids:
+            users = db.query(User).filter(User.id.in_(user_ids)).all()
+            users_by_id = {row.id: row for row in users}
+
+    entries: list[WargameTelemetryEntry] = []
+    for record in records:
+        session_id_raw = record.get("session_id")
+        try:
+            session_uuid = UUID(str(session_id_raw))
+        except (TypeError, ValueError):
+            session_uuid = None
+
+        session = sessions_by_id.get(session_uuid) if session_uuid else None
+        user = users_by_id.get(session.user_id) if session else None
+        entries.append(
+            WargameTelemetryEntry(
+                session_id=str(session_id_raw),
+                event=record.get("event"),
+                turn=record.get("turn"),
+                timestamp=record.get("timestamp", ""),
+                llm_calls=int(record.get("llm_calls", 0)),
+                estimated_llm_tokens=int(record.get("estimated_llm_tokens", 0)),
+                actual_llm_tokens=record.get("actual_llm_tokens"),
+                images_generated=int(record.get("images_generated", 0)),
+                videos_generated=int(record.get("videos_generated", 0)),
+                llm_usd=float(record.get("llm_usd", 0.0)),
+                image_usd=float(record.get("image_usd", 0.0)),
+                video_usd=float(record.get("video_usd", 0.0)),
+                estimated_usd=float(record.get("estimated_usd", 0.0)),
+                last_event=record.get("last_event"),
+                last_turn=record.get("last_turn"),
+                player_side=session.player_side if session else None,
+                status=session.status if session else None,
+                title=session.title if session else None,
+                user_email=user.email if user else None,
+            )
+        )
+
+    total_usd = round(sum(entry.estimated_usd for entry in entries), 4)
+    return WargameTelemetryResponse(sessions=entries, total_estimated_usd=total_usd)
 
 
 @router.get("/ingestion-status", response_model=list[IngestionLogEntry])

@@ -12,7 +12,7 @@ from app.models.game_session import GameSession, GameTurn
 from app.prompts import load_prompt
 from app.schemas.wargame import Choice, GameStateSnapshot, MapHighlight, Scene
 from app.services.image_gen import attach_pending_image_status
-from app.services.llm_adapter import create_llm_adapter
+from app.services.llm_adapter import LLM_USAGE_KEY, create_llm_adapter
 from app.services.wargame_context import (
     build_geography_context,
     build_wargame_context,
@@ -33,6 +33,18 @@ from app.services.wargame_mechanics import (
     process_player_decision,
 )
 from app.services.wargame_telemetry import append_session_telemetry, record_llm_calls
+
+
+def _strip_llm_usage(raw: Any) -> tuple[Any, int | None]:
+    """Remove adapter usage metadata before scene validation."""
+    if not isinstance(raw, dict):
+        return raw, None
+    usage = raw.get(LLM_USAGE_KEY)
+    if not isinstance(usage, dict):
+        return raw, None
+    tokens = usage.get("total_tokens")
+    cleaned = {key: value for key, value in raw.items() if key != LLM_USAGE_KEY}
+    return cleaned, int(tokens) if tokens is not None else None
 
 
 class WargameMaster:
@@ -83,14 +95,14 @@ class WargameMaster:
             world_context=world_context,
         )
 
-        scene, llm_calls = self._call_llm_with_validation(
+        scene, llm_calls, llm_tokens = self._call_llm_with_validation(
             system_prompt,
             user_prompt,
             expected_turn=1,
             scenario_config=scenario_config,
             world_state=world_state,
         )
-        record_llm_calls(session.id, calls=llm_calls)
+        record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         resolved_state = init_session_state(
             scene,
             scenario_config=scenario_config,
@@ -200,14 +212,14 @@ class WargameMaster:
             world_context=world_context,
         )
 
-        scene, llm_calls = self._call_llm_with_validation(
+        scene, llm_calls, llm_tokens = self._call_llm_with_validation(
             system_prompt,
             user_prompt,
             expected_turn=next_turn_number,
             scenario_config=scenario_config,
             world_state=resolved_state.world_state,
         )
-        record_llm_calls(session.id, calls=llm_calls)
+        record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         scene = apply_post_llm_mechanics(scene, resolved_state)
         scene, new_resolved_state, _mad = process_player_decision(
             db,
@@ -284,10 +296,11 @@ class WargameMaster:
         expected_turn: int,
         scenario_config: dict,
         world_state: dict,
-    ) -> tuple[Scene, int]:
+    ) -> tuple[Scene, int, int | None]:
         last_error: Exception | None = None
         prompt = user_prompt
         llm_calls = 0
+        llm_tokens: int | None = None
 
         for attempt in range(2):
             try:
@@ -296,7 +309,10 @@ class WargameMaster:
                     system_prompt=system_prompt,
                 )
                 llm_calls += 1
-                scene = self._validate_scene(raw, expected_turn=expected_turn)
+                cleaned, call_tokens = _strip_llm_usage(raw)
+                if call_tokens is not None:
+                    llm_tokens = (llm_tokens or 0) + call_tokens
+                scene = self._validate_scene(cleaned, expected_turn=expected_turn)
                 return (
                     self._enrich_scene(
                         scene,
@@ -304,6 +320,7 @@ class WargameMaster:
                         world_state=world_state,
                     ),
                     llm_calls,
+                    llm_tokens,
                 )
             except (ValidationError, ValueError, TypeError) as exc:
                 llm_calls += 1

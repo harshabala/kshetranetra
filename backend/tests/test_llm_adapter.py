@@ -12,9 +12,20 @@ def test_adapter_complete_returns_structured_output():
     mock_response_content = json.dumps({"countries": [{"iso_code": "IND", "name": "India"}]})
 
     with patch("app.services.llm_adapter.litellm.completion") as mock_completion:
-        mock_completion.return_value.choices = [
-            type("Choice", (), {"message": type("Msg", (), {"content": mock_response_content})()})()
-        ]
+        mock_completion.return_value = type(
+            "Response",
+            (),
+            {
+                "choices": [
+                    type(
+                        "Choice",
+                        (),
+                        {"message": type("Msg", (), {"content": mock_response_content})()},
+                    )()
+                ],
+                "usage": type("Usage", (), {"total_tokens": 842})(),
+            },
+        )()
 
         adapter = LLMAdapter(provider="ollama", model="llama3.1")
         result = adapter.complete(
@@ -22,6 +33,7 @@ def test_adapter_complete_returns_structured_output():
         )
         assert "countries" in result
         assert result["countries"][0]["iso_code"] == "IND"
+        assert result["_llm_usage"]["total_tokens"] == 842
 
 
 def test_adapter_retries_on_malformed_output():
