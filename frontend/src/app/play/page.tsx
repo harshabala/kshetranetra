@@ -1,15 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import WargameHub from '@/components/wargame/WargameHub';
 import WargameShell from '@/components/wargame/WargameShell';
+import WargameFirstRunWizard from '@/components/wargame/WargameFirstRunWizard';
 import { useAuth } from '@/hooks/useAuth';
 import { useWargame } from '@/hooks/useWargame';
 import { AuthManager } from '@/lib/auth';
 import { opsLog } from '@/lib/ops-log';
 
-export default function PlayPage() {
+function PlayPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const resumeSessionId = searchParams.get('session');
@@ -129,6 +130,14 @@ export default function PlayPage() {
     setTutorialMode(false);
   }, [reset]);
 
+  const handleStartErrantMissile = useCallback(() => {
+    void handleStart({
+      presetId: 'errant-missile',
+      playerSide: 'IND',
+      tutorial: true,
+    });
+  }, [handleStart]);
+
   if (inGame) {
     return (
       <WargameShell
@@ -140,10 +149,30 @@ export default function PlayPage() {
   }
 
   return (
-    <WargameHub
-      onStart={handleStart}
-      starting={localStarting || phase === 'starting'}
-      error={error}
-    />
+    <>
+      <WargameFirstRunWizard
+        onStartErrantMissile={handleStartErrantMissile}
+        starting={localStarting || phase === 'starting'}
+      />
+      <WargameHub
+        onStart={handleStart}
+        starting={localStarting || phase === 'starting'}
+        error={error}
+      />
+    </>
+  );
+}
+
+export default function PlayPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center font-mono text-body-sm text-body-mid">
+          Loading play…
+        </div>
+      }
+    >
+      <PlayPageContent />
+    </Suspense>
   );
 }

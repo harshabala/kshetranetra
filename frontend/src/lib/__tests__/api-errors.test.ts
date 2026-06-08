@@ -1,4 +1,10 @@
-import { ApiError, classifyHttpError, formatApiError, isApiError } from '@/lib/api-errors';
+import {
+  ApiError,
+  classifyHttpError,
+  classifyWargameError,
+  formatApiError,
+  isApiError,
+} from '@/lib/api-errors';
 
 describe('api-errors', () => {
   it('classifies HTTP status codes', () => {
@@ -19,5 +25,12 @@ describe('api-errors', () => {
   it('isApiError type guard', () => {
     expect(isApiError(new ApiError('x', 'UNKNOWN', 0))).toBe(true);
     expect(isApiError(new Error('x'))).toBe(false);
+  });
+
+  it('classifies rate limits and invalid scenes', () => {
+    expect(classifyHttpError(429).code).toBe('RATE_LIMITED');
+    expect(classifyHttpError(502, 'Scene validation failed').code).toBe('INVALID_SCENE');
+    expect(classifyWargameError('Sign in required').code).toBe('AUTH_REQUIRED');
+    expect(classifyWargameError('rate limit exceeded').code).toBe('RATE_LIMITED');
   });
 });

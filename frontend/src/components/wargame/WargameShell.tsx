@@ -12,6 +12,8 @@ import {
   useTabMotion,
   motionDataAttr,
 } from '@/hooks/useWargameMotion';
+import { useResolveOverlay } from '@/hooks/useResolveOverlay';
+import WargameErrorBanner from '@/components/wargame/WargameErrorBanner';
 import type { useWargame } from '@/hooks/useWargame';
 import AfterActionReport from '@/components/wargame/AfterActionReport';
 import CampaignObjectives from '@/components/wargame/CampaignObjectives';
@@ -83,6 +85,7 @@ export default function WargameShell({
   const scene = currentScene;
   const playerSide = session?.player_side || '';
   const isResolving = phase === 'resolving';
+  const resolveOverlay = useResolveOverlay(isResolving, statusMessage);
   const isBriefing = phase === 'mission_briefing' && !!briefingScene;
   const isComplete = phase === 'complete' && !!scene?.outcome;
   const showTheater =
@@ -214,13 +217,13 @@ export default function WargameShell({
         <div className="hud-panel wargame-modal-panel mx-auto max-w-md border border-accent-sunset/40 px-8 py-7 text-center">
           <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-2 border-accent-sunset border-t-transparent" />
           <p className="font-mono text-[12px] uppercase tracking-caption-mono-sm text-accent-sunset">
-            Executing orders
+            {resolveOverlay.phaseLabel}
           </p>
-          <p className="mt-3 font-mono text-[11px] text-ink">
-            {statusMessage || 'Game master adjudicating theater reactions…'}
-          </p>
-          <p className="mt-2 text-[10px] hud-text-readable">
-            Resolving enemy moves, escalation, and force posture
+          <p className="mt-3 font-mono text-[12px] text-ink">{resolveOverlay.detail}</p>
+          <p className="mt-2 text-[12px] hud-text-readable">
+            {resolveOverlay.etaLabel
+              ? `Estimated wait: ${resolveOverlay.etaLabel}`
+              : 'First turn — timing your engine for future estimates'}
           </p>
         </div>
       </WargameMotionOverlay>
@@ -282,12 +285,14 @@ export default function WargameShell({
           </header>
 
           <div className="mx-auto max-w-[1800px] space-y-4 px-3 py-4 sm:px-4">
-            <WargameAnimatedBanner
-              visible={!!error}
-              className="rounded-sm border border-hostile/30 bg-canvas-soft p-3 font-mono text-body-sm text-hostile"
-            >
-              {error}
-            </WargameAnimatedBanner>
+            {error ? (
+              <WargameAnimatedBanner
+                visible
+                className="rounded-sm border border-hostile/30 bg-canvas-soft p-3"
+              >
+                <WargameErrorBanner error={error} />
+              </WargameAnimatedBanner>
+            ) : null}
 
             <WargameAnimatedBanner
               visible={!error && !!statusMessage && !isResolving}
@@ -318,10 +323,8 @@ export default function WargameShell({
               />
             ) : null}
 
-            <DomainPanels scene={scene!} playerSide={playerSide} />
-
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-              <div className="flex min-h-[280px] flex-col gap-4 sm:min-h-[360px]">
+              <div className="order-2 flex min-h-[280px] flex-col gap-4 sm:min-h-[360px] xl:order-1">
                 <section
                   id="wargame-map"
                   data-tutorial="map"
@@ -338,6 +341,29 @@ export default function WargameShell({
                       highlightPulseKey={mapPulseKey}
                     />
                   </div>
+                  {scene!.map.highlights.length > 0 ? (
+                    <nav
+                      aria-label="Map highlights list"
+                      className="border-t border-hairline px-4 py-3 md:hidden"
+                    >
+                      <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
+                        Theater highlights
+                      </p>
+                      <ul className="mt-2 space-y-1.5">
+                        {scene!.map.highlights.map((h) => (
+                          <li
+                            key={`${h.label}-${h.coords?.join(',') ?? ''}`}
+                            className="font-mono text-[12px] text-ink"
+                          >
+                            <span className="text-accent-breeze">{h.label}</span>
+                            {h.why ? (
+                              <span className="ml-2 hud-text-readable">{h.why}</span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                  ) : null}
                 </section>
 
                 <div className="hidden md:block">
@@ -348,7 +374,18 @@ export default function WargameShell({
                 </div>
               </div>
 
-              <div className="flex flex-col gap-4">
+              <div className="order-1 flex flex-col gap-4 xl:order-2">
+                <div id="wargame-decisions" data-tutorial="decisions">
+                  <DecisionDeck
+                    choices={scene!.choices}
+                    allowFreetext={scene!.allow_freetext}
+                    disabled={decisionsDisabled}
+                    resolving={isResolving}
+                    onSelectChoice={handleChoice}
+                    onSubmitFreetext={handleFreetext}
+                  />
+                </div>
+
                 <CampaignObjectives
                   scene={scene!}
                   playerSide={playerSide}
@@ -360,17 +397,6 @@ export default function WargameShell({
                   currentTurn={scene!.turn}
                   met={resolvedState?.hidden_objective_met}
                 />
-
-                <div id="wargame-decisions" data-tutorial="decisions">
-                  <DecisionDeck
-                    choices={scene!.choices}
-                    allowFreetext={scene!.allow_freetext}
-                    disabled={decisionsDisabled}
-                    resolving={isResolving}
-                    onSelectChoice={handleChoice}
-                    onSubmitFreetext={handleFreetext}
-                  />
-                </div>
 
                 <div className="hud-panel overflow-hidden">
                   <div
@@ -433,6 +459,8 @@ export default function WargameShell({
                 </div>
               </div>
             </div>
+
+            <DomainPanels scene={scene!} playerSide={playerSide} />
 
             {isComplete && scene!.outcome ? (
               <div className="wargame-aar-enter" data-motion={aarMotion}>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import PageWrapper from '@/components/PageWrapper';
 import LLMSettingsPanel from '@/components/settings/LLMSettingsPanel';
@@ -19,7 +19,7 @@ function isTabId(value: string | null): value is TabId {
   return TABS.some((tab) => tab.id === value);
 }
 
-export default function SimulationSettingsPage() {
+function SimulationSettingsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const tabParam = searchParams.get('tab');
@@ -67,5 +67,19 @@ export default function SimulationSettingsPage() {
         {activeTab === 'video' && <VideoSettingsPanel />}
       </div>
     </PageWrapper>
+  );
+}
+
+export default function SimulationSettingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <PageWrapper title="Simulation Engine" subtitle="Loading settings…">
+          <div className="font-mono text-body-sm text-body-mid">Loading…</div>
+        </PageWrapper>
+      }
+    >
+      <SimulationSettingsContent />
+    </Suspense>
   );
 }

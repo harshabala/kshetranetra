@@ -23,8 +23,9 @@ describe('GlobalSidebar', () => {
     render(<GlobalSidebar currentPath="/play" />);
     expect(screen.getByText('COMMAND')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'PLAY' })).toHaveAttribute('href', '/play');
-    expect(screen.getByRole('link', { name: 'CODEX' })).toHaveAttribute('href', '/codex');
+    expect(screen.getByRole('link', { name: 'CODEX' })).toHaveAttribute('href', '/codex?from=play');
     expect(screen.getByRole('link', { name: 'MY WARS' })).toHaveAttribute('href', '/my-wars');
     expect(screen.getByRole('link', { name: 'SETTINGS' })).toHaveAttribute('href', '/settings');
+    expect(screen.getByText('Turn-based wargame')).toBeInTheDocument();
   });
 });

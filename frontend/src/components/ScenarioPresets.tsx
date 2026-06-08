@@ -79,6 +79,11 @@ export default function ScenarioPresets({
             <p className="mt-1.5 text-[10px] font-mono tracking-caption-mono-sm text-body-mid">
               {preset.subtitle}
             </p>
+            {preset.hook ? (
+              <p className="mt-2 text-[11px] leading-snug text-body-mid hud-text-readable">
+                {preset.hook}
+              </p>
+            ) : null}
 
             <div className="mt-3 flex flex-wrap gap-1.5">
               {preset.tags.map((tag) => (

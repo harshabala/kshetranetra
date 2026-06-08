@@ -17,7 +17,23 @@ function WarRoomContent() {
   const searchParams = useSearchParams();
   const initialPrompt = searchParams.get('prompt') || searchParams.get('initialPrompt') || '';
 
-  return <LiveSimulationWorkspace initialPrompt={initialPrompt} />;
+  return (
+    <div className="min-h-screen bg-canvas">
+      <div className="border-b border-hairline bg-canvas-soft px-4 py-3 text-center">
+        <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">
+          Advanced / legacy simulation
+        </p>
+        <p className="mt-1 font-sans text-body-sm text-body-mid">
+          New commanders should start at{' '}
+          <a href="/play" className="text-accent-breeze underline">
+            Play
+          </a>{' '}
+          — the turn-based wargame is the primary product.
+        </p>
+      </div>
+      <LiveSimulationWorkspace initialPrompt={initialPrompt} />
+    </div>
+  );
 }
 
 export default function WarRoomPage() {

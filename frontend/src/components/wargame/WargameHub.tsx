@@ -16,6 +16,8 @@ import { GRADE_STYLES, getLifetimeSummary, loadCommanderStats } from '@/lib/comm
 import { countryLabel } from '@/lib/wargame-ui';
 import { isWargameTutorialDone } from '@/lib/wargame-tutorial';
 import { useTabMotion, motionDataAttr } from '@/hooks/useWargameMotion';
+import { formatResolveEta, getResolveP50Ms } from '@/lib/wargame-resolve-timing';
+import WargameErrorBanner from '@/components/wargame/WargameErrorBanner';
 
 interface WargameHubProps {
   onStart: (options: {
@@ -29,10 +31,13 @@ interface WargameHubProps {
 }
 
 function toScenarioPreset(preset: WargamePresetSummary): ScenarioPreset {
+  const hook =
+    preset.briefing.length > 140 ? `${preset.briefing.slice(0, 137)}…` : preset.briefing;
   return {
     id: preset.id,
     title: preset.title,
     subtitle: preset.subtitle,
+    hook,
     prompt: preset.prompt,
     region: {
       lat: preset.region.lat ?? 20,
@@ -77,10 +82,12 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
   const [engineStatus, setEngineStatus] = useState<string | null>(null);
   const [engineWarning, setEngineWarning] = useState<string | null>(null);
   const [careerSummary, setCareerSummary] = useState(() => getLifetimeSummary(loadCommanderStats()));
+  const [resolveEta, setResolveEta] = useState<string | null>(null);
 
   useEffect(() => {
     setTutorialDone(isWargameTutorialDone());
     setCareerSummary(getLifetimeSummary(loadCommanderStats()));
+    setResolveEta(formatResolveEta(getResolveP50Ms()));
   }, []);
 
   useEffect(() => {
@@ -202,6 +209,30 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
           subtitleClassName="font-sans text-body-lg text-body-mid mt-4 max-w-2xl mx-auto"
         />
       </div>
+
+      <Card padding="md" className="mt-8 border-accent-sunset/25 bg-canvas-soft">
+        <Eyebrow className="text-accent-sunset">New here?</Eyebrow>
+        <p className="mt-2 text-body-sm text-body-mid">
+          Command one nation through a crisis — one decision per turn, live escalation on the map,
+          after-action report at the end. Takes about 60 seconds to learn.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Button
+            variant="outline-sm"
+            type="button"
+            onClick={handleStartTutorial}
+            disabled={!engineReady || starting}
+            className="border-accent-sunset/40 text-accent-sunset"
+          >
+            Start tutorial (Errant Missile)
+          </Button>
+          {resolveEta ? (
+            <span className="font-mono text-[11px] hud-text-readable">
+              Typical turn resolve: {resolveEta}
+            </span>
+          ) : null}
+        </div>
+      </Card>
 
       {careerSummary.warsPlayed > 0 ? (
         <Card padding="md" className="mt-8 border-accent-breeze/25 bg-canvas-soft">
@@ -326,8 +357,8 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
         ) : null}
 
         {error ? (
-          <div className="mt-4 rounded-sm border border-hostile/30 bg-canvas-soft p-3 font-mono text-body-sm text-hostile">
-            {error}
+          <div className="mt-4">
+            <WargameErrorBanner error={error} />
           </div>
         ) : null}
 

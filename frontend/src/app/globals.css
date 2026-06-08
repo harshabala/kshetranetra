@@ -211,6 +211,7 @@ textarea {
 
 .hud-text-readable {
   color: var(--kn-text-secondary);
+  font-size: max(12px, 0.75rem);
 }
 
 .hud-focus-ring:focus-visible {

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useMemo, useState } from 'react';
 import PageWrapper from '@/components/PageWrapper';
 import { Eyebrow } from '@/components/ui';
 import {
@@ -12,6 +13,24 @@ import {
   groupCodexEntries,
   searchCodexEntries,
 } from '@/lib/codex-catalog';
+
+function CodexFromPlayBanner() {
+  const searchParams = useSearchParams();
+  if (searchParams.get('from') !== 'play') return null;
+  return (
+    <div className="rounded-sm border border-accent-breeze/30 bg-accent-breeze/5 px-4 py-3">
+      <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze">
+        Intel reference (optional)
+      </p>
+      <p className="mt-1 text-body-sm text-body-mid">
+        Codex articles support your wargame — they are not required to play.{' '}
+        <Link href="/play" className="text-accent-sunset underline">
+          Return to Play
+        </Link>
+      </p>
+    </div>
+  );
+}
 
 export default function CodexPage() {
   const [query, setQuery] = useState('');
@@ -24,6 +43,9 @@ export default function CodexPage() {
       subtitle="Searchable reference library — forces, nuclear, cyber, domains, diplomacy, and history."
     >
       <div className="mb-8 space-y-4">
+        <Suspense fallback={null}>
+          <CodexFromPlayBanner />
+        </Suspense>
         <Eyebrow>Reference library</Eyebrow>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="max-w-2xl font-sans text-body-md text-body-mid">

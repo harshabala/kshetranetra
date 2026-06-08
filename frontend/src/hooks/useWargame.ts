@@ -9,6 +9,7 @@ import {
 } from '@/lib/api';
 import { AuthManager } from '@/lib/auth';
 import { formatApiError, isApiError } from '@/lib/api-errors';
+import { recordResolveDurationMs } from '@/lib/wargame-resolve-timing';
 import { opsLog } from '@/lib/ops-log';
 import { playWargameCue } from '@/lib/wargame-sounds';
 import { crossedEscalationThreshold } from '@/lib/wargame-ui';
@@ -255,6 +256,7 @@ export function useWargame() {
         }
         const scene = await decideWargame(sessionId, request);
         const elapsed = Date.now() - started;
+        recordResolveDurationMs(elapsed);
         if (elapsed < MIN_RESOLVING_MS) {
           await delay(MIN_RESOLVING_MS - elapsed);
         }

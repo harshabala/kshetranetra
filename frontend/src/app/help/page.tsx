@@ -14,7 +14,8 @@ interface CapabilityRow {
 }
 
 const SIMULATE: CapabilityRow[] = [
-  { area: 'War Room live simulation', path: '/war-room', live: true, auth: true, notes: 'Full LLM simulation pipeline' },
+  { area: 'Play — turn-based wargame', path: '/play', live: true, auth: true, notes: 'Primary product: hub → theater → decisions → AAR' },
+  { area: 'War Room (advanced / legacy)', path: '/war-room', live: true, auth: true, notes: 'Analyst-grade live simulation — secondary to /play' },
   { area: 'Scenario library', path: '/scenarios', live: true, auth: true, notes: 'Create, clone, playback' },
   { area: 'Scenario forking', path: '/war-room', live: true, auth: true, notes: 'Clone active scenario from War Room or library' },
   { area: 'Branch comparison', path: '/compare', live: true, auth: true, notes: 'Multi-run diff (select from library)' },
@@ -58,7 +59,7 @@ const SYSTEM: CapabilityRow[] = [
   { area: 'Settings / LLM config', path: '/settings/llm', live: true, auth: true, notes: 'Provider status' },
   { area: 'Desktop notifications', path: '/settings/notifications', live: true, auth: true, notes: 'Push + in-app alerts' },
   { area: 'Keyboard shortcuts', path: '/help', live: false, auth: true, notes: 'Press ? for shortcut overlay' },
-  { area: 'Onboarding tour', path: '/onboarding', live: false, auth: true, notes: 'Account → engine → War Room' },
+  { area: 'Onboarding tour', path: '/onboarding', live: false, auth: true, notes: 'Account → engine → Play' },
   { area: 'Admin system', path: '/admin', live: true, auth: 'admin', notes: 'Ingestion refresh, bulk ops' },
 ];
 
@@ -83,16 +84,16 @@ export default function HelpPage() {
           <ol className="list-decimal list-inside space-y-2 text-sm text-body/80">
             <li>
               <Link href="/register" className="text-accent-sunset hover:underline">Register</Link> or{' '}
-              <Link href="/login?next=/war-room" className="text-accent-sunset hover:underline">sign in</Link>
+              <Link href="/login?next=/play" className="text-accent-sunset hover:underline">sign in</Link>
             </li>
             <li>
-              <Link href="/onboarding" className="text-accent-sunset hover:underline">Run onboarding</Link> — account, engine check, tutorial
+              Open <Link href="/play" className="text-accent-sunset hover:underline">Play</Link> — Errant Missile is pre-selected; use Composer for zero-config starts
             </li>
             <li>
-              Configure LLM via <Link href="/settings/llm" className="text-accent-sunset hover:underline">in-app settings</Link> or backend env (see docs/LLM_SETUP.md)
+              Optional: configure LLM via <Link href="/settings/llm" className="text-accent-sunset hover:underline">in-app settings</Link> (see docs/LLM_SETUP.md)
             </li>
             <li>
-              Launch a scenario from <Link href="/war-room" className="text-accent-sunset hover:underline">War Room</Link>
+              Advanced analysts: <Link href="/war-room" className="text-accent-sunset hover:underline">War Room legacy simulation</Link>
             </li>
           </ol>
         </section>

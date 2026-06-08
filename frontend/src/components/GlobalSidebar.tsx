@@ -243,7 +243,7 @@ const baseNavGroups: NavGroup[] = [
     title: 'COMMAND',
     links: [
       { path: '/play', label: 'PLAY', icon: <IconWargames /> },
-      { path: '/codex', label: 'CODEX', icon: <IconCodex /> },
+      { path: '/codex?from=play', label: 'CODEX', icon: <IconCodex /> },
       { path: '/my-wars', label: 'MY WARS', icon: <IconMap /> },
       { path: '/settings', label: 'SETTINGS', icon: <IconSettings /> },
     ],
@@ -317,7 +317,7 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
             </span>
 
             <span className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid">
-              GEOPOLITICAL INTELLIGENCE SYSTEM
+              Turn-based wargame
             </span>
 
             <div className="flex items-center gap-1.5 mt-1">

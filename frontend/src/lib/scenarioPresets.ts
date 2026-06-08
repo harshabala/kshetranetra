@@ -2,6 +2,8 @@ export interface ScenarioPreset {
   id: string;
   title: string;
   subtitle: string;
+  /** One-line "why play this" hook for hub cards. */
+  hook?: string;
   prompt: string;
   region: { lat: number; lng: number };
   tags: string[];
@@ -15,6 +17,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     id: "errant-missile",
     title: "ERRANT MISSILE",
     subtitle: "BrahMos misfire — India / Pakistan",
+    hook: "Command the 2022 BrahMos crisis — nuclear hair-triggers, hour by hour.",
     prompt:
       "An Indian BrahMos cruise missile accidentally lands in Pakistan near the Line of Control (March 2022 incident). Play out the escalation: Pakistan's response, potential Chinese involvement, nuclear thresholds, and who prevails based on each side's actual forces.",
     region: { lat: 32.5, lng: 74.5 },
@@ -26,6 +29,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     id: "india-china-lac",
     title: "LAC ESCALATION",
     subtitle: "India vs China — Ladakh Border",
+    hook: "High-altitude armor and air duels along the LAC — can diplomats stop Galwan 2.0?",
     prompt:
       "Simulate a military escalation between India and China along the Line of Actual Control in Ladakh, including air force deployments and naval positioning in the Indian Ocean",
     region: { lat: 34.5, lng: 77.5 },
@@ -37,6 +41,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     id: "taiwan-strait",
     title: "TAIWAN STRAIT CRISIS",
     subtitle: "China vs Taiwan + US Intervention",
+    hook: "Blockade, carriers, and alliance signaling in the world's hottest strait.",
     prompt:
       "Simulate a Chinese military blockade of Taiwan with US Navy carrier group intervention in the Taiwan Strait",
     region: { lat: 24.0, lng: 121.0 },
@@ -48,6 +53,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     id: "india-pakistan-two-front",
     title: "TWO-FRONT WAR",
     subtitle: "India vs China + Pakistan",
+    hook: "Fight China on the LAC and Pakistan on the LoC simultaneously — India's nightmare.",
     prompt:
       "Simulate a two-front war where India faces simultaneous military pressure from China along the LAC and Pakistan along the Line of Control, with naval engagements in the Arabian Sea",
     region: { lat: 28.5, lng: 77.0 },
@@ -59,6 +65,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     id: "nato-russia-ukraine",
     title: "NATO-RUSSIA ESCALATION",
     subtitle: "Ukraine Theater — NATO Article 5",
+    hook: "Article 5 invoked — Baltic mobilization meets Russian escalation calculus.",
     prompt:
       "Simulate a NATO-Russia escalation originating from the Ukraine conflict, with Russian strikes on NATO logistics in Poland triggering Article 5 collective defense and Baltic theater mobilization",
     region: { lat: 50.4, lng: 30.5 },
@@ -70,6 +77,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     id: "iran-israel",
     title: "PERSIAN GULF FLASHPOINT",
     subtitle: "Iran vs Israel + Gulf States",
+    hook: "Missile barrages, Hormuz closure, and a northern front from Lebanon.",
     prompt:
       "Simulate an Iran-Israel conflict with Iranian missile barrages, Israeli air strikes on nuclear facilities, Strait of Hormuz blockade, and Hezbollah opening a northern front from Lebanon",
     region: { lat: 32.0, lng: 50.0 },
