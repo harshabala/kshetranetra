@@ -29,6 +29,13 @@ export type ImageType =
   | 'newsroom'
   | 'mission_loading';
 
+export type ImageGenerationStatus =
+  | 'pending'
+  | 'ready'
+  | 'failed'
+  | 'skipped'
+  | 'budget_exceeded';
+
 export interface Choice {
   id: string;
   label: string;
@@ -70,6 +77,7 @@ export interface ImageRequest {
 export interface SceneVisuals {
   loading_brief: LoadingBrief;
   image_requests: ImageRequest[];
+  image_status?: Record<string, ImageGenerationStatus | string>;
 }
 
 /** Canonical turn/scene contract emitted by the game master. */
@@ -148,6 +156,12 @@ export interface WargameDetailResponse {
 export interface WargameTurnsResponse {
   session_id: string;
   turns: GameTurnRecord[];
+}
+
+export interface WargameImageStatusResponse {
+  session_id: string;
+  turn: number;
+  image_status: Record<string, string>;
 }
 
 /** Key Scene fields required by the §4 contract (for contract tests). */

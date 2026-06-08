@@ -17,6 +17,9 @@ ImageSlot = Literal["hero", "inset", "thumbnail"]
 ImageType = Literal[
     "map_brief", "combat_moment", "satellite", "nuclear", "newsroom", "mission_loading"
 ]
+ImageGenerationStatus = Literal[
+    "pending", "ready", "failed", "skipped", "budget_exceeded"
+]
 
 
 class Choice(BaseModel):
@@ -62,6 +65,7 @@ class ImageRequest(BaseModel):
 class SceneVisuals(BaseModel):
     loading_brief: LoadingBrief
     image_requests: list[ImageRequest] = Field(default_factory=list)
+    image_status: dict[str, ImageGenerationStatus | str] = Field(default_factory=dict)
 
 
 class Scene(BaseModel):
@@ -148,3 +152,9 @@ class WargameDetailResponse(BaseModel):
 class WargameTurnsResponse(BaseModel):
     session_id: UUID
     turns: list[GameTurnRecord]
+
+
+class WargameImageStatusResponse(BaseModel):
+    session_id: UUID
+    turn: int
+    image_status: dict[str, str]

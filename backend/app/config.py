@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str | None = None
 
+    # Image generation (wargame scene visuals)
+    image_provider: str = "mock"
+    image_api_key: str = ""
+    image_max_per_session: int = 3
+
     # Security (read directly in auth_service for early failure; declared here for validation/docs)
     jwt_secret: str | None = None
     jwt_algorithm: str = "HS256"

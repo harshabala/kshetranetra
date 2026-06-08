@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.models.game_session import GameSession, GameTurn
 from app.prompts import load_prompt
 from app.schemas.wargame import GameStateSnapshot, MapHighlight, Scene
+from app.services.image_gen import attach_pending_image_status
 from app.services.llm_adapter import create_llm_adapter
 from app.services.wargame_context import (
     build_geography_context,
@@ -307,7 +308,7 @@ class WargameMaster:
             escalation_level=scene.escalation_level,
         )
 
-        return scene.model_copy(
+        enriched = scene.model_copy(
             update={
                 "map": scene.map.model_copy(
                     update={
@@ -318,6 +319,7 @@ class WargameMaster:
                 "active_domains": active_domains,
             }
         )
+        return attach_pending_image_status(enriched)
 
 
 def _scenario_title(scenario_config: dict) -> str:

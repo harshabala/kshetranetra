@@ -1,6 +1,7 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -15,9 +16,15 @@ from app.schemas.wargame import (
     Scene,
     WargameDecideRequest,
     WargameDetailResponse,
+    WargameImageStatusResponse,
     WargameStartRequest,
     WargameStartResponse,
     WargameTurnsResponse,
+)
+from app.services.image_gen import (
+    generate_scene_images,
+    get_turn_image_status,
+    image_output_path,
 )
 from app.services.scenario_parser import ScenarioParser
 from app.services.wargame_master import WargameMaster
@@ -33,6 +40,7 @@ def _strip_snapshot_metadata(snapshot: dict) -> dict:
 @router.post("/start", response_model=WargameStartResponse)
 def start_wargame(
     body: WargameStartRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -114,6 +122,7 @@ def start_wargame(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     db.refresh(session)
+    background_tasks.add_task(generate_scene_images, session.id, scene)
     return WargameStartResponse(
         session_id=session.id,
         session=GameSessionResponse.model_validate(session),
@@ -125,6 +134,7 @@ def start_wargame(
 def decide_wargame(
     session_id: UUID,
     body: WargameDecideRequest,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -156,7 +166,38 @@ def decide_wargame(
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
+    background_tasks.add_task(generate_scene_images, session.id, scene)
     return scene
+
+
+@router.get("/{session_id}/image/{turn}/{slot}")
+def get_wargame_image(
+    session_id: UUID,
+    turn: int,
+    slot: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    get_owned_game_session(session_id, current_user, db)
+    image_path = image_output_path(session_id, turn, slot)
+    if not image_path.is_file():
+        raise HTTPException(status_code=404, detail="Image not ready")
+    return FileResponse(image_path, media_type="image/png")
+
+
+@router.get("/{session_id}/images/status", response_model=WargameImageStatusResponse)
+def get_wargame_image_status(
+    session_id: UUID,
+    turn: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    get_owned_game_session(session_id, current_user, db)
+    return WargameImageStatusResponse(
+        session_id=session_id,
+        turn=turn,
+        image_status=get_turn_image_status(session_id, turn),
+    )
 
 
 @router.get("/{session_id}", response_model=WargameDetailResponse)

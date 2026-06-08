@@ -8,6 +8,7 @@ import DecisionDeck from '@/components/wargame/DecisionDeck';
 import EscalationMeter from '@/components/wargame/EscalationMeter';
 import ForceReadout from '@/components/wargame/ForceReadout';
 import OutcomeCard from '@/components/wargame/OutcomeCard';
+import SceneImagery from '@/components/wargame/SceneImagery';
 import SituationPanel from '@/components/wargame/SituationPanel';
 import TurnLog from '@/components/wargame/TurnLog';
 import WargameEscalation from '@/components/wargame/WargameEscalation';
@@ -25,6 +26,7 @@ type SidePanelTab = 'forces' | 'escalation' | 'log';
 export default function WargameShell({ wargame, onExit }: WargameShellProps) {
   const {
     phase,
+    sessionId,
     session,
     currentScene,
     turnHistory,
@@ -133,6 +135,14 @@ export default function WargameShell({ wargame, onExit }: WargameShellProps) {
           turn={scene.turn}
           activeDomains={scene.active_domains}
         />
+
+        {sessionId ? (
+          <SceneImagery
+            sessionId={sessionId}
+            turn={scene.turn}
+            visuals={scene.visuals}
+          />
+        ) : null}
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div className="flex min-h-[280px] flex-col gap-4 sm:min-h-[360px]">

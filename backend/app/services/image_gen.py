@@ -1,0 +1,401 @@
+"""Provider-agnostic image generation for wargame scene visuals."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import shutil
+import struct
+import zlib
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+from uuid import UUID
+
+import httpx
+
+from app.config import settings
+from app.prompts import load_prompt
+from app.schemas.wargame import ImageRequest, Scene
+
+logger = logging.getLogger(__name__)
+
+GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
+CACHE_FILE = GENERATED_ROOT / "_prompt_cache.json"
+
+ImageSize = str
+ImageStyle = str
+ImageStatus = Literal["pending", "ready", "failed", "skipped", "budget_exceeded"]
+
+_STYLE_KEYWORDS: dict[str, str] = {
+    "map_brief": "diagrammatic military map briefing, clean tactical overlay, HUD aesthetic",
+    "combat_moment": "cinematic combat moment, photorealistic military action, dramatic lighting",
+    "satellite": "satellite ISR overhead view, false-color or SAR aesthetic, intelligence briefing",
+    "nuclear": "strategic nuclear tension scene, stark dramatic atmosphere, no cartoon elements",
+    "newsroom": "breaking news broadcast still, newsroom desk, crisis coverage aesthetic",
+    "mission_loading": "mission briefing loading screen, diagrammatic theater map, stylized tactical art",
+}
+
+
+@dataclass
+class ImageResult:
+    """Reference to a generated or cached image."""
+
+    path: Path
+    source: Literal["generated", "cache", "mock", "placeholder"]
+
+
+class ImageGenAdapter(ABC):
+    """Common interface for image providers."""
+
+    @abstractmethod
+    def generate_image(
+        self,
+        prompt: str,
+        *,
+        size: ImageSize = "1024x576",
+        style: ImageStyle = "tactical",
+    ) -> bytes:
+        """Return PNG image bytes."""
+
+
+class MockImageProvider(ImageGenAdapter):
+    """Default CI-safe provider — writes a simple placeholder PNG."""
+
+    def generate_image(
+        self,
+        prompt: str,
+        *,
+        size: ImageSize = "1024x576",
+        style: ImageStyle = "tactical",
+    ) -> bytes:
+        width, height = _parse_size(size)
+        return _build_placeholder_png(width, height)
+
+
+class OpenAIImageProvider(ImageGenAdapter):
+    """OpenAI Images API (`gpt-image-1` / DALL-E)."""
+
+    def generate_image(
+        self,
+        prompt: str,
+        *,
+        size: ImageSize = "1024x576",
+        style: ImageStyle = "tactical",
+    ) -> bytes:
+        if not settings.image_api_key:
+            raise RuntimeError("IMAGE_API_KEY is required for openai image provider")
+
+        api_size = _openai_size(size)
+        response = httpx.post(
+            "https://api.openai.com/v1/images/generations",
+            headers={
+                "Authorization": f"Bearer {settings.image_api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": "gpt-image-1",
+                "prompt": prompt,
+                "size": api_size,
+                "n": 1,
+            },
+            timeout=120.0,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        image_url = payload["data"][0].get("url")
+        b64_json = payload["data"][0].get("b64_json")
+        if b64_json:
+            import base64
+
+            return base64.b64decode(b64_json)
+        if image_url:
+            image_response = httpx.get(image_url, timeout=120.0)
+            image_response.raise_for_status()
+            return image_response.content
+        raise RuntimeError("OpenAI image response missing url and b64_json")
+
+
+class ImagenImageProvider(ImageGenAdapter):
+    """Stub hook for Google Imagen — not wired in MVP."""
+
+    def generate_image(
+        self,
+        prompt: str,
+        *,
+        size: ImageSize = "1024x576",
+        style: ImageStyle = "tactical",
+    ) -> bytes:
+        raise NotImplementedError(
+            "Google Imagen provider is not implemented yet. Set IMAGE_PROVIDER=mock or openai."
+        )
+
+
+class FluxImageProvider(ImageGenAdapter):
+    """Stub hook for Flux via fal.ai — not wired in MVP."""
+
+    def generate_image(
+        self,
+        prompt: str,
+        *,
+        size: ImageSize = "1024x576",
+        style: ImageStyle = "tactical",
+    ) -> bytes:
+        raise NotImplementedError(
+            "Flux (fal.ai) provider is not implemented yet. Set IMAGE_PROVIDER=mock or openai."
+        )
+
+
+class ReplicateImageProvider(ImageGenAdapter):
+    """Stub hook for SDXL via Replicate — not wired in MVP."""
+
+    def generate_image(
+        self,
+        prompt: str,
+        *,
+        size: ImageSize = "1024x576",
+        style: ImageStyle = "tactical",
+    ) -> bytes:
+        raise NotImplementedError(
+            "Replicate SDXL provider is not implemented yet. Set IMAGE_PROVIDER=mock or openai."
+        )
+
+
+def create_image_adapter() -> ImageGenAdapter:
+    """Build an image adapter from settings."""
+    provider = (settings.image_provider or "mock").lower()
+    providers: dict[str, type[ImageGenAdapter]] = {
+        "mock": MockImageProvider,
+        "openai": OpenAIImageProvider,
+        "imagen": ImagenImageProvider,
+        "flux": FluxImageProvider,
+        "replicate": ReplicateImageProvider,
+    }
+    adapter_cls = providers.get(provider)
+    if adapter_cls is None:
+        raise ValueError(
+            f"Unknown IMAGE_PROVIDER={provider!r}. "
+            f"Supported: {', '.join(sorted(providers))}"
+        )
+    return adapter_cls()
+
+
+def expand_image_prompt(request: ImageRequest, scene: Scene) -> str:
+    """Expand an image request into a full generation prompt via templates."""
+    load_prompt(
+        f"image/{request.type}",
+        prompt_hint=request.prompt_hint,
+        focus_region=scene.map.focus_region,
+        sim_time=scene.sim_time,
+    )
+    style = _STYLE_KEYWORDS.get(request.type, "military simulation art, cinematic")
+    return (
+        f"{style}. Scene: {request.prompt_hint}. "
+        f"Theater: {scene.map.focus_region}. Time: {scene.sim_time}. "
+        f"Context: {scene.situation[:240]}"
+    )
+
+
+def attach_pending_image_status(scene: Scene) -> Scene:
+    """Ensure each requested slot is marked pending in scene visuals."""
+    image_status = {
+        request.slot: "pending" for request in scene.visuals.image_requests
+    }
+    return scene.model_copy(
+        update={
+            "visuals": scene.visuals.model_copy(update={"image_status": image_status}),
+        }
+    )
+
+
+def image_output_path(session_id: UUID, turn: int, slot: str) -> Path:
+    return GENERATED_ROOT / str(session_id) / f"{turn}_{slot}.png"
+
+
+def generate_scene_images(session_id: UUID, scene: Scene) -> None:
+    """Generate all images for a scene (sync — intended for background tasks)."""
+    if not scene.visuals.image_requests:
+        return
+
+    session_dir = GENERATED_ROOT / str(session_id)
+    session_dir.mkdir(parents=True, exist_ok=True)
+    adapter = create_image_adapter()
+    generated_count = _count_session_images(session_id)
+
+    for request in scene.visuals.image_requests:
+        slot = request.slot
+        dest = image_output_path(session_id, scene.turn, slot)
+
+        if dest.exists():
+            _set_image_status(session_id, scene.turn, slot, "ready")
+            continue
+
+        if generated_count >= settings.image_max_per_session:
+            _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
+            logger.info(
+                "Image budget exceeded for session=%s turn=%s slot=%s",
+                session_id,
+                scene.turn,
+                slot,
+            )
+            continue
+
+        prompt = expand_image_prompt(request, scene)
+        cached = _lookup_cached_image(prompt)
+        try:
+            if cached is not None:
+                shutil.copy2(cached, dest)
+                source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
+            else:
+                png_bytes = adapter.generate_image(prompt)
+                dest.write_bytes(png_bytes)
+                _register_cache(prompt, dest)
+                source = "mock" if settings.image_provider == "mock" else "generated"
+                generated_count += 1
+
+            _set_image_status(session_id, scene.turn, slot, "ready")
+            logger.info(
+                "Generated wargame image session=%s turn=%s slot=%s source=%s path=%s",
+                session_id,
+                scene.turn,
+                slot,
+                source,
+                dest,
+            )
+        except Exception:
+            logger.exception(
+                "Image generation failed session=%s turn=%s slot=%s",
+                session_id,
+                scene.turn,
+                slot,
+            )
+            _write_placeholder(dest)
+            _set_image_status(session_id, scene.turn, slot, "failed")
+
+
+def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:
+    """Return slot → status for a turn."""
+    data = _load_status_file(session_id)
+    return dict(data.get(str(turn), {}))
+
+
+def get_session_image_status(session_id: UUID) -> dict[str, dict[str, str]]:
+    """Return turn → {slot: status} for the whole session."""
+    return _load_status_file(session_id)
+
+
+def _set_image_status(session_id: UUID, turn: int, slot: str, status: ImageStatus) -> None:
+    data = _load_status_file(session_id)
+    turn_key = str(turn)
+    turn_status = data.setdefault(turn_key, {})
+    turn_status[slot] = status
+    _save_status_file(session_id, data)
+
+
+def _status_file(session_id: UUID) -> Path:
+    return GENERATED_ROOT / str(session_id) / "status.json"
+
+
+def _load_status_file(session_id: UUID) -> dict[str, dict[str, str]]:
+    path = _status_file(session_id)
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        logger.warning("Corrupt image status file: %s", path)
+        return {}
+
+
+def _save_status_file(session_id: UUID, data: dict[str, dict[str, str]]) -> None:
+    path = _status_file(session_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
+def _count_session_images(session_id: UUID) -> int:
+    session_dir = GENERATED_ROOT / str(session_id)
+    if not session_dir.exists():
+        return 0
+    return len(list(session_dir.glob("*.png")))
+
+
+def _prompt_hash(prompt: str) -> str:
+    return hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
+
+
+def _load_prompt_cache() -> dict[str, str]:
+    if not CACHE_FILE.exists():
+        return {}
+    try:
+        return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        logger.warning("Corrupt prompt cache file: %s", CACHE_FILE)
+        return {}
+
+
+def _save_prompt_cache(cache: dict[str, str]) -> None:
+    GENERATED_ROOT.mkdir(parents=True, exist_ok=True)
+    CACHE_FILE.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+
+
+def _lookup_cached_image(prompt: str) -> Path | None:
+    cache = _load_prompt_cache()
+    rel = cache.get(_prompt_hash(prompt))
+    if not rel:
+        return None
+    path = GENERATED_ROOT / rel
+    return path if path.is_file() else None
+
+
+def _register_cache(prompt: str, image_path: Path) -> None:
+    cache = _load_prompt_cache()
+    cache[_prompt_hash(prompt)] = str(image_path.relative_to(GENERATED_ROOT))
+    _save_prompt_cache(cache)
+
+
+def _write_placeholder(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(_build_placeholder_png(256, 144))
+
+
+def _parse_size(size: str) -> tuple[int, int]:
+    try:
+        width_str, height_str = size.lower().split("x", 1)
+        return max(1, int(width_str)), max(1, int(height_str))
+    except (ValueError, AttributeError):
+        return 1024, 576
+
+
+def _openai_size(size: str) -> str:
+    width, height = _parse_size(size)
+    if width == height:
+        return "1024x1024"
+    if width > height:
+        return "1536x1024"
+    return "1024x1536"
+
+
+def _png_chunk(chunk_type: bytes, data: bytes) -> bytes:
+    chunk_len = struct.pack(">I", len(data))
+    chunk_crc = struct.pack(">I", zlib.crc32(chunk_type + data) & 0xFFFFFFFF)
+    return chunk_len + chunk_type + data + chunk_crc
+
+
+def _build_placeholder_png(width: int, height: int) -> bytes:
+    """Build a minimal valid PNG without external image libraries."""
+    raw = b""
+    gray = 48
+    row = bytes([gray, gray, gray] * width)
+    for _ in range(height):
+        raw += b"\x00" + row
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    idat = zlib.compress(raw, 9)
+    png = b"\x89PNG\r\n\x1a\n"
+    png += _png_chunk(b"IHDR", ihdr)
+    png += _png_chunk(b"IDAT", idat)
+    png += _png_chunk(b"IEND", b"")
+    return png

@@ -25,6 +25,7 @@ import type {
   Scene,
   WargameDecideRequest,
   WargameDetailResponse,
+  WargameImageStatusResponse,
   WargameStartRequest,
   WargameStartResponse,
   WargameTurnsResponse,
@@ -463,6 +464,30 @@ export const getWargame = (sessionId: string) =>
 
 export const getWargameTurns = (sessionId: string) =>
   fetchApi<WargameTurnsResponse>(`/api/wargame/${sessionId}/turns`);
+
+export const wargameImagePath = (sessionId: string, turn: number, slot: string) =>
+  `/api/wargame/${sessionId}/image/${turn}/${slot}`;
+
+export const getWargameImageStatus = (sessionId: string, turn: number) =>
+  fetchApi<WargameImageStatusResponse>(
+    `/api/wargame/${sessionId}/images/status?turn=${turn}`
+  );
+
+export async function fetchWargameImage(
+  sessionId: string,
+  turn: number,
+  slot: string
+): Promise<Blob> {
+  const token = AuthManager.getToken();
+  const res = await fetch(`${API_BASE}${wargameImagePath(sessionId, turn, slot)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    throw new Error(`Wargame image not ready (${res.status})`);
+  }
+  return res.blob();
+}
 
 // Backward Compatibility Aliases
 export const fetchScenarios = listScenarios;
