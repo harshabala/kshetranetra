@@ -7,9 +7,14 @@ import {
   getWargameTurns,
   startWargame,
 } from '@/lib/api';
+import { AuthManager } from '@/lib/auth';
 import { formatApiError, isApiError } from '@/lib/api-errors';
+import { opsLog } from '@/lib/ops-log';
+import { playWargameCue } from '@/lib/wargame-sounds';
+import { crossedEscalationThreshold } from '@/lib/wargame-ui';
 import type {
   GameSessionResponse,
+  GameStateSnapshot,
   GameTurnRecord,
   Scene,
   WargameDecideRequest,
@@ -19,8 +24,10 @@ import type {
 export type WargamePhase =
   | 'idle'
   | 'starting'
-  | 'awaiting_decision'
   | 'resolving'
+  | 'escalation_flash'
+  | 'mission_briefing'
+  | 'awaiting_decision'
   | 'turn_ready'
   | 'complete';
 
@@ -30,6 +37,23 @@ function phaseFromScene(scene: Scene | null): WargamePhase {
   return 'awaiting_decision';
 }
 
+const MIN_RESOLVING_MS = 1400;
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function orderSummary(request: WargameDecideRequest): string {
+  if (request.freetext?.trim()) {
+    const text = request.freetext.trim();
+    return text.length > 96 ? `${text.slice(0, 96)}…` : text;
+  }
+  if (request.choice_id) {
+    return `Course of action ${request.choice_id}`;
+  }
+  return 'Orders issued';
+}
+
 function toErrorMessage(err: unknown): string | null {
   if (isApiError(err)) return formatApiError(err);
   if (err instanceof Error) return err.message;
@@ -37,49 +61,168 @@ function toErrorMessage(err: unknown): string | null {
   return 'Unknown error';
 }
 
+function beginBriefingSequence(
+  scene: Scene,
+  priorEscalation: number,
+  setters: {
+    setBriefingScene: (s: Scene) => void;
+    setPriorEscalation: (n: number) => void;
+    setEscalationFlashLevel: (n: number | null) => void;
+    setPhase: (p: WargamePhase) => void;
+  }
+): void {
+  const crossed = crossedEscalationThreshold(priorEscalation, scene.escalation_level);
+  setters.setBriefingScene(scene);
+  setters.setPriorEscalation(priorEscalation);
+  if (crossed) {
+    setters.setEscalationFlashLevel(crossed);
+    setters.setPhase('escalation_flash');
+  } else {
+    setters.setEscalationFlashLevel(null);
+    setters.setPhase('mission_briefing');
+    playWargameCue('resolve');
+  }
+}
+
 export function useWargame() {
   const [phase, setPhase] = useState<WargamePhase>('idle');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [session, setSession] = useState<GameSessionResponse | null>(null);
   const [currentScene, setCurrentScene] = useState<Scene | null>(null);
+  const [briefingScene, setBriefingScene] = useState<Scene | null>(null);
+  const [priorEscalation, setPriorEscalation] = useState(1);
+  const [escalationFlashLevel, setEscalationFlashLevel] = useState<number | null>(null);
   const [turnHistory, setTurnHistory] = useState<GameTurnRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [lastResolvedTurn, setLastResolvedTurn] = useState<number | null>(null);
+  const [mapPulseKey, setMapPulseKey] = useState(0);
+  const [resolvedState, setResolvedState] = useState<GameStateSnapshot | null>(null);
 
   const reset = useCallback(() => {
     setPhase('idle');
     setSessionId(null);
     setSession(null);
     setCurrentScene(null);
+    setBriefingScene(null);
+    setPriorEscalation(1);
+    setEscalationFlashLevel(null);
     setTurnHistory([]);
     setError(null);
+    setStatusMessage(null);
+    setLastResolvedTurn(null);
+    setMapPulseKey(0);
+    setResolvedState(null);
   }, []);
 
   const refreshTurns = useCallback(async (id: string) => {
     const response = await getWargameTurns(id);
     setTurnHistory(response.turns);
+    const latest = response.turns.at(-1);
+    if (latest?.resolved_state) {
+      setResolvedState(latest.resolved_state);
+    }
+  }, []);
+
+  const applyScene = useCallback((scene: Scene) => {
+    setCurrentScene(scene);
+    setBriefingScene(null);
+    setEscalationFlashLevel(null);
+    setMapPulseKey((k) => k + 1);
+    setPhase(scene.outcome ? 'complete' : 'awaiting_decision');
+  }, []);
+
+  const completeMissionBriefing = useCallback(() => {
+    if (!briefingScene) return;
+    const scene = briefingScene;
+    setSession((prev) =>
+      prev
+        ? { ...prev, current_turn: scene.turn, status: scene.outcome ? 'complete' : 'active' }
+        : prev
+    );
+    setLastResolvedTurn(scene.turn);
+    setStatusMessage(
+      scene.outcome
+        ? `War concluded — ${scene.outcome}`
+        : `Turn ${scene.turn} — situation updated. Escalation ${scene.escalation_level}/10.`
+    );
+    applyScene(scene);
+    playWargameCue('resolve');
+  }, [applyScene, briefingScene]);
+
+  const dismissEscalationFlash = useCallback(() => {
+    setEscalationFlashLevel(null);
+    setPhase('mission_briefing');
   }, []);
 
   const start = useCallback(
     async (request: WargameStartRequest) => {
       setPhase('starting');
       setError(null);
+      setStatusMessage('Opening theater…');
+      opsLog.record({
+        category: 'wargame',
+        level: 'info',
+        action: 'WARGAME_START',
+        message: 'Starting wargame session',
+        detail: {
+          player_side: request.player_side,
+          has_prompt: Boolean(request.prompt),
+          scenario_id: request.scenario_id ?? null,
+        },
+      });
       try {
         const response = await startWargame(request);
         setSessionId(response.session_id);
         setSession(response.session);
-        setCurrentScene(response.turn);
         setTurnHistory([]);
-        setPhase(
-          response.turn.outcome ? 'complete' : 'awaiting_decision'
+        setStatusMessage(null);
+        opsLog.record({
+          category: 'wargame',
+          level: 'success',
+          action: 'WARGAME_START_OK',
+          message: `Wargame opened at turn ${response.turn.turn}`,
+          detail: {
+            session_id: response.session_id,
+            turn: response.turn.turn,
+            escalation: response.turn.escalation_level,
+          },
+        });
+
+        if (response.turn.outcome) {
+          setCurrentScene(response.turn);
+          setPhase('complete');
+          return response;
+        }
+
+        await refreshTurns(response.session_id);
+
+        beginBriefingSequence(
+          response.turn,
+          Math.max(1, response.turn.escalation_level - 1),
+          {
+          setBriefingScene,
+          setPriorEscalation,
+          setEscalationFlashLevel,
+          setPhase,
+          }
         );
         return response;
       } catch (err) {
-        setError(toErrorMessage(err));
+        const message = toErrorMessage(err);
+        setError(message);
+        setStatusMessage(null);
         setPhase('idle');
+        opsLog.record({
+          category: 'wargame',
+          level: 'error',
+          action: 'WARGAME_START_FAIL',
+          message: message ?? 'Failed to start wargame',
+        });
         throw err;
       }
     },
-    []
+    [refreshTurns]
   );
 
   const decide = useCallback(
@@ -87,26 +230,86 @@ export function useWargame() {
       if (!sessionId) {
         throw new Error('No active wargame session');
       }
+      const started = Date.now();
+      const priorEsc = currentScene?.escalation_level ?? priorEscalation;
       setPhase('resolving');
       setError(null);
+      setStatusMessage(`Executing orders: ${orderSummary(request)}`);
+      opsLog.record({
+        category: 'wargame',
+        level: 'info',
+        action: 'WARGAME_DECIDE',
+        message: `Submitting orders: ${orderSummary(request)}`,
+        detail: {
+          session_id: sessionId,
+          choice_id: request.choice_id ?? null,
+          has_freetext: Boolean(request.freetext?.trim()),
+        },
+      });
       try {
+        if (!AuthManager.getToken()) {
+          const authed = await AuthManager.ensureGuestBackendSession();
+          if (!authed) {
+            throw new Error('Sign in required to submit orders.');
+          }
+        }
         const scene = await decideWargame(sessionId, request);
-        setCurrentScene(scene);
-        setSession((prev) =>
-          prev
-            ? { ...prev, current_turn: scene.turn, status: scene.outcome ? 'complete' : 'active' }
-            : prev
-        );
+        const elapsed = Date.now() - started;
+        if (elapsed < MIN_RESOLVING_MS) {
+          await delay(MIN_RESOLVING_MS - elapsed);
+        }
         await refreshTurns(sessionId);
-        setPhase(scene.outcome ? 'complete' : 'turn_ready');
+        setStatusMessage(null);
+
+        if (scene.outcome) {
+          setSession((prev) =>
+            prev ? { ...prev, current_turn: scene.turn, status: 'complete' } : prev
+          );
+          setLastResolvedTurn(scene.turn);
+          beginBriefingSequence(scene, priorEsc, {
+            setBriefingScene,
+            setPriorEscalation,
+            setEscalationFlashLevel,
+            setPhase,
+          });
+        } else {
+          beginBriefingSequence(scene, priorEsc, {
+            setBriefingScene,
+            setPriorEscalation,
+            setEscalationFlashLevel,
+            setPhase,
+          });
+        }
+
+        opsLog.record({
+          category: 'wargame',
+          level: 'success',
+          action: 'WARGAME_DECIDE_OK',
+          message: `Turn advanced to ${scene.turn} (escalation ${scene.escalation_level}/10)`,
+          detail: {
+            session_id: sessionId,
+            turn: scene.turn,
+            escalation: scene.escalation_level,
+            outcome: scene.outcome,
+          },
+        });
         return scene;
       } catch (err) {
-        setError(toErrorMessage(err));
+        const message = toErrorMessage(err);
+        setError(message);
+        setStatusMessage(null);
         setPhase('awaiting_decision');
+        opsLog.record({
+          category: 'wargame',
+          level: 'error',
+          action: 'WARGAME_DECIDE_FAIL',
+          message: message ?? 'Failed to resolve turn',
+          detail: { session_id: sessionId },
+        });
         throw err;
       }
     },
-    [refreshTurns, sessionId]
+    [currentScene, priorEscalation, refreshTurns, sessionId]
   );
 
   const acknowledgeTurn = useCallback(() => {
@@ -122,6 +325,7 @@ export function useWargame() {
       setSessionId(id);
       setSession(detail.session);
       setCurrentScene(detail.current_turn);
+      setResolvedState(detail.resolved_state);
       setPhase(phaseFromScene(detail.current_turn));
       await refreshTurns(id);
       return detail;
@@ -136,11 +340,20 @@ export function useWargame() {
     sessionId,
     session,
     currentScene,
+    briefingScene,
+    priorEscalation,
+    escalationFlashLevel,
     turnHistory,
     error,
+    statusMessage,
+    lastResolvedTurn,
+    mapPulseKey,
+    resolvedState,
     start,
     decide,
     acknowledgeTurn,
+    completeMissionBriefing,
+    dismissEscalationFlash,
     loadSession,
     refreshTurns,
     reset,

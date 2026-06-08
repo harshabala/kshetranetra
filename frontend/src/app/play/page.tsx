@@ -1,18 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import WargameHub from '@/components/wargame/WargameHub';
 import WargameShell from '@/components/wargame/WargameShell';
 import { useAuth } from '@/hooks/useAuth';
 import { useWargame } from '@/hooks/useWargame';
 import { AuthManager } from '@/lib/auth';
+import { opsLog } from '@/lib/ops-log';
 
 export default function PlayPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const resumeSessionId = searchParams.get('session');
+  const tutorialFromUrl = searchParams.get('tutorial') === '1';
   const { continueAsGuest, devGuestMode, isAuthenticated } = useAuth();
   const wargame = useWargame();
-  const { phase, start, reset, sessionId, currentScene, error } = wargame;
+  const { phase, start, reset, loadSession, sessionId, currentScene, briefingScene, error } =
+    wargame;
   const [localStarting, setLocalStarting] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [resumeAttempted, setResumeAttempted] = useState(false);
+  const [tutorialMode, setTutorialMode] = useState(tutorialFromUrl);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,10 +41,54 @@ export default function PlayPage() {
     };
   }, [continueAsGuest, devGuestMode, isAuthenticated]);
 
-  const inGame = !!sessionId && !!currentScene && phase !== 'idle';
+  useEffect(() => {
+    if (!authReady || !resumeSessionId || resumeAttempted || sessionId) return;
+    let cancelled = false;
+    async function resume() {
+      if (!resumeSessionId) return;
+      setResumeAttempted(true);
+      try {
+        if (!AuthManager.getToken()) {
+          if (devGuestMode) {
+            await continueAsGuest();
+          }
+        }
+        await loadSession(resumeSessionId);
+      } catch {
+        // surfaced via hook error
+      }
+      if (!cancelled) setResumeAttempted(true);
+    }
+    void resume();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    authReady,
+    continueAsGuest,
+    devGuestMode,
+    loadSession,
+    resumeAttempted,
+    resumeSessionId,
+    sessionId,
+  ]);
+
+  const inGame =
+    !!sessionId &&
+    (!!currentScene || !!briefingScene) &&
+    phase !== 'idle';
 
   const handleStart = useCallback(
-    async (prompt: string, playerSide: string) => {
+    async (options: {
+      prompt?: string;
+      presetId?: string;
+      playerSide: string;
+      tutorial?: boolean;
+    }) => {
+      if (options.tutorial) {
+        setTutorialMode(true);
+        router.replace('/play?tutorial=1');
+      }
       setLocalStarting(true);
       try {
         if (!AuthManager.getToken()) {
@@ -46,7 +99,22 @@ export default function PlayPage() {
             throw new Error('Sign in required to start a war game.');
           }
         }
-        await start({ prompt, player_side: playerSide });
+        opsLog.record({
+          category: 'wargame',
+          level: 'info',
+          action: 'PLAY_START_CLICK',
+          message: `Start war clicked for ${options.playerSide}`,
+          detail: {
+            player_side: options.playerSide,
+            preset_id: options.presetId ?? null,
+            prompt_preview: options.prompt?.slice(0, 120) ?? null,
+          },
+        });
+        await start({
+          preset_id: options.presetId,
+          prompt: options.presetId ? undefined : options.prompt,
+          player_side: options.playerSide,
+        });
       } catch {
         // error handled in hook
       } finally {
@@ -58,10 +126,17 @@ export default function PlayPage() {
 
   const handleExit = useCallback(() => {
     reset();
+    setTutorialMode(false);
   }, [reset]);
 
   if (inGame) {
-    return <WargameShell wargame={wargame} onExit={handleExit} />;
+    return (
+      <WargameShell
+        wargame={wargame}
+        onExit={handleExit}
+        tutorialMode={tutorialMode || tutorialFromUrl}
+      />
+    );
   }
 
   return (

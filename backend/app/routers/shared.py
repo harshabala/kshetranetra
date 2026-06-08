@@ -7,11 +7,14 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies.auth import get_current_user
 from app.dependencies.ownership import get_owned_run
+from app.models.game_session import GameSession, GameTurn
 from app.models.scenario import Scenario
 from app.models.user import User
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.schemas.simulation import ShareResponse, SharedBriefingResponse
+from app.schemas.wargame import SharedWargameResponse
 from app.services.playback import serialize_simulation_event
+from app.services.wargame_serializers import scenario_title_from_turn, turn_to_record
 
 router = APIRouter(tags=["shared"])
 
@@ -32,6 +35,36 @@ def share_run(
     db.commit()
 
     return ShareResponse(share_url=f"/shared/{token}")
+
+
+@router.get("/shared/wargame/{token}", response_model=SharedWargameResponse)
+def get_shared_wargame(token: str, db: Session = Depends(get_db)):
+    session = (
+        db.query(GameSession)
+        .filter(GameSession.share_token == token)
+        .first()
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Shared wargame not found")
+
+    turns = (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session.id)
+        .order_by(GameTurn.turn_number.asc())
+        .all()
+    )
+    latest_turn = turns[-1] if turns else None
+    scenario_title = scenario_title_from_turn(latest_turn)
+    title = session.title or scenario_title
+
+    return SharedWargameResponse(
+        title=title,
+        scenario_title=scenario_title,
+        player_side=session.player_side,
+        status=session.status,
+        current_turn=session.current_turn,
+        turns=[turn_to_record(turn) for turn in turns],
+    )
 
 
 @router.get("/shared/{token}", response_model=SharedBriefingResponse)

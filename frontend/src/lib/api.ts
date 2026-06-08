@@ -23,9 +23,18 @@ import { ApiError, classifyHttpError } from './api-errors';
 import { log } from './logger';
 import type {
   Scene,
+  SharedWargameResponse,
+  WargameBranchRequest,
+  WargameBranchResponse,
   WargameDecideRequest,
   WargameDetailResponse,
   WargameImageStatusResponse,
+  WargameRecapCostEstimate,
+  WargameRecapRequestResponse,
+  WargameRecapStatusResponse,
+  WargamePresetsListResponse,
+  WargameSessionsListResponse,
+  WargameShareResponse,
   WargameStartRequest,
   WargameStartResponse,
   WargameTurnsResponse,
@@ -353,6 +362,51 @@ export type LLMApplyRecommendedResponse = {
 export const applyRecommendedLLMModel = () =>
   postApi<LLMApplyRecommendedResponse>('/api/settings/llm/models/apply-recommended', {});
 
+export type ImageSettingsResponse = {
+  provider: string;
+  api_key_set: boolean;
+  api_key_masked?: string | null;
+  max_per_session: number;
+  config_source?: 'runtime' | 'env';
+  recognised?: boolean;
+  status: string;
+  media_ready?: boolean;
+};
+
+export type ImageSettingsUpdate = {
+  provider: string;
+  api_key?: string;
+  clear_key?: boolean;
+};
+
+export const getImageSettings = () => fetchApi<ImageSettingsResponse>('/api/settings/image');
+
+export const updateImageSettings = (body: ImageSettingsUpdate) =>
+  putApi<ImageSettingsResponse>('/api/settings/image', body);
+
+export type VideoSettingsResponse = {
+  provider: string;
+  api_key_set: boolean;
+  api_key_masked?: string | null;
+  max_clips: number;
+  max_per_user_per_day: number;
+  config_source?: 'runtime' | 'env';
+  recognised?: boolean;
+  status: string;
+  media_ready?: boolean;
+};
+
+export type VideoSettingsUpdate = {
+  provider: string;
+  api_key?: string;
+  clear_key?: boolean;
+};
+
+export const getVideoSettings = () => fetchApi<VideoSettingsResponse>('/api/settings/video');
+
+export const updateVideoSettings = (body: VideoSettingsUpdate) =>
+  putApi<VideoSettingsResponse>('/api/settings/video', body);
+
 // Ingestion & Health
 export interface IngestionStatusEntry {
   source: string;
@@ -453,6 +507,9 @@ export const getRunEvents = (runId: string) =>
   fetchApi<SimulationEvent[]>(`/api/runs/${runId}/events`);
 
 // Wargame (turn-based interactive play)
+export const listWargamePresets = () =>
+  fetchApi<WargamePresetsListResponse>('/api/wargame/presets');
+
 export const startWargame = (body: WargameStartRequest) =>
   postApi<WargameStartResponse>('/api/wargame/start', body);
 
@@ -464,6 +521,18 @@ export const getWargame = (sessionId: string) =>
 
 export const getWargameTurns = (sessionId: string) =>
   fetchApi<WargameTurnsResponse>(`/api/wargame/${sessionId}/turns`);
+
+export const listWargameSessions = () =>
+  fetchApi<WargameSessionsListResponse>('/api/wargame/sessions');
+
+export const branchWargame = (sessionId: string, body: WargameBranchRequest) =>
+  postApi<WargameBranchResponse>(`/api/wargame/${sessionId}/branch`, body);
+
+export const shareWargame = (sessionId: string) =>
+  postApi<WargameShareResponse>(`/api/wargame/${sessionId}/share`, {});
+
+export const fetchSharedWargame = (token: string) =>
+  fetchApi<SharedWargameResponse>(`/api/shared/wargame/${token}`);
 
 export const wargameImagePath = (sessionId: string, turn: number, slot: string) =>
   `/api/wargame/${sessionId}/image/${turn}/${slot}`;
@@ -485,6 +554,30 @@ export async function fetchWargameImage(
   });
   if (!res.ok) {
     throw new Error(`Wargame image not ready (${res.status})`);
+  }
+  return res.blob();
+}
+
+export const getWargameRecapEstimate = (sessionId: string) =>
+  fetchApi<WargameRecapCostEstimate>(`/api/wargame/${sessionId}/recap/estimate`);
+
+export const getWargameRecapStatus = (sessionId: string) =>
+  fetchApi<WargameRecapStatusResponse>(`/api/wargame/${sessionId}/recap/status`);
+
+export const requestWargameRecap = (sessionId: string) =>
+  postApi<WargameRecapRequestResponse>(`/api/wargame/${sessionId}/recap`, {});
+
+export const wargameRecapVideoPath = (sessionId: string) =>
+  `/api/wargame/${sessionId}/recap/video`;
+
+export async function fetchWargameRecapVideo(sessionId: string): Promise<Blob> {
+  const token = AuthManager.getToken();
+  const res = await fetch(`${API_BASE}${wargameRecapVideoPath(sessionId)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    throw new Error(`Wargame recap not ready (${res.status})`);
   }
   return res.blob();
 }
