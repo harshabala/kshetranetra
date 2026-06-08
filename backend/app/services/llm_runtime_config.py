@@ -3,11 +3,22 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
 from app.config import settings as env_settings
+
+logger = logging.getLogger(__name__)
+
+
+class RuntimeConfigPersistDisabledError(Exception):
+    """Raised when API keys cannot be written to disk in the current environment."""
+
+
+def _persist_keys_to_disk() -> bool:
+    return env_settings.persist_keys_to_disk
 
 
 def normalize_model_id(provider: str, model: str) -> str:
@@ -82,6 +93,12 @@ def _load_raw() -> dict:
 
 
 def _save_raw(data: dict) -> None:
+    if not _persist_keys_to_disk():
+        logger.info(
+            "Skipping LLM runtime config disk write (persist_keys_to_disk=false); "
+            "use environment variables in hosted deploys."
+        )
+        return
     _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = _CONFIG_PATH.with_suffix(".tmp")
     with tmp.open("w", encoding="utf-8") as f:
@@ -172,6 +189,23 @@ def update_runtime_config(
         raw["api_key_secondary"] = ""
     elif api_key_secondary is not None and api_key_secondary.strip():
         raw["api_key_secondary"] = api_key_secondary.strip()
+
+    if not _persist_keys_to_disk():
+        if any(
+            [
+                api_key_primary is not None and api_key_primary.strip(),
+                api_key_secondary is not None and api_key_secondary.strip(),
+                clear_primary,
+                clear_secondary,
+            ]
+        ):
+            raise RuntimeConfigPersistDisabledError(
+                "API keys cannot be persisted to disk in this environment. "
+                "Set LLM keys via environment variables (e.g. OPENROUTER_API_KEY) "
+                "or enable PERSIST_KEYS_TO_DISK=true."
+            )
+        _save_raw(raw)
+        return get_resolved_config()
 
     _save_raw(raw)
     return get_resolved_config()

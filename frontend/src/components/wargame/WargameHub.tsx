@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import ScenarioPresets from '@/components/ScenarioPresets';
 import { Button, Card, Eyebrow, SectionHeader } from '@/components/ui';
 import { knClasses } from '@/lib/design-tokens';
-import { getLLMSettings, listWargamePresets } from '@/lib/api';
+import { getLLMSettings, getWargameTelemetrySummary, listWargamePresets } from '@/lib/api';
 import {
   DEFAULT_WARGAME_SIDES,
   SCENARIO_PRESETS,
@@ -83,11 +83,24 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
   const [engineWarning, setEngineWarning] = useState<string | null>(null);
   const [careerSummary, setCareerSummary] = useState(() => getLifetimeSummary(loadCommanderStats()));
   const [resolveEta, setResolveEta] = useState<string | null>(null);
+  const [communityAvgLlmCalls, setCommunityAvgLlmCalls] = useState<number | null>(null);
 
   useEffect(() => {
     setTutorialDone(isWargameTutorialDone());
     setCareerSummary(getLifetimeSummary(loadCommanderStats()));
     setResolveEta(formatResolveEta(getResolveP50Ms()));
+  }, []);
+
+  useEffect(() => {
+    getWargameTelemetrySummary()
+      .then((summary) => {
+        if (summary.sessions_with_turns > 0) {
+          setCommunityAvgLlmCalls(summary.avg_llm_calls);
+        }
+      })
+      .catch(() => {
+        // Hub still works without community telemetry.
+      });
   }, []);
 
   useEffect(() => {
@@ -226,10 +239,13 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
           >
             Start tutorial (Errant Missile)
           </Button>
-          {resolveEta ? (
-            <span className="font-mono text-[11px] hud-text-readable">
-              Typical turn resolve: {resolveEta}
-            </span>
+          {resolveEta || communityAvgLlmCalls !== null ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] hud-text-readable">
+              {resolveEta ? <span>Typical turn resolve: {resolveEta}</span> : null}
+              {communityAvgLlmCalls !== null ? (
+                <span>Community avg: {communityAvgLlmCalls} LLM calls/turn</span>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </Card>

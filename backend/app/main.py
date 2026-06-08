@@ -115,6 +115,7 @@ from app.services.enrichment_scheduler import run_refresh
 from app.ws.alerts_ws import alerts_websocket
 from app.ws.annotation_ws import annotation_websocket
 from app.ws.simulation_ws import simulation_websocket
+from app.ws.wargame_ws import wargame_websocket
 
 configure_logging(app_settings.log_level, app_settings.environment)
 logger = logging.getLogger(__name__)
@@ -239,6 +240,11 @@ async def ws_simulation(websocket: WebSocket, run_id: str):
 @app.websocket("/ws/alerts")
 async def ws_alerts(websocket: WebSocket):
     await alerts_websocket(websocket)
+
+
+@app.websocket("/ws/wargame/{session_id}")
+async def ws_wargame(websocket: WebSocket, session_id: str):
+    await wargame_websocket(websocket, session_id)
 
 
 # Standard Routers — JWT required except auth (login/register) and shared public briefing GET

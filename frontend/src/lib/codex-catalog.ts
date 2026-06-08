@@ -51,7 +51,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
   { path: '/head-to-head', title: 'Head-to-Head', group: 'forces', description: 'Platform vs platform comparisons.', tags: ['compare'] },
   { path: '/missiles', title: 'Missiles Database', group: 'forces', description: 'Ballistic and cruise missile systems.', tags: ['missiles'] },
   { path: '/uavs', title: 'UAV / Drones', group: 'forces', description: 'Unmanned aerial systems.', tags: ['drones'] },
-  { path: '/drones', title: 'Drone Warfare', group: 'forces', description: 'Drone employment and counter-UAS.', tags: ['drones'] },
   { path: '/air-ops', title: 'Air Operations', group: 'forces', description: 'Air tasking and air campaign reference.', tags: ['air'] },
   { path: '/air-defense', title: 'Air Defense', group: 'forces', description: 'SAM networks and IADS.', tags: ['air', 'defense'] },
   { path: '/airfields', title: 'Airfields', group: 'forces', description: 'Military airfield infrastructure.', tags: ['air'] },
@@ -60,9 +59,7 @@ export const CODEX_ENTRIES: CodexEntry[] = [
   { path: '/satellite-recon', title: 'Satellite Recon', group: 'forces', description: 'Orbital ISR platforms.', tags: ['space', 'isr'] },
   { path: '/elint', title: 'ELINT', group: 'forces', description: 'Electronic intelligence collection.', tags: ['sigint'] },
   { path: '/ew', title: 'Electronic Warfare', group: 'forces', description: 'EW systems and employment.', tags: ['ew'] },
-  { path: '/electronic-warfare', title: 'Electronic Warfare (Deep)', group: 'forces', description: 'Expanded EW doctrine and systems.', tags: ['ew'] },
   { path: '/directed-energy', title: 'Directed Energy', group: 'forces', description: 'Laser and HPM weapons programs.', tags: ['dew'] },
-  { path: '/dew', title: 'DEW Systems', group: 'forces', description: 'Directed energy weapons reference.', tags: ['dew'] },
   { path: '/hypersonic', title: 'Hypersonic Weapons', group: 'forces', description: 'Hypersonic glide vehicles and scramjets.', tags: ['missiles'] },
   { path: '/urban-warfare', title: 'Urban Warfare', group: 'forces', description: 'MOUT and urban operations.', tags: ['land'] },
   { path: '/jungle-warfare', title: 'Jungle Warfare', group: 'forces', description: 'Jungle and tropical operations.', tags: ['land'] },
@@ -71,9 +68,7 @@ export const CODEX_ENTRIES: CodexEntry[] = [
 
   // Nuclear
   { path: '/nuclear', title: 'Nuclear Forces', group: 'nuclear', description: 'Arsenal sizes, triad, and doctrine.', tags: ['deterrence'] },
-  { path: '/nuclear-forces', title: 'Nuclear Order of Battle', group: 'nuclear', description: 'Delivery platforms and warhead counts.', tags: ['triad'] },
   { path: '/nuclear-c2', title: 'Nuclear C2', group: 'nuclear', description: 'Command, control, and NC3 systems.', tags: ['nc3'] },
-  { path: '/proliferation', title: 'Proliferation Tracker', group: 'nuclear', description: 'Proliferation networks and breakout risk.', tags: ['wmd'] },
   { path: '/wmd-tracker', title: 'WMD Tracker', group: 'nuclear', description: 'Chemical, biological, and nuclear programs.', tags: ['wmd'] },
   { path: '/defcon', title: 'DEFCON / Alert Posture', group: 'nuclear', description: 'Strategic alert levels reference.', tags: ['readiness'] },
   { path: '/command-control', title: 'Command & Control', group: 'nuclear', description: 'Strategic C2 nodes and redundancy.', tags: ['c2'] },
@@ -81,7 +76,6 @@ export const CODEX_ENTRIES: CodexEntry[] = [
   // Cyber & Space
   { path: '/cyber', title: 'Cyber Capabilities', group: 'cyber_space', description: 'Offensive/defensive cyber posture by nation.', tags: ['cyber'] },
   { path: '/cyber/incidents', title: 'Cyber Incidents', group: 'cyber_space', description: 'Notable cyber attacks and campaigns.', tags: ['incidents'] },
-  { path: '/space', title: 'Space Domain', group: 'cyber_space', description: 'Orbital assets and space warfare.', tags: ['space'] },
   { path: '/space-domain', title: 'Space Domain Awareness', group: 'cyber_space', description: 'SSA, ASAT, and orbital threats.', tags: ['ssa'] },
   { path: '/sat-comms', title: 'Satellite Communications', group: 'cyber_space', description: 'MILSATCOM constellations.', tags: ['comms'] },
   { path: '/pnt', title: 'PNT / GPS Warfare', group: 'cyber_space', description: 'Positioning, navigation, and timing threats.', tags: ['gps'] },
@@ -125,12 +119,10 @@ export const CODEX_ENTRIES: CodexEntry[] = [
   // Diplomacy & Intel
   { path: '/diplomacy', title: 'Diplomacy Matrix', group: 'diplomacy', description: 'Bilateral relations and alignment.', tags: ['diplomacy'] },
   { path: '/alliances', title: 'Alliances', group: 'diplomacy', description: 'Alliance blocs and mutual defense.', tags: ['alliances'] },
-  { path: '/alliance-network', title: 'Alliance Network', group: 'diplomacy', description: 'Graph of security partnerships.', tags: ['alliances'] },
   { path: '/treaties', title: 'Treaties', group: 'diplomacy', description: 'Arms control and security treaties.', tags: ['law'] },
   { path: '/peacekeeping', title: 'Peacekeeping', group: 'diplomacy', description: 'UN and regional peace operations.', tags: ['un'] },
   { path: '/proxy-wars', title: 'Proxy Wars', group: 'diplomacy', description: 'Indirect conflict and sponsor networks.', tags: ['proxy'] },
   { path: '/intel-agencies', title: 'Intel Agencies', group: 'diplomacy', description: 'National intelligence services.', tags: ['intel'] },
-  { path: '/intel', title: 'Intelligence Overview', group: 'diplomacy', description: 'Intel community reference hub.', tags: ['intel'] },
   { path: '/intel-brief', title: 'Intel Briefings', group: 'diplomacy', description: 'Structured intelligence brief format.', tags: ['intel'] },
   { path: '/info-warfare', title: 'Information Warfare', group: 'diplomacy', description: 'Propaganda, IO, and perception ops.', tags: ['info'] },
   { path: '/national-power', title: 'National Power Index', group: 'diplomacy', description: 'Composite national power metrics.', tags: ['power'] },
@@ -158,6 +150,14 @@ export const CODEX_ALIASES: Record<string, string> = {
   '/alliances-deep': '/alliances',
   '/treaties-detail': '/treaties',
   '/space-assets': '/space-domain',
+  '/drones': '/uavs',
+  '/electronic-warfare': '/ew',
+  '/dew': '/directed-energy',
+  '/space': '/space-domain',
+  '/nuclear-forces': '/nuclear',
+  '/proliferation': '/wmd-tracker',
+  '/intel': '/intel-agencies',
+  '/alliance-network': '/alliances',
 };
 
 /** Wargame active domain → primary codex article. */

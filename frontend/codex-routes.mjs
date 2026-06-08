@@ -32,24 +32,32 @@ const CODEX_ALIASES = {
   '/alliances-deep': '/alliances',
   '/treaties-detail': '/treaties',
   '/space-assets': '/space-domain',
+  '/drones': '/uavs',
+  '/electronic-warfare': '/ew',
+  '/dew': '/directed-energy',
+  '/space': '/space-domain',
+  '/nuclear-forces': '/nuclear',
+  '/proliferation': '/wmd-tracker',
+  '/intel': '/intel-agencies',
+  '/alliance-network': '/alliances',
 };
 
 const CODEX_CANONICAL_PATHS = [
   '/orbat', '/inventory', '/force-browser', '/force-posture', '/military-balance', '/units',
   '/reserves', '/paramilitary', '/special-forces', '/training', '/exercises', '/academies',
-  '/task-force', '/head-to-head', '/missiles', '/uavs', '/drones', '/air-ops', '/air-defense',
-  '/airfields', '/submarines', '/recon', '/satellite-recon', '/elint', '/ew', '/electronic-warfare',
-  '/directed-energy', '/dew', '/hypersonic', '/urban-warfare', '/jungle-warfare', '/arctic-warfare',
-  '/asymmetric-warfare', '/nuclear', '/nuclear-forces', '/nuclear-c2', '/proliferation', '/wmd-tracker',
-  '/defcon', '/command-control', '/cyber', '/cyber/incidents', '/space', '/space-domain', '/sat-comms',
+  '/task-force', '/head-to-head', '/missiles', '/uavs', '/air-ops', '/air-defense',
+  '/airfields', '/submarines', '/recon', '/satellite-recon', '/elint', '/ew',
+  '/directed-energy', '/hypersonic', '/urban-warfare', '/jungle-warfare', '/arctic-warfare',
+  '/asymmetric-warfare', '/nuclear', '/nuclear-c2', '/wmd-tracker',
+  '/defcon', '/command-control', '/cyber', '/cyber/incidents', '/space-domain', '/sat-comms',
   '/pnt', '/terrain', '/theaters', '/flashpoints', '/active-conflicts', '/events', '/escalation',
   '/decision-game', '/wargames', '/logistics', '/supply-chains', '/shipping', '/chokepoints',
   '/sanctions', '/economic-warfare', '/energy', '/food-security', '/water-security', '/calculator',
   '/impact', '/resources', '/rare-earth', '/semiconductors', '/power-grids', '/pipelines',
   '/undersea-cables', '/arctic-infra', '/global-bases', '/infrastructure', '/defense-industry',
   '/defense-budget', '/arms-deals', '/world-map', '/country', '/analytics', '/diplomacy',
-  '/alliances', '/alliance-network', '/treaties', '/peacekeeping', '/proxy-wars', '/intel-agencies',
-  '/intel', '/intel-brief', '/info-warfare', '/national-power', '/global-trade', '/history',
+  '/alliances', '/treaties', '/peacekeeping', '/proxy-wars', '/intel-agencies',
+  '/intel-brief', '/info-warfare', '/national-power', '/global-trade', '/history',
   '/doctrines', '/reports', '/aar', '/refugees', '/missions', '/future-warfare',
 ];
 
@@ -83,6 +91,11 @@ export function getCodexRedirects() {
   for (const [alias, target] of Object.entries(CODEX_ALIASES)) {
     redirects.push({
       source: alias,
+      destination: `/codex${target}`,
+      permanent: false,
+    });
+    redirects.push({
+      source: `/codex${alias}`,
       destination: `/codex${target}`,
       permanent: false,
     });

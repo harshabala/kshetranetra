@@ -166,6 +166,18 @@ The War Room top bar shows a small **SIM ENGINE** status in the upper right. The
 - For team environments, consider using a secrets manager or environment-specific `.env` files.
 - The engine is provider-agnostic thanks to litellm — you can switch models without code changes.
 
+### Hosted deploy: env-only mode (`PERSIST_KEYS_TO_DISK`)
+
+On production hosts (`ENVIRONMENT=production`), the backend **does not write API keys to disk** by default. Runtime settings saved in the UI apply only for the current process unless keys are supplied via environment variables.
+
+| Variable | Effect |
+|----------|--------|
+| *(default in production)* | `persist_keys_to_disk=false` — skips writes to `backend/data/llm_runtime_config.json` and `backend/data/media_runtime_config.json` |
+| `PERSIST_KEYS_TO_DISK=true` | Opt-in disk persistence (e.g. single-tenant VPS with a mounted volume) |
+| `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, etc. | Preferred for Fly.io, Docker, and CI — keys load at boot without a JSON file |
+
+**Recommended for hosted deploys:** set provider env vars in your platform secrets manager and omit `PERSIST_KEYS_TO_DISK`. Copy `backend/data/llm_runtime_config.example.json` locally if you need a dev template; the real `llm_runtime_config.json` is gitignored.
+
 ---
 
 Once your key is configured, the **War Room** becomes the true flagship experience of KshetraNetra: natural language → rich AI-enriched world state → live, forkable, exportable geopolitical simulation on a beautiful tactical map with an embedded AI analyst. 

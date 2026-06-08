@@ -9,6 +9,7 @@ import pytest
 
 from app.services.wargame_telemetry import (
     append_session_telemetry,
+    get_hub_telemetry_summary,
     list_recent_session_telemetry,
     record_images_generated,
     record_llm_calls,
@@ -98,6 +99,19 @@ class TestWargameTelemetryService:
         assert record["video_usd"] == 0.48
         assert record["llm_usd"] == 0.001
         assert record["estimated_usd"] == 0.481
+
+    def test_get_hub_telemetry_summary(self, telemetry_file: Path):
+        session_id = uuid.uuid4()
+        record_llm_calls(session_id, calls=4)
+        append_session_telemetry(session_id, "turn_resolve", turn=2)
+
+        other_id = uuid.uuid4()
+        record_llm_calls(other_id, calls=3)
+        append_session_telemetry(other_id, "turn_resolve", turn=3)
+
+        summary = get_hub_telemetry_summary()
+        assert summary["sessions_with_turns"] == 2
+        assert summary["avg_llm_calls"] == 1.5
 
     def test_list_recent_session_telemetry_dedupes_latest(self, telemetry_file: Path):
         session_id = uuid.uuid4()

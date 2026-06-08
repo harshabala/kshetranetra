@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import WargameReplayView from '@/components/wargame/WargameReplayView';
 import { fetchSharedWargame } from '@/lib/api';
 import type { SharedWargameResponse, WargameSessionSummary } from '@/lib/wargame';
+import { OUTCOME_STYLES } from '@/lib/wargame-ui';
 
 export default function SharedWargamePage() {
   const { token } = useParams<{ token: string }>();
@@ -42,6 +43,10 @@ export default function SharedWargamePage() {
     );
   }
 
+  const outcomeStyle = payload.outcome
+    ? OUTCOME_STYLES[payload.outcome] ?? OUTCOME_STYLES.stalemate
+    : null;
+
   const session: WargameSessionSummary = {
     id: `shared-${token}`,
     title: payload.title,
@@ -71,7 +76,36 @@ export default function SharedWargamePage() {
           </Link>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-6 py-8">
+      <div className="mx-auto max-w-6xl px-6 py-8 space-y-6">
+        {outcomeStyle ? (
+          <div
+            className={`rounded-sm border bg-canvas-soft px-5 py-4 ${outcomeStyle.border}`}
+          >
+            <p className={`font-sans text-display-xs ${outcomeStyle.color}`}>
+              {outcomeStyle.label}
+            </p>
+            {payload.final_score !== null && payload.final_score !== undefined ? (
+              <p className="mt-2 font-mono text-[11px] hud-text-readable">
+                Final score:{' '}
+                <span
+                  className={
+                    payload.final_score >= 0 ? 'text-accent-breeze' : 'text-hostile'
+                  }
+                >
+                  {payload.final_score >= 0 ? '+' : ''}
+                  {payload.final_score}
+                </span>
+              </p>
+            ) : null}
+            {payload.decisive_factors && payload.decisive_factors.length > 0 ? (
+              <ul className="mt-3 space-y-1 font-mono text-[10px] hud-text-readable">
+                {payload.decisive_factors.map((factor) => (
+                  <li key={factor}>▸ {factor}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         <WargameReplayView session={session} turns={payload.turns} readOnly />
       </div>
     </div>

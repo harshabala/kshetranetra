@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import shutil
 import subprocess
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -17,8 +19,12 @@ import httpx
 
 from app.config import settings
 from app.prompts import load_prompt
-from app.services.media_runtime_config import get_resolved_video_config
+from app.services.media_runtime_config import (
+    _effective_video_env_api_key,
+    get_resolved_video_config,
+)
 from app.schemas.wargame import Scene
+from app.services.alert_broadcaster import alert_broadcaster
 from app.services.wargame_telemetry import append_session_telemetry, record_videos_generated
 
 logger = logging.getLogger(__name__)
@@ -89,8 +95,125 @@ class MockVideoProvider(VideoGenAdapter):
         return _MINIMAL_MP4
 
 
+_FAL_MINIMAX_MODEL = "fal-ai/minimax/video-01-live"
+_TERMINAL_SUCCESS = frozenset({"succeeded", "completed", "ready"})
+_TERMINAL_FAILURE = frozenset({"failed", "canceled", "cancelled"})
+
+
+def _poll_url(
+    url: str,
+    headers: dict | None = None,
+    *,
+    max_attempts: int = 60,
+    interval: float = 2,
+) -> dict:
+    """Poll a provider status URL until the job completes or fails."""
+    headers = headers or {}
+    last_payload: dict = {}
+    for _ in range(max_attempts):
+        response = httpx.get(url, headers=headers, timeout=60.0)
+        response.raise_for_status()
+        last_payload = response.json()
+        status = str(last_payload.get("status", "")).lower()
+        if status in _TERMINAL_SUCCESS:
+            return last_payload
+        if status in _TERMINAL_FAILURE:
+            raise RuntimeError(f"Provider job failed: {last_payload}")
+        time.sleep(interval)
+    raise TimeoutError(f"Polling timed out after {max_attempts} attempts: {url}")
+
+
+def _poll_fal_result(request_id: str, api_key: str, *, model_id: str = _FAL_MINIMAX_MODEL) -> dict:
+    """Poll fal.ai queue until the video job completes and return the result payload."""
+    headers = {"Authorization": f"Key {api_key}"}
+    status_url = f"https://queue.fal.run/{model_id}/requests/{request_id}/status"
+
+    for _ in range(60):
+        response = httpx.get(status_url, headers=headers, timeout=60.0)
+        response.raise_for_status()
+        payload = response.json()
+        status = payload.get("status")
+        if status == "COMPLETED":
+            result_url = f"https://queue.fal.run/{model_id}/requests/{request_id}"
+            result_response = httpx.get(result_url, headers=headers, timeout=120.0)
+            result_response.raise_for_status()
+            return result_response.json()
+        if status == "FAILED":
+            raise RuntimeError(f"fal.ai video generation failed: {payload}")
+        time.sleep(2)
+    raise TimeoutError(f"fal.ai poll timed out for request_id={request_id}")
+
+
+def _extract_fal_video_url(payload: dict) -> str:
+    video = payload.get("video")
+    if isinstance(video, dict) and video.get("url"):
+        return str(video["url"])
+    if payload.get("video_url"):
+        return str(payload["video_url"])
+    raise RuntimeError(f"fal.ai response missing video url: {payload}")
+
+
+def _generate_fal_minimax_clip(
+    prompt: str,
+    api_key: str,
+    *,
+    duration_seconds: int = 4,
+) -> bytes:
+    response = httpx.post(
+        f"https://queue.fal.run/{_FAL_MINIMAX_MODEL}",
+        headers={
+            "Authorization": f"Key {api_key}",
+            "Content-Type": "application/json",
+        },
+        json={"prompt": prompt, "duration": duration_seconds},
+        timeout=60.0,
+    )
+    response.raise_for_status()
+    submit_payload = response.json()
+    request_id = submit_payload["request_id"]
+    result_payload = _poll_fal_result(request_id, api_key)
+    video_url = _extract_fal_video_url(result_payload)
+    return download_remote_clip(video_url)
+
+
+def _poll_google_operation(operation_name: str, api_key: str) -> dict:
+    """Poll a Google Generative Language long-running operation."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/{operation_name}"
+    for _ in range(60):
+        response = httpx.get(url, params={"key": api_key}, timeout=60.0)
+        response.raise_for_status()
+        payload = response.json()
+        if payload.get("done"):
+            if payload.get("error"):
+                raise RuntimeError(f"Google video operation failed: {payload['error']}")
+            return payload.get("response") or payload
+        time.sleep(2)
+    raise TimeoutError(f"Google operation timed out: {operation_name}")
+
+
+def _extract_google_video_url(payload: dict) -> str:
+    predictions = payload.get("predictions") or []
+    if predictions:
+        first = predictions[0]
+        if isinstance(first, dict):
+            if first.get("videoUri"):
+                return str(first["videoUri"])
+            if first.get("uri"):
+                return str(first["uri"])
+    generated = payload.get("generatedVideos") or []
+    if generated:
+        first = generated[0]
+        if isinstance(first, dict):
+            if first.get("uri"):
+                return str(first["uri"])
+            video = first.get("video")
+            if isinstance(video, dict) and video.get("uri"):
+                return str(video["uri"])
+    raise RuntimeError(f"Google video response missing uri: {payload}")
+
+
 class VeoVideoProvider(VideoGenAdapter):
-    """Stub hook for Google Veo — not wired in MVP."""
+    """Google Veo with fal.ai minimax fallback."""
 
     def generate_clip(
         self,
@@ -98,13 +221,41 @@ class VeoVideoProvider(VideoGenAdapter):
         *,
         duration_seconds: int = 4,
     ) -> bytes:
-        raise NotImplementedError(
-            "Google Veo provider is not implemented yet. Set VIDEO_PROVIDER=mock."
-        )
+        api_key = get_resolved_video_config().api_key
+        if not api_key:
+            raise RuntimeError("GOOGLE_API_KEY is required for veo video provider")
+
+        try:
+            response = httpx.post(
+                "https://generativelanguage.googleapis.com/v1beta/models/veo-2.0-generate-001:predictLongRunning",
+                params={"key": api_key},
+                headers={"Content-Type": "application/json"},
+                json={
+                    "instances": [{"prompt": prompt}],
+                    "parameters": {"sampleCount": 1},
+                },
+                timeout=60.0,
+            )
+            response.raise_for_status()
+            operation_name = response.json()["name"]
+            result_payload = _poll_google_operation(operation_name, api_key)
+            video_url = _extract_google_video_url(result_payload)
+            return download_remote_clip(video_url)
+        except Exception as exc:
+            fal_key = _effective_video_env_api_key("fal")
+            if not fal_key:
+                raise RuntimeError(
+                    "Google Veo unavailable and FAL_API_KEY is not configured for fallback"
+                ) from exc
+            logger.warning(
+                "Google Veo unavailable (%s), using fal.ai minimax fallback",
+                exc,
+            )
+            return _generate_fal_minimax_clip(prompt, fal_key, duration_seconds=duration_seconds)
 
 
 class SoraVideoProvider(VideoGenAdapter):
-    """Stub hook for OpenAI Sora — not wired in MVP."""
+    """OpenAI Sora with fal.ai minimax fallback."""
 
     def generate_clip(
         self,
@@ -112,13 +263,55 @@ class SoraVideoProvider(VideoGenAdapter):
         *,
         duration_seconds: int = 4,
     ) -> bytes:
-        raise NotImplementedError(
-            "OpenAI Sora provider is not implemented yet. Set VIDEO_PROVIDER=mock."
-        )
+        api_key = get_resolved_video_config().api_key
+        if not api_key:
+            raise RuntimeError("OPENAI_API_KEY is required for sora video provider")
+
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        }
+        try:
+            response = httpx.post(
+                "https://api.openai.com/v1/videos",
+                headers=headers,
+                json={
+                    "model": "sora",
+                    "prompt": prompt,
+                    "seconds": duration_seconds,
+                },
+                timeout=60.0,
+            )
+            if response.status_code in {404, 405}:
+                raise RuntimeError("OpenAI Videos API not available")
+            response.raise_for_status()
+            payload = response.json()
+            status_url = payload.get("status_url") or payload.get("url")
+            if status_url and str(payload.get("status", "")).lower() not in _TERMINAL_SUCCESS:
+                payload = _poll_url(status_url, headers=headers)
+            output_url = payload.get("output_url") or payload.get("url")
+            if not output_url:
+                data = payload.get("data") or []
+                if data and isinstance(data[0], dict):
+                    output_url = data[0].get("url")
+            if not output_url:
+                raise RuntimeError(f"OpenAI video response missing output url: {payload}")
+            return download_remote_clip(str(output_url))
+        except Exception as exc:
+            fal_key = _effective_video_env_api_key("fal")
+            if not fal_key:
+                raise RuntimeError(
+                    "OpenAI Sora unavailable and FAL_API_KEY is not configured for fallback"
+                ) from exc
+            logger.info(
+                "OpenAI Sora unavailable (%s), using fal.ai minimax fallback",
+                exc,
+            )
+            return _generate_fal_minimax_clip(prompt, fal_key, duration_seconds=duration_seconds)
 
 
 class FalVideoProvider(VideoGenAdapter):
-    """Stub hook for fal.ai video models — not wired in MVP."""
+    """fal.ai minimax video via queue + poll."""
 
     def generate_clip(
         self,
@@ -126,9 +319,10 @@ class FalVideoProvider(VideoGenAdapter):
         *,
         duration_seconds: int = 4,
     ) -> bytes:
-        raise NotImplementedError(
-            "fal.ai video provider is not implemented yet. Set VIDEO_PROVIDER=mock."
-        )
+        api_key = get_resolved_video_config().api_key
+        if not api_key:
+            raise RuntimeError("FAL_API_KEY is required for fal video provider")
+        return _generate_fal_minimax_clip(prompt, api_key, duration_seconds=duration_seconds)
 
 
 def create_video_adapter() -> VideoGenAdapter:
@@ -273,10 +467,34 @@ def can_request_recap(user_id: UUID) -> tuple[bool, str | None]:
     return True, None
 
 
+def _broadcast_recap_ready(
+    *,
+    session_id: UUID,
+    title: str | None,
+    user_id: str | None,
+) -> None:
+    message = {
+        "type": "recap_ready",
+        "session_id": str(session_id),
+        "title": title or "Wargame recap",
+        "user_id": user_id,
+    }
+
+    async def _send() -> None:
+        await alert_broadcaster.broadcast(message)
+
+    try:
+        loop = asyncio.get_running_loop()
+        loop.create_task(_send())
+    except RuntimeError:
+        asyncio.run(_send())
+
+
 def queue_session_recap(
     session_id: UUID,
     *,
     user_id: UUID,
+    title: str | None = None,
     scenes: list[Scene],
 ) -> dict:
     """Mark a recap job as queued (caller schedules background work)."""
@@ -305,6 +523,7 @@ def queue_session_recap(
         "provider": estimate.provider,
         "requested_at": datetime.now(timezone.utc).isoformat(),
         "user_id": str(user_id),
+        "title": title,
     }
     _save_recap_status(session_id, status)
     return status
@@ -390,6 +609,11 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             estimated_usd=estimate.estimated_usd,
         )
         append_session_telemetry(session_id, "recap_complete")
+        _broadcast_recap_ready(
+            session_id=session_id,
+            title=status.get("title"),
+            user_id=status.get("user_id"),
+        )
         logger.info("Recap reel ready session=%s path=%s", session_id, recap_path)
     except Exception as exc:
         logger.exception("Recap generation failed session=%s", session_id)

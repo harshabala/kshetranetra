@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import ValidationError
@@ -139,6 +140,7 @@ class WargameMaster:
         choice_id: str | None = None,
         freetext: str | None = None,
         nuclear_release_confirmed: bool = False,
+        on_progress: Callable[[str], None] | None = None,
     ) -> Scene:
         """Resolve the player's decision and emit the next turn."""
         prior_turn = (
@@ -218,6 +220,7 @@ class WargameMaster:
             expected_turn=next_turn_number,
             scenario_config=scenario_config,
             world_state=resolved_state.world_state,
+            on_progress=on_progress,
         )
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         scene = apply_post_llm_mechanics(scene, resolved_state)
@@ -296,6 +299,7 @@ class WargameMaster:
         expected_turn: int,
         scenario_config: dict,
         world_state: dict,
+        on_progress: Callable[[str], None] | None = None,
     ) -> tuple[Scene, int, int | None]:
         last_error: Exception | None = None
         prompt = user_prompt
@@ -303,6 +307,8 @@ class WargameMaster:
         llm_tokens: int | None = None
 
         for attempt in range(2):
+            if on_progress is not None:
+                on_progress("adjudicating" if attempt == 0 else "validating")
             try:
                 raw = self.adapter.complete(
                     messages=[{"role": "user", "content": prompt}],

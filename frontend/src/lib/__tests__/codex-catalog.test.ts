@@ -33,4 +33,17 @@ describe('codex-catalog', () => {
     expect(CODEX_ALIASES['/cyber-ops']).toBe('/cyber');
     expect(CODEX_ALIASES['/cyber-warfare']).toBe('/cyber');
   });
+
+  it('aliases duplicate force and diplomacy routes to canonical pages', () => {
+    expect(CODEX_ALIASES['/drones']).toBe('/uavs');
+    expect(CODEX_ALIASES['/electronic-warfare']).toBe('/ew');
+    expect(CODEX_ALIASES['/dew']).toBe('/directed-energy');
+    expect(CODEX_ALIASES['/space']).toBe('/space-domain');
+    expect(CODEX_ALIASES['/nuclear-forces']).toBe('/nuclear');
+    expect(CODEX_ALIASES['/proliferation']).toBe('/wmd-tracker');
+    expect(CODEX_ALIASES['/intel']).toBe('/intel-agencies');
+    expect(CODEX_ALIASES['/alliance-network']).toBe('/alliances');
+    expect(CODEX_ENTRIES.some((e) => e.path === '/drones')).toBe(false);
+    expect(CODEX_ENTRIES.some((e) => e.path === '/uavs')).toBe(true);
+  });
 });

@@ -1,5 +1,5 @@
 import uuid
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,8 +7,10 @@ from fastapi.testclient import TestClient
 from app.schemas.wargame import Scene
 from app.services.video_gen import (
     GENERATED_ROOT,
+    FalVideoProvider,
     MockVideoProvider,
     USER_RECAP_LOG,
+    _MINIMAL_MP4,
     create_video_adapter,
     estimate_recap_cost,
     expand_video_prompt,
@@ -17,6 +19,7 @@ from app.services.video_gen import (
     queue_session_recap,
     recap_output_path,
 )
+from app.services.media_runtime_config import ResolvedVideoConfig
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
@@ -150,6 +153,44 @@ def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
     )
     assert video.status_code == 200
     assert video.headers["content-type"].startswith("video/mp4")
+
+
+def test_fal_video_provider_poll_success():
+    video_url = "https://example.com/clip.mp4"
+    submit_response = MagicMock()
+    submit_response.raise_for_status = MagicMock()
+    submit_response.json.return_value = {"request_id": "req-123"}
+
+    status_response = MagicMock()
+    status_response.raise_for_status = MagicMock()
+    status_response.json.return_value = {"status": "COMPLETED"}
+
+    result_response = MagicMock()
+    result_response.raise_for_status = MagicMock()
+    result_response.json.return_value = {"video": {"url": video_url}}
+
+    download_response = MagicMock()
+    download_response.raise_for_status = MagicMock()
+    download_response.content = _MINIMAL_MP4
+
+    with patch("app.services.video_gen.httpx.post", return_value=submit_response):
+        with patch(
+            "app.services.video_gen.httpx.get",
+            side_effect=[status_response, result_response, download_response],
+        ):
+            with patch(
+                "app.services.video_gen.get_resolved_video_config",
+                return_value=ResolvedVideoConfig(
+                    provider="fal",
+                    api_key="fal-key",
+                    max_clips=8,
+                    max_per_user_per_day=3,
+                    source="env",
+                ),
+            ):
+                result = FalVideoProvider().generate_clip("test prompt")
+
+    assert result == _MINIMAL_MP4
 
 
 def test_recap_requires_complete_session(client_db: TestClient, db, auth_user):

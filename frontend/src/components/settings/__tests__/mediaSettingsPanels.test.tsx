@@ -25,15 +25,13 @@ jest.mock('@/lib/api', () => ({
 
 const mockUseApiData = useApiData as jest.MockedFunction<typeof useApiData>;
 
-const STUB_WARNING =
-  'This provider is not wired yet — generation will fail. Use mock for local/CI.';
-
 const IMAGE_DATA: ImageSettingsResponse = {
   provider: 'mock',
   api_key_set: false,
   max_per_session: 3,
   status: 'ready',
   media_ready: true,
+  provider_wired: true,
 };
 
 const VIDEO_DATA: VideoSettingsResponse = {
@@ -43,9 +41,10 @@ const VIDEO_DATA: VideoSettingsResponse = {
   max_per_user_per_day: 3,
   status: 'ready',
   media_ready: true,
+  provider_wired: true,
 };
 
-describe('ImageSettingsPanel stub provider warnings', () => {
+describe('ImageSettingsPanel provider wiring', () => {
   beforeEach(() => {
     mockUseApiData.mockReturnValue({
       data: IMAGE_DATA,
@@ -63,17 +62,18 @@ describe('ImageSettingsPanel stub provider warnings', () => {
     expect(screen.getByText('docs/IMAGE_SETUP.md')).toBeInTheDocument();
   });
 
-  it('shows stub warning when selecting an unwired image provider', async () => {
+  it('does not show stub warning when selecting a wired image provider', async () => {
     const user = userEvent.setup();
     render(<ImageSettingsPanel />);
 
     await user.selectOptions(screen.getByRole('combobox'), 'imagen');
 
-    expect(screen.getByRole('alert')).toHaveTextContent(STUB_WARNING);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Uses Imagen 3 for per-turn theater art.')).toBeInTheDocument();
   });
 });
 
-describe('VideoSettingsPanel stub provider warnings', () => {
+describe('VideoSettingsPanel provider wiring', () => {
   beforeEach(() => {
     mockUseApiData.mockReturnValue({
       data: VIDEO_DATA,
@@ -91,12 +91,15 @@ describe('VideoSettingsPanel stub provider warnings', () => {
     expect(screen.getByText('docs/VIDEO_SETUP.md')).toBeInTheDocument();
   });
 
-  it('shows stub warning when selecting an unwired video provider', async () => {
+  it('does not show stub warning when selecting a wired video provider', async () => {
     const user = userEvent.setup();
     render(<VideoSettingsPanel />);
 
     await user.selectOptions(screen.getByRole('combobox'), 'veo');
 
-    expect(screen.getByRole('alert')).toHaveTextContent(STUB_WARNING);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Google Veo recap clips with fal.ai minimax fallback when unavailable.')
+    ).toBeInTheDocument();
   });
 });

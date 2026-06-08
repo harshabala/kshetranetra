@@ -3,6 +3,8 @@ from unittest.mock import patch
 from app.services.media_runtime_config import (
     get_resolved_image_config,
     get_resolved_video_config,
+    is_image_provider_wired,
+    is_video_provider_wired,
     public_image_settings_payload,
 )
 
@@ -32,6 +34,7 @@ def test_get_image_settings_public_without_auth(client):
     assert "max_per_session" in body
     assert "status" in body
     assert "media_ready" in body
+    assert body["provider_wired"] is True
 
 
 def test_get_video_settings_public_without_auth(client):
@@ -44,6 +47,7 @@ def test_get_video_settings_public_without_auth(client):
     assert "max_per_user_per_day" in body
     assert "status" in body
     assert "media_ready" in body
+    assert body["provider_wired"] is True
 
 
 def test_put_image_settings_persists_key(client, auth_headers, tmp_path, monkeypatch):
@@ -159,6 +163,16 @@ def test_effective_image_api_key_reads_openai_env(monkeypatch):
 
     monkeypatch.setenv("OPENAI_API_KEY", "openai-test-key")
     assert _effective_image_env_api_key("openai") == "openai-test-key"
+
+
+def test_all_image_providers_are_wired():
+    for provider in ("mock", "openai", "imagen", "flux", "replicate"):
+        assert is_image_provider_wired(provider) is True
+
+
+def test_all_video_providers_are_wired():
+    for provider in ("mock", "veo", "sora", "fal"):
+        assert is_video_provider_wired(provider) is True
 
 
 def test_image_gen_uses_runtime_config(monkeypatch, tmp_path):

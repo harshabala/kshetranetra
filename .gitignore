@@ -42,3 +42,5 @@ backend/test_venv/
 backend/import_time.log
 backend/data/generated/
 backend/data/telemetry/
+backend/data/llm_runtime_config.json
+backend/data/media_runtime_config.json

@@ -1,0 +1,7 @@
+{
+  "provider": "openrouter",
+  "model": "meta-llama/llama-3.1-8b-instruct:free",
+  "api_key_primary": "",
+  "api_key_secondary": "",
+  "base_url": null
+}

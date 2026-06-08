@@ -3,16 +3,31 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
 from app.config import settings as env_settings
 
+logger = logging.getLogger(__name__)
+
+
+class RuntimeConfigPersistDisabledError(Exception):
+    """Raised when API keys cannot be written to disk in the current environment."""
+
+
+def _persist_keys_to_disk() -> bool:
+    return env_settings.persist_keys_to_disk
+
 _CONFIG_PATH = Path(__file__).resolve().parents[2] / "data" / "media_runtime_config.json"
 
 _RECOGNISED_IMAGE_PROVIDERS = frozenset({"mock", "openai", "imagen", "flux", "replicate"})
 _RECOGNISED_VIDEO_PROVIDERS = frozenset({"mock", "veo", "sora", "fal"})
+
+# Providers listed in settings UI but not yet implemented in generation services.
+STUB_IMAGE_PROVIDERS: frozenset[str] = frozenset()
+STUB_VIDEO_PROVIDERS: frozenset[str] = frozenset()
 
 _IMAGE_PROVIDER_ENV_KEYS: dict[str, str] = {
     "openai": "OPENAI_API_KEY",
@@ -65,6 +80,12 @@ def _load_raw() -> dict:
 
 
 def _save_raw(data: dict) -> None:
+    if not _persist_keys_to_disk():
+        logger.info(
+            "Skipping media runtime config disk write (persist_keys_to_disk=false); "
+            "use environment variables in hosted deploys."
+        )
+        return
     _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = _CONFIG_PATH.with_suffix(".tmp")
     with tmp.open("w", encoding="utf-8") as f:
@@ -160,6 +181,14 @@ def update_image_runtime_config(
         image_raw["api_key"] = api_key.strip()
 
     raw["image"] = image_raw
+    if not _persist_keys_to_disk():
+        if (api_key is not None and api_key.strip()) or clear_key:
+            raise RuntimeConfigPersistDisabledError(
+                "Image API keys cannot be persisted to disk in this environment. "
+                "Set keys via environment variables or enable PERSIST_KEYS_TO_DISK=true."
+            )
+        _save_raw(raw)
+        return get_resolved_image_config()
     _save_raw(raw)
     return get_resolved_image_config()
 
@@ -186,15 +215,45 @@ def update_video_runtime_config(
         video_raw["api_key"] = api_key.strip()
 
     raw["video"] = video_raw
+    if not _persist_keys_to_disk():
+        if (api_key is not None and api_key.strip()) or clear_key:
+            raise RuntimeConfigPersistDisabledError(
+                "Video API keys cannot be persisted to disk in this environment. "
+                "Set keys via environment variables or enable PERSIST_KEYS_TO_DISK=true."
+            )
+        _save_raw(raw)
+        return get_resolved_video_config()
     _save_raw(raw)
     return get_resolved_video_config()
 
 
-def _media_status(*, provider: str, api_key: str, recognised: bool) -> str:
+def is_image_provider_wired(provider: str) -> bool:
+    """Return True when the backend image service implements this provider."""
+    if provider == "mock":
+        return True
+    return provider in _RECOGNISED_IMAGE_PROVIDERS and provider not in STUB_IMAGE_PROVIDERS
+
+
+def is_video_provider_wired(provider: str) -> bool:
+    """Return True when the backend video service implements this provider."""
+    if provider == "mock":
+        return True
+    return provider in _RECOGNISED_VIDEO_PROVIDERS and provider not in STUB_VIDEO_PROVIDERS
+
+
+def _media_status(
+    *,
+    provider: str,
+    api_key: str,
+    recognised: bool,
+    provider_wired: bool,
+) -> str:
     if provider == "mock":
         return "ready"
     if not recognised:
         return "unsupported_provider"
+    if not provider_wired:
+        return "provider_not_wired"
     if not api_key:
         return "api_key_required"
     return "ready"
@@ -203,10 +262,12 @@ def _media_status(*, provider: str, api_key: str, recognised: bool) -> str:
 def public_image_settings_payload() -> dict:
     cfg = get_resolved_image_config()
     api_key_set = bool(cfg.api_key) or cfg.provider == "mock"
+    provider_wired = is_image_provider_wired(cfg.provider)
     status = _media_status(
         provider=cfg.provider,
         api_key=cfg.api_key,
         recognised=cfg.provider in _RECOGNISED_IMAGE_PROVIDERS,
+        provider_wired=provider_wired,
     )
     return {
         "provider": cfg.provider,
@@ -215,6 +276,7 @@ def public_image_settings_payload() -> dict:
         "max_per_session": cfg.max_per_session,
         "config_source": cfg.source,
         "recognised": cfg.provider in _RECOGNISED_IMAGE_PROVIDERS,
+        "provider_wired": provider_wired,
         "status": status,
         "media_ready": status == "ready",
     }
@@ -223,10 +285,12 @@ def public_image_settings_payload() -> dict:
 def public_video_settings_payload() -> dict:
     cfg = get_resolved_video_config()
     api_key_set = bool(cfg.api_key) or cfg.provider == "mock"
+    provider_wired = is_video_provider_wired(cfg.provider)
     status = _media_status(
         provider=cfg.provider,
         api_key=cfg.api_key,
         recognised=cfg.provider in _RECOGNISED_VIDEO_PROVIDERS,
+        provider_wired=provider_wired,
     )
     return {
         "provider": cfg.provider,
@@ -236,6 +300,7 @@ def public_video_settings_payload() -> dict:
         "max_per_user_per_day": cfg.max_per_user_per_day,
         "config_source": cfg.source,
         "recognised": cfg.provider in _RECOGNISED_VIDEO_PROVIDERS,
+        "provider_wired": provider_wired,
         "status": status,
         "media_ready": status == "ready",
     }

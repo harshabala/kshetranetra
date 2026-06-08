@@ -1,6 +1,7 @@
+import base64
 import uuid
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,7 +9,10 @@ from fastapi.testclient import TestClient
 from app.schemas.wargame import ImageRequest, Scene, SceneVisuals
 from app.services.image_gen import (
     GENERATED_ROOT,
+    FluxImageProvider,
+    ImagenImageProvider,
     MockImageProvider,
+    ReplicateImageProvider,
     create_image_adapter,
     expand_image_prompt,
     generate_scene_images,
@@ -16,6 +20,7 @@ from app.services.image_gen import (
     image_output_path,
     validate_image_slot,
 )
+from app.services.media_runtime_config import ResolvedImageConfig
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
@@ -175,6 +180,95 @@ def test_wargame_image_endpoints(client_db: TestClient, db, auth_user):
     assert status_response.status_code == 200
     payload = status_response.json()
     assert payload["image_status"]["hero"] == "ready"
+
+
+def test_imagen_provider_decodes_base64():
+    provider = MockImageProvider()
+    png_bytes = provider.generate_image("test")
+    b64 = base64.b64encode(png_bytes).decode()
+
+    mock_response = MagicMock()
+    mock_response.raise_for_status = MagicMock()
+    mock_response.json.return_value = {"predictions": [{"bytesBase64Encoded": b64}]}
+
+    with patch("app.services.image_gen.httpx.post", return_value=mock_response) as mock_post:
+        with patch(
+            "app.services.image_gen.get_resolved_image_config",
+            return_value=ResolvedImageConfig(
+                provider="imagen",
+                api_key="google-key",
+                max_per_session=3,
+                source="env",
+            ),
+        ):
+            result = ImagenImageProvider().generate_image("test prompt")
+
+    assert result == png_bytes
+    mock_post.assert_called_once()
+
+
+def test_replicate_provider_polls_and_downloads():
+    provider = MockImageProvider()
+    png_bytes = provider.generate_image("test")
+    image_url = "https://example.com/generated.png"
+
+    create_response = MagicMock()
+    create_response.raise_for_status = MagicMock()
+    create_response.json.return_value = {
+        "urls": {"get": "https://api.replicate.com/v1/predictions/abc"},
+    }
+
+    poll_response = MagicMock()
+    poll_response.raise_for_status = MagicMock()
+    poll_response.json.return_value = {"status": "succeeded", "output": [image_url]}
+
+    download_response = MagicMock()
+    download_response.raise_for_status = MagicMock()
+    download_response.content = png_bytes
+
+    with patch("app.services.image_gen.httpx.post", return_value=create_response):
+        with patch("app.services.image_gen.httpx.get", side_effect=[poll_response, download_response]):
+            with patch(
+                "app.services.image_gen.get_resolved_image_config",
+                return_value=ResolvedImageConfig(
+                    provider="replicate",
+                    api_key="replicate-token",
+                    max_per_session=3,
+                    source="env",
+                ),
+            ):
+                result = ReplicateImageProvider().generate_image("test prompt")
+
+    assert result == png_bytes
+
+
+def test_flux_provider_downloads_image_url():
+    provider = MockImageProvider()
+    png_bytes = provider.generate_image("test")
+    image_url = "https://example.com/flux.png"
+
+    create_response = MagicMock()
+    create_response.raise_for_status = MagicMock()
+    create_response.json.return_value = {"images": [{"url": image_url}]}
+
+    download_response = MagicMock()
+    download_response.raise_for_status = MagicMock()
+    download_response.content = png_bytes
+
+    with patch("app.services.image_gen.httpx.post", return_value=create_response):
+        with patch("app.services.image_gen.httpx.get", return_value=download_response):
+            with patch(
+                "app.services.image_gen.get_resolved_image_config",
+                return_value=ResolvedImageConfig(
+                    provider="flux",
+                    api_key="fal-key",
+                    max_per_session=3,
+                    source="env",
+                ),
+            ):
+                result = FluxImageProvider().generate_image("test prompt", size="512x288")
+
+    assert result == png_bytes
 
 
 def test_get_turn_image_status_reconciles_existing_files(isolated_generated_root):

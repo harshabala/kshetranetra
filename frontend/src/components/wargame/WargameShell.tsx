@@ -27,6 +27,7 @@ import ForceReadout from '@/components/wargame/ForceReadout';
 import MissionLoadingScreen from '@/components/wargame/MissionLoadingScreen';
 import NuclearReleaseGate from '@/components/wargame/NuclearReleaseGate';
 import SceneImagery from '@/components/wargame/SceneImagery';
+import { WargameImagePollProvider } from '@/contexts/WargameImagePollContext';
 import SituationPanel from '@/components/wargame/SituationPanel';
 import TutorialOverlay from '@/components/wargame/TutorialOverlay';
 import TurnLog from '@/components/wargame/TurnLog';
@@ -315,12 +316,14 @@ export default function WargameShell({
             </div>
 
             {sessionId ? (
-              <SceneImagery
-                sessionId={sessionId}
-                turn={scene!.turn}
-                visuals={scene!.visuals}
-                map={scene!.map}
-              />
+              <WargameImagePollProvider>
+                <SceneImagery
+                  sessionId={sessionId}
+                  turn={scene!.turn}
+                  visuals={scene!.visuals}
+                  map={scene!.map}
+                />
+              </WargameImagePollProvider>
             ) : null}
 
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">

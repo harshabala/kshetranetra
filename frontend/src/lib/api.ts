@@ -369,6 +369,7 @@ export type ImageSettingsResponse = {
   max_per_session: number;
   config_source?: 'runtime' | 'env';
   recognised?: boolean;
+  provider_wired?: boolean;
   status: string;
   media_ready?: boolean;
 };
@@ -392,6 +393,7 @@ export type VideoSettingsResponse = {
   max_per_user_per_day: number;
   config_source?: 'runtime' | 'env';
   recognised?: boolean;
+  provider_wired?: boolean;
   status: string;
   media_ready?: boolean;
 };
@@ -524,6 +526,11 @@ export const getWargameTurns = (sessionId: string) =>
 
 export const listWargameSessions = () =>
   fetchApi<WargameSessionsListResponse>('/api/wargame/sessions');
+
+export const getWargameTelemetrySummary = () =>
+  fetchApi<{ sessions_with_turns: number; avg_llm_calls: number }>(
+    '/api/wargame/telemetry/summary'
+  );
 
 export const branchWargame = (sessionId: string, body: WargameBranchRequest) =>
   postApi<WargameBranchResponse>(`/api/wargame/${sessionId}/branch`, body);

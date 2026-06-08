@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import logging
 import shutil
 import struct
+import time
 import zlib
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -121,8 +123,29 @@ class OpenAIImageProvider(ImageGenAdapter):
         raise RuntimeError("OpenAI image response missing url and b64_json")
 
 
+def _poll_replicate_prediction(get_url: str, headers: dict[str, str]) -> dict:
+    """Poll a Replicate prediction URL until it succeeds or fails."""
+    for _ in range(60):
+        response = httpx.get(get_url, headers=headers, timeout=60.0)
+        response.raise_for_status()
+        payload = response.json()
+        status = str(payload.get("status", "")).lower()
+        if status == "succeeded":
+            return payload
+        if status in {"failed", "canceled", "cancelled"}:
+            raise RuntimeError(f"Replicate prediction failed: {payload}")
+        time.sleep(2)
+    raise TimeoutError(f"Replicate prediction timed out: {get_url}")
+
+
+def _download_image_url(url: str) -> bytes:
+    response = httpx.get(url, timeout=120.0, follow_redirects=True)
+    response.raise_for_status()
+    return response.content
+
+
 class ImagenImageProvider(ImageGenAdapter):
-    """Stub hook for Google Imagen — not wired in MVP."""
+    """Google Imagen via Generative Language API."""
 
     def generate_image(
         self,
@@ -131,13 +154,28 @@ class ImagenImageProvider(ImageGenAdapter):
         size: ImageSize = "1024x576",
         style: ImageStyle = "tactical",
     ) -> bytes:
-        raise NotImplementedError(
-            "Google Imagen provider is not implemented yet. Set IMAGE_PROVIDER=mock or openai."
+        api_key = get_resolved_image_config().api_key
+        if not api_key:
+            raise RuntimeError("GOOGLE_API_KEY is required for imagen image provider")
+
+        response = httpx.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict",
+            params={"key": api_key},
+            headers={"Content-Type": "application/json"},
+            json={
+                "instances": [{"prompt": prompt}],
+                "parameters": {"sampleCount": 1},
+            },
+            timeout=120.0,
         )
+        response.raise_for_status()
+        payload = response.json()
+        b64 = payload["predictions"][0]["bytesBase64Encoded"]
+        return base64.b64decode(b64)
 
 
 class FluxImageProvider(ImageGenAdapter):
-    """Stub hook for Flux via fal.ai — not wired in MVP."""
+    """Flux Schnell via fal.ai."""
 
     def generate_image(
         self,
@@ -146,13 +184,31 @@ class FluxImageProvider(ImageGenAdapter):
         size: ImageSize = "1024x576",
         style: ImageStyle = "tactical",
     ) -> bytes:
-        raise NotImplementedError(
-            "Flux (fal.ai) provider is not implemented yet. Set IMAGE_PROVIDER=mock or openai."
+        api_key = get_resolved_image_config().api_key
+        if not api_key:
+            raise RuntimeError("FAL_API_KEY is required for flux image provider")
+
+        width, height = _parse_size(size)
+        response = httpx.post(
+            "https://fal.run/fal-ai/flux/schnell",
+            headers={
+                "Authorization": f"Key {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "prompt": prompt,
+                "image_size": {"width": width, "height": height},
+            },
+            timeout=120.0,
         )
+        response.raise_for_status()
+        payload = response.json()
+        image_url = payload["images"][0]["url"]
+        return _download_image_url(image_url)
 
 
 class ReplicateImageProvider(ImageGenAdapter):
-    """Stub hook for SDXL via Replicate — not wired in MVP."""
+    """Flux Schnell via Replicate."""
 
     def generate_image(
         self,
@@ -161,9 +217,29 @@ class ReplicateImageProvider(ImageGenAdapter):
         size: ImageSize = "1024x576",
         style: ImageStyle = "tactical",
     ) -> bytes:
-        raise NotImplementedError(
-            "Replicate SDXL provider is not implemented yet. Set IMAGE_PROVIDER=mock or openai."
+        api_key = get_resolved_image_config().api_key
+        if not api_key:
+            raise RuntimeError("REPLICATE_API_TOKEN is required for replicate image provider")
+
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        }
+        response = httpx.post(
+            "https://api.replicate.com/v1/predictions",
+            headers=headers,
+            json={
+                "model": "black-forest-labs/flux-schnell",
+                "input": {"prompt": prompt},
+            },
+            timeout=60.0,
         )
+        response.raise_for_status()
+        payload = response.json()
+        final = _poll_replicate_prediction(payload["urls"]["get"], headers)
+        output = final["output"]
+        output_url = output[0] if isinstance(output, list) else output
+        return _download_image_url(output_url)
 
 
 def create_image_adapter() -> ImageGenAdapter:

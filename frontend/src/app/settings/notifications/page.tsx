@@ -2,7 +2,11 @@
 
 import { useCallback, useState } from "react";
 import PageWrapper from "@/components/PageWrapper";
-import { usePushNotifications } from "@/hooks/usePushNotifications";
+import {
+  saveRecapReadyPreference,
+  saveWargameCompletePreference,
+  usePushNotifications,
+} from "@/hooks/usePushNotifications";
 import { useToasts } from "@/hooks/useToasts";
 import {
   isWargameSoundEnabled,
@@ -44,6 +48,16 @@ export default function NotificationsSettingsPage() {
   const { success, error } = useToasts();
   const [busy, setBusy] = useState(false);
   const [wargameSound, setWargameSound] = useState(() => isWargameSoundEnabled());
+  const [notifyWargameComplete, setNotifyWargameComplete] = useState(() => {
+    if (typeof window === "undefined") return true;
+    const stored = localStorage.getItem("kn_notify_wargame_complete");
+    return stored === null ? true : stored === "true";
+  });
+  const [notifyRecapReady, setNotifyRecapReady] = useState(() => {
+    if (typeof window === "undefined") return true;
+    const stored = localStorage.getItem("kn_notify_recap_ready");
+    return stored === null ? true : stored === "true";
+  });
 
   const status = (isSupported ? permission : "unsupported") as PermissionStatus;
 
@@ -151,6 +165,56 @@ export default function NotificationsSettingsPage() {
 
         <div className="hud-panel rounded-sm p-6 space-y-4">
           <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
+            WARGAME DESKTOP ALERTS
+          </h2>
+          <p className="text-sm text-ink/60">
+            Choose which wargame events trigger desktop notifications when the main channel is
+            enabled.
+          </p>
+          <label className="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div className="font-mono text-[11px] tracking-caption-mono-sm text-body uppercase">
+                Wargame complete
+              </div>
+              <p className="text-xs text-ink/45 mt-1">
+                Alert when a war ends with an outcome.
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={notifyWargameComplete}
+              onChange={(event) => {
+                const next = event.target.checked;
+                setNotifyWargameComplete(next);
+                saveWargameCompletePreference(next);
+              }}
+              className="h-4 w-4"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <div className="font-mono text-[11px] tracking-caption-mono-sm text-body uppercase">
+                Recap ready
+              </div>
+              <p className="text-xs text-ink/45 mt-1">
+                Alert when a cinematic recap finishes generating.
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={notifyRecapReady}
+              onChange={(event) => {
+                const next = event.target.checked;
+                setNotifyRecapReady(next);
+                saveRecapReadyPreference(next);
+              }}
+              className="h-4 w-4"
+            />
+          </label>
+        </div>
+
+        <div className="hud-panel rounded-sm p-6 space-y-4">
+          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
             WARGAME AUDIO CUES
           </h2>
           <p className="text-sm text-ink/60">
@@ -206,8 +270,8 @@ export default function NotificationsSettingsPage() {
         </div>
 
         <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid uppercase">
-          Alerts trigger on simulation_complete events with info severity via the global alerts
-          websocket.
+          Alerts trigger on simulation_complete, wargame_complete, recap_ready, and turn_ready
+          events via the global alerts websocket.
         </p>
       </div>
     </PageWrapper>

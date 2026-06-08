@@ -205,6 +205,9 @@ export interface SharedWargameResponse {
   player_side: string;
   status: string;
   current_turn: number;
+  outcome: string | null;
+  final_score: number | null;
+  decisive_factors: string[] | null;
   turns: GameTurnRecord[];
 }
 

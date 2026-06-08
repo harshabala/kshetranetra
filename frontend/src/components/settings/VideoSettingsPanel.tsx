@@ -14,7 +14,7 @@ import { opsLog } from '@/lib/ops-log';
 type VideoProvider = 'mock' | 'veo' | 'sora' | 'fal';
 
 /** Providers listed in UI but not yet wired in the backend video service. */
-export const STUB_VIDEO_PROVIDERS: ReadonlySet<VideoProvider> = new Set(['veo', 'sora', 'fal']);
+export const STUB_VIDEO_PROVIDERS: ReadonlySet<VideoProvider> = new Set();
 
 export function isStubVideoProvider(provider: VideoProvider): boolean {
   return STUB_VIDEO_PROVIDERS.has(provider);
@@ -38,19 +38,19 @@ const PROVIDER_OPTIONS: Array<{
     id: 'veo',
     label: 'Google Veo',
     keyLink: { href: 'https://aistudio.google.com/apikey', label: 'Get Google API key' },
-    note: 'Stub provider — cinematic recap clips in a future release.',
+    note: 'Google Veo recap clips with fal.ai minimax fallback when unavailable.',
   },
   {
     id: 'sora',
     label: 'OpenAI Sora',
     keyLink: { href: 'https://platform.openai.com/api-keys', label: 'Get OpenAI API key' },
-    note: 'Stub provider — cinematic recap clips in a future release.',
+    note: 'OpenAI Videos API with fal.ai minimax fallback when unavailable.',
   },
   {
     id: 'fal',
     label: 'fal.ai Video',
     keyLink: { href: 'https://fal.ai/dashboard/keys', label: 'Get fal.ai API key' },
-    note: 'Stub provider — cinematic recap clips in a future release.',
+    note: 'Uses fal-ai/minimax/video-01-live for cinematic recap clips.',
   },
 ];
 

@@ -163,6 +163,27 @@ def get_session_telemetry(session_id: UUID | str) -> SessionTelemetry | None:
     return _session_stats.get(key)
 
 
+def get_hub_telemetry_summary() -> dict[str, float | int]:
+    """Community-wide LLM usage summary from recent session telemetry."""
+    records = list_recent_session_telemetry(limit=200)
+    with_turns = [
+        record
+        for record in records
+        if (record.get("llm_calls") or 0) > 0 and (record.get("last_turn") or 0) > 0
+    ]
+    if not with_turns:
+        return {"sessions_with_turns": 0, "avg_llm_calls": 0.0}
+
+    per_turn_rates = [
+        (record.get("llm_calls") or 0) / max(record.get("last_turn") or 1, 1)
+        for record in with_turns
+    ]
+    return {
+        "sessions_with_turns": len(with_turns),
+        "avg_llm_calls": round(sum(per_turn_rates) / len(per_turn_rates), 2),
+    }
+
+
 def list_recent_session_telemetry(*, limit: int = 50) -> list[dict]:
     """Return the latest telemetry record per session, newest first."""
     if limit <= 0:

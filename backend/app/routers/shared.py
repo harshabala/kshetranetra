@@ -2,6 +2,7 @@ import secrets
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -13,6 +14,7 @@ from app.models.user import User
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.schemas.simulation import ShareResponse, SharedBriefingResponse
 from app.schemas.wargame import SharedWargameResponse
+from app.services.image_gen import resolve_image_path
 from app.services.playback import serialize_simulation_event
 from app.services.wargame_serializers import scenario_title_from_turn, turn_to_record
 
@@ -56,6 +58,20 @@ def get_shared_wargame(token: str, db: Session = Depends(get_db)):
     latest_turn = turns[-1] if turns else None
     scenario_title = scenario_title_from_turn(latest_turn)
     title = session.title or scenario_title
+    outcome = None
+    final_score = session.final_score
+    decisive_factors = None
+    if latest_turn:
+        scene = latest_turn.scene if isinstance(latest_turn.scene, dict) else {}
+        outcome = scene.get("outcome") or session.outcome
+        resolved_state = (
+            latest_turn.resolved_state if isinstance(latest_turn.resolved_state, dict) else {}
+        )
+        if final_score is None:
+            final_score = resolved_state.get("cumulative_score")
+        factors = resolved_state.get("decisive_factors")
+        if isinstance(factors, list):
+            decisive_factors = [str(item) for item in factors]
 
     return SharedWargameResponse(
         title=title,
@@ -63,8 +79,30 @@ def get_shared_wargame(token: str, db: Session = Depends(get_db)):
         player_side=session.player_side,
         status=session.status,
         current_turn=session.current_turn,
+        outcome=outcome,
+        final_score=final_score,
+        decisive_factors=decisive_factors,
         turns=[turn_to_record(turn) for turn in turns],
     )
+
+
+@router.get("/shared/wargame/{token}/image/{turn}/{slot}")
+def get_shared_wargame_image(token: str, turn: int, slot: str, db: Session = Depends(get_db)):
+    session = (
+        db.query(GameSession)
+        .filter(GameSession.share_token == token)
+        .first()
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Shared wargame not found")
+
+    try:
+        image_path = resolve_image_path(session.id, turn, slot)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not image_path.is_file():
+        raise HTTPException(status_code=404, detail="Image not ready")
+    return FileResponse(image_path, media_type="image/png")
 
 
 @router.get("/shared/{token}", response_model=SharedBriefingResponse)

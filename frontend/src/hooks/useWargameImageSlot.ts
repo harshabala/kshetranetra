@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useWargameImagePollSlot } from '@/contexts/WargameImagePollContext';
 import { fetchWargameImage, getWargameImageStatus } from '@/lib/api';
 import { AuthManager } from '@/lib/auth';
 import type { ImageGenerationStatus } from '@/lib/wargame';
@@ -21,6 +22,7 @@ export function useWargameImageSlot({
   slot,
   enabled = true,
 }: UseWargameImageSlotOptions) {
+  const { acquirePoll, releasePoll } = useWargameImagePollSlot();
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<ImageGenerationStatus | 'loading'>('loading');
 
@@ -45,35 +47,46 @@ export function useWargameImageSlot({
     const started = Date.now();
 
     async function poll() {
-      while (!cancelled && Date.now() - started < MAX_POLL_MS) {
-        try {
-          await tryLoad();
-          return;
-        } catch {
+      let acquired = false;
+      try {
+        await acquirePoll();
+        acquired = true;
+        if (cancelled) return;
+
+        while (!cancelled && Date.now() - started < MAX_POLL_MS) {
           try {
-            if (!AuthManager.getToken()) {
-              await AuthManager.ensureGuestBackendSession();
-            }
-            const response = await getWargameImageStatus(sessionId, turn);
-            const slotStatus = response.image_status[slot] as ImageGenerationStatus | undefined;
-            if (
-              slotStatus === 'failed' ||
-              slotStatus === 'skipped' ||
-              slotStatus === 'budget_exceeded'
-            ) {
-              setStatus(slotStatus);
-              return;
-            }
+            await tryLoad();
+            return;
           } catch {
-            // Keep polling.
+            try {
+              if (!AuthManager.getToken()) {
+                await AuthManager.ensureGuestBackendSession();
+              }
+              const response = await getWargameImageStatus(sessionId, turn);
+              const slotStatus = response.image_status[slot] as ImageGenerationStatus | undefined;
+              if (
+                slotStatus === 'failed' ||
+                slotStatus === 'skipped' ||
+                slotStatus === 'budget_exceeded'
+              ) {
+                setStatus(slotStatus);
+                return;
+              }
+            } catch {
+              // Keep polling.
+            }
           }
+
+          await new Promise((resolve) => window.setTimeout(resolve, POLL_MS));
         }
 
-        await new Promise((resolve) => window.setTimeout(resolve, POLL_MS));
-      }
-
-      if (!cancelled) {
-        setStatus('failed');
+        if (!cancelled) {
+          setStatus('failed');
+        }
+      } finally {
+        if (acquired) {
+          releasePoll();
+        }
       }
     }
 
@@ -87,7 +100,7 @@ export function useWargameImageSlot({
     return () => {
       cancelled = true;
     };
-  }, [enabled, sessionId, slot, tryLoad, turn]);
+  }, [acquirePoll, enabled, releasePoll, sessionId, slot, tryLoad, turn]);
 
   useEffect(() => {
     return () => {

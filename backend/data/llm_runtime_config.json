@@ -1,7 +1,0 @@
-{
-  "provider": "composer",
-  "model": "grok-composer",
-  "api_key_primary": "AQ.Ab8RN6KDxkQP3lKWr9kmyuFWJBe7bVJToH_ebcqJHINFLcsiTA",
-  "api_key_secondary": "",
-  "base_url": "https://api.groq.com/openai/v1"
-}

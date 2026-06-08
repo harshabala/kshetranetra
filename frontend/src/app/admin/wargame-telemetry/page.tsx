@@ -12,6 +12,7 @@ interface WargameTelemetryEntry {
   timestamp: string;
   llm_calls: number;
   estimated_llm_tokens: number;
+  actual_llm_tokens: number | null;
   images_generated: number;
   videos_generated: number;
   llm_usd: number;
@@ -91,7 +92,8 @@ export default function WargameTelemetryPage() {
                 <th className="px-3 py-2">Event</th>
                 <th className="px-3 py-2">Turn</th>
                 <th className="px-3 py-2">LLM</th>
-                <th className="px-3 py-2">Tokens</th>
+                <th className="px-3 py-2">Est. tokens</th>
+                <th className="px-3 py-2">Actual tokens</th>
                 <th className="px-3 py-2">Images</th>
                 <th className="px-3 py-2">Videos</th>
                 <th className="px-3 py-2">LLM $</th>
@@ -104,7 +106,7 @@ export default function WargameTelemetryPage() {
             <tbody>
               {telemetry.sessions.length === 0 ? (
                 <tr>
-                  <td colSpan={16} className="px-3 py-8 text-center text-body-mid">
+                  <td colSpan={17} className="px-3 py-8 text-center text-body-mid">
                     No wargame telemetry recorded yet.
                   </td>
                 </tr>
@@ -123,6 +125,7 @@ export default function WargameTelemetryPage() {
                     <td className="px-3 py-2">{entry.turn ?? entry.last_turn ?? '—'}</td>
                     <td className="px-3 py-2">{entry.llm_calls}</td>
                     <td className="px-3 py-2">{entry.estimated_llm_tokens}</td>
+                    <td className="px-3 py-2">{entry.actual_llm_tokens ?? '—'}</td>
                     <td className="px-3 py-2">{entry.images_generated}</td>
                     <td className="px-3 py-2">{entry.videos_generated}</td>
                     <td className="px-3 py-2">{formatUsd(entry.llm_usd)}</td>

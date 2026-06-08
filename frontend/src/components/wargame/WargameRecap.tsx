@@ -9,6 +9,7 @@ import {
   getWargameRecapEstimate,
   getWargameRecapStatus,
   requestWargameRecap,
+  shareWargame,
   wargameRecapVideoPath,
 } from '@/lib/api';
 import type { WargameRecapStatusResponse } from '@/lib/wargame';
@@ -147,7 +148,8 @@ export default function WargameRecap({
   };
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/play?session=${sessionId}`;
+    const response = await shareWargame(sessionId);
+    const shareUrl = `${window.location.origin}${response.share_url}`;
     if (navigator.share) {
       await navigator.share({
         title: 'KshetraNetra war recap',
@@ -160,7 +162,7 @@ export default function WargameRecap({
     addNotification({
       type: 'info',
       title: 'Link copied',
-      message: 'Share link copied to clipboard.',
+      message: 'Public share link copied to clipboard.',
     });
   };
 

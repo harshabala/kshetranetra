@@ -12,6 +12,9 @@ export interface GlobalAlert {
   outcome?: string;
   severity?: AlertSeverity;
   message?: string;
+  session_id?: string;
+  title?: string;
+  user_id?: string;
 }
 
 export function useGlobalAlerts() {

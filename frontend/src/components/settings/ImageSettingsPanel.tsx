@@ -14,7 +14,7 @@ import { opsLog } from '@/lib/ops-log';
 type ImageProvider = 'mock' | 'openai' | 'imagen' | 'flux' | 'replicate';
 
 /** Providers listed in UI but not yet wired in the backend image service. */
-export const STUB_IMAGE_PROVIDERS: ReadonlySet<ImageProvider> = new Set(['imagen', 'flux', 'replicate']);
+export const STUB_IMAGE_PROVIDERS: ReadonlySet<ImageProvider> = new Set();
 
 export function isStubImageProvider(provider: ImageProvider): boolean {
   return STUB_IMAGE_PROVIDERS.has(provider);
@@ -44,19 +44,19 @@ const PROVIDER_OPTIONS: Array<{
     id: 'imagen',
     label: 'Google Imagen',
     keyLink: { href: 'https://aistudio.google.com/apikey', label: 'Get Google API key' },
-    note: 'Stub provider — wired in a future release.',
+    note: 'Uses Imagen 3 for per-turn theater art.',
   },
   {
     id: 'flux',
     label: 'Flux (fal.ai)',
     keyLink: { href: 'https://fal.ai/dashboard/keys', label: 'Get fal.ai API key' },
-    note: 'Stub provider — wired in a future release.',
+    note: 'Uses Flux Schnell via fal.ai for fast scene imagery.',
   },
   {
     id: 'replicate',
-    label: 'Replicate (SDXL)',
+    label: 'Replicate (Flux Schnell)',
     keyLink: { href: 'https://replicate.com/account/api-tokens', label: 'Get Replicate token' },
-    note: 'Stub provider — wired in a future release.',
+    note: 'Uses black-forest-labs/flux-schnell on Replicate.',
   },
 ];
 

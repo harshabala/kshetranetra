@@ -201,6 +201,9 @@ class SharedWargameResponse(BaseModel):
     player_side: str
     status: str
     current_turn: int
+    outcome: Optional[str] = None
+    final_score: Optional[int] = None
+    decisive_factors: Optional[list[str]] = None
     turns: list[GameTurnRecord]
 
 
@@ -267,3 +270,8 @@ class WargameRecapStatusResponse(BaseModel):
 class WargameRecapRequestResponse(BaseModel):
     session_id: UUID
     recap: WargameRecapStatusResponse
+
+
+class WargameHubTelemetrySummary(BaseModel):
+    sessions_with_turns: int
+    avg_llm_calls: float

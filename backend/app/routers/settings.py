@@ -11,12 +11,14 @@ from app.services.llm_catalog import catalog_payload, invalidate_catalog_cache, 
 from app.services.llm_runtime_config import normalize_model_id
 from app.services.llm_health import invalidate_generation_cache, probe_llm_generation
 from app.services.llm_runtime_config import (
+    RuntimeConfigPersistDisabledError,
     get_api_keys_for_provider,
     get_resolved_config,
     public_settings_payload,
     update_runtime_config,
 )
 from app.services.media_runtime_config import (
+    RuntimeConfigPersistDisabledError as MediaRuntimeConfigPersistDisabledError,
     _RECOGNISED_IMAGE_PROVIDERS,
     _RECOGNISED_VIDEO_PROVIDERS,
     public_image_settings_payload,
@@ -212,15 +214,18 @@ def put_llm_settings(
         raise HTTPException(status_code=400, detail=f"Unsupported provider: {body.provider}")
 
     normalized_model = normalize_model_id(body.provider, body.model)
-    update_runtime_config(
-        provider=body.provider,
-        model=normalized_model,
-        api_key_primary=body.api_key_primary,
-        api_key_secondary=body.api_key_secondary,
-        clear_primary=body.clear_primary,
-        clear_secondary=body.clear_secondary,
-        base_url=body.base_url,
-    )
+    try:
+        update_runtime_config(
+            provider=body.provider,
+            model=normalized_model,
+            api_key_primary=body.api_key_primary,
+            api_key_secondary=body.api_key_secondary,
+            clear_primary=body.clear_primary,
+            clear_secondary=body.clear_secondary,
+            base_url=body.base_url,
+        )
+    except RuntimeConfigPersistDisabledError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     invalidate_generation_cache()
     invalidate_catalog_cache()
     # Save should be fast; run a generation probe without scanning every model.
@@ -264,11 +269,14 @@ def put_image_settings(
     if body.provider not in _RECOGNISED_IMAGE_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported image provider: {body.provider}")
 
-    update_image_runtime_config(
-        provider=body.provider,
-        api_key=body.api_key,
-        clear_key=body.clear_key,
-    )
+    try:
+        update_image_runtime_config(
+            provider=body.provider,
+            api_key=body.api_key,
+            clear_key=body.clear_key,
+        )
+    except MediaRuntimeConfigPersistDisabledError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return public_image_settings_payload()
 
 
@@ -285,11 +293,14 @@ def put_video_settings(
     if body.provider not in _RECOGNISED_VIDEO_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported video provider: {body.provider}")
 
-    update_video_runtime_config(
-        provider=body.provider,
-        api_key=body.api_key,
-        clear_key=body.clear_key,
-    )
+    try:
+        update_video_runtime_config(
+            provider=body.provider,
+            api_key=body.api_key,
+            clear_key=body.clear_key,
+        )
+    except MediaRuntimeConfigPersistDisabledError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return public_video_settings_payload()
 
 
@@ -320,7 +331,10 @@ def apply_recommended_llm_model(_current_user: User = Depends(get_current_user))
             "catalog": catalog_payload(include_scan=True, scan_all=True, bypass_cache=True),
         }
 
-    update_runtime_config(provider=cfg.provider, model=recommended)
+    try:
+        update_runtime_config(provider=cfg.provider, model=recommended)
+    except RuntimeConfigPersistDisabledError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     invalidate_generation_cache()
     invalidate_catalog_cache()
     return {

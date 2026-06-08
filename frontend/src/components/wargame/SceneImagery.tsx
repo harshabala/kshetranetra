@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import TheaterDiagram from '@/components/wargame/TheaterDiagram';
+import { useMediaProviderStatus } from '@/hooks/useMediaProviderStatus';
 import { useWargameImageSlot } from '@/hooks/useWargameImageSlot';
 import type { ImageRequest, MapState, SceneVisuals } from '@/lib/wargame';
 
@@ -10,6 +11,7 @@ interface SceneImageryProps {
   turn: number;
   visuals: SceneVisuals;
   map: MapState;
+  mediaReady?: boolean;
 }
 
 function slotLabel(slot: string): string {
@@ -108,8 +110,28 @@ function SceneImageSlot({
   );
 }
 
-export default function SceneImagery({ sessionId, turn, visuals, map }: SceneImageryProps) {
+export default function SceneImagery({
+  sessionId,
+  turn,
+  visuals,
+  map,
+  mediaReady: mediaReadyProp,
+}: SceneImageryProps) {
   const requests = visuals.image_requests;
+  const { mediaReady: fetchedMediaReady, provider, loading: settingsLoading } = useMediaProviderStatus();
+  const mediaReady = mediaReadyProp ?? fetchedMediaReady;
+
+  const allRequestsFailed = useMemo(() => {
+    if (!requests.length) return false;
+    const statuses = requests.map((request) => visuals.image_status?.[request.slot]);
+    return statuses.every(
+      (status) => status === 'failed' || status === 'budget_exceeded' || status === 'skipped'
+    );
+  }, [requests, visuals.image_status]);
+
+  const showArtDisabled =
+    !settingsLoading &&
+    ((!mediaReady && provider !== 'mock') || (provider === 'mock' && allRequestsFailed));
 
   if (!requests.length) return null;
 
@@ -118,6 +140,14 @@ export default function SceneImagery({ sessionId, turn, visuals, map }: SceneIma
       <div className="border-b border-hairline px-4 py-2 font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
         Theater imagery
       </div>
+      {showArtDisabled ? (
+        <div
+          role="status"
+          className="border-b border-accent-sunset/30 bg-accent-sunset/10 px-4 py-3 font-mono text-[10px] text-accent-sunset"
+        >
+          Art generation disabled — configure provider in Settings
+        </div>
+      ) : null}
       <div className="grid gap-3 p-3 sm:grid-cols-2">
         {requests.map((request) => (
           <SceneImageSlot

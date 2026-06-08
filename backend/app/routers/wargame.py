@@ -19,6 +19,7 @@ from app.schemas.wargame import (
     WargameBranchResponse,
     WargameDecideRequest,
     WargameDetailResponse,
+    WargameHubTelemetrySummary,
     WargameImageStatusResponse,
     WargameRecapCostEstimate,
     WargameRecapRequestResponse,
@@ -36,7 +37,11 @@ from app.services.wargame_presets import (
     get_wargame_preset,
     load_scenario_context,
 )
-from app.services.wargame_serializers import session_to_summary, turn_to_record
+from app.services.wargame_serializers import (
+    scenario_title_from_turn,
+    session_to_summary,
+    turn_to_record,
+)
 from app.services.image_gen import (
     generate_scene_images,
     get_turn_image_status,
@@ -51,6 +56,7 @@ from app.services.video_gen import (
 )
 from app.services.scenario_parser import ScenarioParser
 from app.services.wargame_master import WargameMaster
+from app.services.wargame_telemetry import get_hub_telemetry_summary
 from app.services.world_state_builder import WorldStateBuilder
 
 router = APIRouter(prefix="/wargame", tags=["wargame"])
@@ -237,6 +243,14 @@ def decide_wargame(
     return scene
 
 
+@router.get("/telemetry/summary", response_model=WargameHubTelemetrySummary)
+def get_wargame_telemetry_summary(
+    _current_user: User = Depends(get_current_user),
+):
+    summary = get_hub_telemetry_summary()
+    return WargameHubTelemetrySummary(**summary)
+
+
 @router.get("/sessions", response_model=WargameSessionsListResponse)
 def list_wargame_sessions(
     db: Session = Depends(get_db),
@@ -383,9 +397,19 @@ def request_wargame_recap(
     if not scenes:
         raise HTTPException(status_code=400, detail="No turns found for recap")
 
+    latest_turn = (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session.id)
+        .order_by(GameTurn.turn_number.desc())
+        .first()
+    )
+    scenario_title = scenario_title_from_turn(latest_turn) if latest_turn else None
+    recap_title = session.title or scenario_title
+
     status = queue_session_recap(
         session_id,
         user_id=current_user.id,
+        title=recap_title,
         scenes=scenes,
     )
     if status.get("status") == "rate_limited":

@@ -1,5 +1,5 @@
 import os
-from pydantic import ConfigDict, field_validator
+from pydantic import ConfigDict, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
 
@@ -61,6 +61,7 @@ class Settings(BaseSettings):
 
     # Production / ops
     environment: str = "development"
+    persist_keys_to_disk: bool = True
     dev_guest_mode: bool | None = None
     debug: bool = False
     log_level: str = "INFO"
@@ -69,6 +70,16 @@ class Settings(BaseSettings):
     rate_limit_api_per_minute: int = 300
     sentry_dsn: str = ""
     app_version: str = "0.1.0"
+
+    @model_validator(mode="after")
+    def apply_persist_keys_policy(self) -> "Settings":
+        """Disable disk key persistence in production unless explicitly overridden."""
+        env_flag = os.getenv("PERSIST_KEYS_TO_DISK")
+        if env_flag is not None:
+            self.persist_keys_to_disk = env_flag.strip().lower() in {"true", "1", "yes"}
+        elif self.environment == "production":
+            self.persist_keys_to_disk = False
+        return self
 
 
 settings = Settings()

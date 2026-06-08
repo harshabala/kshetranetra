@@ -7,6 +7,7 @@ import {
   getWargameTurns,
   startWargame,
 } from '@/lib/api';
+import { decideViaWs } from '@/hooks/useWargameStream';
 import { AuthManager } from '@/lib/auth';
 import { formatApiError, isApiError } from '@/lib/api-errors';
 import { recordResolveDurationMs } from '@/lib/wargame-resolve-timing';
@@ -39,6 +40,11 @@ function phaseFromScene(scene: Scene | null): WargamePhase {
 }
 
 const MIN_RESOLVING_MS = 1400;
+
+const WS_PROGRESS_MESSAGES: Record<string, string> = {
+  adjudicating: 'Game master adjudicating theater reactions…',
+  validating: 'Validating game master response…',
+};
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -254,7 +260,22 @@ export function useWargame() {
             throw new Error('Sign in required to submit orders.');
           }
         }
-        const scene = await decideWargame(sessionId, request);
+        let scene: Scene;
+        if (typeof WebSocket !== 'undefined') {
+          try {
+            scene = await decideViaWs(sessionId, request, {
+              onProgress: (phase) => {
+                setStatusMessage(
+                  WS_PROGRESS_MESSAGES[phase] ?? `Resolving: ${phase}`,
+                );
+              },
+            });
+          } catch {
+            scene = await decideWargame(sessionId, request);
+          }
+        } else {
+          scene = await decideWargame(sessionId, request);
+        }
         const elapsed = Date.now() - started;
         recordResolveDurationMs(elapsed);
         if (elapsed < MIN_RESOLVING_MS) {

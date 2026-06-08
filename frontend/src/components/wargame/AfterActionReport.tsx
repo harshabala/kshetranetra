@@ -1,6 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { Button, Eyebrow } from '@/components/ui';
+import { useNotificationStore } from '@/hooks/useNotifications';
+import { shareWargame } from '@/lib/api';
 import CommanderStats from '@/components/wargame/CommanderStats';
 import TurnLog from '@/components/wargame/TurnLog';
 import WargameRecap from '@/components/wargame/WargameRecap';
@@ -33,11 +36,43 @@ export default function AfterActionReport({
   resolvedState,
   onNewWar,
 }: AfterActionReportProps) {
+  const [sharing, setSharing] = useState(false);
+  const { addNotification } = useNotificationStore();
   const style = OUTCOME_STYLES[outcome] || OUTCOME_STYLES.stalemate;
   const belligerents = Object.keys(finalScene.forces_status);
   const celebrate = isCelebrationOutcome(outcome);
   const hiddenObjective = resolvedState?.hidden_objective;
   const hiddenObjectiveMet = resolvedState?.hidden_objective_met;
+
+  const handleShare = async () => {
+    setSharing(true);
+    try {
+      const response = await shareWargame(sessionId);
+      const shareUrl = `${window.location.origin}${response.share_url}`;
+      if (navigator.share) {
+        await navigator.share({
+          title: scenarioTitle ?? 'KshetraNetra after-action report',
+          text: `Outcome: ${style.label}`,
+          url: shareUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        addNotification({
+          type: 'info',
+          title: 'Share link copied',
+          message: 'Public replay URL copied to clipboard.',
+        });
+      }
+    } catch (err) {
+      addNotification({
+        type: 'error',
+        title: 'Share failed',
+        message: err instanceof Error ? err.message : 'Could not create share link.',
+      });
+    } finally {
+      setSharing(false);
+    }
+  };
 
   return (
     <section
@@ -156,6 +191,14 @@ export default function AfterActionReport({
       <div className="mt-6 flex flex-wrap gap-3">
         <Button variant="primary" type="button" onClick={onNewWar}>
           Start new war
+        </Button>
+        <Button
+          variant="outline-sm"
+          type="button"
+          onClick={() => void handleShare()}
+          disabled={sharing}
+        >
+          {sharing ? 'Creating link…' : 'Share'}
         </Button>
         <Button variant="outline-sm" href="/play">
           Return to hub
