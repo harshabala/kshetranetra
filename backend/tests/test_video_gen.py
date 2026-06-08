@@ -1,0 +1,172 @@
+import uuid
+from unittest.mock import patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.schemas.wargame import Scene
+from app.services.video_gen import (
+    GENERATED_ROOT,
+    MockVideoProvider,
+    USER_RECAP_LOG,
+    create_video_adapter,
+    estimate_recap_cost,
+    expand_video_prompt,
+    generate_session_recap,
+    get_recap_status,
+    queue_session_recap,
+    recap_output_path,
+)
+from tests.test_wargame import MOCK_SCENE_TURN_1
+
+
+@pytest.fixture(autouse=True)
+def isolated_video_root(tmp_path, monkeypatch):
+    generated = tmp_path / "generated"
+    monkeypatch.setattr("app.services.video_gen.GENERATED_ROOT", generated)
+    monkeypatch.setattr("app.services.video_gen.USER_RECAP_LOG", generated / "_recap_user_log.json")
+    generated.mkdir(parents=True, exist_ok=True)
+    yield generated
+
+
+def _scene_turn(turn: int = 1) -> Scene:
+    data = dict(MOCK_SCENE_TURN_1)
+    data["turn"] = turn
+    data["video_prompt"] = f"Breaking news recap for turn {turn}."
+    return Scene.model_validate(data)
+
+
+def test_mock_provider_generates_mp4_bytes():
+    provider = MockVideoProvider()
+    mp4 = provider.generate_clip("test prompt")
+    assert mp4[:4] == b"\x00\x00\x00\x1c" or mp4[4:8] == b"ftyp"
+    assert len(mp4) > 16
+
+
+def test_create_video_adapter_defaults_to_mock(monkeypatch):
+    monkeypatch.setenv("VIDEO_PROVIDER", "mock")
+    adapter = create_video_adapter()
+    assert isinstance(adapter, MockVideoProvider)
+
+
+def test_expand_video_prompt_includes_scene_context():
+    scene = _scene_turn()
+    prompt = expand_video_prompt(scene)
+    assert scene.video_prompt in prompt
+    assert scene.map.focus_region in prompt
+    assert str(scene.turn) in prompt
+
+
+def test_estimate_recap_cost_caps_clips(monkeypatch):
+    monkeypatch.setattr("app.config.settings.video_max_clips", 3)
+    estimate = estimate_recap_cost(10, provider="mock")
+    assert estimate.clip_count == 3
+    assert estimate.turn_count == 10
+    assert estimate.estimated_usd == 0.0
+
+
+def test_generate_session_recap_writes_reel(isolated_video_root):
+    session_id = uuid.uuid4()
+    scenes = [_scene_turn(1), _scene_turn(2)]
+
+    generate_session_recap(session_id, scenes)
+
+    recap = recap_output_path(session_id)
+    assert recap.is_file()
+    status = get_recap_status(session_id)
+    assert status["status"] == "ready"
+    assert status["clip_count"] == 2
+
+
+def test_queue_session_recap_rate_limits(monkeypatch, isolated_video_root):
+    monkeypatch.setattr("app.config.settings.video_max_per_user_per_day", 1)
+    session_a = uuid.uuid4()
+    session_b = uuid.uuid4()
+    user_id = uuid.uuid4()
+    scenes = [_scene_turn(1)]
+
+    first = queue_session_recap(session_a, user_id=user_id, scenes=scenes)
+    assert first["status"] == "queued"
+    generate_session_recap(session_a, scenes)
+
+    second = queue_session_recap(session_b, user_id=user_id, scenes=scenes)
+    assert second["status"] == "rate_limited"
+
+
+def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
+    from app.models.game_session import GameSession, GameTurn
+
+    session_id = uuid.uuid4()
+    scene = _scene_turn(1)
+    scene_complete = scene.model_copy(update={"outcome": "stalemate"})
+    session = GameSession(
+        id=session_id,
+        user_id=auth_user["user_id"],
+        scenario_id=None,
+        player_side="IND",
+        status="complete",
+        current_turn=1,
+    )
+    db.add(session)
+    db.add(
+        GameTurn(
+            session_id=session_id,
+            turn_number=1,
+            parent_turn_id=None,
+            scene=scene_complete.model_dump(mode="json"),
+            player_decision="c1",
+            resolved_state={},
+        )
+    )
+    db.commit()
+
+    headers = auth_user["headers"]
+
+    estimate = client_db.get(
+        f"/api/wargame/{session_id}/recap/estimate",
+        headers=headers,
+    )
+    assert estimate.status_code == 200
+    payload = estimate.json()
+    assert payload["clip_count"] == 1
+    assert payload["provider"] == "mock"
+
+    active = client_db.post(f"/api/wargame/{session_id}/recap", headers=headers)
+    assert active.status_code == 200
+    assert active.json()["recap"]["status"] == "queued"
+
+    generate_session_recap(session_id, [scene_complete])
+
+    status = client_db.get(
+        f"/api/wargame/{session_id}/recap/status",
+        headers=headers,
+    )
+    assert status.status_code == 200
+    assert status.json()["status"] == "ready"
+
+    video = client_db.get(
+        f"/api/wargame/{session_id}/recap/video",
+        headers=headers,
+    )
+    assert video.status_code == 200
+    assert video.headers["content-type"].startswith("video/mp4")
+
+
+def test_recap_requires_complete_session(client_db: TestClient, db, auth_user):
+    from app.models.game_session import GameSession
+
+    session_id = uuid.uuid4()
+    session = GameSession(
+        id=session_id,
+        user_id=auth_user["user_id"],
+        scenario_id=None,
+        player_side="IND",
+        status="active",
+        current_turn=1,
+    )
+    db.add(session)
+    db.commit()
+
+    headers = auth_user["headers"]
+    response = client_db.post(f"/api/wargame/{session_id}/recap", headers=headers)
+    assert response.status_code == 400
