@@ -36,8 +36,10 @@ class MapHighlight(BaseModel):
 
 
 class MapState(BaseModel):
+    """Map camera target and per-turn tactical highlights (§4 Scene schema)."""
+
     focus_region: str
-    highlights: list[MapHighlight] = Field(..., min_length=1)
+    highlights: list[MapHighlight] = Field(..., min_length=1, max_length=6)
 
 
 class ForceStatus(BaseModel):
@@ -63,16 +65,16 @@ class SceneVisuals(BaseModel):
 
 
 class Scene(BaseModel):
-    """Canonical turn/scene contract emitted by the game master."""
+    """Canonical turn/scene contract emitted by the game master (§4)."""
 
     turn: int = Field(..., ge=1)
     sim_time: str
     situation: str
     map: MapState
-    active_domains: list[str] = Field(..., min_length=1, max_length=4)
+    active_domains: list[DomainType | str] = Field(..., min_length=1, max_length=4)
     escalation_level: int = Field(..., ge=1, le=10)
     forces_status: dict[str, ForceStatus]
-    choices: list[Choice] = Field(default_factory=list)
+    choices: list[Choice] = Field(default_factory=list, max_length=4)
     allow_freetext: bool = True
     outcome: Optional[OutcomeType] = None
     score_delta: int = 0

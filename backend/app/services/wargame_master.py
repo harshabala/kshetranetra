@@ -10,9 +10,17 @@ from sqlalchemy.orm import Session
 
 from app.models.game_session import GameSession, GameTurn
 from app.prompts import load_prompt
-from app.schemas.wargame import GameStateSnapshot, Scene
+from app.schemas.wargame import GameStateSnapshot, MapHighlight, Scene
 from app.services.llm_adapter import create_llm_adapter
-from app.services.wargame_context import build_wargame_context
+from app.services.wargame_context import (
+    build_geography_context,
+    build_wargame_context,
+    coords_are_valid,
+    format_escalation_reference,
+    infer_scenario_domains,
+    resolve_highlight_coords,
+    resolve_theater_center,
+)
 
 
 class WargameMaster:
@@ -35,6 +43,7 @@ class WargameMaster:
             if c.get("iso_code")
         ]
         world_context = build_wargame_context(db, iso_codes)
+        geography_context = build_geography_context(scenario_config, world_state)
         scenario_title = _scenario_title(scenario_config)
         player_side = player_side.upper()
 
@@ -42,6 +51,7 @@ class WargameMaster:
             player_side=player_side,
             scenario_title=scenario_title,
             world_context=world_context,
+            geography_context=geography_context,
         )
         user_prompt = load_prompt(
             "game_master/opening",
@@ -62,6 +72,8 @@ class WargameMaster:
             system_prompt,
             user_prompt,
             expected_turn=1,
+            scenario_config=scenario_config,
+            world_state=world_state,
         )
         resolved_state = GameStateSnapshot(
             scenario_config=scenario_config,
@@ -116,6 +128,10 @@ class WargameMaster:
             if c.get("iso_code")
         ]
         world_context = build_wargame_context(db, iso_codes)
+        geography_context = build_geography_context(
+            scenario_config,
+            resolved_state.world_state,
+        )
 
         chosen_choice_json = "null"
         player_decision = ""
@@ -135,6 +151,7 @@ class WargameMaster:
             player_side=player_side,
             scenario_title=scenario_title,
             world_context=world_context,
+            geography_context=geography_context,
         )
         user_prompt = load_prompt(
             "game_master/resolve_turn",
@@ -155,6 +172,8 @@ class WargameMaster:
             system_prompt,
             user_prompt,
             expected_turn=next_turn_number,
+            scenario_config=scenario_config,
+            world_state=resolved_state.world_state,
         )
 
         cumulative_score = resolved_state.cumulative_score + scene.score_delta
@@ -187,16 +206,20 @@ class WargameMaster:
         player_side: str,
         scenario_title: str,
         world_context: str,
+        geography_context: str = "",
     ) -> str:
         world_knowledge = load_prompt("context/world_knowledge")
         system_contract = load_prompt("game_master/system")
+        escalation_reference = format_escalation_reference()
         return (
             f"{system_contract}\n\n"
             f"---\n\n{world_knowledge}\n\n"
+            f"---\n\n{escalation_reference}\n\n"
             f"Active session:\n"
             f"- player_side: {player_side}\n"
             f"- scenario_title: {scenario_title}\n"
-            f"- world_context:\n{world_context}"
+            f"- world_context:\n{world_context}\n"
+            f"- geography_reference:\n{geography_context or 'No geography reference available.'}"
         )
 
     def _call_llm_with_validation(
@@ -205,6 +228,8 @@ class WargameMaster:
         user_prompt: str,
         *,
         expected_turn: int,
+        scenario_config: dict,
+        world_state: dict,
     ) -> Scene:
         last_error: Exception | None = None
         prompt = user_prompt
@@ -216,7 +241,11 @@ class WargameMaster:
                     system_prompt=system_prompt,
                 )
                 scene = self._validate_scene(raw, expected_turn=expected_turn)
-                return scene
+                return self._enrich_scene(
+                    scene,
+                    scenario_config=scenario_config,
+                    world_state=world_state,
+                )
             except (ValidationError, ValueError, TypeError) as exc:
                 last_error = exc
                 if attempt == 0:
@@ -239,6 +268,56 @@ class WargameMaster:
         if scene.turn != expected_turn:
             raise ValueError(f"Expected turn {expected_turn}, got {scene.turn}")
         return scene
+
+    def _enrich_scene(
+        self,
+        scene: Scene,
+        *,
+        scenario_config: dict,
+        world_state: dict,
+    ) -> Scene:
+        """Ground map highlights and active_domains in scenario geography."""
+        fallback = resolve_theater_center(scenario_config, world_state)
+        enriched_highlights: list[MapHighlight] = []
+        for highlight in scene.map.highlights:
+            coords = list(highlight.coords)
+            if not coords_are_valid(coords):
+                coords = list(
+                    resolve_highlight_coords(
+                        highlight.region,
+                        scenario_config,
+                        world_state,
+                        fallback=fallback,
+                    )
+                )
+            enriched_highlights.append(highlight.model_copy(update={"coords": coords}))
+
+        focus_region = scene.map.focus_region.strip()
+        if not focus_region:
+            theaters = scenario_config.get("geographic_scope", {}).get(
+                "primary_theaters", []
+            )
+            focus_region = theaters[0] if theaters else "Primary theater"
+
+        choice_domains = [str(choice.domain) for choice in scene.choices]
+        active_domains = infer_scenario_domains(
+            scenario_config,
+            active_domains=scene.active_domains,
+            choice_domains=choice_domains,
+            escalation_level=scene.escalation_level,
+        )
+
+        return scene.model_copy(
+            update={
+                "map": scene.map.model_copy(
+                    update={
+                        "focus_region": focus_region,
+                        "highlights": enriched_highlights,
+                    }
+                ),
+                "active_domains": active_domains,
+            }
+        )
 
 
 def _scenario_title(scenario_config: dict) -> str:

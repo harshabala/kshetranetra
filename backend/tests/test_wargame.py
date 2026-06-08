@@ -338,3 +338,74 @@ def test_wargame_context_builds_compact_summary(db):
     assert "PAK" in context
     assert "air:" in context
     assert "nuclear:" in context
+
+
+def test_geography_context_includes_real_coords():
+    from app.services.wargame_context import (
+        ESCALATION_THRESHOLDS,
+        build_geography_context,
+        infer_scenario_domains,
+        resolve_highlight_coords,
+    )
+
+    geo = build_geography_context(SCENARIO_CONFIG, WORLD_STATE)
+    assert "32.4900" in geo or "32.49" in geo
+    assert "India-Pakistan" in geo or "Punjab" in geo
+
+    coords = resolve_highlight_coords("Sialkot sector", SCENARIO_CONFIG, WORLD_STATE)
+    assert coords[0] > 30
+    assert 70 < coords[1] < 80
+
+    domains = infer_scenario_domains(
+        SCENARIO_CONFIG,
+        active_domains=["cyber"],
+        escalation_level=4,
+    )
+    assert "land" in domains
+    assert "air" in domains
+    assert len(domains) <= 4
+
+    assert 8 in ESCALATION_THRESHOLDS
+    assert "nuclear" in ESCALATION_THRESHOLDS[8].lower()
+
+
+def test_wargame_master_enriches_invalid_highlight_coords(db):
+    user_id = uuid.uuid4()
+    session = GameSession(
+        user_id=user_id,
+        scenario_id=None,
+        player_side="IND",
+        status="active",
+        current_turn=0,
+    )
+    db.add(session)
+    db.flush()
+
+    invalid_coords_scene = {
+        **MOCK_SCENE_TURN_1,
+        "map": {
+            **MOCK_SCENE_TURN_1["map"],
+            "highlights": [
+                {
+                    **MOCK_SCENE_TURN_1["map"]["highlights"][0],
+                    "coords": [0, 0],
+                }
+            ],
+        },
+        "active_domains": ["cyber"],
+    }
+
+    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+        MockAdapter.return_value.complete.return_value = invalid_coords_scene
+        master = WargameMaster()
+        scene = master.start_game(
+            db,
+            scenario_config=SCENARIO_CONFIG,
+            world_state=WORLD_STATE,
+            player_side="IND",
+            session=session,
+        )
+
+    assert scene.map.highlights[0].coords != [0, 0]
+    assert "land" in scene.active_domains
+    assert "air" in scene.active_domains

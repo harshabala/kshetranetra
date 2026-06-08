@@ -21,8 +21,23 @@ import {
 import { AuthManager } from './auth';
 import { ApiError, classifyHttpError } from './api-errors';
 import { log } from './logger';
+import type {
+  Scene,
+  WargameDecideRequest,
+  WargameDetailResponse,
+  WargameStartRequest,
+  WargameStartResponse,
+  WargameTurnsResponse,
+} from './wargame';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+function resolveApiBase(): string {
+  if (typeof window !== 'undefined') {
+    return '';
+  }
+  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL || 'http://localhost:8000';
+}
+
+const API_BASE = resolveApiBase();
 
 async function parseErrorResponse(res: Response): Promise<ApiError> {
   let detail: string | undefined;
@@ -86,6 +101,36 @@ export type AnalyticsLive = {
 };
 
 export const getAnalyticsLive = () => fetchApi<AnalyticsLive>('/api/analytics/live');
+
+export async function putApi<T>(endpoint: string, body: unknown, options: RequestInit = {}): Promise<T> {
+  try {
+    const token = AuthManager.getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
+      body: JSON.stringify(body ?? {}),
+      cache: 'no-store',
+      credentials: 'include',
+      ...options,
+    });
+    if (!res.ok) {
+      log.warn('api', `putApi ${endpoint} ${res.status}`, { status: res.status });
+      throw await parseErrorResponse(res);
+    }
+    if (res.status === 204) return undefined as T;
+    const text = await res.text();
+    if (!text) return undefined as T;
+    return JSON.parse(text) as T;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    log.error('api', `putApi ${endpoint} failed`, { error: String(error) });
+    throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
+  }
+}
 
 export async function postApi<T>(endpoint: string, body: any, options: RequestInit = {}): Promise<T> {
   try {
@@ -224,15 +269,88 @@ export interface AnalyticsOverview {
 export const getAnalyticsOverview = () => 
   fetchApi<AnalyticsOverview>('/api/analytics/overview');
 
-export const getLLMSettings = () => 
-  fetchApi<{
-    provider: string;
-    model: string;
-    api_key_set: boolean;
-    engine_ready?: boolean;
-    reachable?: boolean;
-    reachable_error?: string | null;
-  }>('/api/settings/llm');
+export type LLMSettingsResponse = {
+  provider: string;
+  model: string;
+  base_url?: string | null;
+  api_key_set: boolean;
+  api_key_primary_set?: boolean;
+  api_key_secondary_set?: boolean;
+  api_key_primary_masked?: string | null;
+  api_key_secondary_masked?: string | null;
+  config_source?: 'runtime' | 'env';
+  engine_ready?: boolean;
+  generation_ok?: boolean;
+  generation_error?: string | null;
+  recognised?: boolean;
+  reachable?: boolean;
+  reachable_error?: string | null;
+};
+
+export const getLLMSettings = () => fetchApi<LLMSettingsResponse>('/api/settings/llm');
+
+export type LLMSettingsUpdate = {
+  provider: string;
+  model: string;
+  api_key_primary?: string;
+  api_key_secondary?: string;
+  clear_primary?: boolean;
+  clear_secondary?: boolean;
+  base_url?: string | null;
+};
+
+export const updateLLMSettings = (body: LLMSettingsUpdate) =>
+  putApi<LLMSettingsResponse>('/api/settings/llm', body);
+
+export type LLMModelEntry = {
+  id: string;
+  display_name: string;
+  description?: string | null;
+  status?: string | null;
+  availability_pct?: number | null;
+  detail?: string | null;
+  retry_after_s?: number | null;
+};
+
+export type LLMCatalogResponse = {
+  provider: string;
+  key_format: string;
+  models: LLMModelEntry[];
+  recommended_model?: string | null;
+  current_model?: string;
+  current_model_status?: {
+    status: string;
+    availability_pct: number;
+    detail?: string | null;
+    retry_after_s?: number | null;
+  } | null;
+  scanned: boolean;
+};
+
+export type LLMSettingsTestResponse = LLMSettingsResponse & {
+  catalog?: LLMCatalogResponse;
+};
+
+export const testLLMSettings = () =>
+  postApi<LLMSettingsTestResponse>('/api/settings/llm/test', {});
+
+export const getLLMModels = (scan = false) =>
+  fetchApi<LLMCatalogResponse>(`/api/settings/llm/models?scan=${scan ? 'true' : 'false'}`);
+
+export const scanLLMModels = () =>
+  postApi<LLMCatalogResponse>('/api/settings/llm/models/scan', {});
+
+export type LLMApplyRecommendedResponse = {
+  applied: boolean;
+  model: string;
+  previous_model?: string;
+  message: string;
+  status: LLMSettingsResponse;
+  catalog: LLMCatalogResponse;
+};
+
+export const applyRecommendedLLMModel = () =>
+  postApi<LLMApplyRecommendedResponse>('/api/settings/llm/models/apply-recommended', {});
 
 // Ingestion & Health
 export interface IngestionStatusEntry {
@@ -332,6 +450,19 @@ export async function downloadReport(runId: string, kind: 'pdf' | 'replay' = 'pd
 export const getRun = (runId: string) => fetchApi<Run>(`/api/runs/${runId}`);
 export const getRunEvents = (runId: string) =>
   fetchApi<SimulationEvent[]>(`/api/runs/${runId}/events`);
+
+// Wargame (turn-based interactive play)
+export const startWargame = (body: WargameStartRequest) =>
+  postApi<WargameStartResponse>('/api/wargame/start', body);
+
+export const decideWargame = (sessionId: string, body: WargameDecideRequest) =>
+  postApi<Scene>(`/api/wargame/${sessionId}/decide`, body);
+
+export const getWargame = (sessionId: string) =>
+  fetchApi<WargameDetailResponse>(`/api/wargame/${sessionId}`);
+
+export const getWargameTurns = (sessionId: string) =>
+  fetchApi<WargameTurnsResponse>(`/api/wargame/${sessionId}/turns`);
 
 // Backward Compatibility Aliases
 export const fetchScenarios = listScenarios;
