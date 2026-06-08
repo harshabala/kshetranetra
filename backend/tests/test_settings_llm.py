@@ -3,6 +3,14 @@ from unittest.mock import patch
 import httpx
 
 
+def test_put_llm_settings_requires_auth(client):
+    resp = client.put(
+        "/api/settings/llm",
+        json={"provider": "ollama", "model": "llama3.1"},
+    )
+    assert resp.status_code == 401
+
+
 def test_get_llm_settings_public_without_auth(client):
     resp = client.get("/api/settings/llm")
     assert resp.status_code == 200
