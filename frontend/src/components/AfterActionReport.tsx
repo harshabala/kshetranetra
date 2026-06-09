@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react';
+import SimulationDisclaimer from '@/components/legal/SimulationDisclaimer';
 
 interface AARReport {
   scenario_name: string; duration_turns: number; outcome: string; winner: string;
@@ -58,6 +59,10 @@ export const AfterActionReport: React.FC<Props> = ({ report }) => {
       {/* Classification Banner */}
       <div className="bg-red-900/40 border-b border-hairline py-1 text-center">
         <span className="text-[8px] font-normal text-hostile tracking-caption-mono-sm uppercase">SECRET // NOFORN // WARGAME</span>
+      </div>
+
+      <div className="px-4 py-3 border-b border-hairline">
+        <SimulationDisclaimer />
       </div>
 
       {/* Header */}
@@ -134,6 +139,10 @@ export const AfterActionReport: React.FC<Props> = ({ report }) => {
         <button className="px-4 py-2 text-[9px] font-normal uppercase border border-hairline text-body rounded hover:bg-slate-800">
           🖨️ Print
         </button>
+      </div>
+
+      <div className="px-4 py-3 border-t border-hairline">
+        <SimulationDisclaimer />
       </div>
 
       {/* Classification Footer */}

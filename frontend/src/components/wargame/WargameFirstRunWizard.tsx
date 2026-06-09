@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import SimulationDisclaimer from '@/components/legal/SimulationDisclaimer';
 import { Button, Card, Eyebrow } from '@/components/ui';
 import { getLLMSettings } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
@@ -68,6 +69,16 @@ export default function WargameFirstRunWizard({
   if (!open || devGuestMode) return null;
 
   const steps = [
+    {
+      title: 'Content notice',
+      body: 'This wargame simulates fictional nuclear crises for entertainment. Read the notice below before continuing.',
+      action: (
+        <Button variant="primary" type="button" onClick={() => setStep(1)}>
+          I understand — continue
+        </Button>
+      ),
+      done: false,
+    },
     {
       title: 'Create your command account',
       body: 'Sign in to save wars, replay turns, and share after-action reports.',
@@ -142,8 +153,10 @@ export default function WargameFirstRunWizard({
           Welcome, commander
         </h2>
         <p className="mt-2 text-body-sm text-body-mid">
-          Three steps to your first turn — no docs required.
+          Four steps to your first turn — no docs required.
         </p>
+
+        <SimulationDisclaimer className="mt-4" />
 
         <ol className="mt-6 space-y-2 font-mono text-[10px] text-body-mid">
           {steps.map((s, i) => (
@@ -179,13 +192,15 @@ export default function WargameFirstRunWizard({
               </Button>
             ) : null}
           </div>
-          <button
-            type="button"
-            onClick={dismiss}
-            className="font-mono text-[10px] text-body-mid underline hover:text-ink"
-          >
-            Skip wizard
-          </button>
+          {step > 0 ? (
+            <button
+              type="button"
+              onClick={dismiss}
+              className="font-mono text-[10px] text-body-mid underline hover:text-ink"
+            >
+              Skip wizard
+            </button>
+          ) : null}
         </div>
         <p className="mt-4 font-mono text-[10px] text-body-mid">
           Need the legacy analyst sim?{' '}
