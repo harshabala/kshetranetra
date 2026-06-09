@@ -18,7 +18,7 @@ ImageType = Literal[
     "map_brief", "combat_moment", "satellite", "nuclear", "newsroom", "mission_loading"
 ]
 ImageGenerationStatus = Literal[
-    "pending", "ready", "failed", "skipped", "budget_exceeded"
+    "pending", "ready", "failed", "skipped", "budget_exceeded", "art_unavailable"
 ]
 
 

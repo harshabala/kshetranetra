@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import logging
+import re
 import shutil
 import struct
 import time
@@ -29,11 +30,77 @@ from app.services.wargame_telemetry import record_images_generated
 logger = logging.getLogger(__name__)
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
+STATIC_PLACEHOLDERS_ROOT = Path(__file__).resolve().parents[2] / "static" / "placeholders"
 CACHE_FILE = GENERATED_ROOT / "_prompt_cache.json"
 
 ImageSize = str
 ImageStyle = str
-ImageStatus = Literal["pending", "ready", "failed", "skipped", "budget_exceeded"]
+ImageStatus = Literal[
+    "pending", "ready", "failed", "skipped", "budget_exceeded", "art_unavailable"
+]
+_TERMINAL_IMAGE_STATUSES = frozenset(
+    {"art_unavailable", "failed", "budget_exceeded", "skipped"}
+)
+
+_POLICY_ERROR_MARKERS = (
+    "content_policy",
+    "content policy",
+    "content_policy_violation",
+    "safety",
+    "moderation",
+    "blocked",
+    "filtered",
+    "responsible ai",
+    "violates",
+    "not allowed",
+    "prohibited",
+    "nsfw",
+)
+
+_COUNTRY_REPLACEMENTS: dict[str, str] = {
+    "india": "Blue faction theater",
+    "pakistan": "Red faction theater",
+    "china": "Eastern faction theater",
+    "russia": "Northern faction theater",
+    "ukraine": "Contested eastern theater",
+    "israel": "Levant theater",
+    "iran": "Gulf theater",
+    "taiwan": "Island theater",
+    "korea": "Peninsula theater",
+    "afghanistan": "Central theater",
+    "syria": "Levant interior theater",
+    "iraq": "Mesopotamia theater",
+}
+
+_SANITIZE_REWRITES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bnuclear\s+strike\b", re.I), "strategic escalation marker on schematic map"),
+    (re.compile(r"\btactical\s+nuclear\b", re.I), "critical escalation indicator"),
+    (
+        re.compile(r"\bnuclear\s+(?:weapon|warhead|missile|detonation|exchange|launch)\b", re.I),
+        "strategic systems schematic overlay",
+    ),
+    (
+        re.compile(r"\b(?:missile|icbm|slbm|warhead|brahmos|agni|shaheen|trident)\b", re.I),
+        "vector symbol on tactical diagram",
+    ),
+    (
+        re.compile(r"\b(?:air|artillery|naval|drone)\s+strike\b", re.I),
+        "force vector on strategy diagram",
+    ),
+    (re.compile(r"\b(?:combat|battle|warfare|firefight|dogfight|invasion)\b", re.I), "force disposition diagram"),
+    (re.compile(r"\bwar\b", re.I), "conflict simulation"),
+    (
+        re.compile(r"\b(?:bombing|bombardment|shelling|airstrike|shootdown)\b", re.I),
+        "operational activity overlay",
+    ),
+    (
+        re.compile(r"\b(?:explosion|detonation|fireball|blast|mushroom\s+cloud)\b", re.I),
+        "abstract energy burst on distant horizon schematic",
+    ),
+    (re.compile(r"\b(?:killed|casualties|corpses|gore|blood|wounded)\b", re.I), ""),
+    (re.compile(r"\bphotorealistic\b", re.I), "diagrammatic"),
+    (re.compile(r"\bcinematic\s+combat\b", re.I), "stylized tactical briefing"),
+]
 
 _STYLE_KEYWORDS: dict[str, str] = {
     "map_brief": "diagrammatic military map briefing, clean tactical overlay, HUD aesthetic",
@@ -45,12 +112,23 @@ _STYLE_KEYWORDS: dict[str, str] = {
 }
 
 
+class ImagePolicyViolationError(Exception):
+    """Raised when an image provider rejects a prompt for safety/content policy."""
+
+
 @dataclass
 class ImageResult:
     """Reference to a generated or cached image."""
 
     path: Path
     source: Literal["generated", "cache", "mock", "placeholder"]
+
+
+@dataclass
+class _GenerationOutcome:
+    png_bytes: bytes
+    source: Literal["generated", "mock", "placeholder"]
+    art_unavailable: bool = False
 
 
 class ImageGenAdapter(ABC):
@@ -263,6 +341,101 @@ def create_image_adapter() -> ImageGenAdapter:
     return adapter_cls()
 
 
+def sanitize_image_prompt(prompt: str) -> str:
+    """Reframe sensitive war/nuclear/real-country terms into schematic game art language."""
+    sanitized = prompt
+    for country, replacement in _COUNTRY_REPLACEMENTS.items():
+        sanitized = re.sub(rf"\b{re.escape(country)}\b", replacement, sanitized, flags=re.I)
+    for pattern, replacement in _SANITIZE_REWRITES:
+        sanitized = pattern.sub(replacement, sanitized)
+    sanitized = re.sub(r"\s{2,}", " ", sanitized).strip(" ,.;")
+    prefix = (
+        "Stylized schematic strategy-map illustration for a fictional wargame simulation. "
+        "Diagrammatic HUD overlay, abstract symbols and vector arrows, no photorealism, "
+        "no violence, no real-world political figures. "
+    )
+    return f"{prefix}{sanitized}" if sanitized else prefix.strip()
+
+
+def _response_error_text(response: httpx.Response) -> str:
+    try:
+        payload = response.json()
+    except json.JSONDecodeError:
+        return response.text
+    if isinstance(payload, dict):
+        err = payload.get("error", payload)
+        if isinstance(err, dict):
+            return " ".join(
+                str(err.get(key, ""))
+                for key in ("type", "code", "message", "status")
+            )
+        return json.dumps(payload)
+    return str(payload)
+
+
+def is_content_policy_error(exc: Exception) -> bool:
+    """Return True when an exception looks like a provider content-policy rejection."""
+    if isinstance(exc, ImagePolicyViolationError):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        status = exc.response.status_code
+        if status == 403:
+            return True
+        if status in {400, 422}:
+            body = _response_error_text(exc.response).lower()
+            return any(marker in body for marker in _POLICY_ERROR_MARKERS)
+    message = str(exc).lower()
+    return any(marker in message for marker in _POLICY_ERROR_MARKERS)
+
+
+def _invoke_adapter_generate(adapter: ImageGenAdapter, prompt: str) -> bytes:
+    try:
+        return adapter.generate_image(prompt)
+    except Exception as exc:
+        if is_content_policy_error(exc):
+            raise ImagePolicyViolationError(str(exc)) from exc
+        raise
+
+
+def _generate_with_policy_fallback(
+    adapter: ImageGenAdapter,
+    prompt: str,
+    *,
+    image_type: str,
+) -> _GenerationOutcome:
+    """Try the original prompt, retry once with a sanitized prompt, then placeholder art."""
+    attempts = (prompt, sanitize_image_prompt(prompt))
+    last_policy_error: Exception | None = None
+
+    for index, attempt_prompt in enumerate(attempts):
+        try:
+            png_bytes = _invoke_adapter_generate(adapter, attempt_prompt)
+            provider = get_resolved_image_config().provider
+            source: Literal["generated", "mock", "placeholder"] = (
+                "mock" if provider == "mock" else "generated"
+            )
+            return _GenerationOutcome(png_bytes=png_bytes, source=source)
+        except ImagePolicyViolationError as exc:
+            last_policy_error = exc
+            if index == 0:
+                logger.warning(
+                    "Image prompt blocked by content policy; retrying with sanitized prompt"
+                )
+                continue
+            break
+
+    logger.warning(
+        "Image prompt blocked after sanitization; serving placeholder art",
+        exc_info=last_policy_error,
+    )
+    accent = _PLACEHOLDER_ACCENTS.get(image_type, (255, 122, 23))
+    return _GenerationOutcome(
+        png_bytes=_placeholder_png_for_type(image_type, accent=accent),
+        source="placeholder",
+        art_unavailable=True,
+    )
+
+
 def expand_image_prompt(request: ImageRequest, scene: Scene) -> str:
     """Expand an image request into a full generation prompt via templates."""
     belligerents = ", ".join(scene.forces_status.keys())
@@ -378,6 +551,7 @@ def generate_scene_images(
         prompt = expand_image_prompt(request, scene)
         cached = _lookup_cached_image(prompt)
         try:
+            art_unavailable = False
             if cached is not None:
                 shutil.copy2(cached, dest)
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
@@ -392,22 +566,30 @@ def generate_scene_images(
                         slot,
                     )
                     continue
-                png_bytes = adapter.generate_image(prompt)
-                dest.write_bytes(png_bytes)
-                _register_cache(prompt, dest)
-                source = "mock" if get_resolved_image_config().provider == "mock" else "generated"
-                generated_count += 1
-                _increment_billed_images(session_id)
-                if source == "generated":
-                    newly_generated += 1
+                outcome = _generate_with_policy_fallback(
+                    adapter,
+                    prompt,
+                    image_type=request.type,
+                )
+                dest.write_bytes(outcome.png_bytes)
+                source = outcome.source
+                art_unavailable = outcome.art_unavailable
+                if not art_unavailable:
+                    _register_cache(prompt, dest)
+                    generated_count += 1
+                    _increment_billed_images(session_id)
+                    if source == "generated":
+                        newly_generated += 1
 
-            _set_image_status(session_id, scene.turn, slot, "ready")
+            slot_status: ImageStatus = "art_unavailable" if art_unavailable else "ready"
+            _set_image_status(session_id, scene.turn, slot, slot_status)
             logger.info(
-                "Generated wargame image session=%s turn=%s slot=%s source=%s path=%s",
+                "Generated wargame image session=%s turn=%s slot=%s source=%s status=%s path=%s",
                 session_id,
                 scene.turn,
                 slot,
                 source,
+                slot_status,
                 dest,
             )
         except Exception:
@@ -432,7 +614,7 @@ def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:
     if session_dir.is_dir():
         for path in session_dir.glob(f"{turn}_*.png"):
             slot = path.stem.removeprefix(f"{turn}_")
-            if path.is_file():
+            if path.is_file() and status.get(slot) not in _TERMINAL_IMAGE_STATUSES:
                 status[slot] = "ready"
     return status
 
@@ -531,10 +713,21 @@ _PLACEHOLDER_ACCENTS: dict[str, tuple[int, int, int]] = {
 }
 
 
+def _placeholder_png_for_type(
+    image_type: str,
+    *,
+    accent: tuple[int, int, int] | None = None,
+) -> bytes:
+    resolved_accent = accent or _PLACEHOLDER_ACCENTS.get(image_type, (255, 122, 23))
+    static_path = STATIC_PLACEHOLDERS_ROOT / f"{image_type}.png"
+    if static_path.is_file():
+        return static_path.read_bytes()
+    return _build_placeholder_png(512, 288, accent=resolved_accent, label=image_type)
+
+
 def _write_placeholder(path: Path, *, image_type: str = "map_brief") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    accent = _PLACEHOLDER_ACCENTS.get(image_type, (255, 122, 23))
-    path.write_bytes(_build_placeholder_png(512, 288, accent=accent, label=image_type))
+    path.write_bytes(_placeholder_png_for_type(image_type))
 
 
 def _parse_size(size: str) -> tuple[int, int]:

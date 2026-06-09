@@ -34,7 +34,8 @@ export type ImageGenerationStatus =
   | 'ready'
   | 'failed'
   | 'skipped'
-  | 'budget_exceeded';
+  | 'budget_exceeded'
+  | 'art_unavailable';
 
 export interface Choice {
   id: string;

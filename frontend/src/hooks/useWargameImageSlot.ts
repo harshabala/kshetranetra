@@ -64,6 +64,15 @@ export function useWargameImageSlot({
               }
               const response = await getWargameImageStatus(sessionId, turn);
               const slotStatus = response.image_status[slot] as ImageGenerationStatus | undefined;
+              if (slotStatus === 'art_unavailable') {
+                try {
+                  await tryLoad();
+                } catch {
+                  // Placeholder should exist; diagram fallback will render.
+                }
+                setStatus('art_unavailable');
+                return;
+              }
               if (
                 slotStatus === 'failed' ||
                 slotStatus === 'skipped' ||

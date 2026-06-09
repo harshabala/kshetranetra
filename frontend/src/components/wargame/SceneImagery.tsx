@@ -42,6 +42,7 @@ function SceneImageSlot({
   const [badgeMotion, setBadgeMotion] = useState<'enter' | 'visible'>('enter');
 
   const isLoading = status === 'loading' || status === 'pending';
+  const isArtUnavailable = status === 'art_unavailable';
 
   useEffect(() => {
     if (objectUrl) {
@@ -81,7 +82,9 @@ function SceneImageSlot({
             caption={
               isLoading
                 ? `Generating ${typeLabel(request.type)} art…`
-                : `Diagram fallback · ${typeLabel(request.type)}`
+                : isArtUnavailable
+                  ? `Art unavailable · schematic ${typeLabel(request.type)}`
+                  : `Diagram fallback · ${typeLabel(request.type)}`
             }
           />
         )}
@@ -103,7 +106,13 @@ function SceneImageSlot({
         </div>
         <p className="line-clamp-2 font-mono text-[10px] text-body-mid">{request.prompt_hint}</p>
         <p className="font-mono text-[8px] uppercase tracking-caption-mono-sm text-body-mid/80">
-          {status === 'ready' ? 'Art loaded' : isLoading ? 'Art in progress' : 'Using diagram fallback'}
+          {status === 'ready'
+            ? 'Art loaded'
+            : isLoading
+              ? 'Art in progress'
+              : isArtUnavailable
+                ? 'Provider declined prompt — placeholder art'
+                : 'Using diagram fallback'}
         </p>
       </div>
     </article>
@@ -125,7 +134,11 @@ export default function SceneImagery({
     if (!requests.length) return false;
     const statuses = requests.map((request) => visuals.image_status?.[request.slot]);
     return statuses.every(
-      (status) => status === 'failed' || status === 'budget_exceeded' || status === 'skipped'
+      (status) =>
+        status === 'failed' ||
+        status === 'budget_exceeded' ||
+        status === 'skipped' ||
+        status === 'art_unavailable'
     );
   }, [requests, visuals.image_status]);
 
