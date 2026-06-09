@@ -116,8 +116,9 @@ export default function PrivacyPolicyPage() {
           . See also our{' '}
           <Link href="/legal/terms" className="text-ink underline hover:text-body">
             Terms of Service
-          </Link>
-          .
+          </Link>{' '}
+          . External datasets used by the platform are documented in{' '}
+          <code className="text-ink/80">docs/DATA_SOURCES.md</code>.
         </p>
       </div>
     </PageWrapper>

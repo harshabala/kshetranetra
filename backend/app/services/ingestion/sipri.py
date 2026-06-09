@@ -1,8 +1,11 @@
-"""SIPRI Arms Transfers adapter.
+"""SIPRI-style arms transfer adapter (curated approximations).
 
-Provides curated seed data based on publicly available SIPRI Arms Transfers
-Database records, and persists them into military_inventory with SCD Type 2
-versioning.
+IMPORTANT — LICENSING: This module does NOT ship or redistribute SIPRI Arms
+Transfers Database exports. Records in ``_build_seed_data()`` are hand-authored
+approximations inspired by public SIPRI summaries. Official SIPRI data requires
+a separate license and must be fetched at runtime by the operator.
+
+Disabled by default (``enable_sipri_refresh=false``). See ``docs/DATA_SOURCES.md``.
 """
 
 from __future__ import annotations

@@ -1,7 +1,11 @@
-"""IISS Military Balance adapter.
+"""IISS-style force structure adapter (curated approximations).
 
-Provides curated seed data based on publicly available IISS Military Balance
-summaries, and persists them into military_inventory with SCD Type 2 versioning.
+IMPORTANT — LICENSING: This module does NOT ship or redistribute IISS Military
+Balance exports (commercial/copyrighted). Records in ``_build_seed_data()`` are
+hand-authored approximations inspired by public summaries. Official IISS data
+requires a commercial license and must not be committed to this repository.
+
+Disabled by default (``enable_iiss_refresh=false``). See ``docs/DATA_SOURCES.md``.
 """
 
 from __future__ import annotations
