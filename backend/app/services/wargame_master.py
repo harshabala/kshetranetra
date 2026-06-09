@@ -28,6 +28,14 @@ from app.services.nuclear_adjudicator import (
     NUCLEAR_CHOICE_MIN_ESCALATION,
     freetext_implies_nuclear_release,
 )
+from app.services.prompt_safety import (
+    MAX_SCENARIO_TEXT_LENGTH,
+    build_repair_user_prompt,
+    build_safe_fallback_scene,
+    sanitize_user_input,
+    validate_scene_output,
+    wrap_user_content,
+)
 from app.services.wargame_mechanics import (
     apply_post_llm_mechanics,
     init_session_state,
@@ -102,6 +110,7 @@ class WargameMaster:
             expected_turn=1,
             scenario_config=scenario_config,
             world_state=world_state,
+            player_side=player_side,
         )
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         resolved_state = init_session_state(
@@ -172,6 +181,7 @@ class WargameMaster:
         chosen_choice_json = "null"
         player_decision = ""
         matching: Choice | None = None
+        sanitized_freetext: str | None = None
         if choice_id:
             matching = next((c for c in prior_scene.choices if c.id == choice_id), None)
             if not matching:
@@ -179,10 +189,12 @@ class WargameMaster:
             chosen_choice_json = json.dumps(matching.model_dump(mode="json"))
             player_decision = f"choice:{choice_id} — {matching.label}"
         elif freetext:
-            player_decision = f"freetext: {freetext.strip()}"
+            sanitized_freetext = sanitize_user_input(freetext)
+            wrapped_order = wrap_user_content(sanitized_freetext, label="PLAYER_ORDER")
+            player_decision = f"freetext order (sandboxed):\n{wrapped_order}"
             if (
                 prior_scene.escalation_level >= NUCLEAR_CHOICE_MIN_ESCALATION
-                and freetext_implies_nuclear_release(freetext)
+                and freetext_implies_nuclear_release(sanitized_freetext)
                 and not nuclear_release_confirmed
                 and not resolved_state.nuclear_release_authorized
             ):
@@ -220,6 +232,8 @@ class WargameMaster:
             expected_turn=next_turn_number,
             scenario_config=scenario_config,
             world_state=resolved_state.world_state,
+            prior_scene=prior_scene.model_dump(mode="json"),
+            player_side=player_side,
             on_progress=on_progress,
         )
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
@@ -231,7 +245,7 @@ class WargameMaster:
             choice=matching,
             state=resolved_state,
             nuclear_release_confirmed=nuclear_release_confirmed,
-            freetext=freetext,
+            freetext=sanitized_freetext,
         )
         cumulative_score = new_resolved_state.cumulative_score + scene.score_delta
         new_resolved_state = new_resolved_state.model_copy(
@@ -274,11 +288,16 @@ class WargameMaster:
         world_knowledge = load_prompt("context/world_knowledge")
         system_contract = load_prompt("game_master/system")
         escalation_reference = format_escalation_reference()
-        scenario_block = (
-            f"---\n\n{scenario_context.strip()}\n\n"
-            if scenario_context and scenario_context.strip()
-            else ""
-        )
+        scenario_block = ""
+        if scenario_context and scenario_context.strip():
+            wrapped_context = wrap_user_content(
+                sanitize_user_input(
+                    scenario_context,
+                    max_length=MAX_SCENARIO_TEXT_LENGTH,
+                ),
+                label="SCENARIO_CONTEXT",
+            )
+            scenario_block = f"---\n\n{wrapped_context}\n\n"
         return (
             f"{system_contract}\n\n"
             f"---\n\n{world_knowledge}\n\n"
@@ -299,6 +318,8 @@ class WargameMaster:
         expected_turn: int,
         scenario_config: dict,
         world_state: dict,
+        prior_scene: dict | None = None,
+        player_side: str = "",
         on_progress: Callable[[str], None] | None = None,
     ) -> tuple[Scene, int, int | None]:
         last_error: Exception | None = None
@@ -318,7 +339,7 @@ class WargameMaster:
                 cleaned, call_tokens = _strip_llm_usage(raw)
                 if call_tokens is not None:
                     llm_tokens = (llm_tokens or 0) + call_tokens
-                scene = self._validate_scene(cleaned, expected_turn=expected_turn)
+                scene = validate_scene_output(cleaned, expected_turn=expected_turn)
                 return (
                     self._enrich_scene(
                         scene,
@@ -329,28 +350,32 @@ class WargameMaster:
                     llm_tokens,
                 )
             except (ValidationError, ValueError, TypeError) as exc:
-                llm_calls += 1
                 last_error = exc
                 if attempt == 0:
-                    prompt = (
-                        f"{user_prompt}\n\n"
-                        "PREVIOUS OUTPUT WAS INVALID. "
-                        f"Error: {exc}\n"
-                        f"Emit one valid Scene JSON object with turn={expected_turn}. "
-                        "No markdown, no commentary."
+                    prompt = build_repair_user_prompt(
+                        user_prompt,
+                        str(exc),
+                        expected_turn=expected_turn,
                     )
                     continue
                 break
 
-        raise ValueError(f"Failed to validate LLM scene output: {last_error}") from last_error
-
-    def _validate_scene(self, raw: Any, *, expected_turn: int) -> Scene:
-        if not isinstance(raw, dict):
-            raise ValueError("LLM output must be a JSON object")
-        scene = Scene.model_validate(raw)
-        if scene.turn != expected_turn:
-            raise ValueError(f"Expected turn {expected_turn}, got {scene.turn}")
-        return scene
+        fallback = build_safe_fallback_scene(
+            expected_turn=expected_turn,
+            prior_scene=prior_scene,
+            scenario_config=scenario_config,
+            world_state=world_state,
+            player_side=player_side,
+        )
+        return (
+            self._enrich_scene(
+                fallback,
+                scenario_config=scenario_config,
+                world_state=world_state,
+            ),
+            llm_calls,
+            llm_tokens,
+        )
 
     def _enrich_scene(
         self,
