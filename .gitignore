@@ -34,6 +34,9 @@ nginx/ssl/
 .worktrees/
 .brand-preview/
 
+# Database backups (local / scheduled dumps — never commit)
+backups/
+
 # Local debug / scratch (never commit)
 debug_*.py
 parse_alembic.py
