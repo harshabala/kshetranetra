@@ -9,6 +9,7 @@ import TurnLog from '@/components/wargame/TurnLog';
 import WargameRecap from '@/components/wargame/WargameRecap';
 import type { GameStateSnapshot, GameTurnRecord, OutcomeType, Scene } from '@/lib/wargame';
 import OutcomeCelebration from '@/components/wargame/OutcomeCelebration';
+import SimulationDisclaimer from '@/components/legal/SimulationDisclaimer';
 import { OUTCOME_STYLES, countryLabel, isCelebrationOutcome } from '@/lib/wargame-ui';
 
 interface AfterActionReportProps {
@@ -80,6 +81,7 @@ export default function AfterActionReport({
       aria-labelledby="aar-heading"
       aria-describedby="aar-outcome-summary"
     >
+      <SimulationDisclaimer className="mb-4" />
       {celebrate ? <OutcomeCelebration outcome={outcome} /> : null}
       <div className="wargame-aar-stagger">
         <Eyebrow className={style.color}>After-action report</Eyebrow>
@@ -187,6 +189,8 @@ export default function AfterActionReport({
         turnCount={turnHistory.length || finalScene.turn}
         scenarioTitle={scenarioTitle}
       />
+
+      <SimulationDisclaimer className="mt-6" />
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Button variant="primary" type="button" onClick={onNewWar}>
