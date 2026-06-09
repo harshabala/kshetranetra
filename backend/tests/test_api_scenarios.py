@@ -51,6 +51,7 @@ def test_list_scenarios_isolated_per_user(client):
         json={
             "email": f"a-{__import__('uuid').uuid4().hex[:8]}@example.com",
             "password": "testpassword123",
+            "accept_terms": True,
         },
     ).json()
     user_b = client.post(
@@ -58,6 +59,7 @@ def test_list_scenarios_isolated_per_user(client):
         json={
             "email": f"b-{__import__('uuid').uuid4().hex[:8]}@example.com",
             "password": "testpassword123",
+            "accept_terms": True,
         },
     ).json()
     def _auth_headers(token: str) -> dict[str, str]:

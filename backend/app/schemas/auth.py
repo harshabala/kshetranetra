@@ -1,10 +1,18 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from typing import Optional
 
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=72)
     display_name: Optional[str] = None
+    accept_terms: bool
+
+    @field_validator("accept_terms")
+    @classmethod
+    def must_accept_terms(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("You must accept the Terms of Service")
+        return value
 
 class UserLogin(BaseModel):
     email: EmailStr

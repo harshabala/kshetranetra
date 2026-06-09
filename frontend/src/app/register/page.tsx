@@ -16,6 +16,7 @@ function RegisterForm() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [validationError, setValidationError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,11 +33,17 @@ function RegisterForm() {
       return;
     }
 
+    if (!acceptTerms) {
+      setValidationError('You must accept the Terms of Service');
+      return;
+    }
+
     const success = await register({
       email,
       password,
       display_name: displayName || undefined,
       password_confirm: confirmPassword,
+      accept_terms: true,
     });
 
     if (success) {
@@ -108,6 +115,22 @@ function RegisterForm() {
               autoComplete="new-password"
               required
             />
+
+            <label className="flex items-start gap-3 text-body-sm text-body">
+              <input
+                id="acceptTerms"
+                type="checkbox"
+                checked={acceptTerms}
+                onChange={(e) => setAcceptTerms(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded-sm border-hairline bg-canvas text-ink focus:ring-ink"
+              />
+              <span>
+                I agree to the{' '}
+                <Link href="/legal/terms" className="text-ink underline hover:text-body">
+                  Terms of Service
+                </Link>
+              </span>
+            </label>
 
             {(error || validationError) && (
               <div className="border border-hostile/50 bg-canvas-soft p-3 rounded-sm">

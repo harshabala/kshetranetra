@@ -122,6 +122,7 @@ def test_non_owner_cannot_get_batch_run(MockRunner, db, auth_user, client_db):
             "email": f"other-{uuid.uuid4().hex[:8]}@example.com",
             "password": "testpassword123",
             "display_name": "Other User",
+            "accept_terms": True,
         },
     )
     assert other_user.status_code == 200

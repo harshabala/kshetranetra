@@ -21,6 +21,7 @@ interface LoginCredentials {
 interface RegisterData extends LoginCredentials {
   display_name?: string;
   password_confirm?: string;
+  accept_terms?: boolean;
 }
 
 interface AuthState {
@@ -177,6 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: data.email,
           password: data.password,
           display_name: data.display_name,
+          accept_terms: data.accept_terms ?? false,
         }),
       });
 

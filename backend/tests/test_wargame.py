@@ -298,6 +298,7 @@ def test_wargame_ownership_enforced(client_db, db, auth_user):
         json={
             "email": f"other-{uuid.uuid4().hex[:8]}@example.com",
             "password": "testpassword123",
+            "accept_terms": True,
         },
     ).json()
     other_headers = auth_headers_for_token(other["access_token"])

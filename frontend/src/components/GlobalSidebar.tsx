@@ -475,6 +475,20 @@ export default function GlobalSidebar({ currentPath }: GlobalSidebarProps) {
             </Link>
           </>
         )}
+        <div className={`flex gap-3 ${isCollapsed ? 'flex-col items-center' : 'flex-wrap'}`}>
+          <Link
+            href="/legal/terms"
+            className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid hover:text-ink"
+          >
+            TERMS
+          </Link>
+          <Link
+            href="/legal/privacy"
+            className="font-mono text-caption-mono-sm uppercase tracking-caption-mono-sm text-body-mid hover:text-ink"
+          >
+            PRIVACY
+          </Link>
+        </div>
       </div>
     </div>
     </>

@@ -174,6 +174,7 @@ def _register_test_user(client):
             "email": email,
             "password": "testpassword123",
             "display_name": "Test User",
+            "accept_terms": True,
         },
     )
     assert response.status_code == 200, response.text

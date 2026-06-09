@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 
 import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -40,13 +41,20 @@ async def register(user_data: UserCreate, response: Response, db: Session = Depe
             detail="Email already registered"
         )
     
+    if not user_data.accept_terms:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You must accept the Terms of Service",
+        )
+
     # Create new user
     hashed_password = AuthService.hash_password(user_data.password)
     new_user = User(
         email=user_data.email,
         hashed_password=hashed_password,
         display_name=user_data.display_name,
-        role="user"
+        role="user",
+        tos_accepted_at=datetime.utcnow(),
     )
     db.add(new_user)
     db.commit()

@@ -152,6 +152,7 @@ def test_wargame_branch_ownership(client_db, db, auth_user):
         json={
             "email": f"other-{uuid.uuid4().hex[:8]}@example.com",
             "password": "testpassword123",
+            "accept_terms": True,
         },
     ).json()
     from tests.conftest import auth_headers_for_token
