@@ -190,7 +190,7 @@ VIDEO_MAX_PER_USER_PER_DAY=3
 
 ### Hosted deploy: env-only mode (`PERSIST_KEYS_TO_DISK`)
 
-On production hosts (`ENVIRONMENT=production`), the backend **does not write API keys to disk** by default. Runtime settings saved in the UI apply only for the current process unless keys are supplied via environment variables.
+On production hosts (`ENVIRONMENT=production`), the backend **does not write or read API keys from disk** by default. Keys always come from environment variables (e.g. `OPENROUTER_API_KEY`, `GEMINI_API_KEY`). Non-key settings (provider, model) saved in the UI apply in-memory for the current process only.
 
 | Variable | Effect |
 |----------|--------|

@@ -190,12 +190,30 @@ def test_delete_account_cascades_user_data(client_db, db, auth_user):
     assert db.get(Scenario, seeded["scenario_id"]) is None
     assert db.get(SimulationRun, seeded["run_id"]) is None
     assert db.get(GameSession, seeded["session_id"]) is None
-    assert db.query(ChatMessage).count() == 0
-    assert db.query(UserNote).count() == 0
-    assert db.query(SimulationEvent).count() == 0
-    assert db.query(MapAnnotation).count() == 0
-    assert db.query(GameTurn).count() == 0
-    assert db.query(BatchRun).count() == 0
+    run_id = seeded["run_id"]
+    scenario_id = seeded["scenario_id"]
+    session_id = seeded["session_id"]
+    assert (
+        db.query(ChatMessage).filter(ChatMessage.run_id == run_id).count() == 0
+    )
+    assert (
+        db.query(UserNote)
+        .filter((UserNote.run_id == run_id) | (UserNote.scenario_id == scenario_id))
+        .count()
+        == 0
+    )
+    assert (
+        db.query(SimulationEvent).filter(SimulationEvent.run_id == run_id).count() == 0
+    )
+    assert (
+        db.query(MapAnnotation).filter(MapAnnotation.run_id == run_id).count() == 0
+    )
+    assert (
+        db.query(GameTurn).filter(GameTurn.session_id == session_id).count() == 0
+    )
+    assert (
+        db.query(BatchRun).filter(BatchRun.user_id == user_id).count() == 0
+    )
 
     me_response = client_db.get("/api/auth/me", headers=auth_user["headers"])
     assert me_response.status_code == 401

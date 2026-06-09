@@ -86,6 +86,22 @@ def resolve_base_url(provider: str, base_url: str | None) -> str | None:
 
 _CONFIG_PATH = Path(__file__).resolve().parents[2] / "data" / "llm_runtime_config.json"
 
+# In-process overlay when disk persistence is disabled (hosted / production).
+_memory_overlay: dict | None = None
+
+
+def clear_memory_overlay() -> None:
+    """Reset in-memory runtime config (used by tests)."""
+    global _memory_overlay
+    _memory_overlay = None
+
+
+def _strip_secrets_from_raw(data: dict) -> dict:
+    cleaned = dict(data)
+    cleaned.pop("api_key_primary", None)
+    cleaned.pop("api_key_secondary", None)
+    return cleaned
+
 
 @dataclass
 class ResolvedLLMConfig:
@@ -105,7 +121,7 @@ def _mask_key(key: str) -> str | None:
     return f"{key[:4]}••••{key[-4:]}"
 
 
-def _load_raw() -> dict:
+def _load_disk_raw() -> dict:
     if not _CONFIG_PATH.exists():
         return {}
     try:
@@ -116,8 +132,16 @@ def _load_raw() -> dict:
         return {}
 
 
-def _save_raw(data: dict) -> None:
+def _load_raw() -> dict:
     if not _persist_keys_to_disk():
+        return dict(_memory_overlay) if _memory_overlay is not None else {}
+    return _load_disk_raw()
+
+
+def _save_raw(data: dict) -> None:
+    global _memory_overlay
+    if not _persist_keys_to_disk():
+        _memory_overlay = _strip_secrets_from_raw(data)
         logger.info(
             "Skipping LLM runtime config disk write (persist_keys_to_disk=false); "
             "use environment variables in hosted deploys."
@@ -145,7 +169,29 @@ def _effective_env_api_key(provider: str) -> str:
 
 
 def get_resolved_config() -> ResolvedLLMConfig:
-    raw = _load_raw()
+    if not _persist_keys_to_disk():
+        raw = _memory_overlay
+        if raw:
+            provider = str(raw.get("provider") or env_settings.llm_provider)
+            model = normalize_model_id(provider, str(raw.get("model") or env_settings.llm_model))
+            return ResolvedLLMConfig(
+                provider=provider,
+                model=model,
+                api_key_primary=_effective_env_api_key(provider),
+                api_key_secondary="",
+                base_url=resolve_base_url(provider, raw.get("base_url") or env_settings.llm_base_url),
+                source="runtime",
+            )
+        return ResolvedLLMConfig(
+            provider=env_settings.llm_provider,
+            model=env_settings.llm_model,
+            api_key_primary=_effective_env_api_key(env_settings.llm_provider),
+            api_key_secondary="",
+            base_url=resolve_base_url(env_settings.llm_provider, env_settings.llm_base_url),
+            source="env",
+        )
+
+    raw = _load_disk_raw()
     if raw:
         provider = str(raw.get("provider") or env_settings.llm_provider)
         model = normalize_model_id(provider, str(raw.get("model") or env_settings.llm_model))
@@ -194,10 +240,11 @@ def update_runtime_config(
         raw = {
             "provider": env_settings.llm_provider,
             "model": env_settings.llm_model,
-            "api_key_primary": _effective_env_api_key(env_settings.llm_provider),
-            "api_key_secondary": "",
             "base_url": env_settings.llm_base_url,
         }
+        if _persist_keys_to_disk():
+            raw["api_key_primary"] = _effective_env_api_key(env_settings.llm_provider)
+            raw["api_key_secondary"] = ""
 
     raw["provider"] = provider
     raw["model"] = normalize_model_id(provider, model)
@@ -217,34 +264,31 @@ def update_runtime_config(
     else:
         raw.pop("base_url", None)
 
-    if clear_primary:
-        raw["api_key_primary"] = ""
-    elif api_key_primary is not None and api_key_primary.strip():
-        raw["api_key_primary"] = api_key_primary.strip()
+    if _persist_keys_to_disk():
+        if clear_primary:
+            raw["api_key_primary"] = ""
+        elif api_key_primary is not None and api_key_primary.strip():
+            raw["api_key_primary"] = api_key_primary.strip()
 
-    if clear_secondary:
-        raw["api_key_secondary"] = ""
-    elif api_key_secondary is not None and api_key_secondary.strip():
-        raw["api_key_secondary"] = api_key_secondary.strip()
+        if clear_secondary:
+            raw["api_key_secondary"] = ""
+        elif api_key_secondary is not None and api_key_secondary.strip():
+            raw["api_key_secondary"] = api_key_secondary.strip()
+    elif any(
+        [
+            api_key_primary is not None and api_key_primary.strip(),
+            api_key_secondary is not None and api_key_secondary.strip(),
+            clear_primary,
+            clear_secondary,
+        ]
+    ):
+        raise RuntimeConfigPersistDisabledError(
+            "API keys cannot be persisted to disk in this environment. "
+            "Set LLM keys via environment variables (e.g. OPENROUTER_API_KEY) "
+            "or enable PERSIST_KEYS_TO_DISK=true."
+        )
 
-    if not _persist_keys_to_disk():
-        if any(
-            [
-                api_key_primary is not None and api_key_primary.strip(),
-                api_key_secondary is not None and api_key_secondary.strip(),
-                clear_primary,
-                clear_secondary,
-            ]
-        ):
-            raise RuntimeConfigPersistDisabledError(
-                "API keys cannot be persisted to disk in this environment. "
-                "Set LLM keys via environment variables (e.g. OPENROUTER_API_KEY) "
-                "or enable PERSIST_KEYS_TO_DISK=true."
-            )
-        _save_raw(raw)
-        return get_resolved_config()
-
-    _save_raw(raw)
+    _save_raw(_strip_secrets_from_raw(raw) if not _persist_keys_to_disk() else raw)
     return get_resolved_config()
 
 
