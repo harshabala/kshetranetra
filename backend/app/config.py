@@ -30,6 +30,15 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str | None = None
 
+    @field_validator("llm_base_url", mode="after")
+    @classmethod
+    def validate_llm_base_url(cls, v: str | None) -> str | None:
+        if v and str(v).strip():
+            from app.services.url_safety import validate_outbound_url
+
+            return validate_outbound_url(str(v).strip())
+        return v
+
     # Image generation (wargame scene visuals)
     image_provider: str = "mock"
     image_api_key: str = ""
@@ -40,6 +49,12 @@ class Settings(BaseSettings):
     video_api_key: str = ""
     video_max_clips: int = 8
     video_max_per_user_per_day: int = 3
+
+    # Per-user daily usage caps (abuse / cost protection)
+    daily_llm_turns_per_user: int = 200
+    daily_image_gens_per_user: int = 20
+    # Video recap cap reuses video_max_per_user_per_day (DAILY_VIDEO_GENS_PER_USER alias)
+    daily_estimated_usd_cap: float | None = None
 
     # Security (read directly in auth_service for early failure; declared here for validation/docs)
     jwt_secret: str | None = None

@@ -19,8 +19,10 @@ from uuid import UUID
 import httpx
 
 from app.config import settings
+from app.database import SessionLocal
 from app.prompts import load_prompt
 from app.services.media_runtime_config import get_resolved_image_config
+from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 from app.schemas.wargame import ImageRequest, Scene
 from app.services.wargame_telemetry import record_images_generated
 
@@ -324,7 +326,27 @@ def resolve_image_path(session_id: UUID, turn: int, slot: str) -> Path:
     return path
 
 
-def generate_scene_images(session_id: UUID, scene: Scene) -> None:
+def _consume_image_gen_quota(user_id: UUID | None) -> bool:
+    """Return True when a billed image generation is allowed for this user today."""
+    if user_id is None:
+        return True
+    db = SessionLocal()
+    try:
+        consume(db, user_id, UsageKind.IMAGE_GEN)
+        db.commit()
+        return True
+    except UsageLimitExceeded:
+        db.rollback()
+        return False
+    finally:
+        db.close()
+
+
+def generate_scene_images(
+    session_id: UUID,
+    scene: Scene,
+    user_id: UUID | None = None,
+) -> None:
     """Generate all images for a scene (sync — intended for background tasks)."""
     if not scene.visuals.image_requests:
         return
@@ -360,6 +382,16 @@ def generate_scene_images(session_id: UUID, scene: Scene) -> None:
                 shutil.copy2(cached, dest)
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
             else:
+                if not _consume_image_gen_quota(user_id):
+                    _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
+                    logger.info(
+                        "Daily image cap exceeded for user=%s session=%s turn=%s slot=%s",
+                        user_id,
+                        session_id,
+                        scene.turn,
+                        slot,
+                    )
+                    continue
                 png_bytes = adapter.generate_image(prompt)
                 dest.write_bytes(png_bytes)
                 _register_cache(prompt, dest)

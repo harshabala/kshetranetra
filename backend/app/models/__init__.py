@@ -26,6 +26,7 @@ from app.models.supply_chain import SupplyChainNode
 from app.models.template import ScenarioTemplate
 from app.models.treaty import Treaty
 from app.models.user import User
+from app.models.user_daily_usage import UserDailyUsage
 from app.models.weapon import Weapon
 
 __all__ = [
@@ -61,6 +62,7 @@ __all__ = [
     "SupplyLine",
     "Treaty",
     "User",
+    "UserDailyUsage",
     "UserNote",
     "Weapon",
 ]

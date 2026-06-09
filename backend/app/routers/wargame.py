@@ -56,6 +56,13 @@ from app.services.video_gen import (
 )
 from app.services.scenario_parser import ScenarioParser
 from app.services.wargame_master import WargameMaster
+from app.services.usage_limits import (
+    UsageKind,
+    UsageLimitExceeded,
+    check_can_consume,
+    consume,
+    raise_usage_limit_http,
+)
 from app.services.wargame_telemetry import get_hub_telemetry_summary
 from app.services.world_state_builder import WorldStateBuilder
 
@@ -164,6 +171,11 @@ def start_wargame(
             detail=f"player_side must be one of: {', '.join(iso_codes)}",
         )
 
+    try:
+        check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
+    except UsageLimitExceeded as exc:
+        raise_usage_limit_http(exc)
+
     session = GameSession(
         user_id=current_user.id,
         scenario_id=scenario_id,
@@ -193,8 +205,10 @@ def start_wargame(
         db.rollback()
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
+    consume(db, current_user.id, UsageKind.LLM_TURN)
+    db.commit()
     db.refresh(session)
-    background_tasks.add_task(generate_scene_images, session.id, scene)
+    background_tasks.add_task(generate_scene_images, session.id, scene, current_user.id)
     return WargameStartResponse(
         session_id=session.id,
         session=GameSessionResponse.model_validate(session),
@@ -225,6 +239,11 @@ def decide_wargame(
     if session.status == "complete":
         raise HTTPException(status_code=400, detail="Game session is already complete")
 
+    try:
+        check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
+    except UsageLimitExceeded as exc:
+        raise_usage_limit_http(exc)
+
     master = WargameMaster()
     try:
         scene = master.resolve_turn(
@@ -239,7 +258,9 @@ def decide_wargame(
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    background_tasks.add_task(generate_scene_images, session.id, scene)
+    consume(db, current_user.id, UsageKind.LLM_TURN)
+    db.commit()
+    background_tasks.add_task(generate_scene_images, session.id, scene, current_user.id)
     return scene
 
 
@@ -411,9 +432,14 @@ def request_wargame_recap(
         user_id=current_user.id,
         title=recap_title,
         scenes=scenes,
+        db=db,
     )
     if status.get("status") == "rate_limited":
-        raise HTTPException(status_code=429, detail=status.get("error", "Rate limited"))
+        raise HTTPException(
+            status_code=429,
+            detail=status.get("error", "Rate limited"),
+            headers={"Retry-After": str(status.get("retry_after", 3600))},
+        )
 
     if status.get("status") == "queued":
         background_tasks.add_task(generate_session_recap, session_id, scenes)

@@ -10,6 +10,12 @@ from app.models.game_session import GameSession, GameTurn
 from app.services.alert_broadcaster import alert_broadcaster
 from app.services.image_gen import generate_scene_images
 from app.services.llm_health import format_llm_error_for_user
+from app.services.usage_limits import (
+    UsageKind,
+    UsageLimitExceeded,
+    check_can_consume,
+    consume,
+)
 from app.services.wargame_master import WargameMaster
 from app.services.wargame_serializers import scenario_title_from_turn
 from app.ws.simulation_ws import _authenticate_websocket, _friendly_error, _is_llm_failure
@@ -115,6 +121,21 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await websocket.close(code=4400)
             return
 
+        try:
+            check_can_consume(db, user.id, UsageKind.LLM_TURN)
+        except UsageLimitExceeded as exc:
+            await websocket.send_json(
+                {
+                    "type": "error",
+                    "message": exc.message,
+                    "error_kind": "rate_limited",
+                    "retry_after": exc.retry_after_seconds(),
+                    "recoverable": True,
+                }
+            )
+            await websocket.close(code=4429)
+            return
+
         await websocket.send_json({"type": "resolving", "phase": "adjudicating"})
 
         progress_phases: list[str] = []
@@ -172,11 +193,14 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await websocket.close()
             return
 
+        consume(db, user.id, UsageKind.LLM_TURN)
+        db.commit()
+
         for phase in progress_phases:
             await websocket.send_json({"type": "resolving", "phase": phase})
 
         asyncio.create_task(
-            asyncio.to_thread(generate_scene_images, session.id, scene)
+            asyncio.to_thread(generate_scene_images, session.id, scene, user.id)
         )
 
         await websocket.send_json(

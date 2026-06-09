@@ -18,10 +18,18 @@ from uuid import UUID
 import httpx
 
 from app.config import settings
+from app.database import SessionLocal
 from app.prompts import load_prompt
 from app.services.media_runtime_config import (
     _effective_video_env_api_key,
     get_resolved_video_config,
+)
+from app.services.usage_limits import (
+    UsageKind,
+    UsageLimitExceeded,
+    check_can_consume,
+    consume,
+    seconds_until_utc_midnight,
 )
 from app.schemas.wargame import Scene
 from app.services.alert_broadcaster import alert_broadcaster
@@ -30,7 +38,7 @@ from app.services.wargame_telemetry import append_session_telemetry, record_vide
 logger = logging.getLogger(__name__)
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
-USER_RECAP_LOG = GENERATED_ROOT / "_recap_user_log.json"
+USER_RECAP_LOG = GENERATED_ROOT / "_recap_user_log.json"  # legacy; caps use user_daily_usage
 
 VideoStatus = Literal[
     "idle",
@@ -455,16 +463,37 @@ def _record_user_recap(user_id: UUID) -> None:
     _save_user_recap_log(log)
 
 
-def can_request_recap(user_id: UUID) -> tuple[bool, str | None]:
-    """Check per-user daily rate limit."""
-    count = _user_recap_count_today(user_id)
+def _record_user_recap_usage(user_id: UUID) -> None:
+    """Increment DB-backed daily video cap after a successful recap."""
+    db = SessionLocal()
+    try:
+        consume(db, user_id, UsageKind.VIDEO_GEN)
+        db.commit()
+    except UsageLimitExceeded:
+        db.rollback()
+        logger.warning("Video recap completed but daily cap already reached for user=%s", user_id)
+    finally:
+        db.close()
+
+
+def can_request_recap(user_id: UUID, db=None) -> tuple[bool, str | None]:
+    """Check per-user daily video recap limit (DB-backed)."""
     limit = get_resolved_video_config().max_per_user_per_day
-    if count >= limit:
-        return False, (
-            f"Daily recap limit reached ({limit} per day). "
-            "Try again tomorrow."
-        )
-    return True, None
+    if db is not None:
+        try:
+            check_can_consume(db, user_id, UsageKind.VIDEO_GEN)
+            return True, None
+        except UsageLimitExceeded as exc:
+            return False, exc.message
+
+    session = SessionLocal()
+    try:
+        check_can_consume(session, user_id, UsageKind.VIDEO_GEN)
+        return True, None
+    except UsageLimitExceeded as exc:
+        return False, exc.message
+    finally:
+        session.close()
 
 
 def _broadcast_recap_ready(
@@ -496,13 +525,15 @@ def queue_session_recap(
     user_id: UUID,
     title: str | None = None,
     scenes: list[Scene],
+    db=None,
 ) -> dict:
     """Mark a recap job as queued (caller schedules background work)."""
-    allowed, reason = can_request_recap(user_id)
+    allowed, reason = can_request_recap(user_id, db=db)
     if not allowed:
         status = {
             "status": "rate_limited",
             "error": reason,
+            "retry_after": seconds_until_utc_midnight(),
             "requested_at": datetime.now(timezone.utc).isoformat(),
         }
         _save_recap_status(session_id, status)
@@ -602,7 +633,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
         _save_recap_status(session_id, status)
         user_ref = status.get("user_id")
         if user_ref:
-            _record_user_recap(UUID(user_ref))
+            _record_user_recap_usage(UUID(user_ref))
         record_videos_generated(
             session_id,
             clip_count=len(clip_paths),

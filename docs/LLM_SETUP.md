@@ -160,6 +160,28 @@ The War Room top bar shows a small **SIM ENGINE** status in the upper right. The
 - **Enrichment not running** → Confirm `ENABLE_EXTERNAL_ENRICHMENT=true` and restart; scheduler only starts on backend boot when the flag is set.
 - **ACLED / World Bank stale** → Trigger admin refresh or wait for `ENRICHMENT_REFRESH_INTERVAL_HOURS`; check ingestion status on `/system/health`.
 
+## Per-user daily cost caps
+
+Wargame LLM turns, scene image generation, and video recaps are capped per user per UTC day to prevent runaway spend from abuse or bugs.
+
+| Env var | Default | What it limits |
+|---------|---------|----------------|
+| `DAILY_LLM_TURNS_PER_USER` | 200 | Wargame `/start` and `/decide` (one count per turn) |
+| `DAILY_IMAGE_GENS_PER_USER` | 20 | Billed image API calls (cache hits are free) |
+| `VIDEO_MAX_PER_USER_PER_DAY` | 3 | Video recap jobs per user per day |
+| `DAILY_ESTIMATED_USD_CAP` | *(unset)* | Optional — logs when estimated daily spend crosses threshold |
+
+Over-limit API calls return **429 Too Many Requests** with a `Retry-After` header (seconds until UTC midnight). Counters are stored in the `user_daily_usage` table.
+
+Estimated unit costs and worst-case daily exposure: **[UNIT_COST_MODEL.md](./UNIT_COST_MODEL.md)**.
+
+```env
+DAILY_LLM_TURNS_PER_USER=200
+DAILY_IMAGE_GENS_PER_USER=20
+VIDEO_MAX_PER_USER_PER_DAY=3
+# DAILY_ESTIMATED_USD_CAP=8.00
+```
+
 ## Production / Team Notes
 
 - Never commit real keys.
