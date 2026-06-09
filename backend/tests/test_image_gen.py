@@ -198,6 +198,7 @@ def test_imagen_provider_decodes_base64():
                 provider="imagen",
                 api_key="google-key",
                 max_per_session=3,
+                base_url=None,
                 source="env",
             ),
         ):
@@ -234,6 +235,7 @@ def test_replicate_provider_polls_and_downloads():
                     provider="replicate",
                     api_key="replicate-token",
                     max_per_session=3,
+                    base_url=None,
                     source="env",
                 ),
             ):
@@ -263,6 +265,7 @@ def test_flux_provider_downloads_image_url():
                     provider="flux",
                     api_key="fal-key",
                     max_per_session=3,
+                    base_url=None,
                     source="env",
                 ),
             ):

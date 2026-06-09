@@ -136,6 +136,44 @@ def test_put_llm_settings_persists_keys(mock_ping, mock_gen, client, auth_header
     mock_ping.assert_called()
 
 
+def test_put_llm_settings_rejects_internal_base_url(client, auth_headers, tmp_path, monkeypatch):
+    from app.services import llm_runtime_config
+
+    config_file = tmp_path / "llm_runtime_config.json"
+    monkeypatch.setattr(llm_runtime_config, "_CONFIG_PATH", config_file)
+
+    resp = client.put(
+        "/api/settings/llm",
+        headers=auth_headers,
+        json={
+            "provider": "groq",
+            "model": "llama-3.1-8b-instant",
+            "base_url": "https://169.254.169.254/latest/meta-data",
+        },
+    )
+    assert resp.status_code == 400
+    assert "Invalid base_url" in resp.json()["detail"]
+
+
+def test_put_llm_settings_rejects_private_ip_base_url(client, auth_headers, tmp_path, monkeypatch):
+    from app.services import llm_runtime_config
+
+    config_file = tmp_path / "llm_runtime_config.json"
+    monkeypatch.setattr(llm_runtime_config, "_CONFIG_PATH", config_file)
+
+    resp = client.put(
+        "/api/settings/llm",
+        headers=auth_headers,
+        json={
+            "provider": "openrouter",
+            "model": "meta-llama/llama-3.1-8b-instruct",
+            "base_url": "https://10.0.0.1/v1",
+        },
+    )
+    assert resp.status_code == 400
+    assert "Invalid base_url" in resp.json()["detail"]
+
+
 def test_check_provider_reachable_recognises_gemini():
     from app.routers.settings import _RECOGNISED_PROVIDERS, check_provider_reachable
 

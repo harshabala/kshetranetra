@@ -62,12 +62,14 @@ class ImageSettingsUpdate(BaseModel):
     provider: str = Field(..., min_length=1)
     api_key: str | None = None
     clear_key: bool = False
+    base_url: str | None = None
 
 
 class VideoSettingsUpdate(BaseModel):
     provider: str = Field(..., min_length=1)
     api_key: str | None = None
     clear_key: bool = False
+    base_url: str | None = None
 
 
 def check_provider_reachable(
@@ -224,6 +226,8 @@ def put_llm_settings(
             clear_secondary=body.clear_secondary,
             base_url=body.base_url,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RuntimeConfigPersistDisabledError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     invalidate_generation_cache()
@@ -274,7 +278,10 @@ def put_image_settings(
             provider=body.provider,
             api_key=body.api_key,
             clear_key=body.clear_key,
+            base_url=body.base_url,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except MediaRuntimeConfigPersistDisabledError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return public_image_settings_payload()
@@ -298,7 +305,10 @@ def put_video_settings(
             provider=body.provider,
             api_key=body.api_key,
             clear_key=body.clear_key,
+            base_url=body.base_url,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except MediaRuntimeConfigPersistDisabledError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return public_video_settings_payload()

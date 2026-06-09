@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.config import settings as env_settings
+from app.services.url_safety import UnsafeURLError, validate_outbound_url
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +49,7 @@ class ResolvedImageConfig:
     provider: str
     api_key: str
     max_per_session: int
+    base_url: str | None
     source: str  # "runtime" | "env"
 
 
@@ -57,7 +59,17 @@ class ResolvedVideoConfig:
     api_key: str
     max_clips: int
     max_per_user_per_day: int
+    base_url: str | None
     source: str  # "runtime" | "env"
+
+
+def _validate_media_base_url(base_url: str | None) -> str | None:
+    if not base_url or not str(base_url).strip():
+        return None
+    try:
+        return validate_outbound_url(str(base_url).strip())
+    except UnsafeURLError as exc:
+        raise UnsafeURLError(f"Invalid base_url: {exc}") from exc
 
 
 def _mask_key(key: str) -> str | None:
@@ -125,6 +137,7 @@ def get_resolved_image_config() -> ResolvedImageConfig:
             provider=provider,
             api_key=api_key,
             max_per_session=env_settings.image_max_per_session,
+            base_url=image_raw.get("base_url"),
             source="runtime",
         )
     provider = (env_settings.image_provider or "mock").lower()
@@ -132,6 +145,7 @@ def get_resolved_image_config() -> ResolvedImageConfig:
         provider=provider,
         api_key=_effective_image_env_api_key(provider),
         max_per_session=env_settings.image_max_per_session,
+        base_url=None,
         source="env",
     )
 
@@ -147,6 +161,7 @@ def get_resolved_video_config() -> ResolvedVideoConfig:
             api_key=api_key,
             max_clips=env_settings.video_max_clips,
             max_per_user_per_day=env_settings.video_max_per_user_per_day,
+            base_url=video_raw.get("base_url"),
             source="runtime",
         )
     provider = (env_settings.video_provider or "mock").lower()
@@ -155,6 +170,7 @@ def get_resolved_video_config() -> ResolvedVideoConfig:
         api_key=_effective_video_env_api_key(provider),
         max_clips=env_settings.video_max_clips,
         max_per_user_per_day=env_settings.video_max_per_user_per_day,
+        base_url=None,
         source="env",
     )
 
@@ -164,6 +180,7 @@ def update_image_runtime_config(
     provider: str,
     api_key: str | None = None,
     clear_key: bool = False,
+    base_url: str | None = None,
 ) -> ResolvedImageConfig:
     raw = _load_raw()
     image_raw = raw.get("image") if isinstance(raw.get("image"), dict) else {}
@@ -179,6 +196,13 @@ def update_image_runtime_config(
         image_raw["api_key"] = ""
     elif api_key is not None and api_key.strip():
         image_raw["api_key"] = api_key.strip()
+
+    if base_url is not None:
+        validated_base = _validate_media_base_url(base_url)
+        if validated_base:
+            image_raw["base_url"] = validated_base
+        else:
+            image_raw.pop("base_url", None)
 
     raw["image"] = image_raw
     if not _persist_keys_to_disk():
@@ -198,6 +222,7 @@ def update_video_runtime_config(
     provider: str,
     api_key: str | None = None,
     clear_key: bool = False,
+    base_url: str | None = None,
 ) -> ResolvedVideoConfig:
     raw = _load_raw()
     video_raw = raw.get("video") if isinstance(raw.get("video"), dict) else {}
@@ -213,6 +238,13 @@ def update_video_runtime_config(
         video_raw["api_key"] = ""
     elif api_key is not None and api_key.strip():
         video_raw["api_key"] = api_key.strip()
+
+    if base_url is not None:
+        validated_base = _validate_media_base_url(base_url)
+        if validated_base:
+            video_raw["base_url"] = validated_base
+        else:
+            video_raw.pop("base_url", None)
 
     raw["video"] = video_raw
     if not _persist_keys_to_disk():
@@ -271,6 +303,7 @@ def public_image_settings_payload() -> dict:
     )
     return {
         "provider": cfg.provider,
+        "base_url": cfg.base_url,
         "api_key_set": api_key_set,
         "api_key_masked": _mask_key(cfg.api_key),
         "max_per_session": cfg.max_per_session,
@@ -294,6 +327,7 @@ def public_video_settings_payload() -> dict:
     )
     return {
         "provider": cfg.provider,
+        "base_url": cfg.base_url,
         "api_key_set": api_key_set,
         "api_key_masked": _mask_key(cfg.api_key),
         "max_clips": cfg.max_clips,

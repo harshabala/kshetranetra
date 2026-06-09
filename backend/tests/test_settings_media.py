@@ -106,6 +106,44 @@ def test_put_video_settings_persists_key(client, auth_headers, tmp_path, monkeyp
     assert cfg.source == "runtime"
 
 
+def test_put_image_settings_rejects_internal_base_url(client, auth_headers, tmp_path, monkeypatch):
+    from app.services import media_runtime_config
+
+    config_file = tmp_path / "media_runtime_config.json"
+    monkeypatch.setattr(media_runtime_config, "_CONFIG_PATH", config_file)
+
+    resp = client.put(
+        "/api/settings/image",
+        headers=auth_headers,
+        json={
+            "provider": "openai",
+            "api_key": "sk-image-secret-key",
+            "base_url": "https://192.168.0.1/v1",
+        },
+    )
+    assert resp.status_code == 400
+    assert "Invalid base_url" in resp.json()["detail"]
+
+
+def test_put_video_settings_rejects_internal_base_url(client, auth_headers, tmp_path, monkeypatch):
+    from app.services import media_runtime_config
+
+    config_file = tmp_path / "media_runtime_config.json"
+    monkeypatch.setattr(media_runtime_config, "_CONFIG_PATH", config_file)
+
+    resp = client.put(
+        "/api/settings/video",
+        headers=auth_headers,
+        json={
+            "provider": "sora",
+            "api_key": "sk-video-secret-key",
+            "base_url": "https://127.0.0.1/v1",
+        },
+    )
+    assert resp.status_code == 400
+    assert "Invalid base_url" in resp.json()["detail"]
+
+
 def test_put_image_settings_rejects_unknown_provider(client, auth_headers):
     resp = client.put(
         "/api/settings/image",
@@ -134,6 +172,7 @@ def test_mock_image_provider_ready_without_key():
             provider="mock",
             api_key="",
             max_per_session=3,
+            base_url=None,
             source="env",
         )
         payload = public_image_settings_payload()
@@ -151,6 +190,7 @@ def test_openai_image_requires_key_for_ready_status():
             provider="openai",
             api_key="",
             max_per_session=3,
+            base_url=None,
             source="runtime",
         )
         payload = public_image_settings_payload()

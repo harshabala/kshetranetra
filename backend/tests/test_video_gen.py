@@ -185,6 +185,7 @@ def test_fal_video_provider_poll_success():
                     api_key="fal-key",
                     max_clips=8,
                     max_per_user_per_day=3,
+                    base_url=None,
                     source="env",
                 ),
             ):

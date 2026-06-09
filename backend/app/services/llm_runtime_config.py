@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from app.config import settings as env_settings
+from app.services.url_safety import UnsafeURLError, validate_outbound_url
 
 logger = logging.getLogger(__name__)
 
@@ -200,9 +201,19 @@ def update_runtime_config(
 
     raw["provider"] = provider
     raw["model"] = normalize_model_id(provider, model)
+
+    if base_url is not None and str(base_url).strip():
+        try:
+            validate_outbound_url(str(base_url).strip())
+        except UnsafeURLError as exc:
+            raise UnsafeURLError(f"Invalid base_url: {exc}") from exc
+
     resolved_base = resolve_base_url(provider, base_url if base_url is not None else raw.get("base_url"))
     if resolved_base:
-        raw["base_url"] = resolved_base
+        try:
+            raw["base_url"] = validate_outbound_url(resolved_base)
+        except UnsafeURLError as exc:
+            raise UnsafeURLError(f"Invalid base_url: {exc}") from exc
     else:
         raw.pop("base_url", None)
 
