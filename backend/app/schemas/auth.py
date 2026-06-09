@@ -46,3 +46,15 @@ class CurrentUserResponse(BaseModel):
     role: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str
+    confirm: bool = False
+
+    @field_validator("confirm")
+    @classmethod
+    def must_confirm_deletion(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("You must confirm account deletion")
+        return value

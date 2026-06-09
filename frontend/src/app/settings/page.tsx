@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import PageWrapper from "@/components/PageWrapper";
+import YourDataSection from "@/components/YourDataSection";
 import { useApiData } from "@/hooks/useApiData";
 
 interface LLMSettings {
@@ -15,6 +16,8 @@ export default function SettingsPage() {
   return (
     <PageWrapper title="SYSTEM SETTINGS" subtitle="Global configuration — LLM provider and interface control" isDemoData={isDemoData} error={apiError}>
       <div className="space-y-8 pb-20">
+        <YourDataSection />
+
         <div className="kn-card p-6">
           <h2 className="font-mono text-caption-mono uppercase tracking-caption-mono text-ink mb-4">
             OPERATIONS LOG

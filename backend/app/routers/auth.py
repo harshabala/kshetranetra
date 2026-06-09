@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import datetime
 
@@ -7,8 +8,17 @@ from sqlalchemy.orm import Session
 from app.config import is_dev_guest_mode_enabled
 from app.database import get_db
 from app.models.user import User
-from app.schemas.auth import UserCreate, UserLogin, TokenResponse, UserResponse, ChangePasswordRequest, CurrentUserResponse
+from app.schemas.auth import (
+    UserCreate,
+    UserLogin,
+    TokenResponse,
+    UserResponse,
+    ChangePasswordRequest,
+    CurrentUserResponse,
+    DeleteAccountRequest,
+)
 from app.services.auth_service import AuthService
+from app.services.user_data_service import build_user_export, delete_user_and_data
 from app.dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -175,3 +185,45 @@ async def change_password(
     db.commit()
     
     return {"message": "Password changed successfully"}
+
+
+@router.get("/export")
+async def export_user_data(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Export the authenticated user's personal data as a JSON attachment."""
+    export_payload = build_user_export(db, current_user)
+    filename = f"kshetranetra-data-export-{current_user.id}.json"
+    content = json.dumps(export_payload, indent=2, default=str)
+    return Response(
+        content=content,
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.delete("/account")
+async def delete_account(
+    body: DeleteAccountRequest,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete the authenticated user's account and all associated personal data."""
+    if current_user.role in ("admin", "guest"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account type cannot be deleted through self-service",
+        )
+
+    if not AuthService.verify_password(body.password, current_user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Password is incorrect",
+        )
+
+    user_id = str(current_user.id)
+    delete_user_and_data(db, current_user)
+    response.delete_cookie(AUTH_COOKIE_NAME, path="/")
+    return {"message": "Account deleted successfully", "user_id": user_id}
