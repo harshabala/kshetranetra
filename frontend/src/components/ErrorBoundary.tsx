@@ -3,6 +3,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { formatUserFacingError, isChunkLoadError, reloadApp } from "@/lib/chunk-error";
 import { opsLog } from "@/lib/ops-log";
+import { captureException } from "@/lib/sentry";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -27,14 +28,21 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    const label = this.props.label ?? 'Unknown';
     opsLog.record({
       category: 'ui',
       level: 'error',
       action: 'REACT_ERROR_BOUNDARY',
       message: error.message,
       detail: {
-        label: this.props.label ?? 'Unknown',
+        label,
         component: errorInfo.componentStack?.slice(0, 400),
+      },
+    });
+    captureException(error, {
+      component: label,
+      extra: {
+        componentStack: errorInfo.componentStack?.slice(0, 400),
       },
     });
     this.props.onError?.(error, errorInfo);

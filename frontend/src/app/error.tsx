@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { formatUserFacingError, isChunkLoadError, reloadApp } from '@/lib/chunk-error';
+import { captureException } from '@/lib/sentry';
 
 export default function Error({
   error,
@@ -11,6 +12,10 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
+    captureException(error, {
+      component: 'app-error',
+      extra: error.digest ? { digest: error.digest } : undefined,
+    });
     console.error(error);
   }, [error]);
 

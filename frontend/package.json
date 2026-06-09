@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@google/model-viewer": "^4.2.0",
+    "@sentry/nextjs": "^10.56.0",
     "globe.gl": "^2.27.0",
     "leaflet": "^1.9.0",
     "leaflet.heat": "^0.2.0",
