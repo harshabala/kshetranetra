@@ -9,11 +9,12 @@ interface Props {
 async function fetchBriefingForMeta(token: string): Promise<SharedBriefing | null> {
   try {
     const backendUrl =
-      process.env.BACKEND_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
+      process.env.BACKEND_URL ||
       "http://localhost:8000";
     const res = await fetch(`${backendUrl}/api/shared/${token}`, {
       next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
     return (await res.json()) as SharedBriefing;
@@ -24,8 +25,8 @@ async function fetchBriefingForMeta(token: string): Promise<SharedBriefing | nul
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = params;
-  const BASE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const ogImage = `${SITE_URL}/icon.svg`;
 
   const briefing = await fetchBriefingForMeta(token);
 
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `Scenario: ${briefing.scenario_prompt.slice(0, 120).trim()} | Status: ${briefing.scenario_status.toUpperCase()} | Run #${briefing.run_number}`
     : "A classified geopolitical war simulation briefing — powered by KshetraNetra.";
 
-  const pageUrl = `${BASE_URL}/shared/${token}`;
+  const pageUrl = `${SITE_URL}/shared/${token}`;
 
   return {
     title,
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: pageUrl,
       images: [
         {
-          url: "/icon.svg",
+          url: ogImage,
           width: 512,
           height: 512,
           alt: "KshetraNetra — Geopolitical War Simulation",
@@ -58,10 +59,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: ["/icon.svg"],
+      images: [ogImage],
     },
   };
 }

@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "KshetraNetra — Geopolitical War Simulation",
     description:
       "LLM-powered geopolitical war simulation platform. Command nations, run turn-based conflicts, and study the outcomes of geopolitical crises — powered by AI.",
