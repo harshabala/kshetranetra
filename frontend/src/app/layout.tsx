@@ -26,9 +26,42 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const BASE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "KshetraNetra — Geopolitical War Simulation",
-  description: "LLM-powered geopolitical war simulation platform",
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: "KshetraNetra — Geopolitical War Simulation",
+    template: "%s · KshetraNetra",
+  },
+  description:
+    "LLM-powered geopolitical war simulation platform. Command nations, run turn-based conflicts, and study the outcomes of geopolitical crises — powered by AI.",
+  openGraph: {
+    type: "website",
+    siteName: "KshetraNetra",
+    title: "KshetraNetra — Geopolitical War Simulation",
+    description:
+      "LLM-powered geopolitical war simulation platform. Command nations, run turn-based conflicts, and study the outcomes of geopolitical crises — powered by AI.",
+    url: BASE_URL,
+    images: [
+      {
+        url: "/icon.svg",
+        width: 512,
+        height: 512,
+        alt: "KshetraNetra",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "KshetraNetra — Geopolitical War Simulation",
+    description:
+      "LLM-powered geopolitical war simulation platform. Command nations, run turn-based conflicts, and study the outcomes of geopolitical crises — powered by AI.",
+    images: ["/icon.svg"],
+  },
+  themeColor: "#ff7a17",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
