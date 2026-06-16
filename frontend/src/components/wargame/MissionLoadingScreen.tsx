@@ -5,6 +5,7 @@ import { Button, Eyebrow } from '@/components/ui';
 import TheaterDiagram from '@/components/wargame/TheaterDiagram';
 import WargameMotionOverlay from '@/components/wargame/WargameMotionOverlay';
 import { useWargameImageSlot } from '@/hooks/useWargameImageSlot';
+import { tWargame } from '@/lib/i18n';
 import type { Choice, LoadingBrief, Scene } from '@/lib/wargame';
 
 const MIN_DISPLAY_MS = 2600;
@@ -104,7 +105,9 @@ export default function MissionLoadingScreen({
     >
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <div className="text-center">
-          <Eyebrow className="text-accent-sunset">Mission brief · Turn {scene.turn}</Eyebrow>
+          <Eyebrow className="text-accent-sunset">
+            {tWargame('mission.brief')} · {tWargame('mission.turn')} {scene.turn}
+          </Eyebrow>
           <h2 className="mt-2 font-mono text-[13px] uppercase tracking-caption-mono-sm text-ink">
             {scene.map.focus_region}
           </h2>
@@ -129,7 +132,7 @@ export default function MissionLoadingScreen({
               <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 bg-gradient-to-br from-canvas via-canvas-soft to-canvas px-6 text-center">
                 <div className="h-12 w-full max-w-[220px] animate-pulse rounded-sm bg-canvas-mid/50" />
                 <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
-                  Generating diagrammatic theater art…
+                  {tWargame('mission.generatingArt')}
                 </p>
               </div>
             )}
@@ -146,7 +149,7 @@ export default function MissionLoadingScreen({
 
           <div className="hud-panel flex flex-col p-5">
             <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-breeze">
-              Situation brief
+              {tWargame('mission.situationBrief')}
             </p>
             <p className="mt-3 flex-1 font-sans text-body-sm leading-relaxed text-ink">
               {brief.text}
@@ -155,7 +158,7 @@ export default function MissionLoadingScreen({
             {objectives.length > 0 ? (
               <div className="mt-4 border-t border-hairline pt-4">
                 <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
-                  Decision objectives
+                  {tWargame('mission.decisionObjectives')}
                 </p>
                 <ul className="mt-2 space-y-1.5">
                   {objectives.map((obj) => (
@@ -178,7 +181,7 @@ export default function MissionLoadingScreen({
           </div>
           <div className="flex items-center justify-between gap-3">
             <p className="font-mono text-[10px] text-body-mid">
-              {progressPhaseLabel ?? 'Adjudicating theater… preparing your next decision set'}
+              {progressPhaseLabel ?? tWargame('mission.adjudicatingDefault')}
             </p>
             <Button
               variant="outline-sm"
@@ -186,7 +189,7 @@ export default function MissionLoadingScreen({
               disabled={!canSkip}
               onClick={finish}
             >
-              {canSkip ? 'Enter theater' : 'Briefing…'}
+              {canSkip ? tWargame('mission.enterTheater') : tWargame('mission.briefing')}
             </Button>
           </div>
         </div>

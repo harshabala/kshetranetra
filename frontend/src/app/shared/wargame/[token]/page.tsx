@@ -2,9 +2,12 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Button } from '@/components/ui';
 import WargameReplayView from '@/components/wargame/WargameReplayView';
+import { useNotificationStore } from '@/hooks/useNotifications';
 import { fetchSharedWargame } from '@/lib/api';
+import { tWargame } from '@/lib/i18n';
 import type { SharedWargameResponse, WargameSessionSummary } from '@/lib/wargame';
 import { OUTCOME_STYLES } from '@/lib/wargame-ui';
 
@@ -12,6 +15,25 @@ export default function SharedWargamePage() {
   const { token } = useParams<{ token: string }>();
   const [payload, setPayload] = useState<SharedWargameResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { addNotification } = useNotificationStore();
+
+  const handleCopyLink = useCallback(async () => {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      addNotification({
+        type: 'info',
+        title: tWargame('shared.copied'),
+        message: 'Replay URL copied to clipboard.',
+      });
+    } catch {
+      addNotification({
+        type: 'error',
+        title: 'Copy failed',
+        message: 'Could not copy link — select the address bar manually.',
+      });
+    }
+  }, [addNotification]);
 
   useEffect(() => {
     fetchSharedWargame(token)
@@ -66,14 +88,19 @@ export default function SharedWargamePage() {
       <div className="border-b border-hairline px-6 py-4">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <span className="rounded-full border border-kn-hostile/30 bg-kn-hostile/10 px-3 py-1 font-mono text-[9px] tracking-caption-mono-sm text-kn-hostile">
-            SHARED WAR REPLAY
+            {tWargame('shared.replay')}
           </span>
-          <Link
-            href="/"
-            className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid hover:text-kn-info transition-colors"
-          >
-            KSHETRANETRA
-          </Link>
+          <div className="flex items-center gap-3">
+            <Button variant="primary" type="button" onClick={() => void handleCopyLink()}>
+              {tWargame('shared.copyLink')}
+            </Button>
+            <Link
+              href="/"
+              className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid hover:text-kn-info transition-colors"
+            >
+              KSHETRANETRA
+            </Link>
+          </div>
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-6 py-8 space-y-6">

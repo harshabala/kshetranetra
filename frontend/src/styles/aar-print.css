@@ -1,0 +1,44 @@
+/* After-action report print stylesheet (D4) */
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .wargame-aar-print-root,
+  .wargame-aar-print-root * {
+    color: #111 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .wargame-aar-print-root .hud-panel,
+  .wargame-aar-print-root .rounded-sm {
+    border: 1px solid #ccc !important;
+    background: #fff !important;
+  }
+
+  .wargame-aar-no-print,
+  nav,
+  header.sticky,
+  .wargame-motion-overlay,
+  button,
+  [data-tutorial] {
+    display: none !important;
+  }
+
+  .wargame-aar-print-root {
+    break-inside: avoid;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .wargame-aar-print-root h3 {
+    font-size: 18pt !important;
+  }
+
+  .wargame-aar-print-root .max-h-\[320px\] {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

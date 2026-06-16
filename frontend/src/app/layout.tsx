@@ -14,6 +14,7 @@ import SessionLogger from "@/components/SessionLogger";
 import NavigationLogger from "@/components/NavigationLogger";
 import AnalyticsStub from "@/components/AnalyticsStub";
 import "./globals.css";
+import "@/styles/aar-print.css";
 
 const inter = Inter({
   subsets: ["latin"],

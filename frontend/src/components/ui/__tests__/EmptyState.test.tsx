@@ -1,5 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen } from '@/test/test-utils';
 import { EmptyState } from '../EmptyState';
+
+jest.mock('next/link', () => {
+  return function MockLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
+  };
+});
 
 describe('EmptyState', () => {
   it('renders title and action link', () => {
