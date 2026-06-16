@@ -13,6 +13,7 @@ import {
   motionDataAttr,
 } from '@/hooks/useWargameMotion';
 import { useResolveOverlay } from '@/hooks/useResolveOverlay';
+import LLMDegradationBanner from '@/components/LLMDegradationBanner';
 import WargameErrorBanner from '@/components/wargame/WargameErrorBanner';
 import type { useWargame } from '@/hooks/useWargame';
 import AfterActionReport from '@/components/wargame/AfterActionReport';
@@ -73,6 +74,7 @@ export default function WargameShell({
     completeMissionBriefing,
     dismissEscalationFlash,
     reset,
+    clearError,
   } = wargame;
 
   const [sideTab, setSideTab] = useState<SidePanelTab>('forces');
@@ -291,7 +293,7 @@ export default function WargameShell({
                 visible
                 className="rounded-sm border border-hostile/30 bg-canvas-soft p-3"
               >
-                <WargameErrorBanner error={error} />
+                <WargameErrorBanner error={error} onRetry={clearError} />
               </WargameAnimatedBanner>
             ) : null}
 
@@ -301,6 +303,12 @@ export default function WargameShell({
             >
               {statusMessage}
             </WargameAnimatedBanner>
+
+            {scene!.llm_degradation?.degraded ? (
+              <WargameAnimatedBanner visible className="p-0">
+                <LLMDegradationBanner degradation={scene!.llm_degradation} />
+              </WargameAnimatedBanner>
+            ) : null}
 
             {resolvedState?.random_event ? (
               <RandomEventBanner event={resolvedState.random_event} />
@@ -334,7 +342,7 @@ export default function WargameShell({
                   className="hud-panel flex min-h-[240px] flex-1 flex-col overflow-hidden sm:min-h-[320px]"
                   aria-label={`Tactical map, ${scene!.map.focus_region}`}
                 >
-                  <div className="border-b border-hairline px-4 py-2 font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+                  <div className="border-b border-hairline px-4 py-2 font-mono text-[12px] uppercase tracking-caption-mono-sm hud-text-readable">
                     Tactical map · {scene!.map.focus_region}
                   </div>
                   <div className="relative min-h-[220px] flex-1">
@@ -347,21 +355,24 @@ export default function WargameShell({
                   {scene!.map.highlights.length > 0 ? (
                     <nav
                       aria-label="Map highlights list"
-                      className="border-t border-hairline px-4 py-3 md:hidden"
+                      className="border-t border-hairline px-4 py-3"
                     >
-                      <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
+                      <p className="font-mono text-[12px] uppercase tracking-caption-mono-sm hud-text-readable">
                         Theater highlights
                       </p>
-                      <ul className="mt-2 space-y-1.5">
-                        {scene!.map.highlights.map((h) => (
-                          <li
-                            key={`${h.label}-${h.coords?.join(',') ?? ''}`}
-                            className="font-mono text-[12px] text-ink"
-                          >
-                            <span className="text-accent-breeze">{h.label}</span>
-                            {h.why ? (
-                              <span className="ml-2 hud-text-readable">{h.why}</span>
-                            ) : null}
+                      <ul className="mt-2 space-y-1.5" role="list">
+                        {scene!.map.highlights.map((h, index) => (
+                          <li key={`${h.label}-${h.coords?.join(',') ?? ''}`}>
+                            <button
+                              type="button"
+                              className="hud-focus-ring w-full rounded-sm border border-transparent px-2 py-1.5 text-left font-mono text-[12px] text-ink transition hover:border-accent-breeze/30 hover:bg-accent-breeze/5"
+                              aria-label={`Highlight ${index + 1}: ${h.label}${h.why ? `. ${h.why}` : ''}`}
+                            >
+                              <span className="text-accent-breeze">{h.label}</span>
+                              {h.why ? (
+                                <span className="ml-2 hud-text-readable">{h.why}</span>
+                              ) : null}
+                            </button>
                           </li>
                         ))}
                       </ul>
@@ -378,7 +389,7 @@ export default function WargameShell({
               </div>
 
               <div className="order-1 flex flex-col gap-4 xl:order-2">
-                <div id="wargame-decisions" data-tutorial="decisions">
+                <div id="wargame-decisions" data-tutorial="decisions" className="wargame-decision-sticky">
                   <DecisionDeck
                     choices={scene!.choices}
                     allowFreetext={scene!.allow_freetext}
@@ -423,7 +434,7 @@ export default function WargameShell({
                         aria-controls={sideTabPanelId}
                         data-tutorial={tab === 'log' ? 'turn-log' : undefined}
                         onClick={() => setSideTab(tab)}
-                        className={`hud-focus-ring flex-1 py-2 font-mono text-[9px] uppercase tracking-caption-mono-sm transition ${
+                        className={`hud-focus-ring flex-1 py-2 font-mono text-[12px] uppercase tracking-caption-mono-sm transition ${
                           sideTab === tab
                             ? 'border-b-2 border-accent-sunset bg-canvas-soft text-accent-sunset'
                             : 'hud-text-readable hover:text-ink'

@@ -81,6 +81,14 @@ export interface SceneVisuals {
   image_status?: Record<string, ImageGenerationStatus | string>;
 }
 
+/** User-visible LLM routing status when provider failover occurred. */
+export interface LLMDegradationInfo {
+  degraded: boolean;
+  active_provider?: string | null;
+  configured_provider?: string | null;
+  message?: string | null;
+}
+
 /** Canonical turn/scene contract emitted by the game master. */
 export interface Scene {
   turn: number;
@@ -96,6 +104,7 @@ export interface Scene {
   score_delta: number;
   visuals: SceneVisuals;
   video_prompt: string;
+  llm_degradation?: LLMDegradationInfo | null;
 }
 
 /** Alias used in plan/docs. */
@@ -291,4 +300,5 @@ export const SCENE_CONTRACT_FIELDS = [
   'score_delta',
   'visuals',
   'video_prompt',
+  'llm_degradation',
 ] as const satisfies readonly (keyof Scene)[];

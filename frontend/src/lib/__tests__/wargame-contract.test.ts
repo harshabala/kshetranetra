@@ -52,6 +52,7 @@ const MOCK_SCENE: Scene = {
     ],
   },
   video_prompt: 'Breaking news: missile incident on the India-Pakistan border.',
+  llm_degradation: null,
 };
 
 describe('wargame Scene contract', () => {
@@ -70,6 +71,7 @@ describe('wargame Scene contract', () => {
       'score_delta',
       'visuals',
       'video_prompt',
+      'llm_degradation',
     ]);
   });
 

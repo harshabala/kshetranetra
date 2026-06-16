@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import ApiErrorBanner from '@/components/ApiErrorBanner';
+import LLMDegradationBanner from '@/components/LLMDegradationBanner';
 import { useApiData } from '@/hooks/useApiData';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -206,6 +207,8 @@ export default function LLMSettingsPanel() {
   const [secondaryKey, setSecondaryKey] = useState('');
   const [clearPrimary, setClearPrimary] = useState(false);
   const [clearSecondary, setClearSecondary] = useState(false);
+  const [fallbackProvider, setFallbackProvider] = useState<ProviderOption | ''>('');
+  const [fallbackModel, setFallbackModel] = useState('');
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const lastScanRef = useRef<number>(0);
@@ -228,11 +231,32 @@ export default function LLMSettingsPanel() {
     // Populate model dropdown from static list immediately — no backend fetch.
     // Scan models button is the explicit path to live availability data.
     if (option) setCatalog(staticCatalogFor(option));
+    const savedFallback = data.fallback_provider;
+    if (savedFallback && isProviderOption(savedFallback)) {
+      setFallbackProvider(savedFallback);
+      setFallbackModel(data.fallback_model ?? '');
+    } else {
+      setFallbackProvider('');
+      setFallbackModel('');
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
   const providerConfig = useMemo(
     () => PROVIDER_OPTIONS.find((option) => option.id === provider) ?? PROVIDER_OPTIONS[0],
+    [provider]
+  );
+
+  const fallbackProviderConfig = useMemo(
+    () =>
+      fallbackProvider
+        ? PROVIDER_OPTIONS.find((option) => option.id === fallbackProvider) ?? null
+        : null,
+    [fallbackProvider]
+  );
+
+  const fallbackProviderOptions = useMemo(
+    () => PROVIDER_OPTIONS.filter((option) => option.id !== provider),
     [provider]
   );
 
@@ -445,6 +469,13 @@ export default function LLMSettingsPanel() {
         ...(secondaryKey.trim() ? { api_key_secondary: secondaryKey.trim() } : {}),
         ...(clearPrimary ? { clear_primary: true } : {}),
         ...(clearSecondary ? { clear_secondary: true } : {}),
+        ...(fallbackProvider
+          ? {
+              fallback_provider: fallbackProvider,
+              fallback_model: fallbackModel.trim() || null,
+            }
+          : {}),
+        ...(!fallbackProvider && data?.fallback_provider ? { clear_fallback: true } : {}),
       });
       setPrimaryKey('');
       setSecondaryKey('');
@@ -463,6 +494,13 @@ export default function LLMSettingsPanel() {
         setProvider(updated.provider);
       }
       if (updated.model) setModel(updated.model);
+      if (updated.fallback_provider && isProviderOption(updated.fallback_provider)) {
+        setFallbackProvider(updated.fallback_provider);
+        setFallbackModel(updated.fallback_model ?? '');
+      } else {
+        setFallbackProvider('');
+        setFallbackModel('');
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to save settings';
       setSaveError(message);
@@ -563,6 +601,17 @@ export default function LLMSettingsPanel() {
               <p className="mt-2 text-xs font-mono text-accent-sunset/90">{display.reachable_error}</p>
             )}
           </div>
+
+          {!hasUnsavedChanges && display?.degraded ? (
+            <LLMDegradationBanner
+              degradation={{
+                degraded: true,
+                active_provider: display.active_provider,
+                configured_provider: display.provider,
+                message: display.message,
+              }}
+            />
+          ) : null}
 
           {/* Auto-prompt: reachable but generation failing — suggest scan (only for the SAVED provider) */}
           {!hasUnsavedChanges && !scanning && !catalog?.scanned && reachable === true && generationOk === false && (
@@ -705,6 +754,69 @@ export default function LLMSettingsPanel() {
                 </div>
               </div>
             )}
+
+            <div className="space-y-4 pt-2 border-t border-hairline">
+              <div>
+                <h3 className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+                  Provider failover
+                </h3>
+                <p className="mt-2 text-sm text-body/80">
+                  When the primary provider is unreachable or rate-limited, simulations can retry with an
+                  alternate provider. You will see a non-blocking banner in-game when failover is active.
+                </p>
+              </div>
+
+              <label className="block space-y-2">
+                <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+                  Fallback provider
+                </span>
+                <select
+                  value={fallbackProvider}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    if (!next) {
+                      setFallbackProvider('');
+                      setFallbackModel('');
+                      return;
+                    }
+                    if (!isProviderOption(next)) return;
+                    setFallbackProvider(next);
+                    const option = PROVIDER_OPTIONS.find((item) => item.id === next);
+                    if (option) setFallbackModel(option.defaultModel);
+                  }}
+                  className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus:outline-none"
+                >
+                  <option value="">None</option>
+                  {fallbackProviderOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.free ? `★ ${option.label}` : option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {fallbackProvider && fallbackProviderConfig ? (
+                <label className="block space-y-2">
+                  <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+                    Fallback model
+                  </span>
+                  <select
+                    value={fallbackModel}
+                    onChange={(event) => setFallbackModel(event.target.value)}
+                    className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus:outline-none"
+                  >
+                    {fallbackProviderConfig.models.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-body-mid">
+                    Default for {fallbackProviderConfig.label}: {fallbackProviderConfig.defaultModel}
+                  </p>
+                </label>
+              ) : null}
+            </div>
 
             {providerConfig.note && <p className="text-sm text-body/80">{providerConfig.note}</p>}
 
