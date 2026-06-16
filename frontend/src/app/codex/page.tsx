@@ -19,8 +19,8 @@ function CodexFromPlayBanner() {
   if (searchParams.get('from') !== 'play') return null;
   return (
     <div className="rounded-sm border border-accent-breeze/30 bg-accent-breeze/5 px-4 py-3">
-      <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze">
-        Intel reference (optional)
+      <p className="font-mono text-[12px] uppercase tracking-caption-mono-sm text-accent-breeze">
+        Reference only
       </p>
       <p className="mt-1 text-body-sm text-body-mid">
         Codex articles support your wargame — they are not required to play.{' '}
