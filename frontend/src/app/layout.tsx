@@ -12,6 +12,7 @@ import LayoutShell from "@/components/LayoutShell";
 import { AuthProvider } from "@/hooks/useAuth";
 import SessionLogger from "@/components/SessionLogger";
 import NavigationLogger from "@/components/NavigationLogger";
+import AnalyticsStub from "@/components/AnalyticsStub";
 import "./globals.css";
 
 const inter = Inter({
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="bg-canvas text-ink antialiased overflow-x-hidden font-sans font-normal">
         <SessionLogger />
         <NavigationLogger />
+        <AnalyticsStub />
         <ToastRoot>
           <GlobalAlertBanner />
           <PushNotificationListener />

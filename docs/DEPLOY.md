@@ -163,8 +163,24 @@ fly scale vm shared-cpu-2x # larger VM
 | WebSocket failures | Fly supports WebSockets on HTTP services — no extra config needed |
 | Deploy fails in CI | Confirm `FLY_API_TOKEN` secret and app name in `fly.toml` |
 
+## 10. Guest session retention (cron)
+
+Prune stale guest wargame sessions with `scripts/prune-guest-sessions.py`:
+
+```bash
+# Dry run
+python scripts/prune-guest-sessions.py --dry-run --days 30
+
+# Production cron (weekly)
+0 3 * * 0 cd /app && python scripts/prune-guest-sessions.py --days 30
+```
+
+Tune retention via `GUEST_SESSION_RETENTION_DAYS` (default 30). See [INCIDENT_RUNBOOK.md](./INCIDENT_RUNBOOK.md) and [MONITORING.md](./MONITORING.md).
+
 ## Related docs
 
 - [HANDOFF.md](./HANDOFF.md) — local dev and verification
+- [MONITORING.md](./MONITORING.md) — `/api/readyz` external monitors
+- [SECRET_ROTATION.md](./SECRET_ROTATION.md) — credential rotation
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — system overview
 - [Phase 7 production plan](./superpowers/plans/2026-06-05-phase-7-production.md)
