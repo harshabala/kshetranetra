@@ -9,7 +9,7 @@ import {
 } from '@/lib/api';
 import { decideViaWs } from '@/hooks/useWargameStream';
 import { AuthManager } from '@/lib/auth';
-import { formatApiError, isApiError } from '@/lib/api-errors';
+import { ApiError, classifyWargameError, formatApiError, isApiError } from '@/lib/api-errors';
 import { recordResolveDurationMs } from '@/lib/wargame-resolve-timing';
 import { opsLog } from '@/lib/ops-log';
 import { playWargameCue } from '@/lib/wargame-sounds';
@@ -61,11 +61,11 @@ function orderSummary(request: WargameDecideRequest): string {
   return 'Orders issued';
 }
 
-function toErrorMessage(err: unknown): string | null {
-  if (isApiError(err)) return formatApiError(err);
-  if (err instanceof Error) return err.message;
-  if (typeof err === 'string') return err;
-  return 'Unknown error';
+function toStoredError(err: unknown): string | ApiError | null {
+  if (isApiError(err)) return err;
+  if (err instanceof Error) return classifyWargameError(err.message);
+  if (typeof err === 'string') return classifyWargameError(err);
+  return classifyWargameError('Unknown error');
 }
 
 function beginBriefingSequence(
@@ -100,7 +100,7 @@ export function useWargame() {
   const [priorEscalation, setPriorEscalation] = useState(1);
   const [escalationFlashLevel, setEscalationFlashLevel] = useState<number | null>(null);
   const [turnHistory, setTurnHistory] = useState<GameTurnRecord[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | ApiError | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [lastResolvedTurn, setLastResolvedTurn] = useState<number | null>(null);
   const [mapPulseKey, setMapPulseKey] = useState(0);
@@ -216,15 +216,15 @@ export function useWargame() {
         );
         return response;
       } catch (err) {
-        const message = toErrorMessage(err);
-        setError(message);
+        const stored = toStoredError(err);
+        setError(stored);
         setStatusMessage(null);
         setPhase('idle');
         opsLog.record({
           category: 'wargame',
           level: 'error',
           action: 'WARGAME_START_FAIL',
-          message: message ?? 'Failed to start wargame',
+          message: formatApiError(stored) ?? 'Failed to start wargame',
         });
         throw err;
       }
@@ -325,15 +325,15 @@ export function useWargame() {
         });
         return scene;
       } catch (err) {
-        const message = toErrorMessage(err);
-        setError(message);
+        const stored = toStoredError(err);
+        setError(stored);
         setStatusMessage(null);
         setPhase('awaiting_decision');
         opsLog.record({
           category: 'wargame',
           level: 'error',
           action: 'WARGAME_DECIDE_FAIL',
-          message: message ?? 'Failed to resolve turn',
+          message: formatApiError(stored) ?? 'Failed to resolve turn',
           detail: { session_id: sessionId },
         });
         throw err;
@@ -360,10 +360,14 @@ export function useWargame() {
       await refreshTurns(id);
       return detail;
     } catch (err) {
-      setError(toErrorMessage(err));
+      setError(toStoredError(err));
       throw err;
     }
   }, [refreshTurns]);
+
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
 
   return {
     phase,
@@ -386,6 +390,7 @@ export function useWargame() {
     dismissEscalationFlash,
     loadSession,
     refreshTurns,
+    clearError,
     reset,
   };
 }

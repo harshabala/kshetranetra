@@ -1,5 +1,6 @@
 export type ApiErrorCode =
   | 'AUTH_REQUIRED'
+  | 'AUTH_EXPIRED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'ENGINE_NOT_CONFIGURED'
@@ -8,6 +9,16 @@ export type ApiErrorCode =
   | 'INVALID_SCENE'
   | 'NETWORK'
   | 'UNKNOWN';
+
+export type WargameRecoveryCta = 'retry' | 'settings' | 'signin';
+
+export interface WargameRecovery {
+  title: string;
+  message: string;
+  code: ApiErrorCode;
+  cta: WargameRecoveryCta;
+  ctaLabel: string;
+}
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
@@ -46,9 +57,24 @@ function isAccountLockoutMessage(msg: string): boolean {
   return /locked/i.test(msg);
 }
 
+function isAuthExpiredMessage(msg: string): boolean {
+  const lower = msg.toLowerCase();
+  return (
+    lower.includes('expired') ||
+    lower.includes('session expired') ||
+    lower.includes('token expired') ||
+    lower.includes('jwt expired')
+  );
+}
+
 export function classifyHttpError(status: number, detail?: string): ApiError {
   const msg = detail || `Request failed (${status})`;
-  if (status === 401) return new ApiError('Sign in required to access this resource.', 'AUTH_REQUIRED', status);
+  if (status === 401) {
+    if (isAuthExpiredMessage(msg)) {
+      return new ApiError('Your session has expired. Sign in again to continue.', 'AUTH_EXPIRED', status);
+    }
+    return new ApiError('Sign in required to access this resource.', 'AUTH_REQUIRED', status);
+  }
   if (status === 403) {
     if (isAccountLockoutMessage(msg)) {
       return new ApiError(msg, 'FORBIDDEN', status);
@@ -94,7 +120,10 @@ export function classifyWargameError(err: string | ApiError): ApiError {
   if (isApiError(err)) return err;
   const msg = err;
   const lower = msg.toLowerCase();
-  if (lower.includes('sign in') || lower.includes('401')) {
+  if (isAuthExpiredMessage(msg)) {
+    return new ApiError(msg, 'AUTH_EXPIRED', 401);
+  }
+  if (lower.includes('sign in') || lower.includes('401') || lower.includes('unauthorized')) {
     return new ApiError(msg, 'AUTH_REQUIRED', 401);
   }
   if (isRateLimitMessage(msg)) {
@@ -102,6 +131,9 @@ export function classifyWargameError(err: string | ApiError): ApiError {
   }
   if (isInvalidSceneMessage(msg)) {
     return new ApiError(msg, 'INVALID_SCENE', 502);
+  }
+  if (lower.includes('network error') || lower.includes('failed to fetch')) {
+    return new ApiError(msg, 'NETWORK', 0);
   }
   if (
     lower.includes('engine') ||
@@ -122,4 +154,61 @@ export function isApiError(err: unknown): err is ApiError {
 export function formatApiError(err: string | ApiError | null): string | null {
   if (!err) return null;
   return isApiError(err) ? err.message : err;
+}
+
+/** Map wargame failures to a single user-visible category + recovery CTA. */
+export function resolveWargameRecovery(err: string | ApiError): WargameRecovery {
+  const apiErr = isApiError(err) ? err : classifyWargameError(err);
+
+  if (apiErr.code === 'AUTH_EXPIRED' || apiErr.code === 'AUTH_REQUIRED') {
+    return {
+      title: apiErr.code === 'AUTH_EXPIRED' ? 'Auth expired' : 'Sign in required',
+      message: apiErr.message,
+      code: apiErr.code,
+      cta: 'signin',
+      ctaLabel: 'Sign in',
+    };
+  }
+
+  if (apiErr.code === 'RATE_LIMITED') {
+    return {
+      title: 'Rate limited',
+      message: apiErr.message,
+      code: apiErr.code,
+      cta: 'retry',
+      ctaLabel: 'Retry',
+    };
+  }
+
+  if (apiErr.code === 'INVALID_SCENE') {
+    return {
+      title: 'Invalid scene',
+      message: apiErr.message,
+      code: apiErr.code,
+      cta: 'retry',
+      ctaLabel: 'Retry',
+    };
+  }
+
+  if (
+    apiErr.code === 'LLM_UNAVAILABLE' ||
+    apiErr.code === 'ENGINE_NOT_CONFIGURED' ||
+    apiErr.code === 'NETWORK'
+  ) {
+    return {
+      title: 'Engine unreachable',
+      message: apiErr.message,
+      code: apiErr.code,
+      cta: 'settings',
+      ctaLabel: 'Open settings',
+    };
+  }
+
+  return {
+    title: 'Something went wrong',
+    message: apiErr.message,
+    code: apiErr.code,
+    cta: 'retry',
+    ctaLabel: 'Retry',
+  };
 }

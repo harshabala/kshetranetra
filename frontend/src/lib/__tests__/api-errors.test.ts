@@ -4,6 +4,7 @@ import {
   classifyWargameError,
   formatApiError,
   isApiError,
+  resolveWargameRecovery,
 } from '@/lib/api-errors';
 
 describe('api-errors', () => {
@@ -32,5 +33,20 @@ describe('api-errors', () => {
     expect(classifyHttpError(502, 'Scene validation failed').code).toBe('INVALID_SCENE');
     expect(classifyWargameError('Sign in required').code).toBe('AUTH_REQUIRED');
     expect(classifyWargameError('rate limit exceeded').code).toBe('RATE_LIMITED');
+  });
+
+  it('classifies auth expiry separately from sign-in required', () => {
+    expect(classifyHttpError(401, 'JWT expired').code).toBe('AUTH_EXPIRED');
+    expect(classifyWargameError('Session expired — sign in again').code).toBe('AUTH_EXPIRED');
+  });
+
+  it('maps wargame failures to one recovery CTA each', () => {
+    expect(resolveWargameRecovery(classifyHttpError(503)).cta).toBe('settings');
+    expect(resolveWargameRecovery(classifyHttpError(429)).ctaLabel).toBe('Retry');
+    expect(resolveWargameRecovery(classifyHttpError(502, 'invalid scene payload')).cta).toBe('retry');
+    expect(resolveWargameRecovery(classifyHttpError(401, 'token expired')).cta).toBe('signin');
+    expect(resolveWargameRecovery(new ApiError('offline', 'NETWORK', 0)).title).toBe(
+      'Engine unreachable'
+    );
   });
 });

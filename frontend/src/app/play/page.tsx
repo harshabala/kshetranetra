@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import WargameHub from '@/components/wargame/WargameHub';
 import WargameShell from '@/components/wargame/WargameShell';
@@ -17,8 +17,14 @@ function PlayPageContent() {
   const tutorialFromUrl = searchParams.get('tutorial') === '1';
   const { continueAsGuest, devGuestMode, isAuthenticated } = useAuth();
   const wargame = useWargame();
-  const { phase, start, reset, loadSession, sessionId, currentScene, briefingScene, error } =
+  const { phase, start, reset, loadSession, sessionId, currentScene, briefingScene, error, clearError } =
     wargame;
+  const lastStartRef = useRef<{
+    prompt?: string;
+    presetId?: string;
+    playerSide: string;
+    tutorial?: boolean;
+  } | null>(null);
   const [localStarting, setLocalStarting] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [resumeAttempted, setResumeAttempted] = useState(false);
@@ -90,6 +96,7 @@ function PlayPageContent() {
         setTutorialMode(true);
         router.replace('/play?tutorial=1');
       }
+      lastStartRef.current = options;
       setLocalStarting(true);
       try {
         if (!AuthManager.getToken()) {
@@ -130,6 +137,13 @@ function PlayPageContent() {
     setTutorialMode(false);
   }, [reset]);
 
+  const handleRetryStart = useCallback(() => {
+    clearError();
+    const last = lastStartRef.current;
+    if (!last) return;
+    void handleStart(last);
+  }, [clearError, handleStart]);
+
   const handleStartErrantMissile = useCallback(() => {
     void handleStart({
       presetId: 'errant-missile',
@@ -156,6 +170,7 @@ function PlayPageContent() {
       />
       <WargameHub
         onStart={handleStart}
+        onRetryError={handleRetryStart}
         starting={localStarting || phase === 'starting'}
         error={error}
       />

@@ -18,6 +18,7 @@ import { isWargameTutorialDone } from '@/lib/wargame-tutorial';
 import { useTabMotion, motionDataAttr } from '@/hooks/useWargameMotion';
 import { formatResolveEta, getResolveP50Ms } from '@/lib/wargame-resolve-timing';
 import WargameErrorBanner from '@/components/wargame/WargameErrorBanner';
+import type { ApiError } from '@/lib/api-errors';
 
 interface WargameHubProps {
   onStart: (options: {
@@ -26,8 +27,9 @@ interface WargameHubProps {
     playerSide: string;
     tutorial?: boolean;
   }) => void;
+  onRetryError?: () => void;
   starting: boolean;
-  error: string | null;
+  error: string | ApiError | null;
 }
 
 function toScenarioPreset(preset: WargamePresetSummary): ScenarioPreset {
@@ -63,7 +65,7 @@ function isEnginePlayable(settings: {
   return Boolean(settings.api_key_set && settings.reachable);
 }
 
-export default function WargameHub({ onStart, starting, error }: WargameHubProps) {
+export default function WargameHub({ onStart, onRetryError, starting, error }: WargameHubProps) {
   const searchParams = useSearchParams();
   const presetFromUrl = searchParams.get('preset');
   const tutorialFromUrl = searchParams.get('tutorial') === '1';
@@ -374,7 +376,7 @@ export default function WargameHub({ onStart, starting, error }: WargameHubProps
 
         {error ? (
           <div className="mt-4">
-            <WargameErrorBanner error={error} />
+            <WargameErrorBanner error={error} onRetry={onRetryError} />
           </div>
         ) : null}
 
