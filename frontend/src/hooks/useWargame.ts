@@ -260,10 +260,17 @@ export function useWargame() {
             throw new Error('Sign in required to submit orders.');
           }
         }
+        // Attach the turn number the player is currently acting on so the
+        // backend can use it as an idempotency key (acting_turn).
+        const actingTurnNumber = currentScene?.turn ?? undefined;
+        const requestWithActingTurn: WargameDecideRequest = {
+          ...request,
+          acting_turn: actingTurnNumber,
+        };
         let scene: Scene;
         if (typeof WebSocket !== 'undefined') {
           try {
-            scene = await decideViaWs(sessionId, request, {
+            scene = await decideViaWs(sessionId, requestWithActingTurn, {
               onProgress: (phase) => {
                 setStatusMessage(
                   WS_PROGRESS_MESSAGES[phase] ?? `Resolving: ${phase}`,
@@ -271,10 +278,10 @@ export function useWargame() {
               },
             });
           } catch {
-            scene = await decideWargame(sessionId, request);
+            scene = await decideWargame(sessionId, requestWithActingTurn);
           }
         } else {
-          scene = await decideWargame(sessionId, request);
+          scene = await decideWargame(sessionId, requestWithActingTurn);
         }
         const elapsed = Date.now() - started;
         recordResolveDurationMs(elapsed);

@@ -148,6 +148,7 @@ export interface WargameDecideRequest {
   choice_id?: string;
   freetext?: string;
   nuclear_release_confirmed?: boolean;
+  acting_turn?: number;
 }
 
 export interface GameSessionResponse {

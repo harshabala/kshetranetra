@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import FileResponse
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -275,6 +276,31 @@ def decide_wargame(
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except IntegrityError:
+        # Concurrent request already inserted the next turn — roll back and
+        # return the existing row so both callers get the same idempotent result.
+        db.rollback()
+        # After rollback the session ORM object is invalidated; re-query by PK
+        # to get the committed state (which the winning concurrent request wrote).
+        from app.models.game_session import GameSession as _GameSession  # local import avoids circularity
+        refreshed_session = db.query(_GameSession).filter_by(id=session_id).first()
+        if refreshed_session is None:
+            raise HTTPException(status_code=404, detail="Game session not found")
+        next_turn_number = refreshed_session.current_turn
+        existing_turn = (
+            db.query(GameTurn)
+            .filter(
+                GameTurn.session_id == session_id,
+                GameTurn.turn_number == next_turn_number,
+            )
+            .first()
+        )
+        if existing_turn is None:
+            raise HTTPException(
+                status_code=409,
+                detail="Concurrent turn conflict — please retry",
+            )
+        return Scene.model_validate(existing_turn.scene)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
