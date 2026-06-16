@@ -11,6 +11,7 @@ from app.services.audit import record_audit
 from app.services.llm_catalog import catalog_payload, invalidate_catalog_cache, pick_best_available_model
 from app.services.llm_runtime_config import normalize_model_id
 from app.services.llm_health import invalidate_generation_cache, probe_llm_generation
+from app.services.llm_adapter import get_last_llm_degradation
 from app.services.llm_runtime_config import (
     RuntimeConfigPersistDisabledError,
     get_api_keys_for_provider,
@@ -57,6 +58,9 @@ class LLMSettingsUpdate(BaseModel):
     clear_primary: bool = False
     clear_secondary: bool = False
     base_url: str | None = None
+    fallback_provider: str | None = None
+    fallback_model: str | None = None
+    clear_fallback: bool = False
 
 
 class ImageSettingsUpdate(BaseModel):
@@ -194,12 +198,14 @@ def _build_status(*, run_generation_probe: bool = False) -> dict:
             or (cfg.provider in _probe_optional_providers and reachable)
         )
     )
+    degradation = get_last_llm_degradation().to_dict()
     return public_settings_payload(
         reachable=reachable,
         reachable_error=reachable_error,
         engine_ready=engine_ready,
         generation_ok=generation_ok,
         generation_error=generation_error,
+        degradation=degradation,
     )
 
 
@@ -216,6 +222,16 @@ def put_llm_settings(
 ):
     if body.provider not in _RECOGNISED_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported provider: {body.provider}")
+    if body.fallback_provider and body.fallback_provider not in _RECOGNISED_PROVIDERS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported fallback provider: {body.fallback_provider}",
+        )
+    if body.fallback_provider and body.fallback_provider == body.provider:
+        raise HTTPException(
+            status_code=400,
+            detail="fallback_provider must differ from the primary provider",
+        )
 
     normalized_model = normalize_model_id(body.provider, body.model)
     try:
@@ -227,6 +243,9 @@ def put_llm_settings(
             clear_primary=body.clear_primary,
             clear_secondary=body.clear_secondary,
             base_url=body.base_url,
+            fallback_provider=body.fallback_provider,
+            fallback_model=body.fallback_model,
+            clear_fallback=body.clear_fallback,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

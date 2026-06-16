@@ -13,6 +13,7 @@ from app.models.game_session import GameSession, GameTurn
 from app.prompts import load_prompt
 from app.schemas.wargame import Choice, GameStateSnapshot, MapHighlight, Scene
 from app.services.image_gen import attach_pending_image_status
+from app.schemas.wargame import LLMDegradationInfo
 from app.services.llm_adapter import LLM_USAGE_KEY, create_llm_adapter
 from app.services.wargame_context import (
     build_geography_context,
@@ -340,12 +341,13 @@ class WargameMaster:
                 if call_tokens is not None:
                     llm_tokens = (llm_tokens or 0) + call_tokens
                 scene = validate_scene_output(cleaned, expected_turn=expected_turn)
+                enriched = self._enrich_scene(
+                    scene,
+                    scenario_config=scenario_config,
+                    world_state=world_state,
+                )
                 return (
-                    self._enrich_scene(
-                        scene,
-                        scenario_config=scenario_config,
-                        world_state=world_state,
-                    ),
+                    self._attach_llm_degradation(enriched),
                     llm_calls,
                     llm_tokens,
                 )
@@ -368,13 +370,30 @@ class WargameMaster:
             player_side=player_side,
         )
         return (
-            self._enrich_scene(
-                fallback,
-                scenario_config=scenario_config,
-                world_state=world_state,
+            self._attach_llm_degradation(
+                self._enrich_scene(
+                    fallback,
+                    scenario_config=scenario_config,
+                    world_state=world_state,
+                )
             ),
             llm_calls,
             llm_tokens,
+        )
+
+    def _attach_llm_degradation(self, scene: Scene) -> Scene:
+        status = self.adapter.last_degradation
+        if not status.degraded:
+            return scene
+        return scene.model_copy(
+            update={
+                "llm_degradation": LLMDegradationInfo(
+                    degraded=True,
+                    active_provider=status.active_provider,
+                    configured_provider=status.configured_provider,
+                    message=status.message,
+                )
+            }
         )
 
     def _enrich_scene(

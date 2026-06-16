@@ -68,6 +68,15 @@ class SceneVisuals(BaseModel):
     image_status: dict[str, ImageGenerationStatus | str] = Field(default_factory=dict)
 
 
+class LLMDegradationInfo(BaseModel):
+    """User-visible LLM routing status when provider failover occurred."""
+
+    degraded: bool = False
+    active_provider: str | None = None
+    configured_provider: str | None = None
+    message: str | None = None
+
+
 class Scene(BaseModel):
     """Canonical turn/scene contract emitted by the game master (§4)."""
 
@@ -84,6 +93,7 @@ class Scene(BaseModel):
     score_delta: int = 0
     visuals: SceneVisuals
     video_prompt: str
+    llm_degradation: LLMDegradationInfo | None = None
 
 
 # Alias used in plan/docs

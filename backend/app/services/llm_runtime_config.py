@@ -103,6 +103,20 @@ def _strip_secrets_from_raw(data: dict) -> dict:
     return cleaned
 
 
+# Sensible defaults when fallback_provider is set without fallback_model.
+_FALLBACK_DEFAULT_MODELS: dict[str, str] = {
+    "openrouter": "meta-llama/llama-3.1-8b-instruct:free",
+    "groq": "llama-3.3-70b-versatile",
+    "gemini": "gemini-2.5-flash",
+    "anthropic": "claude-3-5-haiku-20241022",
+    "openai": "gpt-4o-mini",
+    "ollama": "llama3.1",
+    "mistral": "mistral-small-latest",
+    "together": "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+    "nvidia": "meta/llama-3.1-8b-instruct",
+}
+
+
 @dataclass
 class ResolvedLLMConfig:
     provider: str
@@ -111,6 +125,33 @@ class ResolvedLLMConfig:
     api_key_secondary: str
     base_url: str | None
     source: str  # "runtime" | "env"
+    fallback_provider: str | None = None
+    fallback_model: str | None = None
+
+
+def _resolve_fallback_fields(raw: dict) -> tuple[str | None, str | None]:
+    fallback_provider = str(raw.get("fallback_provider") or "").strip() or None
+    fallback_model = str(raw.get("fallback_model") or "").strip() or None
+    if fallback_provider:
+        fallback_model = resolve_fallback_model(
+            fallback_provider,
+            fallback_model,
+            str(raw.get("model") or env_settings.llm_model),
+        )
+    return fallback_provider, fallback_model
+
+
+def resolve_fallback_model(
+    provider: str,
+    explicit_model: str | None,
+    primary_model: str,
+) -> str:
+    if explicit_model and explicit_model.strip():
+        return normalize_model_id(provider, explicit_model)
+    default = _FALLBACK_DEFAULT_MODELS.get(provider)
+    if default:
+        return default
+    return normalize_model_id(provider, primary_model)
 
 
 def _mask_key(key: str) -> str | None:
@@ -174,6 +215,7 @@ def get_resolved_config() -> ResolvedLLMConfig:
         if raw:
             provider = str(raw.get("provider") or env_settings.llm_provider)
             model = normalize_model_id(provider, str(raw.get("model") or env_settings.llm_model))
+            fallback_provider, fallback_model = _resolve_fallback_fields(raw)
             return ResolvedLLMConfig(
                 provider=provider,
                 model=model,
@@ -181,6 +223,8 @@ def get_resolved_config() -> ResolvedLLMConfig:
                 api_key_secondary="",
                 base_url=resolve_base_url(provider, raw.get("base_url") or env_settings.llm_base_url),
                 source="runtime",
+                fallback_provider=fallback_provider,
+                fallback_model=fallback_model,
             )
         return ResolvedLLMConfig(
             provider=env_settings.llm_provider,
@@ -197,6 +241,7 @@ def get_resolved_config() -> ResolvedLLMConfig:
         model = normalize_model_id(provider, str(raw.get("model") or env_settings.llm_model))
         # If a saved provider has no stored key but a matching env var exists, use it.
         primary = str(raw.get("api_key_primary") or "") or _effective_env_api_key(provider)
+        fallback_provider, fallback_model = _resolve_fallback_fields(raw)
         return ResolvedLLMConfig(
             provider=provider,
             model=model,
@@ -204,6 +249,8 @@ def get_resolved_config() -> ResolvedLLMConfig:
             api_key_secondary=str(raw.get("api_key_secondary") or ""),
             base_url=resolve_base_url(provider, raw.get("base_url") or env_settings.llm_base_url),
             source="runtime",
+            fallback_provider=fallback_provider,
+            fallback_model=fallback_model,
         )
     return ResolvedLLMConfig(
         provider=env_settings.llm_provider,
@@ -216,13 +263,16 @@ def get_resolved_config() -> ResolvedLLMConfig:
 
 
 def get_api_keys_for_provider(provider: str) -> tuple[str, str]:
-    """Return (primary, secondary) keys; applies provider-specific env fallback when no key is stored."""
+    """Return (primary, secondary) keys for the given provider.
+
+    Stored keys apply only to the configured primary provider; other providers
+    use provider-specific environment variables.
+    """
     cfg = get_resolved_config()
-    primary = cfg.api_key_primary
-    secondary = cfg.api_key_secondary
-    if not primary:
-        primary = _effective_env_api_key(provider)
-    return primary, secondary
+    if cfg.provider == provider:
+        primary = cfg.api_key_primary or _effective_env_api_key(provider)
+        return primary, cfg.api_key_secondary
+    return _effective_env_api_key(provider), ""
 
 
 def update_runtime_config(
@@ -234,6 +284,9 @@ def update_runtime_config(
     clear_primary: bool = False,
     clear_secondary: bool = False,
     base_url: str | None = None,
+    fallback_provider: str | None = None,
+    fallback_model: str | None = None,
+    clear_fallback: bool = False,
 ) -> ResolvedLLMConfig:
     raw = _load_raw()
     if not raw:
@@ -263,6 +316,23 @@ def update_runtime_config(
             raise UnsafeURLError(f"Invalid base_url: {exc}") from exc
     else:
         raw.pop("base_url", None)
+
+    if clear_fallback:
+        raw.pop("fallback_provider", None)
+        raw.pop("fallback_model", None)
+    else:
+        if fallback_provider is not None:
+            cleaned = str(fallback_provider).strip()
+            if cleaned:
+                raw["fallback_provider"] = cleaned
+            else:
+                raw.pop("fallback_provider", None)
+                raw.pop("fallback_model", None)
+        if fallback_model is not None and str(fallback_model).strip():
+            raw["fallback_model"] = normalize_model_id(
+                str(raw.get("fallback_provider") or provider),
+                str(fallback_model),
+            )
 
     if _persist_keys_to_disk():
         if clear_primary:
@@ -299,6 +369,7 @@ def public_settings_payload(
     engine_ready: bool,
     generation_ok: bool | None = None,  # None = not tested since last cache window
     generation_error: str | None = None,
+    degradation: dict | None = None,
 ) -> dict:
     cfg = get_resolved_config()
     primary = cfg.api_key_primary
@@ -314,10 +385,20 @@ def public_settings_payload(
     api_key_set = bool(primary)
     secondary_set = bool(secondary)
 
+    active_provider = cfg.provider
+    degraded = False
+    degradation_message: str | None = None
+    if degradation:
+        degraded = bool(degradation.get("degraded"))
+        active_provider = str(degradation.get("active_provider") or cfg.provider)
+        degradation_message = degradation.get("message")
+
     return {
         "provider": cfg.provider,
         "model": cfg.model,
         "base_url": cfg.base_url,
+        "fallback_provider": cfg.fallback_provider,
+        "fallback_model": cfg.fallback_model,
         "api_key_set": api_key_set,
         "api_key_primary_set": api_key_set,
         "api_key_secondary_set": secondary_set,
@@ -330,4 +411,7 @@ def public_settings_payload(
         "generation_ok": generation_ok,
         "generation_error": generation_error,
         "engine_ready": engine_ready,
+        "degraded": degraded,
+        "active_provider": active_provider,
+        "message": degradation_message,
     }

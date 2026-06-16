@@ -283,6 +283,8 @@ export type LLMSettingsResponse = {
   provider: string;
   model: string;
   base_url?: string | null;
+  fallback_provider?: string | null;
+  fallback_model?: string | null;
   api_key_set: boolean;
   api_key_primary_set?: boolean;
   api_key_secondary_set?: boolean;
@@ -295,6 +297,9 @@ export type LLMSettingsResponse = {
   recognised?: boolean;
   reachable?: boolean;
   reachable_error?: string | null;
+  degraded?: boolean;
+  active_provider?: string;
+  message?: string | null;
 };
 
 export const getLLMSettings = () => fetchApi<LLMSettingsResponse>('/api/settings/llm');
@@ -307,6 +312,9 @@ export type LLMSettingsUpdate = {
   clear_primary?: boolean;
   clear_secondary?: boolean;
   base_url?: string | null;
+  fallback_provider?: string | null;
+  fallback_model?: string | null;
+  clear_fallback?: boolean;
 };
 
 export const updateLLMSettings = (body: LLMSettingsUpdate) =>
