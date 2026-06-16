@@ -259,6 +259,55 @@ class TestRecordAuditNeverRaises:
 
 
 # ---------------------------------------------------------------------------
+# account.delete — audit trail survives deletion (user_id SET NULL via FK)
+# ---------------------------------------------------------------------------
+
+class TestAccountDeletionAudit:
+    def test_account_delete_audit_row_survives_user_deletion(self, client):
+        email = f"del-audit-{uuid.uuid4().hex[:8]}@example.com"
+        password = "DelPass123!"
+        resp = client.post(
+            "/api/auth/register",
+            json={
+                "email": email,
+                "password": password,
+                "display_name": "Delete Me",
+                "accept_terms": True,
+            },
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()
+        token = data["access_token"]
+        user_id = data["user_id"]
+        headers = _auth_headers(token)
+
+        del_resp = client.delete(
+            "/api/auth/account",
+            json={"password": password},
+            headers=headers,
+        )
+        assert del_resp.status_code == 200, del_resp.text
+
+        db = SessionLocal()
+        try:
+            rows = (
+                db.query(AuditLog)
+                .filter(AuditLog.action == "account.delete")
+                .order_by(AuditLog.created_at.desc())
+                .limit(20)
+                .all()
+            )
+            matching = [r for r in rows if (r.detail or {}).get("email") == email]
+            assert matching, "Expected account.delete audit row to survive user deletion"
+            row = matching[0]
+            # FK ON DELETE SET NULL — row persists but user link is cleared.
+            assert row.user_id is None
+            assert password not in str(row.detail)
+        finally:
+            db.close()
+
+
+# ---------------------------------------------------------------------------
 # Admin audit endpoint
 # ---------------------------------------------------------------------------
 
