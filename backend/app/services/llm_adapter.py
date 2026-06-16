@@ -167,7 +167,10 @@ class LLMAdapter:
         return f"{provider}/{model}"
 
     def _log_context(self, operation: str, message_count: int) -> dict:
+        from app.middleware.request_context import get_log_context
+
         return {
+            **get_log_context(),
             "llm_provider": self.provider,
             "llm_model": self.model,
             "llm_operation": operation,

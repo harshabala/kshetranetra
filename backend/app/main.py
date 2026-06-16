@@ -20,6 +20,7 @@ from app.dependencies.auth import get_current_user
 from app.database import SessionLocal
 from app.routers import (
     health as health_router,
+    metrics as metrics_router,
     stats,
     active_conflicts,
     admin,
@@ -358,6 +359,7 @@ app.include_router(stats.router, prefix="/api")
 
 
 app.include_router(health_router.router, prefix="/api")
+app.include_router(metrics_router.router, prefix="/api")
 
 
 @app.get("/api/health")

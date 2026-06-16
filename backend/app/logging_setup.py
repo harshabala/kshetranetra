@@ -23,9 +23,28 @@ class JsonLogFormatter(logging.Formatter):
         }
         if hasattr(record, "request_id"):
             payload["request_id"] = record.request_id
+        if hasattr(record, "correlation_id"):
+            payload["correlation_id"] = record.correlation_id
         if record.exc_info:
             payload["exception"] = self.formatException(record.exc_info)
         return json.dumps(payload, default=str)
+
+
+class RequestContextLogFilter(logging.Filter):
+    """Inject request/correlation IDs from contextvars when not set on the record."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        from app.middleware.request_context import get_correlation_id, get_request_id
+
+        if not hasattr(record, "request_id"):
+            request_id = get_request_id()
+            if request_id:
+                record.request_id = request_id
+        if not hasattr(record, "correlation_id"):
+            correlation_id = get_correlation_id()
+            if correlation_id:
+                record.correlation_id = correlation_id
+        return True
 
 
 class RingBufferHandler(logging.Handler):
@@ -69,10 +88,12 @@ def configure_logging(level: str = "INFO", environment: str = "development") -> 
             "%(asctime)s %(levelname)s [%(name)s] %(message)s"
         )
     handler.setFormatter(formatter)
+    handler.addFilter(RequestContextLogFilter())
     root.addHandler(handler)
 
     ring_handler = RingBufferHandler()
     ring_handler.setFormatter(formatter)
+    ring_handler.addFilter(RequestContextLogFilter())
     root.addHandler(ring_handler)
     _ring_buffer_handler = ring_handler
 

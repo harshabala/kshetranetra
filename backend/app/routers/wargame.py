@@ -43,19 +43,19 @@ from app.services.wargame_serializers import (
     session_to_summary,
     turn_to_record,
 )
+from app.services.job_queue import enqueue_scene_images, enqueue_session_recap
 from app.services.image_gen import (
-    generate_scene_images,
     get_turn_image_status,
     resolve_image_path,
 )
 from app.services.video_gen import (
     estimate_recap_cost,
-    generate_session_recap,
     get_recap_status,
     queue_session_recap,
     recap_output_path,
 )
 from app.services.scenario_parser import ScenarioParser
+from app.metrics import record_wargame_turn
 from app.services.wargame_master import WargameMaster
 from app.services.usage_limits import (
     UsageKind,
@@ -209,7 +209,13 @@ def start_wargame(
     consume(db, current_user.id, UsageKind.LLM_TURN)
     db.commit()
     db.refresh(session)
-    background_tasks.add_task(generate_scene_images, session.id, scene, current_user.id)
+    record_wargame_turn("start")
+    enqueue_scene_images(
+        session.id,
+        scene,
+        current_user.id,
+        background_tasks=background_tasks,
+    )
     return WargameStartResponse(
         session_id=session.id,
         session=GameSessionResponse.model_validate(session),
@@ -306,7 +312,13 @@ def decide_wargame(
 
     consume(db, current_user.id, UsageKind.LLM_TURN)
     db.commit()
-    background_tasks.add_task(generate_scene_images, session.id, scene, current_user.id)
+    record_wargame_turn("decide")
+    enqueue_scene_images(
+        session.id,
+        scene,
+        current_user.id,
+        background_tasks=background_tasks,
+    )
     return scene
 
 
@@ -488,7 +500,7 @@ def request_wargame_recap(
         )
 
     if status.get("status") == "queued":
-        background_tasks.add_task(generate_session_recap, session_id, scenes)
+        enqueue_session_recap(session_id, scenes, background_tasks=background_tasks)
 
     return WargameRecapRequestResponse(
         session_id=session_id,

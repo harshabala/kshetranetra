@@ -19,6 +19,7 @@ dependencies = [
     "python-jose[cryptography]>=3.3.0",
     "passlib[bcrypt]>=1.7.0",
     "pydantic[email]>=2.0.0",
+    "prometheus-client>=0.21.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -34,6 +35,7 @@ dev = [
 prod = [
     "sentry-sdk>=2.0.0",
     "redis>=5.0.0",
+    "rq>=2.0.0",
 ]
 
 [tool.pytest.ini_options]

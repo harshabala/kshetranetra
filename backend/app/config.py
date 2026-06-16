@@ -85,6 +85,21 @@ class Settings(BaseSettings):
     rate_limit_api_per_minute: int = 300
     sentry_dsn: str = ""
     app_version: str = "0.1.0"
+    metrics_enabled: bool = False
+
+    # PostgreSQL pool / timeout tuning (ignored for SQLite)
+    db_pool_size: int | None = None
+    db_max_overflow: int | None = None
+    db_pool_pre_ping: bool = False
+    db_statement_timeout_ms: int | None = None
+
+    # Object storage for generated wargame media (S3-compatible, e.g. AWS S3 or Cloudflare R2)
+    s3_bucket: str = ""
+    s3_endpoint_url: str | None = None
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
+    s3_region: str = "auto"
+    s3_public_base_url: str | None = None
 
     @model_validator(mode="after")
     def apply_persist_keys_policy(self) -> "Settings":
