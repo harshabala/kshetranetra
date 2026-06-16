@@ -214,6 +214,17 @@ textarea {
   font-size: max(12px, 0.75rem);
 }
 
+@media (max-width: 390px) {
+  .wargame-decision-sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    margin-bottom: -0.5rem;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -12px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
 .hud-focus-ring:focus-visible {
   outline: 2px solid rgb(var(--kn-friendly-rgb) / 0.85);
   outline-offset: 2px;

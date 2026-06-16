@@ -1,6 +1,9 @@
 import { render, screen } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
+import { axe, toHaveNoViolations } from 'jest-axe';
 import DecisionDeck from '@/components/wargame/DecisionDeck';
+
+expect.extend(toHaveNoViolations);
 import EscalationMeter from '@/components/wargame/EscalationMeter';
 import SituationPanel from '@/components/wargame/SituationPanel';
 import type { Choice } from '@/lib/wargame';
@@ -91,6 +94,22 @@ describe('wargame accessibility', () => {
       await user.keyboard(' ');
       expect(onSelectChoice).toHaveBeenCalledWith('limited-strike');
       expect(secondChoice).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('passes axe on the decision deck', async () => {
+      const { container } = render(
+        <DecisionDeck
+          choices={mockChoices}
+          allowFreetext
+          disabled={false}
+          resolving={false}
+          onSelectChoice={onSelectChoice}
+          onSubmitFreetext={onSubmitFreetext}
+        />
+      );
+
+      const results = await axe(container);
+      expect(results).toHaveNoViolations();
     });
 
     it('marks the deck busy while resolving', () => {

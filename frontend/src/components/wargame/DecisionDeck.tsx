@@ -67,7 +67,7 @@ export default function DecisionDeck({
         <Eyebrow id="decision-deck-heading" className="text-accent-breeze">
           Your orders
         </Eyebrow>
-        <p className="mt-1 text-[10px] hud-text-readable">
+        <p className="mt-1 text-[12px] hud-text-readable">
           Select a course of action or issue a free-text order.
         </p>
       </div>
@@ -103,11 +103,11 @@ export default function DecisionDeck({
                     {choice.risk} risk
                   </span>
                 </div>
-                <p id={descriptionId} className="text-[9px] hud-text-readable">
+                <p id={descriptionId} className="text-[12px] hud-text-readable">
                   {choice.description}
                 </p>
                 <span
-                  className={`mt-2 inline-block text-[8px] uppercase tracking-caption-mono-sm ${
+                  className={`mt-2 inline-block text-[12px] uppercase tracking-caption-mono-sm ${
                     nuclear ? 'text-hostile' : 'hud-text-readable'
                   }`}
                 >
@@ -121,7 +121,7 @@ export default function DecisionDeck({
         {allowFreetext ? (
           <div className="mt-4 border-t border-hairline pt-4">
             <label className="block" htmlFor="wargame-freetext-order">
-              <span className="text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+              <span className="text-[12px] uppercase tracking-caption-mono-sm hud-text-readable">
                 Free-text order
               </span>
               <textarea
@@ -140,7 +140,7 @@ export default function DecisionDeck({
                 aria-describedby="wargame-freetext-hint"
               />
             </label>
-            <p id="wargame-freetext-hint" className="mt-1 text-[9px] hud-text-readable">
+            <p id="wargame-freetext-hint" className="mt-1 text-[12px] hud-text-readable">
               Press Control+Enter or Command+Enter to submit.
             </p>
             <div className="mt-3 flex justify-end">
