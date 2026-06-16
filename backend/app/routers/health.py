@@ -98,12 +98,12 @@ def _llm_reachable() -> dict[str, Any]:
 
         cfg = get_resolved_config()
         ok, err = check_provider_reachable(
-            cfg["provider"],
-            cfg["model"],
-            cfg.get("api_key") or "",
-            cfg.get("base_url"),
+            cfg.provider,
+            cfg.model,
+            cfg.api_key_primary or "",
+            cfg.base_url,
         )
-        return {"reachable": ok, "error": err, "provider": cfg["provider"]}
+        return {"reachable": ok, "error": err, "provider": cfg.provider}
     except Exception as exc:
         logger.debug("LLM reachability check failed: %s", exc)
         return {"reachable": False, "error": str(exc)}
