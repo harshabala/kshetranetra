@@ -25,6 +25,7 @@ from app.prompts import load_prompt
 from app.services.media_runtime_config import get_resolved_image_config
 from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 from app.schemas.wargame import ImageRequest, Scene
+from app.services.object_storage import maybe_upload_generated_file
 from app.services.wargame_telemetry import record_images_generated
 
 logger = logging.getLogger(__name__)
@@ -554,6 +555,7 @@ def generate_scene_images(
             art_unavailable = False
             if cached is not None:
                 shutil.copy2(cached, dest)
+                maybe_upload_generated_file(dest, content_type="image/png")
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
             else:
                 if not _consume_image_gen_quota(user_id):
@@ -572,6 +574,7 @@ def generate_scene_images(
                     image_type=request.type,
                 )
                 dest.write_bytes(outcome.png_bytes)
+                maybe_upload_generated_file(dest, content_type="image/png")
                 source = outcome.source
                 art_unavailable = outcome.art_unavailable
                 if not art_unavailable:
@@ -728,6 +731,7 @@ def _placeholder_png_for_type(
 def _write_placeholder(path: Path, *, image_type: str = "map_brief") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(_placeholder_png_for_type(image_type))
+    maybe_upload_generated_file(path, content_type="image/png")
 
 
 def _parse_size(size: str) -> tuple[int, int]:

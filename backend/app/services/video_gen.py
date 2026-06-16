@@ -33,6 +33,7 @@ from app.services.usage_limits import (
 )
 from app.schemas.wargame import Scene
 from app.services.alert_broadcaster import alert_broadcaster
+from app.services.object_storage import maybe_upload_generated_file
 from app.services.wargame_telemetry import append_session_telemetry, record_videos_generated
 
 logger = logging.getLogger(__name__)
@@ -607,6 +608,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             prompt = expand_video_prompt(scene)
             mp4_bytes = adapter.generate_clip(prompt)
             dest.write_bytes(mp4_bytes)
+            maybe_upload_generated_file(dest, content_type="video/mp4")
             clip_paths.append(dest)
             status["clips_ready"] = len(clip_paths)
             _save_recap_status(session_id, status)
@@ -621,6 +623,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
         _save_recap_status(session_id, status)
         recap_path = recap_output_path(session_id)
         _stitch_clips(clip_paths, recap_path)
+        maybe_upload_generated_file(recap_path, content_type="video/mp4")
 
         status.update(
             {

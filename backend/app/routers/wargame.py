@@ -48,6 +48,7 @@ from app.services.image_gen import (
     get_turn_image_status,
     resolve_image_path,
 )
+from app.services.object_storage import ensure_local_media
 from app.services.video_gen import (
     estimate_recap_cost,
     get_recap_status,
