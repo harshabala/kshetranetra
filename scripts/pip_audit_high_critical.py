@@ -47,10 +47,19 @@ def main() -> int:
             try:
                 severity = severity_from_osv(vuln_id)
             except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError):
-                severity = None
+                # Fail closed: unknown severity blocks CI until triaged.
+                severity = "UNKNOWN"
+                blocking.append(
+                    f"{name}=={version}: {vuln_id} (severity lookup failed — triage required)"
+                )
+                continue
 
             if severity in {"HIGH", "CRITICAL"}:
                 blocking.append(f"{name}=={version}: {vuln_id} ({severity})")
+            elif severity is None:
+                blocking.append(
+                    f"{name}=={version}: {vuln_id} (no CVSS score — triage required)"
+                )
 
     if blocking:
         print("High/critical Python vulnerabilities found:")

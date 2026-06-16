@@ -37,6 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check for Finder duplicate files
+        working-directory: ${{ github.workspace }}
         run: bash scripts/check-duplicate-files.sh
       - uses: astral-sh/setup-uv@v5
         with:
@@ -64,6 +65,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check for Finder duplicate files
+        working-directory: ${{ github.workspace }}
         run: bash scripts/check-duplicate-files.sh
       - uses: actions/setup-node@v4
         with:
@@ -88,7 +90,7 @@ jobs:
         run: |
           uv pip install -e ".[dev]"
           uv pip install pip-audit
-          uv run pip-audit -l -f json -o /tmp/pip-audit.json
+          uv run pip-audit -l -f json -o /tmp/pip-audit.json || true
           python3 ../scripts/pip_audit_high_critical.py /tmp/pip-audit.json
 
       - uses: actions/setup-node@v4
