@@ -22,6 +22,20 @@ logger = logging.getLogger(__name__)
 _queue = None
 
 
+def _redact_redis_url(url: str) -> str:
+    """Mask credentials in Redis URLs before logging."""
+    if "@" not in url:
+        return url
+    scheme, rest = url.split("://", 1) if "://" in url else ("redis", url)
+    if "@" in rest:
+        creds, hostpart = rest.rsplit("@", 1)
+        if ":" in creds:
+            user = creds.split(":", 1)[0]
+            return f"{scheme}://{user}:***@{hostpart}"
+        return f"{scheme}://***@{hostpart}"
+    return url
+
+
 def _redis_url() -> str:
     return os.getenv("REDIS_URL", "").strip()
 
@@ -45,7 +59,10 @@ def _get_queue():
         _queue = Queue("kshetranetra", connection=Redis.from_url(redis_url))
         return _queue
     except Exception:
-        logger.exception("Failed to initialize RQ queue (REDIS_URL=%s)", redis_url)
+        logger.exception(
+            "Failed to initialize RQ queue (REDIS_URL=%s)",
+            _redact_redis_url(redis_url),
+        )
         return None
 
 

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
-from app.config import is_dev_guest_mode_enabled
+from app.config import is_dev_guest_mode_enabled, settings as app_settings
 from app.database import get_db
 from app.models.user import User
 from app.schemas.auth import (
@@ -143,7 +143,7 @@ def _set_auth_cookie(response: Response, access_token: str) -> None:
         key=AUTH_COOKIE_NAME,
         value=access_token,
         httponly=True,
-        secure=os.getenv("ENVIRONMENT") == "production",
+        secure=app_settings.environment == "production",
         samesite="lax",
         max_age=AUTH_COOKIE_MAX_AGE,
         path="/",

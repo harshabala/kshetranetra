@@ -12,6 +12,10 @@ class AlertBroadcaster:
 
     async def connect(self, ws: WebSocket):
         await ws.accept()
+        await self.register(ws)
+
+    async def register(self, ws: WebSocket):
+        """Track an already-accepted WebSocket connection."""
         async with self._lock:
             self._connections.add(ws)
 

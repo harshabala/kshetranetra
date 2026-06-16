@@ -86,6 +86,7 @@ class Settings(BaseSettings):
     sentry_dsn: str = ""
     app_version: str = "0.1.0"
     metrics_enabled: bool = False
+    metrics_scrape_token: str = ""
 
     # PostgreSQL pool / timeout tuning (ignored for SQLite)
     db_pool_size: int | None = None
@@ -100,6 +101,15 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_region: str = "auto"
     s3_public_base_url: str | None = None
+
+    @field_validator("s3_endpoint_url", "s3_public_base_url", mode="after")
+    @classmethod
+    def validate_s3_urls(cls, v: str | None) -> str | None:
+        if v and str(v).strip():
+            from app.services.url_safety import validate_outbound_url
+
+            return validate_outbound_url(str(v).strip())
+        return v
 
     @model_validator(mode="after")
     def apply_persist_keys_policy(self) -> "Settings":

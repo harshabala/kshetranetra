@@ -35,6 +35,32 @@ def test_metrics_enabled_returns_prometheus_text(metrics_client):
     assert "kshetranetra_http_requests_total" in body
 
 
+def test_metrics_production_requires_scrape_token(monkeypatch):
+    monkeypatch.setenv("METRICS_ENABLED", "true")
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("METRICS_SCRAPE_TOKEN", "scrape-secret-token")
+    from app.config import Settings
+
+    prod_settings = Settings(
+        metrics_enabled=True,
+        environment="production",
+        metrics_scrape_token="scrape-secret-token",
+    )
+    monkeypatch.setattr("app.config.settings", prod_settings)
+    monkeypatch.setattr("app.routers.metrics.settings", prod_settings)
+
+    client = TestClient(app)
+    denied = client.get("/api/metrics")
+    assert denied.status_code == 401
+
+    allowed = client.get(
+        "/api/metrics",
+        headers={"Authorization": "Bearer scrape-secret-token"},
+    )
+    assert allowed.status_code == 200
+    assert "kshetranetra_http_requests_total" in allowed.text
+
+
 def test_request_id_and_correlation_id_headers(client):
     response = client.get(
         "/api/health",

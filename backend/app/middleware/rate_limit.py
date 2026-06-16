@@ -12,7 +12,14 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 # path prefix -> max requests per window
-AUTH_PATHS = ("/api/auth/login", "/api/auth/register")
+AUTH_PATHS = (
+    "/api/auth/login",
+    "/api/auth/register",
+    "/api/auth/forgot-password",
+    "/api/auth/reset-password",
+    "/api/auth/resend-verification",
+)
+CLIENT_LOGS_PATH = "/api/client-logs"
 DEFAULT_WINDOW_SEC = 60
 
 try:
@@ -96,11 +103,15 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     headers={"Retry-After": "60"},
                 )
 
-        if (
-            path.startswith("/api/")
-            and not path.startswith("/api/health")
-            and not path.startswith("/api/client-logs")
-        ):
+        if path == CLIENT_LOGS_PATH and request.method == "POST":
+            if not await _limiter.allow(f"client_logs:{key_base}", min(self.api_limit, 60)):
+                return JSONResponse(
+                    status_code=429,
+                    content={"detail": "Rate limit exceeded."},
+                    headers={"Retry-After": "60"},
+                )
+
+        if path.startswith("/api/") and not path.startswith("/api/health"):
             if not await _limiter.allow(f"api:{key_base}", self.api_limit):
                 return JSONResponse(
                     status_code=429,

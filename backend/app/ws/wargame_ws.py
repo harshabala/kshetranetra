@@ -222,7 +222,6 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
                     "session_id": str(session.id),
                     "title": _session_title(session, latest_turn),
                     "outcome": scene.outcome,
-                    "user_id": str(session.user_id),
                 }
             )
 
