@@ -16,6 +16,8 @@ interface MissionLoadingScreenProps {
   sessionId: string;
   playerSide: string;
   onComplete: () => void;
+  /** Live SSE phase label while a turn is resolving (Batch 15). */
+  progressPhaseLabel?: string | null;
 }
 
 function objectivesFromChoices(choices: Choice[]): string[] {
@@ -28,6 +30,7 @@ export default function MissionLoadingScreen({
   sessionId,
   playerSide,
   onComplete,
+  progressPhaseLabel,
 }: MissionLoadingScreenProps) {
   const brief: LoadingBrief = scene.visuals.loading_brief;
   const [progress, setProgress] = useState(0);
@@ -175,7 +178,7 @@ export default function MissionLoadingScreen({
           </div>
           <div className="flex items-center justify-between gap-3">
             <p className="font-mono text-[10px] text-body-mid">
-              Adjudicating theater… preparing your next decision set
+              {progressPhaseLabel ?? 'Adjudicating theater… preparing your next decision set'}
             </p>
             <Button
               variant="outline-sm"

@@ -237,6 +237,8 @@ class WargameMaster:
             player_side=player_side,
             on_progress=on_progress,
         )
+        if on_progress is not None:
+            on_progress("preparing")
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         scene = apply_post_llm_mechanics(scene, resolved_state)
         scene, new_resolved_state, _mad = process_player_decision(

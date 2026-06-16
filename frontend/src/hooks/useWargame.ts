@@ -7,7 +7,11 @@ import {
   getWargameTurns,
   startWargame,
 } from '@/lib/api';
-import { decideViaWs } from '@/hooks/useWargameStream';
+import {
+  decideViaSse,
+  decideViaWs,
+  type WargameResolvePhase,
+} from '@/hooks/useWargameStream';
 import { AuthManager } from '@/lib/auth';
 import { ApiError, classifyWargameError, formatApiError, isApiError } from '@/lib/api-errors';
 import { recordResolveDurationMs } from '@/lib/wargame-resolve-timing';
@@ -41,9 +45,10 @@ function phaseFromScene(scene: Scene | null): WargamePhase {
 
 const MIN_RESOLVING_MS = 1400;
 
-const WS_PROGRESS_MESSAGES: Record<string, string> = {
+const WS_PROGRESS_MESSAGES: Record<WargameResolvePhase, string> = {
   adjudicating: 'Game master adjudicating theater reactions…',
   validating: 'Validating game master response…',
+  preparing: 'Preparing next decision set…',
 };
 
 function delay(ms: number): Promise<void> {
@@ -102,6 +107,7 @@ export function useWargame() {
   const [turnHistory, setTurnHistory] = useState<GameTurnRecord[]>([]);
   const [error, setError] = useState<string | ApiError | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [resolvePhaseLabel, setResolvePhaseLabel] = useState<string | null>(null);
   const [lastResolvedTurn, setLastResolvedTurn] = useState<number | null>(null);
   const [mapPulseKey, setMapPulseKey] = useState(0);
   const [resolvedState, setResolvedState] = useState<GameStateSnapshot | null>(null);
@@ -117,6 +123,7 @@ export function useWargame() {
     setTurnHistory([]);
     setError(null);
     setStatusMessage(null);
+    setResolvePhaseLabel(null);
     setLastResolvedTurn(null);
     setMapPulseKey(0);
     setResolvedState(null);
@@ -184,6 +191,7 @@ export function useWargame() {
         setSession(response.session);
         setTurnHistory([]);
         setStatusMessage(null);
+    setResolvePhaseLabel(null);
         opsLog.record({
           category: 'wargame',
           level: 'success',
@@ -219,6 +227,7 @@ export function useWargame() {
         const stored = toStoredError(err);
         setError(stored);
         setStatusMessage(null);
+    setResolvePhaseLabel(null);
         setPhase('idle');
         opsLog.record({
           category: 'wargame',
@@ -241,6 +250,7 @@ export function useWargame() {
       const priorEsc = currentScene?.escalation_level ?? priorEscalation;
       setPhase('resolving');
       setError(null);
+      setResolvePhaseLabel(null);
       setStatusMessage(`Executing orders: ${orderSummary(request)}`);
       opsLog.record({
         category: 'wargame',
@@ -268,20 +278,26 @@ export function useWargame() {
           acting_turn: actingTurnNumber,
         };
         let scene: Scene;
-        if (typeof WebSocket !== 'undefined') {
-          try {
-            scene = await decideViaWs(sessionId, requestWithActingTurn, {
-              onProgress: (phase) => {
-                setStatusMessage(
-                  WS_PROGRESS_MESSAGES[phase] ?? `Resolving: ${phase}`,
-                );
-              },
-            });
-          } catch {
+        const onStreamProgress = (phase: WargameResolvePhase, label: string) => {
+          setResolvePhaseLabel(label);
+          setStatusMessage(WS_PROGRESS_MESSAGES[phase] ?? label);
+        };
+        try {
+          scene = await decideViaSse(sessionId, requestWithActingTurn, {
+            onProgress: onStreamProgress,
+          });
+        } catch {
+          if (typeof WebSocket !== 'undefined') {
+            try {
+              scene = await decideViaWs(sessionId, requestWithActingTurn, {
+                onProgress: (phase) => onStreamProgress(phase, WS_PROGRESS_MESSAGES[phase]),
+              });
+            } catch {
+              scene = await decideWargame(sessionId, requestWithActingTurn);
+            }
+          } else {
             scene = await decideWargame(sessionId, requestWithActingTurn);
           }
-        } else {
-          scene = await decideWargame(sessionId, requestWithActingTurn);
         }
         const elapsed = Date.now() - started;
         recordResolveDurationMs(elapsed);
@@ -290,6 +306,7 @@ export function useWargame() {
         }
         await refreshTurns(sessionId);
         setStatusMessage(null);
+    setResolvePhaseLabel(null);
 
         if (scene.outcome) {
           setSession((prev) =>
@@ -328,6 +345,7 @@ export function useWargame() {
         const stored = toStoredError(err);
         setError(stored);
         setStatusMessage(null);
+    setResolvePhaseLabel(null);
         setPhase('awaiting_decision');
         opsLog.record({
           category: 'wargame',
@@ -380,6 +398,7 @@ export function useWargame() {
     turnHistory,
     error,
     statusMessage,
+    resolvePhaseLabel,
     lastResolvedTurn,
     mapPulseKey,
     resolvedState,

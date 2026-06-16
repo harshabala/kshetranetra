@@ -67,6 +67,7 @@ export default function WargameShell({
     turnHistory,
     error,
     statusMessage,
+    resolvePhaseLabel,
     mapPulseKey,
     resolvedState,
     decide,
@@ -244,11 +245,15 @@ export default function WargameShell({
       />
 
       <MissionLoadingScreen
-        open={isBriefing && !!briefingScene && !!sessionId}
+        open={
+          (isBriefing && !!briefingScene && !!sessionId) ||
+          (isResolving && !!displayScene && !!sessionId)
+        }
         scene={briefingScene ?? displayScene}
         sessionId={sessionId ?? ''}
         playerSide={playerSide}
         onComplete={completeMissionBriefing}
+        progressPhaseLabel={isResolving ? resolvePhaseLabel : null}
       />
 
       {showTheater ? (

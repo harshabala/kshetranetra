@@ -1,12 +1,13 @@
+import asyncio
 import secrets
+from queue import SimpleQueue
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
-from fastapi.responses import FileResponse
-from sqlalchemy.exc import IntegrityError
+from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import SessionLocal, get_db
 from app.dependencies.auth import get_current_user
 from app.dependencies.ownership import get_owned_game_session, get_owned_scenario
 from app.models.game_session import GameSession, GameTurn
@@ -32,6 +33,8 @@ from app.schemas.wargame import (
     WargameStartResponse,
     WargameTurnsResponse,
 )
+from app.services.wargame_decide_flow import DecideFlowError, execute_decide
+from app.services.wargame_progress import phase_payload, sse_event
 from app.services.wargame_branch import branch_wargame_session
 from app.services.wargame_presets import (
     build_preset_world_state,
@@ -232,88 +235,23 @@ def decide_wargame(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if not body.choice_id and not body.freetext:
-        raise HTTPException(
-            status_code=400,
-            detail="choice_id or freetext is required",
-        )
-    if body.choice_id and body.freetext:
-        raise HTTPException(
-            status_code=400,
-            detail="Provide choice_id or freetext, not both",
-        )
-
     session = get_owned_game_session(session_id, current_user, db)
-    if session.status == "complete":
-        raise HTTPException(status_code=400, detail="Game session is already complete")
-
-    # ------------------------------------------------------------------
-    # Idempotency guard: if the client tells us which turn it's acting on
-    # (acting_turn), check whether the next turn already exists in the DB.
-    # If so, return the existing scene without calling the LLM again.
-    # This handles double-clicks and network retries safely.
-    # ------------------------------------------------------------------
-    acting_turn_number: int | None = body.acting_turn
-    if acting_turn_number is not None:
-        next_turn_number = acting_turn_number + 1
-        existing_next_turn = (
-            db.query(GameTurn)
-            .filter(
-                GameTurn.session_id == session.id,
-                GameTurn.turn_number == next_turn_number,
-            )
-            .first()
-        )
-        if existing_next_turn is not None:
-            return Scene.model_validate(existing_next_turn.scene)
-
     try:
-        check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
-    except UsageLimitExceeded as exc:
-        raise_usage_limit_http(exc)
-
-    master = WargameMaster()
-    try:
-        scene = master.resolve_turn(
+        scene = execute_decide(
             db,
             session=session,
-            choice_id=body.choice_id,
-            freetext=body.freetext,
-            nuclear_release_confirmed=body.nuclear_release_confirmed,
+            body=body,
+            current_user=current_user,
         )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except IntegrityError:
-        # Concurrent request already inserted the next turn — roll back and
-        # return the existing row so both callers get the same idempotent result.
-        db.rollback()
-        # After rollback the session ORM object is invalidated; re-query by PK
-        # to get the committed state (which the winning concurrent request wrote).
-        from app.models.game_session import GameSession as _GameSession  # local import avoids circularity
-        refreshed_session = db.query(_GameSession).filter_by(id=session_id).first()
-        if refreshed_session is None:
-            raise HTTPException(status_code=404, detail="Game session not found")
-        next_turn_number = refreshed_session.current_turn
-        existing_turn = (
-            db.query(GameTurn)
-            .filter(
-                GameTurn.session_id == session_id,
-                GameTurn.turn_number == next_turn_number,
-            )
-            .first()
-        )
-        if existing_turn is None:
+    except DecideFlowError as exc:
+        if exc.status_code == 429:
             raise HTTPException(
-                status_code=409,
-                detail="Concurrent turn conflict — please retry",
-            )
-        return Scene.model_validate(existing_turn.scene)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+                status_code=429,
+                detail=exc.detail,
+                headers={"Retry-After": "3600"},
+            ) from exc
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
-    consume(db, current_user.id, UsageKind.LLM_TURN)
-    db.commit()
-    record_wargame_turn("decide")
     enqueue_scene_images(
         session.id,
         scene,
@@ -321,6 +259,91 @@ def decide_wargame(
         background_tasks=background_tasks,
     )
     return scene
+
+
+@router.post("/{session_id}/decide/stream")
+def decide_wargame_stream(
+    session_id: UUID,
+    body: WargameDecideRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """SSE stream of turn-resolution phases, then the resolved scene."""
+    session = get_owned_game_session(session_id, current_user, db)
+    progress_queue: SimpleQueue[tuple[str, object]] = SimpleQueue()
+    seen_phases: set[str] = set()
+
+    def on_progress(phase: str) -> None:
+        if phase in seen_phases:
+            return
+        seen_phases.add(phase)
+        progress_queue.put(("phase", phase))
+
+    def run_decide() -> None:
+        worker_db = SessionLocal()
+        try:
+            worker_session = worker_db.get(GameSession, session.id)
+            if worker_session is None:
+                progress_queue.put(("error", DecideFlowError(404, "Game session not found")))
+                return
+            scene = execute_decide(
+                worker_db,
+                session=worker_session,
+                body=body,
+                current_user=current_user,
+                on_progress=on_progress,
+            )
+            progress_queue.put(("complete", scene))
+        except DecideFlowError as exc:
+            progress_queue.put(("error", exc))
+        except Exception as exc:
+            progress_queue.put(("error", DecideFlowError(502, str(exc))))
+        finally:
+            worker_db.close()
+
+    async def event_generator():
+        loop = asyncio.get_event_loop()
+        task = loop.run_in_executor(None, run_decide)
+        try:
+            while True:
+                await asyncio.sleep(0.05)
+                while not progress_queue.empty():
+                    kind, payload = progress_queue.get()
+                    if kind == "phase":
+                        yield sse_event("phase", phase_payload(str(payload)))
+                    elif kind == "complete":
+                        scene = payload
+                        enqueue_scene_images(
+                            session.id,
+                            scene,
+                            current_user.id,
+                            background_tasks=background_tasks,
+                        )
+                        yield sse_event(
+                            "complete",
+                            {"scene": scene.model_dump(mode="json")},
+                        )
+                        return
+                    elif kind == "error":
+                        err = payload
+                        assert isinstance(err, DecideFlowError)
+                        yield sse_event("error", {"detail": err.detail})
+                        return
+                if task.done() and progress_queue.empty():
+                    return
+        finally:
+            await task
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.get("/telemetry/summary", response_model=WargameHubTelemetrySummary)
