@@ -2,9 +2,11 @@ from passlib.context import CryptContext
 from jose import JWTError, jwt
 from datetime import datetime, timedelta, timezone
 import os
-from typing import Optional
+from typing import Literal, Optional
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+ActionTokenPurpose = Literal["email_verify", "password_reset", "change_email"]
 
 
 def _get_jwt_secret() -> str:
@@ -58,6 +60,59 @@ class AuthService:
             payload = jwt.decode(
                 token, AuthService.SECRET_KEY, algorithms=[AuthService.ALGORITHM]
             )
+            if payload.get("purpose"):
+                return None
             return payload
         except JWTError:
             return None
+
+    @staticmethod
+    def create_action_token(
+        user_id: str,
+        email: str,
+        purpose: ActionTokenPurpose,
+        *,
+        expires_delta: Optional[timedelta] = None,
+        extra_claims: Optional[dict] = None,
+    ) -> str:
+        """Create a signed, expiring token for email verify / password reset / change email."""
+        if expires_delta is None:
+            if purpose == "password_reset":
+                hours = int(os.getenv("PASSWORD_RESET_EXPIRY_HOURS", "1"))
+            else:
+                hours = int(os.getenv("EMAIL_VERIFY_EXPIRY_HOURS", "24"))
+            expires_delta = timedelta(hours=hours)
+
+        expire = datetime.now(timezone.utc) + expires_delta
+        to_encode: dict = {
+            "sub": str(user_id),
+            "email": email,
+            "purpose": purpose,
+            "exp": expire,
+        }
+        if extra_claims:
+            to_encode.update(extra_claims)
+        return jwt.encode(
+            to_encode, AuthService.SECRET_KEY, algorithm=AuthService.ALGORITHM
+        )
+
+    @staticmethod
+    def decode_action_token(
+        token: str, expected_purpose: ActionTokenPurpose
+    ) -> Optional[dict]:
+        """Decode and validate a purpose-scoped action token."""
+        try:
+            payload = jwt.decode(
+                token, AuthService.SECRET_KEY, algorithms=[AuthService.ALGORITHM]
+            )
+            if payload.get("purpose") != expected_purpose:
+                return None
+            if not payload.get("sub") or not payload.get("email"):
+                return None
+            return payload
+        except JWTError:
+            return None
+
+    @staticmethod
+    def is_email_verified(user) -> bool:
+        return user.email_verified_at is not None

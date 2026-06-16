@@ -55,16 +55,23 @@ function LoginForm() {
               required
             />
 
-            <Input
-              id="password"
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••"
-              autoComplete="current-password"
-              required
-            />
+            <div>
+              <Input
+                id="password"
+                label="Password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••"
+                autoComplete="current-password"
+                required
+              />
+              <div className="mt-2 text-right">
+                <Button variant="outline" href="/auth/forgot-password" className="text-body-sm py-1 px-3">
+                  Forgot password?
+                </Button>
+              </div>
+            </div>
 
             {error && (
               <div className="border border-hostile/50 bg-canvas-soft p-3 rounded-sm">

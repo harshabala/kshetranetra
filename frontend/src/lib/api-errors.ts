@@ -42,12 +42,24 @@ function isInvalidSceneMessage(msg: string): boolean {
   );
 }
 
+function isAccountLockoutMessage(msg: string): boolean {
+  return /locked/i.test(msg);
+}
+
 export function classifyHttpError(status: number, detail?: string): ApiError {
   const msg = detail || `Request failed (${status})`;
   if (status === 401) return new ApiError('Sign in required to access this resource.', 'AUTH_REQUIRED', status);
-  if (status === 403) return new ApiError(msg, 'FORBIDDEN', status);
+  if (status === 403) {
+    if (isAccountLockoutMessage(msg)) {
+      return new ApiError(msg, 'FORBIDDEN', status);
+    }
+    return new ApiError(msg, 'FORBIDDEN', status);
+  }
   if (status === 404) return new ApiError(msg, 'NOT_FOUND', status);
   if (status === 429 || isRateLimitMessage(msg)) {
+    if (isAccountLockoutMessage(msg)) {
+      return new ApiError(msg, 'RATE_LIMITED', status);
+    }
     return new ApiError(
       'Simulation engine is rate limited. Wait a moment and retry, or switch models in Settings.',
       'RATE_LIMITED',

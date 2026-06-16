@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Boolean, DateTime, Text
+from sqlalchemy import Column, String, Boolean, DateTime, Integer
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime
 import uuid
@@ -15,6 +15,12 @@ class User(Base):
     role = Column(String(50), default="user")  # user, admin
     
     tos_accepted_at = Column(DateTime, nullable=True)
+
+    # Account lifecycle (B3.1): verification, lockout, pending email change
+    email_verified_at = Column(DateTime, nullable=True)
+    pending_email = Column(String(255), nullable=True)
+    failed_login_count = Column(Integer, default=0, nullable=False)
+    locked_until = Column(DateTime, nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)

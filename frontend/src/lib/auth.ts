@@ -34,6 +34,8 @@ export interface AuthUser {
   email: string;
   display_name?: string;
   role: string;
+  email_verified?: boolean;
+  pending_email?: string | null;
 }
 
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000';

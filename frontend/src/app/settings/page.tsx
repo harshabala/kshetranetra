@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import PageWrapper from "@/components/PageWrapper";
+import AccountEmailSection from "@/components/AccountEmailSection";
 import YourDataSection from "@/components/YourDataSection";
 import { useApiData } from "@/hooks/useApiData";
 
@@ -16,6 +17,7 @@ export default function SettingsPage() {
   return (
     <PageWrapper title="SYSTEM SETTINGS" subtitle="Global configuration — LLM provider and interface control" isDemoData={isDemoData} error={apiError}>
       <div className="space-y-8 pb-20">
+        <AccountEmailSection />
         <YourDataSection />
 
         <div className="kn-card p-6">

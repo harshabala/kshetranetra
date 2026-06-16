@@ -37,6 +37,7 @@ interface TokenResponse {
   user_id: string;
   email: string;
   role?: string;
+  email_verified?: boolean;
 }
 
 export interface AuthContextValue extends AuthState {
@@ -44,6 +45,7 @@ export interface AuthContextValue extends AuthState {
   register: (data: RegisterData) => Promise<boolean>;
   logout: () => Promise<void>;
   continueAsGuest: () => Promise<boolean>;
+  refreshUser: () => Promise<void>;
   devGuestMode: boolean;
 }
 
@@ -132,6 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         id: response.user_id,
         email: response.email,
         role: response.role ?? 'user',
+        email_verified: response.email_verified ?? false,
       };
       AuthManager.setUser(user);
 
@@ -190,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         id: response.user_id,
         email: response.email,
         role: response.role ?? 'user',
+        email_verified: response.email_verified ?? false,
       };
       AuthManager.setUser(user);
 
@@ -206,6 +210,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const error = err instanceof Error ? err.message : 'Registration failed';
       setState((prev) => ({ ...prev, loading: false, error }));
       return false;
+    }
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const user = await fetchApi<AuthUser>('/api/auth/me');
+      AuthManager.setUser(user);
+      setState((prev) => ({
+        ...prev,
+        user,
+        isAuthenticated: true,
+        isGuest: false,
+      }));
+    } catch {
+      // Keep existing session if refresh fails transiently
     }
   }, []);
 
@@ -235,9 +254,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       continueAsGuest,
+      refreshUser,
       devGuestMode: isDevGuestModeEnabled(),
     }),
-    [state, login, register, logout, continueAsGuest],
+    [state, login, register, logout, continueAsGuest, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

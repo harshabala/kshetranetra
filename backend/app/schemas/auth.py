@@ -24,6 +24,7 @@ class TokenResponse(BaseModel):
     user_id: str
     email: str
     role: str = "user"
+    email_verified: bool = False
 
 class UserResponse(BaseModel):
     id: str
@@ -44,8 +45,27 @@ class CurrentUserResponse(BaseModel):
     display_name: Optional[str]
     is_active: bool
     role: str
+    email_verified: bool = False
+    pending_email: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(..., min_length=8, max_length=72)
+
+
+class ChangeEmailRequest(BaseModel):
+    new_email: EmailStr
 
 
 class DeleteAccountRequest(BaseModel):
