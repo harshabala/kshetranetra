@@ -8,7 +8,7 @@ from app.database import SessionLocal
 from app.dependencies.ownership import check_game_session_ownership
 from app.models.game_session import GameSession, GameTurn
 from app.services.alert_broadcaster import alert_broadcaster
-from app.services.image_gen import generate_scene_images
+from app.services.job_queue import enqueue_scene_images
 from app.services.llm_health import format_llm_error_for_user
 from app.services.usage_limits import (
     UsageKind,
@@ -199,9 +199,7 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
         for phase in progress_phases:
             await websocket.send_json({"type": "resolving", "phase": phase})
 
-        asyncio.create_task(
-            asyncio.to_thread(generate_scene_images, session.id, scene, user.id)
-        )
+        enqueue_scene_images(session.id, scene, user.id)
 
         await websocket.send_json(
             {

@@ -405,6 +405,7 @@ def get_wargame_image(
         image_path = resolve_image_path(session_id, turn, slot)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    image_path = ensure_local_media(image_path)
     if not image_path.is_file():
         raise HTTPException(status_code=404, detail="Image not ready")
     return FileResponse(image_path, media_type="image/png")
@@ -517,6 +518,7 @@ def get_wargame_recap_video(
     get_owned_game_session(session_id, current_user, db)
     recap_path = recap_output_path(session_id)
     status = get_recap_status(session_id)
+    recap_path = ensure_local_media(recap_path)
     if status.get("status") != "ready" or not recap_path.is_file():
         raise HTTPException(status_code=404, detail="Recap video not ready")
     return FileResponse(recap_path, media_type="video/mp4", filename="recap.mp4")
