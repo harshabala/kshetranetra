@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import PageWrapper from "@/components/PageWrapper";
-import { getTemplates, useTemplate, deleteTemplate, createTemplate } from "@/lib/api";
+import { getTemplates, applyTemplate, deleteTemplate, createTemplate } from "@/lib/api";
 import type { ScenarioTemplate } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
@@ -285,7 +285,7 @@ export default function TemplatesPage() {
   const handleLaunch = async (id: string) => {
     setLaunchingId(id);
     try {
-      const scenario = await useTemplate(id);
+      const scenario = await applyTemplate(id);
       router.push(`/scenario/${scenario.id}`);
     } catch {
       setLaunchingId(null);

@@ -454,7 +454,7 @@ export const getTemplates = () =>
 export const createTemplate = (data: Partial<ScenarioTemplate>) => 
   postApi<ScenarioTemplate>('/api/templates', data);
 
-export const useTemplate = (id: string) => 
+export const applyTemplate = (id: string) =>
   postApi<Scenario>(`/api/templates/${id}/use`, {});
 
 export const deleteTemplate = (id: string) => 

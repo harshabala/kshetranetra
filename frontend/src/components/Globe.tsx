@@ -20,7 +20,6 @@ export interface GlobeHandle {
 
 const Globe = forwardRef<GlobeHandle, { onReady?: () => void }>(function Globe({ onReady }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const globeInstanceRef = useRef<any>(null);
 
   useImperativeHandle(ref, () => ({
@@ -45,7 +44,6 @@ const Globe = forwardRef<GlobeHandle, { onReady?: () => void }>(function Globe({
 
       // globe.gl runtime API is a factory: Globe()(element)
       // but its type declarations define it as a constructor.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const globe = (Globe as any)()(containerRef.current)
         .globeImageUrl("")
         .backgroundColor("rgba(0,0,0,0)")

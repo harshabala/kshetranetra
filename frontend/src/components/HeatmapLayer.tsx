@@ -44,7 +44,6 @@ export default function HeatmapLayer({ events, mapInstance, currentStep }: Props
 
     import("leaflet").then((L) => {
       // Dynamic import of leaflet.heat side-effect module
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
       import(/* webpackIgnore: true */ "leaflet.heat").then(() => {
         if (!mapInstance) return;
 

@@ -246,7 +246,6 @@ export default function EquipmentViewer({
               width: "100%",
               height: "100%",
               backgroundColor: "transparent",
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
               ["--poster-color" as any]: "transparent",
             }}
           />

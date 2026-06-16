@@ -7,7 +7,6 @@ import { useParams } from 'next/navigation';
 import { CountryFlag } from '@/components/CountryFlag';
 import { useApiData } from '@/hooks/useApiData';
 
-/* eslint-disable @typescript-eslint/no-var-requires */
 const supplyChainsData = require('@/data/seed/supply_chains.json') as any[];
 const doctrineLandData = require('@/data/seed/doctrine_land_warfare.json') as any[];
 const doctrineNavalData = require('@/data/seed/doctrine_naval_warfare.json') as any[];
