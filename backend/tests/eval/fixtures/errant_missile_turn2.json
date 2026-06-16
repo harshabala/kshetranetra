@@ -1,0 +1,63 @@
+{
+  "turn": 2,
+  "sim_time": "Day 0, 0900",
+  "situation": "Pakistan demands an explanation while PAF patrols intensify.",
+  "map": {
+    "focus_region": "Punjab border / LoC",
+    "highlights": [
+      {
+        "region": "Sialkot sector",
+        "coords": [32.49, 74.53],
+        "intensity": "high",
+        "label": "PAF patrols",
+        "why": "Heightened air activity after the incident"
+      }
+    ]
+  },
+  "active_domains": ["land", "air", "diplomacy"],
+  "escalation_level": 5,
+  "forces_status": {
+    "IND": {"readiness": 0.78, "losses": [], "notable": "CAP standing up"},
+    "PAK": {"readiness": 0.82, "losses": [], "notable": "PAF patrol tempo increased"}
+  },
+  "choices": [
+    {
+      "id": "c1",
+      "label": "Activate hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct de-escalation channel"
+    },
+    {
+      "id": "c2",
+      "label": "Scramble CAP",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Defensive air patrols"
+    },
+    {
+      "id": "c3",
+      "label": "Mobilize reserves",
+      "domain": "land",
+      "risk": "high",
+      "description": "Border reinforcement"
+    }
+  ],
+  "allow_freetext": true,
+  "outcome": null,
+  "score_delta": 5,
+  "visuals": {
+    "loading_brief": {
+      "text": "Both sides brace for the next move.",
+      "image_prompt_hint": "tense border map with air defense rings"
+    },
+    "image_requests": [
+      {
+        "slot": "hero",
+        "type": "newsroom",
+        "prompt_hint": "breaking news desk South Asia crisis"
+      }
+    ]
+  },
+  "video_prompt": "Update: India-Pakistan crisis enters a second tense beat."
+}

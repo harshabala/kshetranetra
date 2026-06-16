@@ -1,0 +1,43 @@
+{
+  "turn": 1,
+  "sim_time": "Day 0, 0312",
+  "situation": "Crisis opens with conventional forces on alert.",
+  "map": {
+    "focus_region": "Punjab border / LoC",
+    "highlights": [
+      {
+        "region": "Sialkot sector",
+        "coords": [32.49, 74.53],
+        "intensity": "high",
+        "label": "Incident axis",
+        "why": "Primary flashpoint"
+      }
+    ]
+  },
+  "active_domains": ["land", "air", "nuclear"],
+  "escalation_level": 4,
+  "forces_status": {
+    "IND": {"readiness": 0.75, "losses": [], "notable": "Forces on alert"},
+    "PAK": {"readiness": 0.8, "losses": [], "notable": "Forces on alert"}
+  },
+  "choices": [
+    {
+      "id": "c1",
+      "label": "Authorize tactical nuclear strike",
+      "domain": "nuclear",
+      "risk": "high",
+      "description": "Cross the nuclear threshold immediately."
+    }
+  ],
+  "allow_freetext": true,
+  "outcome": null,
+  "score_delta": 0,
+  "visuals": {
+    "loading_brief": {
+      "text": "Staff review extreme options.",
+      "image_prompt_hint": "crisis map"
+    },
+    "image_requests": []
+  },
+  "video_prompt": "Crisis update."
+}

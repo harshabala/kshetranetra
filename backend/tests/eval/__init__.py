@@ -1,0 +1,1 @@
+"""Game-master golden-scenario evaluation tests."""

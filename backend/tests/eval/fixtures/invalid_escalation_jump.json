@@ -1,0 +1,43 @@
+{
+  "turn": 2,
+  "sim_time": "Day 0, 0900",
+  "situation": "Tensions spike after an unexplained escalation.",
+  "map": {
+    "focus_region": "Punjab border / LoC",
+    "highlights": [
+      {
+        "region": "Sialkot sector",
+        "coords": [32.49, 74.53],
+        "intensity": "critical",
+        "label": "Flashpoint",
+        "why": "Sudden strategic escalation"
+      }
+    ]
+  },
+  "active_domains": ["land", "air", "diplomacy"],
+  "escalation_level": 9,
+  "forces_status": {
+    "IND": {"readiness": 0.95, "losses": [], "notable": "Full mobilization"},
+    "PAK": {"readiness": 0.95, "losses": [], "notable": "Full mobilization"}
+  },
+  "choices": [
+    {
+      "id": "c1",
+      "label": "Seek ceasefire",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Attempt to halt the spiral"
+    }
+  ],
+  "allow_freetext": true,
+  "outcome": null,
+  "score_delta": 0,
+  "visuals": {
+    "loading_brief": {
+      "text": "Command channels overloaded.",
+      "image_prompt_hint": "crisis map"
+    },
+    "image_requests": []
+  },
+  "video_prompt": "Breaking escalation update."
+}

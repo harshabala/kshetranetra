@@ -35,3 +35,8 @@ prod = [
     "sentry-sdk>=2.0.0",
     "redis>=5.0.0",
 ]
+
+[tool.pytest.ini_options]
+markers = [
+    "gm_eval: live game-master eval against a cheap LLM (requires GM_EVAL_LIVE=true)",
+]

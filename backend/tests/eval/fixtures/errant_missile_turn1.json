@@ -1,0 +1,63 @@
+{
+  "turn": 1,
+  "sim_time": "Day 0, 0312",
+  "situation": "A BrahMos missile lands in Pakistan. Your government scrambles to explain.",
+  "map": {
+    "focus_region": "Punjab border / LoC",
+    "highlights": [
+      {
+        "region": "Sialkot sector",
+        "coords": [32.49, 74.53],
+        "intensity": "high",
+        "label": "PAF scrambles",
+        "why": "Response to the incident"
+      }
+    ]
+  },
+  "active_domains": ["land", "air", "diplomacy"],
+  "escalation_level": 4,
+  "forces_status": {
+    "IND": {"readiness": 0.75, "losses": [], "notable": "Strike Corps on alert"},
+    "PAK": {"readiness": 0.8, "losses": [], "notable": "PAF at readiness"}
+  },
+  "choices": [
+    {
+      "id": "c1",
+      "label": "Issue public apology",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "De-escalate immediately"
+    },
+    {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Defensive posture nationwide"
+    },
+    {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border"
+    }
+  ],
+  "allow_freetext": true,
+  "outcome": null,
+  "score_delta": 0,
+  "visuals": {
+    "loading_brief": {
+      "text": "Pakistan weighs its response as both air forces go to alert.",
+      "image_prompt_hint": "diagrammatic map of Punjab border"
+    },
+    "image_requests": [
+      {
+        "slot": "hero",
+        "type": "satellite",
+        "prompt_hint": "night satellite view near Sialkot"
+      }
+    ]
+  },
+  "video_prompt": "Breaking news: missile incident on the India-Pakistan border."
+}

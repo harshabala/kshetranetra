@@ -57,6 +57,46 @@ jobs:
           uv run alembic check
       - run: uv run pytest tests/ -q
 
+  gm_eval:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: kshetranetra
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d kshetranetra"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      TESTING: "true"
+      GM_EVAL_LIVE: "true"
+      JWT_SECRET: ci-test-jwt-secret-min-32-chars-long
+      DB_USER: ci
+      DB_PASSWORD: ci
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_NAME: kshetranetra
+      LLM_PROVIDER: ollama
+      LLM_MODEL: llama3.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.12'
+      - run: uv pip install -e ".[dev]"
+      - name: Run live game-master eval (cheap model)
+        run: uv run pytest tests/eval/test_gm_eval_live.py -m gm_eval -q
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

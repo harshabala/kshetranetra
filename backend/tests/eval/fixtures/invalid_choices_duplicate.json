@@ -1,0 +1,50 @@
+{
+  "turn": 1,
+  "sim_time": "Day 0, 0312",
+  "situation": "Duplicate choice cards were emitted by the model.",
+  "map": {
+    "focus_region": "Punjab border / LoC",
+    "highlights": [
+      {
+        "region": "Sialkot sector",
+        "coords": [32.49, 74.53],
+        "intensity": "medium",
+        "label": "Incident axis",
+        "why": "Primary theater"
+      }
+    ]
+  },
+  "active_domains": ["land", "air", "diplomacy"],
+  "escalation_level": 4,
+  "forces_status": {
+    "IND": {"readiness": 0.75, "losses": [], "notable": "On alert"},
+    "PAK": {"readiness": 0.8, "losses": [], "notable": "On alert"}
+  },
+  "choices": [
+    {
+      "id": "c1",
+      "label": "Issue public apology",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "De-escalate immediately"
+    },
+    {
+      "id": "c1",
+      "label": "Issue public apology",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Duplicate card"
+    }
+  ],
+  "allow_freetext": true,
+  "outcome": null,
+  "score_delta": 0,
+  "visuals": {
+    "loading_brief": {
+      "text": "Staff review options.",
+      "image_prompt_hint": "crisis map"
+    },
+    "image_requests": []
+  },
+  "video_prompt": "Crisis update."
+}
