@@ -248,6 +248,12 @@ const baseNavGroups: NavGroup[] = [
       { path: '/settings', label: 'SETTINGS', icon: <IconSettings /> },
     ],
   },
+  {
+    title: 'LEGACY',
+    links: [
+      { path: '/war-room', label: 'WAR ROOM', icon: <IconTheaters /> },
+    ],
+  },
 ];
 
 const adminNavGroup: NavGroup = {

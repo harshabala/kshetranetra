@@ -2,7 +2,7 @@
 
 import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import LiveSimulationWorkspace from '@/components/LiveSimulationWorkspace';
+import LiveSimulationWorkspace from '@/components/legacy/LiveSimulationWorkspace';
 
 /**
  * War Room = The primary "New Scenario / Live Simulation" experience.

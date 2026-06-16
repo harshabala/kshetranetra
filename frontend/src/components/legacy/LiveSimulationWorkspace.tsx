@@ -730,6 +730,14 @@ export default function LiveSimulationWorkspace({ initialPrompt = '' }: LiveSimu
 
   return (
     <div className="min-h-screen bg-canvas text-body">
+      <div
+        role="status"
+        className="border-b border-accent-sunset/30 bg-accent-sunset/5 px-4 py-3 text-center"
+      >
+        <p className="font-mono text-[12px] uppercase tracking-caption-mono-sm text-accent-sunset">
+          Advanced / Legacy — use <a href="/play" className="underline">/play</a> for wargame
+        </p>
+      </div>
       <div className="sticky top-0 z-50 border-b border-hairline bg-canvas/95 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
