@@ -2,8 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import ApiErrorBanner from '@/components/ApiErrorBanner';
 import PageWrapper from '@/components/PageWrapper';
-import { Button, Eyebrow } from '@/components/ui';
+import { Button, EmptyState, Eyebrow, PageSkeleton } from '@/components/ui';
+import { ApiError } from '@/lib/api-errors';
 import { useToasts } from '@/hooks/useToasts';
 import { listWargameSessions } from '@/lib/api';
 import type { WargameSessionSummary } from '@/lib/wargame';
@@ -87,16 +89,20 @@ export default function MyWarsPage() {
   const { error: pushError } = useToasts();
   const [sessions, setSessions] = useState<WargameSessionSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<ApiError | null>(null);
 
   const loadSessions = useCallback(() => {
     setLoading(true);
+    setLoadError(null);
     listWargameSessions()
       .then((response) => setSessions(response.sessions))
       .catch((err) => {
         setSessions([]);
+        const apiErr = err instanceof ApiError ? err : new ApiError(String(err), 'UNKNOWN', 0);
+        setLoadError(apiErr);
         pushError({
           title: 'Could not load wars',
-          message: err instanceof Error ? err.message : 'Failed to fetch sessions',
+          message: apiErr.message,
           persistent: true,
         });
       })
@@ -121,17 +127,24 @@ export default function MyWarsPage() {
         </Button>
       </div>
 
+      <ApiErrorBanner error={loadError} />
+
       {loading ? (
-        <p className="font-mono text-xs tracking-[3px] text-body-mid animate-pulse">
-          LOADING WARS…
-        </p>
+        <PageSkeleton rows={4} label="Loading wars" />
+      ) : loadError ? (
+        <EmptyState
+          title="Could not load your wars"
+          description={loadError.message}
+          actionLabel="Try again"
+          onAction={loadSessions}
+        />
       ) : tree.length === 0 ? (
-        <div className="rounded-sm border border-hairline bg-canvas-soft p-8 text-center">
-          <p className="font-sans text-body-md text-body-mid">No wars on record yet.</p>
-          <Button href="/play" variant="primary" className="mt-4">
-            Launch your first war
-          </Button>
-        </div>
+        <EmptyState
+          title="No wars on record yet"
+          description="Start a new theater from Play, then resume or replay campaigns here."
+          actionLabel="Launch your first war"
+          actionHref="/play"
+        />
       ) : (
         <div className="space-y-3">
           {tree.map((node) => (

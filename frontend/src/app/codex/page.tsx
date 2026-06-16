@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import PageWrapper from '@/components/PageWrapper';
-import { Eyebrow } from '@/components/ui';
+import { EmptyState, Eyebrow } from '@/components/ui';
 import {
   CODEX_ENTRIES,
   CODEX_GROUP_LABELS,
@@ -67,6 +67,15 @@ export default function CodexPage() {
           </p>
         ) : null}
       </div>
+
+      {query && filtered.length === 0 ? (
+        <EmptyState
+          title="No codex articles match your search"
+          description={`Try a broader term than “${query}”, or browse all ${CODEX_ENTRIES.length} articles below.`}
+          actionLabel="Clear search"
+          onAction={() => setQuery('')}
+        />
+      ) : null}
 
       <div className="space-y-10 pb-16">
         {CODEX_GROUP_ORDER.map((group) => {

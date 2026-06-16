@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import LoadingFallback from '@/components/LoadingFallback';
 import WargameHub from '@/components/wargame/WargameHub';
 import WargameShell from '@/components/wargame/WargameShell';
 import WargameFirstRunWizard from '@/components/wargame/WargameFirstRunWizard';
@@ -180,13 +181,7 @@ function PlayPageContent() {
 
 export default function PlayPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[50vh] items-center justify-center font-mono text-body-sm text-body-mid">
-          Loading play…
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingFallback label="PLAY" />}>
       <PlayPageContent />
     </Suspense>
   );

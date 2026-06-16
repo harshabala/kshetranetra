@@ -4,6 +4,7 @@ import Link from "next/link";
 import PageWrapper from "@/components/PageWrapper";
 import AccountEmailSection from "@/components/AccountEmailSection";
 import YourDataSection from "@/components/YourDataSection";
+import { PageSkeleton } from "@/components/ui";
 import { useApiData } from "@/hooks/useApiData";
 
 interface LLMSettings {
@@ -13,7 +14,7 @@ interface LLMSettings {
 }
 
 export default function SettingsPage() {
-  const { data: llmSettings, loading, error, apiError, isDemoData } = useApiData<LLMSettings>('/api/settings/llm', null as any);
+  const { data: llmSettings, loading, error, apiError, isDemoData, refetch } = useApiData<LLMSettings>('/api/settings/llm', null as any);
   return (
     <PageWrapper title="SYSTEM SETTINGS" subtitle="Global configuration — LLM provider and interface control" isDemoData={isDemoData} error={apiError}>
       <div className="space-y-8 pb-20">
@@ -55,8 +56,19 @@ export default function SettingsPage() {
             Configure the LLM game master, per-turn image art, and cinematic recap video providers.
           </p>
 
-          {loading && <div className="text-body-mid animate-pulse font-mono text-body-sm">Querying config registry…</div>}
-          {error && <div className="text-hostile font-mono text-body-sm">Config access denied: {error}</div>}
+          {loading ? <PageSkeleton rows={2} label="Querying config registry" /> : null}
+          {error ? (
+            <div className="rounded-sm border border-hostile/30 bg-hostile/5 px-4 py-3">
+              <p className="font-mono text-body-sm text-hostile">Config access denied: {error}</p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="mt-3 inline-flex items-center rounded-pill border border-hostile/40 px-4 py-2 font-mono text-body-sm text-hostile transition hover:bg-hostile/10"
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
 
           {llmSettings && (
             <div className="space-y-4 text-body-sm mb-4">
