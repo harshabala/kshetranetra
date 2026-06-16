@@ -2,7 +2,7 @@
 
 import uuid
 
-
+from tests.conftest import ensure_country
 from app.database import SessionLocal
 from app.models.annotation import MapAnnotation
 from app.models.chat import ChatMessage, UserNote
@@ -279,7 +279,7 @@ class TestBulkDeleteMapLayers:
     def test_deletes_force_positions(self, client, admin_headers):
         db = SessionLocal()
         try:
-            country_id = uuid.uuid4()
+            country_id = ensure_country(db)
             s = _make_scenario(db)
             r = _make_run(db, s.id)
             fp = _make_force_position(db, r.id, country_id)
@@ -296,7 +296,7 @@ class TestBulkDeleteMapLayers:
     def test_deletes_supply_lines(self, client, admin_headers):
         db = SessionLocal()
         try:
-            country_id = uuid.uuid4()
+            country_id = ensure_country(db)
             s = _make_scenario(db)
             r = _make_run(db, s.id)
             sl = _make_supply_line(db, r.id, country_id)
@@ -313,7 +313,7 @@ class TestBulkDeleteMapLayers:
     def test_deletes_air_defense_zones(self, client, admin_headers):
         db = SessionLocal()
         try:
-            country_id = uuid.uuid4()
+            country_id = ensure_country(db)
             s = _make_scenario(db)
             r = _make_run(db, s.id)
             ad = _make_air_defense(db, r.id, country_id)
@@ -331,7 +331,7 @@ class TestBulkDeleteMapLayers:
         """Full cascade: annotations, force positions, supply lines, air defense, events, chat."""
         db = SessionLocal()
         try:
-            country_id = uuid.uuid4()
+            country_id = ensure_country(db)
             s = _make_scenario(db)
             r = _make_run(db, s.id)
             a = _make_annotation(db, r.id)

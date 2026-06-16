@@ -63,8 +63,13 @@ def test_wargame_ws_decide_returns_turn_ready(db, auth_user, client_db):
             assert resolving["type"] == "resolving"
             assert resolving["phase"] == "adjudicating"
 
-            turn_ready = ws.receive_json()
-            assert turn_ready["type"] == "turn_ready"
+            turn_ready = None
+            while turn_ready is None:
+                msg = ws.receive_json()
+                if msg["type"] == "turn_ready":
+                    turn_ready = msg
+                else:
+                    assert msg["type"] == "resolving"
             assert turn_ready["scene"]["turn"] == 2
             assert turn_ready["scene"]["escalation_level"] == 5
 
@@ -99,6 +104,11 @@ def test_wargame_ws_start_via_api_then_decide(db, auth_user, client_db):
             ws.send_json({"action": "decide", "choice_id": "c1"})
 
             assert ws.receive_json()["phase"] == "adjudicating"
-            turn_ready = ws.receive_json()
-            assert turn_ready["type"] == "turn_ready"
+            turn_ready = None
+            while turn_ready is None:
+                msg = ws.receive_json()
+                if msg["type"] == "turn_ready":
+                    turn_ready = msg
+                else:
+                    assert msg["type"] == "resolving"
             assert turn_ready["scene"]["turn"] == 2

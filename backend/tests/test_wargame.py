@@ -8,7 +8,7 @@ from app.models.game_session import GameSession, GameTurn
 from app.models.scenario import Scenario
 from app.schemas.wargame import Scene
 from app.services.wargame_master import WargameMaster
-from tests.conftest import auth_headers_for_token
+from tests.conftest import auth_headers_for_token, ensure_user
 
 
 SCENARIO_CONFIG = {
@@ -189,7 +189,7 @@ def test_scene_schema_validation():
 
 
 def test_wargame_master_retries_invalid_llm_output(db):
-    user_id = uuid.uuid4()
+    user_id = ensure_user(db)
     session = GameSession(
         user_id=user_id,
         scenario_id=None,
@@ -431,7 +431,7 @@ def test_completing_wargame_persists_session_outcome(client_db, db, auth_user):
 
 
 def test_wargame_master_enriches_invalid_highlight_coords(db):
-    user_id = uuid.uuid4()
+    user_id = ensure_user(db)
     session = GameSession(
         user_id=user_id,
         scenario_id=None,

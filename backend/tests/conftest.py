@@ -5,7 +5,7 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import JSON, String, Text, TypeDecorator, event
+from sqlalchemy import JSON, String, Text, TypeDecorator, event, text
 from sqlalchemy.orm import sessionmaker
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
@@ -87,7 +87,10 @@ def engine():
     _setup_sqlite_tables(db_engine)
     yield db_engine
     from app.database import Base
-    Base.metadata.drop_all(db_engine)
+    with db_engine.begin() as conn:
+        if conn.dialect.name == "sqlite":
+            conn.execute(text("PRAGMA foreign_keys=OFF"))
+        Base.metadata.drop_all(bind=conn)
 
 
 @pytest.fixture
@@ -156,6 +159,44 @@ def admin_headers(client):
     finally:
         db.close()
     return reg["headers"]
+
+
+def ensure_user(db, user_id: uuid.UUID | None = None) -> uuid.UUID:
+    """Insert a users row when tests need FK-safe user_id values."""
+    from app.models.user import User
+    from app.services.auth_service import AuthService
+
+    uid = user_id or uuid.uuid4()
+    if db.get(User, uid) is not None:
+        return uid
+    user = User(
+        id=uid,
+        email=f"fixture-{uid.hex[:8]}@test.local",
+        hashed_password=AuthService.hash_password("testpassword123"),
+        display_name="Test User",
+        role="user",
+    )
+    db.add(user)
+    db.flush()
+    return uid
+
+
+def ensure_country(db, country_id: uuid.UUID | None = None) -> uuid.UUID:
+    """Insert a countries row when tests need FK-safe country_id values."""
+    from app.models.country import Country
+
+    cid = country_id or uuid.uuid4()
+    if db.get(Country, cid) is not None:
+        return cid
+    country = Country(
+        id=cid,
+        name="Test Country",
+        iso_code=f"T{cid.hex[:2].upper()}",
+        is_current=True,
+    )
+    db.add(country)
+    db.flush()
+    return cid
 
 
 def auth_headers_for_token(token: str) -> dict[str, str]:

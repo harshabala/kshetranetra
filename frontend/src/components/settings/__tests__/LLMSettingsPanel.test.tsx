@@ -69,10 +69,11 @@ describe('LLMSettingsPanel degradation and failover', () => {
 
     render(<LLMSettingsPanel />);
 
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.getByText(/fallback provider \(groq\)/i)).toBeInTheDocument();
-    expect(screen.getByText('groq')).toBeInTheDocument();
-    expect(screen.getByText('gemini')).toBeInTheDocument();
+    const status = screen.getByRole('status');
+    expect(status).toBeInTheDocument();
+    expect(status).toHaveTextContent(/fallback provider \(groq\)/i);
+    expect(status).toHaveTextContent('groq');
+    expect(status).toHaveTextContent('gemini');
   });
 
   it('renders fallback provider fields and saves via PUT /api/settings/llm', async () => {

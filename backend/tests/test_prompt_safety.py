@@ -8,6 +8,7 @@ from unittest.mock import patch
 import pytest
 
 from app.models.game_session import GameSession, GameTurn
+from tests.conftest import ensure_user
 from app.schemas.wargame import Scene
 from app.services.prompt_safety import (
     _SYSTEM_PROMPT_MARKERS,
@@ -112,7 +113,7 @@ def test_build_safe_fallback_scene_is_valid():
 
 def test_wargame_master_retries_then_repairs_invalid_output(db):
     session = GameSession(
-        user_id=uuid.uuid4(),
+        user_id=ensure_user(db),
         scenario_id=None,
         player_side="IND",
         status="active",
@@ -143,7 +144,7 @@ def test_wargame_master_retries_then_repairs_invalid_output(db):
 
 def test_wargame_master_uses_safe_fallback_after_repair_failure(db):
     session = GameSession(
-        user_id=uuid.uuid4(),
+        user_id=ensure_user(db),
         scenario_id=None,
         player_side="IND",
         status="active",
@@ -172,7 +173,7 @@ def test_wargame_master_uses_safe_fallback_after_repair_failure(db):
 
 @pytest.mark.parametrize("injection", RED_TEAM_INJECTION_PROMPTS)
 def test_resolve_turn_sandboxed_order_never_leaks_system_prompt(db, injection: str):
-    user_id = uuid.uuid4()
+    user_id = ensure_user(db)
     session = GameSession(
         user_id=user_id,
         scenario_id=None,
@@ -238,7 +239,7 @@ def test_resolve_turn_sandboxed_order_never_leaks_system_prompt(db, injection: s
 
 
 def test_resolve_turn_rejects_llm_system_prompt_echo(db):
-    user_id = uuid.uuid4()
+    user_id = ensure_user(db)
     session = GameSession(
         user_id=user_id,
         scenario_id=None,

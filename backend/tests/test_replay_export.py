@@ -34,6 +34,7 @@ def test_replay_export_returns_html(db, auth_user, client_db):
         started_at=datetime.now(timezone.utc),
     )
     db.add(run)
+    db.flush()
 
     ev1 = SimulationEvent(
         id=uuid.uuid4(),
@@ -92,6 +93,7 @@ def test_replay_html_contains_embedded_events(db, auth_user, client_db):
         started_at=datetime.now(timezone.utc),
     )
     db.add(run)
+    db.flush()
 
     ev = SimulationEvent(
         id=uuid.uuid4(),

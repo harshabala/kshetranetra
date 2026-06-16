@@ -1,5 +1,4 @@
 import uuid
-from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +13,7 @@ from app.services.usage_limits import (
     get_or_create_usage,
     remaining,
     seconds_until_utc_midnight,
+    utc_today,
 )
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
@@ -23,7 +23,7 @@ def test_get_or_create_usage_creates_row(db, auth_user):
     row = get_or_create_usage(db, user_id)
     assert row.user_id == user_id
     assert row.llm_turns == 0
-    assert row.usage_date == date.today()
+    assert row.usage_date == utc_today()
 
 
 def test_consume_increments_counters(db, auth_user):

@@ -14,7 +14,7 @@ from app.prompts import load_prompt
 from app.schemas.wargame import Choice, GameStateSnapshot, MapHighlight, Scene
 from app.services.image_gen import attach_pending_image_status
 from app.schemas.wargame import LLMDegradationInfo
-from app.services.llm_adapter import LLM_USAGE_KEY, create_llm_adapter
+from app.services.llm_adapter import LLM_USAGE_KEY, LLMDegradationStatus, create_llm_adapter
 from app.services.wargame_context import (
     build_geography_context,
     build_wargame_context,
@@ -56,6 +56,12 @@ def _strip_llm_usage(raw: Any) -> tuple[Any, int | None]:
     tokens = usage.get("total_tokens")
     cleaned = {key: value for key, value in raw.items() if key != LLM_USAGE_KEY}
     return cleaned, int(tokens) if tokens is not None else None
+
+
+def _adapter_llm_model(adapter: object) -> str | None:
+    """Return adapter model id when present; tolerate test doubles without a model attr."""
+    model = getattr(adapter, "model", None)
+    return model if isinstance(model, str) else None
 
 
 class WargameMaster:
@@ -115,7 +121,7 @@ class WargameMaster:
             world_state=world_state,
             player_side=player_side,
         )
-        llm_model = self.adapter.model
+        llm_model = _adapter_llm_model(self.adapter)
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         resolved_state = init_session_state(
             scene,
@@ -245,7 +251,7 @@ class WargameMaster:
         )
         if on_progress is not None:
             on_progress("preparing")
-        llm_model = self.adapter.model
+        llm_model = _adapter_llm_model(self.adapter)
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         scene = apply_post_llm_mechanics(scene, resolved_state)
         scene, new_resolved_state, _mad = process_player_decision(
@@ -393,8 +399,8 @@ class WargameMaster:
         )
 
     def _attach_llm_degradation(self, scene: Scene) -> Scene:
-        status = self.adapter.last_degradation
-        if not status.degraded:
+        status = getattr(self.adapter, "last_degradation", None)
+        if not isinstance(status, LLMDegradationStatus) or not status.degraded:
             return scene
         return scene.model_copy(
             update={

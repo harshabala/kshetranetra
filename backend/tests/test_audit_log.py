@@ -281,7 +281,8 @@ class TestAccountDeletionAudit:
         user_id = data["user_id"]
         headers = _auth_headers(token)
 
-        del_resp = client.delete(
+        del_resp = client.request(
+            "DELETE",
             "/api/auth/account",
             json={"password": password},
             headers=headers,

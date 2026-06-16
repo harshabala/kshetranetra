@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.schemas.wargame import Scene
+from tests.conftest import ensure_user
 from app.services.video_gen import (
     GENERATED_ROOT,
     FalVideoProvider,
@@ -81,18 +82,18 @@ def test_generate_session_recap_writes_reel(isolated_video_root):
     assert status["clip_count"] == 2
 
 
-def test_queue_session_recap_rate_limits(monkeypatch, isolated_video_root):
+def test_queue_session_recap_rate_limits(monkeypatch, isolated_video_root, db):
     monkeypatch.setattr("app.config.settings.video_max_per_user_per_day", 1)
     session_a = uuid.uuid4()
     session_b = uuid.uuid4()
-    user_id = uuid.uuid4()
+    user_id = ensure_user(db)
     scenes = [_scene_turn(1)]
 
-    first = queue_session_recap(session_a, user_id=user_id, scenes=scenes)
+    first = queue_session_recap(session_a, user_id=user_id, scenes=scenes, db=db)
     assert first["status"] == "queued"
     generate_session_recap(session_a, scenes)
 
-    second = queue_session_recap(session_b, user_id=user_id, scenes=scenes)
+    second = queue_session_recap(session_b, user_id=user_id, scenes=scenes, db=db)
     assert second["status"] == "rate_limited"
 
 
