@@ -3,7 +3,7 @@ import os
 from datetime import datetime
 
 import bcrypt
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 from app.config import is_dev_guest_mode_enabled
 from app.database import get_db
@@ -18,6 +18,7 @@ from app.schemas.auth import (
     DeleteAccountRequest,
 )
 from app.services.auth_service import AuthService
+from app.services.audit import record_audit
 from app.services.user_data_service import build_user_export, delete_user_and_data
 from app.dependencies.auth import get_current_user
 
@@ -41,7 +42,7 @@ def _set_auth_cookie(response: Response, access_token: str) -> None:
     )
 
 @router.post("/register", response_model=TokenResponse)
-async def register(user_data: UserCreate, response: Response, db: Session = Depends(get_db)):
+async def register(user_data: UserCreate, response: Response, request: Request, db: Session = Depends(get_db)):
     """Register a new user."""
     # Check if user already exists
     existing_user = db.query(User).filter(User.email == user_data.email).first()
@@ -73,6 +74,14 @@ async def register(user_data: UserCreate, response: Response, db: Session = Depe
     # Generate JWT token
     access_token = AuthService.create_access_token(str(new_user.id), new_user.email)
     _set_auth_cookie(response, access_token)
+
+    record_audit(
+        db,
+        action="auth.register",
+        user_id=str(new_user.id),
+        detail={"email": new_user.email},
+        request=request,
+    )
 
     return TokenResponse(
         access_token=access_token,
@@ -122,24 +131,46 @@ async def dev_guest_login(response: Response, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(credentials: UserLogin, response: Response, db: Session = Depends(get_db)):
+async def login(credentials: UserLogin, response: Response, request: Request, db: Session = Depends(get_db)):
     """Login user with email and password."""
     user = db.query(User).filter(User.email == credentials.email).first()
-    
+
     if not user or not AuthService.verify_password(credentials.password, user.hashed_password):
+        record_audit(
+            db,
+            action="auth.login_failed",
+            user_id=user.id if user else None,
+            detail={"email": credentials.email},
+            request=request,
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password"
         )
-    
+
     if not user.is_active:
+        record_audit(
+            db,
+            action="auth.login_failed",
+            user_id=str(user.id),
+            detail={"email": credentials.email, "reason": "inactive"},
+            request=request,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User account is inactive"
         )
-    
+
     access_token = AuthService.create_access_token(str(user.id), user.email)
     _set_auth_cookie(response, access_token)
+
+    record_audit(
+        db,
+        action="auth.login",
+        user_id=str(user.id),
+        detail={"email": user.email},
+        request=request,
+    )
 
     return TokenResponse(
         access_token=access_token,
@@ -170,6 +201,7 @@ async def get_current_user_info(current_user: User = Depends(get_current_user)):
 @router.post("/change-password", response_model=dict)
 async def change_password(
     password_data: ChangePasswordRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -179,16 +211,25 @@ async def change_password(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Current password is incorrect"
         )
-    
+
     new_hashed_password = AuthService.hash_password(password_data.new_password)
     current_user.hashed_password = new_hashed_password
     db.commit()
-    
+
+    record_audit(
+        db,
+        action="auth.password_change",
+        user_id=str(current_user.id),
+        detail={"email": current_user.email},
+        request=request,
+    )
+
     return {"message": "Password changed successfully"}
 
 
 @router.get("/export")
 async def export_user_data(
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -196,6 +237,15 @@ async def export_user_data(
     export_payload = build_user_export(db, current_user)
     filename = f"kshetranetra-data-export-{current_user.id}.json"
     content = json.dumps(export_payload, indent=2, default=str)
+
+    record_audit(
+        db,
+        action="account.export",
+        user_id=str(current_user.id),
+        detail={"email": current_user.email},
+        request=request,
+    )
+
     return Response(
         content=content,
         media_type="application/json",
@@ -207,6 +257,7 @@ async def export_user_data(
 async def delete_account(
     body: DeleteAccountRequest,
     response: Response,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -224,6 +275,17 @@ async def delete_account(
         )
 
     user_id = str(current_user.id)
+    user_email = current_user.email
+
+    # Record the audit entry before deleting (user row is gone after delete_user_and_data).
+    record_audit(
+        db,
+        action="account.delete",
+        user_id=user_id,
+        detail={"email": user_email},
+        request=request,
+    )
+
     delete_user_and_data(db, current_user)
     response.delete_cookie(AUTH_COOKIE_NAME, path="/")
     return {"message": "Account deleted successfully", "user_id": user_id}

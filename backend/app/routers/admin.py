@@ -5,15 +5,17 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from typing import Optional
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
-
 from app.database import SessionLocal, get_db
 from app.dependencies.auth import get_admin_user
 from app.logging_setup import get_recent_logs
 from app.models.annotation import MapAnnotation
+from app.models.audit_log import AuditLog
 from app.models.chat import ChatMessage, UserNote
 from app.models.ingestion import DataIngestionLog
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
@@ -22,8 +24,8 @@ from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
 from app.services.enrichment_scheduler import VALID_SOURCES, run_refresh
+from app.services.audit import record_audit
 from app.services.wargame_telemetry import list_recent_session_telemetry
-from fastapi import Response
 from uuid import UUID
 
 logger = logging.getLogger(__name__)
@@ -94,19 +96,30 @@ def _run_refresh_in_background(source: str | None) -> None:
 
 @router.post("/refresh", response_model=RefreshResponse)
 def trigger_full_refresh(
+    request: Request,
     background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_admin_user),
 ):
     """Queue a full enrichment refresh (World Bank + news + conflict)."""
     now = datetime.now(UTC).isoformat()
     background_tasks.add_task(_run_refresh_in_background, None)
+    record_audit(
+        db,
+        action="admin.refresh",
+        user_id=str(current_user.id),
+        detail={"source": "all"},
+        request=request,
+    )
     return RefreshResponse(status="refresh_queued", source="all", queued_at=now)
 
 
 @router.post("/refresh/{source}", response_model=RefreshResponse)
 def trigger_source_refresh(
     source: str,
+    request: Request,
     background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_admin_user),
 ):
     """Queue an enrichment refresh for a specific source."""
@@ -117,6 +130,13 @@ def trigger_source_refresh(
         )
     now = datetime.now(UTC).isoformat()
     background_tasks.add_task(_run_refresh_in_background, source)
+    record_audit(
+        db,
+        action="admin.refresh",
+        user_id=str(current_user.id),
+        detail={"source": source},
+        request=request,
+    )
     return RefreshResponse(status="refresh_queued", source=source, queued_at=now)
 
 
@@ -225,6 +245,7 @@ def get_ingestion_status(
 @router.post("/scenarios/bulk-delete", status_code=204)
 def bulk_delete_scenarios(
     body: BulkDeleteScenarios,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_admin_user),
 ):
@@ -286,11 +307,22 @@ def bulk_delete_scenarios(
             status_code=500, detail="Bulk delete failed due to an internal error."
         )
 
+    record_audit(
+        db,
+        action="admin.bulk_delete_scenarios",
+        user_id=str(current_user.id),
+        detail={"count": len(body.scenario_ids)},
+        request=request,
+    )
     return Response(status_code=204)
 
 
-@router.post("/reseed-domains", dependencies=[Depends(get_admin_user)])
-async def reseed_domains(db: Session = Depends(get_db)):
+@router.post("/reseed-domains")
+async def reseed_domains(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_admin_user),
+):
     from app.seed.seed_loader import (
         seed_nuclear,
         seed_sanctions,
@@ -314,4 +346,71 @@ async def reseed_domains(db: Session = Depends(get_db)):
             results[name] = "ok"
         except Exception as e:
             results[name] = str(e)
+
+    record_audit(
+        db,
+        action="admin.reseed_domains",
+        user_id=str(current_user.id),
+        detail={"results": results},
+        request=request,
+    )
     return {"reseeded": results}
+
+
+class AuditLogEntry(BaseModel):
+    id: str
+    created_at: str
+    user_id: Optional[str]
+    action: str
+    detail: Optional[dict]
+    ip: Optional[str]
+    user_agent: Optional[str]
+
+
+class AuditLogPage(BaseModel):
+    items: list[AuditLogEntry]
+    total: int
+    limit: int
+    offset: int
+
+
+@router.get("/audit", response_model=AuditLogPage)
+def list_audit_logs(
+    action: Optional[str] = Query(None, description="Filter by action prefix or exact match"),
+    user_id: Optional[str] = Query(None, description="Filter by user UUID"),
+    limit: int = Query(50, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_admin_user),
+):
+    """Return paginated audit log rows (admin only), newest first."""
+    q = db.query(AuditLog)
+    if action:
+        q = q.filter(AuditLog.action.like(f"{action}%"))
+    if user_id:
+        try:
+            uid = UUID(user_id)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Invalid user_id UUID")
+        q = q.filter(AuditLog.user_id == uid)
+
+    total = q.count()
+    rows = q.order_by(desc(AuditLog.created_at)).offset(offset).limit(limit).all()
+
+    return AuditLogPage(
+        items=[
+            AuditLogEntry(
+                id=str(row.id),
+                created_at=row.created_at.isoformat() if row.created_at else "",
+                user_id=str(row.user_id) if row.user_id else None,
+                action=row.action,
+                detail=row.detail,
+                ip=row.ip,
+                user_agent=row.user_agent,
+            )
+            for row in rows
+        ],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )

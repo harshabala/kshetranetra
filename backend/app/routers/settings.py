@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.dependencies.auth import get_current_user
 from app.models.user import User
+from app.services.audit import record_audit
 from app.services.llm_catalog import catalog_payload, invalidate_catalog_cache, pick_best_available_model
 from app.services.llm_runtime_config import normalize_model_id
 from app.services.llm_health import invalidate_generation_cache, probe_llm_generation
@@ -210,6 +211,7 @@ def get_llm_settings():
 @router.put("/llm")
 def put_llm_settings(
     body: LLMSettingsUpdate,
+    request: Request,
     _current_user: User = Depends(get_current_user),
 ):
     if body.provider not in _RECOGNISED_PROVIDERS:
@@ -232,6 +234,35 @@ def put_llm_settings(
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     invalidate_generation_cache()
     invalidate_catalog_cache()
+
+    # Audit: record which fields changed — NEVER the key values.
+    changed_fields = []
+    if body.api_key_primary is not None:
+        changed_fields.append("api_key_primary")
+    if body.api_key_secondary is not None:
+        changed_fields.append("api_key_secondary")
+    if body.clear_primary:
+        changed_fields.append("clear_primary")
+    if body.clear_secondary:
+        changed_fields.append("clear_secondary")
+
+    from app.database import get_db as _get_db
+    _audit_db = next(_get_db())
+    try:
+        record_audit(
+            _audit_db,
+            action="llm.key_change",
+            user_id=str(_current_user.id),
+            detail={
+                "provider": body.provider,
+                "model": normalized_model,
+                "changed_fields": changed_fields,
+            },
+            request=request,
+        )
+    finally:
+        _audit_db.close()
+
     # Save should be fast; run a generation probe without scanning every model.
     return _build_status(run_generation_probe=True)
 

@@ -1,4 +1,5 @@
 from app.models.alliance import Alliance
+from app.models.audit_log import AuditLog
 from app.models.batch_run import BatchRun
 from app.models.annotation import MapAnnotation
 from app.models.base_model import MilitaryBase
@@ -31,6 +32,7 @@ from app.models.weapon import Weapon
 
 __all__ = [
     "ActiveConflict",
+    "AuditLog",
     "AirDefenseZone",
     "Alliance",
     "BatchRun",
