@@ -2,11 +2,16 @@ from __future__ import annotations
 
 import json
 import os
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_admin_user
 from app.models.nuclear_arsenal import NuclearArsenal
+from app.models.user import User
+from app.schemas.nuclear import NuclearArsenalCreate, NuclearArsenalUpdate
 
 router = APIRouter(prefix="/nuclear", tags=["Nuclear Strategy"])
 
@@ -60,6 +65,30 @@ def get_arsenals(db: Session) -> list[dict]:
     return load_arsenals_json()
 
 
+def _find_arsenal_row(db: Session, country_code: str) -> NuclearArsenal | None:
+    code = country_code.upper()
+    for row in db.query(NuclearArsenal).all():
+        specs = row.specs if isinstance(row.specs, dict) else {}
+        country = str(specs.get("country", row.country_iso or "")).upper()
+        if country == code:
+            return row
+    return None
+
+
+def _payload_from_row(row: NuclearArsenal) -> dict:
+    specs = row.specs if isinstance(row.specs, dict) else {}
+    if specs.get("total_warheads") is not None:
+        return {**specs, "country": specs.get("country", row.country_iso)}
+    return {
+        "country": row.country_iso,
+        "total_warheads": row.quantity or 0,
+        "deployed": row.quantity if row.status == "deployed" else 0,
+        "triad": {"land": {}, "sea": {}, "air": {}},
+        "doctrine": row.description or "",
+        "delivery_systems_modernization": 0.0,
+    }
+
+
 @router.get("/")
 async def get_all_arsenals(db: Session = Depends(get_db)):
     return get_arsenals(db)
@@ -84,3 +113,67 @@ async def get_country_arsenal(country_code: str, db: Session = Depends(get_db)):
         if a.get("country") == code:
             return a
     raise HTTPException(status_code=404, detail="Nuclear arsenal for country not found")
+
+
+@router.post("/", status_code=201)
+async def create_nuclear_arsenal(
+    body: NuclearArsenalCreate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    target = body.country.upper()
+    if _find_arsenal_row(db, target):
+        raise HTTPException(status_code=409, detail=f"Arsenal already exists for {target}")
+    payload = body.model_dump()
+    payload["country"] = target
+    row = NuclearArsenal(
+        id=uuid.uuid4(),
+        country_iso=target,
+        warhead_type="aggregate",
+        delivery_system="multi",
+        quantity=payload.get("total_warheads", 0),
+        status="deployed",
+        description=payload.get("doctrine"),
+        specs=payload,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _payload_from_row(row)
+
+
+@router.put("/{country_code}")
+async def update_nuclear_arsenal(
+    country_code: str,
+    body: NuclearArsenalUpdate,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    row = _find_arsenal_row(db, country_code)
+    if not row:
+        raise HTTPException(status_code=404, detail="Arsenal not found")
+    payload = _payload_from_row(row)
+    updates = body.model_dump(exclude_unset=True)
+    payload.update(updates)
+    row.specs = payload
+    row.country_iso = payload.get("country", country_code.upper())
+    row.quantity = int(payload.get("total_warheads", row.quantity or 0))
+    if body.doctrine is not None:
+        row.description = body.doctrine
+    db.commit()
+    db.refresh(row)
+    return _payload_from_row(row)
+
+
+@router.delete("/{country_code}", status_code=204)
+async def delete_nuclear_arsenal(
+    country_code: str,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    row = _find_arsenal_row(db, country_code)
+    if not row:
+        raise HTTPException(status_code=404, detail="Arsenal not found")
+    db.delete(row)
+    db.commit()
+    return None

@@ -62,6 +62,8 @@ class GameTurn(Base):
     scene: Mapped[dict] = mapped_column(JSONB)
     player_decision: Mapped[str | None] = mapped_column(Text, nullable=True)
     resolved_state: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    llm_model: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    prompt_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

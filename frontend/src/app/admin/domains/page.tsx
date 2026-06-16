@@ -26,13 +26,12 @@ const DOMAIN_CONFIGS: DomainConfig[] = [
     label: 'Nuclear',
     apiPath: '/api/nuclear',
     idKey: 'country',
-    readOnly: true,
     columns: [
       { key: 'country', label: 'Country', editable: false },
-      { key: 'total_warheads', label: 'Total Warheads', editable: false },
-      { key: 'deployed', label: 'Deployed', editable: false },
-      { key: 'doctrine', label: 'Doctrine', editable: false },
-      { key: 'delivery_systems_modernization', label: 'Modernization', editable: false },
+      { key: 'total_warheads', label: 'Total Warheads', editable: true },
+      { key: 'deployed', label: 'Deployed', editable: true },
+      { key: 'doctrine', label: 'Doctrine', editable: true },
+      { key: 'delivery_systems_modernization', label: 'Modernization', editable: true },
     ],
   },
   {

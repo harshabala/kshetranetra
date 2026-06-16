@@ -51,5 +51,7 @@ def turn_to_record(turn: GameTurn) -> GameTurnRecord:
         scene=Scene.model_validate(turn.scene),
         player_decision=turn.player_decision,
         resolved_state=resolved,
+        llm_model=turn.llm_model,
+        prompt_hash=turn.prompt_hash,
         created_at=turn.created_at,
     )

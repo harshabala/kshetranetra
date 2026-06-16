@@ -42,6 +42,7 @@ from app.services.wargame_mechanics import (
     init_session_state,
     process_player_decision,
 )
+from app.services.prompt_metadata import compute_prompt_hash
 from app.services.wargame_telemetry import append_session_telemetry, record_llm_calls
 
 
@@ -105,6 +106,7 @@ class WargameMaster:
             world_context=world_context,
         )
 
+        prompt_hash = compute_prompt_hash(system_prompt, user_prompt)
         scene, llm_calls, llm_tokens = self._call_llm_with_validation(
             system_prompt,
             user_prompt,
@@ -113,6 +115,7 @@ class WargameMaster:
             world_state=world_state,
             player_side=player_side,
         )
+        llm_model = self.adapter.model
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         resolved_state = init_session_state(
             scene,
@@ -130,6 +133,8 @@ class WargameMaster:
             scene=scene.model_dump(mode="json"),
             player_decision=None,
             resolved_state=resolved_state,
+            llm_model=llm_model,
+            prompt_hash=prompt_hash,
         )
         db.add(turn)
         session.current_turn = 1
@@ -227,6 +232,7 @@ class WargameMaster:
             world_context=world_context,
         )
 
+        prompt_hash = compute_prompt_hash(system_prompt, user_prompt)
         scene, llm_calls, llm_tokens = self._call_llm_with_validation(
             system_prompt,
             user_prompt,
@@ -239,6 +245,7 @@ class WargameMaster:
         )
         if on_progress is not None:
             on_progress("preparing")
+        llm_model = self.adapter.model
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
         scene = apply_post_llm_mechanics(scene, resolved_state)
         scene, new_resolved_state, _mad = process_player_decision(
@@ -267,6 +274,8 @@ class WargameMaster:
             scene=scene.model_dump(mode="json"),
             player_decision=player_decision,
             resolved_state=new_resolved_state.model_dump(),
+            llm_model=llm_model,
+            prompt_hash=prompt_hash,
         )
         db.add(turn)
         session.current_turn = scene.turn

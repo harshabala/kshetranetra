@@ -233,6 +233,8 @@ class GameTurnRecord(BaseModel):
     scene: Scene
     player_decision: Optional[str]
     resolved_state: Optional[GameStateSnapshot] = None
+    llm_model: Optional[str] = None
+    prompt_hash: Optional[str] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

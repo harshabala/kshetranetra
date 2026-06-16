@@ -230,6 +230,8 @@ export interface GameTurnRecord {
   scene: Scene;
   player_decision: string | null;
   resolved_state: GameStateSnapshot | null;
+  llm_model?: string | null;
+  prompt_hash?: string | null;
   created_at: string;
 }
 
