@@ -239,6 +239,26 @@ def decide_wargame(
     if session.status == "complete":
         raise HTTPException(status_code=400, detail="Game session is already complete")
 
+    # ------------------------------------------------------------------
+    # Idempotency guard: if the client tells us which turn it's acting on
+    # (acting_turn), check whether the next turn already exists in the DB.
+    # If so, return the existing scene without calling the LLM again.
+    # This handles double-clicks and network retries safely.
+    # ------------------------------------------------------------------
+    acting_turn_number: int | None = body.acting_turn
+    if acting_turn_number is not None:
+        next_turn_number = acting_turn_number + 1
+        existing_next_turn = (
+            db.query(GameTurn)
+            .filter(
+                GameTurn.session_id == session.id,
+                GameTurn.turn_number == next_turn_number,
+            )
+            .first()
+        )
+        if existing_next_turn is not None:
+            return Scene.model_validate(existing_next_turn.scene)
+
     try:
         check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
     except UsageLimitExceeded as exc:

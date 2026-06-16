@@ -141,6 +141,14 @@ class WargameDecideRequest(BaseModel):
     choice_id: Optional[str] = None
     freetext: Optional[str] = Field(default=None, max_length=2000)
     nuclear_release_confirmed: bool = False
+    acting_turn: Optional[int] = Field(
+        default=None,
+        description=(
+            "The turn number the player is acting on (1-based). "
+            "Used for idempotency: if the next turn already exists the server returns it "
+            "without calling the LLM again. Omit to act on the session's current latest turn."
+        ),
+    )
 
 
 class GameSessionResponse(BaseModel):
