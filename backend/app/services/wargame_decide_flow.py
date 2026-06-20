@@ -112,6 +112,9 @@ def execute_decide(
         db.rollback()
         return _scene_after_integrity_conflict(db, session.id)
     except Exception as exc:
+        is_429 = getattr(exc, "status_code", None) == 429 or (exc.__cause__ and getattr(exc.__cause__, "status_code", None) == 429)
+        if is_429:
+            raise DecideFlowError(503, str(exc)) from exc
         raise DecideFlowError(502, str(exc)) from exc
 
     consume(db, current_user.id, UsageKind.LLM_TURN)

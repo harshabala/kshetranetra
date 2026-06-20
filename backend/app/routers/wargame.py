@@ -208,6 +208,9 @@ def start_wargame(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:
         db.rollback()
+        is_429 = getattr(exc, "status_code", None) == 429 or (exc.__cause__ and getattr(exc.__cause__, "status_code", None) == 429)
+        if is_429:
+            raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "3600"}) from exc
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     consume(db, current_user.id, UsageKind.LLM_TURN)
@@ -247,6 +250,12 @@ def decide_wargame(
         if exc.status_code == 429:
             raise HTTPException(
                 status_code=429,
+                detail=exc.detail,
+                headers={"Retry-After": "3600"},
+            ) from exc
+        if exc.status_code == 503:
+            raise HTTPException(
+                status_code=503,
                 detail=exc.detail,
                 headers={"Retry-After": "3600"},
             ) from exc
