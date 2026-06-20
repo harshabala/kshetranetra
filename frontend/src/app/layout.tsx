@@ -13,6 +13,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import SessionLogger from "@/components/SessionLogger";
 import NavigationLogger from "@/components/NavigationLogger";
 import AnalyticsStub from "@/components/AnalyticsStub";
+import FirstRunWizard from "@/components/FirstRunWizard";
 import "./globals.css";
 import "@/styles/aar-print.css";
 
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <ThemeProvider>
             <ErrorBoundary label="APPLICATION">
               <AuthProvider>
+                <FirstRunWizard />
                 <LayoutShell>{children}</LayoutShell>
               </AuthProvider>
               <CommandPalette />
