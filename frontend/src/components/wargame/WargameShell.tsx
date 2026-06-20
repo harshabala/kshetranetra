@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
+
+const DecisionDeck = dynamic(() => import('@/components/wargame/DecisionDeck'), { ssr: false, loading: () => <p className="p-4 text-center font-mono text-[12px] text-body-mid">Loading decision deck...</p> });
+const AfterActionReport = dynamic(() => import('@/components/wargame/AfterActionReport'), { ssr: false, loading: () => <p className="p-4 text-center font-mono text-[12px] text-body-mid">Loading after-action report...</p> });
 import WargameAnimatedBanner from '@/components/wargame/WargameAnimatedBanner';
 import WargameMapPanel from '@/components/wargame/WargameMapPanel';
 import WargameMotionOverlay from '@/components/wargame/WargameMotionOverlay';
@@ -16,11 +20,9 @@ import { useResolveOverlay } from '@/hooks/useResolveOverlay';
 import LLMDegradationBanner from '@/components/LLMDegradationBanner';
 import WargameErrorBanner from '@/components/wargame/WargameErrorBanner';
 import type { useWargame } from '@/hooks/useWargame';
-import AfterActionReport from '@/components/wargame/AfterActionReport';
 import CampaignObjectives from '@/components/wargame/CampaignObjectives';
 import HiddenObjectiveTracker from '@/components/wargame/HiddenObjectiveTracker';
 import RandomEventBanner from '@/components/wargame/RandomEventBanner';
-import DecisionDeck from '@/components/wargame/DecisionDeck';
 import DomainPanels from '@/components/wargame/DomainPanels';
 import EscalationFlash from '@/components/wargame/EscalationFlash';
 import EscalationMeter from '@/components/wargame/EscalationMeter';
