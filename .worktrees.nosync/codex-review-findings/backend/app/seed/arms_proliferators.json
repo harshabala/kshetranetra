@@ -1,0 +1,62 @@
+[
+  {
+    "id": "v-12",
+    "entity": "Classified State Entity",
+    "origin": "Reserved",
+    "primary_market": "Middle East / South Asia",
+    "status": "High Frequency",
+    "suspected_routes": ["Caspian Sea Relay", "Trans-Siberian Log", "Bandar Abbas Terminal"],
+    "alert_level": "Critical",
+    "commodities": ["UAV Components", "Ballistic Missile Guidance"],
+    "last_sighting": "2025-03-10",
+    "risk_score": 98
+  },
+  {
+    "id": "arms-x",
+    "entity": "Black-Market Consortium",
+    "origin": "Eastern Europe",
+    "primary_market": "Sub-Saharan Africa",
+    "status": "Opportunistic",
+    "suspected_routes": ["Mediterranean Skip-Shipping", "Port of Aden Transit"],
+    "alert_level": "Medium",
+    "commodities": ["Small Arms", "Light Artillery", "MANPADS"],
+    "last_sighting": "2025-02-28",
+    "risk_score": 65
+  },
+  {
+    "id": "tech-pro",
+    "entity": "Dual-Use Tech Broker",
+    "origin": "East Asia",
+    "primary_market": "Global (Sanctioned States)",
+    "status": "Persistent",
+    "suspected_routes": ["Free Trade Zone Re-labeling", "Singapore Transshipment"],
+    "alert_level": "High",
+    "commodities": ["High-Precision CNC", "Carbon Fiber Precursors", "Semiconductors"],
+    "last_sighting": "2025-03-15",
+    "risk_score": 88
+  },
+  {
+    "id": "nord-link",
+    "entity": "Maritime Front Group",
+    "origin": "Northern Europe",
+    "primary_market": "Arctic Theater",
+    "status": "Emerging",
+    "suspected_routes": ["Northern Sea Route Shadow Transit"],
+    "alert_level": "High",
+    "commodities": ["Subsea Surveillance Tech", "Ice-Class Engines"],
+    "last_sighting": "2025-03-20",
+    "risk_score": 82
+  },
+  {
+    "id": "andes-shadow",
+    "entity": "Regional Proxy Network",
+    "origin": "South America",
+    "primary_market": "Andean Region",
+    "status": "Active",
+    "suspected_routes": ["Amazon River Logistics"],
+    "alert_level": "Medium",
+    "commodities": ["Tactical Radios", "Explosives", "Night Vision"],
+    "last_sighting": "2025-03-05",
+    "risk_score": 58
+  }
+]

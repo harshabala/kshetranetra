@@ -1,0 +1,167 @@
+[
+  {
+    "country_code": "USA",
+    "agency_name": "Central Intelligence Agency (CIA)",
+    "type": "Foreign Intelligence (HUMINT/All-Source)",
+    "focus_areas": ["Global human intelligence gathering", "Covert action (paramilitary operations)", "Strategic analysis for policymakers"],
+    "known_capabilities": ["Paramilitary Special Activities Center (SAC/SOG)", "Vast budget for global informant networks", "Deep penetration of hostile regimes"],
+    "historical_successes": ["Finding Osama bin Laden", "Arming the Mujahideen in Afghanistan (Operation Cyclone)", "Prediction of the 2022 Russian invasion of Ukraine"],
+    "historical_failures": ["Failure to predict the 9/11 attacks", "Faulty intelligence on Iraqi WMDs", "Bay of Pigs invasion"],
+    "estimated_budget_usd": 15000000000,
+    "primary_adversaries": ["MSS (China)", "SVR/GRU (Russia)", "MOIS (Iran)"]
+  },
+  {
+    "country_code": "RUS",
+    "agency_name": "Main Intelligence Directorate (GRU)",
+    "type": "Military Intelligence (HUMINT/SIGINT/Cyber/Spetsnaz)",
+    "focus_areas": ["Battlefield intelligence", "Foreign sabotage and assassinations", "Aggressive cyber operations (Sandworm)"],
+    "known_capabilities": ["Direct control over Spetsnaz (Special Forces)", "Willingness to conduct lethal operations in Western capitals", "Pioneers in hybrid warfare and destructive wiper malware"],
+    "historical_successes": ["Annexation of Crimea (Little Green Men)", "Decapitating strikes in Syria", "Interference in Western elections via hacking/leaking"],
+    "historical_failures": ["Sloppy tradecraft leading to massive expulsions (Salisbury poisonings)", "Gross underestimation of Ukrainian resistance in 2022", "High rate of defections historically"],
+    "estimated_budget_usd": "Classified (Integrated with Defense)",
+    "primary_adversaries": ["CIA/DIA (USA)", "MI6 (UK)", "GUR (Ukraine)"]
+  },
+  {
+    "country_code": "CHN",
+    "agency_name": "Ministry of State Security (MSS)",
+    "type": "Foreign Intelligence & Counterintelligence",
+    "focus_areas": ["Massive industrial espionage and IP theft", "Monitoring and repressing domestic/diaspora dissidents", "Targeting overseas infrastructure and policymakers"],
+    "known_capabilities": ["Unprecedented scale of global operations acting through 'Thousand Grains of Sand' approach", "Integration with state corporate entities acting as fronts", "Relentless cyber exploitation (APT41/Hafnium)"],
+    "historical_successes": ["Dismantling of the CIA's spy network in China (2010-2012)", "Theft of F-35 stealth designs (Operation Byzantine Hades)", "Massive collection of US personnel data (OPM hack)"],
+    "historical_failures": ["Heavy-handed tactics leading to international backlash (Operation Fox Hunt)", "Defection of high-level officials (e.g., Dong Jingwei rumors)", "Periodic exposure of broad hacking campaigns by Western tech firms"],
+    "estimated_budget_usd": "Classified",
+    "primary_adversaries": ["CIA (USA)", "ASIS (Australia)", "MI6 (UK)"]
+  },
+  {
+    "country_code": "ISR",
+    "agency_name": "The Mossad",
+    "type": "Foreign Intelligence & Covert Action",
+    "focus_areas": ["Counter-terrorism", "Averting nuclear proliferation (specifically Iran)", "Clandestine diplomacy with Arab states"],
+    "known_capabilities": ["Targeted assassinations (Kidon unit)", "Highly sophisticated cyber-sabotage (integrated with Unit 8200)", "Audacious human intelligence exfiltration deep in hostile territory"],
+    "historical_successes": ["Theft of Iran's secret nuclear archive (2018)", "Assassination of Mohsen Fakhrizadeh and other nuclear scientists", "Operation Entebbe intelligence gathering"],
+    "historical_failures": ["Failure to anticipate the 1973 Yom Kippur War", "Lillehammer affair (killing the wrong target in Norway)", "October 7th, 2023 intelligence failure (shared with Shin Bet and Aman)"],
+    "estimated_budget_usd": 3000000000,
+    "primary_adversaries": ["IRGC/MOIS (Iran)", "Hamas", "Hezbollah"]
+  },
+  {
+    "country_code": "IND",
+    "agency_name": "Research and Analysis Wing (R&AW)",
+    "type": "Foreign Intelligence",
+    "focus_areas": ["Monitoring Pakistan and China", "Counter-terrorism operations in the neighborhood", "Influencing domestic politics of neighboring states to favor India"],
+    "known_capabilities": ["Deep historical networks within Bangladesh, Nepal, and Sri Lanka", "Growing capability in targeted overseas operations against designated terrorists", "Strong signals intelligence along the borders (via NTRO)"],
+    "historical_successes": ["Creation of Bangladesh (Mukti Bahini support, 1971)", "Merger of Sikkim into India", "Intelligence gathering preceding the Balakot airstrikes"],
+    "historical_failures": ["Failure to predict the 1999 Kargil infiltration", "Inability to completely dismantle terror networks operating from Pakistan despite known locations", "Recent diplomatic crises regarding alleged overseas assassinations in Canada/USA"],
+    "estimated_budget_usd": "Classified",
+    "primary_adversaries": ["ISI (Pakistan)", "MSS (China)"]
+  },
+  {
+    "country_code": "PAK",
+    "agency_name": "Inter-Services Intelligence (ISI)",
+    "type": "Foreign & Domestic Intelligence",
+    "focus_areas": ["Countering Indian influence in the region", "Maintaining strategic depth in Afghanistan via proxies", "Domestic political control and regime security"],
+    "known_capabilities": ["Mastery of utilizing asymmetric proxy warfare (militant groups) as state policy", "Deep penetration of Afghan society and militant networks", "Significant influence over domestic Pakistani politics ('The Deep State')"],
+    "historical_successes": ["Defeating the Soviet Union in Afghanistan (with CIA backing)", "Maintaining covert nuclear weapons program despite global sanctions", "Sustaining the Taliban insurgency leading to the 2021 US withdrawal"],
+    "historical_failures": ["Blowback from proxy groups resulting in immense domestic terror casualties (TTP)", "The 1971 civil war and loss of East Pakistan", "Failure to detect or stop the US raid on Osama bin Laden in Abbottabad"],
+    "estimated_budget_usd": "Classified",
+    "primary_adversaries": ["R&AW (India)", "NDS (former Afghanistan)", "CIA (increasingly strained)"]
+  },
+  {
+    "country_code": "GBR",
+    "agency_name": "Secret Intelligence Service (MI6)",
+    "type": "Foreign Intelligence",
+    "focus_areas": ["Counter-terrorism", "Counter-proliferation", "Regional stability and UK economic interests"],
+    "known_capabilities": ["Extensive historical global network of human assets", "Tight integration with Five Eyes partners (especially CIA)", "Clandestine offensive cyber (via NCF)"],
+    "historical_successes": ["Running high-level Soviet defectors (Oleg Gordievsky) during the Cold War", "Dismantling A.Q. Khan's nuclear proliferation network (with CIA)", "Excellent early warning regarding Russian intent in Ukraine"],
+    "historical_failures": ["Cambridge Five spy ring penetration", "Reliance on faulty intelligence regarding Iraqi WMDs ('The Dodgy Dossier')", "Porous vetting allowing occasional disastrous infiltrations"],
+    "estimated_budget_usd": 4000000000,
+    "primary_adversaries": ["SVR/FSB (Russia)", "MSS (China)", "MOIS (Iran)"]
+  },
+  {
+    "country_code": "FRA",
+    "agency_name": "Directorate-General for External Security (DGSE)",
+    "type": "Foreign Intelligence & Clandestine Operations",
+    "focus_areas": ["Counter-terrorism in Francophone Africa and Europe", "Economic/industrial espionage to protect French companies", "Hostage rescue and paramilitary operations"],
+    "known_capabilities": ["Action Division (paramilitary unit for swift kinetic intervention)", "Aggressive protection of state economic interests", "High independence from US intelligence networks compared to the UK"],
+    "historical_successes": ["Operation Serval intelligence preparation (Mali, 2013)", "Thwarting numerous high-profile terror plots post-2015 in Europe", "Farewell Dossier (crippling Soviet technological espionage in the 1980s)"],
+    "historical_failures": ["Sinking of the Rainbow Warrior (1985) leading to massive scandal", "Failure to foresee the Rwandan Genocide", "Recent massive losses of influence and intelligence networks in the Sahel (Niger, Mali) to Russian PMC Wagner"],
+    "estimated_budget_usd": 1000000000,
+    "primary_adversaries": ["Al-Qaeda/ISIS affiliates in Africa", "SVR/GRU (Russia in Africa)", "Various economic state competitors"]
+  },
+  {
+    "country_code": "RUS",
+    "agency_name": "Foreign Intelligence Service (SVR)",
+    "type": "Foreign Intelligence (Civilian)",
+    "focus_areas": ["Political espionage", "Deep cover 'illegals' networks worldwide", "Strategic economic intelligence"],
+    "known_capabilities": ["Patience in developing assets over decades", "Highly sophisticated cyber-espionage (Cozy Bear / APT29)", "Utilization of journalists, diplomats, and academics as cover"],
+    "historical_successes": ["Penetration of the Manhattan Project (historical KGB predecessor)", "SolarWinds supply chain cyberattack", "Running high-level moles within US intelligence (Aldrich Ames, Robert Hanssen)"],
+    "historical_failures": ["Exposure of the US illegals network in 2010 (Anna Chapman etc.)", "Massive expulsions of intelligence officers operating under diplomatic cover across Europe in 2022/2023", "Failure to provide accurate political assessment prior to the Ukraine invasion"],
+    "estimated_budget_usd": "Classified",
+    "primary_adversaries": ["CIA (USA)", "MI6 (UK)", "BND (Germany)"]
+  },
+  {
+    "country_code": "USA",
+    "agency_name": "National Security Agency (NSA)",
+    "type": "Signals Intelligence (SIGINT) & Information Assurance",
+    "focus_areas": ["Global electronic eavesdropping", "Cryptology and code-breaking", "Securing US government communications"],
+    "known_capabilities": ["Unmatched capability to intercept global telecommunications and internet traffic", "Tailored Access Operations (TAO) for sophisticated cyber implants", "Massive supercomputing infrastructure for decryption"],
+    "historical_successes": ["Breaking Enigma/Purple (predecessor organizations)", "Stuxnet (collaborative)", "Providing the bedrock of tactical intelligence for global drone strikes"],
+    "historical_failures": ["Edward Snowden leaks exposing massive domestic and global surveillance (2013)", "Theft and leak of the Equation Group's premier hacking tools by the Shadow Brokers", "Failure of mass surveillance to prevent the Boston Marathon bombing"],
+    "estimated_budget_usd": "Classified (Estimated >$15B)",
+    "primary_adversaries": ["MSS/PLA SSF (China)", "FSB/GRU/SVR (Russia)"]
+  },
+  {
+    "country_code": "IRN",
+    "agency_name": "Ministry of Intelligence and Security (MOIS)",
+    "type": "Domestic & Foreign Intelligence",
+    "focus_areas": ["Regime survival and internal security", "Exporting the Islamic Revolution via Shiite proxy groups", "Targeting dissidents abroad"],
+    "known_capabilities": ["Deep oversight and integration with Hezbollah and other regional proxies", "Effective domestic surveillance apparatus", "Growing capability in aggressive cyber espionage (MuddyWater)"],
+    "historical_successes": ["Consolidation of the Islamic Republic post-1979", "Successful orchestration of attacks leveraging proxies globally (AMIA bombing in Argentina)", "Infiltrating US networks via low-sophistication but high-volume cyber attacks"],
+    "historical_failures": ["Inability to stop relentless Israeli sabotage and assassinations of key personnel", "Massive domestic uprisings requiring brutal suppression", "Exposure of terror plots in Europe (e.g., targeting the MEK rally in Paris)"],
+    "estimated_budget_usd": "Classified",
+    "primary_adversaries": ["Mossad (Israel)", "CIA (USA)", "GIP (Saudi Arabia)"]
+  },
+  {
+    "country_code": "DEU",
+    "agency_name": "Federal Intelligence Service (BND)",
+    "type": "Foreign Intelligence",
+    "focus_areas": ["Early warning of crises", "Counter-terrorism", "Economic intelligence relevant to German industry"],
+    "known_capabilities": ["Excellent technical intelligence (SIGINT) capabilities, particularly regarding the Middle East", "Strong historical links with Eastern European intelligence services", "Close cooperation with the NSA"],
+    "historical_successes": ["Key role in mediating prisoner exchanges between Israel and Hezbollah", "Providing excellent human intelligence on the Iraqi regime prior to the 2003 war (Curveball - though this was mishandled by the US)"],
+    "historical_failures": ["Repeated, embarrassing infiltrations by Russian intelligence (moles arrested in 2022/2023)", "Historical scandals regarding inappropriate domestic surveillance", "Over-reliance on allied intelligence leading to strategic blind spots"],
+    "estimated_budget_usd": 1200000000,
+    "primary_adversaries": ["SVR/GRU (Russia)", "MSS (China)"]
+  },
+  {
+    "country_code": "AUS",
+    "agency_name": "Australian Secret Intelligence Service (ASIS)",
+    "type": "Foreign Intelligence",
+    "focus_areas": ["Indo-Pacific regional stability", "Counter-terrorism in Southeast Asia", "Economic intelligence"],
+    "known_capabilities": ["Deep penetration and understanding of Southeast Asian political/military dynamics (Indonesia, Malaysia)", "Highly integrated with MI6 and CIA", "Small but highly effective operational footprint"],
+    "historical_successes": ["Key intelligence gathering supporting the 1999 intervention in East Timor (INTERFET)", "Dismantling Jemaah Islamiyah terror cells post-Bali bombings"],
+    "historical_failures": ["The 2004 bugging of Timor-Leste's cabinet rooms to gain advantage in oil/gas negotiations (creating a massive diplomatic scandal when leaked)", "Historical penetration by Soviet intelligence during the Cold War"],
+    "estimated_budget_usd": 600000000,
+    "primary_adversaries": ["MSS (China)", "Regional terror networks"]
+  },
+  {
+    "country_code": "KOR",
+    "agency_name": "National Intelligence Service (NIS)",
+    "type": "Domestic & Foreign Intelligence",
+    "focus_areas": ["Monitoring North Korean leadership, military, and nuclear programs", "Counter-espionage against DPRK agents in the South", "Industrial espionage protection"],
+    "known_capabilities": ["Unrivaled human intelligence networks targeting North Korea through defectors and covert contacts", "Highly advanced domestic surveillance (frequently controversial)", "Strong cyber defense integration"],
+    "historical_successes": ["Relentless tracking and exposure of North Korean illicit finance networks", "Assassinations of key high-ranking North Korean defectors historically (proving reach)", "Providing critical warning regarding DPRK missile tests to the US"],
+    "historical_failures": ["Numerous domestic political scandals involving interfering in South Korean elections", "Periodic devastating exposure of humint networks inside North Korea", "Failure to anticipate the sinking of the ROKS Cheonan (2010)"],
+    "estimated_budget_usd": 1500000000,
+    "primary_adversaries": ["Reconnaissance General Bureau (North Korea)", "MSS (China)"]
+  },
+  {
+    "country_code": "USA",
+    "agency_name": "Defense Intelligence Agency (DIA)",
+    "type": "Military Intelligence",
+    "focus_areas": ["Analyzing foreign military, naval, and aerospace capabilities", "Managing the Defense Attaché System globally", "Providing operational intelligence to combatant commanders"],
+    "known_capabilities": ["Vast resources for analyzing captured enemy matériel", "Production of the foundational 'Military Power' reports on China, Russia, Iran, and North Korea", "Defense Clandestine Service (DCS) for human gathering"],
+    "historical_successes": ["Accurate assessment of the global proliferation of anti-ship missiles", "Providing the tactical bedrock for the rapid takedown of the Iraqi military in 1991 and 2003", "Detailed open-source/satellite fusion regarding the PLA expansion"],
+    "historical_failures": ["Significant role in validating the faulty Iraqi WMD assertions (Curveball)", "Underestimating the speed of the Taliban takeover in Afghanistan (2021)", "Historical turf wars with the CIA hindering collection"],
+    "estimated_budget_usd": "Classified (Estimated >$3B)",
+    "primary_adversaries": ["PLA Intelligence (China)", "GRU (Russia)", "IRGC Quds Force (Iran)"]
+  }
+]

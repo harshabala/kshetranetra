@@ -1,0 +1,135 @@
+[
+  {
+    "name": "Yemen Civil War",
+    "region": "Middle East",
+    "parties": [
+      { "name": "Saudi-UAE Coalition", "backers": ["USA", "GBR"], "role": "state_actor" },
+      { "name": "Ansar Allah (Houthis)", "backers": ["IRN", "Hezbollah"], "role": "insurgent" },
+      { "name": "Hadi Government", "backers": ["SAU", "UAE"], "role": "state_actor" },
+      { "name": "STC (Southern Transitional)", "backers": ["UAE"], "role": "militia" }
+    ],
+    "weapons_supplied": ["F-15SA", "Shahed-136 drones", "Burkan-2 SRBM", "JDAM", "Anti-ship missiles", "Patriot PAC-3"],
+    "casualties_est": "377,000+ (conflict + humanitarian crisis)",
+    "status": "de_escalating",
+    "start_year": 2014
+  },
+  {
+    "name": "Syrian Civil War",
+    "region": "Middle East",
+    "parties": [
+      { "name": "Syrian Gov (Assad)", "backers": ["RUS", "IRN"], "role": "state_actor" },
+      { "name": "SDF / YPG", "backers": ["USA"], "role": "militia" },
+      { "name": "HTS (Opposition)", "backers": ["TUR", "QAT"], "role": "insurgent" },
+      { "name": "Turkish-backed SNA", "backers": ["TUR"], "role": "proxy" },
+      { "name": "ISIS remnants", "backers": [], "role": "insurgent" }
+    ],
+    "weapons_supplied": ["S-300/400", "Bayraktar TB2", "TOW ATGM", "Kalibr cruise missiles", "HIMARS", "T-90 MBT"],
+    "casualties_est": "500,000+ killed, 13M displaced",
+    "status": "active",
+    "start_year": 2011
+  },
+  {
+    "name": "Libyan Conflict",
+    "region": "North Africa",
+    "parties": [
+      { "name": "GNU (Tripoli)", "backers": ["TUR", "QAT"], "role": "state_actor" },
+      { "name": "LNA (Haftar)", "backers": ["EGY", "UAE", "RUS"], "role": "militia" },
+      { "name": "Wagner Group", "backers": ["RUS"], "role": "proxy" }
+    ],
+    "weapons_supplied": ["Bayraktar TB2", "Wing Loong II", "Pantsir-S1", "Javelin", "Armored vehicles"],
+    "casualties_est": "50,000+",
+    "status": "frozen",
+    "start_year": 2014
+  },
+  {
+    "name": "Ukraine-Russia War",
+    "region": "Europe",
+    "parties": [
+      { "name": "Ukraine", "backers": ["USA", "GBR", "EU"], "role": "state_actor" },
+      { "name": "Russia", "backers": ["PRK", "IRN"], "role": "state_actor" },
+      { "name": "DPR/LPR separatists", "backers": ["RUS"], "role": "proxy" },
+      { "name": "Wagner/Africa Corps", "backers": ["RUS"], "role": "proxy" }
+    ],
+    "weapons_supplied": ["HIMARS", "Patriot PAC-3", "Leopard 2", "F-16", "Shahed-136", "KN-23 SRBM", "Storm Shadow"],
+    "casualties_est": "500,000+ military casualties both sides",
+    "status": "active",
+    "start_year": 2014
+  },
+  {
+    "name": "Sudan Civil War",
+    "region": "East Africa",
+    "parties": [
+      { "name": "SAF (Sudanese Army)", "backers": ["EGY", "IRN"], "role": "state_actor" },
+      { "name": "RSF (Rapid Support)", "backers": ["UAE", "RUS"], "role": "militia" }
+    ],
+    "weapons_supplied": ["Iranian drones", "UAE armored vehicles", "Wagner advisors", "Egyptian military aid"],
+    "casualties_est": "15,000+ killed, 8M displaced",
+    "status": "escalating",
+    "start_year": 2023
+  },
+  {
+    "name": "Myanmar Civil War",
+    "region": "Southeast Asia",
+    "parties": [
+      { "name": "Myanmar Junta (SAC)", "backers": ["RUS", "CHN"], "role": "state_actor" },
+      { "name": "Ethnic Armed Orgs (EAOs)", "backers": ["CHN (some)"], "role": "insurgent" },
+      { "name": "NUG / PDF", "backers": [], "role": "insurgent" }
+    ],
+    "weapons_supplied": ["MiG-29 (Russia)", "JF-17 (China-denied)", "Yak-130", "Small arms from border trade"],
+    "casualties_est": "50,000+",
+    "status": "escalating",
+    "start_year": 2021
+  },
+  {
+    "name": "Somalia — Al-Shabaab",
+    "region": "East Africa",
+    "parties": [
+      { "name": "Somali Government", "backers": ["USA", "AMISOM/ATMIS"], "role": "state_actor" },
+      { "name": "Al-Shabaab", "backers": ["Al-Qaeda"], "role": "insurgent" },
+      { "name": "Clan militias", "backers": [], "role": "militia" }
+    ],
+    "weapons_supplied": ["MQ-9 Reaper strikes", "Turkish TB2 drones", "Huey helicopters", "AK-pattern weapons"],
+    "casualties_est": "500,000+ (conflict + famine since 2007)",
+    "status": "active",
+    "start_year": 2007
+  },
+  {
+    "name": "Mali / Sahel Crisis",
+    "region": "West Africa",
+    "parties": [
+      { "name": "Mali Junta", "backers": ["RUS"], "role": "state_actor" },
+      { "name": "Wagner / Africa Corps", "backers": ["RUS"], "role": "proxy" },
+      { "name": "JNIM / ISGS", "backers": ["Al-Qaeda", "ISIS"], "role": "insurgent" }
+    ],
+    "weapons_supplied": ["Mi-24 Hind (Russian)", "BTR-82A", "SIG rifles", "French CAESAR SPH (departed)"],
+    "casualties_est": "30,000+",
+    "status": "escalating",
+    "start_year": 2012
+  },
+  {
+    "name": "Gaza — Israel-Hamas",
+    "region": "Middle East",
+    "parties": [
+      { "name": "Israel (IDF)", "backers": ["USA"], "role": "state_actor" },
+      { "name": "Hamas", "backers": ["IRN", "QAT"], "role": "insurgent" },
+      { "name": "PIJ (Palestinian Islamic Jihad)", "backers": ["IRN"], "role": "proxy" }
+    ],
+    "weapons_supplied": ["F-35I Adir", "Iron Dome", "Yassin-105 RPG", "Qassam rockets", "JDAM", "Tunnel boring equipment"],
+    "casualties_est": "45,000+ Palestinian, 1,400+ Israeli (Oct 2023-)",
+    "status": "active",
+    "start_year": 2023
+  },
+  {
+    "name": "Lebanon — Hezbollah-Israel",
+    "region": "Middle East",
+    "parties": [
+      { "name": "Hezbollah", "backers": ["IRN", "SYR"], "role": "proxy" },
+      { "name": "Israel (IDF)", "backers": ["USA"], "role": "state_actor" },
+      { "name": "UNIFIL", "backers": ["UN"], "role": "state_actor" }
+    ],
+    "weapons_supplied": ["Fateh-110 SRBM", "Kornet ATGM", "Iron Dome", "F-35I", "Radwan force equipment (Iran)"],
+    "casualties_est": "4,000+ (2023-24 escalation)",
+    "status": "de_escalating",
+    "start_year": 1982
+  }
+]

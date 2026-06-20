@@ -1,0 +1,19 @@
+{
+  "supply_lines": [
+    { "from": "Amritsar Depot", "to": "Forward Operating Base Alpha", "status": "active", "carrying": "Fuel & Ammunition", "capacity_pct": 85 },
+    { "from": "Jodhpur Logistics Hub", "to": "FOB Bravo (Thar Sector)", "status": "threatened", "carrying": "Water & Rations", "capacity_pct": 55 },
+    { "from": "Pathankot Air Base", "to": "Mountain Post Charlie", "status": "active", "carrying": "Medical & Ammo", "capacity_pct": 70 },
+    { "from": "Suratgarh Cantonment", "to": "FOB Delta", "status": "cut", "carrying": "Heavy Equipment", "capacity_pct": 0 },
+    { "from": "Jamnagar Naval Base", "to": "Offshore Patrol Group", "status": "active", "carrying": "Fuel & Provisions", "capacity_pct": 92 }
+  ],
+  "stockpiles": { "fuel_days": 18, "ammo_days": 12, "food_days": 22, "medical_days": 5, "spare_parts_days": 8 },
+  "consumption_rate": { "fuel_per_day": 4500, "ammo_per_day": 12000, "food_per_day": 35000 },
+  "resupply_schedule": [
+    { "date": "D+3", "type": "Ammunition Convoy", "quantity": "450 tons", "status": "confirmed" },
+    { "date": "D+4", "type": "Fuel Tanker Train", "quantity": "220,000 liters", "status": "confirmed" },
+    { "date": "D+5", "type": "Medical Airdrop", "quantity": "85 pallets", "status": "pending" },
+    { "date": "D+6", "type": "Spare Parts Shipment", "quantity": "120 tons", "status": "delayed" },
+    { "date": "D+7", "type": "Ration Resupply", "quantity": "50,000 packs", "status": "pending" },
+    { "date": "D+8", "type": "Heavy Equipment Transport", "quantity": "24 vehicles", "status": "cancelled" }
+  ]
+}

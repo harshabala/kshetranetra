@@ -1,0 +1,302 @@
+[
+  {
+    "id": "siachen-glacier",
+    "name": "Siachen Glacier",
+    "region": "Himalayas / South Asia",
+    "terrain_type": "arctic",
+    "elevation_range_m": { "min": 3600, "max": 5753 },
+    "climate": "Ultra-cold arctic, temperatures below -50°C",
+    "key_features": ["Glacial crevasses", "Avalanche zones", "Saltoro Ridge"],
+    "military_implications": {
+      "mobility": "Extremely low; limited to foot patrols and specialized high-altitude vehicles.",
+      "concealment": "High due to rugged peaks, but low infrared signature due to extreme cold.",
+      "logistics": "Nightmare; dependent on heavy-lift helicopters (Cheetal/Dhruv) and porters.",
+      "air_operations": "High risk; thin air reduces lift capacity; frequent blizzards.",
+      "special_considerations": ["Altitude sickness (HAPE/HACE)", "Frostbite", "Weapon jamming due to ice"]
+    },
+    "historical_battles": ["Operation Meghdoot (1984)"],
+    "chokepoints": [
+      { "name": "Bilafrond La", "lat": 35.58, "lng": 77.0, "strategic_value": "Key pass connecting Pakistan-controlled areas to the glacier." }
+    ]
+  },
+  {
+    "id": "suwalki-gap",
+    "name": "Suwalki Gap",
+    "region": "Eastern Europe",
+    "terrain_type": "plains",
+    "elevation_range_m": { "min": 100, "max": 250 },
+    "climate": "Temperate continental",
+    "key_features": ["Rolling hills", "Dense forests", "Narrow corridor"],
+    "military_implications": {
+      "mobility": "High for armor; well-developed road network but limited by bottleneck geometry.",
+      "concealment": "Moderate in forested areas; low in open farmland.",
+      "logistics": "Critical; only land link between Baltic States and NATO Europe.",
+      "air_operations": "Standard; high density of AA systems expected from Kaliningrad/Belarus.",
+      "special_considerations": ["Electronic warfare (EW) zone", "Pre-positioned bridge layers needed"]
+    },
+    "historical_battles": ["WWII Eastern Front maneuvers"],
+    "chokepoints": [
+      { "name": "Suwalki Corridor", "lat": 54.1, "lng": 23.0, "strategic_value": "Narrow 100km strip separating Kaliningrad from Belarus." }
+    ]
+  },
+  {
+    "id": "strait-of-hormuz",
+    "name": "Strait of Hormuz",
+    "region": "Middle East",
+    "terrain_type": "littoral",
+    "elevation_range_m": { "min": -100, "max": 0 },
+    "climate": "Arid maritime, extreme heat",
+    "key_features": ["Shallow transit lanes", "Island outposts (Abu Musa)", "Musandam Peninsula"],
+    "military_implications": {
+      "mobility": "Restricted naval maneuver; narrow shipping lanes (2 miles wide).",
+      "concealment": "Low for large vessels; high for small fast-attack craft (FAC) and subs.",
+      "logistics": "Global energy chokepoint; mine-clearing capability is vital.",
+      "air_operations": "Dense coverage; within range of land-based ASM batteries.",
+      "special_considerations": ["Mine warfare", "Swarm boat tactics", "Anti-ship cruise missile (ASCM) threat"]
+    },
+    "historical_battles": ["Operation Praying Mantis (1988)"],
+    "chokepoints": [
+      { "name": "Hormuz Transit Lane", "lat": 26.56, "lng": 56.25, "strategic_value": "Flow of 20% of global oil." }
+    ]
+  },
+  {
+    "id": "taiwan-strait",
+    "name": "Taiwan Strait",
+    "region": "East Asia",
+    "terrain_type": "littoral",
+    "elevation_range_m": { "min": -70, "max": 0 },
+    "climate": "Humid subtropical, typhoon prone",
+    "key_features": ["Shallow shelf", "Kinmen/Matsu islands", "Penghu archipelago"],
+    "military_implications": {
+      "mobility": "Limited sea state windows for amphibious landing (April/October).",
+      "concealment": "Difficult across 180km gap; high satellite/radar surveillance.",
+      "logistics": "Massive sea-lift requirement; port capture is essential.",
+      "air_operations": "High intensity; contested 'Median Line'.",
+      "special_considerations": ["Amphibious assault complexity", "A2/AD bubbles", "Anti-submarine warfare (ASW)"]
+    },
+    "historical_battles": ["First Taiwan Strait Crisis (1954)"],
+    "chokepoints": [
+      { "name": "The Median Line", "lat": 24.5, "lng": 119.8, "strategic_value": "De facto border in the strait." }
+    ]
+  },
+  {
+    "id": "donbas-plains",
+    "name": "Donbas Plains",
+    "region": "Eastern Europe",
+    "terrain_type": "plains",
+    "elevation_range_m": { "min": 50, "max": 300 },
+    "climate": "Steppe, muddy transitions (Rasputitsa)",
+    "key_features": ["Terrikons (slag heaps)", "River lines (Siverskyi Donets)", "Industrial clusters"],
+    "military_implications": {
+      "mobility": "High in summer/winter; near-zero in spring/autumn mud seasons.",
+      "concealment": "Minimal; depends on tree lines and industrial ruins.",
+      "logistics": "Rail-dependent; dense rail network facilitates heavy armor movement.",
+      "air_operations": "Lethal for low-altitude flight due to MANPADS density.",
+      "special_considerations": ["Urban siege warfare", "Artillery duel dominance", "Trench networks"]
+    },
+    "historical_battles": ["Battle of Debaltseve (2015)", "Battle of Bakhmut (2023)"],
+    "chokepoints": [
+      { "name": "Siverskyi Donets River Crossing", "lat": 48.9, "lng": 38.1, "strategic_value": "Natural defensive barrier." }
+    ]
+  },
+  {
+    "id": "thar-desert",
+    "name": "Thar Desert",
+    "region": "South Asia (India-Pakistan)",
+    "terrain_type": "desert",
+    "elevation_range_m": { "min": 50, "max": 150 },
+    "climate": "Arid, extreme heat (45°C+)",
+    "key_features": ["Shifting sand dunes", "Salt pans (Rann)", "Limited water holes"],
+    "military_implications": {
+      "mobility": "Moderate for wheeled vehicles; sand traps for heavy armor.",
+      "concealment": "Low; high dust signatures from movement; thermal visibility.",
+      "logistics": "Water-driven; supply convoys vulnerable to air interdiction.",
+      "air_operations": "Optimal visibility; dust ingestion issues for turbine engines.",
+      "special_considerations": ["Heat stroke", "Equipment abrasion", "Night-vision dominance"]
+    },
+    "historical_battles": ["Battle of Longewala (1971)"],
+    "chokepoints": [
+      { "name": "Kishangarh Fort Axis", "lat": 27.2, "lng": 70.4, "strategic_value": "Key movement corridor into Rajasthan." }
+    ]
+  },
+  {
+    "id": "south-china-sea",
+    "name": "South China Sea",
+    "region": "Southeast Asia",
+    "terrain_type": "archipelago",
+    "elevation_range_m": { "min": -5000, "max": 10 },
+    "climate": "Tropical maritime",
+    "key_features": ["Spratly Islands", "Paracel Islands", "Reconstructed reefs"],
+    "military_implications": {
+      "mobility": "Freedom of navigation ops; island-hopping potential.",
+      "concealment": "High for submarines in deep basins; low for surface ships.",
+      "logistics": "Long-range maritime supply; forward bases on reefs.",
+      "air_operations": "Island-based air strips provide extended radar/air cover.",
+      "special_considerations": ["A2/AD zones", "Fishery disputes", "Deep-sea cable protection"]
+    },
+    "historical_battles": ["Battle of the Paracel Islands (1974)"],
+    "chokepoints": [
+      { "name": "Fiery Cross Reef", "lat": 9.6, "lng": 112.9, "strategic_value": "Major PLAN forward air and naval base." }
+    ]
+  },
+  {
+    "id": "kaliningrad-gap",
+    "name": "Kaliningrad Gap",
+    "region": "Baltic Coast",
+    "terrain_type": "urban",
+    "elevation_range_m": { "min": 0, "max": 50 },
+    "climate": "Cool maritime",
+    "key_features": ["Fortified enclave", "Ice-free port", "Missile silos"],
+    "military_implications": {
+      "mobility": "Restricted by high density of fortifications and urban sprawl.",
+      "concealment": "High density of hide sites for mobile Iskander/S-400 systems.",
+      "logistics": "Vulnerable to blockade; dependent on Baltic Sea ferry/corridor.",
+      "air_operations": "Suicide zone; dense integrated air defense system (IADS).",
+      "special_considerations": ["Nuclear-capable site", "Anti-access blockade", "Psychological warfare center"]
+    },
+    "historical_battles": ["Siege of Königsberg (1945)"],
+    "chokepoints": [
+      { "name": "Baltiysk Naval Port", "lat": 54.6, "lng": 19.9, "strategic_value": "Only winter ice-free port for Russia in the Baltic." }
+    ]
+  },
+  {
+    "id": "golan-heights",
+    "name": "Golan Heights",
+    "region": "Levant / Middle East",
+    "terrain_type": "mountain",
+    "elevation_range_m": { "min": 200, "max": 2814 },
+    "climate": "Mediterranean / Alpine",
+    "key_features": ["Volcanic basalt plateau", "Sea of Galilee overlook", "Mt. Hermon"],
+    "military_implications": {
+      "mobility": "Restricted to specific passes; basalt rock ruins tracks/tires.",
+      "concealment": "High tactical advantage from 'high ground' over Jordan Valley.",
+      "logistics": "Short interior lines for Israel; extended for Syria.",
+      "air_operations": "Excellent SIGINT/RADAR vantage points at Mt. Hermon.",
+      "special_considerations": ["Anti-tank guided missile (ATGM) lethality", "Fortified bunkering"]
+    },
+    "historical_battles": ["Valley of Tears (1973)"],
+    "chokepoints": [
+      { "name": "Quneitra Crossing", "lat": 33.1, "lng": 35.8, "strategic_value": "Main land bridge between Syria and Israel." }
+    ]
+  },
+  {
+    "id": "hindu-kush",
+    "name": "Hindu Kush",
+    "region": "Central Asia / Afghanistan",
+    "terrain_type": "mountain",
+    "elevation_range_m": { "min": 2000, "max": 7708 },
+    "climate": "Arid alpine",
+    "key_features": ["Panjshir Valley", "Khyber Pass", "Limestone caves"],
+    "military_implications": {
+      "mobility": "Pack animals and rotary wing only; mechanical failure common.",
+      "concealment": "Extreme; cave networks (Tora Bora) immune to standard recon.",
+      "logistics": "Decentralized; local 'living off land' vs vulnerable convoys.",
+      "air_operations": "High terrain masking; downdrafts and thin air are lethal.",
+      "special_considerations": ["Guerilla warfare advantage", "Extreme isolation", "C2 fragmentation"]
+    },
+    "historical_battles": ["Battle of Panjshir (1982)", "Operation Anaconda (2002)"],
+    "chokepoints": [
+      { "name": "Salang Tunnel", "lat": 35.3, "lng": 69.0, "strategic_value": " единственный land link between Northern and Southern Afghanistan." }
+    ]
+  },
+  {
+    "id": "amazon-jungle",
+    "name": "Amazon Jungle",
+    "region": "South America",
+    "terrain_type": "jungle",
+    "elevation_range_m": { "min": 0, "max": 200 },
+    "climate": "Equatorial rainforest, 100% humidity",
+    "key_features": ["Triple-canopy forest", "Amazon River system", "Swamps"],
+    "military_implications": {
+      "mobility": "Fluvial (river-based) dominant; land transit ~500m per hour.",
+      "concealment": "Total; NIR/Thermal sensors blocked by dense foliage.",
+      "logistics": "Riverine patrols and air drops; malaria/disease is major factor.",
+      "air_operations": "Extremely difficult landing zones; limited satellite visibility.",
+      "special_considerations": ["Tropical diseases", "Equipment rot/corrosion", "Sustained humidity failure"]
+    },
+    "historical_battles": ["Cenepa War (1995)"],
+    "chokepoints": [
+      { "name": "Manaus Confluence", "lat": -3.1, "lng": -60.0, "strategic_value": "Central logistics hub for the Amazon basin." }
+    ]
+  },
+  {
+    "id": "arctic-circle",
+    "name": "Arctic Circle",
+    "region": "Polar",
+    "terrain_type": "arctic",
+    "elevation_range_m": { "min": -4000, "max": 50 },
+    "climate": "Extreme polar, permafrost",
+    "key_features": ["Ice caps", "Northern Sea Route", "Permafrost land"],
+    "military_implications": {
+      "mobility": "Seasonal; sea routes depend on ice-breakers; land requires sleds/over-snow vehicles.",
+      "concealment": "Low on ice; white-out conditions provide natural masking.",
+      "logistics": "Nuclear-powered icebreakers essential; satellite comms drop-off at high latitudes.",
+      "air_operations": "Icing is constant threat; magnetic interference with navigation.",
+      "special_considerations": ["Long polar nights", "Hypothermia", "Global seabed cable transit"]
+    },
+    "historical_battles": ["Winter War (1939)"],
+    "chokepoints": [
+      { "name": "Bering Strait", "lat": 66.0, "lng": -169.0, "strategic_value": "Gap between USA and Russia." }
+    ]
+  },
+  {
+    "id": "sahel-region",
+    "name": "Sahel Region",
+    "region": "North/West Africa",
+    "terrain_type": "plains",
+    "elevation_range_m": { "min": 200, "max": 600 },
+    "climate": "Semi-arid, Harmattan winds",
+    "key_features": ["Savannah", "Dry riverbeds (Wadis)", "Vast porous borders"],
+    "military_implications": {
+      "mobility": "High for technicals (pickups); dust reduces mechanical lifespan.",
+      "concealment": "Low; flat terrain favors long-range engagement and drones.",
+      "logistics": "Hostile; vast distances (1000km+) between supply hubs.",
+      "air_operations": "Perfect for ISR drones; heat haze affects sensors.",
+      "special_considerations": ["Water scarcity", "Insurgency hiding in nomad flows", "Sandstorms (Sirocco)"]
+    },
+    "historical_battles": ["Operation Serval (2013)"],
+    "chokepoints": [
+      { "name": "Agadez Gateway", "lat": 16.9, "lng": 7.9, "strategic_value": "Central node for migration and insurgent movement across Sahara." }
+    ]
+  },
+  {
+    "id": "baltic-sea",
+    "name": "Baltic Sea",
+    "region": "Northern Europe",
+    "terrain_type": "littoral",
+    "elevation_range_m": { "min": -450, "max": 0 },
+    "climate": "Northern maritime",
+    "key_features": ["Shallow brackish water", "Gotland Island", "Stockholm Archipelago"],
+    "military_implications": {
+      "mobility": "Restricted for deep-draft ships; ideal for littoral combat ships (LCS).",
+      "concealment": "Acoustic nightmare for ASW due to varying salinity layers.",
+      "logistics": "Short distances; vulnerable to land-based A2/AD from both sides.",
+      "air_operations": "Contested; under fire from Kaliningrad S-400 and NATO F-35s.",
+      "special_considerations": ["Underwater mining", "Pipeline sabotage", "Island-based AA outposts"]
+    },
+    "historical_battles": ["Battle of Gotland (1915)"],
+    "chokepoints": [
+      { "name": "The Danish Straits", "lat": 55.7, "lng": 12.7, "strategic_value": "Only exit for the Russian Baltic Fleet." }
+    ]
+  },
+  {
+    "id": "korean-dmz",
+    "name": "Korean DMZ",
+    "region": "East Asia",
+    "terrain_type": "mountain",
+    "elevation_range_m": { "min": 100, "max": 1200 },
+    "climate": "Temperate seasonal",
+    "key_features": ["Fortified tunnels", "Minefields", "Concrete acoustic barriers"],
+    "military_implications": {
+      "mobility": "Stalled; world's most dense minefield; anti-tank ditches.",
+      "concealment": "High subterranean infrastructure; massive artillery hardening.",
+      "logistics": "Pre-positioned; short supply lines; zero-warning conflict potential.",
+      "air_operations": "Extreme IADS density; no-fly zone issues.",
+      "special_considerations": ["Chemical weapon threat", "Tunnel warfare", "Massed artillery targeting Seoul"]
+    },
+    "historical_battles": ["Korean War (1950-53)"],
+    "chokepoints": [
+      { "name": "Panmunjom", "lat": 37.9, "lng": 126.6, "strategic_value": "Truce village and primary diplomatic contact point." }
+    ]
+  }
+]

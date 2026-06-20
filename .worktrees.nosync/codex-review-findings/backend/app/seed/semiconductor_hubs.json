@@ -1,0 +1,46 @@
+[
+  {
+    "id": "hsinchu-science-park",
+    "name": "Hsinchu Science Park",
+    "location": "Hsinchu, Taiwan",
+    "primary_company": "TSMC",
+    "specialization": "Advanced Logic (<5nm)",
+    "global_market_share": 92,
+    "strategic_importance": "Critical",
+    "vulnerabilities": ["Seismic risk", "Water scarcity", "Cross-strait kinetic escalation"],
+    "notes": "The world's most significant technological chokepoint. Produces almost all chips for next-gen AI, F-35 processors, and high-end server infrastructure."
+  },
+  {
+    "id": "samsung-pyeongtaek",
+    "name": "Samsung Pyeongtaek Campus",
+    "location": "Pyeongtaek, South Korea",
+    "primary_company": "Samsung Electronics",
+    "specialization": "DRAM / NAND Flash / 3nm Foundry",
+    "global_market_share": 40,
+    "strategic_importance": "High",
+    "vulnerabilities": ["Regional artillery threat", "Material supply chain from Japan"],
+    "notes": "Massive memory production hub. Essential for the data-storage needs of modern surveillance and signals intelligence networks."
+  },
+  {
+    "id": "arizona-fab-21",
+    "name": "TSMC Fab 21 / Intel Ocotillo",
+    "location": "Arizona, USA",
+    "primary_company": "TSMC / Intel",
+    "specialization": "Advanced Logic (4nm/3nm)",
+    "global_market_share": 5,
+    "strategic_importance": "Onshoring Priority",
+    "vulnerabilities": ["Water rights", "Skilled labor shortage", "Construction delays"],
+    "notes": "Core part of the US CHIPS Act 'onshoring' strategy to mitigate the 'Taiwan risk' for defense and automotive sectors."
+  },
+  {
+    "id": "smic-shanghai",
+    "name": "SMIC Shanghai Fab",
+    "location": "Shanghai, China",
+    "primary_company": "SMIC",
+    "specialization": "Trailing edge (28nm+) / 7nm Processors",
+    "global_market_share": 10,
+    "strategic_importance": "National Champion",
+    "vulnerabilities": ["EUV/DUV equipment bans", "Staffing restrictions"],
+    "notes": "Primary site for China's semiconductor self-sufficiency drive. Despite sanctions, has demonstrated 7nm capabilities for domestic smartphone and AI workloads."
+  }
+]

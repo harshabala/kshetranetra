@@ -1,0 +1,218 @@
+[
+  {
+    "country_code": "IND",
+    "doctrine_name": "Control of the Air and Pre-Emptive Strikes",
+    "description": "The Indian Air Force (IAF) doctrine focuses on securing air superiority over the subcontinent to enable joint operations. It heavily emphasizes the ability to conduct deep, pre-emptive strikes against enemy infrastructure, staging areas, and terrorist camps.",
+    "key_principles": [
+      "Achieving swift Air Superiority or Favorable Air Situation (FAS)",
+      "Offensive counter-air operations targeting enemy airbases and C2 nodes",
+      "Close air support (CAS) for advancing ground columns, integrating with the Cold Start doctrine",
+      "Strategic airlift capabilities for rapid troop deployment to border areas (Himalayas)",
+      "Network-centric warfare utilizing AWACS and aerostat radars"
+    ],
+    "force_structure": "A mix of heavy air superiority fighters (Su-30MKI), multirole fighters (Rafale, Mirage 2000), and indigenous light combat vehicles (Tejas). Developing a robust layered air defense system.",
+    "combat_philosophy": "Establish dominance early against primary adversaries. Use high-low mix of fighters to defend vast airspace. Maintain readiness for surgical cross-border strikes below the threshold of full-scale war.",
+    "notable_operations": [
+      {
+        "name": "Operation Safed Sagar (Kargil War)",
+        "year": "1999",
+        "outcome": "Successful use of laser-guided munitions from Mirage 2000s at high altitudes to destroy entrenched enemy positions, turning the tide of the war."
+      },
+      {
+        "name": "Balakot Airstrike",
+        "year": "2019",
+        "outcome": "Demonstrated the willingness and capability to conduct deep, precision surgical strikes using standoff weapons (SPICE 2000) inside Pakistani territory."
+      }
+    ],
+    "strengths": [
+      "Large fleet of highly capable Su-30MKI heavy fighters",
+      "Experience conducting high-altitude operations in mountainous terrain",
+      "Integration of advanced Western and indigenous precision munitions"
+    ],
+    "weaknesses": [
+      "Depleting squadron strength due to delayed procurements and aging MiG-21/29 platforms",
+      "Heavy reliance on imported parts causing maintenance delays and low serviceability rates",
+      "Shortage of critical force multipliers like AWACS and aerial refuelers compared to adversaries"
+    ]
+  },
+  {
+    "country_code": "CHN",
+    "doctrine_name": "Strategic Air Force and Integrated Air-Space Operations",
+    "description": "The PLA Air Force (PLAAF) has transitioned from a supporting, defensive branch to a 'strategic' air force capable of independent offensive operations. The doctrine emphasizes integrated air and space operations, early warning, and long-range precision strikes.",
+    "key_principles": [
+      "Integration of air, space, and cyber domains to blind the adversary",
+      "Penetrating A2/AD systems using stealth platforms (J-20)",
+      "Long-range strategic bombing capabilities expanding over the First and Second Island Chains",
+      "Heavy reliance on Unmanned Aerial Vehicles (UAVs) for ISR and strike missions",
+      "Robust ground-based Integrated Air Defense Systems (IADS) to protect the mainland"
+    ],
+    "force_structure": "Rapidly growing fleet of 5th-generation stealth fighters (J-20), advanced 4.5-gen multiroles (J-16, J-10C), and modernized strategic bombers (H-6N). Comprehensive ground-based SAM networks (HQ-9, S-400).",
+    "combat_philosophy": "Seize the initiative through preemptive aerospace strikes. Control the airspace over contested regions (Taiwan, South China Sea) and push adversarial air assets far from the Chinese mainland using long-range air-to-air missiles (PL-15).",
+    "notable_operations": [
+      {
+        "name": "Taiwan Strait ADIZ incursions",
+        "year": "2020-present",
+        "outcome": "Continuous deployment of mixed fighter, bomber, and ISR packages to exhaust Taiwanese forces and map radar responses."
+      },
+      {
+        "name": "Joint Sword military exercises",
+        "year": "2023",
+        "outcome": "Simulated joint precision strikes on key targets in Taiwan, demonstrating integrated bomber and fighter coordination."
+      }
+    ],
+    "strengths": [
+      "Rapid mass production of advanced 4.5 and 5th-generation combat aircraft",
+      "Vast array of advanced long-range air-to-air and air-to-ground missiles",
+      "Extensive and highly capable drone fleet (Wing Loong, CH-4, advanced stealth UAVs)"
+    ],
+    "weaknesses": [
+      "Historical reliance on Russian engine technology, though indigenous engines (WS-10/15) are improving",
+      "Unproven stealth combat capabilities in real-world scenarios",
+      "Lack of modern strategic heavy airlift and bomber platforms (H-6 is heavily upgraded but based on Tu-16)"
+    ]
+  },
+  {
+    "country_code": "PAK",
+    "doctrine_name": "Offensive Defense and Synergy",
+    "description": "The Pakistan Air Force (PAF) operates on the principle of 'Offensive Defense' to counter India's numerical superiority. It aims to achieve localized air superiority and support the army's defensive and offensive operations through maximum force utilization and high sortie rates.",
+    "key_principles": [
+      "Qualitative edge and superior training to offset numerical inferiority",
+      "Air denial over critical sectors of the front",
+      "Deep strikes using standoff weapons to disrupt enemy logistics and formations",
+      "High integration with the Army to support the 'Riposte' doctrine (CAS and Battlefield Air Strikes)",
+      "Extensive use of Airborne Early Warning (AEW) to multiply fighter effectiveness"
+    ],
+    "force_structure": "Centered around the F-16 and JF-17 (Block I, II, III). Recent introduction of the J-10C for high-end air superiority. Modest but effective AEW&C fleet.",
+    "combat_philosophy": "Punch above their weight. Maximize early warning to intercept incoming threats efficiently. Use precision standoff weapons (like the Ra'ad cruise missile) to strike key targets without entering dense Indian SAM zones.",
+    "notable_operations": [
+      {
+        "name": "Operation Swift Retort",
+        "year": "2019",
+        "outcome": "Coordinated response to the Balakot airstrike, demonstrating effective use of AEW, Electronic Warfare, and BVR (Beyond Visual Range) missile tactics to achieve a tactical victory downing an Indian fighter."
+      },
+      {
+        "name": "Indo-Pakistani War of 1965",
+        "year": "1965",
+        "outcome": "Achieved notable successes in initial preemptive strikes and air-to-air combat, cementing the PAF's aggressive institutional culture."
+      }
+    ],
+    "strengths": [
+      "Highly skilled pilot corps with extensive experience in joint and international exercises",
+      "Excellent integration of diverse data links connecting American, Chinese, and European platforms",
+      "Cost-effective modernization through the JF-17 program"
+    ],
+    "weaknesses": [
+      "Small fleet size compared to main adversaries, limiting stamina in a protracted conflict",
+      "Economic crisis limits flying hours, munitions stockpiling, and major acquisitions",
+      "Lacks a heavy, twin-engine air superiority fighter"
+    ]
+  },
+  {
+    "country_code": "USA",
+    "doctrine_name": "Global Vigilance, Global Reach, Global Power",
+    "description": "The USAF doctrine demands absolute air dominance anywhere on the globe. It relies on technological overmatch, stealth, massive logistical support architectures, and the ability to strike any target, anywhere, at any time.",
+    "key_principles": [
+      "Total Air Dominance: not just superiority, but absolute control of the air domain",
+      "Strategic bombing and global precision strike",
+      "SEAD/DEAD (Suppression/Destruction of Enemy Air Defenses) to dismantle A2/AD networks",
+      "Intelligence, Surveillance, and Reconnaissance (ISR) dominance",
+      "Rapid global mobility via massive aerial refueling and airlift fleets"
+    ],
+    "force_structure": "The world's largest, most advanced fleet. Heavy reliance on 5th-gen stealth (F-22, F-35), supported by upgraded 4th-gen fighters (F-15EX, F-16). A formidable strategic bomber fleet (B-2, B-1, B-52, incoming B-21), and unmatched AEW&C and tanker fleets.",
+    "combat_philosophy": "Kick down the door. First, dismantle the enemy's air defense, command nodes, and radar networks using stealth platforms and standoff weapons. Once the sky is cleared, dismantle the remaining military apparatus with overwhelming precise conventional force.",
+    "notable_operations": [
+      {
+        "name": "Operation Allied Force",
+        "year": "1999",
+        "outcome": "Demonstrated the ability of airpower alone to achieve political victory without major ground force commitment, using heavy SEAD and precision strikes."
+      },
+      {
+        "name": "Operation Inherent Resolve",
+        "year": "2014-present",
+        "outcome": "Exhibited sustained, high-tempo precision tactical bombing and CAS over a multi-year period against non-state actors."
+      }
+    ],
+    "strengths": [
+      "Unparalleled stealth capabilities and 5th-generation combat experience",
+      "Massive force multiplier fleets (tankers, AWACS, electronic warfare aircraft)",
+      "Global network of bases allowing power projection worldwide within hours"
+    ],
+    "weaknesses": [
+      "Stretched global commitments causing airframe fatigue and readiness issues",
+      "Vulnerability of large tanker and AWACS aircraft to modern extremely long-range air-to-air missiles",
+      "High operational and maintenance costs of stealth platforms"
+    ]
+  },
+  {
+    "country_code": "RUS",
+    "doctrine_name": "Air-Ground Synergy and Aerospace Defense",
+    "description": "The Russian Aerospace Forces (VKS) doctrine views airpower not to achieve independent strategic victory, but to support the ground forces. The VKS primarily exists to provide local air superiority, CAS, and to protect the homeland via an incredibly dense Integrated Air Defense System (IADS).",
+    "key_principles": [
+      "Integrated Air Defense Systems (IADS): Homeland defense relies on layered SAMs (S-400, Buk, Pantsir/Tor) rather than solely on fighter interception",
+      "Close Air Support for ground troops using specialized platforms (Su-25) and attack helicopters (Ka-52)",
+      "Long-range strategic strikes using bomber fleets (Tu-160, Tu-95) launching cruise missiles from standoff ranges",
+      "Use of aerospace forces as an extension of artillery, dropping massive unguided or glide bombs once defenses are suppressed",
+      "Electronic warfare integration with combat aviation"
+    ],
+    "force_structure": "Large fleet of highly maneuverable 4th/4.5 gen fighters (Su-27/30/35, MiG-31). Small numbers of 5th-gen (Su-57). Massive reliance on ground-based SAM networks and a large tactical bomber/CAS fleet (Su-34, Su-25).",
+    "combat_philosophy": "Focus on the Anti-Access role. Use deep IADS to deny the enemy the sky. Fighters operate under the umbrella of ground radar. In offensive roles, use strike fighters and bombers to pummel enemy lines, highly controlled by ground commanders.",
+    "notable_operations": [
+      {
+        "name": "Russian Intervention in Syria",
+        "year": "2015-present",
+        "outcome": "Provided crucial CAS to the Syrian regime. High volume of unguided munitions used, but also tested Kalibr cruise missiles and Su-34 precision capabilities."
+      },
+      {
+        "name": "Invasion of Ukraine",
+        "year": "2022-present",
+        "outcome": "Failure to achieve true air superiority despite massive numerical advantage due to complex Ukrainian IADS. Shifted to mass use of UMPK glide bombs outside of MANPADS/SAM range."
+      }
+    ],
+    "strengths": [
+      "The most dense and advanced ground-based Integrated Air Defense Systems in the world",
+      "Highly maneuverable, well-armed fighter platforms (Flanker family) perfect for BVR and WVR combat",
+      "Vast stockpiles of tactical and strategic standoff weapons (Kinzhal, Kh-101)"
+    ],
+    "weaknesses": [
+      "Poor SEAD/DEAD doctrine and equipment, leading to high losses in contested airspace",
+      "Lack of advanced targeting pods and severe shortages of precision-guided munitions (PGMs), relying heavily on retrofitted glide bombs",
+      "Top-down, rigid command structure discouraging pilot initiative"
+    ]
+  },
+  {
+    "country_code": "ISR",
+    "doctrine_name": "Decisive Air Dominance and Surgical Strike",
+    "description": "The Israeli Air Force (IAF) is the primary strategic arm of the IDF. Its doctrine centers on absolute air supremacy in the Middle East, preemptive strikes to neutralize existential threats (e.g., nuclear reactors), and pinpoint surgical strikes in dense urban environments.",
+    "key_principles": [
+      "Absolute air supremacy in the region to protect the tiny geographic homeland",
+      "Preemptive strategic strikes against existential threats (Begin Doctrine)",
+      "Highly integrated intelligence-to-strike capability enabling 'real time' target destruction",
+      "Massive sortie rates and rapid turnaround times during conflict",
+      "Advanced, localized modifications to Western equipment (e.g., F-35I Adir)"
+    ],
+    "force_structure": "Technologically superior fleet of specialized F-15s (Baz/Ra'am) for deep strike/air superiority, large numbers of F-16s (Sufa/Barak), and the stealthy F-35I Adir. Heavy use of advanced ISR, loitering munitions, and UAVs.",
+    "combat_philosophy": "Win the war in the air first, quickly and decisively. Maintain the ability to conduct deeply penetrating covert strikes anywhere in the Middle East. Support ground forces with extremely close, precision CAS in urban terrain.",
+    "notable_operations": [
+      {
+        "name": "Operation Focus (Six-Day War)",
+        "year": "1967",
+        "outcome": "The quintessential preemptive air strike, destroying the air forces of Egypt, Syria, and Jordan on the ground within hours, guaranteeing victory."
+      },
+      {
+        "name": "Operation Opera",
+        "year": "1981",
+        "outcome": "Precision strike using F-16s that destroyed the Iraqi Osirak nuclear reactor, establishing the Begin Doctrine of preemptively preventing regional adversaries from acquiring WMDs."
+      }
+    ],
+    "strengths": [
+      "World-class pilot training, combat experience, and sortie generation rates",
+      "Custom integration of indigenous electronic warfare and avionics into US platforms",
+      "Pioneers and leaders in the integration of specialized UAVs and loitering munitions"
+    ],
+    "weaknesses": [
+      "Vulnerability of its few main airbases to massive saturation missile attacks from adversaries",
+      "Small geographic size limits training space and complicates dispersal strategies",
+      "High financial dependence on US military aid for continuous platform modernization"
+    ]
+  }
+]

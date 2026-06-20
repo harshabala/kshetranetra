@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Strait of Hormuz",
+    "location": "Persian Gulf → Arabian Sea",
+    "daily_traffic_vessels": 80,
+    "oil_flow_mbpd": 21,
+    "width_km": 54,
+    "controlling_powers": ["IRN", "OMN"],
+    "threats": ["Iranian IRGC fast boats", "Mine warfare", "Anti-ship missiles", "Drone swarms"],
+    "strategic_importance": "21% of global oil supply. Closure would cause global energy crisis. US 5th Fleet operates here."
+  },
+  {
+    "name": "Strait of Malacca",
+    "location": "Indian Ocean → South China Sea",
+    "daily_traffic_vessels": 200,
+    "oil_flow_mbpd": 16,
+    "width_km": 2.8,
+    "controlling_powers": ["SGP", "MYS", "IDN"],
+    "threats": ["Piracy", "Chinese naval expansion", "Terrorism", "congestion"],
+    "strategic_importance": "Shortest sea route between Indian and Pacific Oceans. 25% of global trade. China's \"Malacca Dilemma.\""
+  },
+  {
+    "name": "Suez Canal",
+    "location": "Mediterranean → Red Sea",
+    "daily_traffic_vessels": 55,
+    "oil_flow_mbpd": 5.5,
+    "width_km": 0.3,
+    "controlling_powers": ["EGY"],
+    "threats": ["Houthi Red Sea attacks", "Terrorist attack", "Blockage (Ever Given 2021)"],
+    "strategic_importance": "12% of global trade. Alternative is 10-day detour around Africa. Houthi attacks diverted 50%+ of traffic in 2024."
+  },
+  {
+    "name": "Bab el-Mandeb",
+    "location": "Red Sea → Gulf of Aden",
+    "daily_traffic_vessels": 55,
+    "oil_flow_mbpd": 6.2,
+    "width_km": 29,
+    "controlling_powers": ["DJI", "YEM", "ERI"],
+    "threats": ["Houthi anti-ship missiles", "Drone attacks", "Piracy", "Naval mines"],
+    "strategic_importance": "Gateway to Suez Canal. Houthi attacks in 2023-24 disrupted global shipping. US/UK conducted strikes."
+  },
+  {
+    "name": "South China Sea",
+    "location": "Pacific Ocean",
+    "daily_traffic_vessels": 300,
+    "oil_flow_mbpd": 14,
+    "width_km": 1000,
+    "controlling_powers": ["CHN (claimed)", "PHL", "VNM", "MYS", "BRN", "TWN"],
+    "threats": ["Chinese militarized islands", "PLA Navy patrols", "Gray zone operations", "EEZ disputes"],
+    "strategic_importance": "$3.4T in trade annually. Chinese artificial islands with runways and missile batteries. US FONOPS challenge claims."
+  },
+  {
+    "name": "Taiwan Strait",
+    "location": "East China Sea → South China Sea",
+    "daily_traffic_vessels": 150,
+    "oil_flow_mbpd": 5,
+    "width_km": 130,
+    "controlling_powers": ["TWN", "CHN (claimed)"],
+    "threats": ["PLA military pressure", "Blockade scenario", "Missile tests"],
+    "strategic_importance": "Semiconductor supply chain (TSMC). Chinese reunification threat. US strategic ambiguity policy."
+  },
+  {
+    "name": "Danish Straits",
+    "location": "North Sea → Baltic Sea",
+    "daily_traffic_vessels": 120,
+    "oil_flow_mbpd": 3.2,
+    "width_km": 4,
+    "controlling_powers": ["DNK", "SWE"],
+    "threats": ["Russian submarine activity", "Sabotage (Nord Stream)", "Hybrid warfare"],
+    "strategic_importance": "Only access to Baltic Sea for Russian Navy. NATO now controls both sides with Finland and Sweden joining."
+  },
+  {
+    "name": "Panama Canal",
+    "location": "Atlantic → Pacific",
+    "daily_traffic_vessels": 40,
+    "oil_flow_mbpd": 0.9,
+    "width_km": 0.2,
+    "controlling_powers": ["PAN"],
+    "threats": ["Drought (2023-24 restrictions)", "Chinese influence", "Climate change"],
+    "strategic_importance": "US strategic interest since 1903. Drought reduced daily transits from 40 to 22 in 2024. Alternative to Suez for Asia-US trade."
+  }
+]

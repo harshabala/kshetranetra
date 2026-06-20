@@ -1,0 +1,446 @@
+[
+  {
+    "id": "fp_taiwan_strait",
+    "name": "Taiwan Strait",
+    "region": "Indo-Pacific",
+    "lat": 24.8,
+    "lng": 119.9,
+    "severity": 10,
+    "status": "escalating",
+    "parties_involved": ["CHN", "TWN", "USA", "JPN"],
+    "background": "Following the Chinese Civil War, the ROC government retreated to Taiwan in 1949. The PRC considers Taiwan a breakaway province that must be reunified, by force if necessary. The US maintains 'strategic ambiguity' but provides defensive weapons to Taiwan. Recent years have seen intensifying PLA military pressure globally.",
+    "current_situation": "The PLA regularly conducts incursions into Taiwan's Air Defense Identification Zone (ADIZ) and crosses the median line. High-stakes military exercises simulating blockades are increasingly frequent, heightening the risk of accidental collision or preemptive conflict.",
+    "escalation_triggers": [
+      "Formal declaration of independence by Taiwan",
+      "Accidental shoot-down of aircraft during an ADIZ incursion",
+      "Deployment of permanent US military bases or advanced offensive weapons in Taiwan"
+    ],
+    "de_escalation_factors": [
+      "Resumption of semi-official cross-strait dialogues",
+      "Economic interdependence and fear of crippling global semiconductor supply chain disruptions",
+      "Strong US deterrence signaling and regional alliance mobilization"
+    ],
+    "military_assets_deployed": {
+      "CHN": ["Eastern Theater Command", "Type 055 Destroyers", "J-20 Fighters", "DF-17 Hypersonic Missiles"],
+      "TWN": ["Patriot PAC-3 Batteries", "F-16V Fighters", "Hsiung Feng III Anti-Ship Missiles"],
+      "USA": ["7th Fleet (Yokosuka)", "Guam Bomber Task Force"]
+    },
+    "last_incident_date": "2024-05-23",
+    "casualties_estimate": 0,
+    "economic_impact_usd_billions": 2500
+  },
+  {
+    "id": "fp_south_china_sea_spratly",
+    "name": "South China Sea (Spratly Islands)",
+    "region": "Indo-Pacific",
+    "lat": 10.0,
+    "lng": 114.0,
+    "severity": 8,
+    "status": "escalating",
+    "parties_involved": ["CHN", "PHL", "VNM", "USA"],
+    "background": "Multiple nations claim overlapping territories in the Spratly Islands archipelago, which straddles critical global shipping lanes and suspected vast energy reserves. China claims nearly the entire sea under its historical 'Nine-Dash Line'. Since 2013, China has constructed and militarized artificial islands to project power and enforce its claims.",
+    "current_situation": "Tensions are highly elevated, particularly between China and the Philippines. The China Coast Guard and Maritime Militia frequently block, harass, and use water cannons against Philippine resupply missions to contested shoals like Second Thomas Shoal. Freedom of Navigation Operations (FONOPs) by the US Navy are a regular friction point.",
+    "escalation_triggers": [
+      "Lethal use of force by Coast Guard or militia elements against rival vessels",
+      "China declaring an ADIZ over the South China Sea",
+      "Attempted forced removal of the BRP Sierra Madre (Philippine outpost)"
+    ],
+    "de_escalation_factors": [
+      "Signing of a binding Code of Conduct between ASEAN and China",
+      "Joint energy exploration agreements without conceding sovereignty",
+      "Reduction in FONOP frequency"
+    ],
+    "military_assets_deployed": {
+      "CHN": ["China Coast Guard Cutters", "Maritime Militia Trawlers", "Militarized Artificial Outposts (Subi, Mischief, Fiery Cross Reets)"],
+      "PHL": ["Philippine Coast Guard", "BRP Sierra Madre (grounded LST)"],
+      "USA": ["Rotational Carrier Strike Groups", "P-8A Poseidon Maritime Patrol"]
+    },
+    "last_incident_date": "2024-03-05",
+    "casualties_estimate": 0,
+    "economic_impact_usd_billions": 500
+  },
+  {
+    "id": "fp_india_china_lac",
+    "name": "India-China LAC (Ladakh/Arunachal)",
+    "region": "South Asia",
+    "lat": 34.5,
+    "lng": 78.5,
+    "severity": 7,
+    "status": "frozen",
+    "parties_involved": ["IND", "CHN"],
+    "background": "India and China share a 3,488 km un-demarcated border known as the Line of Actual Control (LAC). A border war was fought in 1962 resulting in Chinese victory and control of Aksai Chin. Decades of peace were shattered by the 2020 Galwan Valley clash, the first fatal confrontation in 45 years.",
+    "current_situation": "Both sides maintain massive, heavily armed forward deployments of troops, armor, and artillery in harsh high-altitude conditions. While 19 rounds of military commander-level talks have led to disengagement at some friction points, a broader strategic trust deficit remains, with rapid infrastructure build-up on both sides.",
+    "escalation_triggers": [
+      "Renegade localized patrols leading to a spontaneous physical clash with casualties",
+      "Construction of permanent military infrastructure in contested 'no man's land'",
+      "Major cross-border infrastructure development (e.g., dams on the Brahmaputra)"
+    ],
+    "de_escalation_factors": [
+      "Successful mutual withdrawal from remaining friction points (Depsang, Demchok)",
+      "High-level bilateral political summits creating top-down pressure for peace",
+      "Economic imperatives overriding territorial disputes"
+    ],
+    "military_assets_deployed": {
+      "IND": ["Mountain Strike Corps", "T-90 Bhishma Tanks", "Rafale Fighters", "K9 Vajra Howitzers"],
+      "CHN": ["Xinjiang Military Command", "Type 15 Light Tanks", "PHL-03 MLRS", "J-20 Fighters"]
+    },
+    "last_incident_date": "2022-12-09",
+    "casualties_estimate": 24,
+    "economic_impact_usd_billions": 30
+  },
+  {
+    "id": "fp_india_pakistan_loc",
+    "name": "India-Pakistan LOC (Kashmir)",
+    "region": "South Asia",
+    "lat": 34.0,
+    "lng": 74.8,
+    "severity": 8,
+    "status": "active",
+    "parties_involved": ["IND", "PAK"],
+    "background": "The Kashmir region has been the flashpoint for three major wars (1947, 1965, 1999) between nuclear-armed rivals India and Pakistan. The territory is divided by the heavily militarized Line of Control (LoC). India accuses Pakistan of funding and equipping cross-border militant groups, while Pakistan accuses India of human rights violations in the valley.",
+    "current_situation": "A 2021 ceasefire agreement holds, significantly reducing cross-border artillery duels. However, low-intensity conflict continues with infiltration attempts and counter-insurgency operations. The shadow of nuclear escalation constantly hangs over any conventional retaliation (e.g., the 2019 Balakot airstrikes).",
+    "escalation_triggers": [
+      "A mass-casualty terrorist attack on Indian soil attributed to Pakistan-based groups",
+      "Significant Indian conventional retaliatory strikes across the LoC (Cold Start activation)",
+      "A major unprovoked artillery barrage breaking the fragile ceasefire"
+    ],
+    "de_escalation_factors": [
+      "Back-channel intelligence and diplomatic diplomacy",
+      "Economic exhaustion preventing sustained military operations",
+      "International pressure (US/China) preventing nuclear brinkmanship"
+    ],
+    "military_assets_deployed": {
+      "IND": ["Northern Command", "Rashtriya Rifles (CI ops)", "BrahMos Cruise Missiles", "Su-30MKI"],
+      "PAK": ["X Corps", "Ghauri & Ghaznavi Ballistic Missiles", "JF-17 Thunder", "Sub-conventional proxy groups"]
+    },
+    "last_incident_date": "2024-01-15",
+    "casualties_estimate": 45000,
+    "economic_impact_usd_billions": 150
+  },
+  {
+    "id": "fp_korean_peninsula_dmz",
+    "name": "Korean Peninsula DMZ",
+    "region": "East Asia",
+    "lat": 38.0,
+    "lng": 126.8,
+    "severity": 9,
+    "status": "dormant",
+    "parties_involved": ["PRK", "KOR", "USA"],
+    "background": "The Korean War (1950-1953) ended in an armistice, not a peace treaty, leaving the peninsula technically at war. The DMZ is the most heavily fortified border in the world. North Korea (PRK) has developed a significant nuclear arsenal and ICBM capabilities to ensure regime survival against perceived US hostility.",
+    "current_situation": "North Korea frequently conducts provocative missile tests (IRBMs over Japan, ICBMs) and has enshrined nuclear weapons in its constitution. South Korea is rapidly modernizing its conventional forces and discussing indigenous nuclear capabilities due to doubts about the US 'nuclear umbrella'.",
+    "escalation_triggers": [
+      "A North Korean nuclear test or long-range ICBM launch deemed an imminent threat",
+      "A preemptive strike by the US or South Korea on North Korean launch facilities",
+      "A deadly maritime skirmish along the disputed Northern Limit Line (NLL)"
+    ],
+    "de_escalation_factors": [
+      "Resumption of Six-Party Talks or direct US-PRK summits",
+      "Significant economic aid concessions in exchange for test moratoriums",
+      "Quiet intervention by China to restrain Pyongyang"
+    ],
+    "military_assets_deployed": {
+      "PRK": ["Hwasong-17 ICBMs", "Massive Conventional Artillery entrenched targeting Seoul", "Special Operations Forces"],
+      "KOR": ["Hyunmoo Missile Series", "F-35A Fighters", "K2 Black Panther Tanks"],
+      "USA": ["US Forces Korea (28,500 troops)", "THAAD Missile Defense", "Rotational Strategic Bombers"]
+    },
+    "last_incident_date": "2010-11-23",
+    "casualties_estimate": 3000000,
+    "economic_impact_usd_billions": 5000
+  },
+  {
+    "id": "fp_ukraine_russia_front",
+    "name": "Ukraine-Russia Front",
+    "region": "Eastern Europe",
+    "lat": 48.0,
+    "lng": 37.0,
+    "severity": 10,
+    "status": "active",
+    "parties_involved": ["RUS", "UKR"],
+    "background": "Following the 2014 annexation of Crimea and the instigation of a separatist war in the Donbas, Russia launched a full-scale invasion of Ukraine in February 2022. The war is Europe's largest since WWII, fundamentally altering global security, energy markets, and NATO's strategic posture.",
+    "current_situation": "The conflict has devolved into a grueling war of attrition characterized by massive artillery barrages, drone warfare, and extensive trench networks reminiscent of WWI. Ukraine relies heavily on Western military aid, while Russia has mobilized its wartime economy and seeks ammunition from rogue states.",
+    "escalation_triggers": [
+      "Russian use of a tactical nuclear weapon to break battlefield deadlocks",
+      "Direct lethal engagement between NATO forces and Russian military",
+      "A catastrophic incident at the Zaporizhzhia Nuclear Power Plant"
+    ],
+    "de_escalation_factors": [
+      "Total exhaustion of military personnel and material on one or both sides",
+      "A negotiated ceasefire brokered by major third parties (e.g., China, Turkey)",
+      "Significant political upheaval within the Russian Federation"
+    ],
+    "military_assets_deployed": {
+      "RUS": ["Iskander Ballistic Missiles", "Ka-52 Attack Helicopters", "T-90M Tanks", "Massed Artillery and Glide Bombs", "Geran-2 (Shahed) Drones"],
+      "UKR": ["HIMARS", "Patriot Air Defense", "Leopard/Abrams Tanks", "FPV Kamikaze Drones", "Storm Shadow Cruise Missiles"]
+    },
+    "last_incident_date": "2024-05-30",
+    "casualties_estimate": 450000,
+    "economic_impact_usd_billions": 1000
+  },
+  {
+    "id": "fp_israel_iran_hezbollah",
+    "name": "Israel-Iran/Hezbollah (Lebanon border)",
+    "region": "Middle East",
+    "lat": 33.2,
+    "lng": 35.5,
+    "severity": 9,
+    "status": "escalating",
+    "parties_involved": ["ISR", "IRN", "LBN"],
+    "background": "Hezbollah, an Iranian proxy, is a heavily armed non-state actor effectively controlling southern Lebanon. It fought a major war with Israel in 2006. Iran uses Hezbollah as its primary deterrent against Israeli strikes on its nuclear program.",
+    "current_situation": "Following the October 7 attacks, Hezbollah initiated near-daily rocket, anti-tank, and drone attacks into Northern Israel to draw Israeli forces away from Gaza. Tens of thousands of civilians on both sides of the Blue Line remain displaced. A full-scale war threatens to engulf the entire region.",
+    "escalation_triggers": [
+      "A mass casualty event in Israel caused by Hezbollah precision-guided munitions",
+      "A major Israeli ground incursion into southern Lebanon to push Hezbollah north of the Litani River",
+      "Direct overt military confrontation between Israel and Iran (e.g., April 2024 missile exchanges)"
+    ],
+    "de_escalation_factors": [
+      "A comprehensive ceasefire agreement in Gaza",
+      "A mediated diplomatic agreement enforcing UN Resolution 1701 (Hezbollah pullback)",
+      "Mutual deterrence recognizing mutually assured infrastructural destruction"
+    ],
+    "military_assets_deployed": {
+      "ISR": ["Northern Command", "Iron Dome/David's Sling", "F-35I Adir", "Armored Brigades (Merkava Mk4)"],
+      "IRN": ["Quds Force Advisors", "Precision Guided Missile Supply Lines via Syria"],
+      "LBN": ["Hezbollah Massive Rocket/Missile Arsenal (150k+)", "Radwan Special Forces", "Kornet ATGM teams"]
+    },
+    "last_incident_date": "2024-05-31",
+    "casualties_estimate": 2500,
+    "economic_impact_usd_billions": 15
+  },
+  {
+    "id": "fp_israel_gaza",
+    "name": "Israel-Gaza",
+    "region": "Middle East",
+    "lat": 31.5,
+    "lng": 34.4,
+    "severity": 10,
+    "status": "active",
+    "parties_involved": ["ISR", "PSE"],
+    "background": "Gaza has been under a blockade by Israel and Egypt since Hamas violently seized power in 2007. Multiple devastating wars have occurred. This culminated in the unprecedented October 7, 2023, attack by Hamas, resulting in over 1,100 Israeli deaths and the taking of hostages.",
+    "current_situation": "Israel is conducting a massive military campaign (Operation Swords of Iron) aimed at destroying Hamas's military and governing capabilities and recovering hostages. The conflict has resulted in tens of thousands of Palestinian casualties and a severe humanitarian crisis, drawing intense global scrutiny.",
+    "escalation_triggers": [
+      "Execution of remaining hostages by Hamas",
+      "The conflict triggering a wider regional war drawing in US forces directly",
+      "A complete collapse of the Palestinian Authority in the West Bank leading to a third Intifada"
+    ],
+    "de_escalation_factors": [
+      "A phased hostage-for-prisoner exchange and prolonged ceasefire",
+      "The exile or elimination of the top Hamas leadership",
+      "A viable post-war governance and reconstruction plan backed by Arab states"
+    ],
+    "military_assets_deployed": {
+      "ISR": ["Gaza Division", "IAF Heavy Bombardment", "Combat Engineering (Yahalom) for tunnel clearing"],
+      "PSE": ["Hamas Al-Qassam Brigades", "Extensive Subterranean Tunnel Network (Metro)", "Improvised Explosive Devices and RPG operations"]
+    },
+    "last_incident_date": "2024-05-31",
+    "casualties_estimate": 40000,
+    "economic_impact_usd_billions": 40
+  },
+  {
+    "id": "fp_ethiopia_eritrea_border",
+    "name": "Ethiopia-Eritrea border/Tigray",
+    "region": "East Africa",
+    "lat": 14.3,
+    "lng": 38.5,
+    "severity": 6,
+    "status": "dormant",
+    "parties_involved": ["ETH", "ERI"],
+    "background": "Ethiopia and Eritrea fought a brutal border war (1998-2000). While peace was signed in 2018, deep animosity remains, particularly between Eritrea and the Tigray People's Liberation Front (TPLF) in northern Ethiopia. Eritrea intervened heavily alongside Ethiopian federal forces against the TPLF in the deadly 2020-2022 Tigray War.",
+    "current_situation": "A fragile ceasefire (Pretoria Agreement) holds in Tigray, but Eritrean forces remain in some disputed border areas. Ethiopia's recent aggressive push to secure sovereign sea access (Somaliland port deal) has raised massive regional alarm, potentially aligning Eritrea, Egypt, and Somalia against Ethiopia.",
+    "escalation_triggers": [
+      "Ethiopia attempting to forcefully seize a Red Sea port (e.g., Assab in Eritrea)",
+      "Collapse of the Pretoria Agreement leading to a resurgence of TPLF insurgency",
+      "Direct Egyptian military intervention supporting entities hostile to Ethiopia to protect Nile water rights"
+    ],
+    "de_escalation_factors": [
+      "Successful implementation of transitional justice and disarmament in Tigray",
+      "Diplomatic resolution providing Ethiopia peaceful commercial access to the sea",
+      "Regional distractions or domestic economic crises forcing internal focus"
+    ],
+    "military_assets_deployed": {
+      "ETH": ["Ethiopian National Defense Force (ENDF)", "TB2 Bayraktar Drones", "Regional Militias (Amhara/Fano)"],
+      "ERI": ["Eritrean Defense Forces (mass conscript army)"]
+    },
+    "last_incident_date": "2022-11-02",
+    "casualties_estimate": 600000,
+    "economic_impact_usd_billions": 25
+  },
+  {
+    "id": "fp_east_china_sea_senkaku",
+    "name": "South/East China Sea (Senkaku/Diaoyu)",
+    "region": "East Asia",
+    "lat": 25.7,
+    "lng": 123.4,
+    "severity": 6,
+    "status": "frozen",
+    "parties_involved": ["JPN", "CHN"],
+    "background": "The uninhabited Senkaku (Japan) / Diaoyu (China) islands in the East China Sea are administered by Japan but claimed by China. Tensions escalated sharply after Japan nationalized three of the islands in 2012. The area is close to strategic sea lanes and potential hydrocarbon reserves.",
+    "current_situation": "China maintains a constant asymmetric pressure campaign via regular intrusions by Chinese Coast Guard vessels into the contiguous zone and territorial waters around the islands to challenge Japanese administration. Japan intercepts these with its own Coast Guard, avoiding military-to-military confrontation.",
+    "escalation_triggers": [
+      "A collision or sinking of a coast guard vessel resulting in fatalities",
+      "Chinese landing of nationalist activists or military personnel on an island",
+      "Deployment of PLAN warships or JASDF fighters resulting in a 'lock-on' incident"
+    ],
+    "de_escalation_factors": [
+      "Establishment and adherence to a reliable military hot-line",
+      "Mutual agreement for joint resource development (highly unlikely)",
+      "Strong reaffirmation by the US that Article 5 covers the islands, deterring Chinese escalation"
+    ],
+    "military_assets_deployed": {
+      "JPN": ["Japan Coast Guard Cutters", "JASDF F-15J Interceptors (Naha Base)", "Amphibious Rapid Deployment Brigade"],
+      "CHN": ["China Coast Guard (heavily armed variants)", "PLAN Eastern Theater Command presence over the horizon"]
+    },
+    "last_incident_date": "2024-05-24",
+    "casualties_estimate": 0,
+    "economic_impact_usd_billions": 2
+  },
+  {
+    "id": "fp_kaliningrad_suwalki",
+    "name": "Kaliningrad corridor (NATO-Russia)",
+    "region": "Eastern Europe",
+    "lat": 54.1,
+    "lng": 23.3,
+    "severity": 8,
+    "status": "dormant",
+    "parties_involved": ["RUS", "LTU", "POL", "USA"],
+    "background": "Kaliningrad is a heavily militarized Russian exclave sandwiched between NATO members Poland and Lithuania. It is physically separated from Belarus (a Russian ally) by the 65km 'Suwalki Gap'. NATO fears Russia could rapidly close this gap to physically cut off the Baltic states from the rest of the alliance.",
+    "current_situation": "Tensions are extremely high due to the war in Ukraine. Russia has deployed nuclear-capable Iskander missiles to Kaliningrad. Lithuania briefly restricted rail transit of sanctioned Russian goods to the exclave in 2022, prompting severe Russian threats. NATO has heavily reinforced the Baltic states.",
+    "escalation_triggers": [
+      "A total blockade of Kaliningrad transit by Lithuania/NATO",
+      "A false-flag operation or engineered migrant crisis staged in the Suwalki Gap by Belarus/Russia",
+      "A Russian preemptive military thrust to link Kaliningrad with Belarus if NATO-Russia war seems inevitable"
+    ],
+    "de_escalation_factors": [
+      "A definitive peace settlement in Ukraine lowering regional threat levels",
+      "Maintenance of the status quo regarding train transit rights",
+      "NATO's overwhelming conventional deterrence posture holding strong"
+    ],
+    "military_assets_deployed": {
+      "RUS": ["Baltic Fleet headquarters", "Iskander-M Missile Systems", "S-400 Air Defense Systems", "11th Army Corps"],
+      "LTU": ["NATO Enhanced Forward Presence Battlegroups"],
+      "POL": ["Polish Armed Forces modernization buildup", "US Army V Corps forward headquarters"]
+    },
+    "last_incident_date": "2022-07-22",
+    "casualties_estimate": 0,
+    "economic_impact_usd_billions": 5
+  },
+  {
+    "id": "fp_arctic_sovereignty",
+    "name": "Arctic sovereignty disputes",
+    "region": "Arctic",
+    "lat": 85.0,
+    "lng": 0.0,
+    "severity": 4,
+    "status": "frozen",
+    "parties_involved": ["RUS", "USA", "CAN", "DNK", "NOR"],
+    "background": "Melting sea ice is opening the Arctic to new trans-continental shipping routes (Northern Sea Route) and the exploitation of vast untapped oil, gas, and mineral reserves. Multiple nations have overlapping claims based on the extension of their continental shelves under UNCLOS.",
+    "current_situation": "Russia has aggressively remilitarized its northern coastline, re-opening Cold War bases and deploying advanced air defenses to secure the Northern Sea Route. NATO is responding with increased cold-weather exercises (e.g., Cold Response) and enhanced submarine deployments to counter Russian bastions.",
+    "escalation_triggers": [
+      "Russia physically restricting international transit through waters it claims as internal but are recognized as international straits",
+      "A collision or confrontation between rival nuclear submarines under the ice",
+      "Unilateral resource extraction in disputed UNCLOS territory"
+    ],
+    "de_escalation_factors": [
+      "Continued adherence to the jurisdiction of the Arctic Council (currently strained due to Ukraine)",
+      "Harsh environmental realities making large-scale military operations unfeasible",
+      "Mutual economic interest in maintaining a stable environment for safe shipping"
+    ],
+    "military_assets_deployed": {
+      "RUS": ["Northern Fleet Joint Strategic Command", "Massive Nuclear Icebreaker Fleet", "Borei-class SSBNs", "Arctic-optimized brigades (Nagurskoye base)"],
+      "USA": ["US Navy SSNs", "F-35s based in Alaska"],
+      "CAN": ["Canadian Rangers", "Arctic Offshore Patrol Ships"]
+    },
+    "last_incident_date": "2023-09-01",
+    "casualties_estimate": 0,
+    "economic_impact_usd_billions": 0
+  },
+  {
+    "id": "fp_strait_of_hormuz",
+    "name": "Strait of Hormuz",
+    "region": "Middle East",
+    "lat": 26.5,
+    "lng": 56.2,
+    "severity": 8,
+    "status": "escalating",
+    "parties_involved": ["IRN", "USA", "SAU"],
+    "background": "The Strait of Hormuz is the world's most critical oil chokepoint, with roughly 20% of global petroleum consumption passing through it daily. Iran frequently threatens to close the strait in response to international sanctions or military threats, an act that would cripple the global economy.",
+    "current_situation": "The area is a hotbed for \"gray zone\" warfare. Iran's Islamic Revolutionary Guard Corps Navy (IRGCN) routinely harasses commercial shipping and US Navy vessels using swarms of fast attack craft. There is a persistent \"tanker war\" involving limpet mines and the seizure of foreign-flagged vessels.",
+    "escalation_triggers": [
+      "Iran attempting to lay naval mines across the strait to effect a total blockade",
+      "A lethal confrontation resulting in the sinking of a US Navy vessel or an Iranian major combatant",
+      "An Israeli or US strike on Iran's nuclear facilities prompting immediate retaliation in the strait"
+    ],
+    "de_escalation_factors": [
+      "Resumption of a nuclear agreement alleviating economic sanctions on Iran",
+      "Presence of massive US-led multinational naval task forces ensuring freedom of navigation",
+      "Back-channel diplomacy mediated by Gulf states (Oman/Qatar)"
+    ],
+    "military_assets_deployed": {
+      "IRN": ["IRGCN Fast Attack Craft Swarms", "Fateh-class midget submarines", "Coastal Anti-Ship Cruise Missile batteries (Silkworm/Noor)"],
+      "USA": ["US 5th Fleet (Bahrain)", "Carrier Strike Groups", "P-8 Poseidon surveillance"]
+    },
+    "last_incident_date": "2024-04-13",
+    "casualties_estimate": 5,
+    "economic_impact_usd_billions": 10
+  },
+  {
+    "id": "fp_syria_multiparty",
+    "name": "Syria (multi-party)",
+    "region": "Middle East",
+    "lat": 35.0,
+    "lng": 38.0,
+    "severity": 8,
+    "status": "active",
+    "parties_involved": ["SYR", "RUS", "IRN", "TUR", "USA", "ISR"],
+    "background": "The Syrian Civil War began in 2011, transforming a domestic uprising into a complex proxy war. The Assad regime, heavily backed by Russia and Iran, has regained control of most of the country. However, northern regions remain controlled by Turkish-backed rebels and US-backed Kurdish forces (SDF).",
+    "current_situation": "Syria is a fractured state serving as an arena for major powers. Israel conducts frequent airstrikes against Iranian weapons shipments and proxy infrastructure. Turkey launches incursions against Kurdish forces it deems terrorists. US forces maintain a small presence for counter-ISIS operations, frequently facing harassment from Iranian-backed militias.",
+    "escalation_triggers": [
+      "An Israeli airstrike resulting in significant Russian or Iranian military casualties",
+      "A major Turkish ground invasion into northern Syria to dismantle the SDF",
+      "A coordinated Iranian proxy attack causing mass casualties at a US base in eastern Syria"
+    ],
+    "de_escalation_factors": [
+      "An unlikely comprehensive political settlement under UN Res 2254",
+      "Russian and US de-confliction channels successfully preventing accidental clashes",
+      "Economic collapse of the Syrian state freezing major military maneuvering"
+    ],
+    "military_assets_deployed": {
+      "RUS": ["Khmeimim Air Base", "Tartus Naval Facility", "S-400 Air Defenses"],
+      "IRN": ["Quds Force", "Hezbollah elements", "Various Shia militias (Fatemiyoun)"],
+      "USA": ["Special Operations Forces (approx 900)", "Bradley Fighting Vehicles", "Air support from regional bases"],
+      "TUR": ["Turkish Armed Forces (TAF) mechanized units in northern buffer zones"]
+    },
+    "last_incident_date": "2024-04-01",
+    "casualties_estimate": 600000,
+    "economic_impact_usd_billions": 400
+  },
+  {
+    "id": "fp_yemen_red_sea",
+    "name": "Yemen (Houthi/Red Sea)",
+    "region": "Middle East",
+    "lat": 15.0,
+    "lng": 43.0,
+    "severity": 8,
+    "status": "escalating",
+    "parties_involved": ["YEM", "USA", "GBR", "SAU", "IRN"],
+    "background": "The Yemeni civil war pitted the Iranian-aligned Houthi movement against a Saudi-led coalition backing the internationally recognized government. While the domestic civil war has seen a fragile truce, the Houthis control the capital and the strategic western coastline along the Red Sea.",
+    "current_situation": "In support of Hamas in Gaza, the Houthis have leveraged their Iranian-supplied arsenal to launch unprecedented anti-ship ballistic missile and drone attacks on commercial shipping in the Red Sea and Bab al-Mandab strait. The US and UK are conducting retaliatory airstrikes (Operation Prosperity Guardian) to degrade Houthi capabilities.",
+    "escalation_triggers": [
+      "A Houthi missile successfully sinking a major Western warship or causing massive civilian casualties on a tanker",
+      "A ground operation or crippling blockade by Western forces against Houthi ports (Hodeidah)",
+      "The Houthis targeting critical Saudi or Emirati energy infrastructure again (like the 2019 Abqaiq attack)"
+    ],
+    "de_escalation_factors": [
+      "A permanent ceasefire in the Israel-Gaza conflict",
+      "Iran deciding to actively restrain Houthi actions to avoid direct conflict with the US",
+      "A comprehensive Yemeni peace agreement solidifying Houthi political power"
+    ],
+    "military_assets_deployed": {
+      "YEM": ["Houthi Anti-Ship Ballistic Missiles (ASBMs)", "Kamikaze Unmanned Surface Vessels (USVs)", "Shahed-type drones"],
+      "USA": ["Carrier Strike Groups", "Arleigh Burke-class destroyers", "F/A-18 Super Hornets"],
+      "IRN": ["Behshad intelligence gathering ship providing targeting data"]
+    },
+    "last_incident_date": "2024-05-29",
+    "casualties_estimate": 377000,
+    "economic_impact_usd_billions": 100
+  }
+]

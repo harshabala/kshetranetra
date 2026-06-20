@@ -1,0 +1,217 @@
+[
+  {
+    "country_code":"USA","total_vessels":490,
+    "aircraft_carriers":[
+      {"name":"USS Gerald R. Ford","class":"Gerald R. Ford","displacement_tons":100000,"aircraft_capacity":75,"status":"active"},
+      {"name":"USS Nimitz","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS Dwight D. Eisenhower","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS Carl Vinson","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS Theodore Roosevelt","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS Abraham Lincoln","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS George Washington","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS John C. Stennis","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"refit"},
+      {"name":"USS Harry S. Truman","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS Ronald Reagan","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"},
+      {"name":"USS George H.W. Bush","class":"Nimitz","displacement_tons":97000,"aircraft_capacity":70,"status":"active"}
+    ],
+    "submarines":[
+      {"name":"Virginia-class SSN","class":"Virginia","type":"nuclear_attack","displacement_tons":7900},
+      {"name":"Los Angeles-class SSN","class":"Los Angeles","type":"nuclear_attack","displacement_tons":6927},
+      {"name":"Ohio-class SSBN","class":"Ohio","type":"nuclear_ballistic","displacement_tons":18750},
+      {"name":"Ohio-class SSGN","class":"Ohio","type":"nuclear_attack","displacement_tons":18750},
+      {"name":"Seawolf-class SSN","class":"Seawolf","type":"nuclear_attack","displacement_tons":9100}
+    ],
+    "destroyers":[{"name":"Arleigh Burke-class","class":"Arleigh Burke","displacement_tons":9800}],
+    "frigates":[{"name":"Constellation-class","class":"Constellation","displacement_tons":7400}],
+    "corvettes":[],
+    "amphibious":[{"name":"America-class LHA","class":"America","displacement_tons":45000},{"name":"Wasp-class LHD","class":"Wasp","displacement_tons":40650}],
+    "patrol_vessels":13,"mine_warfare":8,"auxiliaries":55,"total_displacement_tons":4900000
+  },
+  {
+    "country_code":"CHN","total_vessels":370,
+    "aircraft_carriers":[
+      {"name":"Liaoning","class":"Kuznetsov-mod","displacement_tons":67000,"aircraft_capacity":40,"status":"active"},
+      {"name":"Shandong","class":"Type 002","displacement_tons":70000,"aircraft_capacity":44,"status":"active"},
+      {"name":"Fujian","class":"Type 003","displacement_tons":80000,"aircraft_capacity":60,"status":"sea_trials"}
+    ],
+    "submarines":[
+      {"name":"Type 094A Jin-class SSBN","class":"Type 094A","type":"nuclear_ballistic","displacement_tons":11000},
+      {"name":"Type 093B Shang-class SSN","class":"Type 093B","type":"nuclear_attack","displacement_tons":7000},
+      {"name":"Type 039A/B Yuan-class SSK","class":"Type 039A","type":"conventional","displacement_tons":3600},
+      {"name":"Type 096 Tang-class SSBN","class":"Type 096","type":"nuclear_ballistic","displacement_tons":16000}
+    ],
+    "destroyers":[
+      {"name":"Type 055 Renhai-class","class":"Type 055","displacement_tons":13000},
+      {"name":"Type 052D Luyang III-class","class":"Type 052D","displacement_tons":7500}
+    ],
+    "frigates":[{"name":"Type 054A/B Jiangkai II","class":"Type 054A","displacement_tons":4050}],
+    "corvettes":[{"name":"Type 056A Jiangdao","class":"Type 056A","displacement_tons":1500}],
+    "amphibious":[{"name":"Type 075 Yushen-class LHD","class":"Type 075","displacement_tons":36000},{"name":"Type 071 Yuzhao-class LPD","class":"Type 071","displacement_tons":25000}],
+    "patrol_vessels":100,"mine_warfare":36,"auxiliaries":45,"total_displacement_tons":2100000
+  },
+  {
+    "country_code":"RUS","total_vessels":310,
+    "aircraft_carriers":[
+      {"name":"Admiral Kuznetsov","class":"Kuznetsov","displacement_tons":58500,"aircraft_capacity":30,"status":"refit"}
+    ],
+    "submarines":[
+      {"name":"Borei-A class SSBN","class":"Borei-A","type":"nuclear_ballistic","displacement_tons":24000},
+      {"name":"Yasen-M class SSGN","class":"Yasen-M","type":"nuclear_attack","displacement_tons":13800},
+      {"name":"Akula-class SSN","class":"Akula","type":"nuclear_attack","displacement_tons":12770},
+      {"name":"Kilo-class SSK","class":"Kilo","type":"conventional","displacement_tons":3076},
+      {"name":"Oscar-II class SSGN","class":"Oscar-II","type":"nuclear_attack","displacement_tons":16400}
+    ],
+    "destroyers":[{"name":"Udaloy-class","class":"Udaloy","displacement_tons":7570}],
+    "frigates":[
+      {"name":"Admiral Gorshkov-class","class":"Gorshkov","displacement_tons":5400},
+      {"name":"Admiral Grigorovich-class","class":"Grigorovich","displacement_tons":4035}
+    ],
+    "corvettes":[
+      {"name":"Karakurt-class","class":"Karakurt","displacement_tons":800},
+      {"name":"Buyan-M class","class":"Buyan-M","displacement_tons":949}
+    ],
+    "amphibious":[{"name":"Ivan Gren-class","class":"Ivan Gren","displacement_tons":6600}],
+    "patrol_vessels":45,"mine_warfare":40,"auxiliaries":38,"total_displacement_tons":1500000
+  },
+  {
+    "country_code":"IND","total_vessels":150,
+    "aircraft_carriers":[
+      {"name":"INS Vikramaditya","class":"Modified Kiev","displacement_tons":45000,"aircraft_capacity":30,"status":"active"},
+      {"name":"INS Vikrant","class":"Vikrant","displacement_tons":45000,"aircraft_capacity":30,"status":"active"}
+    ],
+    "submarines":[
+      {"name":"INS Arihant","class":"Arihant","type":"nuclear_ballistic","displacement_tons":6000},
+      {"name":"INS Arighat","class":"Arihant","type":"nuclear_ballistic","displacement_tons":6000},
+      {"name":"INS Chakra III","class":"Akula-II","type":"nuclear_attack","displacement_tons":12770},
+      {"name":"Kalvari-class SSK","class":"Scorpene","type":"conventional","displacement_tons":1775},
+      {"name":"Sindhughosh-class SSK","class":"Kilo","type":"conventional","displacement_tons":3076}
+    ],
+    "destroyers":[
+      {"name":"Visakhapatnam-class","class":"Project 15B","displacement_tons":7400},
+      {"name":"Kolkata-class","class":"Project 15A","displacement_tons":7500},
+      {"name":"Delhi-class","class":"Project 15","displacement_tons":6700}
+    ],
+    "frigates":[
+      {"name":"Nilgiri-class","class":"Project 17A","displacement_tons":6670},
+      {"name":"Shivalik-class","class":"Project 17","displacement_tons":6200},
+      {"name":"Talwar-class","class":"Project 11356","displacement_tons":4035}
+    ],
+    "corvettes":[{"name":"Kamorta-class","class":"Project 28","displacement_tons":3400}],
+    "amphibious":[{"name":"INS Jalashwa","class":"Austin","displacement_tons":16900}],
+    "patrol_vessels":30,"mine_warfare":6,"auxiliaries":22,"total_displacement_tons":650000
+  },
+  {
+    "country_code":"PAK","total_vessels":50,
+    "aircraft_carriers":[],
+    "submarines":[
+      {"name":"Agosta 90B-class SSK","class":"Agosta 90B","type":"conventional","displacement_tons":1760},
+      {"name":"Hangor-class SSK","class":"Type 039B","type":"conventional","displacement_tons":3600}
+    ],
+    "destroyers":[],
+    "frigates":[
+      {"name":"Type 054A/P-class","class":"Type 054AP","displacement_tons":4050},
+      {"name":"F-22P Zulfiquar-class","class":"F-22P","displacement_tons":2500}
+    ],
+    "corvettes":[{"name":"Azmat-class FAC(M)","class":"Azmat","displacement_tons":560}],
+    "amphibious":[],
+    "patrol_vessels":12,"mine_warfare":3,"auxiliaries":8,"total_displacement_tons":120000
+  },
+  {
+    "country_code":"ISR","total_vessels":68,
+    "aircraft_carriers":[],
+    "submarines":[
+      {"name":"Dolphin-class SSK","class":"Dolphin","type":"conventional","displacement_tons":1900},
+      {"name":"Dakar-class SSK","class":"Dolphin II","type":"conventional","displacement_tons":2400}
+    ],
+    "destroyers":[],
+    "frigates":[],
+    "corvettes":[
+      {"name":"Sa'ar 6-class","class":"Sa'ar 6","displacement_tons":1900},
+      {"name":"Sa'ar 5-class","class":"Sa'ar 5","displacement_tons":1275}
+    ],
+    "amphibious":[],
+    "patrol_vessels":45,"mine_warfare":0,"auxiliaries":4,"total_displacement_tons":55000
+  },
+  {
+    "country_code":"GBR","total_vessels":75,
+    "aircraft_carriers":[
+      {"name":"HMS Queen Elizabeth","class":"Queen Elizabeth","displacement_tons":65000,"aircraft_capacity":40,"status":"active"},
+      {"name":"HMS Prince of Wales","class":"Queen Elizabeth","displacement_tons":65000,"aircraft_capacity":40,"status":"active"}
+    ],
+    "submarines":[
+      {"name":"Vanguard-class SSBN","class":"Vanguard","type":"nuclear_ballistic","displacement_tons":15900},
+      {"name":"Astute-class SSN","class":"Astute","type":"nuclear_attack","displacement_tons":7400},
+      {"name":"Trafalgar-class SSN","class":"Trafalgar","type":"nuclear_attack","displacement_tons":5208}
+    ],
+    "destroyers":[{"name":"Type 45 Daring-class","class":"Type 45","displacement_tons":8000}],
+    "frigates":[
+      {"name":"Type 26 City-class","class":"Type 26","displacement_tons":6900},
+      {"name":"Type 23 Duke-class","class":"Type 23","displacement_tons":4900}
+    ],
+    "corvettes":[],
+    "amphibious":[{"name":"Albion-class LPD","class":"Albion","displacement_tons":19560}],
+    "patrol_vessels":18,"mine_warfare":6,"auxiliaries":12,"total_displacement_tons":520000
+  },
+  {
+    "country_code":"FRA","total_vessels":118,
+    "aircraft_carriers":[
+      {"name":"Charles de Gaulle","class":"Charles de Gaulle","displacement_tons":42500,"aircraft_capacity":40,"status":"active"}
+    ],
+    "submarines":[
+      {"name":"Triomphant-class SSBN","class":"Le Triomphant","type":"nuclear_ballistic","displacement_tons":14335},
+      {"name":"Suffren-class SSN","class":"Barracuda","type":"nuclear_attack","displacement_tons":5300},
+      {"name":"Rubis-class SSN","class":"Rubis","type":"nuclear_attack","displacement_tons":2670}
+    ],
+    "destroyers":[
+      {"name":"Horizon-class","class":"Horizon","displacement_tons":7050},
+      {"name":"Aquitaine-class (FREMM)","class":"FREMM","displacement_tons":6000}
+    ],
+    "frigates":[{"name":"La Fayette-class","class":"La Fayette","displacement_tons":3600}],
+    "corvettes":[],
+    "amphibious":[
+      {"name":"Mistral-class LHD","class":"Mistral","displacement_tons":21300}
+    ],
+    "patrol_vessels":20,"mine_warfare":10,"auxiliaries":18,"total_displacement_tons":360000
+  },
+  {
+    "country_code":"JPN","total_vessels":154,
+    "aircraft_carriers":[
+      {"name":"JS Izumo","class":"Izumo (DDH)","displacement_tons":27000,"aircraft_capacity":14,"status":"active"},
+      {"name":"JS Kaga","class":"Izumo (DDH)","displacement_tons":27000,"aircraft_capacity":14,"status":"refit"}
+    ],
+    "submarines":[
+      {"name":"Taigei-class SSK","class":"Taigei","type":"conventional","displacement_tons":3000},
+      {"name":"Soryu-class SSK","class":"Soryu","type":"conventional","displacement_tons":2950},
+      {"name":"Oyashio-class SSK","class":"Oyashio","type":"conventional","displacement_tons":2750}
+    ],
+    "destroyers":[
+      {"name":"Maya-class DDG","class":"Maya","displacement_tons":10250},
+      {"name":"Atago-class DDG","class":"Atago","displacement_tons":10000},
+      {"name":"Akizuki-class DD","class":"Akizuki","displacement_tons":6800}
+    ],
+    "frigates":[{"name":"Mogami-class FFM","class":"Mogami","displacement_tons":5500}],
+    "corvettes":[],
+    "amphibious":[{"name":"Osumi-class LST","class":"Osumi","displacement_tons":14000}],
+    "patrol_vessels":6,"mine_warfare":21,"auxiliaries":16,"total_displacement_tons":580000
+  },
+  {
+    "country_code":"KOR","total_vessels":166,
+    "aircraft_carriers":[],
+    "submarines":[
+      {"name":"Dosan Ahn Changho-class SSK","class":"KSS-III Batch I","type":"conventional","displacement_tons":3700},
+      {"name":"Son Won-il-class SSK","class":"KSS-II (Type 214)","type":"conventional","displacement_tons":1800},
+      {"name":"Jang Bogo-class SSK","class":"KSS-I (Type 209)","type":"conventional","displacement_tons":1285}
+    ],
+    "destroyers":[
+      {"name":"Sejong the Great-class DDG","class":"KDX-III","displacement_tons":11000},
+      {"name":"Chungmugong Yi Sun-sin-class DDH","class":"KDX-II","displacement_tons":5500}
+    ],
+    "frigates":[
+      {"name":"Daegu-class FFX Batch II","class":"FFX-II","displacement_tons":3500},
+      {"name":"Incheon-class FFX Batch I","class":"FFX-I","displacement_tons":2300}
+    ],
+    "corvettes":[{"name":"Pohang-class","class":"Pohang","displacement_tons":1220}],
+    "amphibious":[{"name":"Dokdo-class LPH","class":"Dokdo","displacement_tons":18800}],
+    "patrol_vessels":60,"mine_warfare":10,"auxiliaries":15,"total_displacement_tons":350000
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "DF-ZF (WU-14)",
+    "country": "CHN",
+    "type": "HGV (Hypersonic Glide Vehicle)",
+    "speed_mach": 10,
+    "range_km": 2500,
+    "deployment_status": "Operational",
+    "platform": "DF-17",
+    "key_capabilities": ["High maneuverability", "Evasion of THAAD/Aegis"]
+  },
+  {
+    "name": "Avangard",
+    "country": "RUS",
+    "type": "HGV",
+    "speed_mach": 27,
+    "range_km": 6000,
+    "deployment_status": "Operational",
+    "platform": "RS-28 Sarmat / UR-100N UTTH",
+    "key_capabilities": ["Intercontinental reach", "Plasma-layer stealth"]
+  },
+  {
+    "name": "Dark Eagle (LRHW)",
+    "country": "USA",
+    "type": "Boost-Glide",
+    "speed_mach": 5,
+    "range_km": 2775,
+    "deployment_status": "Testing / Early Deployment",
+    "platform": "Mobile Ground Launcher",
+    "key_capabilities": ["Precision strike", "Rapid response"]
+  },
+  {
+    "name": "Tsirkon (3M22 Zircon)",
+    "country": "RUS",
+    "type": "HCM (Hypersonic Cruise Missile)",
+    "speed_mach": 9,
+    "range_km": 1000,
+    "deployment_status": "Operational",
+    "platform": "Admiral Gorshkov frigate / Yasen-class sub",
+    "key_capabilities": ["Anti-ship focus", "Scramjet propulsion"]
+  },
+  {
+    "name": "HACM (Hypersonic Attack Cruise Missile)",
+    "country": "USA",
+    "type": "HCM",
+    "speed_mach": 5,
+    "range_km": 1000,
+    "deployment_status": "Development",
+    "platform": "F-15EX / B-52H",
+    "key_capabilities": ["Air-launched", "Compact scramjet"]
+  }
+]

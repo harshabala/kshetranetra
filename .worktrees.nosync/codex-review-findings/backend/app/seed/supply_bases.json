@@ -1,0 +1,55 @@
+[
+  {
+    "id": "guam-andersen",
+    "name": "Andersen Air Force Base",
+    "location": "Guam",
+    "coordinates": [13.58, 144.92],
+    "type": "Forward Operating Base",
+    "stockpiles": {
+      "fuel_jp8": { "quantity": 66, "unit": "million gallons" },
+      "munitions_precision": { "quantity": 5000, "unit": "tons" },
+      "spare_parts_aviation": "high"
+    },
+    "surge_capacity": 0.9,
+    "last_replenishment": "2024-04-12"
+  },
+  {
+    "id": "okinawa-kadena",
+    "name": "Kadena Air Base",
+    "location": "Japan",
+    "coordinates": [26.35, 127.76],
+    "type": "Logistics Hub",
+    "stockpiles": {
+      "fuel_jp8": { "quantity": 40, "unit": "million gallons" },
+      "munitions_precision": { "quantity": 3000, "unit": "tons" }
+    },
+    "surge_capacity": 0.75,
+    "last_replenishment": "2024-05-01"
+  },
+  {
+    "id": "djibouti-lemonnier",
+    "name": "Camp Lemonnier",
+    "location": "Djibouti",
+    "coordinates": [11.55, 43.15],
+    "type": "Expeditionary Base",
+    "stockpiles": {
+      "water_potable": { "quantity": 5, "unit": "million liters" },
+      "medical_supplies": "high"
+    },
+    "surge_capacity": 0.6,
+    "last_replenishment": "2024-05-15"
+  },
+  {
+    "id": "germany-ramstein",
+    "name": "Ramstein Air Base",
+    "location": "Germany",
+    "coordinates": [49.43, 7.6],
+    "type": "Major Logistics Hub",
+    "stockpiles": {
+      "fuel_jp8": { "quantity": 100, "unit": "million gallons" },
+      "evac_beds": 500
+    },
+    "surge_capacity": 0.95,
+    "last_replenishment": "2024-05-18"
+  }
+]

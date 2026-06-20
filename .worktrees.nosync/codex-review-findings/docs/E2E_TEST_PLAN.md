@@ -1,0 +1,67 @@
+# KshetraNetra Playwright E2E Test Plan
+
+This document outlines the core user journeys that should be covered by Playwright end-to-end tests to ensure no regressions occur across the full stack.
+
+## 1. Authentication & Onboarding
+*   **Spec 1: First-time boot flow:** 
+    *   Load landing page without localStorage.
+    *   Assert the onboarding glitch overlay renders.
+    *   Click through the 4-step wizard.
+    *   Assert the overlay dismisses and `hasSeenOnboarding: true` is stored.
+*   **Spec 2: Reset Onboarding:**
+    *   Navigate to `/settings`.
+    *   Click "Reset Onboarding".
+    *   Assert local storage is cleared and page reloads to show the overlay again.
+
+## 2. Scenario Lifecycle (CRUD)
+*   **Spec 3: Create from Global Action:** 
+    *   Open `CommandPalette` (Ctrl+K).
+    *   Type "New Scenario" and press Enter.
+    *   Fill out the quick-create form (Title, Region, Belligerents).
+    *   Assert redirect to `/scenario/[uuid]`.
+*   **Spec 4: Delete Scenario:**
+    *   Navigate to Scenario Library.
+    *   Click trash icon on a scenario card.
+    *   Confirm modal.
+    *   Assert the card is removed from the DOM and a toast success message is shown.
+
+## 3. Simulation & Playback
+*   **Spec 5: Run Engine and Scrub Timeline:**
+    *   Open an existing scenario.
+    *   Set Operator Tempo to "Aggressive".
+    *   Click "Start Simulation".
+    *   Wait for the "Simulation Completed" overlay.
+    *   Click and drag the timeline scrubber.
+    *   Assert that the `EventFeed` and `TacticalMap` markers update to match the scrubber timestamp.
+
+## 4. Tactical Map & Collaborative Tools
+*   **Spec 6: Add Map Annotation:**
+    *   Open a scenario workspace.
+    *   Click the "Add Pin" tool.
+    *   Click coordinates on the Leaflet map.
+    *   Fill out the modal (Title: "Enemy SAM site", Type: "Hostile").
+    *   Assert the marker renders with a red hostile icon.
+*   **Spec 7: Draw Polygon:**
+    *   Click "Draw" mode toolbar.
+    *   Select Polygon.
+    *   Click 3 points on the map.
+    *   Assert the polygon layer is filled with the selected color and saved to the backend.
+
+## 5. Analytics & Comparison
+*   **Spec 8: Render Global Analytics:**
+    *   Navigate to `/analytics`.
+    *   Assert the presence of the Recharts components (Event Distribution Bar Chart, Status Donut).
+*   **Spec 9: Side-by-Side Comparison:**
+    *   Navigate to `/library`.
+    *   Select two checkboxes on different runs.
+    *   Click "Compare Selected".
+    *   Assert redirect to `/compare?run_a=...&run_b=...`.
+    *   Assert the two-column diff layout renders correctly.
+
+## 6. Arsenal Database
+*   **Spec 10: Browse Inventory details:**
+    *   Navigate to `/inventory`.
+    *   Select "Turkey" from the sidebar.
+    *   Click the "Air Force" tab.
+    *   Expand the "Bayraktar TB2" card.
+    *   Assert specs (range, payload) are visible.

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "cia",
+    "name": "Central Intelligence Agency",
+    "country": "USA",
+    "type": "Foreign Intelligence",
+    "key_focus": ["Global HUMINT", "Covert Action", "Strategic Analysis"],
+    "cooperation_level": "very_high",
+    "notable_subunits": ["Directorate of Operations", "Directorate of Analysis"]
+  },
+  {
+    "id": "mi6",
+    "name": "Secret Intelligence Service",
+    "country": "GBR",
+    "type": "Foreign Intelligence",
+    "key_focus": ["Global HUMINT", "SIGINT Partnership (GCHQ)", "Diplomatic Liaison"],
+    "cooperation_level": "critical",
+    "notable_subunits": ["Operations", "Science & Technology"]
+  },
+  {
+    "id": "gru",
+    "name": "Main Intelligence Directorate",
+    "country": "RUS",
+    "type": "Military Intelligence",
+    "key_focus": ["Kinetic Sabotage", "Electronic Warfare", "Proxy Management"],
+    "cooperation_level": "none",
+    "notable_subunits": ["Special Services", "SVR Interface"]
+  },
+  {
+    "id": "mss",
+    "name": "Ministry of State Security",
+    "country": "CHN",
+    "type": "State Security",
+    "key_focus": ["Economic Espionage", "Social Stability", "Diaspora Monitoring"],
+    "cooperation_level": "very_low",
+    "notable_subunits": ["Bureaus 1-18"]
+  },
+  {
+    "id": "mossad",
+    "name": "The Institute for Intelligence and Special Operations",
+    "country": "ISR",
+    "type": "Special Operations",
+    "key_focus": ["Targeted Neutralization", "Regional HUMINT", "Arms Linkage"],
+    "cooperation_level": "high_transactional",
+    "notable_subunits": ["Caesarea", "Keshet"]
+  },
+  {
+    "id": "raw",
+    "name": "Research and Analysis Wing",
+    "country": "IND",
+    "type": "Foreign Intelligence",
+    "key_focus": ["Regional Counter-Terrorism", "Neighborhood Monitoring", "Strategic Assets"],
+    "cooperation_level": "medium",
+    "notable_subunits": ["Technical Division", "Special Operations"]
+  }
+]

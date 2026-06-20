@@ -1,0 +1,218 @@
+[
+  {
+    "country_code": "IND",
+    "doctrine_name": "Cold Start (Pro-Active Strategy)",
+    "description": "The Indian Armed Forces' 'Cold Start' doctrine is intended to allow India's conventional forces to perform holding attacks in order to prevent a nuclear retaliation from Pakistan in case of a conflict. It involves rapid deployment of integrated battle groups (IBGs) rather than relying on massive, slow-moving strike corps.",
+    "key_principles": [
+      "Rapid mobilization within 48 to 72 hours",
+      "Limited, shallow thrusts into enemy territory rather than deep penetration",
+      "Integration of offensive air support with advancing ground columns",
+      "Prevention of the conflict reaching the enemy's nuclear threshold",
+      "Formation of division-sized Integrated Battle Groups (IBGs) for agility"
+    ],
+    "force_structure": "Transitioning from traditional strike corps to self-contained, highly mobile Integrated Battle Groups combining infantry, armor, artillery, and organic air defense.",
+    "combat_philosophy": "Pre-emption and swift, decisive early gains that can be used as bargaining chips in post-conflict negotiations before international pressure forces a ceasefire.",
+    "notable_operations": [
+      {
+        "name": "Operation Parakram (Pre-doctrine context)",
+        "year": "2001-2002",
+        "outcome": "Exposed the sluggishness of Indian mobilization, directly leading to the conceptualization of Cold Start."
+      },
+      {
+        "name": "Exercise Sudarshan Shakti",
+        "year": "2011",
+        "outcome": "Validated concepts of network-centric warfare and rapid deployment under simulated NBC (nuclear, biological, chemical) conditions."
+      }
+    ],
+    "strengths": [
+      "Significant numerical superiority in conventional forces",
+      "High tempo of operations confounds enemy decision cycles",
+      "Reduced vulnerability to preemptive strikes due to dispersed staging areas"
+    ],
+    "weaknesses": [
+      "Logistical challenges in simultaneously fueling and re-arming advanced forward elements",
+      "Potential for miscalculation regarding the adversary's nuclear threshold",
+      "Incomplete modernization of certain mechanized infantry and self-propelled artillery units"
+    ]
+  },
+  {
+    "country_code": "CHN",
+    "doctrine_name": "Active Defense (Informationized Local War)",
+    "description": "The strategic concept of the People's Liberation Army (PLA) fundamentally emphasizes defense, but permits preemptive offensive tactical actions if an enemy attack is perceived as imminent. It focuses heavily on 'informationized' conditions, emphasizing cyber, space, and electronic warfare to paralyze the enemy before kinetic engagement.",
+    "key_principles": [
+      "Strategic defense, tactical offense (striking only after being struck, but defining 'struck' broadly to include strategic encirclement or cyber infrastructure attacks)",
+      "System-of-systems destruction warfare (targeting the enemy's C4ISR networks)",
+      "Integrated joint operations across all domains (land, sea, air, space, cyber)",
+      "Deep strikes targeting enemy rear logistics, command nodes, and political centers",
+      "Civil-Military Fusion leveraging civilian infrastructure for rapid mobilization"
+    ],
+    "force_structure": "Theater Commands replacing old Military Regions. Heavy reliance on the PLA Rocket Force (PLARF) for initial non-contact strikes, supported by highly mobile combined-arms brigades.",
+    "combat_philosophy": "Winning modern wars by blinding and deafening the adversary's electronic and informational networks, followed by rapid, localized kinetic superiority to achieve political objectives swiftly.",
+    "notable_operations": [
+      {
+        "name": "Sino-Vietnamese War (Historical context)",
+        "year": "1979",
+        "outcome": "Highlighting deficiencies in coordinated combined arms, driving decades of PLA modernization."
+      },
+      {
+        "name": "Taiwan Strait Crisis military exercises",
+        "year": "1995-1996",
+        "outcome": "Demonstrated the utility of missile coercion but revealed weaknesses against US carrier battle groups, spurring A2/AD development."
+      }
+    ],
+    "strengths": [
+      "Massive industrial base and rapid procurement cycles",
+      "World-class electronic warfare (EW) and cyber capabilities",
+      "Massive inventory of precision tactical and strategic ballistic/cruise missiles"
+    ],
+    "weaknesses": [
+      "Lack of recent combat experience compared to major peers",
+      "Highly centralized command and rigid political commissar structures could stifle low-level initiative",
+      "Logistical reliance on vulnerable rail and road networks in peripheral regions like Tibet/Xinjiang"
+    ]
+  },
+  {
+    "country_code": "PAK",
+    "doctrine_name": "Riposte (New Concept of War Fighting - NCWF)",
+    "description": "Pakistan's military doctrine is primarily designed to counter India's conventional superiority, specifically the threat posed by India's Cold Start doctrine. It relies on a strategy of 'offensive-defense' or 'Riposte', attempting to seize early initiative by launching preemptive counter-offensives to capture key Indian territory.",
+    "key_principles": [
+      "Offensive-defense: stopping an Indian offensive and immediately launching a counter-thrust",
+      "Relying on strategic depth theoretically (though lacking in practice geographically)",
+      "Integration of Tactical Nuclear Weapons (TNWs), like the Nasr system, to deter Indian conventional breakthroughs",
+      "Sub-conventional warfare: heavy use of proxy forces and asymmetrical tactics to bleed the adversary",
+      "Maintaining an ambiguous nuclear threshold to complicate enemy planning"
+    ],
+    "force_structure": "Heavy mechanization of army reserves, with specialized strike corps held back for the counter-offensive. Focus on short-range ballistic missile integration at the corps level.",
+    "combat_philosophy": "Deny India a decisive victory in a short conventional war and offset conventional asymmetry through the threat of early escalation to the nuclear level.",
+    "notable_operations": [
+      {
+        "name": "Indo-Pakistani War of 1965",
+        "year": "1965",
+        "outcome": "Early application of preemptive armored thrusts (e.g., Operation Grand Slam) which achieved initial surprise but failed to maintain momentum."
+      },
+      {
+        "name": "Kargil War",
+        "year": "1999",
+        "outcome": "Demonstrated the limits of attempting sub-conventional territorial grabs under the nuclear umbrella."
+      }
+    ],
+    "strengths": [
+      "Highly professional officer corps with extensive experience in counter-insurgency",
+      "Robust low-yield tactical nuclear capability providing a strong deterrent shield",
+      "Effective use of terrain and internal defense lines along the eastern border"
+    ],
+    "weaknesses": [
+      "Severe economic constraints limiting sustained conventional operations",
+      "Significant conventional numerical inferiority against primary adversary",
+      "Geographic vulnerability (lack of east-west strategic depth)"
+    ]
+  },
+  {
+    "country_code": "USA",
+    "doctrine_name": "Multi-Domain Operations (AirLand Battle 2.0)",
+    "description": "The evolution of the Cold War-era AirLand Battle, Multi-Domain Operations (MDO) envisions the seamless integration of combat power across land, sea, air, space, and cyberspace. The US Army's goal is to penetrate and dis-integrate adversary anti-access and area denial (A2/AD) systems and exploit the resulting freedom of maneuver.",
+    "key_principles": [
+      "Convergence of effects across all domains continuously and simultaneously",
+      "Defeating enemy A2/AD complexes by neutralizing long-range fires and air defenses",
+      "Mission command enabling decentralized execution based on commander's intent",
+      "Cross-domain synergy where land forces might neutralize sea threats (e.g., using ground-based anti-ship missiles), or space assets enable land fires",
+      "Agile and dispersed logistics to support operations in contested environments"
+    ],
+    "force_structure": "Transformation into Multi-Domain Task Forces (MDTFs) equipped with long-range precision fires, electronic warfare, and cyber capabilities. Brigade Combat Teams remain the core maneuver element.",
+    "combat_philosophy": "Achieve overmatch through technological superiority, real-time intelligence superiority, and the ability to strike enemy vulnerabilities precisely from stand-off ranges before closing in for decisive maneuver.",
+    "notable_operations": [
+      {
+        "name": "Operation Desert Storm",
+        "year": "1991",
+        "outcome": "Historic validation of the original AirLand battle concept, decisively defeating a large mechanized force through integrated air-ground operations."
+      },
+      {
+        "name": "Operation Iraqi Freedom",
+        "year": "2003",
+        "outcome": "Demonstrated unprecedented operational tempo and 'shock and awe', though followed by challenges in post-conflict stabilization."
+      }
+    ],
+    "strengths": [
+      "Unmatched global C4ISR architectures and space-based assets",
+      "Expeditionary logistics allowing global power projection capability",
+      "Vast combat experience and highly trained, professional volunteer force"
+    ],
+    "weaknesses": [
+      "Heavy reliance on vulnerable satellite communications and GPS",
+      "High political sensitivity to casualties",
+      "Logistical tail is huge and potentially vulnerable to peer adversaries"
+    ]
+  },
+  {
+    "country_code": "RUS",
+    "doctrine_name": "Deep Operations and Active Defense",
+    "description": "Russian doctrine modernizes the Soviet concept of 'Deep Battle'. It focuses on simultaneously engaging the enemy throughout the depth of the battlefield. It heavily features the concept of 'Active Defense', which preempts an adversary's attacks through both non-military and military means, leveraging massed fires.",
+    "key_principles": [
+      "Absolute primacy of artillery and long-range fires; maneuver forces exist primarily to fix the enemy for destruction by fires",
+      "Simultaneous deep strikes against enemy C2, logistics, and reserves using Iskander missiles and aviation",
+      "Heavy use of Electronic Warfare (EW) to isolate tactical units and disrupt GPS and communications",
+      "Utilization of 'hybrid warfare' or the Gerasimov Doctrine, seamlessly blending covert, proxy, and conventional actions",
+      "Echelonment of forces to maintain continuous pressure and exploit breakthroughs"
+    ],
+    "force_structure": "Organization around Battalion Tactical Groups (BTGs) (though being reassessed post-Ukraine) combined with massive artillery brigades. Integration of heavy armor with formidable layered organic air defenses.",
+    "combat_philosophy": "Overwhelm the adversary through sheer volume of firepower, rapid exploitation of weak points, and paralyzing the enemy's command structures through EW and deep kinetic strikes.",
+    "notable_operations": [
+      {
+        "name": "Russo-Georgian War",
+        "year": "2008",
+        "outcome": "Achieved strategic goals but revealed significant C2 and equipment deficiencies, triggering the 'New Look' military reforms."
+      },
+      {
+        "name": "Invasion of Ukraine",
+        "year": "2022-present",
+        "outcome": "Highlighted severe logistical, command, and structural flaws in initial BTG usage, leading to a reversion to attrition-based massive artillery warfare."
+      }
+    ],
+    "strengths": [
+      "Massive stockpiles of artillery, MLRS, and armored vehicles",
+      "Advanced and deeply integrated Electronic Warfare capabilities",
+      "Tolerance for high casualties and attrition-based strategies"
+    ],
+    "weaknesses": [
+      "Rigid, top-down command structure hindering tactical flexibility",
+      "Chronic logistical shortcomings, especially beyond rail networks",
+      "Struggles with achieving or maintaining air superiority in contested environments"
+    ]
+  },
+  {
+    "country_code": "ISR",
+    "doctrine_name": "Dahiya Doctrine (Disproportionate Force)",
+    "description": "Originating from the 2006 Lebanon War, Israel's modern offensive doctrine involves the application of disproportionate force against adversarial infrastructure (both military and dual-use) in areas harboring militants. It is designed to deter hybrid and asymmetric threats by making the cost of conflict unbearable for the enemy.",
+    "key_principles": [
+      "Disproportionate response to deter future attacks",
+      "Targeting civilian infrastructure if used by adversaries for military purposes",
+      "Rapid mobilization of reserves to support swift, decisive operations",
+      "Heavy reliance on precision airpower and intelligence superiority",
+      "Fighting on enemy territory whenever possible"
+    ],
+    "force_structure": "Small standing army reliant on rapid, mass mobilization of reserves. Highly integrated combined arms with heavy emphasis on armored bulldozers, active protection systems (Trophy), and elite specialized infantry.",
+    "combat_philosophy": "Israel lacks strategic depth and cannot fight protracted wars of attrition. Conflicts must be won quickly and decisively, deterring future wars by inflicting massive, asymmetric damage on enemy capabilities.",
+    "notable_operations": [
+      {
+        "name": "Second Lebanon War",
+        "year": "2006",
+        "outcome": "The genesis of the term 'Dahiya doctrine' due to the heavy bombardment of the Dahiya district in Beirut. Achieved deterrence but demonstrated difficulty against entrenched asymmetric forces."
+      },
+      {
+        "name": "Operation Protective Edge",
+        "year": "2014",
+        "outcome": "Intensive combined operations in dense urban terrain against tunnel networks, heavily utilizing the Iron Dome and close air support."
+      }
+    ],
+    "strengths": [
+      "Exceptional intelligence gathering (Unit 8200) and integration with kinetic strikes",
+      "Technologically advanced force, leading in UAVs, loitering munitions, and active protection",
+      "Highly motivated and experienced conscript and reserve forces"
+    ],
+    "weaknesses": [
+      "Extreme sensitivity to military casualties and hostage situations",
+      "Economy is highly vulnerable during prolonged general mobilizations",
+      "Lack of geographic strategic depth makes the homeland vulnerable to rocket barrages"
+    ]
+  }
+]

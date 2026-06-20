@@ -1,0 +1,89 @@
+'use client';
+
+import React from 'react';
+import PageWrapper from '@/components/PageWrapper';
+import { useApiData } from '@/hooks/useApiData';
+
+interface Infrastructure {
+  name: string;
+  type: string;
+  region: string;
+  status: string;
+  criticality: string;
+  security_level: string;
+  operators: string[];
+  notes: string;
+}
+
+export default function InfrastructurePage() {
+  const { data: infrastructure, loading, error } = useApiData<Infrastructure[]>('/api/infrastructure', []);
+
+  return (
+    <PageWrapper title="GLOBAL CRITICAL INFRASTRUCTURE" subtitle="PIPELINES // SUBSEA CABLES // POWER GRIDS // TACTICAL VULNERABILITIES">
+      <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
+        {loading && <div className="text-[#ffbf00] animate-pulse font-mono py-2 uppercase text-[10px]">MAPPING_CRITICAL_NODES...</div>}
+        {error && <div className="text-red-500 font-mono py-2 uppercase text-[10px]">INFRA_UPLINK_FAILURE: {error}</div>}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {(infrastructure || []).map((item, i) => (
+            <div key={i} className="hud-panel p-6 space-y-4 border border-white/10 hover:border-[#ffbf00]/30 transition-all group">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="text-lg font-black text-white italic tracking-tighter uppercase group-hover:text-[#ffbf00] transition-colors">
+                    {item.name}
+                  </h3>
+                  <div className="text-[10px] text-white/40 font-mono uppercase">
+                    {item.region} // {item.type}
+                  </div>
+                </div>
+                <span className={`px-2 py-0.5 border text-[9px] font-black uppercase tracking-widest ${
+                  item.status === 'Operational' ? 'border-[#00ff41]/30 text-[#00ff41]' : 'border-red-500/30 text-red-500'
+                }`}>
+                  {item.status}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 py-3 border-y border-white/5">
+                 <div>
+                    <div className="text-[8px] text-white/30 uppercase font-black mb-1">Criticality</div>
+                    <div className="text-[10px] font-black text-white uppercase">{item.criticality}</div>
+                 </div>
+                 <div>
+                    <div className="text-[8px] text-white/30 uppercase font-black mb-1">Security Level</div>
+                    <div className="text-[10px] font-black text-[#ffbf00] uppercase">{item.security_level}</div>
+                 </div>
+              </div>
+
+              <p className="text-[10px] text-white/60 leading-relaxed italic">
+                {item.notes}
+              </p>
+
+              <div className="space-y-1">
+                 <div className="text-[8px] text-white/30 uppercase font-black mb-1">Operators</div>
+                 <div className="flex flex-wrap gap-2">
+                    {item.operators.map((op, oi) => (
+                      <span key={oi} className="px-2 py-0.5 bg-white/5 border border-white/10 text-[8px] text-white/40 uppercase font-mono">
+                        {op}
+                      </span>
+                    ))}
+                 </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-[#ffbf00]/5 border border-[#ffbf00]/20 p-6 rounded-lg flex gap-6 items-center">
+            <div className="w-12 h-12 border border-[#ffbf00]/20 flex items-center justify-center shrink-0">
+               <div className="w-8 h-8 border border-[#ffbf00]/40 rotate-45 animate-spin [animation-duration:5s]" />
+            </div>
+            <div>
+              <h4 className="text-[10px] font-black text-[#ffbf00] uppercase tracking-[0.2em] mb-1">Infrastructure Attrition Analysis</h4>
+              <p className="text-[10px] text-[#ffbf00]/70 leading-relaxed italic">
+                Strategic infrastructure serves as the central nervous system of global commerce and energy. In peer conflict, these nodes are primary targets for hybrid warfare, aimed at inducing economic paralysis and social unrest without necessarily crossing the threshold of large-scale kinetic combat. Protection and redundancy of subsea data links and energy corridors are paramount for national survival.
+              </p>
+            </div>
+        </div>
+      </div>
+    </PageWrapper>
+  );
+}

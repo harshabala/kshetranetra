@@ -1,0 +1,80 @@
+[
+  {
+    "scenario_id": "PRESET-01",
+    "title": "Taiwan Strait Blockade Simulation",
+    "days": [
+      {
+        "day": 1,
+        "narrative": "At 0400 hours, PLAN assets established a quarantine perimeter 50nm off the coast of Kaohsiung. Two commercial cargo vessels were boarded and forced to divert. PLAAF J-16 flights repeatedly breached the ADIZ, forcing ROCAF interceptors to scramble. Global markets open sharply lower."
+      },
+      {
+        "day": 2,
+        "narrative": "A kinetic exchange occurred near the median line when a ROC Coast Guard vessel was fired upon by a PLAN frigate. Electronic warfare (EW) jamming has severely degraded GPS and civilian communication networks across Taipei. US 7th Fleet has sortied from Yokosuka."
+      },
+      {
+        "day": 3,
+        "narrative": "Cyberattacks have crippled Taiwan's energy grid, causing rolling blackouts. A US carrier strike group has arrived in the Philippine Sea, issuing a strategic warning. PLAN submarines have laid smart mines near major shipping lanes to deter intervention."
+      },
+      {
+        "day": 4,
+        "narrative": "A miscalculation occurs; a PLAAF H-6 bomber gets too close to a US destroyer and is locked-on by Aegis radar. The bomber retreats. International diplomatic backchannels initiate emergency de-escalation talks in Geneva."
+      },
+      {
+        "day": 5,
+        "narrative": "A temporary ceasefire is declared. The PLAN maintains the blockade ring but allows humanitarian maritime corridors. Both sides claim a strategic victory while the geopolitical standoff shifts to a protracted UN debate."
+      }
+    ]
+  },
+  {
+    "scenario_id": "PRESET-05",
+    "title": "Baltic States Hybrid Incursion",
+    "days": [
+      {
+        "day": 1,
+        "narrative": "Unmarked paramilitary units ('little green men') cross the border into Narva, Estonia, seizing local municipal buildings. Simultaneous DDoS attacks target Estonian banking and government portals. NATO triggers emergency article 4 consultations."
+      },
+      {
+        "day": 2,
+        "narrative": "Russian Western Military District (WMD) begins 'snap exercises' near the border, massing mechanized infantry and Iskander missile batteries. NATO's Enhanced Forward Presence (eFP) battlegroups deploy to defensive positions."
+      },
+      {
+        "day": 3,
+        "narrative": "Paramilitaries attempt to seize a regional power station but are repelled by the Estonian Defense League. Cyber attacks expand to Latvia and Lithuania. NATO air policing intercepts multiple Russian Su-27s over the Baltic Sea."
+      },
+      {
+        "day": 4,
+        "narrative": "Russian state media claims ethnic Russian minorities are being persecuted in the Baltics, setting the stage for a formal 'peacekeeping' intervention. The US announces deployment of the 82nd Airborne to Poland."
+      },
+      {
+        "day": 5,
+        "narrative": "Under threat of overwhelming NATO conventional response and crippling new sanctions, the paramilitaries begin to withdraw. The cyber attacks subside. The border remains tense, with NATO significantly reinforcing its eastern flank permanently."
+      }
+    ]
+  },
+  {
+    "scenario_id": "PRESET-10",
+    "title": "Israel-Lebanon Border Conflict",
+    "days": [
+      {
+        "day": 1,
+        "narrative": "Following a targeted assassination in Beirut, Hezbollah launches a barrage of over 200 rockets into Northern Israel. The Iron Dome intercepts 85%, but several impacts occur in civilian areas. The IDF responds with heavy artillery fire and airstrikes on launch sites."
+      },
+      {
+        "day": 2,
+        "narrative": "The conflict escalates as Hezbollah utilizes precision-guided munitions (PGMs) targeting IDF command centers and critical infrastructure. The IAF begins a comprehensive bombing campaign against Hezbollah strongholds and supply routes in the Bekaa Valley."
+      },
+      {
+        "day": 3,
+        "narrative": "The IDF mobilizes two armored divisions to the northern border. Cyber warfare knocks out telecommunications in southern Lebanon. International airlines suspend flights to Ben Gurion and Beirut airports."
+      },
+      {
+        "day": 4,
+        "narrative": "Special forces units from both sides engage in cross-border raids. The geopolitical situation teeters as Iranian officials threaten broader regional involvement if the IDF launches a ground invasion."
+      },
+      {
+        "day": 5,
+        "narrative": "Heavy international pressure from the US and France forces a UN-brokered ceasefire. Both sides agree to return to pre-conflict lines, though tensions remain high and sporadic exchanges of fire continue."
+      }
+    ]
+  }
+]

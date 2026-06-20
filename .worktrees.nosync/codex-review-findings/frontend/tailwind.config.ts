@@ -1,0 +1,31 @@
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: ["./src/**/*.{js,ts,jsx,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        kn: {
+          bg: "rgb(var(--kn-bg-rgb) / <alpha-value>)",
+          "bg-deep": "rgb(var(--kn-bg-deep-rgb) / <alpha-value>)",
+          surface: "var(--kn-surface)",
+          "surface-strong": "var(--kn-surface-strong)",
+          card: "var(--kn-card)",
+          friendly: "rgb(var(--kn-friendly-rgb) / <alpha-value>)",
+          info: "rgb(var(--kn-info-rgb) / <alpha-value>)",
+          warning: "rgb(var(--kn-warning-rgb) / <alpha-value>)",
+          hostile: "rgb(var(--kn-hostile-rgb) / <alpha-value>)",
+          highlight: "rgb(var(--kn-highlight-rgb) / <alpha-value>)",
+          neutral: "rgb(var(--kn-neutral-rgb) / <alpha-value>)",
+        },
+      },
+      fontFamily: {
+        mono: ["Space Mono", "JetBrains Mono", "SF Mono", "monospace"],
+        sans: ["Orbitron", "Inter", "system-ui", "sans-serif"],
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;

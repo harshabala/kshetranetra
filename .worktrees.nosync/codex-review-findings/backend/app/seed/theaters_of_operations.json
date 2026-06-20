@@ -1,0 +1,160 @@
+[
+  {
+    "id": "theater_indo_pacific",
+    "name": "Indo-Pacific Theater",
+    "primary_flashpoints": [
+      "Taiwan Strait",
+      "South China Sea",
+      "East China Sea (Senkaku Islands)",
+      "Korean Peninsula"
+    ],
+    "strategic_importance": "The center of gravity for global trade, hosting over 60% of global maritime commerce. It is the primary arena for the great power competition between the United States and China.",
+    "key_chokepoints": [
+      {
+        "name": "Strait of Malacca",
+        "importance": "The primary conduit for energy supplies (oil/LNG) traveling from the Middle East to China, Japan, and South Korea. Highly vulnerable to naval blockade."
+      },
+      {
+        "name": "First Island Chain",
+        "importance": "The string of archipelagos (Japan, Taiwan, Philippines) that the US utilizes to hem in the Chinese Navy, and which China seeks to break through for open ocean access."
+      },
+      {
+        "name": "Bashi Channel",
+        "importance": "Critical deep-water passage between Taiwan and the Philippines, essential for submarine transit and securing the southern flank of a Taiwan invasion."
+      }
+    ],
+    "dominant_terrain": "Vast stretches of open ocean (blue water), deeply contested littorals, artificial island fortresses (Spratlys), and heavily fortified mountainous islands (Taiwan, Japan).",
+    "weather_factors": "Typhoon season (May-October) significantly dictates the operational window for major amphibious or naval operations. High humidity degrades electronics rapidly.",
+    "key_bases": [
+      "Guam (USA - Andersen AFB, Naval Base)",
+      "Okinawa (USA - Kadena AB)",
+      "Hainan Island (China - Yulin Naval Base)",
+      "Yokosuka (Japan - US 7th Fleet HQ)"
+    ]
+  },
+  {
+    "id": "theater_eastern_europe",
+    "name": "Eastern European Front",
+    "primary_flashpoints": [
+      "Ukraine (Donbas, Crimea)",
+      "Suwalki Gap",
+      "Baltic States",
+      "Transnistria (Moldova)"
+    ],
+    "strategic_importance": "The dividing line between NATO and the Russian Federation/Belarus. It is the active front of the largest conventional land war in Europe since WWII.",
+    "key_chokepoints": [
+      {
+        "name": "Suwalki Gap",
+        "importance": "A 65km strip of land connecting Poland to Lithuania. If severed by Russia/Belarus, the Baltic states (Estonia, Latvia, Lithuania) are completely cut off from NATO overland reinforcement."
+      },
+      {
+        "name": "Kaliningrad Exclave",
+        "importance": "Heavily militarized Russian territory nestled between Poland and Lithuania, acting as an 'unsinkable aircraft carrier' generating a massive A2/AD (Anti-Access/Area Denial) bubble over the Baltic Sea."
+      },
+      {
+        "name": "The Dnieper River",
+        "importance": "The massive natural barrier bisecting Ukraine. Controlling the crossings is vital for controlling the eastern or western halves of the country."
+      }
+    ],
+    "dominant_terrain": "Vast, flat, open plains (the European Steppe) ideal for armored maneuver warfare, intersected by major river systems and dense urban centers.",
+    "weather_factors": "The 'Rasputitsa' (mud season) in spring and autumn renders unpaved terrain impassable to heavy armor, funneling movement onto vulnerable paved roads. Severe winters demand specialized logistics.",
+    "key_bases": [
+      "Ramstein AB (Germany - US Air Forces Europe)",
+      "Rzeszów (Poland - primary logistics hub for Ukraine)",
+      "Rostov-on-Don (Russia - Southern Military District HQ)"
+    ]
+  },
+  {
+    "id": "theater_middle_east",
+    "name": "Middle Eastern Theater",
+    "primary_flashpoints": [
+      "Strait of Hormuz",
+      "Israel/Gaza/Lebanon",
+      "Yemen/Red Sea",
+      "Syria/Iraq borderlands"
+    ],
+    "strategic_importance": "The epicenter of global energy production and the nexus of historical religious/ethnic proxy warfare. Dominated by the overarching conflict between the Iran-led 'Axis of Resistance' and US/Israeli/Gulf Arab alliances.",
+    "key_chokepoints": [
+      {
+        "name": "Strait of Hormuz",
+        "importance": "Transits roughly 20% of the world's petroleum. Iran frequently threatens to close it via mines, fast-attack craft swarms, and coastal missile batteries."
+      },
+      {
+        "name": "Bab el-Mandeb Strait",
+        "importance": "The southern gateway to the Red Sea and Suez Canal, currently contested by Houthi anti-ship ballistic missiles and drones, disrupting global supply chains."
+      },
+      {
+        "name": "Suez Canal",
+        "importance": "The primary maritime shortcut between Europe and Asia. Disruption forces ships around the horn of Africa, adding weeks to transit times."
+      }
+    ],
+    "dominant_terrain": "Stark deserts, rugged mountainous borders (Zagros Mountains in Iran), and highly congested urban warfare environments (Gaza, Beirut).",
+    "weather_factors": "Extreme heat (reaching 50°C/122°F) severely degrades rotary-wing lift capacity, stresses cooling systems on heavy armor, and necessitates massive water logistics for infantry. Sandstorms disable optics and aviation.",
+    "key_bases": [
+      "Al Udeid AB (Qatar - US CENTCOM Forward HQ)",
+      "NSA Bahrain (US 5th Fleet HQ)",
+      "Bandar Abbas (Iran - IRGC Navy main base)",
+      "Nevatim Airbase (Israel)"
+    ]
+  },
+  {
+    "id": "theater_arctic",
+    "name": "High North / Arctic",
+    "primary_flashpoints": [
+      "Lomonosov Ridge",
+      "Northern Sea Route (NSR)",
+      "Svalbard (Norway/Russia tensions)"
+    ],
+    "strategic_importance": "Warming climates are opening new, vastly shorter shipping lanes (the NSR) between Asia and Europe and unlocking access to massive untapped hydrocarbon and rare earth mineral deposits. Primarily a domain of great power posturing and submarine transit.",
+    "key_chokepoints": [
+      {
+        "name": "GIUK Gap (Greenland, Iceland, UK)",
+        "importance": "The critical naval chokepoint that Russian Northern Fleet submarines must pass through to reach the open Atlantic and threaten NATO sea lines of communication or the US Eastern Seaboard."
+      },
+      {
+        "name": "Bering Strait",
+        "importance": "The narrow passage between Russia and Alaska, acting as the eastern gateway to the Northern Sea Route."
+      }
+    ],
+    "dominant_terrain": "Pack ice, glaciers, tundra, and extreme deep water. Surface operations require heavily reinforced icebreakers.",
+    "weather_factors": "Dominated entirely by extreme cold, months of total darkness (Polar Night), and unpredictable ice flows. Standard military equipment (batteries, lubricants, optics) fails without specialized 'winterization'.",
+    "key_bases": [
+      "Severomorsk (Russia - Northern Fleet HQ)",
+      "Thule Air Base (USA/Greenland - Space Force early radar warning)",
+      "Joint Base Elmendorf-Richardson (USA - Alaska)"
+    ]
+  },
+  {
+    "id": "theater_south_asia",
+    "name": "South Asian Subcontinent",
+    "primary_flashpoints": [
+      "Line of Control (LoC - Kashmir)",
+      "Line of Actual Control (LAC - Himalayas)",
+      "Siliguri Corridor",
+      "Indian Ocean Region (IOR)"
+    ],
+    "strategic_importance": "Home to three nuclear-armed states (India, Pakistan, China) sharing contested borders. It represents the intersection of Chinese expansionism (Belt and Road) and Indian regional hegemony.",
+    "key_chokepoints": [
+      {
+        "name": "Siliguri Corridor (Chicken's Neck)",
+        "importance": "A narrow strip of Indian territory (only 22km wide in places) connecting the main body of India to its Northeastern states. A primary target for China to sever in a major war."
+      },
+      {
+        "name": "Malacca Strait (Western Approach)",
+        "importance": "India utilizes its Andaman and Nicobar Islands to act as a 'metal chain' across the western entrance to Malacca, theoretically capable of blockading Chinese energy imports."
+      },
+      {
+        "name": "Karakoram Pass",
+        "importance": "Critical high-altitude pass facilitating the China-Pakistan Economic Corridor (CPEC) and Chinese logistics."
+      }
+    ],
+    "dominant_terrain": "The most extreme high-altitude mountainous terrain on Earth (Himalayas/Karakoram), dense jungles in the east, and arid deserts in the west (Thar Desert).",
+    "weather_factors": "Altitude is the primary enemy. Above 15,000 feet, soldiers suffer from hypoxia, aircraft lift is severely degraded, and artillery ballistics change radically. The winter freezes the LAC, halting major operations.",
+    "key_bases": [
+      "Karwar (India - Project Seabird naval base)",
+      "Gwadar Port (Pakistan/China - Deepwater staging)",
+      "Leh (India - High altitude airbase)",
+      "Ngari Gunsa (China - Dual-use high altitude airport)"
+    ]
+  }
+]

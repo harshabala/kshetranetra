@@ -1,0 +1,76 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useApiData } from '@/hooks/useApiData';
+
+interface InfoOp { name: string; actor: string; target: string; type: 'disinformation' | 'propaganda' | 'psyop' | 'election_interference' | 'deep_fake'; platform: string; reach_est: string; status: 'active' | 'countered' | 'ongoing'; description: string; }
+
+const TYPE_COLORS: Record<string, string> = { disinformation: '#ff0040', propaganda: '#ff8800', psyop: '#ffbf00', election_interference: '#aa66ff', deep_fake: '#00e5ff' };
+
+const FALLBACK_OPS: InfoOp[] = [
+  { name: 'Russian IRA Operations', actor: 'RUS', target: 'USA/EU', type: 'disinformation', platform: 'Twitter, Facebook, Reddit', reach_est: '126M+ US users', status: 'ongoing', description: 'Internet Research Agency troll farm operations. Divisive content on race, politics, vaccines. Multiple sock puppet networks.' },
+  { name: 'Chinese Wolf Warrior Diplomacy', actor: 'CHN', target: 'Global', type: 'propaganda', platform: 'Twitter, WeChat, TikTok', reach_est: '500M+ accounts', status: 'active', description: 'Aggressive state media and diplomat social media campaigns promoting CCP narratives. COVID origin obfuscation.' },
+  { name: 'Operation Ghostwriter', actor: 'BLR/RUS', target: 'POL/LTU/LVA', type: 'election_interference', platform: 'Compromised news sites', reach_est: '10M+ readers', status: 'countered', description: 'GRU-linked campaign using hacked news sites to publish anti-NATO articles. Targeted Baltic and Polish audiences.' },
+  { name: 'Hamas October 7 Info Ops', actor: 'Hamas', target: 'Global', type: 'psyop', platform: 'Telegram, TikTok, Twitter', reach_est: '2B+ views', status: 'active', description: 'Strategic release of bodycam and drone footage. Coordinated with physical operations for maximum psychological impact.' },
+  { name: 'Iranian Electoral Influence', actor: 'IRN', target: 'USA', type: 'election_interference', platform: 'Email, Social Media', reach_est: '100K+ targets', status: 'countered', description: 'Proud Boys impersonation campaign. Voter intimidation emails. Hack-and-leak of campaign materials.' },
+  { name: 'Russian Deep Fake Campaign', actor: 'RUS', target: 'UKR/EU', type: 'deep_fake', platform: 'YouTube, Telegram', reach_est: '50M+ views', status: 'active', description: 'AI-generated video of Zelensky ordering surrender. Deep fake Macron speeches. Rapidly debunked but still viral.' },
+  { name: 'PLA Strategic Support Force IO', actor: 'CHN', target: 'TWN', type: 'psyop', platform: 'LINE, Facebook, PTT', reach_est: '23M (Taiwan pop)', status: 'ongoing', description: 'Coordinated campaigns to undermine Taiwan defense morale. Amplify domestic political divisions. Election interference.' },
+  { name: 'Doppelganger Campaign', actor: 'RUS', target: 'FRA/DEU/USA', type: 'disinformation', platform: 'Cloned news sites', reach_est: '30M+ impressions', status: 'active', description: 'Network of cloned Western news sites (Le Monde, Spiegel, etc.) publishing pro-Russian articles. Sophisticated domain spoofing.' },
+];
+
+export default function InfoWarPage() {
+  const { data, loading, error } = useApiData('/api/cyber', FALLBACK_OPS);
+  const ops = data ?? FALLBACK_OPS;
+  const [selectedOp, setSelectedOp] = useState<InfoOp | null>(null);
+
+  return (
+    <div style={{ background: '#0a0a0a', minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+      {loading && <div className="text-[#00ff41] animate-pulse font-mono py-4">LOADING_DATA...</div>}
+      {error && <div className="text-[#ff0040] font-mono py-4">SYSTEM_ERROR: {error}</div>}
+      <h1 style={{ color: '#ff8800', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>INFORMATION WARFARE CENTER</h1>
+      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>State-sponsored disinformation, PSYOPs, and influence operations</p>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
+        {[
+          { label: 'TRACKED CAMPAIGNS', value: ops.length, color: '#ff8800' },
+          { label: 'ACTIVE', value: ops.filter((o) => o.status === 'active' || o.status === 'ongoing').length, color: '#ff0040' },
+          { label: 'DEEP FAKES', value: ops.filter((o) => o.type === 'deep_fake').length, color: '#00e5ff' },
+        ].map((s) => (
+          <div key={s.label} style={{ background: '#111', border: '1px solid #ff880015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
+            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
+            <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: 'grid', gap: 12 }}>
+        {ops.map((op) => {
+          const isSelected = selectedOp?.name === op.name;
+          const color = TYPE_COLORS[op.type];
+          return (
+            <div key={op.name} onClick={() => setSelectedOp(isSelected ? null : op)} style={{ background: '#111', border: `1px solid ${color}33`, borderRadius: 8, padding: 16, cursor: 'pointer', borderLeft: `4px solid ${color}` }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ color: '#e0e0e0', fontSize: 14, fontWeight: 'bold' }}>{op.name}</span>
+                  <span style={{ background: color + '22', color, padding: '1px 8px', borderRadius: 3, fontSize: 9, textTransform: 'uppercase' }}>{op.type.replace('_', ' ')}</span>
+                </div>
+                <span style={{ color: op.status === 'countered' ? '#00ff41' : '#ff0040', fontSize: 9, textTransform: 'uppercase' }}>{op.status}</span>
+              </div>
+              <div style={{ display: 'flex', gap: 16, fontSize: 10, color: '#888' }}>
+                <span>Actor: <span style={{ color: '#ff0040' }}>{op.actor}</span></span>
+                <span>Target: <span style={{ color: '#00e5ff' }}>{op.target}</span></span>
+                <span>Reach: <span style={{ color: '#ffbf00' }}>{op.reach_est}</span></span>
+              </div>
+              {isSelected && (
+                <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #ffffff08' }}>
+                  <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6, marginBottom: 6 }}>{op.description}</div>
+                  <div style={{ color: '#555', fontSize: 10 }}>Platforms: <span style={{ color: '#aa66ff' }}>{op.platform}</span></div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

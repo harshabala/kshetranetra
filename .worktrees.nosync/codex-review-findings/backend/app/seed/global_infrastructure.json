@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Nord Stream 1 & 2",
+    "type": "Pipeline (Natural Gas)",
+    "region": "Baltic Sea",
+    "status": "Inactive / Sabotaged",
+    "criticality": "Critical (Energy Security)",
+    "security_level": "High",
+    "operators": ["Nord Stream AG"],
+    "notes": "Twin offshore natural gas pipelines from Russia to Germany. Sabotaged in 2022, remains a flashpoint for European energy security."
+  },
+  {
+    "name": "SEA-ME-WE 5",
+    "type": "Submarine Cable (Communications)",
+    "region": "Indo-Pacific / Mediterranean",
+    "status": "Operational",
+    "criticality": "Critical (Global Connectivity)",
+    "security_level": "Medium",
+    "operators": ["Consortium of 19 telcos"],
+    "notes": "20,000km subsea cable system connecting SE Asia, Middle East, and Western Europe. Key vulnerability for global data transmission."
+  },
+  {
+    "name": "Power Grid - Ukraine Central",
+    "type": "Power Grid",
+    "region": "Eastern Europe",
+    "status": "Degraded / Contested",
+    "criticality": "Extreme (Humanitarian / Military)",
+    "security_level": "Extreme",
+    "operators": ["Ukrenergo"],
+    "notes": "High-voltage transmission network subject to sustained kinetic and cyber attacks. Critical for national resilience."
+  },
+  {
+    "name": "CPC Pipeline",
+    "type": "Pipeline (Oil)",
+    "region": "Central Asia / Black Sea",
+    "status": "Operational",
+    "criticality": "High (Global Oil Supply)",
+    "security_level": "Medium",
+    "operators": ["Caspian Pipeline Consortium"],
+    "notes": "Major oil pipeline from Kazakhstan to the Black Sea terminal in Novorossiysk. Critical for Kazakh exports."
+  },
+  {
+    "name": "Southern Gas Corridor",
+    "type": "Pipeline (Natural Gas)",
+    "region": "Caucasus / Southern Europe",
+    "status": "Expanding",
+    "criticality": "High (Energy Diversification)",
+    "security_level": "Medium",
+    "operators": ["SGC CJSC"],
+    "notes": "Initiative to bring Caspian natural gas to Europe, bypassing Russian territory."
+  }
+]

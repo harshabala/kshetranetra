@@ -1,0 +1,47 @@
+[
+  {
+    "id": "delta_force",
+    "name": "1st Special Forces Operational Detachment-Delta",
+    "country": "USA",
+    "specialization": "Direct Action / CT",
+    "status": "Deployed",
+    "theaters": ["CENTCOM", "AFRICOM"],
+    "covert_index": 0.95
+  },
+  {
+    "id": "navy_seals_6",
+    "name": "Naval Special Warfare Development Group",
+    "country": "USA",
+    "specialization": "Maritime CT / Recce",
+    "status": "Standby",
+    "theaters": ["Global"],
+    "covert_index": 0.98
+  },
+  {
+    "id": "sas",
+    "name": "Special Air Service",
+    "country": "GBR",
+    "specialization": "Deep Recce / Sabotage",
+    "status": "Deployed",
+    "theaters": ["EUROCOM", "INDOPACOM"],
+    "covert_index": 0.94
+  },
+  {
+    "id": "spetsnaz_alfa",
+    "name": "Alpha Group (FSB)",
+    "country": "RUS",
+    "specialization": "Hostage Rescue / Infill",
+    "status": "Active Operations",
+    "theaters": ["Domestic", "Eastern Europe"],
+    "covert_index": 0.90
+  },
+  {
+    "id": "nsg",
+    "name": "National Security Guard",
+    "country": "IND",
+    "specialization": "Counter-Terrorism",
+    "status": "High Alert",
+    "theaters": ["South Asia"],
+    "covert_index": 0.85
+  }
+]
