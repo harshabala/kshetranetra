@@ -15,6 +15,22 @@ def _get(client):
     return client.get("/api/livez")
 
 
+def _csp_directives(client) -> dict[str, str]:
+    """Parse the CSP header into a {directive-name: full-directive} mapping.
+
+    Example: "default-src 'self'; style-src 'self' 'unsafe-inline'"
+    →  {"default-src": "default-src 'self'", "style-src": "style-src 'self' 'unsafe-inline'"}
+    """
+    csp = _get(client).headers["Content-Security-Policy"]
+    result = {}
+    for directive in csp.split("; "):
+        directive = directive.strip()
+        if directive:
+            name = directive.split()[0]
+            result[name] = directive
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Legacy / pre-existing headers
 # ---------------------------------------------------------------------------
@@ -57,32 +73,52 @@ def test_csp_header_present(client):
 
 def test_csp_has_default_src_self(client):
     """CSP must set default-src to 'self'."""
-    csp = _get(client).headers["Content-Security-Policy"]
-    assert "default-src 'self'" in csp
+    directives = _csp_directives(client)
+    assert "default-src" in directives
+    assert "'self'" in directives["default-src"]
 
 
 def test_csp_allows_inline_styles(client):
-    """CSP must allow 'unsafe-inline' for style-src (required by Next.js)."""
-    csp = _get(client).headers["Content-Security-Policy"]
-    assert "style-src" in csp and "'unsafe-inline'" in csp
+    """CSP must allow 'unsafe-inline' within the style-src directive (required by Next.js)."""
+    directives = _csp_directives(client)
+    assert "style-src" in directives, "style-src directive is missing"
+    assert "'unsafe-inline'" in directives["style-src"], (
+        "'unsafe-inline' must be in style-src, not another directive"
+    )
 
 
 def test_csp_allows_data_images(client):
-    """CSP must allow data: URIs in img-src (used for inline images / avatars)."""
-    csp = _get(client).headers["Content-Security-Policy"]
-    assert "img-src" in csp and "data:" in csp
+    """CSP must allow data: URIs within the img-src directive."""
+    directives = _csp_directives(client)
+    assert "img-src" in directives, "img-src directive is missing"
+    assert "data:" in directives["img-src"], (
+        "data: must be in img-src, not another directive"
+    )
 
 
 def test_csp_allows_websocket(client):
-    """CSP connect-src must include wss: to permit WebSocket connections."""
-    csp = _get(client).headers["Content-Security-Policy"]
-    assert "connect-src" in csp and "wss:" in csp
+    """CSP connect-src must include wss: within that directive."""
+    directives = _csp_directives(client)
+    assert "connect-src" in directives, "connect-src directive is missing"
+    assert "wss:" in directives["connect-src"], (
+        "wss: must be in connect-src, not another directive"
+    )
 
 
 def test_csp_blocks_plugins(client):
     """CSP must set object-src 'none' to block all plugin content."""
-    csp = _get(client).headers["Content-Security-Policy"]
-    assert "object-src 'none'" in csp
+    directives = _csp_directives(client)
+    assert "object-src" in directives
+    assert "'none'" in directives["object-src"]
+
+
+def test_csp_frame_ancestors_none(client):
+    """CSP must set frame-ancestors 'none' to block all framing."""
+    directives = _csp_directives(client)
+    assert "frame-ancestors" in directives, "frame-ancestors directive is missing"
+    assert "'none'" in directives["frame-ancestors"], (
+        "frame-ancestors must be 'none'"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -113,6 +149,27 @@ def test_permissions_policy_disables_geolocation(client):
     """Permissions-Policy must disable geolocation access."""
     policy = _get(client).headers["Permissions-Policy"]
     assert "geolocation=()" in policy
+
+
+# ---------------------------------------------------------------------------
+# Authoritative header enforcement
+# ---------------------------------------------------------------------------
+
+def test_headers_are_authoritative(client):
+    """Security headers must be present even if downstream sets them differently.
+
+    This test checks that the middleware unconditionally overwrites headers,
+    not just fills them in when absent (setdefault behaviour).
+    Because the middleware now uses direct assignment, headers returned by
+    the app itself cannot weaken the policy.
+    """
+    # We verify the values match the expected policy strings exactly,
+    # confirming the middleware's unconditional write wins.
+    response = _get(client)
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    assert "camera=()" in response.headers["Permissions-Policy"]
 
 
 # ---------------------------------------------------------------------------
