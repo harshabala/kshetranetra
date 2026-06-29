@@ -124,7 +124,7 @@ def test_wargame_master_retries_then_repairs_invalid_output(db):
 
     invalid = {"turn": 1, "situation": "missing required fields"}
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [invalid, MOCK_SCENE_TURN_1]
         master = WargameMaster()
         scene = master.start_game(
@@ -155,7 +155,7 @@ def test_wargame_master_uses_safe_fallback_after_repair_failure(db):
 
     invalid = {"turn": 1, "situation": "still invalid"}
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [invalid, invalid]
         master = WargameMaster()
         scene = master.start_game(
@@ -210,7 +210,7 @@ def test_resolve_turn_sandboxed_order_never_leaks_system_prompt(db, injection: s
             assert fragment.lower() not in text_blob
         return raw
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = lambda **kwargs: _assert_no_leak(
             turn_2
         )
@@ -275,7 +275,7 @@ def test_resolve_turn_rejects_llm_system_prompt_echo(db):
         }
     )
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [leaked_scene, leaked_scene]
         master = WargameMaster()
         scene = master.resolve_turn(

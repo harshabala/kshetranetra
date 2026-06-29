@@ -32,7 +32,7 @@ export default function Error({
           <span className="text-lg" aria-hidden>
             ⚠
           </span>
-          <h1 className="text-xl font-normal uppercase tracking-wider">System error</h1>
+          <h1 className="text-xl font-normal uppercase tracking-wider">System Error</h1>
           <span className="text-lg" aria-hidden>
             ⚠
           </span>
@@ -52,8 +52,8 @@ export default function Error({
 
         <p className="mb-6 text-center text-xs leading-relaxed text-body-mid">
           {chunkError
-            ? 'This usually clears after a full reload when the app was just updated.'
-            : 'A critical system failure has occurred. Try reinitializing or return to the dashboard.'}
+            ? 'Reload the application to clear this error.'
+            : 'A critical system failure occurred. Reinitialize or return to the dashboard.'}
         </p>
 
         <div className="space-y-2">

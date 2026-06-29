@@ -33,6 +33,12 @@ nginx/ssl/
 .superpowers/
 .worktrees/
 .brand-preview/
+.claude/worktrees.nosync/
+.claude/worktrees/
+
+# Test output / artifacts
+frontend/test-results/
+frontend/playwright-report/
 
 # Database backups (local / scheduled dumps — never commit)
 backups/

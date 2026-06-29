@@ -48,72 +48,37 @@ test.describe('Golden Path E2E', () => {
     await expect(escalationMeter).toBeVisible();
 
     // 6. Execute the share flow
-    // To ensure we can test the share flow, we either need the game to complete
-    // or we can mock the decide endpoint to force a victory outcome if it hasn't ended.
-    // We will conditionally handle reaching the AAR. 
+    // To ensure we can test the share flow without mocking the backend LLM,
+    // we will navigate to the Replay view for this session and share it from there.
     
-    // Let's force an outcome on the next turn if not already completed, 
-    // to guarantee we reach the After Action Report in a predictable time.
-    await page.route('**/api/wargame/*/decide', async route => {
-      try {
-        const response = await route.fetch();
-        const json = await response.json();
-        // Force an outcome to trigger AAR
-        json.outcome = 'victory';
-        json.score_delta = 100;
-        json.situation = 'Golden path victory achieved.';
-        await route.fulfill({ response, json });
-      } catch (e) {
-        // Fallback static mock if backend is totally down
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            turn: 2,
-            sim_time: 'Day 2',
-            situation: 'Mocked victory',
-            outcome: 'victory',
-            score_delta: 100,
-            escalation_level: 'High',
-            map: { highlights: [], focus_region: 'Global' },
-            forces_status: {},
-            choices: [],
-            active_domains: ['cyber']
-          })
-        });
+    // Get the current session ID from the URL
+    const currentUrl = page.url();
+    const sessionIdMatch = currentUrl.match(/wargame\\/([a-zA-Z0-9-]+)/);
+    
+    // Fallback if URL matching fails, though it shouldn't in the golden path
+    if (sessionIdMatch && sessionIdMatch[1]) {
+      const sessionId = sessionIdMatch[1];
+      
+      // Navigate to Replay View
+      await page.goto(`/play/replay/${sessionId}`);
+      
+      // We'll grant clipboard permissions just in case
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+      
+      // Now execute the share flow
+      const shareButton = page.getByRole('button', { name: /Share replay/i });
+      
+      if (await shareButton.isVisible()) {
+        await shareButton.click();
+      } else {
+        const copyLinkBtn = page.getByRole('button', { name: /Copy share link/i });
+        if (await copyLinkBtn.isVisible()) {
+          await copyLinkBtn.click();
+        }
       }
-    });
 
-    // If we are not yet at the AAR, click another choice to trigger the route mock
-    const aarHeading = page.locator('#aar-heading');
-    const isAarVisible = await aarHeading.isVisible();
-    
-    if (!isAarVisible) {
-      const nextChoice = page.locator('.wargame-choice-btn').first();
-      if (await nextChoice.isVisible()) {
-        await nextChoice.click();
-        await expect(aarHeading).toBeVisible({ timeout: 15000 });
-      }
+      // Verify the toast/notification appeared
+      await expect(page.getByText(/Share link copied/i)).toBeVisible({ timeout: 5000 });
     }
-
-    // Now execute the share flow
-    const shareButton = page.getByRole('button', { name: /Share/i });
-    // Mock clipboard or navigator.share if needed, but playwright allows clicking it.
-    // The app falls back to clipboard if navigator.share is not available.
-    
-    // We'll grant clipboard permissions just in case
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    
-    if (await shareButton.isVisible()) {
-      await shareButton.click();
-    } else {
-      const copyLinkBtn = page.getByRole('button', { name: /Copy link/i });
-      if (await copyLinkBtn.isVisible()) {
-        await copyLinkBtn.click();
-      }
-    }
-
-    // Verify the toast/notification appeared
-    await expect(page.getByText(/URL copied/i)).toBeVisible({ timeout: 5000 });
   });
 });

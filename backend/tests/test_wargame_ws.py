@@ -53,7 +53,7 @@ def test_wargame_ws_decide_returns_turn_ready(db, auth_user, client_db):
     """Connect WS with JWT, send decide, receive resolving + turn_ready."""
     session = _seed_active_session(db, auth_user["user_id"])
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = _mock_scene_turn_2()
 
         with client_db.websocket_connect(_ws_url(str(session.id), auth_user)) as ws:
@@ -87,7 +87,7 @@ def test_wargame_ws_start_via_api_then_decide(db, auth_user, client_db):
     """End-to-end: start wargame via REST, decide via WebSocket."""
     scenario = _create_ready_scenario(db, auth_user["user_id"])
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
         start_resp = client_db.post(
             "/api/wargame/start",
@@ -97,7 +97,7 @@ def test_wargame_ws_start_via_api_then_decide(db, auth_user, client_db):
     assert start_resp.status_code == 200
     session_id = start_resp.json()["session_id"]
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = _mock_scene_turn_2()
 
         with client_db.websocket_connect(_ws_url(session_id, auth_user)) as ws:

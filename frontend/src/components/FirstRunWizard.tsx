@@ -59,7 +59,7 @@ export default function FirstRunWizard() {
 
   const handleSubmitKey = useCallback(async () => {
     if (!apiKey.trim()) {
-      setError('Please enter a valid API key');
+      setError('Enter a valid API key');
       return;
     }
     setIsSubmitting(true);
@@ -93,10 +93,10 @@ export default function FirstRunWizard() {
         {step === 0 && (
           <>
             <h2 className="mt-2 font-sans text-display-xs text-ink">
-              First-run Setup
+              Let's Get Started
             </h2>
             <p className="mt-2 text-body-sm text-body-mid">
-              To begin simulating geopolitical conflicts, you need to configure an LLM engine.
+              You need an LLM engine to simulate geopolitical conflicts. We're good, but we can't do the thinking for you.
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <Button variant="outline-sm" onClick={handleDismiss} type="button">
@@ -112,10 +112,10 @@ export default function FirstRunWizard() {
         {step === 1 && (
           <>
             <h2 className="mt-2 font-sans text-display-xs text-ink">
-              Set LLM Key
+              Configure Engine
             </h2>
             <p className="mt-2 text-body-sm text-body-mid">
-              Please enter your API key to power the simulation engine.
+              Drop your Anthropic API key here to power the simulation. We promise not to lose it.
             </p>
             <div className="mt-4">
               <Input
@@ -136,7 +136,7 @@ export default function FirstRunWizard() {
                   Skip
                 </Button>
                 <Button variant="primary" onClick={handleSubmitKey} disabled={isSubmitting || !apiKey.trim()} type="button">
-                  {isSubmitting ? 'Saving...' : 'Save Key'}
+                  {isSubmitting ? 'Saving...' : 'Save key'}
                 </Button>
               </div>
             </div>
@@ -146,14 +146,14 @@ export default function FirstRunWizard() {
         {step === 2 && (
           <>
             <h2 className="mt-2 font-sans text-display-xs text-ink">
-              Setup Complete
+              All Set
             </h2>
             <p className="mt-2 text-body-sm text-body-mid">
-              Your engine key is configured successfully. You are ready to start.
+              Your engine is configured. Time to start the simulation before the world ends.
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <Button variant="primary" onClick={handleDismiss} type="button">
-                Proceed to Play
+                Proceed to play
               </Button>
             </div>
           </>

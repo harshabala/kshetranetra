@@ -92,7 +92,7 @@ def test_decide_idempotent_returns_existing_next_turn(client_db, db, auth_user):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2_scene = _mock_scene_turn_2()
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2_scene]
 
         # First request: normal start
@@ -148,7 +148,7 @@ def test_decide_idempotent_without_acting_turn_field(client_db, db, auth_user):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2_scene = _mock_scene_turn_2()
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2_scene]
 
         start_resp = client_db.post(
@@ -189,7 +189,7 @@ def test_decide_normal_first_decision_still_works(client_db, db, auth_user):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2_scene = _mock_scene_turn_2()
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2_scene]
 
         start_resp = client_db.post(
@@ -226,7 +226,7 @@ def test_decide_idempotent_seeded_session(client_db, db, auth_user):
     """Idempotency check works on a directly seeded session (no HTTP start call)."""
     session, turn1, turn2 = _seed_two_turn_session(db, auth_user["user_id"])
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         # This should NOT be called at all
         MockAdapter.return_value.complete = MagicMock()
 
@@ -258,7 +258,7 @@ def test_decide_stale_acting_turn_returns_existing_next_turn(client_db, db, auth
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2_scene = _mock_scene_turn_2()
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2_scene]
 
         start_resp = client_db.post(
@@ -310,7 +310,7 @@ def test_decide_concurrent_race_integrity_error_returns_existing_turn(
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2_scene = _mock_scene_turn_2()
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2_scene]
 
         # Start game normally — creates turn 1

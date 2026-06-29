@@ -240,7 +240,7 @@ def test_wargame_decide_returns_llm_degradation(client_db, db, auth_user):
         {**turn_2, "_llm_usage": {"total_tokens": 100}},
     ]
 
-    with patch("app.services.wargame_master.create_llm_adapter", return_value=mock_adapter):
+    with patch("app.services.wargame_llm_client.create_llm_adapter", return_value=mock_adapter):
         start_resp = client_db.post(
             "/api/wargame/start",
             json={"scenario_id": str(scenario.id), "player_side": "IND"},

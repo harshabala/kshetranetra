@@ -393,6 +393,14 @@ KshetraNetra v4.0 (wargame product): Consolidated baseline on `main`. Authentica
 - Nuclear pages (sdd-2) now have consistent, high-quality "Launch into War Room" integration points that will work perfectly once the key is added.
 - The product feels complete and ready — user can drop the key in at any time and the live experience activates cleanly.
 
-**Note on process**: Further subagent-driven-development dispatches hit platform "doom loop" guard after the extensive sdd-1 review cycle. Remaining work (deeper Nuclear polish + full dynamic LLM status + end-to-end verification) is being executed directly with the same quality standards and project rule compliance.
+**sdd-4 (Completion of B and C priority tasks)**:
+- **B5.2**: Tightened CSP and Permissions-Policy headers in `SecurityHeadersMiddleware`.
+- **B7.2**: Added Scene-schema contract test between Python and TypeScript.
+- **B7.3**: Added deterministic unit tests for nuclear escalation/adjudication.
+- **B7.1**: Added E2E golden path Playwright spec for the core simulation loop.
+- **B3.2**: Implemented First-run Wizard to guide users missing an LLM API key.
+- **C4**: Audited and de-duplicated Codex routes, establishing redirects in `next.config.mjs`.
+- **C10**: Audited `/play` bundle size and applied dynamic imports for `DecisionDeck` and `AfterActionReport`, reducing chunk size significantly.
+- **C12**: Implemented backend failure-injection tests handling LLM timeouts, malformed JSON, and 429 rate limit -> 503 Retry-After conversions.
 
-**Next high-value step for user**: Provide Claude or OpenAI key → full runtime validation of the new War Room hero flow + completion of remaining sdd items.
+**Next high-value step for user**: Provide Claude or Gemini key → full runtime validation of the new War Room hero flow + completion of remaining sdd items.

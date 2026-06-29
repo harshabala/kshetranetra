@@ -16,7 +16,8 @@ import {
   MilitaryBase,
   BranchComparisonResponse,
   ChangeLogEntry,
-  ChatReply
+  ChatReply,
+  OsintEvent
 } from './types';
 import { AuthManager } from './auth';
 import { ApiError, classifyHttpError } from './api-errors';
@@ -428,6 +429,14 @@ export interface IngestionStatusEntry {
 
 export const getIngestionStatus = () => 
   fetchApi<IngestionStatusEntry[]>('/api/admin/ingestion-status');
+
+// OSINT
+export const fetchOsintEvents = (source_dataset?: string, limit: number = 100) => {
+  const params = new URLSearchParams();
+  if (source_dataset) params.append('source_dataset', source_dataset);
+  params.append('limit', limit.toString());
+  return fetchApi<OsintEvent[]>(`/api/osint/events?${params.toString()}`);
+};
 
 export const getHealthStatus = () => 
   fetchApi<{ status: string; database?: string }>('/api/health');

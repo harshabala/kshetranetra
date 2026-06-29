@@ -405,3 +405,19 @@ export interface ScenarioTemplate {
   use_count: number;
   created_at: string;
 }
+
+export interface OsintEvent {
+  id: string;
+  event_id_external: string | null;
+  event_date: string;
+  event_type: string;
+  source_dataset: string;
+  country: string | null;
+  location_name: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  description: string | null;
+  source_url: string | null;
+  raw_data: Record<string, unknown> | null;
+  fetched_at: string;
+}

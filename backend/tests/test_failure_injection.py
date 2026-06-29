@@ -32,7 +32,7 @@ def test_llm_timeout_fallback(client_db, db, auth_user):
         "video_prompt": ""
     }
     
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = mock_start_scene
         start_resp = client_db.post(
             "/api/wargame/start",

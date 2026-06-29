@@ -17,7 +17,10 @@ import BasesLayer from "@/components/BasesLayer";
 import DrawingLayer from "@/components/DrawingLayer";
 import GeoSearch from "@/components/GeoSearch";
 import HeatmapLayer from "@/components/HeatmapLayer";
-import { useAnnotationSync } from "@/hooks/useAnnotationSync";
+import { useMapAnnotations } from "@/hooks/useMapAnnotations";
+import { useMapDrawing } from "@/hooks/useMapDrawing";
+import { useMapLayers, apiLayerLabels, ApiLayerToggle } from "@/hooks/useMapLayers";
+import { useOsintEvents, osintLayerLabels, OsintLayerToggle } from "@/hooks/useOsintEvents";
 
 const SIGNIFICANCE_OPTIONS = ["low", "medium", "high", "critical"] as const;
 const DEFAULT_EVENT_TYPES = ["combat", "movement", "diplomatic", "supply", "cyber", "escalation", "naval"] as const;
@@ -74,13 +77,7 @@ const eventColors: Record<string, string> = {
   escalation: "#ff4d6d",
 };
 
-type ApiLayerToggle = "force_positions" | "supply_lines" | "air_defense_zones";
 
-const apiLayerLabels: Record<ApiLayerToggle, string> = {
-  force_positions: "FORCES",
-  supply_lines: "SUPPLY LINES",
-  air_defense_zones: "AIR DEF ZONES",
-};
 
 const forceStatusColor: Record<string, string> = {
   deployed: "#00ff41",
@@ -130,10 +127,10 @@ export default function TacticalMap({
   const mapInstance = useRef<L.Map | null>(null);
   const baseMapLayerRef = useRef<L.TileLayer | null>(null);
   const apiLayerGroupRef = useRef<L.LayerGroup | null>(null);
+  const osintLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const wargameLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const movementLayerGroupRef = useRef<L.LayerGroup | null>(null);
   const movementLayersRef = useRef<Map<string, L.Layer[]>>(new Map());
-  const annotateModeRef = useRef(false);
   const [baseView, setBaseView] = useState<"tactical" | "terraink">("tactical");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEventTypes, setSelectedEventTypes] = useState<Set<EventTypeFilter>>(
@@ -183,56 +180,81 @@ export default function TacticalMap({
   const [heatmapEnabled, setHeatmapEnabled] = useState(false);
   const [mapReady, setMapReady] = useState<L.Map | null>(null);
 
-  // Bases layer state
-  const [basesEnabled, setBasesEnabled] = useState(false);
-  const [showNavalBases, setShowNavalBases] = useState(true);
-  const [showAirBases, setShowAirBases] = useState(true);
+  const {
+    basesEnabled,
+    setBasesEnabled,
+    showNavalBases,
+    setShowNavalBases,
+    showAirBases,
+    setShowAirBases,
+    apiLayerData,
+    visibleApiLayers,
+    setVisibleApiLayers
+  } = useMapLayers(runId, currentStep);
 
-  const [apiLayerData, setApiLayerData] = useState<ApiMapLayerData | null>(null);
-  const [visibleApiLayers, setVisibleApiLayers] = useState<Set<ApiLayerToggle>>(
-    () => new Set<ApiLayerToggle>(["force_positions", "supply_lines", "air_defense_zones"]),
-  );
+  const {
+    osintEvents,
+    visibleOsintLayers,
+    setVisibleOsintLayers
+  } = useOsintEvents();
 
-  // Annotation state
-  const [annotations, setAnnotations] = useState<MapAnnotation[]>([]);
-  const [annotateMode, setAnnotateModeState] = useState(false);
-  const setAnnotateMode = useCallback((val: boolean | ((prev: boolean) => boolean)) => {
-    setAnnotateModeState((prev) => {
-      const next = typeof val === "function" ? val(prev) : val;
-      annotateModeRef.current = next;
+  const toggleOsintLayer = useCallback((layer: OsintLayerToggle) => {
+    setVisibleOsintLayers((prev) => {
+      const next = new Set(prev);
+      if (next.has(layer)) next.delete(layer);
+      else next.add(layer);
       return next;
     });
-  }, []);
-  const [annotationForm, setAnnotationForm] = useState<{ lat: number; lng: number; screenX: number; screenY: number } | null>(null);
-  const [formTitle, setFormTitle] = useState("");
-  const [formContent, setFormContent] = useState("");
-  const [formType, setFormType] = useState("note");
+  }, [setVisibleOsintLayers]);
 
-  // Drawing state
-  const [drawings, setDrawings] = useState<MapDrawing[]>([]);
-  const [drawMode, setDrawModeState] = useState(false);
-  const drawModeRef = useRef(false);
-  const setDrawMode = useCallback((val: boolean | ((prev: boolean) => boolean)) => {
-    setDrawModeState((prev) => {
-      const next = typeof val === "function" ? val(prev) : val;
-      drawModeRef.current = next;
-      return next;
-    });
-  }, []);
-  type DrawingShape = "polygon" | "polyline" | "rectangle" | "circle";
-  const [activeDrawingShape, setActiveDrawingShape] = useState<DrawingShape>("polygon");
-  const [drawingPoints, setDrawingPoints] = useState<[number, number][]>([]);
-  const drawingPointsRef = useRef<[number, number][]>([]);
-  const [isDrawing, setIsDrawing] = useState(false);
-  const isDrawingRef = useRef(false);
-  const activeDrawingShapeRef = useRef<DrawingShape>("polygon");
-  const [drawingDragStart, setDrawingDragStart] = useState<[number, number] | null>(null);
-  const drawingDragStartRef = useRef<[number, number] | null>(null);
-  const drawingPreviewRef = useRef<L.Layer | null>(null);
-  const [showDrawingForm, setShowDrawingForm] = useState(false);
-  const [drawingFormLabel, setDrawingFormLabel] = useState("");
-  const [drawingFormColor, setDrawingFormColor] = useState("#00ff41");
-  const [pendingDrawingCoords, setPendingDrawingCoords] = useState<number[][] | { center: number[]; radius: number } | null>(null);
+  const {
+    annotations,
+    annotateMode,
+    setAnnotateMode,
+    annotateModeRef,
+    annotationForm,
+    setAnnotationForm,
+    formTitle,
+    setFormTitle,
+    formContent,
+    setFormContent,
+    formType,
+    setFormType,
+    activeUsers,
+    handleAnnotationSubmit,
+    handleDeleteAnnotation
+  } = useMapAnnotations(runId, currentStep);
+
+  const {
+    drawings,
+    drawMode,
+    setDrawMode,
+    drawModeRef,
+    activeDrawingShape,
+    setActiveDrawingShape,
+    activeDrawingShapeRef,
+    drawingPoints,
+    setDrawingPoints,
+    drawingPointsRef,
+    isDrawing,
+    setIsDrawing,
+    isDrawingRef,
+    drawingDragStart,
+    setDrawingDragStart,
+    drawingDragStartRef,
+    drawingPreviewRef,
+    showDrawingForm,
+    setShowDrawingForm,
+    drawingFormLabel,
+    setDrawingFormLabel,
+    drawingFormColor,
+    setDrawingFormColor,
+    pendingDrawingCoords,
+    setPendingDrawingCoords,
+    handleDrawingSubmit,
+    handleDeleteDrawing,
+    cancelDrawing
+  } = useMapDrawing(runId, currentStep, mapInstance);
 
   // Geo search state
   const [searchMode, setSearchModeState] = useState(false);
@@ -251,128 +273,6 @@ export default function TacticalMap({
 
   const HUD_COLORS = ["#00ff41", "#ff4d6d", "#ffbf00", "#48afff", "#8da3ff", "#42f5b6", "#ff8e2b", "#00e5ff"];
 
-  // Real-time annotation sync via WebSocket
-  const {
-    sendAnnotation: wsSendAnnotation,
-    deleteAnnotation: wsDeleteAnnotation,
-    activeUsers,
-    setOnAnnotationAdded,
-    setOnAnnotationDeleted,
-  } = useAnnotationSync(runId || null);
-
-  // Register WebSocket callbacks for live sync
-  useEffect(() => {
-    setOnAnnotationAdded((annotation: MapAnnotation) => {
-      setAnnotations((prev) => {
-        // Avoid duplicates
-        if (prev.some((a) => a.id === annotation.id)) return prev;
-        return [...prev, annotation];
-      });
-    });
-    setOnAnnotationDeleted((id: string) => {
-      setAnnotations((prev) => prev.filter((a) => a.id !== id));
-    });
-  }, [setOnAnnotationAdded, setOnAnnotationDeleted]);
-
-  // Fetch annotations when runId changes
-  useEffect(() => {
-    if (!runId) {
-      setAnnotations([]);
-      return;
-    }
-    let cancelled = false;
-    getAnnotations(runId)
-      .then((data) => { if (!cancelled) setAnnotations(data); })
-      .catch(() => { if (!cancelled) setAnnotations([]); });
-    return () => { cancelled = true; };
-  }, [runId]);
-
-  // Fetch drawings when runId changes
-  useEffect(() => {
-    if (!runId) {
-      setDrawings([]);
-      return;
-    }
-    let cancelled = false;
-    getDrawings(runId)
-      .then((data) => { if (!cancelled) setDrawings(data); })
-      .catch(() => { if (!cancelled) setDrawings([]); });
-    return () => { cancelled = true; };
-  }, [runId]);
-
-  const handleDeleteDrawing = useCallback((id: string) => {
-    // Remove locally immediately for responsiveness
-    setDrawings((prev) => prev.filter((d) => d.id !== id));
-    deleteDrawingApi(id).catch(() => {});
-  }, []);
-
-  const handleDeleteAnnotation = useCallback((id: string) => {
-    // Use WebSocket for real-time broadcast; fall back to REST
-    wsDeleteAnnotation(id);
-    deleteAnnotationApi(id)
-      .catch(() => {});
-  }, [wsDeleteAnnotation]);
-
-  const handleAnnotationSubmit = useCallback(() => {
-    if (!runId || !annotationForm || !formTitle.trim()) return;
-    const data: CreateAnnotation = {
-      lat: annotationForm.lat,
-      lng: annotationForm.lng,
-      title: formTitle.trim(),
-      content: formContent.trim(),
-      type: formType,
-      step_number: currentStep !== undefined ? currentStep : null,
-    };
-    // Use WebSocket for real-time broadcast; fall back to REST
-    wsSendAnnotation(data);
-    setAnnotationForm(null);
-    setFormTitle("");
-    setFormContent("");
-    setFormType("note");
-  }, [runId, annotationForm, formTitle, formContent, formType, currentStep, wsSendAnnotation]);
-
-  const handleDrawingSubmit = useCallback(() => {
-    if (!runId || !pendingDrawingCoords) return;
-    const data: CreateDrawing = {
-      drawing_type: activeDrawingShapeRef.current,
-      coordinates: pendingDrawingCoords,
-      label: drawingFormLabel.trim() || null,
-      color: drawingFormColor,
-      step_number: currentStep !== undefined ? currentStep : null,
-    };
-    createDrawingApi(runId, data)
-      .then((drawing) => {
-        setDrawings((prev) => [...prev, drawing]);
-      })
-      .catch(() => {});
-    setShowDrawingForm(false);
-    setDrawingFormLabel("");
-    setPendingDrawingCoords(null);
-  }, [runId, pendingDrawingCoords, drawingFormLabel, drawingFormColor, currentStep]);
-
-  const cancelDrawing = useCallback(() => {
-    setDrawingPoints([]);
-    drawingPointsRef.current = [];
-    setIsDrawing(false);
-    isDrawingRef.current = false;
-    setDrawingDragStart(null);
-    drawingDragStartRef.current = null;
-    setShowDrawingForm(false);
-    setPendingDrawingCoords(null);
-    // Remove preview layer
-    if (drawingPreviewRef.current && mapInstance.current) {
-      mapInstance.current.removeLayer(drawingPreviewRef.current);
-      drawingPreviewRef.current = null;
-    }
-  }, []);
-
-  // Cleanup preview layer on draw mode toggle
-  useEffect(() => {
-    if (!drawMode) {
-      cancelDrawing();
-    }
-  }, [drawMode, cancelDrawing]);
-
   useEffect(() => {
     setSelectedEventTypes((prev) => {
       const next = new Set(prev);
@@ -388,32 +288,6 @@ export default function TacticalMap({
       return changed ? next : prev;
     });
   }, [availableEventTypes]);
-
-  // Fetch map layers from API when runId + step changes
-  useEffect(() => {
-    if (!runId || currentStep === undefined || currentStep < 0) {
-      setApiLayerData(null);
-      return;
-    }
-
-    let cancelled = false;
-
-    fetchMapLayers(runId, currentStep)
-      .then((data) => {
-        if (!cancelled) {
-          setApiLayerData(data);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setApiLayerData(null);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [runId, currentStep]);
 
   // Initialize map
   useEffect(() => {
@@ -442,6 +316,7 @@ export default function TacticalMap({
 
       baseMapLayerRef.current = tileLayer;
       apiLayerGroupRef.current = L.layerGroup().addTo(map);
+      osintLayerGroupRef.current = L.layerGroup().addTo(map);
       wargameLayerGroupRef.current = L.layerGroup().addTo(map);
       movementLayerGroupRef.current = L.layerGroup().addTo(map);
 
@@ -594,6 +469,7 @@ export default function TacticalMap({
       mapInstance.current?.remove();
       mapInstance.current = null;
       apiLayerGroupRef.current = null;
+      osintLayerGroupRef.current = null;
       wargameLayerGroupRef.current = null;
       movementLayerGroupRef.current = null;
       movementLayersRef.current.clear();
@@ -858,6 +734,74 @@ export default function TacticalMap({
       }
     });
   }, [apiLayerData, visibleApiLayers]);
+
+  // Render OSINT layers
+  useEffect(() => {
+    import("leaflet").then((L) => {
+      const layerGroup = osintLayerGroupRef.current;
+      if (!layerGroup) return;
+
+      layerGroup.clearLayers();
+
+      const escapeHtml = (unsafe: string) => {
+        return unsafe
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      };
+
+      osintEvents.forEach((ev) => {
+        if (!ev.latitude || !ev.longitude) return;
+        
+        // Filter by visible layers
+        if (!visibleOsintLayers.has(ev.source_dataset as OsintLayerToggle)) return;
+
+        let iconStr = "\u25c6"; // diamond default
+        let color = "#888";
+        
+        if (ev.source_dataset === "opensky") { iconStr = "\u2708"; color = "#48afff"; } // plane
+        else if (ev.source_dataset === "aishub") { iconStr = "\u2693"; color = "#48afff"; } // ship
+        else if (ev.source_dataset === "firms") { iconStr = "🔥"; color = "#ff4d6d"; } // fire
+        else if (ev.source_dataset === "openmeteo") { iconStr = "☁️"; color = "#ffbf00"; } // cloud
+        else if (ev.source_dataset === "reliefweb") { iconStr = "⚠️"; color = "#ff0000"; } // warning
+
+        const size = 20;
+        const safeType = escapeHtml(ev.event_type.toUpperCase());
+        const safeDataset = escapeHtml(ev.source_dataset.toUpperCase());
+        const safeDesc = escapeHtml(ev.description || "No description");
+
+        const divIcon = L.divIcon({
+          className: "osint-event-icon",
+          html: `<div style="
+            display:flex;align-items:center;justify-content:center;
+            width:${size}px;height:${size}px;
+            border:1px solid ${color};
+            background:rgba(6,10,22,0.8);
+            color:${color};
+            font-size:12px;
+            cursor:pointer;
+          ">${iconStr}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        });
+
+        const marker = L.marker([ev.latitude, ev.longitude], { icon: divIcon });
+
+        marker.bindTooltip(
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;max-width:200px;white-space:normal;">
+            <strong style="color:${color};">${safeType}</strong><br/>
+            <span style="color:#888;">${safeDataset} | ${new Date(ev.event_date).toISOString().split('T')[0]}</span>
+            <p style="margin-top:4px;color:#ccc;">${safeDesc}</p>
+          </div>`,
+          { className: "hud-tooltip", direction: "top", offset: [0, -size / 2] },
+        );
+
+        layerGroup.addLayer(marker);
+      });
+    });
+  }, [osintEvents, visibleOsintLayers]);
 
   // Live force movement animation layer
   useEffect(() => {
@@ -1132,8 +1076,32 @@ export default function TacticalMap({
         </div>
       ) : null}
 
+      {/* OSINT Layer Toggle Panel */}
+      <div className={`pointer-events-auto absolute right-5 ${hasApiData ? "top-[260px]" : "top-[120px]"} border border-hairline bg-[rgba(6,10,22,0.82)] px-3 py-3 backdrop-blur-md`}>
+        <p className="mb-2 font-mono text-[8px] tracking-caption-mono-sm text-body-mid">GLOBAL OSINT</p>
+        {(Object.keys(osintLayerLabels) as OsintLayerToggle[]).map((key) => {
+          const active = visibleOsintLayers.has(key);
+          const count = osintEvents.filter(e => e.source_dataset === key).length;
+          
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => toggleOsintLayer(key)}
+              className={`mb-1 flex w-full items-center gap-2 px-2 py-1 text-left font-mono text-[9px] tracking-caption-mono-sm transition ${ active ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
+            >
+              <span
+                className={`inline-block h-1.5 w-1.5 ${ active ? "bg-kn-info" : "bg-canvas-mid" }`}
+              />
+              {osintLayerLabels[key]}
+              <span className="ml-auto text-[8px] text-body-mid">${count}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Heatmap & Annotate Toggles – positioned below stats panel or intel layers */}
-      <div className={`pointer-events-auto absolute right-5 border border-hairline bg-[rgba(6,10,22,0.82)] px-3 py-2.5 backdrop-blur-md ${hasApiData ? "top-[240px]" : "top-[120px]"}`}>
+      <div className={`pointer-events-auto absolute right-5 border border-hairline bg-[rgba(6,10,22,0.82)] px-3 py-2.5 backdrop-blur-md ${hasApiData ? "top-[430px]" : "top-[290px]"}`}>
         <button
           type="button"
           onClick={() => setHeatmapEnabled((prev) => !prev)}

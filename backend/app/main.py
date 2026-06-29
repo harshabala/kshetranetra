@@ -92,6 +92,7 @@ from app.routers import (
     submarines,
     supply_chain,
     supply_chains,
+    osint,
     paramilitary,
     templates,
     terrain,
@@ -309,6 +310,7 @@ _api(military_balance.router)
 _api(map_layers.router)
 _api(missiles.router)
 _api(nuclear.router)
+_api(osint.router)
 _api(peacekeeping.router)
 _api(recon.router)
 _api(proliferation.router)

@@ -171,7 +171,7 @@ def test_start_and_decide_sets_lineage_fields(client_db, db, auth_user):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2 = _mock_scene_turn_2()
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2]
         start_resp = client_db.post(
             "/api/wargame/start",

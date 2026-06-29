@@ -374,15 +374,34 @@ def list_wargame_sessions(
         .order_by(GameSession.updated_at.desc())
         .all()
     )
+    if not sessions:
+        return WargameSessionsListResponse(sessions=[])
+
+    session_ids = [s.id for s in sessions]
+    from sqlalchemy import func
+
+    # Subquery for the max turn number per session
+    subq = (
+        db.query(
+            GameTurn.session_id,
+            func.max(GameTurn.turn_number).label("max_turn")
+        )
+        .filter(GameTurn.session_id.in_(session_ids))
+        .group_by(GameTurn.session_id)
+        .subquery()
+    )
+
+    # Fetch all latest turns in one query
+    latest_turns = (
+        db.query(GameTurn)
+        .join(subq, (GameTurn.session_id == subq.c.session_id) & (GameTurn.turn_number == subq.c.max_turn))
+        .all()
+    )
+    turns_by_session = {turn.session_id: turn for turn in latest_turns}
+
     summaries: list[WargameSessionSummary] = []
     for session in sessions:
-        latest_turn = (
-            db.query(GameTurn)
-            .filter(GameTurn.session_id == session.id)
-            .order_by(GameTurn.turn_number.desc())
-            .first()
-        )
-        summaries.append(session_to_summary(session, latest_turn))
+        summaries.append(session_to_summary(session, turns_by_session.get(session.id)))
     return WargameSessionsListResponse(sessions=summaries)
 
 

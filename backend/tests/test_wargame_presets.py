@@ -38,7 +38,7 @@ def test_load_scenario_context_errant_missile():
 
 
 def test_start_wargame_with_preset_skips_parser(client_db, auth_user):
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
         with patch("app.services.scenario_parser.create_llm_adapter") as MockParser:
             response = client_db.post(

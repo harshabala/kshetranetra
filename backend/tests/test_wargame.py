@@ -202,7 +202,7 @@ def test_wargame_master_retries_invalid_llm_output(db):
 
     invalid = {"turn": 1, "situation": "missing required fields"}
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [invalid, MOCK_SCENE_TURN_1]
         master = WargameMaster()
         scene = master.start_game(
@@ -225,7 +225,7 @@ def test_start_and_decide_loop(client_db, db, auth_user):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2 = _mock_scene_turn_2()
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2]
 
         start_resp = client_db.post(
@@ -284,7 +284,7 @@ def test_start_requires_auth(client_db, db):
 def test_wargame_ownership_enforced(client_db, db, auth_user):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
         start_resp = client_db.post(
             "/api/wargame/start",
@@ -311,7 +311,7 @@ def test_wargame_ownership_enforced(client_db, db, auth_user):
 
 
 def test_start_with_prompt(client_db, auth_user):
-    with patch("app.services.wargame_master.create_llm_adapter") as MockWargameAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockWargameAdapter:
         with patch("app.services.scenario_parser.create_llm_adapter") as MockParserAdapter:
             MockParserAdapter.return_value.complete.return_value = SCENARIO_CONFIG
             MockWargameAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
@@ -388,7 +388,7 @@ def test_completing_wargame_persists_session_outcome(client_db, db, auth_user):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     turn_2 = _mock_scene_with_outcome("victory", score_delta=15)
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.side_effect = [MOCK_SCENE_TURN_1, turn_2]
         start_resp = client_db.post(
             "/api/wargame/start",
@@ -456,7 +456,7 @@ def test_wargame_master_enriches_invalid_highlight_coords(db):
         "active_domains": ["cyber"],
     }
 
-    with patch("app.services.wargame_master.create_llm_adapter") as MockAdapter:
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = invalid_coords_scene
         master = WargameMaster()
         scene = master.start_game(

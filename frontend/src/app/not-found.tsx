@@ -16,10 +16,10 @@ export default function NotFound() {
           404
         </div>
         <div className="text-2xl text-ink mb-2 tracking-wider uppercase">
-          SECTOR NOT FOUND
+          LOST IN THE FOG OF WAR
         </div>
         <div className="text-sm text-body-mid mb-8 max-w-lg mx-auto leading-relaxed">
-          The requested intelligence briefing does not exist in our tactical database. This sector is either classified above your clearance level or has been deleted.
+          We couldn't find the intelligence briefing you're looking for. It might be classified, deleted, or a figment of your imagination.
         </div>
 
         <div className="space-y-3">
@@ -27,7 +27,7 @@ export default function NotFound() {
             href="/dashboard"
             className="inline-block px-6 py-3 bg-canvas-soft border border-hairline text-ink hover:bg-canvas-soft transition-colors uppercase text-sm tracking-wider"
           >
-            Return to Dashboard
+            Return to dashboard
           </Link>
           <div className="text-body-mid text-xs">
             ERROR CODE: SECTOR_NOT_FOUND | STATUS: INACTIVE

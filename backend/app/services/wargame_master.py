@@ -4,22 +4,17 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from typing import Any
 
-from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.models.game_session import GameSession, GameTurn
 from app.prompts import load_prompt
 from app.schemas.wargame import Choice, GameStateSnapshot, MapHighlight, Scene
 from app.services.image_gen import attach_pending_image_status
-from app.schemas.wargame import LLMDegradationInfo
-from app.services.llm_adapter import LLM_USAGE_KEY, LLMDegradationStatus, create_llm_adapter
 from app.services.wargame_context import (
     build_geography_context,
     build_wargame_context,
     coords_are_valid,
-    format_escalation_reference,
     infer_scenario_domains,
     resolve_highlight_coords,
     resolve_theater_center,
@@ -30,11 +25,7 @@ from app.services.nuclear_adjudicator import (
     freetext_implies_nuclear_release,
 )
 from app.services.prompt_safety import (
-    MAX_SCENARIO_TEXT_LENGTH,
-    build_repair_user_prompt,
-    build_safe_fallback_scene,
     sanitize_user_input,
-    validate_scene_output,
     wrap_user_content,
 )
 from app.services.wargame_mechanics import (
@@ -45,28 +36,20 @@ from app.services.wargame_mechanics import (
 from app.services.prompt_metadata import compute_prompt_hash
 from app.services.wargame_telemetry import append_session_telemetry, record_llm_calls
 
-
-def _strip_llm_usage(raw: Any) -> tuple[Any, int | None]:
-    """Remove adapter usage metadata before scene validation."""
-    if not isinstance(raw, dict):
-        return raw, None
-    usage = raw.get(LLM_USAGE_KEY)
-    if not isinstance(usage, dict):
-        return raw, None
-    tokens = usage.get("total_tokens")
-    cleaned = {key: value for key, value in raw.items() if key != LLM_USAGE_KEY}
-    return cleaned, int(tokens) if tokens is not None else None
-
-
-def _adapter_llm_model(adapter: object) -> str | None:
-    """Return adapter model id when present; tolerate test doubles without a model attr."""
-    model = getattr(adapter, "model", None)
-    return model if isinstance(model, str) else None
+# New extracted dependencies
+from app.services.wargame_llm_client import WargameLLMClient, adapter_llm_model
+from app.services.wargame_prompt_builder import (
+    build_system_prompt,
+    scenario_title,
+    country_name,
+    belligerents_summary,
+    turn_history_summary,
+)
 
 
 class WargameMaster:
     def __init__(self):
-        self.adapter = create_llm_adapter()
+        self.llm_client = WargameLLMClient()
 
     def start_game(
         self,
@@ -87,24 +70,24 @@ class WargameMaster:
         ]
         world_context = build_wargame_context(db, iso_codes)
         geography_context = build_geography_context(scenario_config, world_state)
-        scenario_title = _scenario_title(scenario_config)
+        title = scenario_title(scenario_config)
         player_side = player_side.upper()
 
-        system_prompt = self._build_system_prompt(
+        system_prompt = build_system_prompt(
             player_side=player_side,
-            scenario_title=scenario_title,
+            scenario_title=title,
             world_context=world_context,
             geography_context=geography_context,
             scenario_context=scenario_context,
         )
         user_prompt = load_prompt(
             "game_master/opening",
-            scenario_title=scenario_title,
+            scenario_title=title,
             player_side=player_side,
-            player_side_name=_country_name(world_state, player_side),
+            player_side_name=country_name(world_state, player_side),
             scenario_config_json=json.dumps(scenario_config, indent=2),
             trigger_event=scenario_config.get("trigger_event", ""),
-            belligerents_summary=_belligerents_summary(scenario_config),
+            belligerents_summary=belligerents_summary(scenario_config),
             primary_theaters=", ".join(
                 scenario_config.get("geographic_scope", {}).get("primary_theaters", [])
             ),
@@ -113,7 +96,8 @@ class WargameMaster:
         )
 
         prompt_hash = compute_prompt_hash(system_prompt, user_prompt)
-        scene, llm_calls, llm_tokens = self._call_llm_with_validation(
+        
+        raw_scene, llm_calls, llm_tokens = self.llm_client.generate_scene(
             system_prompt,
             user_prompt,
             expected_turn=1,
@@ -121,14 +105,22 @@ class WargameMaster:
             world_state=world_state,
             player_side=player_side,
         )
-        llm_model = _adapter_llm_model(self.adapter)
+        
+        scene = self._enrich_scene(
+            raw_scene,
+            scenario_config=scenario_config,
+            world_state=world_state,
+        )
+        
+        llm_model = adapter_llm_model(self.llm_client.adapter)
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
+        
         resolved_state = init_session_state(
             scene,
             scenario_config=scenario_config,
             world_state=world_state,
             player_side=player_side,
-            scenario_title=scenario_title,
+            scenario_title=title,
             hidden_objective=hidden_objective,
         ).model_dump()
 
@@ -177,7 +169,7 @@ class WargameMaster:
         resolved_state = GameStateSnapshot.model_validate(prior_turn.resolved_state or {})
         player_side = resolved_state.player_side
         scenario_config = resolved_state.scenario_config
-        scenario_title = resolved_state.scenario_title or _scenario_title(scenario_config)
+        title = resolved_state.scenario_title or scenario_title(scenario_config)
 
         iso_codes = [
             c.get("iso_code")
@@ -217,9 +209,9 @@ class WargameMaster:
             raise ValueError("choice_id or freetext required")
 
         next_turn_number = prior_scene.turn + 1
-        system_prompt = self._build_system_prompt(
+        system_prompt = build_system_prompt(
             player_side=player_side,
-            scenario_title=scenario_title,
+            scenario_title=title,
             world_context=world_context,
             geography_context=geography_context,
         )
@@ -227,19 +219,20 @@ class WargameMaster:
             "game_master/resolve_turn",
             turn_number=prior_scene.turn,
             next_turn_number=next_turn_number,
-            scenario_title=scenario_title,
+            scenario_title=title,
             player_side=player_side,
             sim_time=prior_scene.sim_time,
             escalation_level=prior_scene.escalation_level,
             player_decision=player_decision,
             chosen_choice_json=chosen_choice_json,
             prior_scene_json=json.dumps(prior_scene.model_dump(mode="json"), indent=2),
-            turn_history_summary=_turn_history_summary(db, session.id),
+            turn_history_summary=turn_history_summary(db, session.id),
             world_context=world_context,
         )
 
         prompt_hash = compute_prompt_hash(system_prompt, user_prompt)
-        scene, llm_calls, llm_tokens = self._call_llm_with_validation(
+        
+        raw_scene, llm_calls, llm_tokens = self.llm_client.generate_scene(
             system_prompt,
             user_prompt,
             expected_turn=next_turn_number,
@@ -251,8 +244,16 @@ class WargameMaster:
         )
         if on_progress is not None:
             on_progress("preparing")
-        llm_model = _adapter_llm_model(self.adapter)
+            
+        scene = self._enrich_scene(
+            raw_scene,
+            scenario_config=scenario_config,
+            world_state=resolved_state.world_state,
+        )
+            
+        llm_model = adapter_llm_model(self.llm_client.adapter)
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
+        
         scene = apply_post_llm_mechanics(scene, resolved_state)
         scene, new_resolved_state, _mad = process_player_decision(
             db,
@@ -293,125 +294,6 @@ class WargameMaster:
         db.refresh(turn)
         append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
         return scene
-
-    def _build_system_prompt(
-        self,
-        *,
-        player_side: str,
-        scenario_title: str,
-        world_context: str,
-        geography_context: str = "",
-        scenario_context: str = "",
-    ) -> str:
-        world_knowledge = load_prompt("context/world_knowledge")
-        system_contract = load_prompt("game_master/system")
-        escalation_reference = format_escalation_reference()
-        scenario_block = ""
-        if scenario_context and scenario_context.strip():
-            wrapped_context = wrap_user_content(
-                sanitize_user_input(
-                    scenario_context,
-                    max_length=MAX_SCENARIO_TEXT_LENGTH,
-                ),
-                label="SCENARIO_CONTEXT",
-            )
-            scenario_block = f"---\n\n{wrapped_context}\n\n"
-        return (
-            f"{system_contract}\n\n"
-            f"---\n\n{world_knowledge}\n\n"
-            f"---\n\n{escalation_reference}\n\n"
-            f"{scenario_block}"
-            f"Active session:\n"
-            f"- player_side: {player_side}\n"
-            f"- scenario_title: {scenario_title}\n"
-            f"- world_context:\n{world_context}\n"
-            f"- geography_reference:\n{geography_context or 'No geography reference available.'}"
-        )
-
-    def _call_llm_with_validation(
-        self,
-        system_prompt: str,
-        user_prompt: str,
-        *,
-        expected_turn: int,
-        scenario_config: dict,
-        world_state: dict,
-        prior_scene: dict | None = None,
-        player_side: str = "",
-        on_progress: Callable[[str], None] | None = None,
-    ) -> tuple[Scene, int, int | None]:
-        last_error: Exception | None = None
-        prompt = user_prompt
-        llm_calls = 0
-        llm_tokens: int | None = None
-
-        for attempt in range(2):
-            if on_progress is not None:
-                on_progress("adjudicating" if attempt == 0 else "validating")
-            try:
-                raw = self.adapter.complete(
-                    messages=[{"role": "user", "content": prompt}],
-                    system_prompt=system_prompt,
-                )
-                llm_calls += 1
-                cleaned, call_tokens = _strip_llm_usage(raw)
-                if call_tokens is not None:
-                    llm_tokens = (llm_tokens or 0) + call_tokens
-                scene = validate_scene_output(cleaned, expected_turn=expected_turn)
-                enriched = self._enrich_scene(
-                    scene,
-                    scenario_config=scenario_config,
-                    world_state=world_state,
-                )
-                return (
-                    self._attach_llm_degradation(enriched),
-                    llm_calls,
-                    llm_tokens,
-                )
-            except (ValidationError, ValueError, TypeError) as exc:
-                last_error = exc
-                if attempt == 0:
-                    prompt = build_repair_user_prompt(
-                        user_prompt,
-                        str(exc),
-                        expected_turn=expected_turn,
-                    )
-                    continue
-                break
-
-        fallback = build_safe_fallback_scene(
-            expected_turn=expected_turn,
-            prior_scene=prior_scene,
-            scenario_config=scenario_config,
-            world_state=world_state,
-            player_side=player_side,
-        )
-        return (
-            self._attach_llm_degradation(
-                self._enrich_scene(
-                    fallback,
-                    scenario_config=scenario_config,
-                    world_state=world_state,
-                )
-            ),
-            llm_calls,
-            llm_tokens,
-        )
-
-    def _attach_llm_degradation(self, scene: Scene) -> Scene:
-        status = getattr(self.adapter, "last_degradation", None)
-        if not isinstance(status, LLMDegradationStatus) or not status.degraded:
-            return scene
-        return scene.model_copy(
-            update={
-                "llm_degradation": LLMDegradationInfo(
-                    degraded=True,
-                    active_provider=status.active_provider,
-                    configured_provider=status.configured_provider,
-                    message=status.message,
-                )
-            }
-        )
 
     def _enrich_scene(
         self,
@@ -472,51 +354,3 @@ class WargameMaster:
                 scenario_title="",
             ),
         )
-
-
-def _scenario_title(scenario_config: dict) -> str:
-    trigger = scenario_config.get("trigger_event", "Unnamed conflict")
-    theaters = scenario_config.get("geographic_scope", {}).get("primary_theaters", [])
-    if theaters:
-        return f"{trigger} ({', '.join(theaters[:2])})"
-    return str(trigger)[:120]
-
-
-def _country_name(world_state: dict, iso: str) -> str:
-    for actor in world_state.get("actors", []):
-        country = actor.get("country", {})
-        if country.get("iso_code", "").upper() == iso.upper():
-            return country.get("name", iso)
-    return iso.upper()
-
-
-def _belligerents_summary(scenario_config: dict) -> str:
-    lines = []
-    for country in scenario_config.get("countries", []):
-        iso = country.get("iso_code", "???")
-        role = country.get("role", "belligerent")
-        name = country.get("name", iso)
-        lines.append(f"- {iso} ({name}): {role}")
-    return "\n".join(lines) or "- none identified"
-
-
-def _turn_history_summary(db: Session, session_id) -> str:
-    turns = (
-        db.query(GameTurn)
-        .filter(GameTurn.session_id == session_id)
-        .order_by(GameTurn.turn_number.asc())
-        .all()
-    )
-    if not turns:
-        return "No prior turns."
-
-    lines = []
-    for turn in turns[-5:]:
-        scene = turn.scene if isinstance(turn.scene, dict) else {}
-        decision = turn.player_decision or "opening"
-        lines.append(
-            f"Turn {turn.turn_number}: decision={decision}; "
-            f"escalation={scene.get('escalation_level', '?')}; "
-            f"summary={str(scene.get('situation', ''))[:180]}"
-        )
-    return "\n".join(lines)

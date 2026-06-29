@@ -2,19 +2,19 @@
 
 import React, { useEffect, useState } from 'react';
 
+const bootMessages = [
+  'Initializing KshetraNetra',
+  'Establishing secure channel',
+  'Loading strategic database',
+  'Hacking the mainframe (kidding)',
+  'Synchronizing telemetry',
+  'Calibrating predictive models',
+  'Verifying your security clearance',
+  'System ready',
+];
+
 export default function LoadingScreen() {
   const [bootSequence, setBootSequence] = useState<string[]>([]);
-
-  const bootMessages = [
-    'Initializing KshetraNetra',
-    'Establishing secure channel',
-    'Loading strategic database',
-    'Connecting to intelligence network',
-    'Synchronizing telemetry',
-    'Calibrating predictive models',
-    'Verifying clearance',
-    'System ready',
-  ];
 
   useEffect(() => {
     let currentIndex = 0;

@@ -72,6 +72,12 @@ class Settings(BaseSettings):
     gdelt_base_url: str | None = None
     enable_sipri_refresh: bool = False
     enable_iiss_refresh: bool = False
+    enable_opensky_refresh: bool = False
+    enable_ais_refresh: bool = False
+    enable_firms_refresh: bool = False
+    enable_weather_refresh: bool = False
+    enable_reliefweb_refresh: bool = False
+    firms_api_key: str | None = None
     enrichment_refresh_interval_hours: int = 24
 
     # Production / ops

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui';
 function resolveError(err: string | ApiError | null): ApiError | null {
   if (!err) return null;
   if (isApiError(err)) return err;
-  if (err.includes('401')) return new ApiError('Sign in required to access this resource.', 'AUTH_REQUIRED', 401);
+  if (err.includes('401')) return new ApiError('Sign in required to access this resource', 'AUTH_REQUIRED', 401);
   if (err.toLowerCase().includes('engine') || err.toLowerCase().includes('llm')) {
     return new ApiError(err, 'ENGINE_NOT_CONFIGURED', 503);
   }

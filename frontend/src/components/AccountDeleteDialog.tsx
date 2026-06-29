@@ -45,7 +45,7 @@ export default function AccountDeleteDialog({
         <div className="pointer-events-none absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-kn-hostile" />
 
         <p className="hud-kicker text-kn-hostile">Delete Account</p>
-        <h2 className="mt-4 text-2xl font-normal text-ink">Permanently erase your account</h2>
+        <h2 className="mt-4 text-2xl font-normal text-ink">Permanently Erase Your Account</h2>
         <p className="mt-3 max-w-lg text-sm leading-7 text-body">
           This removes your profile, scenarios, simulation runs, wargame sessions, chat history,
           notes, and share links. This action cannot be undone.

@@ -16,7 +16,7 @@ from app.services.ingestion.logging import record_pull
 
 logger = logging.getLogger(__name__)
 
-VALID_SOURCES = ("world_bank", "news", "conflict", "sipri", "iiss")
+VALID_SOURCES = ("world_bank", "news", "conflict", "sipri", "iiss", "opensky", "ais", "firms", "weather", "reliefweb")
 
 
 def run_refresh(source: str | None = None, db: Session | None = None) -> dict[str, str]:
@@ -95,6 +95,16 @@ def _refresh_source(source: str, db: Session | None) -> int:
         return _refresh_sipri(db)
     elif source == "iiss":
         return _refresh_iiss(db)
+    elif source == "opensky":
+        return _refresh_opensky(db)
+    elif source == "ais":
+        return _refresh_ais(db)
+    elif source == "firms":
+        return _refresh_firms(db)
+    elif source == "weather":
+        return _refresh_weather(db)
+    elif source == "reliefweb":
+        return _refresh_reliefweb(db)
     else:
         raise ValueError(f"Unknown source: {source}")
 
@@ -331,3 +341,62 @@ def _refresh_conflict() -> int:
         return count
     finally:
         adapter.close()
+
+import asyncio
+from app.models.intelligence import OSINTEvent
+
+def _persist_osint(db: Session, result, source: str) -> int:
+    count = 0
+    if not db:
+        return 0
+    for r in result.records:
+        event = OSINTEvent(
+            event_id_external=r.external_id,
+            event_date=datetime.now(UTC).date(),
+            event_type=r.entity_type,
+            source_dataset=source,
+            country=r.country_iso_code,
+            location_name=r.metrics.get("location_name"),
+            latitude=r.metrics.get("latitude") or r.metrics.get("lat"),
+            longitude=r.metrics.get("longitude") or r.metrics.get("lon"),
+            raw_data=r.raw
+        )
+        db.add(event)
+        count += 1
+    return count
+
+def _refresh_opensky(db: Session | None) -> int:
+    if not settings.enable_opensky_refresh:
+        return 0
+    from app.services.ingestion.opensky import fetch_opensky_flights
+    res = asyncio.run(fetch_opensky_flights())
+    return _persist_osint(db, res, "opensky") if db else len(res.records)
+
+def _refresh_ais(db: Session | None) -> int:
+    if not settings.enable_ais_refresh:
+        return 0
+    from app.services.ingestion.ais_tracking import fetch_ais_tracking
+    res = asyncio.run(fetch_ais_tracking())
+    return _persist_osint(db, res, "aishub") if db else len(res.records)
+
+def _refresh_firms(db: Session | None) -> int:
+    if not settings.enable_firms_refresh:
+        return 0
+    from app.services.ingestion.firms_thermal import fetch_firms_thermal
+    res = asyncio.run(fetch_firms_thermal())
+    return _persist_osint(db, res, "firms") if db else len(res.records)
+
+def _refresh_weather(db: Session | None) -> int:
+    if not settings.enable_weather_refresh:
+        return 0
+    from app.services.ingestion.weather import fetch_weather_impacts
+    res = asyncio.run(fetch_weather_impacts())
+    return _persist_osint(db, res, "openmeteo") if db else len(res.records)
+
+def _refresh_reliefweb(db: Session | None) -> int:
+    if not settings.enable_reliefweb_refresh:
+        return 0
+    from app.services.ingestion.reliefweb import fetch_reliefweb_reports
+    res = asyncio.run(fetch_reliefweb_reports())
+    return _persist_osint(db, res, "reliefweb") if db else len(res.records)
+

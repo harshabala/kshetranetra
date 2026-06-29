@@ -84,12 +84,15 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.api_limit = api_limit_per_minute
 
     def _client_key(self, request: Request) -> str:
+        client_host = request.client.host if request.client else "unknown"
         forwarded = request.headers.get("X-Forwarded-For")
+        
         if forwarded:
-            return forwarded.split(",")[0].strip()
-        if request.client:
-            return request.client.host
-        return "unknown"
+            trusted_proxies = os.getenv("TRUSTED_PROXIES", "")
+            if not trusted_proxies or client_host in [p.strip() for p in trusted_proxies.split(",")]:
+                return forwarded.split(",")[0].strip()
+        
+        return client_host
 
     async def dispatch(self, request: Request, call_next) -> Response:
         path = request.url.path

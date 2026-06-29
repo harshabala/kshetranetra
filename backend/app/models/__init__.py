@@ -23,6 +23,7 @@ from app.models.relationship import CountryRelationship
 from app.models.sanction import Sanction
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
+from app.models.intelligence import OSINTEvent
 from app.models.supply_chain import SupplyChainNode
 from app.models.template import ScenarioTemplate
 from app.models.treaty import Treaty
@@ -51,6 +52,7 @@ __all__ = [
     "MilitaryBase",
     "MilitaryExercise",
     "MilitaryInventory",
+    "OSINTEvent",
     "CountryRelationship",
     "NewsArticle",
     "NuclearArsenal",
