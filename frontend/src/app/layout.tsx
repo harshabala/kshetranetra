@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ThemeProvider, { ThemeScript } from "@/components/ThemeProvider";
@@ -50,17 +50,20 @@ export const metadata: Metadata = {
       "LLM-powered geopolitical war simulation platform. Command nations, run turn-based conflicts, and study the outcomes of geopolitical crises — powered by AI.",
     images: ["/icon.svg"],
   },
-  themeColor: "#ff7a17",
   manifest: "/manifest.webmanifest",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: "#ff7a17",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-        <ThemeScript />
-      </head>
+      <head><ThemeScript /></head>
       <body className="bg-canvas text-ink antialiased overflow-x-hidden font-sans font-normal">
         <SessionLogger />
         <NavigationLogger />
