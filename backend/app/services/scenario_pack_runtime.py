@@ -31,6 +31,27 @@ class ResolvedScenarioPack:
     metadata: dict[str, Any]
 
 
+def pack_constraints(scenario_config: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Return trusted curated constraints, never client-only configuration."""
+    if _pack_ref(scenario_config) is None:
+        return None
+    constraints = scenario_config.get("scenario_pack_constraints")
+    return dict(constraints) if isinstance(constraints, Mapping) else None
+
+
+def format_pack_constraints_context(scenario_config: Mapping[str, Any]) -> str:
+    """Give the game master the same authored boundaries enforced at runtime."""
+    constraints = pack_constraints(scenario_config)
+    if constraints is None:
+        return ""
+    limits = "; ".join(str(limit["description"]) for limit in constraints["capability_limits"])
+    return (
+        "CURATED SCENARIO BOUNDARIES (mandatory):\n"
+        f"- Permitted domains: {', '.join(constraints['permitted_domains'])}.\n"
+        f"- Unsupported capabilities: {limits}."
+    )
+
+
 def _pack_ref(config: Mapping[str, Any]) -> tuple[str, int] | None:
     ref = config.get("scenario_pack")
     if not isinstance(ref, Mapping):
@@ -91,6 +112,43 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
         if previous_level not in rung_levels or not isinstance(allowed, list) or not set(allowed) <= rung_levels:
             raise ScenarioPackError("Scenario pack transition references an undefined rung")
 
+    constraints = metadata.get("constraints")
+    if not isinstance(constraints, Mapping):
+        raise ScenarioPackError("Scenario pack must include constraints")
+    permitted_domains = constraints.get("permitted_domains")
+    if (
+        not isinstance(permitted_domains, list)
+        or not permitted_domains
+        or not all(isinstance(domain, str) and domain.strip() for domain in permitted_domains)
+        or len({domain.strip().lower() for domain in permitted_domains}) != len(permitted_domains)
+    ):
+        raise ScenarioPackError("Scenario pack constraints require unique permitted_domains")
+    capability_limits = constraints.get("capability_limits")
+    if not isinstance(capability_limits, list):
+        raise ScenarioPackError("Scenario pack constraints require capability_limits")
+    limit_ids: set[str] = set()
+    for limit in capability_limits:
+        if not isinstance(limit, Mapping):
+            raise ScenarioPackError("Scenario pack capability limits must be objects")
+        limit_id = limit.get("id")
+        if not isinstance(limit_id, str) or not limit_id.strip() or limit_id in limit_ids:
+            raise ScenarioPackError("Scenario pack capability limits require unique ids")
+        limit_ids.add(limit_id)
+        if not isinstance(limit.get("description"), str) or not limit["description"].strip():
+            raise ScenarioPackError("Scenario pack capability limits require descriptions")
+        prohibited_terms = limit.get("prohibited_terms")
+        if (
+            not isinstance(prohibited_terms, list)
+            or not prohibited_terms
+            or not all(isinstance(term, str) and term.strip() for term in prohibited_terms)
+        ):
+            raise ScenarioPackError("Scenario pack capability limits require prohibited_terms")
+    for rung in rungs:
+        if isinstance(rung, Mapping) and "allowed_domains" in rung:
+            allowed_domains = rung["allowed_domains"]
+            if not isinstance(allowed_domains, list) or not set(allowed_domains) <= set(permitted_domains):
+                raise ScenarioPackError("Scenario pack rung allows a domain outside permitted_domains")
+
 
 def resolve_scenario_config(db: Session, scenario_config: Mapping[str, Any]) -> tuple[dict[str, Any], ResolvedScenarioPack | None]:
     """Return a trusted config with a DB-backed curated overlay, or legacy config."""
@@ -114,14 +172,28 @@ def resolve_scenario_config(db: Session, scenario_config: Mapping[str, Any]) -> 
     validate_pack_metadata(metadata)
     config["scenario_pack"] = {"slug": pack.slug, "version": pack.version}
     config["escalation_overlay"] = deepcopy(metadata["escalation_overlay"])
+    config["scenario_pack_constraints"] = deepcopy(metadata["constraints"])
     trigger_id = config.get("selected_trigger_id")
     triggers = metadata.get("triggers", [])
-    selected_trigger = next(
-        (trigger for trigger in triggers if isinstance(trigger, Mapping) and trigger.get("id") == trigger_id),
-        None,
-    )
-    if selected_trigger is None and triggers:
-        selected_trigger = next((trigger for trigger in triggers if isinstance(trigger, Mapping)), None)
+    if trigger_id is not None:
+        selected_trigger = next(
+            (trigger for trigger in triggers if isinstance(trigger, Mapping) and trigger.get("id") == trigger_id),
+            None,
+        )
+        if selected_trigger is None:
+            raise ScenarioPackError("Selected scenario trigger is not authored by this published pack")
+    else:
+        # Legacy sessions and pre-trigger-picker clients did not send a trigger.
+        # Keep their established launch behavior by using the pack's documented
+        # default (and only fall back to first authored trigger for old packs).
+        launch = metadata.get("launch")
+        default_trigger_id = launch.get("trigger_id") if isinstance(launch, Mapping) else None
+        selected_trigger = next(
+            (trigger for trigger in triggers if isinstance(trigger, Mapping) and trigger.get("id") == default_trigger_id),
+            None,
+        )
+        if selected_trigger is None and triggers:
+            selected_trigger = next((trigger for trigger in triggers if isinstance(trigger, Mapping)), None)
     if not isinstance(selected_trigger, Mapping):
         raise ScenarioPackError("Scenario pack must include a selectable trigger")
     source_by_id = {
@@ -135,6 +207,8 @@ def resolve_scenario_config(db: Session, scenario_config: Mapping[str, Any]) -> 
         "trigger": deepcopy(dict(selected_trigger)),
         "sources": deepcopy(source_by_id),
     }
+    config["selected_trigger_id"] = selected_trigger["id"]
+    config["trigger_event"] = str(selected_trigger.get("summary") or selected_trigger["id"])
     return config, ResolvedScenarioPack(slug=pack.slug, version=pack.version, metadata=metadata)
 
 
