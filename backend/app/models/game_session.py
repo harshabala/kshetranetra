@@ -20,6 +20,9 @@ class GameSession(Base):
     scenario_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("scenarios.id"), nullable=True
     )
+    # Nullable during migration so legacy preset sessions remain replayable.
+    scenario_pack_slug: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    scenario_pack_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     player_side: Mapped[str] = mapped_column(String(3))
     status: Mapped[str] = mapped_column(String(20), default="active")
     current_turn: Mapped[int] = mapped_column(Integer, default=0)

@@ -37,6 +37,60 @@ export type ImageGenerationStatus =
   | 'budget_exceeded'
   | 'art_unavailable';
 
+export type ConfidenceLabel = 'high' | 'medium' | 'low' | 'unknown';
+
+/** Immutable reference to a versioned curated scenario pack. */
+export interface ScenarioPackRef {
+  slug: string;
+  version: number;
+}
+
+/** Stable provenance key and confidence for an agent-visible fact. */
+export interface Citation {
+  key: string;
+  confidence: ConfidenceLabel;
+  title?: string | null;
+  url?: string | null;
+}
+
+export interface SourcedEntity {
+  id: string;
+  entity_type: string;
+  name: string;
+  attributes: Record<string, unknown>;
+  citations: Citation[];
+}
+
+export interface SourcedEdge {
+  source_id: string;
+  target_id: string;
+  relation_type: string;
+  attributes: Record<string, unknown>;
+  citations: Citation[];
+}
+
+export interface CausalRuleDefinition {
+  id: string;
+  rule_type: string;
+  definition: Record<string, unknown>;
+  citations: Citation[];
+}
+
+export interface TriggerCard {
+  id: string;
+  title: string;
+  summary: string;
+  citations: Citation[];
+}
+
+export interface LadderState {
+  rung: number;
+  label: string;
+  description: string;
+  allowed_domains?: (DomainType | string)[];
+  citations: Citation[];
+}
+
 export interface Choice {
   id: string;
   label: string;
@@ -105,6 +159,10 @@ export interface Scene {
   visuals: SceneVisuals;
   video_prompt: string;
   llm_degradation?: LLMDegradationInfo | null;
+  /** Optional v2 data; absence denotes a compatible legacy/preset scene. */
+  scenario_pack?: ScenarioPackRef | null;
+  trigger?: TriggerCard | null;
+  ladder_state?: LadderState | null;
 }
 
 /** Alias used in plan/docs. */
@@ -164,6 +222,8 @@ export interface GameSessionResponse {
   id: string;
   user_id: string;
   scenario_id: string | null;
+  scenario_pack_slug?: string | null;
+  scenario_pack_version?: number | null;
   player_side: string;
   status: string;
   current_turn: number;

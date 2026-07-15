@@ -20,6 +20,61 @@ ImageType = Literal[
 ImageGenerationStatus = Literal[
     "pending", "ready", "failed", "skipped", "budget_exceeded", "art_unavailable"
 ]
+ConfidenceLabel = Literal["high", "medium", "low", "unknown"]
+
+
+class ScenarioPackRef(BaseModel):
+    """Immutable reference to a versioned curated scenario pack."""
+
+    slug: str = Field(..., min_length=1, max_length=128, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    version: int = Field(..., ge=1)
+
+
+class Citation(BaseModel):
+    """Stable provenance key and its confidence for an agent-visible fact."""
+
+    key: str = Field(..., min_length=1, max_length=160)
+    confidence: ConfidenceLabel = "medium"
+    title: str | None = None
+    url: str | None = None
+
+
+class SourcedEntity(BaseModel):
+    id: str = Field(..., min_length=1, max_length=160)
+    entity_type: str = Field(..., min_length=1, max_length=64)
+    name: str = Field(..., min_length=1, max_length=256)
+    attributes: dict = Field(default_factory=dict)
+    citations: list[Citation] = Field(..., min_length=1)
+
+
+class SourcedEdge(BaseModel):
+    source_id: str = Field(..., min_length=1, max_length=160)
+    target_id: str = Field(..., min_length=1, max_length=160)
+    relation_type: str = Field(..., min_length=1, max_length=64)
+    attributes: dict = Field(default_factory=dict)
+    citations: list[Citation] = Field(..., min_length=1)
+
+
+class CausalRuleDefinition(BaseModel):
+    id: str = Field(..., min_length=1, max_length=160)
+    rule_type: str = Field(..., min_length=1, max_length=64)
+    definition: dict = Field(default_factory=dict)
+    citations: list[Citation] = Field(..., min_length=1)
+
+
+class TriggerCard(BaseModel):
+    id: str = Field(..., min_length=1, max_length=160)
+    title: str = Field(..., min_length=1, max_length=256)
+    summary: str = Field(..., min_length=1)
+    citations: list[Citation] = Field(..., min_length=1)
+
+
+class LadderState(BaseModel):
+    rung: int = Field(..., ge=1, le=16)
+    label: str = Field(..., min_length=1, max_length=256)
+    description: str = Field(..., min_length=1)
+    allowed_domains: list[DomainType | str] = Field(default_factory=list)
+    citations: list[Citation] = Field(..., min_length=1)
 
 
 class Choice(BaseModel):
@@ -94,6 +149,10 @@ class Scene(BaseModel):
     visuals: SceneVisuals
     video_prompt: str
     llm_degradation: LLMDegradationInfo | None = None
+    # Scene v2 is strictly additive: v1 scenes continue to parse unchanged.
+    scenario_pack: ScenarioPackRef | None = None
+    trigger: TriggerCard | None = None
+    ladder_state: LadderState | None = None
 
 
 # Alias used in plan/docs
@@ -165,6 +224,8 @@ class GameSessionResponse(BaseModel):
     id: UUID
     user_id: UUID
     scenario_id: Optional[UUID]
+    scenario_pack_slug: Optional[str] = None
+    scenario_pack_version: Optional[int] = None
     player_side: str
     status: str
     current_turn: int
