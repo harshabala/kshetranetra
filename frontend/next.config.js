@@ -7,6 +7,7 @@ const { getCodexRedirects, getCodexRewrites } = require('./codex-routes.mjs');
 const hasSentryDsn = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN?.trim());
 
 const nextConfig = {
+  outputFileTracingRoot: __dirname,
   async redirects() {
     return getCodexRedirects();
   },

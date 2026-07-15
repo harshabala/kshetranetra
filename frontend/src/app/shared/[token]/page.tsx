@@ -3,7 +3,7 @@ import SharedBriefingClient from "./SharedBriefingClient";
 import type { SharedBriefing } from "@/lib/types";
 
 interface Props {
-  params: { token: string };
+  params: Promise<{ token: string }>;
 }
 
 async function fetchBriefingForMeta(token: string): Promise<SharedBriefing | null> {
@@ -24,7 +24,7 @@ async function fetchBriefingForMeta(token: string): Promise<SharedBriefing | nul
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { token } = params;
+  const { token } = await params;
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const ogImage = `${SITE_URL}/icon.svg`;
 
