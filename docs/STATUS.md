@@ -1,7 +1,13 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-07-15 (frontend framework security remediation and audit baseline)
+2026-07-15 (curated multi-cell learning UX)
+
+## Curated Learning UX Update (2026-07-15)
+
+- [x] Curated Scene v2 turns conditionally surface Red commander MLCOA/MDCOA, analyst notes, and binding White-cell adjudication; legacy scenes remain unchanged.
+- [x] The in-game meter supports authored 16-rung ladders, and curated AARs show a cited ladder trajectory plus a decision-review entry point.
+- [x] Frontend contract, accessibility, and component coverage added for the curated learning panels.
 
 ## Production Readiness Update (2026-07-15)
 

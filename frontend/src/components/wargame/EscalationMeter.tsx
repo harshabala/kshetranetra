@@ -6,9 +6,11 @@ import { ESCALATION_LEVEL_COLORS } from '@/lib/wargame-ui';
 interface EscalationMeterProps {
   level: number;
   compact?: boolean;
+  maxLevel?: number;
 }
 
-export default function EscalationMeter({ level, compact = false }: EscalationMeterProps) {
+export default function EscalationMeter({ level, compact = false, maxLevel = 10 }: EscalationMeterProps) {
+  const safeMaxLevel = Math.max(1, maxLevel);
   const prevLevel = useRef(level);
   const [pulsing, setPulsing] = useState(false);
   const [displayColor, setDisplayColor] = useState(
@@ -16,8 +18,8 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
   );
 
   useEffect(() => {
-    const clamped = Math.max(1, Math.min(10, level));
-    const nextColor = ESCALATION_LEVEL_COLORS[clamped - 1];
+    const clamped = Math.max(1, Math.min(safeMaxLevel, level));
+    const nextColor = ESCALATION_LEVEL_COLORS[Math.min(9, clamped - 1)];
     setDisplayColor(nextColor);
 
     if (level > prevLevel.current) {
@@ -29,12 +31,12 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
     if (prevLevel.current !== level) {
       prevLevel.current = level;
     }
-  }, [level]);
+  }, [level, safeMaxLevel]);
 
-  const clamped = Math.max(1, Math.min(10, level));
-  const color = ESCALATION_LEVEL_COLORS[clamped - 1];
-  const meterLabel = `Escalation level ${clamped} of 10`;
-  const fillScale = clamped / 10;
+  const clamped = Math.max(1, Math.min(safeMaxLevel, level));
+  const color = ESCALATION_LEVEL_COLORS[Math.min(9, clamped - 1)];
+  const meterLabel = `Escalation level ${clamped} of ${safeMaxLevel}`;
+  const fillScale = clamped / safeMaxLevel;
 
   if (compact) {
     return (
@@ -44,7 +46,7 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
         role="meter"
         aria-label={meterLabel}
         aria-valuemin={1}
-        aria-valuemax={10}
+        aria-valuemax={safeMaxLevel}
         aria-valuenow={clamped}
         aria-valuetext={`Level ${clamped}`}
         style={{ '--escalation-meter-color': displayColor } as CSSProperties}
@@ -53,14 +55,14 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
           Escalation
         </span>
         <span className="text-[12px] font-normal" style={{ color }} aria-hidden>
-          {clamped}/10
+          {clamped}/{safeMaxLevel}
         </span>
         <div
           className="h-1.5 w-16 overflow-hidden rounded-full bg-canvas-mid sm:w-24"
           role="progressbar"
           aria-hidden
           aria-valuemin={1}
-          aria-valuemax={10}
+          aria-valuemax={safeMaxLevel}
           aria-valuenow={clamped}
         >
           <div
@@ -81,7 +83,7 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
       role="meter"
       aria-label={meterLabel}
       aria-valuemin={1}
-      aria-valuemax={10}
+      aria-valuemax={safeMaxLevel}
       aria-valuenow={clamped}
       aria-valuetext={`Level ${clamped} active`}
     >
@@ -89,10 +91,10 @@ export default function EscalationMeter({ level, compact = false }: EscalationMe
         Escalation ladder
       </p>
       <div className="mt-3 flex items-end gap-1" aria-hidden>
-        {Array.from({ length: 10 }).map((_, i) => {
+        {Array.from({ length: safeMaxLevel }).map((_, i) => {
           const rung = i + 1;
           const active = rung <= clamped;
-          const rungColor = ESCALATION_LEVEL_COLORS[i];
+          const rungColor = ESCALATION_LEVEL_COLORS[Math.min(9, i)];
           return (
             <div
               key={rung}

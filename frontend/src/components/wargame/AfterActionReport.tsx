@@ -46,6 +46,9 @@ export default function AfterActionReport({
   const celebrate = isCelebrationOutcome(outcome);
   const hiddenObjective = resolvedState?.hidden_objective;
   const hiddenObjectiveMet = resolvedState?.hidden_objective_met;
+  const ladderTrajectory = turnHistory
+    .map((turn) => turn.scene.ladder_state)
+    .filter((state): state is NonNullable<typeof state> => Boolean(state));
 
   const ensureShareUrl = async (): Promise<string> => {
     if (shareUrl) {
@@ -218,6 +221,20 @@ export default function AfterActionReport({
         </div>
       </div>
 
+      {ladderTrajectory.length ? (
+        <section className="mt-4 rounded-sm border border-accent-sunset/25 bg-canvas-soft p-4" aria-label="Cited escalation ladder trajectory">
+          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-sunset">Cited ladder trajectory</p>
+          <ol className="mt-3 flex flex-wrap gap-2">
+            {ladderTrajectory.map((state, index) => (
+              <li key={`${index}-${state.rung}`} className="rounded-sm border border-hairline px-2 py-1 font-mono text-[10px] hud-text-readable">
+                T{index + 1}: <span className="text-ink">{state.rung}/16 · {state.label}</span>
+                {state.citations[0]?.url ? <a className="hud-focus-ring ml-2 text-accent-breeze underline" href={state.citations[0].url} target="_blank" rel="noreferrer">source</a> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
       <WargameRecap
         sessionId={sessionId}
         turnCount={turnHistory.length || finalScene.turn}
@@ -227,6 +244,9 @@ export default function AfterActionReport({
       <SimulationDisclaimer className="mt-6" />
 
       <div className="wargame-aar-no-print mt-6 flex flex-wrap gap-3">
+        <Button variant="outline-sm" type="button" onClick={() => document.getElementById('wargame-decisions')?.scrollIntoView({ behavior: 'smooth' })}>
+          Review decisions
+        </Button>
         <Button variant="primary" type="button" onClick={() => void handleCopyLink()} disabled={sharing}>
           {sharing ? tWargame('aar.creatingLink') : tWargame('aar.copyLink')}
         </Button>

@@ -93,6 +93,37 @@ export interface LadderState {
   citations: Citation[];
 }
 
+/** Red-cell assessment made available only for curated Scene v2 turns. */
+export interface EnemyCommanderCourseOfAction {
+  summary: string;
+  domain: DomainType | string;
+  risk: RiskLevel | string;
+}
+
+export interface EnemyCommanderAssessment {
+  actor: string;
+  mlcoa: EnemyCommanderCourseOfAction;
+  mdcoa: EnemyCommanderCourseOfAction;
+  rationale: string;
+}
+
+/** A sourced observation from the curated analyst cell. */
+export interface AdvisorNote {
+  summary: string;
+  citations: Citation[];
+}
+
+/** Binding mechanics explanation supplied after White-cell adjudication. */
+export interface AdjudicationExplanation {
+  force_modifier: number;
+  terrain_modifier: number;
+  logistics_modifier: number;
+  doctrine_modifier: number;
+  roll: number;
+  success_probability: number;
+  rationale: string[];
+}
+
 export interface Choice {
   id: string;
   label: string;
@@ -165,6 +196,9 @@ export interface Scene {
   scenario_pack?: ScenarioPackRef | null;
   trigger?: TriggerCard | null;
   ladder_state?: LadderState | null;
+  red_commander_plan?: EnemyCommanderAssessment | null;
+  analyst_note?: AdvisorNote | null;
+  adjudication?: AdjudicationExplanation | null;
 }
 
 /** Alias used in plan/docs. */
@@ -370,4 +404,7 @@ export const SCENE_CONTRACT_FIELDS = [
   'scenario_pack',
   'trigger',
   'ladder_state',
+  'red_commander_plan',
+  'analyst_note',
+  'adjudication',
 ] as const satisfies readonly (keyof Scene)[];

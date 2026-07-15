@@ -56,6 +56,9 @@ const MOCK_SCENE: Scene = {
   scenario_pack: null,
   trigger: null,
   ladder_state: null,
+  red_commander_plan: null,
+  analyst_note: null,
+  adjudication: null,
 };
 
 describe('wargame Scene contract', () => {
@@ -78,6 +81,9 @@ describe('wargame Scene contract', () => {
       'scenario_pack',
       'trigger',
       'ladder_state',
+      'red_commander_plan',
+      'analyst_note',
+      'adjudication',
     ]);
   });
 

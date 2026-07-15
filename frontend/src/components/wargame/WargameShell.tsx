@@ -33,6 +33,9 @@ import SceneImagery from '@/components/wargame/SceneImagery';
 import { WargameImagePollProvider } from '@/contexts/WargameImagePollContext';
 import SituationPanel from '@/components/wargame/SituationPanel';
 import ScenarioProvenance from '@/components/wargame/ScenarioProvenance';
+import EnemyCommanderPanel from '@/components/wargame/EnemyCommanderPanel';
+import AdvisorNotes from '@/components/wargame/AdvisorNotes';
+import AdjudicationReveal from '@/components/wargame/AdjudicationReveal';
 import TutorialOverlay from '@/components/wargame/TutorialOverlay';
 import TurnLog from '@/components/wargame/TurnLog';
 import WargameEscalation from '@/components/wargame/WargameEscalation';
@@ -286,7 +289,7 @@ export default function WargameShell({
 
               <div className="flex flex-wrap items-center gap-2 lg:justify-end">
                 <div data-tutorial="escalation">
-                  <EscalationMeter level={scene!.escalation_level} compact />
+                  <EscalationMeter level={scene!.escalation_level} maxLevel={scene!.ladder_state ? 16 : 10} compact />
                 </div>
                 <Button variant="outline-sm" type="button" onClick={handleExit}>
                   End war
@@ -412,6 +415,12 @@ export default function WargameShell({
                     onSubmitFreetext={handleFreetext}
                   />
                 </div>
+
+                <EnemyCommanderPanel assessment={scene!.red_commander_plan} />
+
+                <AdvisorNotes note={scene!.analyst_note} />
+
+                <AdjudicationReveal adjudication={scene!.adjudication} />
 
                 <CampaignObjectives
                   scene={scene!}
