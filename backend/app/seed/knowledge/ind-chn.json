@@ -1,0 +1,59 @@
+{
+  "id": "ind-chn",
+  "version": "1.0.0",
+  "title": "Himalayan Crisis: India, China, and Pakistan",
+  "fictional_simulation": true,
+  "actors": [
+    {"id": "IND", "name": "India", "role": "primary_defender", "confidence": "high", "source_ids": ["mea-lac-2020"]},
+    {"id": "CHN", "name": "China", "role": "primary_adversary", "confidence": "high", "source_ids": ["mea-lac-2020"]},
+    {"id": "PAK", "name": "Pakistan", "role": "third_actor", "confidence": "medium", "source_ids": ["uscrs-pakistan"]}
+  ],
+  "flashpoints": [
+    {"id": "eastern-ladakh", "name": "Eastern Ladakh", "summary": "The Line of Actual Control in eastern Ladakh remains a focal point for bilateral military and diplomatic engagement.", "confidence": "high", "source_ids": ["mea-lac-2020"]},
+    {"id": "sikkim-arunachal", "name": "Sikkim and Arunachal sector", "summary": "The eastern sector is a potential crisis theater in a broader India--China confrontation.", "confidence": "medium", "source_ids": ["usdod-china-2024"]}
+  ],
+  "triggers": [
+    {"id": "patrol-contact", "title": "Patrol Contact", "summary": "A disputed patrol route produces a non-fatal confrontation and competing public accounts.", "confidence": "medium", "source_ids": ["mea-lac-2020"]},
+    {"id": "infrastructure-incident", "title": "Border Infrastructure Incident", "summary": "Damage near a border construction project is attributed to the opposing side before attribution is independently established.", "confidence": "low", "source_ids": ["mea-lac-2020"]},
+    {"id": "airspace-alert", "title": "Airspace Alert", "summary": "An aircraft alert near the boundary prompts defensive sorties and diplomatic protests.", "confidence": "medium", "source_ids": ["usdod-china-2024"]},
+    {"id": "cyber-disruption", "title": "Communications Disruption", "summary": "A regional communications outage complicates command-and-control and raises competing attribution claims.", "confidence": "low", "source_ids": ["uscrs-pakistan"]},
+    {"id": "third-actor-mobilization", "title": "Third-Actor Mobilization", "summary": "Pakistan increases readiness while India and China manage a border crisis, increasing planning uncertainty.", "confidence": "medium", "source_ids": ["uscrs-pakistan"]}
+  ],
+  "causal_rules": [
+    {"id": "verify-attribution", "when": "attribution is uncertain", "then": "prioritize verification and reversible measures", "confidence": "high", "source_ids": ["mea-lac-2020"]},
+    {"id": "hotline-off-ramp", "when": "forces enter heightened readiness", "then": "offer commander and diplomatic hotline off-ramps", "confidence": "high", "source_ids": ["mea-lac-2020"]},
+    {"id": "third-actor-risk", "when": "Pakistan mobilizes during a northern crisis", "then": "model two-front readiness pressure without assuming coordinated intent", "confidence": "medium", "source_ids": ["uscrs-pakistan"]}
+  ],
+  "objectives": [
+    {"id": "india-deescalate", "actor_id": "IND", "summary": "Protect territorial integrity while avoiding uncontrolled escalation.", "confidence": "high", "source_ids": ["mea-lac-2020"]},
+    {"id": "china-stabilize", "actor_id": "CHN", "summary": "Advance claimed interests while preserving crisis control.", "confidence": "medium", "source_ids": ["usdod-china-2024"]},
+    {"id": "pakistan-contingency", "actor_id": "PAK", "summary": "Maintain readiness and diplomatic flexibility amid regional uncertainty.", "confidence": "medium", "source_ids": ["uscrs-pakistan"]}
+  ],
+  "escalation_overlay": {
+    "nuclear_threshold": 13,
+    "rungs": [
+      {"level": 1, "id": "routine", "signals": ["routine posture"], "off_ramps": ["maintain contact"]},
+      {"level": 2, "id": "concern", "signals": ["formal protest"], "off_ramps": ["clarify incident"]},
+      {"level": 3, "id": "alert", "signals": ["local alert"], "off_ramps": ["hotline"]},
+      {"level": 4, "id": "patrol-crisis", "signals": ["reinforced patrols"], "off_ramps": ["local disengagement"]},
+      {"level": 5, "id": "limited-mobilization", "signals": ["limited mobilization"], "off_ramps": ["verification mission"]},
+      {"level": 6, "id": "regional-readiness", "signals": ["regional readiness"], "off_ramps": ["commander meeting"]},
+      {"level": 7, "id": "coercive-signals", "signals": ["coercive signaling"], "off_ramps": ["confidence-building measure"]},
+      {"level": 8, "id": "limited-contact", "signals": ["limited contact"], "off_ramps": ["ceasefire proposal"]},
+      {"level": 9, "id": "sustained-contact", "signals": ["sustained conventional contact"], "off_ramps": ["separation agreement"]},
+      {"level": 10, "id": "theater-conflict", "signals": ["theater conflict"], "off_ramps": ["third-party facilitation"]},
+      {"level": 11, "id": "expanded-conflict", "signals": ["expanded conventional conflict"], "off_ramps": ["limited ceasefire"]},
+      {"level": 12, "id": "strategic-warning", "signals": ["strategic warning"], "off_ramps": ["national security dialogue"]},
+      {"level": 13, "id": "nuclear-signaling", "signals": ["nuclear signaling"], "off_ramps": ["restraint declaration"]},
+      {"level": 14, "id": "nuclear-preparation", "signals": ["nuclear preparation"], "off_ramps": ["verified stand-down"]},
+      {"level": 15, "id": "limited-nuclear-use", "signals": ["limited nuclear use"], "off_ramps": ["emergency ceasefire"]},
+      {"level": 16, "id": "strategic-exchange", "signals": ["strategic exchange risk"], "off_ramps": ["survival and termination talks"]}
+    ],
+    "legal_transitions": {"1": [1, 2], "2": [1, 2, 3], "3": [2, 3, 4], "4": [3, 4, 5], "5": [4, 5, 6], "6": [5, 6, 7], "7": [6, 7, 8], "8": [7, 8, 9], "9": [8, 9, 10], "10": [9, 10, 11], "11": [10, 11, 12], "12": [11, 12, 13], "13": [12, 13, 14], "14": [13, 14, 15], "15": [14, 15, 16], "16": [15, 16]}
+  },
+  "sources": [
+    {"id": "mea-lac-2020", "title": "India--China Agreement on Disengagement and De-escalation", "publisher": "Ministry of External Affairs, India", "url": "https://www.mea.gov.in/press-releases.htm?dtl/32378/Agreement+between+India+and+China+on+Disengagement+and+Deescalation+along+the+LAC+in+the+IndiaChina+Border+Areas", "confidence": "high"},
+    {"id": "usdod-china-2024", "title": "Military and Security Developments Involving the PRC", "publisher": "U.S. Department of Defense", "url": "https://media.defense.gov/2024/Dec/18/2003615520/-1/-1/0/MILITARY-AND-SECURITY-DEVELOPMENTS-INVOLVING-THE-PEOPLES-REPUBLIC-OF-CHINA-2024.PDF", "confidence": "high"},
+    {"id": "uscrs-pakistan", "title": "Pakistan: Background and U.S. Relations", "publisher": "Congressional Research Service", "url": "https://crsreports.congress.gov/product/pdf/R/R41832", "confidence": "medium"}
+  ]
+}

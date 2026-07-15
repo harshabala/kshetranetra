@@ -85,6 +85,28 @@ def test_apply_post_llm_mechanics_filters_choices():
     assert result.choices == []
 
 
+def test_curated_ladder_controls_nuclear_choice_gate():
+    scene = _scene(
+        escalation_level=5,
+        choices=[
+            Choice(
+                id="cn",
+                label="Nuclear option",
+                domain="nuclear",
+                risk="high",
+                description="test",
+            )
+        ],
+    )
+    state = GameStateSnapshot(
+        scenario_config={"escalation_overlay": {"nuclear_threshold": 5}},
+        world_state={},
+        player_side="IND",
+    )
+
+    assert apply_post_llm_mechanics(scene, state).choices == scene.choices
+
+
 def test_freetext_nuclear_requires_roe_gate(db):
     from app.services.wargame_mechanics import process_player_decision
 

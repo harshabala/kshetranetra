@@ -25,6 +25,11 @@ class NuclearAdjudicationResult:
 NUCLEAR_CHOICE_MIN_ESCALATION = 7
 
 
+def nuclear_gate_reached(escalation_level: int, *, threshold: int = NUCLEAR_CHOICE_MIN_ESCALATION) -> bool:
+    """Return whether a data-supplied escalation ladder permits nuclear options."""
+    return escalation_level >= threshold
+
+
 def is_nuclear_choice(domain: str) -> bool:
     return str(domain).lower() == "nuclear"
 

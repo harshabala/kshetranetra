@@ -6,18 +6,20 @@ from sqlalchemy.orm import Session
 
 from app.schemas.wargame import Choice, GameStateSnapshot, HiddenObjective, Scene
 from app.services.nuclear_adjudicator import (
-    NUCLEAR_CHOICE_MIN_ESCALATION,
     adjudicate_strike,
     freetext_implies_nuclear_release,
     is_nuclear_choice,
+    nuclear_gate_reached,
 )
+from app.services.escalation_engine import ladder_for_scenario, nuclear_threshold_for
 from app.services.outcome_engine import evaluate_forced_outcome
 from app.services.wargame_events import apply_turn_extras
 
 
-def filter_nuclear_choices(scene: Scene) -> Scene:
+def filter_nuclear_choices(scene: Scene, *, scenario_config: dict | None = None) -> Scene:
     """Hide nuclear courses of action until escalation unlocks them."""
-    if scene.escalation_level >= NUCLEAR_CHOICE_MIN_ESCALATION:
+    threshold = nuclear_threshold_for(ladder_for_scenario(scenario_config))
+    if nuclear_gate_reached(scene.escalation_level, threshold=threshold):
         return scene
     filtered = [c for c in scene.choices if not is_nuclear_choice(str(c.domain))]
     return scene.model_copy(update={"choices": filtered})
@@ -25,8 +27,7 @@ def filter_nuclear_choices(scene: Scene) -> Scene:
 
 def apply_post_llm_mechanics(scene: Scene, state: GameStateSnapshot) -> Scene:
     """Normalize scene after LLM enrichment (choice gating, etc.)."""
-    _ = state
-    return filter_nuclear_choices(scene)
+    return filter_nuclear_choices(scene, scenario_config=state.scenario_config)
 
 
 def process_player_decision(
@@ -51,12 +52,13 @@ def process_player_decision(
 
     decisive = list(state.decisive_factors or [])
     nuclear_authorized = state.nuclear_release_authorized
+    nuclear_threshold = nuclear_threshold_for(ladder_for_scenario(state.scenario_config))
 
     nuclear_order = (
         choice is not None and is_nuclear_choice(str(choice.domain))
     ) or (
         freetext is not None
-        and prior_scene.escalation_level >= NUCLEAR_CHOICE_MIN_ESCALATION
+        and nuclear_gate_reached(prior_scene.escalation_level, threshold=nuclear_threshold)
         and freetext_implies_nuclear_release(freetext)
     )
 
