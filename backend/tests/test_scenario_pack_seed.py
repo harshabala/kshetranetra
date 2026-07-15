@@ -31,7 +31,11 @@ def test_seed_scenario_packs_imports_ind_chn_idempotently_with_cited_artifacts(d
     assert len(ladder) == 16
     assert all(state.sources for state in ladder)
     assert pack.metadata_json["constraints"]["permitted_domains"] == ["land", "air", "cyber", "diplomacy", "economic", "nuclear"]
-    assert all(state.allowed_domains == pack.metadata_json["constraints"]["permitted_domains"] for state in ladder)
+    authored_domains = {
+        rung["level"]: rung["allowed_domains"]
+        for rung in pack.metadata_json["escalation_overlay"]["rungs"]
+    }
+    assert {state.rung: state.allowed_domains for state in ladder} == authored_domains
 
 
 def test_imported_ind_chn_pack_starts_and_resolves_through_generic_runtime(client_db, db, auth_user):

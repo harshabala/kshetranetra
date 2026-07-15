@@ -144,10 +144,21 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
         ):
             raise ScenarioPackError("Scenario pack capability limits require prohibited_terms")
     for rung in rungs:
-        if isinstance(rung, Mapping) and "allowed_domains" in rung:
-            allowed_domains = rung["allowed_domains"]
-            if not isinstance(allowed_domains, list) or not set(allowed_domains) <= set(permitted_domains):
-                raise ScenarioPackError("Scenario pack rung allows a domain outside permitted_domains")
+        allowed_domains = rung.get("allowed_domains") if isinstance(rung, Mapping) else None
+        if (
+            not isinstance(allowed_domains, list)
+            or not allowed_domains
+            or not all(isinstance(domain, str) and domain.strip() for domain in allowed_domains)
+            or len({domain.strip().lower() for domain in allowed_domains}) != len(allowed_domains)
+            or not {domain.strip().lower() for domain in allowed_domains}
+            <= {domain.strip().lower() for domain in permitted_domains}
+        ):
+            raise ScenarioPackError(
+                "Scenario pack rung allowed_domains must be non-empty, unique, and within permitted_domains"
+            )
+
+
+_SNAPSHOT_KEY = "_scenario_pack_metadata_snapshot"
 
 
 def resolve_scenario_config(db: Session, scenario_config: Mapping[str, Any]) -> tuple[dict[str, Any], ResolvedScenarioPack | None]:

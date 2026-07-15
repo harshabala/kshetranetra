@@ -12,6 +12,7 @@ from app.services.nuclear_adjudicator import (
     nuclear_gate_reached,
 )
 from app.services.escalation_engine import (
+    allowed_domains_for_level,
     ladder_for_scenario,
     nuclear_threshold_for,
     validate_ladder_movement,
@@ -37,9 +38,14 @@ def apply_post_llm_mechanics(scene: Scene, state: GameStateSnapshot) -> Scene:
     if constraints is None:
         return scene
     permitted_domains = {str(domain).strip().lower() for domain in constraints["permitted_domains"]}
+    rung_domains = allowed_domains_for_level(
+        scene.escalation_level,
+        ladder_for_scenario(state.scenario_config),
+    )
+    allowed_domains = permitted_domains if rung_domains is None else permitted_domains & rung_domains
 
     def supported(choice: Choice) -> bool:
-        if str(choice.domain).strip().lower() not in permitted_domains:
+        if str(choice.domain).strip().lower() not in allowed_domains:
             return False
         content = f"{choice.label}\n{choice.description}".casefold()
         return not any(
@@ -48,9 +54,19 @@ def apply_post_llm_mechanics(scene: Scene, state: GameStateSnapshot) -> Scene:
             for term in limit["prohibited_terms"]
         )
 
-    active_domains = [domain for domain in scene.active_domains if str(domain).strip().lower() in permitted_domains]
+    active_domains = [domain for domain in scene.active_domains if str(domain).strip().lower() in allowed_domains]
+    fallback_domain = next(
+        (
+            domain
+            for domain in constraints["permitted_domains"]
+            if str(domain).strip().lower() in allowed_domains
+        ),
+        None,
+    )
+    if fallback_domain is None:
+        raise ValueError("Curated scenario ladder does not allow any permitted domain at this escalation level")
     return scene.model_copy(update={
-        "active_domains": active_domains or [next(iter(constraints["permitted_domains"]))],
+        "active_domains": active_domains or [fallback_domain],
         "choices": [choice for choice in scene.choices if supported(choice)],
     })
 

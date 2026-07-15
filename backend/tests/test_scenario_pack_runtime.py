@@ -65,6 +65,18 @@ def test_pack_metadata_rejects_invalid_capability_limit_contract():
         validate_pack_metadata(metadata)
 
 
+def test_pack_metadata_requires_nonempty_rung_domains_inside_pack_limits():
+    metadata = _metadata()
+    metadata["escalation_overlay"]["rungs"][0].pop("allowed_domains")
+
+    with pytest.raises(ScenarioPackError, match="allowed_domains"):
+        validate_pack_metadata(metadata)
+
+    metadata["escalation_overlay"]["rungs"][0]["allowed_domains"] = []
+    with pytest.raises(ScenarioPackError, match="allowed_domains"):
+        validate_pack_metadata(metadata)
+
+
 def test_curated_pack_lookup_loads_server_authored_overlay(db):
     db.add(ScenarioPack(
         slug="test-pack", version=1, title="Test", source="curated",

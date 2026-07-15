@@ -130,6 +130,38 @@ def test_curated_constraints_filter_llm_choices_outside_pack_domains_and_capabil
     assert [choice.id for choice in filtered.choices] == ["land"]
 
 
+def test_curated_rung_domains_remove_choices_and_panels_not_allowed_at_current_level():
+    scene = _scene(
+        escalation_level=2,
+        active_domains=["land", "air", "diplomacy"],
+        choices=[
+            Choice(id="land", label="Reinforce patrols", domain="land", risk="low", description="Move reserves."),
+            Choice(id="air", label="Scramble fighters", domain="air", risk="medium", description="Defend airspace."),
+        ],
+    )
+    state = GameStateSnapshot(
+        scenario_config={
+            "scenario_pack": {"slug": "test", "version": 1},
+            "scenario_pack_constraints": {
+                "permitted_domains": ["land", "air", "diplomacy"],
+                "capability_limits": [],
+            },
+            "escalation_overlay": {
+                "rungs": [
+                    {"level": 1, "allowed_domains": ["land", "diplomacy"]},
+                    {"level": 2, "allowed_domains": ["land"]},
+                ],
+            },
+        },
+        world_state={}, player_side="IND",
+    )
+
+    filtered = apply_post_llm_mechanics(scene, state)
+
+    assert filtered.active_domains == ["land"]
+    assert [choice.id for choice in filtered.choices] == ["land"]
+
+
 def test_curated_constraints_reject_unsupported_freetext_before_resolution():
     config = {"scenario_pack": {"slug": "test", "version": 1}, "scenario_pack_constraints": {
         "permitted_domains": ["land"],

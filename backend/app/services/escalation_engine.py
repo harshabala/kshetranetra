@@ -48,6 +48,32 @@ def nuclear_threshold_for(ladder: Mapping[str, Any] | None) -> int:
     return 7
 
 
+def allowed_domains_for_level(
+    level: int,
+    ladder: Mapping[str, Any],
+) -> set[str] | None:
+    """Return a rung's normalized domain boundary, if the ladder authors one.
+
+    ``None`` deliberately preserves legacy ladders and in-progress non-curated
+    configs that have no per-rung boundary. Curated pack metadata validates
+    every rung has a non-empty boundary before it can be published.
+    """
+    rung = next(
+        (
+            item
+            for item in ladder.get("rungs", [])
+            if isinstance(item, Mapping) and item.get("level") == level
+        ),
+        None,
+    )
+    if not isinstance(rung, Mapping) or "allowed_domains" not in rung:
+        return None
+    domains = rung["allowed_domains"]
+    if not isinstance(domains, list):
+        return None
+    return {str(domain).strip().lower() for domain in domains if str(domain).strip()}
+
+
 def validate_ladder_movement(
     previous_level: int,
     proposed_level: int,
