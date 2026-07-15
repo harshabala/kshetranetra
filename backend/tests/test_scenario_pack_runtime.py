@@ -2,7 +2,11 @@ import pytest
 from unittest.mock import patch
 
 from app.models.knowledge import ScenarioPack
-from app.services.scenario_pack_runtime import ScenarioPackError, resolve_scenario_config
+from app.services.scenario_pack_runtime import (
+    ScenarioPackError,
+    resolve_scenario_config,
+    validate_pack_metadata,
+)
 from tests.test_wargame import (
     MOCK_SCENE_TURN_1,
     _create_ready_scenario,
@@ -13,6 +17,12 @@ from tests.test_wargame import (
 def _metadata():
     return {
         "sources": [{"id": "source-1"}],
+        "triggers": [{
+            "id": "test-trigger",
+            "title": "Test trigger",
+            "summary": "A cited test trigger.",
+            "source_ids": ["source-1"],
+        }],
         "escalation_overlay": {
             "rungs": [
                 {"level": 1, "source_ids": ["source-1"]},
@@ -22,6 +32,20 @@ def _metadata():
             "nuclear_threshold": 2,
         },
     }
+
+
+def test_pack_metadata_rejects_missing_selectable_cited_trigger():
+    metadata = _metadata()
+    metadata.pop("triggers")
+    with pytest.raises(ScenarioPackError, match="selectable trigger"):
+        validate_pack_metadata(metadata)
+
+
+def test_pack_metadata_rejects_trigger_without_cited_source():
+    metadata = _metadata()
+    metadata["triggers"][0]["source_ids"] = []
+    with pytest.raises(ScenarioPackError, match="triggers must have cited sources"):
+        validate_pack_metadata(metadata)
 
 
 def test_curated_pack_lookup_loads_server_authored_overlay(db):

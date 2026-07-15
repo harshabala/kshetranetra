@@ -53,6 +53,20 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
     }
     if not source_ids:
         raise ScenarioPackError("Scenario pack sources must have stable ids")
+    triggers = metadata.get("triggers")
+    if not isinstance(triggers, list) or not triggers:
+        raise ScenarioPackError("Scenario pack must include a selectable trigger")
+    for trigger in triggers:
+        if not isinstance(trigger, Mapping) or not isinstance(trigger.get("id"), str) or not trigger["id"].strip():
+            raise ScenarioPackError("Scenario pack triggers must have stable ids")
+        trigger_source_ids = trigger.get("source_ids")
+        if (
+            not isinstance(trigger_source_ids, list)
+            or not trigger_source_ids
+            or not all(isinstance(source_id, str) for source_id in trigger_source_ids)
+            or not set(trigger_source_ids) <= source_ids
+        ):
+            raise ScenarioPackError("Scenario pack triggers must have cited sources")
     if not isinstance(overlay, Mapping):
         raise ScenarioPackError("Scenario pack must include an escalation_overlay")
     rungs = overlay.get("rungs")
