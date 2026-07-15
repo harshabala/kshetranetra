@@ -32,6 +32,7 @@ import NuclearReleaseGate from '@/components/wargame/NuclearReleaseGate';
 import SceneImagery from '@/components/wargame/SceneImagery';
 import { WargameImagePollProvider } from '@/contexts/WargameImagePollContext';
 import SituationPanel from '@/components/wargame/SituationPanel';
+import ScenarioProvenance from '@/components/wargame/ScenarioProvenance';
 import TutorialOverlay from '@/components/wargame/TutorialOverlay';
 import TurnLog from '@/components/wargame/TurnLog';
 import WargameEscalation from '@/components/wargame/WargameEscalation';
@@ -329,6 +330,11 @@ export default function WargameShell({
                 activeDomains={scene!.active_domains}
               />
             </div>
+
+            <ScenarioProvenance
+              trigger={scene!.trigger}
+              ladderState={scene!.ladder_state}
+            />
 
             {sessionId ? (
               <WargameImagePollProvider>

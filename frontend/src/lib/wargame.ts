@@ -88,6 +88,8 @@ export interface LadderState {
   label: string;
   description: string;
   allowed_domains?: (DomainType | string)[];
+  /** Author-provided de-escalatory actions for this rung, when the pack supplies them. */
+  off_ramps?: string[];
   citations: Citation[];
 }
 
