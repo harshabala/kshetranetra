@@ -185,7 +185,7 @@ def test_scene_schema_validation():
     assert scene.escalation_level == 4
 
     with pytest.raises(ValidationError):
-        Scene.model_validate({**MOCK_SCENE_TURN_1, "escalation_level": 11})
+        Scene.model_validate({**MOCK_SCENE_TURN_1, "escalation_level": 17})
 
 
 def test_wargame_master_retries_invalid_llm_output(db):

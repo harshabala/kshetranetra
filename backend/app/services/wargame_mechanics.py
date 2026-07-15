@@ -11,7 +11,11 @@ from app.services.nuclear_adjudicator import (
     is_nuclear_choice,
     nuclear_gate_reached,
 )
-from app.services.escalation_engine import ladder_for_scenario, nuclear_threshold_for
+from app.services.escalation_engine import (
+    ladder_for_scenario,
+    nuclear_threshold_for,
+    validate_ladder_movement,
+)
 from app.services.outcome_engine import evaluate_forced_outcome
 from app.services.wargame_events import apply_turn_extras
 
@@ -48,11 +52,15 @@ def process_player_decision(
     history = list(state.escalation_history or [])
     if not history or history[-1] != prior_scene.escalation_level:
         history.append(prior_scene.escalation_level)
+    ladder = ladder_for_scenario(state.scenario_config)
+    # This is deliberately after LLM generation: the model may narrate a move,
+    # but authored pack rules remain the authority on whether it can happen.
+    validate_ladder_movement(prior_scene.escalation_level, scene.escalation_level, ladder)
     history.append(scene.escalation_level)
 
     decisive = list(state.decisive_factors or [])
     nuclear_authorized = state.nuclear_release_authorized
-    nuclear_threshold = nuclear_threshold_for(ladder_for_scenario(state.scenario_config))
+    nuclear_threshold = nuclear_threshold_for(ladder)
 
     nuclear_order = (
         choice is not None and is_nuclear_choice(str(choice.domain))
@@ -82,12 +90,18 @@ def process_player_decision(
         mad_detected = result.mad_detected
         decisive.append(result.summary)
         situation = f"{scene.situation}\n\nNUCLEAR ADJUDICATION: {result.summary}"
-        scene = scene.model_copy(
-            update={
-                "situation": situation,
-                "escalation_level": min(10, max(scene.escalation_level, 9)),
-            }
-        )
+        if state.scenario_config.get("scenario_pack"):
+            # Curated ladders can extend past v1's ten levels.  Do not erase
+            # strategic/nuclear rung information during adjudication.
+            max_rung = max(
+                (rung.get("level", 0) for rung in ladder.get("rungs", []) if isinstance(rung, dict)),
+                default=scene.escalation_level,
+            )
+            escalation_level = min(max_rung, max(scene.escalation_level, nuclear_threshold))
+        else:
+            # Exact v1 compatibility for replayed sessions.
+            escalation_level = min(10, max(scene.escalation_level, 9))
+        scene = scene.model_copy(update={"situation": situation, "escalation_level": escalation_level})
 
     forced_outcome, extra_score, forced_factors = evaluate_forced_outcome(
         scene,

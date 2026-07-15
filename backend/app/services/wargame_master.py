@@ -21,7 +21,6 @@ from app.services.wargame_context import (
 )
 from app.services.wargame_events import apply_turn_extras
 from app.services.nuclear_adjudicator import (
-    NUCLEAR_CHOICE_MIN_ESCALATION,
     freetext_implies_nuclear_release,
 )
 from app.services.prompt_safety import (
@@ -35,6 +34,8 @@ from app.services.wargame_mechanics import (
 )
 from app.services.prompt_metadata import compute_prompt_hash
 from app.services.wargame_telemetry import append_session_telemetry, record_llm_calls
+from app.services.scenario_pack_runtime import resolve_scenario_config
+from app.services.escalation_engine import ladder_for_scenario, nuclear_threshold_for
 
 # New extracted dependencies
 from app.services.wargame_llm_client import WargameLLMClient, adapter_llm_model
@@ -63,6 +64,10 @@ class WargameMaster:
         hidden_objective: dict | None = None,
     ) -> Scene:
         """Open a new game session with turn 1."""
+        scenario_config, pack = resolve_scenario_config(db, scenario_config)
+        if pack is not None:
+            session.scenario_pack_slug = pack.slug
+            session.scenario_pack_version = pack.version
         iso_codes = [
             c.get("iso_code")
             for c in scenario_config.get("countries", [])
@@ -168,7 +173,11 @@ class WargameMaster:
         prior_scene = Scene.model_validate(prior_turn.scene)
         resolved_state = GameStateSnapshot.model_validate(prior_turn.resolved_state or {})
         player_side = resolved_state.player_side
-        scenario_config = resolved_state.scenario_config
+        scenario_config, pack = resolve_scenario_config(db, resolved_state.scenario_config)
+        if pack is not None:
+            # Backfill refs for sessions created during the migration window.
+            session.scenario_pack_slug = pack.slug
+            session.scenario_pack_version = pack.version
         title = resolved_state.scenario_title or scenario_title(scenario_config)
 
         iso_codes = [
@@ -197,7 +206,9 @@ class WargameMaster:
             wrapped_order = wrap_user_content(sanitized_freetext, label="PLAYER_ORDER")
             player_decision = f"freetext order (sandboxed):\n{wrapped_order}"
             if (
-                prior_scene.escalation_level >= NUCLEAR_CHOICE_MIN_ESCALATION
+                prior_scene.escalation_level >= nuclear_threshold_for(
+                    ladder_for_scenario(scenario_config)
+                )
                 and freetext_implies_nuclear_release(sanitized_freetext)
                 and not nuclear_release_confirmed
                 and not resolved_state.nuclear_release_authorized
