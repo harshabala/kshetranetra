@@ -8,6 +8,7 @@
 - [x] Next.js pinned to 15.5.20; production audit has no high or critical findings.
 - [x] Frontend typography uses local system font stacks, so `next build` does not depend on the Google Fonts network service.
 - [x] Remaining moderate dependency findings and release triage are recorded in [`FRONTEND_DEPENDENCY_AUDIT.md`](./FRONTEND_DEPENDENCY_AUDIT.md).
+- [x] Backend pytest collection ignores local dotenv files in test mode, preventing stale developer-only settings from affecting tests.
 
 ## Product Focus
 **KshetraNetra is a turn-based geopolitical wargame** — not an encyclopedia-first dashboard. Primary nav: **Play · Codex · My Wars · Settings**. The canonical demo is **Errant Missile (BrahMos 2022)**: command India, make decisions each turn, watch escalation on the map, finish with an after-action report.

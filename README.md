@@ -185,6 +185,10 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest tests/ -v    # 330 tests
 ```
 
+Backend tests set `TESTING=true` before importing the application and deliberately
+ignore local `.env` files. This keeps collection deterministic when a developer's
+ignored dotenv contains stale or frontend-only variables.
+
 ### Frontend
 ```bash
 cd frontend

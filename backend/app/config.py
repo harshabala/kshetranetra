@@ -4,7 +4,12 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    model_config = ConfigDict(env_file=".env")
+    # Pytest sets TESTING before application modules are imported in tests/conftest.py.
+    # Do not parse an ignored developer dotenv file during test collection: it can
+    # contain obsolete keys unrelated to the backend Settings contract.
+    model_config = ConfigDict(
+        env_file=None if os.getenv("TESTING", "").lower() == "true" else ".env"
+    )
 
     database_url: str | None = None
 
