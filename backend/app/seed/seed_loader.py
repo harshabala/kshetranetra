@@ -167,7 +167,7 @@ def seed_scenario_pack_file(db: Session, path: Path) -> int:
             rung=rung["level"],
             label=str(rung.get("id") or rung["level"]),
             description=", ".join(rung.get("signals", [])),
-            allowed_domains=[],
+            allowed_domains=list(rung.get("allowed_domains", metadata["constraints"]["permitted_domains"])),
             citation_keys=citations,
             confidence="medium",
             sources=_citation_sources(citations, source_by_key),

@@ -30,6 +30,8 @@ def test_seed_scenario_packs_imports_ind_chn_idempotently_with_cited_artifacts(d
     ladder = db.query(ScenarioLadderState).filter_by(pack_id=pack.id).all()
     assert len(ladder) == 16
     assert all(state.sources for state in ladder)
+    assert pack.metadata_json["constraints"]["permitted_domains"] == ["land", "air", "cyber", "diplomacy", "economic", "nuclear"]
+    assert all(state.allowed_domains == pack.metadata_json["constraints"]["permitted_domains"] for state in ladder)
 
 
 def test_imported_ind_chn_pack_starts_and_resolves_through_generic_runtime(client_db, db, auth_user):
@@ -103,3 +105,25 @@ def test_published_pack_is_discoverable_and_launches_with_trusted_scene_provenan
     assert resolved_scene["scenario_pack"] == {"slug": "ind-chn", "version": 1}
     assert resolved_scene["trigger"]["id"] == "patrol-contact"
     assert resolved_scene["ladder_state"]["rung"] == 5
+
+
+def test_ind_chn_rejects_unsupported_freetext_before_calling_the_resolver(client_db, db, auth_user):
+    seed_scenario_packs(db)
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as adapter:
+        adapter.return_value.complete.return_value = MOCK_SCENE_TURN_1 | {"escalation_level": 4}
+        start = client_db.post(
+            "/api/wargame/start",
+            json={"preset_id": "ind-chn", "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+        assert start.status_code == 200, start.text
+        rejected = client_db.post(
+            f"/api/wargame/{start.json()['session_id']}/decide",
+            json={"freetext": "Launch an anti-satellite attack", "acting_turn": 1},
+            headers=auth_user["headers"],
+        )
+
+    assert rejected.status_code == 400
+    assert "not supported by this curated scenario" in rejected.json()["detail"]
+    assert adapter.return_value.complete.call_count == 1

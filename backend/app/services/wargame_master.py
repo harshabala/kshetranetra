@@ -31,10 +31,15 @@ from app.services.wargame_mechanics import (
     apply_post_llm_mechanics,
     init_session_state,
     process_player_decision,
+    validate_player_order_constraints,
 )
 from app.services.prompt_metadata import compute_prompt_hash
 from app.services.wargame_telemetry import append_session_telemetry, record_llm_calls
-from app.services.scenario_pack_runtime import hydrate_scene_provenance, resolve_scenario_config
+from app.services.scenario_pack_runtime import (
+    format_pack_constraints_context,
+    hydrate_scene_provenance,
+    resolve_scenario_config,
+)
 from app.services.escalation_engine import ladder_for_scenario, nuclear_threshold_for
 
 # New extracted dependencies
@@ -74,6 +79,9 @@ class WargameMaster:
             if c.get("iso_code")
         ]
         world_context = build_wargame_context(db, iso_codes)
+        constraints_context = format_pack_constraints_context(scenario_config)
+        if constraints_context:
+            world_context = f"{world_context}\n\n{constraints_context}"
         geography_context = build_geography_context(scenario_config, world_state)
         title = scenario_title(scenario_config)
         player_side = player_side.upper()
@@ -186,6 +194,9 @@ class WargameMaster:
             if c.get("iso_code")
         ]
         world_context = build_wargame_context(db, iso_codes)
+        constraints_context = format_pack_constraints_context(scenario_config)
+        if constraints_context:
+            world_context = f"{world_context}\n\n{constraints_context}"
         geography_context = build_geography_context(
             scenario_config,
             resolved_state.world_state,
@@ -203,6 +214,7 @@ class WargameMaster:
             player_decision = f"choice:{choice_id} — {matching.label}"
         elif freetext:
             sanitized_freetext = sanitize_user_input(freetext)
+            validate_player_order_constraints(sanitized_freetext, scenario_config)
             wrapped_order = wrap_user_content(sanitized_freetext, label="PLAYER_ORDER")
             player_decision = f"freetext order (sandboxed):\n{wrapped_order}"
             if (

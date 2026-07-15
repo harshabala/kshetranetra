@@ -5,6 +5,7 @@ from app.services.wargame_mechanics import (
     apply_post_llm_mechanics,
     filter_nuclear_choices,
     init_session_state,
+    validate_player_order_constraints,
 )
 from tests.test_wargame import MOCK_SCENE_TURN_1, SCENARIO_CONFIG, WORLD_STATE
 
@@ -105,6 +106,38 @@ def test_curated_ladder_controls_nuclear_choice_gate():
     )
 
     assert apply_post_llm_mechanics(scene, state).choices == scene.choices
+
+
+def test_curated_constraints_filter_llm_choices_outside_pack_domains_and_capabilities():
+    scene = _scene(
+        active_domains=["land", "space"],
+        choices=[
+            Choice(id="land", label="Reinforce patrols", domain="land", risk="low", description="Move reserves."),
+            Choice(id="space", label="Blind satellite", domain="space", risk="high", description="Use an anti-satellite attack."),
+        ],
+    )
+    state = GameStateSnapshot(
+        scenario_config={"scenario_pack": {"slug": "test", "version": 1}, "scenario_pack_constraints": {
+            "permitted_domains": ["land", "diplomacy"],
+            "capability_limits": [{"id": "no-orbital", "description": "No orbital attacks.", "prohibited_terms": ["anti-satellite"]}],
+        }},
+        world_state={}, player_side="IND",
+    )
+
+    filtered = apply_post_llm_mechanics(scene, state)
+
+    assert filtered.active_domains == ["land"]
+    assert [choice.id for choice in filtered.choices] == ["land"]
+
+
+def test_curated_constraints_reject_unsupported_freetext_before_resolution():
+    config = {"scenario_pack": {"slug": "test", "version": 1}, "scenario_pack_constraints": {
+        "permitted_domains": ["land"],
+        "capability_limits": [{"id": "no-orbital", "description": "No orbital attacks.", "prohibited_terms": ["anti-satellite"]}],
+    }}
+
+    with pytest.raises(ValueError, match="not supported by this curated scenario"):
+        validate_player_order_constraints("Launch an anti-satellite attack", config)
 
 
 def test_freetext_nuclear_requires_roe_gate(db):

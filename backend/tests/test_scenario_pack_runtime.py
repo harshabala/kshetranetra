@@ -4,6 +4,7 @@ from unittest.mock import patch
 from app.models.knowledge import ScenarioPack
 from app.services.scenario_pack_runtime import (
     ScenarioPackError,
+    format_pack_constraints_context,
     resolve_scenario_config,
     validate_pack_metadata,
 )
@@ -31,6 +32,14 @@ def _metadata():
             "legal_transitions": {"1": [1, 2], "2": [1, 2]},
             "nuclear_threshold": 2,
         },
+        "constraints": {
+            "permitted_domains": ["land", "diplomacy"],
+            "capability_limits": [{
+                "id": "no-orbital-strikes",
+                "description": "This pack does not model orbital attacks.",
+                "prohibited_terms": ["orbital strike", "anti-satellite"],
+            }],
+        },
     }
 
 
@@ -45,6 +54,14 @@ def test_pack_metadata_rejects_trigger_without_cited_source():
     metadata = _metadata()
     metadata["triggers"][0]["source_ids"] = []
     with pytest.raises(ScenarioPackError, match="triggers must have cited sources"):
+        validate_pack_metadata(metadata)
+
+
+def test_pack_metadata_rejects_invalid_capability_limit_contract():
+    metadata = _metadata()
+    metadata["constraints"]["capability_limits"][0]["prohibited_terms"] = []
+
+    with pytest.raises(ScenarioPackError, match="prohibited_terms"):
         validate_pack_metadata(metadata)
 
 
@@ -63,6 +80,8 @@ def test_curated_pack_lookup_loads_server_authored_overlay(db):
     assert pack is not None
     assert (pack.slug, pack.version) == ("test-pack", 1)
     assert config["escalation_overlay"] == _metadata()["escalation_overlay"]
+    assert config["scenario_pack_constraints"] == _metadata()["constraints"]
+    assert "Permitted domains: land, diplomacy" in format_pack_constraints_context(config)
 
 
 def test_curated_pack_rejects_unknown_source_in_overlay(db):

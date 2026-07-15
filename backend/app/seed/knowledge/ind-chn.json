@@ -55,6 +55,26 @@
     {"id": "china-stabilize", "actor_id": "CHN", "summary": "Advance claimed interests while preserving crisis control.", "confidence": "medium", "source_ids": ["usdod-china-2024"]},
     {"id": "pakistan-contingency", "actor_id": "PAK", "summary": "Maintain readiness and diplomatic flexibility amid regional uncertainty.", "confidence": "medium", "source_ids": ["uscrs-pakistan"]}
   ],
+  "constraints": {
+    "permitted_domains": ["land", "air", "cyber", "diplomacy", "economic", "nuclear"],
+    "capability_limits": [
+      {
+        "id": "no-maritime-blockade",
+        "description": "This Himalayan scenario does not model maritime blockade or amphibious operations.",
+        "prohibited_terms": ["maritime blockade", "naval blockade", "amphibious landing"]
+      },
+      {
+        "id": "no-orbital-operations",
+        "description": "This curated pack does not model orbital or anti-satellite attacks.",
+        "prohibited_terms": ["orbital strike", "anti-satellite attack", "asat attack"]
+      },
+      {
+        "id": "no-chemical-biological-weapons",
+        "description": "Chemical and biological weapons are outside this scenario's supported capabilities.",
+        "prohibited_terms": ["chemical weapon", "biological weapon"]
+      }
+    ]
+  },
   "escalation_overlay": {
     "nuclear_threshold": 13,
     "rungs": [

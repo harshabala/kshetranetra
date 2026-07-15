@@ -17,6 +17,7 @@ from app.services.escalation_engine import (
     validate_ladder_movement,
 )
 from app.services.outcome_engine import evaluate_forced_outcome
+from app.services.scenario_pack_runtime import pack_constraints
 from app.services.wargame_events import apply_turn_extras
 
 
@@ -31,7 +32,41 @@ def filter_nuclear_choices(scene: Scene, *, scenario_config: dict | None = None)
 
 def apply_post_llm_mechanics(scene: Scene, state: GameStateSnapshot) -> Scene:
     """Normalize scene after LLM enrichment (choice gating, etc.)."""
-    return filter_nuclear_choices(scene, scenario_config=state.scenario_config)
+    scene = filter_nuclear_choices(scene, scenario_config=state.scenario_config)
+    constraints = pack_constraints(state.scenario_config)
+    if constraints is None:
+        return scene
+    permitted_domains = {str(domain).strip().lower() for domain in constraints["permitted_domains"]}
+
+    def supported(choice: Choice) -> bool:
+        if str(choice.domain).strip().lower() not in permitted_domains:
+            return False
+        content = f"{choice.label}\n{choice.description}".casefold()
+        return not any(
+            term.casefold() in content
+            for limit in constraints["capability_limits"]
+            for term in limit["prohibited_terms"]
+        )
+
+    active_domains = [domain for domain in scene.active_domains if str(domain).strip().lower() in permitted_domains]
+    return scene.model_copy(update={
+        "active_domains": active_domains or [next(iter(constraints["permitted_domains"]))],
+        "choices": [choice for choice in scene.choices if supported(choice)],
+    })
+
+
+def validate_player_order_constraints(freetext: str, scenario_config: dict) -> None:
+    """Reject unsupported curated orders before they are sent to the model."""
+    constraints = pack_constraints(scenario_config)
+    if constraints is None:
+        return
+    content = freetext.casefold()
+    for limit in constraints["capability_limits"]:
+        if any(term.casefold() in content for term in limit["prohibited_terms"]):
+            raise ValueError(
+                "This order is not supported by this curated scenario: "
+                f"{limit['description']}"
+            )
 
 
 def process_player_decision(
