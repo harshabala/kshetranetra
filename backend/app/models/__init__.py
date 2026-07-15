@@ -24,6 +24,11 @@ from app.models.sanction import Sanction
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.intelligence import OSINTEvent
+from app.models.knowledge import (
+    CausalRule, CausalRuleSource, KnowledgeEdge, KnowledgeEdgeSource, KnowledgeEntity,
+    KnowledgeEntitySource, ScenarioLadderState, ScenarioLadderStateSource, ScenarioPack,
+    ScenarioPackSource, ScenarioTrigger, ScenarioTriggerSource,
+)
 from app.models.supply_chain import SupplyChainNode
 from app.models.template import ScenarioTemplate
 from app.models.treaty import Treaty
@@ -53,11 +58,23 @@ __all__ = [
     "MilitaryExercise",
     "MilitaryInventory",
     "OSINTEvent",
+    "CausalRule",
+    "CausalRuleSource",
+    "KnowledgeEdge",
+    "KnowledgeEdgeSource",
+    "KnowledgeEntity",
+    "KnowledgeEntitySource",
     "CountryRelationship",
     "NewsArticle",
     "NuclearArsenal",
     "Sanction",
     "Scenario",
+    "ScenarioLadderState",
+    "ScenarioLadderStateSource",
+    "ScenarioPack",
+    "ScenarioPackSource",
+    "ScenarioTrigger",
+    "ScenarioTriggerSource",
     "ScenarioChangeLog",
     "ScenarioTemplate",
     "SimulationEvent",

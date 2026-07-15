@@ -363,4 +363,7 @@ export const SCENE_CONTRACT_FIELDS = [
   'visuals',
   'video_prompt',
   'llm_degradation',
+  'scenario_pack',
+  'trigger',
+  'ladder_state',
 ] as const satisfies readonly (keyof Scene)[];

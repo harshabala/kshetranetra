@@ -140,7 +140,7 @@ class Scene(BaseModel):
     situation: str
     map: MapState
     active_domains: list[DomainType | str] = Field(..., min_length=1, max_length=4)
-    escalation_level: int = Field(..., ge=1, le=10)
+    escalation_level: int = Field(..., ge=1, le=16)
     forces_status: dict[str, ForceStatus]
     choices: list[Choice] = Field(default_factory=list, max_length=4)
     allow_freetext: bool = True

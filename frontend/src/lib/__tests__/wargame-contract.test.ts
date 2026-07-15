@@ -53,6 +53,9 @@ const MOCK_SCENE: Scene = {
   },
   video_prompt: 'Breaking news: missile incident on the India-Pakistan border.',
   llm_degradation: null,
+  scenario_pack: null,
+  trigger: null,
+  ladder_state: null,
 };
 
 describe('wargame Scene contract', () => {
@@ -72,6 +75,9 @@ describe('wargame Scene contract', () => {
       'visuals',
       'video_prompt',
       'llm_degradation',
+      'scenario_pack',
+      'trigger',
+      'ladder_state',
     ]);
   });
 
@@ -82,6 +88,6 @@ describe('wargame Scene contract', () => {
     expect(MOCK_SCENE.map.highlights[0].coords).toHaveLength(2);
     expect(MOCK_SCENE.visuals.loading_brief.text).toBeTruthy();
     expect(MOCK_SCENE.escalation_level).toBeGreaterThanOrEqual(1);
-    expect(MOCK_SCENE.escalation_level).toBeLessThanOrEqual(10);
+    expect(MOCK_SCENE.escalation_level).toBeLessThanOrEqual(16);
   });
 });

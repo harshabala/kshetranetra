@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -31,6 +31,21 @@ class ScenarioPack(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
 
+class ScenarioPackSource(Base):
+    """A pack-scoped, resolvable source used by all curated knowledge records."""
+
+    __tablename__ = "scenario_pack_sources"
+    __table_args__ = (UniqueConstraint("pack_id", "stable_key", name="uq_scenario_pack_sources_pack_key"),)
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    pack_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_packs.id"), nullable=False, index=True)
+    stable_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    title: Mapped[str] = mapped_column(String(512), nullable=False)
+    url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+    publisher: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    metadata_json: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+
+
 class KnowledgeEntity(Base):
     __tablename__ = "knowledge_entities"
     __table_args__ = (UniqueConstraint("pack_id", "stable_key", name="uq_knowledge_entities_pack_key"), Index("ix_knowledge_entities_pack_type", "pack_id", "entity_type"))
@@ -42,6 +57,7 @@ class KnowledgeEntity(Base):
     attributes: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     citation_keys: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     confidence: Mapped[str] = mapped_column(String(16), nullable=False, default="medium")
+    sources: Mapped[list[ScenarioPackSource]] = relationship(secondary="knowledge_entity_sources")
 
 
 class KnowledgeEdge(Base):
@@ -56,6 +72,7 @@ class KnowledgeEdge(Base):
     attributes: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     citation_keys: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     confidence: Mapped[str] = mapped_column(String(16), nullable=False, default="medium")
+    sources: Mapped[list[ScenarioPackSource]] = relationship(secondary="knowledge_edge_sources")
 
 
 class CausalRule(Base):
@@ -69,6 +86,7 @@ class CausalRule(Base):
     definition: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     citation_keys: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     confidence: Mapped[str] = mapped_column(String(16), nullable=False, default="medium")
+    sources: Mapped[list[ScenarioPackSource]] = relationship(secondary="causal_rule_sources")
 
 
 class ScenarioTrigger(Base):
@@ -82,6 +100,7 @@ class ScenarioTrigger(Base):
     definition: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     citation_keys: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     confidence: Mapped[str] = mapped_column(String(16), nullable=False, default="medium")
+    sources: Mapped[list[ScenarioPackSource]] = relationship(secondary="scenario_trigger_sources")
 
 
 class ScenarioLadderState(Base):
@@ -95,3 +114,34 @@ class ScenarioLadderState(Base):
     allowed_domains: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     citation_keys: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     confidence: Mapped[str] = mapped_column(String(16), nullable=False, default="medium")
+    sources: Mapped[list[ScenarioPackSource]] = relationship(secondary="scenario_ladder_state_sources")
+
+
+class KnowledgeEntitySource(Base):
+    __tablename__ = "knowledge_entity_sources"
+    entity_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("knowledge_entities.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_pack_sources.id", ondelete="RESTRICT"), primary_key=True)
+
+
+class KnowledgeEdgeSource(Base):
+    __tablename__ = "knowledge_edge_sources"
+    edge_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("knowledge_edges.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_pack_sources.id", ondelete="RESTRICT"), primary_key=True)
+
+
+class CausalRuleSource(Base):
+    __tablename__ = "causal_rule_sources"
+    rule_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("causal_rules.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_pack_sources.id", ondelete="RESTRICT"), primary_key=True)
+
+
+class ScenarioTriggerSource(Base):
+    __tablename__ = "scenario_trigger_sources"
+    trigger_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_triggers.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_pack_sources.id", ondelete="RESTRICT"), primary_key=True)
+
+
+class ScenarioLadderStateSource(Base):
+    __tablename__ = "scenario_ladder_state_sources"
+    ladder_state_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_ladder_states.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_pack_sources.id", ondelete="RESTRICT"), primary_key=True)

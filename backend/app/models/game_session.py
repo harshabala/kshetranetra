@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,6 +10,18 @@ from app.database import Base
 
 class GameSession(Base):
     __tablename__ = "game_sessions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["scenario_pack_slug", "scenario_pack_version"],
+            ["scenario_packs.slug", "scenario_packs.version"],
+            name="fk_game_sessions_scenario_pack_ref",
+        ),
+        CheckConstraint(
+            "(scenario_pack_slug IS NULL AND scenario_pack_version IS NULL) OR "
+            "(scenario_pack_slug IS NOT NULL AND scenario_pack_version IS NOT NULL)",
+            name="ck_game_sessions_scenario_pack_ref_complete",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
