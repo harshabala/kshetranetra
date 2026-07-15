@@ -70,6 +70,7 @@ from app.services.usage_limits import (
 )
 from app.services.wargame_telemetry import get_hub_telemetry_summary
 from app.services.world_state_builder import WorldStateBuilder
+from app.services.scenario_pack_runtime import ScenarioPackError, resolve_scenario_config
 
 router = APIRouter(prefix="/wargame", tags=["wargame"])
 
@@ -163,6 +164,14 @@ def start_wargame(
 
         builder = WorldStateBuilder(db, enable_external_enrichment=False)
         world_state = builder.build(scenario_config)
+
+    if body.trigger_id is not None:
+        scenario_config["selected_trigger_id"] = body.trigger_id
+    try:
+        # Validate before quota consumption or session creation.
+        scenario_config, _ = resolve_scenario_config(db, scenario_config)
+    except ScenarioPackError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     player_side = body.player_side.upper()
     iso_codes = [

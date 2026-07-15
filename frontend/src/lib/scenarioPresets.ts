@@ -10,6 +10,7 @@ export interface ScenarioPreset {
   /** ISO codes the player may command (used by /play side selector). */
   sides?: string[];
   defaultSide?: string;
+  triggers?: import('./wargame').TriggerCard[];
 }
 
 export const SCENARIO_PRESETS: ScenarioPreset[] = [

@@ -198,6 +198,7 @@ export interface WargamePresetSummary {
   default_side: string;
   tags: string[];
   region: Record<string, number>;
+  triggers: TriggerCard[];
 }
 
 export interface WargamePresetsListResponse {
@@ -207,6 +208,7 @@ export interface WargamePresetsListResponse {
 export interface WargameStartRequest {
   scenario_id?: string;
   preset_id?: string;
+  trigger_id?: string;
   prompt?: string;
   player_side: string;
 }

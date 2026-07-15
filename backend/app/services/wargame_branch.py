@@ -67,6 +67,8 @@ def branch_wargame_session(
         parent_session_id=source_session.id,
         branch_from_turn_id=branch_turn.id,
         title=title,
+        scenario_pack_slug=source_session.scenario_pack_slug,
+        scenario_pack_version=source_session.scenario_pack_version,
     )
     db.add(new_session)
     db.flush()

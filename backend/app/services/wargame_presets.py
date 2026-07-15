@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.models.knowledge import ScenarioPack
 from app.prompts import PromptNotFoundError, load_prompt
-from app.schemas.wargame import WargamePresetSummary
+from app.schemas.wargame import Citation, TriggerCard, WargamePresetSummary
 from app.services.world_state_builder import WorldStateBuilder
 
 PRESETS_PATH = Path(__file__).resolve().parent.parent / "seed" / "wargame_presets.json"
@@ -55,7 +55,37 @@ def _published_pack_preset(pack: ScenarioPack) -> dict | None:
             "scenario_pack": {"slug": pack.slug, "version": pack.version},
             "selected_trigger_id": launch.get("trigger_id"),
         },
+        "triggers": _trigger_cards(metadata),
     }
+
+
+def _trigger_cards(metadata: dict) -> list[TriggerCard]:
+    """Return only authored, source-resolved trigger cards for the public catalog."""
+    sources = {
+        source.get("id"): source
+        for source in metadata.get("sources", [])
+        if isinstance(source, dict) and isinstance(source.get("id"), str)
+    }
+    cards: list[TriggerCard] = []
+    for trigger in metadata.get("triggers", []):
+        if not isinstance(trigger, dict):
+            continue
+        source_ids = trigger.get("source_ids")
+        if not isinstance(source_ids, list) or not source_ids or not all(source_id in sources for source_id in source_ids):
+            continue
+        try:
+            cards.append(TriggerCard(
+                id=trigger["id"], title=trigger.get("title") or trigger["id"],
+                summary=trigger.get("summary") or trigger["id"],
+                citations=[Citation(
+                    key=source_id,
+                    confidence=trigger.get("confidence") or sources[source_id].get("confidence", "medium"),
+                    title=sources[source_id].get("title"), url=sources[source_id].get("url"),
+                ) for source_id in source_ids],
+            ))
+        except (KeyError, TypeError):
+            continue
+    return cards
 
 
 def _published_pack_presets(db: Session | None) -> list[dict]:
@@ -89,6 +119,7 @@ def list_wargame_preset_summaries(db: Session | None = None) -> list[WargamePres
                     default_side=record.get("default_side", record.get("sides", ["IND"])[0]),
                     tags=record.get("tags", []),
                     region=record.get("region", {}),
+                    triggers=record.get("triggers", []),
                 )
             )
             seen_ids.add(record["id"])

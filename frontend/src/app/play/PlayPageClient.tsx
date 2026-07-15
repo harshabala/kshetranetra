@@ -23,6 +23,7 @@ function PlayPageContent() {
   const lastStartRef = useRef<{
     prompt?: string;
     presetId?: string;
+    triggerId?: string;
     playerSide: string;
     tutorial?: boolean;
   } | null>(null);
@@ -90,6 +91,7 @@ function PlayPageContent() {
     async (options: {
       prompt?: string;
       presetId?: string;
+      triggerId?: string;
       playerSide: string;
       tutorial?: boolean;
     }) => {
@@ -116,11 +118,13 @@ function PlayPageContent() {
           detail: {
             player_side: options.playerSide,
             preset_id: options.presetId ?? null,
+            trigger_id: options.triggerId ?? null,
             prompt_preview: options.prompt?.slice(0, 120) ?? null,
           },
         });
         await start({
           preset_id: options.presetId,
+          trigger_id: options.triggerId,
           prompt: options.presetId ? undefined : options.prompt,
           player_side: options.playerSide,
         });

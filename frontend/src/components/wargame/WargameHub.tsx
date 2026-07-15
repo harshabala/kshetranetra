@@ -24,6 +24,7 @@ interface WargameHubProps {
   onStart: (options: {
     prompt?: string;
     presetId?: string;
+    triggerId?: string;
     playerSide: string;
     tutorial?: boolean;
   }) => void;
@@ -48,6 +49,7 @@ function toScenarioPreset(preset: WargamePresetSummary): ScenarioPreset {
     tags: preset.tags,
     sides: preset.sides,
     defaultSide: preset.default_side,
+    triggers: preset.triggers,
   };
 }
 
@@ -79,6 +81,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
   const [playerSide, setPlayerSide] = useState(
     fallbackErrant?.defaultSide || 'IND'
   );
+  const [selectedTriggerId, setSelectedTriggerId] = useState<string | undefined>();
   const [engineReady, setEngineReady] = useState(true);
   const [provider, setProvider] = useState<string>('composer');
   const [engineStatus, setEngineStatus] = useState<string | null>(null);
@@ -119,6 +122,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
         setSelectedPreset(chosen);
         setCustomPrompt(chosen.prompt);
         setPlayerSide(chosen.defaultSide || chosen.sides?.[0] || 'IND');
+        setSelectedTriggerId(chosen.triggers?.[0]?.id);
       })
       .catch(() => {
         setPresets(SCENARIO_PRESETS);
@@ -175,12 +179,13 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
     setSelectedPreset(preset);
     setCustomPrompt(preset.prompt);
     setPlayerSide(preset.defaultSide || preset.sides?.[0] || 'IND');
+    setSelectedTriggerId(preset.triggers?.[0]?.id);
   };
 
   const handleStart = () => {
     if (!engineReady) return;
     if (selectedPreset) {
-      onStart({ presetId: selectedPreset.id, playerSide });
+      onStart({ presetId: selectedPreset.id, playerSide, triggerId: selectedTriggerId });
       return;
     }
     const prompt = customPrompt.trim();
@@ -198,9 +203,11 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
     setSelectedPreset(errant);
     setCustomPrompt(errant.prompt);
     setPlayerSide(errant.defaultSide || errant.sides?.[0] || 'IND');
+    setSelectedTriggerId(errant.triggers?.[0]?.id);
     onStart({
       presetId: errant.id,
       playerSide: errant.defaultSide || errant.sides?.[0] || 'IND',
+      triggerId: errant.triggers?.[0]?.id,
       tutorial: true,
     });
   };
@@ -307,6 +314,37 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
           selectedId={selectedPreset?.id ?? null}
           disabled={starting}
         />
+
+        {selectedPreset?.triggers?.length ? (
+          <div className="mt-6 border-t border-hairline pt-6">
+            <Eyebrow className="text-body-mid">Crisis trigger</Eyebrow>
+            <p className="mt-2 text-body-sm hud-text-readable">
+              Choose the cited incident that opens this curated scenario.
+            </p>
+            <div className="mt-3 grid gap-2">
+              {selectedPreset.triggers.map((trigger) => {
+                const active = selectedTriggerId === trigger.id;
+                return (
+                  <button
+                    key={trigger.id}
+                    type="button"
+                    disabled={starting}
+                    onClick={() => setSelectedTriggerId(trigger.id)}
+                    aria-pressed={active}
+                    className={`rounded-sm border p-3 text-left transition ${
+                      active
+                        ? 'border-accent-breeze bg-accent-breeze/10'
+                        : 'border-hairline hover:border-accent-breeze/40'
+                    }`}
+                  >
+                    <span className="font-mono text-[11px] text-ink">{trigger.title}</span>
+                    <span className="mt-1 block text-body-sm text-body-mid">{trigger.summary}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <div className="mt-8 border-t border-hairline pt-6">
           <Eyebrow className="text-body-mid">Your nation</Eyebrow>
