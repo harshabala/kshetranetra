@@ -172,6 +172,21 @@ def test_curated_constraints_reject_unsupported_freetext_before_resolution():
         validate_player_order_constraints("Launch an anti-satellite attack", config)
 
 
+def test_curated_freetext_rejects_ambiguous_orders_when_rung_domains_are_enforced():
+    config = {
+        "scenario_pack": {"slug": "test", "version": 1},
+        "scenario_pack_constraints": {"permitted_domains": ["land", "air"], "capability_limits": []},
+        "escalation_overlay": {"rungs": [{"level": 2, "allowed_domains": ["land"]}]},
+    }
+
+    with pytest.raises(ValueError, match="cannot be assigned to an allowed domain"):
+        validate_player_order_constraints("Respond firmly", config, escalation_level=2)
+
+
+def test_legacy_freetext_remains_compatible_without_curated_domain_boundaries():
+    validate_player_order_constraints("Conduct an air strike", {}, escalation_level=2)
+
+
 def test_freetext_nuclear_requires_roe_gate(db):
     from app.services.wargame_mechanics import process_player_decision
 

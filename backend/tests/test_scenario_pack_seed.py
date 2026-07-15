@@ -138,6 +138,38 @@ def test_ind_chn_rejects_unsupported_freetext_before_calling_the_resolver(client
     assert adapter.return_value.complete.call_count == 1
 
 
+def test_ind_chn_rejects_air_freetext_outside_current_rung_before_calling_resolver(
+    client_db, db, auth_user,
+):
+    """A curated rung boundary is enforced before an order reaches the LLM."""
+    seed_scenario_packs(db)
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as adapter:
+        adapter.return_value.complete.return_value = MOCK_SCENE_TURN_1 | {"escalation_level": 4}
+        start = client_db.post(
+            "/api/wargame/start",
+            json={"preset_id": "ind-chn", "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+        assert start.status_code == 200, start.text
+        session_id = start.json()["session_id"]
+        opening = db.query(GameTurn).filter_by(session_id=session_id, turn_number=1).one()
+        opening_scene = dict(opening.scene)
+        opening_scene["escalation_level"] = 2  # Rung 2 permits land and diplomacy only.
+        opening.scene = opening_scene
+        db.commit()
+
+        rejected = client_db.post(
+            f"/api/wargame/{session_id}/decide",
+            json={"freetext": "Conduct an air strike", "acting_turn": 1},
+            headers=auth_user["headers"],
+        )
+
+    assert rejected.status_code == 400
+    assert "not allowed at escalation rung 2" in rejected.json()["detail"]
+    assert adapter.return_value.complete.call_count == 1
+
+
 def test_active_session_uses_turn_one_pack_snapshot_after_pack_metadata_changes(client_db, db, auth_user):
     """A published pack is versioned input, not mutable state for an active game."""
     seed_scenario_packs(db)

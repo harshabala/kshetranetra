@@ -221,7 +221,11 @@ class WargameMaster:
             player_decision = f"choice:{choice_id} — {matching.label}"
         elif freetext:
             sanitized_freetext = sanitize_user_input(freetext)
-            validate_player_order_constraints(sanitized_freetext, scenario_config)
+            validate_player_order_constraints(
+                sanitized_freetext,
+                scenario_config,
+                escalation_level=prior_scene.escalation_level,
+            )
             wrapped_order = wrap_user_content(sanitized_freetext, label="PLAYER_ORDER")
             player_decision = f"freetext order (sandboxed):\n{wrapped_order}"
             if (

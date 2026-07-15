@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from sqlalchemy.orm import Session
 
 from app.schemas.wargame import Choice, GameStateSnapshot, HiddenObjective, Scene
@@ -71,7 +73,35 @@ def apply_post_llm_mechanics(scene: Scene, state: GameStateSnapshot) -> Scene:
     })
 
 
-def validate_player_order_constraints(freetext: str, scenario_config: dict) -> None:
+_ORDER_DOMAIN_PATTERNS: dict[str, tuple[str, ...]] = {
+    "air": (r"\bair\s*strike\b", r"\bairstrike\b", r"\baircraft\b", r"\bfighters?\b", r"\bbombers?\b", r"\bsorties?\b", r"\bairspace\b", r"\bdrones?\b", r"\baviation\b"),
+    "cyber": (r"\bcyber\b", r"\bmalware\b", r"\bhack(?:ing)?\b", r"\bnetwork attack\b"),
+    "diplomacy": (r"\bdiplomat(?:ic)?\b", r"\bhotline\b", r"\bnegotia(?:te|tion)\b", r"\bprotest\b", r"\bdialogue\b", r"\btalks?\b", r"\benvoy\b"),
+    "economic": (r"\bsanctions?\b", r"\btariffs?\b", r"\btrade\b", r"\bembargo\b", r"\beconomic\b", r"\bfinancial\b"),
+    "land": (r"\bground\b", r"\bborder\b", r"\bpatrols?\b", r"\btroops?\b", r"\bsoldiers?\b", r"\bartillery\b", r"\barmou?r\b", r"\binfantry\b", r"\breinforce\b"),
+    "nuclear": (r"\bnuclear\b", r"\bnukes?\b", r"\bwmds?\b", r"\bicbm\b", r"\batomic\b"),
+    # Naval action is never a permitted domain in the initial land-focused pack,
+    # but identifying it keeps it from being treated as an ambiguous order.
+    "naval": (r"\bnaval\b", r"\bnavy\b", r"\bcarrier\b", r"\bsubmarines?\b", r"\bblockade\b"),
+}
+
+
+def _detect_order_domains(freetext: str) -> set[str]:
+    """Return only explicit, high-confidence operational domains in an order."""
+    content = freetext.casefold()
+    return {
+        domain
+        for domain, patterns in _ORDER_DOMAIN_PATTERNS.items()
+        if any(re.search(pattern, content) for pattern in patterns)
+    }
+
+
+def validate_player_order_constraints(
+    freetext: str,
+    scenario_config: dict,
+    *,
+    escalation_level: int | None = None,
+) -> None:
     """Reject unsupported curated orders before they are sent to the model."""
     constraints = pack_constraints(scenario_config)
     if constraints is None:
@@ -83,6 +113,33 @@ def validate_player_order_constraints(freetext: str, scenario_config: dict) -> N
                 "This order is not supported by this curated scenario: "
                 f"{limit['description']}"
             )
+
+    # v1 and non-curated sessions have no authored per-rung domain boundary.
+    # Preserve their free-text behavior exactly. Curated packs are deliberately
+    # conservative: an order must state a recognizable domain before it may be
+    # handed to the resolver, so the LLM cannot smuggle an out-of-rung action
+    # through ambiguous prose.
+    if escalation_level is None:
+        return
+    rung_domains = allowed_domains_for_level(
+        escalation_level,
+        ladder_for_scenario(scenario_config),
+    )
+    if rung_domains is None:
+        return
+    domains = _detect_order_domains(freetext)
+    if not domains:
+        raise ValueError(
+            "This curated order cannot be assigned to an allowed domain at the current escalation rung. "
+            "Use an explicit allowed-domain action."
+        )
+    unsupported = domains - rung_domains
+    if unsupported:
+        rendered = ", ".join(sorted(unsupported))
+        raise ValueError(
+            f"This order uses {rendered} action(s), which are not allowed at escalation rung "
+            f"{escalation_level}."
+        )
 
 
 def process_player_decision(
