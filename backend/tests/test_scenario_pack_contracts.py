@@ -144,6 +144,51 @@ def test_persisting_knowledge_with_a_cross_pack_source_is_rejected(db):
         db.flush()
 
 
+@pytest.mark.parametrize("foreign_endpoint", ["source_entity_id", "target_entity_id"])
+def test_persisting_edge_with_a_cross_pack_entity_is_rejected(db, foreign_endpoint):
+    first_pack = ScenarioPack(slug="edge-first-pack", version=1, title="Edge first pack", source="curated")
+    second_pack = ScenarioPack(slug="edge-second-pack", version=1, title="Edge second pack", source="curated")
+    db.add_all([first_pack, second_pack])
+    db.flush()
+    source = ScenarioPackSource(pack_id=first_pack.id, stable_key="edge-source", title="Edge source")
+    db.add(source)
+    db.flush()
+    first_entity = KnowledgeEntity(
+        pack_id=first_pack.id,
+        stable_key="actor:first",
+        entity_type="actor",
+        name="First pack actor",
+        citation_keys=["edge-source"],
+        sources=[source],
+    )
+    foreign_entity = KnowledgeEntity(
+        pack_id=second_pack.id,
+        stable_key="actor:foreign",
+        entity_type="actor",
+        name="Foreign pack actor",
+        citation_keys=["foreign-source"],
+    )
+    foreign_source = ScenarioPackSource(pack_id=second_pack.id, stable_key="foreign-source", title="Foreign source")
+    foreign_entity.sources = [foreign_source]
+    db.add_all([foreign_source, first_entity, foreign_entity])
+    db.flush()
+    endpoint_ids = {
+        "source_entity_id": first_entity.id,
+        "target_entity_id": first_entity.id,
+    }
+    endpoint_ids[foreign_endpoint] = foreign_entity.id
+    db.add(KnowledgeEdge(
+        pack_id=first_pack.id,
+        **endpoint_ids,
+        relation_type="invalid-cross-pack-edge",
+        citation_keys=["edge-source"],
+        sources=[source],
+    ))
+
+    with pytest.raises(ScenarioPackProvenanceError, match="same scenario pack"):
+        db.flush()
+
+
 def test_persisting_knowledge_with_an_unlinked_citation_key_is_rejected(db):
     pack = ScenarioPack(slug="citation-validation", version=1, title="Citation validation", source="curated")
     db.add(pack)

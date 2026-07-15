@@ -51,8 +51,10 @@ jobs:
             uv run alembic heads
             exit 1
           fi
-      - name: Run migrations and check for model drift
+      - name: Smoke-test Alembic upgrade, downgrade, and recovery
         run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
           uv run alembic upgrade head
           uv run alembic check
       - run: uv run pytest tests/ -q

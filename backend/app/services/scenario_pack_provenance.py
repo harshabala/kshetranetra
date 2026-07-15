@@ -45,9 +45,30 @@ def validate_knowledge_provenance(artifact: object) -> None:
         )
 
 
+def validate_knowledge_edge_pack_membership(session: Session, edge: object) -> None:
+    """Ensure both endpoints of an edge are owned by the edge's scenario pack."""
+    from app.models.knowledge import KnowledgeEntity
+
+    for endpoint_name in ("source_entity_id", "target_entity_id"):
+        entity_id = getattr(edge, endpoint_name)
+        entity = session.get(KnowledgeEntity, entity_id) if entity_id is not None else None
+        if entity is None:
+            raise ScenarioPackProvenanceError(
+                f"Knowledge edge {endpoint_name} must reference an existing knowledge entity"
+            )
+        if entity.pack_id != edge.pack_id:
+            raise ScenarioPackProvenanceError(
+                "Knowledge edge endpoints must belong to the same scenario pack as the edge"
+            )
+
+
 def _validate_before_flush(session: Session, _flush_context, _instances) -> None:
     for artifact in _knowledge_artifacts(session.new | session.dirty):
         validate_knowledge_provenance(artifact)
+        from app.models.knowledge import KnowledgeEdge
+
+        if isinstance(artifact, KnowledgeEdge):
+            validate_knowledge_edge_pack_membership(session, artifact)
 
 
 def register_provenance_validation() -> None:
