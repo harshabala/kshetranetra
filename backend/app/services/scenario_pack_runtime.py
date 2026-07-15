@@ -161,27 +161,47 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
 _SNAPSHOT_KEY = "_scenario_pack_metadata_snapshot"
 
 
-def resolve_scenario_config(db: Session, scenario_config: Mapping[str, Any]) -> tuple[dict[str, Any], ResolvedScenarioPack | None]:
+def resolve_scenario_config(
+    db: Session,
+    scenario_config: Mapping[str, Any],
+    *,
+    trusted_pack_ref: tuple[str, int] | None = None,
+) -> tuple[dict[str, Any], ResolvedScenarioPack | None]:
     """Return a trusted config with a DB-backed curated overlay, or legacy config."""
     config = deepcopy(dict(scenario_config))
     ref = _pack_ref(config)
     if ref is None:
         return config, None
     slug, version = ref
-    pack = (
-        db.query(ScenarioPack)
-        .filter(
-            ScenarioPack.slug == slug,
-            ScenarioPack.version == version,
-            ScenarioPack.status == "published",
+    snapshot = config.get(_SNAPSHOT_KEY)
+    if (
+        trusted_pack_ref == ref
+        and isinstance(snapshot, Mapping)
+        and snapshot.get("slug") == slug
+        and snapshot.get("version") == version
+        and isinstance(snapshot.get("metadata"), Mapping)
+    ):
+        # Turns and branches are deterministic replays of the exact authored
+        # version selected at launch. Do not re-read mutable pack rows here.
+        metadata = deepcopy(dict(snapshot["metadata"]))
+    else:
+        pack = (
+            db.query(ScenarioPack)
+            .filter(
+                ScenarioPack.slug == slug,
+                ScenarioPack.version == version,
+                ScenarioPack.status == "published",
+            )
+            .one_or_none()
         )
-        .one_or_none()
-    )
-    if pack is None:
-        raise ScenarioPackError(f"Published scenario pack not found: {slug}@{version}")
-    metadata = dict(pack.metadata_json or {})
+        if pack is None:
+            raise ScenarioPackError(f"Published scenario pack not found: {slug}@{version}")
+        metadata = deepcopy(dict(pack.metadata_json or {}))
+        # This snapshot is only honoured on later turns when the session's
+        # immutable FK matches it (see trusted_pack_ref above).
+        config[_SNAPSHOT_KEY] = {"slug": pack.slug, "version": pack.version, "metadata": deepcopy(metadata)}
     validate_pack_metadata(metadata)
-    config["scenario_pack"] = {"slug": pack.slug, "version": pack.version}
+    config["scenario_pack"] = {"slug": slug, "version": version}
     config["escalation_overlay"] = deepcopy(metadata["escalation_overlay"])
     config["scenario_pack_constraints"] = deepcopy(metadata["constraints"])
     trigger_id = config.get("selected_trigger_id")
@@ -220,7 +240,7 @@ def resolve_scenario_config(db: Session, scenario_config: Mapping[str, Any]) -> 
     }
     config["selected_trigger_id"] = selected_trigger["id"]
     config["trigger_event"] = str(selected_trigger.get("summary") or selected_trigger["id"])
-    return config, ResolvedScenarioPack(slug=pack.slug, version=pack.version, metadata=metadata)
+    return config, ResolvedScenarioPack(slug=slug, version=version, metadata=metadata)
 
 
 def hydrate_scene_provenance(scene: Scene, scenario_config: Mapping[str, Any]) -> Scene:
@@ -261,6 +281,7 @@ def hydrate_scene_provenance(scene: Scene, scenario_config: Mapping[str, Any]) -
         rung=scene.escalation_level, label=str(rung.get("id") or rung["level"]),
         description=", ".join(str(signal) for signal in rung.get("signals", [])) or str(rung.get("id") or rung["level"]),
         allowed_domains=list(rung.get("allowed_domains", [])),
+        off_ramps=[str(off_ramp) for off_ramp in rung.get("off_ramps", []) if isinstance(off_ramp, str)],
         citations=citations(rung.get("source_ids"), rung.get("confidence")),
     )
     return scene.model_copy(update={

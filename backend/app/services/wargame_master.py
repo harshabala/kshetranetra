@@ -181,7 +181,14 @@ class WargameMaster:
         prior_scene = Scene.model_validate(prior_turn.scene)
         resolved_state = GameStateSnapshot.model_validate(prior_turn.resolved_state or {})
         player_side = resolved_state.player_side
-        scenario_config, pack = resolve_scenario_config(db, resolved_state.scenario_config)
+        trusted_pack_ref = (
+            (session.scenario_pack_slug, session.scenario_pack_version)
+            if session.scenario_pack_slug and session.scenario_pack_version
+            else None
+        )
+        scenario_config, pack = resolve_scenario_config(
+            db, resolved_state.scenario_config, trusted_pack_ref=trusted_pack_ref,
+        )
         if pack is not None:
             # Backfill refs for sessions created during the migration window.
             session.scenario_pack_slug = pack.slug

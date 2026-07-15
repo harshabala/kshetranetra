@@ -26,8 +26,8 @@ def _metadata():
         }],
         "escalation_overlay": {
             "rungs": [
-                {"level": 1, "source_ids": ["source-1"]},
-                {"level": 2, "source_ids": ["source-1"]},
+                {"level": 1, "source_ids": ["source-1"], "allowed_domains": ["land", "diplomacy"]},
+                {"level": 2, "source_ids": ["source-1"], "allowed_domains": ["land", "diplomacy"]},
             ],
             "legal_transitions": {"1": [1, 2], "2": [1, 2]},
             "nuclear_threshold": 2,

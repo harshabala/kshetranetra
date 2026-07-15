@@ -4,6 +4,7 @@ import os
 import re
 import uuid
 import logging
+from datetime import datetime, timezone
 from copy import deepcopy
 from pathlib import Path
 from sqlalchemy.orm import Session
@@ -74,7 +75,8 @@ def seed_scenario_pack_file(db: Session, path: Path) -> int:
     if not isinstance(slug, str) or not slug.strip():
         raise ValueError(f"Scenario-pack {path} requires a non-empty id or slug")
     version = _scenario_pack_version(payload.get("version"))
-    if db.query(ScenarioPack).filter_by(slug=slug.strip(), version=version).one_or_none():
+    normalized_slug = slug.strip()
+    if db.query(ScenarioPack).filter_by(slug=normalized_slug, version=version).one_or_none():
         return 0
 
     sources = payload.get("sources")
@@ -100,7 +102,7 @@ def seed_scenario_pack_file(db: Session, path: Path) -> int:
     validate_pack_metadata(metadata)
 
     pack = ScenarioPack(
-        slug=slug.strip(),
+        slug=normalized_slug,
         version=version,
         title=str(payload.get("title") or slug),
         status="published",
@@ -108,6 +110,12 @@ def seed_scenario_pack_file(db: Session, path: Path) -> int:
         metadata_json=metadata,
         is_current=True,
     )
+    # Retire previous versions in the same transaction as publishing this one.
+    # The partial unique index makes a concurrent second "current" impossible.
+    now = datetime.now(timezone.utc)
+    db.query(ScenarioPack).filter(
+        ScenarioPack.slug == normalized_slug, ScenarioPack.is_current.is_(True),
+    ).update({ScenarioPack.is_current: False, ScenarioPack.valid_to: now}, synchronize_session=False)
     db.add(pack)
     db.flush()
     source_by_key: dict[str, ScenarioPackSource] = {}

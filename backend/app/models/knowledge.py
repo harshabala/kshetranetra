@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -16,6 +16,10 @@ class ScenarioPack(Base):
         UniqueConstraint("slug", "version", name="uq_scenario_packs_slug_version"),
         Index("ix_scenario_packs_slug_version", "slug", "version"),
         Index("ix_scenario_packs_published", "status", "is_current"),
+        Index(
+            "uq_scenario_packs_one_current_slug", "slug", unique=True,
+            postgresql_where=text("is_current"), sqlite_where=text("is_current"),
+        ),
     )
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     slug: Mapped[str] = mapped_column(String(128), nullable=False)

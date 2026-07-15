@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.models.knowledge import ScenarioPack
 from app.prompts import PromptNotFoundError, load_prompt
 from app.schemas.wargame import Citation, TriggerCard, WargamePresetSummary
+from app.services.scenario_pack_runtime import ScenarioPackError, validate_pack_metadata
 from app.services.world_state_builder import WorldStateBuilder
 
 PRESETS_PATH = Path(__file__).resolve().parent.parent / "seed" / "wargame_presets.json"
@@ -28,6 +29,10 @@ def _load_preset_records() -> list[dict]:
 def _published_pack_preset(pack: ScenarioPack) -> dict | None:
     """Expose a pack only when its authored launch contract is complete."""
     metadata = dict(pack.metadata_json or {})
+    try:
+        validate_pack_metadata(metadata)
+    except ScenarioPackError:
+        return None
     launch = metadata.get("launch")
     if not isinstance(launch, dict):
         return None
@@ -35,7 +40,17 @@ def _published_pack_preset(pack: ScenarioPack) -> dict | None:
     if any(key not in launch for key in required):
         return None
     scenario_config = launch.get("scenario_config")
-    if not isinstance(scenario_config, dict):
+    sides = launch.get("sides")
+    if (
+        not isinstance(scenario_config, dict)
+        or not all(isinstance(launch.get(key), str) and launch[key].strip() for key in ("subtitle", "briefing", "prompt", "default_side"))
+        or not isinstance(sides, list) or not sides or not all(isinstance(side, str) and side.strip() for side in sides)
+        or launch["default_side"] not in sides
+        or not isinstance(launch.get("region"), dict)
+    ):
+        return None
+    trigger_ids = {trigger.get("id") for trigger in metadata["triggers"] if isinstance(trigger, dict)}
+    if launch.get("trigger_id") not in trigger_ids or len(_trigger_cards(metadata)) != len(metadata["triggers"]):
         return None
     return {
         "id": pack.slug,

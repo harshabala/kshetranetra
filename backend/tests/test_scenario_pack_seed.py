@@ -1,6 +1,8 @@
+import json
+from copy import deepcopy
 from unittest.mock import patch
 
-from app.models.game_session import GameSession
+from app.models.game_session import GameSession, GameTurn
 from app.models.knowledge import (
     CausalRule,
     KnowledgeEntity,
@@ -9,7 +11,8 @@ from app.models.knowledge import (
     ScenarioPackSource,
     ScenarioTrigger,
 )
-from app.seed.seed_loader import seed_scenario_packs
+from app.seed.seed_loader import seed_scenario_pack_file, seed_scenario_packs
+from app.services.wargame_presets import get_wargame_preset, list_wargame_preset_summaries
 from tests.test_wargame import (
     MOCK_SCENE_TURN_1,
     _create_ready_scenario,
@@ -96,6 +99,7 @@ def test_published_pack_is_discoverable_and_launches_with_trusted_scene_provenan
         assert started_scene["trigger"]["id"] == "patrol-contact"
         assert started_scene["trigger"]["citations"]
         assert started_scene["ladder_state"]["rung"] == 4
+        assert started_scene["ladder_state"]["off_ramps"] == ["local disengagement"]
         assert started_scene["ladder_state"]["citations"]
 
         resolved = client_db.post(
@@ -109,6 +113,7 @@ def test_published_pack_is_discoverable_and_launches_with_trusted_scene_provenan
     assert resolved_scene["scenario_pack"] == {"slug": "ind-chn", "version": 1}
     assert resolved_scene["trigger"]["id"] == "patrol-contact"
     assert resolved_scene["ladder_state"]["rung"] == 5
+    assert resolved_scene["ladder_state"]["off_ramps"] == ["verification mission"]
 
 
 def test_ind_chn_rejects_unsupported_freetext_before_calling_the_resolver(client_db, db, auth_user):
@@ -131,3 +136,70 @@ def test_ind_chn_rejects_unsupported_freetext_before_calling_the_resolver(client
     assert rejected.status_code == 400
     assert "not supported by this curated scenario" in rejected.json()["detail"]
     assert adapter.return_value.complete.call_count == 1
+
+
+def test_active_session_uses_turn_one_pack_snapshot_after_pack_metadata_changes(client_db, db, auth_user):
+    """A published pack is versioned input, not mutable state for an active game."""
+    seed_scenario_packs(db)
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as adapter:
+        adapter.return_value.complete.side_effect = [
+            MOCK_SCENE_TURN_1 | {"escalation_level": 4},
+            _mock_scene_turn_2() | {"escalation_level": 5},
+        ]
+        start = client_db.post(
+            "/api/wargame/start", json={"preset_id": "ind-chn", "player_side": "IND"}, headers=auth_user["headers"],
+        )
+        assert start.status_code == 200, start.text
+        opening = db.query(GameTurn).filter_by(session_id=start.json()["session_id"], turn_number=1).one()
+        assert opening.resolved_state["scenario_config"]["_scenario_pack_metadata_snapshot"]["metadata"]["triggers"]
+
+        pack = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+        changed = deepcopy(pack.metadata_json)
+        changed["triggers"] = []  # A later erroneous edit must not alter this session's replay input.
+        pack.metadata_json = changed
+        db.commit()
+
+        resolved = client_db.post(
+            f"/api/wargame/{start.json()['session_id']}/decide",
+            json={"choice_id": "c1", "acting_turn": 1}, headers=auth_user["headers"],
+        )
+
+    assert resolved.status_code == 200, resolved.text
+    assert resolved.json()["trigger"]["id"] == "patrol-contact"
+
+
+def test_publishing_new_version_retires_old_current_pack_and_catalog_launches_v2(db, tmp_path):
+    """The catalog has one deterministic current version per scenario slug."""
+    source = next((__import__("pathlib").Path(__file__).parents[1] / "app" / "seed" / "knowledge").glob("ind-chn*.json"))
+    v1 = json.loads(source.read_text())
+    v1["slug"] = "versioned-pack"
+    v1["id"] = "versioned-pack"
+    v1["title"] = "Versioned Pack v1"
+    v1["version"] = 1
+    v1_path = tmp_path / "versioned-v1.json"
+    v1_path.write_text(json.dumps(v1))
+    assert seed_scenario_pack_file(db, v1_path) == 1
+
+    v2 = deepcopy(v1)
+    v2["title"] = "Versioned Pack v2"
+    v2["version"] = 2
+    v2_path = tmp_path / "versioned-v2.json"
+    v2_path.write_text(json.dumps(v2))
+    assert seed_scenario_pack_file(db, v2_path) == 1
+
+    packs = db.query(ScenarioPack).filter_by(slug="versioned-pack").order_by(ScenarioPack.version).all()
+    assert [(pack.version, pack.is_current) for pack in packs] == [(1, False), (2, True)]
+    assert get_wargame_preset("versioned-pack", db)["scenario_config"]["scenario_pack"] == {"slug": "versioned-pack", "version": 2}
+    assert [item.id for item in list_wargame_preset_summaries(db) if item.id == "versioned-pack"] == ["versioned-pack"]
+
+
+def test_catalog_hides_published_pack_with_incomplete_metadata(db):
+    seed_scenario_packs(db)
+    pack = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    invalid = deepcopy(pack.metadata_json)
+    invalid["sources"] = []
+    pack.metadata_json = invalid
+    db.commit()
+
+    assert get_wargame_preset("ind-chn", db) is None
+    assert "ind-chn" not in [item.id for item in list_wargame_preset_summaries(db)]

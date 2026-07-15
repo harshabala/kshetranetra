@@ -74,6 +74,7 @@ class LadderState(BaseModel):
     label: str = Field(..., min_length=1, max_length=256)
     description: str = Field(..., min_length=1)
     allowed_domains: list[DomainType | str] = Field(default_factory=list)
+    off_ramps: list[str] = Field(default_factory=list)
     citations: list[Citation] = Field(..., min_length=1)
 
 
