@@ -145,3 +145,8 @@ class ScenarioLadderStateSource(Base):
     __tablename__ = "scenario_ladder_state_sources"
     ladder_state_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_ladder_states.id", ondelete="CASCADE"), primary_key=True)
     source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_pack_sources.id", ondelete="RESTRICT"), primary_key=True)
+
+
+from app.services.scenario_pack_provenance import register_provenance_validation
+
+register_provenance_validation()

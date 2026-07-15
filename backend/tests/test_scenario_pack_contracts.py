@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from app.models.game_session import GameSession
 import app.models
 from app.models.knowledge import CausalRule, KnowledgeEdge, KnowledgeEntity, ScenarioLadderState, ScenarioPack, ScenarioPackSource, ScenarioTrigger
+from app.services.scenario_pack_provenance import ScenarioPackProvenanceError
 from app.schemas.wargame import Scene, ScenarioPackRef
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
@@ -35,15 +36,18 @@ def test_knowledge_models_persist_sourced_pack_records(db):
     pack = ScenarioPack(slug="india-china-2026", version=1, title="India-China 2026", source="curated", metadata_json={"permitted_domains": ["land", "air", "diplomacy"]})
     db.add(pack)
     db.flush()
-    india = KnowledgeEntity(pack_id=pack.id, stable_key="actor:ind", entity_type="actor", name="India", citation_keys=["source-1"])
-    china = KnowledgeEntity(pack_id=pack.id, stable_key="actor:chn", entity_type="actor", name="China", citation_keys=["source-1"])
+    source = ScenarioPackSource(pack_id=pack.id, stable_key="source-1", title="Scenario source")
+    db.add(source)
+    db.flush()
+    india = KnowledgeEntity(pack_id=pack.id, stable_key="actor:ind", entity_type="actor", name="India", citation_keys=["source-1"], sources=[source])
+    china = KnowledgeEntity(pack_id=pack.id, stable_key="actor:chn", entity_type="actor", name="China", citation_keys=["source-1"], sources=[source])
     db.add_all([india, china])
     db.flush()
     db.add_all([
-        KnowledgeEdge(pack_id=pack.id, source_entity_id=india.id, target_entity_id=china.id, relation_type="border_dispute", dyad_key="CHN:IND", citation_keys=["source-1"]),
-        CausalRule(pack_id=pack.id, stable_key="rule:patrol-response", rule_type="escalation", dyad_key="CHN:IND", definition={"when": "patrol_contact", "then": "mobilize"}, citation_keys=["source-1"]),
-        ScenarioTrigger(pack_id=pack.id, stable_key="trigger:patrol-contact", title="Patrol contact", summary="A disputed patrol route produces injuries.", citation_keys=["source-1"]),
-        ScenarioLadderState(pack_id=pack.id, rung=4, label="Limited military signaling", description="Both sides have mobilized local forces.", citation_keys=["source-1"]),
+        KnowledgeEdge(pack_id=pack.id, source_entity_id=india.id, target_entity_id=china.id, relation_type="border_dispute", dyad_key="CHN:IND", citation_keys=["source-1"], sources=[source]),
+        CausalRule(pack_id=pack.id, stable_key="rule:patrol-response", rule_type="escalation", dyad_key="CHN:IND", definition={"when": "patrol_contact", "then": "mobilize"}, citation_keys=["source-1"], sources=[source]),
+        ScenarioTrigger(pack_id=pack.id, stable_key="trigger:patrol-contact", title="Patrol contact", summary="A disputed patrol route produces injuries.", citation_keys=["source-1"], sources=[source]),
+        ScenarioLadderState(pack_id=pack.id, rung=4, label="Limited military signaling", description="Both sides have mobilized local forces.", citation_keys=["source-1"], sources=[source]),
     ])
     db.commit()
     assert db.query(KnowledgeEdge).filter_by(pack_id=pack.id, dyad_key="CHN:IND").count() == 1
@@ -76,10 +80,16 @@ def test_knowledge_records_support_multiple_resolvable_pack_sources(db):
     source_two = ScenarioPackSource(pack_id=pack.id, stable_key="report-1", title="Report", url="https://example.test/report")
     db.add_all([source_one, source_two])
     db.flush()
-    entity = KnowledgeEntity(pack_id=pack.id, stable_key="actor:test", entity_type="actor", name="Test")
+    entity = KnowledgeEntity(
+        pack_id=pack.id,
+        stable_key="actor:test",
+        entity_type="actor",
+        name="Test",
+        citation_keys=["doctrine-1", "report-1"],
+        sources=[source_one, source_two],
+    )
     db.add(entity)
     db.flush()
-    entity.sources.extend([source_one, source_two])
     db.commit()
     assert {source.stable_key for source in entity.sources} == {"doctrine-1", "report-1"}
 
@@ -93,4 +103,62 @@ def test_pack_source_key_must_be_unique_within_its_pack(db):
         ScenarioPackSource(pack_id=pack.id, stable_key="duplicate", title="Two"),
     ])
     with pytest.raises(IntegrityError):
+        db.flush()
+
+
+def test_persisting_knowledge_without_a_linked_pack_source_is_rejected(db):
+    pack = ScenarioPack(slug="missing-provenance", version=1, title="Missing provenance", source="curated")
+    db.add(pack)
+    db.flush()
+    db.add(KnowledgeEntity(
+        pack_id=pack.id,
+        stable_key="actor:unsupported",
+        entity_type="actor",
+        name="Unsupported actor",
+        citation_keys=["unresolvable"],
+    ))
+
+    with pytest.raises(ScenarioPackProvenanceError, match="at least one linked pack source"):
+        db.flush()
+
+
+def test_persisting_knowledge_with_a_cross_pack_source_is_rejected(db):
+    first_pack = ScenarioPack(slug="first-pack", version=1, title="First pack", source="curated")
+    second_pack = ScenarioPack(slug="second-pack", version=1, title="Second pack", source="curated")
+    db.add_all([first_pack, second_pack])
+    db.flush()
+    foreign_source = ScenarioPackSource(pack_id=second_pack.id, stable_key="foreign-source", title="Foreign source")
+    db.add(foreign_source)
+    db.flush()
+    entity = KnowledgeEntity(
+        pack_id=first_pack.id,
+        stable_key="actor:cross-pack",
+        entity_type="actor",
+        name="Cross-pack actor",
+        citation_keys=["foreign-source"],
+        sources=[foreign_source],
+    )
+    db.add(entity)
+
+    with pytest.raises(ScenarioPackProvenanceError, match="same scenario pack"):
+        db.flush()
+
+
+def test_persisting_knowledge_with_an_unlinked_citation_key_is_rejected(db):
+    pack = ScenarioPack(slug="citation-validation", version=1, title="Citation validation", source="curated")
+    db.add(pack)
+    db.flush()
+    source = ScenarioPackSource(pack_id=pack.id, stable_key="resolvable-source", title="Resolvable source")
+    db.add(source)
+    db.flush()
+    db.add(KnowledgeEntity(
+        pack_id=pack.id,
+        stable_key="actor:bad-citation",
+        entity_type="actor",
+        name="Bad citation actor",
+        citation_keys=["arbitrary-key"],
+        sources=[source],
+    ))
+
+    with pytest.raises(ScenarioPackProvenanceError, match="unlinked or unknown citation keys"):
         db.flush()
