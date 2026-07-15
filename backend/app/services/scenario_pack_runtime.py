@@ -17,6 +17,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.models.knowledge import ScenarioPack
+from app.schemas.wargame import Citation, LadderState, ScenarioPackRef, Scene, TriggerCard
 
 
 class ScenarioPackError(ValueError):
@@ -99,4 +100,72 @@ def resolve_scenario_config(db: Session, scenario_config: Mapping[str, Any]) -> 
     validate_pack_metadata(metadata)
     config["scenario_pack"] = {"slug": pack.slug, "version": pack.version}
     config["escalation_overlay"] = deepcopy(metadata["escalation_overlay"])
+    trigger_id = config.get("selected_trigger_id")
+    triggers = metadata.get("triggers", [])
+    selected_trigger = next(
+        (trigger for trigger in triggers if isinstance(trigger, Mapping) and trigger.get("id") == trigger_id),
+        None,
+    )
+    if selected_trigger is None and triggers:
+        selected_trigger = next((trigger for trigger in triggers if isinstance(trigger, Mapping)), None)
+    if not isinstance(selected_trigger, Mapping):
+        raise ScenarioPackError("Scenario pack must include a selectable trigger")
+    source_by_id = {
+        source["id"]: source for source in metadata["sources"]
+        if isinstance(source, Mapping) and isinstance(source.get("id"), str)
+    }
+    trigger_source_ids = selected_trigger.get("source_ids", [])
+    if not isinstance(trigger_source_ids, list) or not trigger_source_ids or not set(trigger_source_ids) <= set(source_by_id):
+        raise ScenarioPackError("Selected scenario trigger must have cited sources")
+    config["_curated_provenance"] = {
+        "trigger": deepcopy(dict(selected_trigger)),
+        "sources": deepcopy(source_by_id),
+    }
     return config, ResolvedScenarioPack(slug=pack.slug, version=pack.version, metadata=metadata)
+
+
+def hydrate_scene_provenance(scene: Scene, scenario_config: Mapping[str, Any]) -> Scene:
+    """Overwrite curated Scene provenance from trusted pack metadata, never model output."""
+    ref = _pack_ref(scenario_config)
+    provenance = scenario_config.get("_curated_provenance")
+    if ref is None or not isinstance(provenance, Mapping):
+        return scene
+    sources = provenance.get("sources", {})
+    trigger = provenance.get("trigger")
+    ladder = scenario_config.get("escalation_overlay", {})
+    if not isinstance(sources, Mapping) or not isinstance(trigger, Mapping) or not isinstance(ladder, Mapping):
+        raise ScenarioPackError("Curated scenario provenance is incomplete")
+
+    def citations(source_ids: object, confidence: object) -> list[Citation]:
+        if not isinstance(source_ids, list) or not source_ids:
+            raise ScenarioPackError("Curated provenance requires cited sources")
+        result = []
+        for source_id in source_ids:
+            source = sources.get(source_id)
+            if not isinstance(source, Mapping):
+                raise ScenarioPackError("Curated provenance references an unknown source")
+            result.append(Citation(
+                key=str(source_id), confidence=str(confidence or source.get("confidence", "medium")),
+                title=source.get("title"), url=source.get("url"),
+            ))
+        return result
+
+    rung = next((item for item in ladder.get("rungs", []) if isinstance(item, Mapping) and item.get("level") == scene.escalation_level), None)
+    if not isinstance(rung, Mapping):
+        raise ScenarioPackError("Scene escalation level is not defined by the curated ladder")
+    trigger_card = TriggerCard(
+        id=str(trigger["id"]), title=str(trigger.get("title") or trigger["id"]),
+        summary=str(trigger.get("summary") or trigger["id"]),
+        citations=citations(trigger.get("source_ids"), trigger.get("confidence")),
+    )
+    ladder_state = LadderState(
+        rung=scene.escalation_level, label=str(rung.get("id") or rung["level"]),
+        description=", ".join(str(signal) for signal in rung.get("signals", [])) or str(rung.get("id") or rung["level"]),
+        allowed_domains=list(rung.get("allowed_domains", [])),
+        citations=citations(rung.get("source_ids"), rung.get("confidence")),
+    )
+    return scene.model_copy(update={
+        "scenario_pack": ScenarioPackRef(slug=ref[0], version=ref[1]),
+        "trigger": trigger_card,
+        "ladder_state": ladder_state,
+    })

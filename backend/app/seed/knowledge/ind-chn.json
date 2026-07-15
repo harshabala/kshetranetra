@@ -3,6 +3,32 @@
   "version": "1.0.0",
   "title": "Himalayan Crisis: India, China, and Pakistan",
   "fictional_simulation": true,
+  "launch": {
+    "subtitle": "India, China, and Pakistan — Himalayan crisis",
+    "briefing": "A fictional border crisis tests escalation control across the Himalayan theater while a third actor raises planning uncertainty.",
+    "prompt": "Play the curated Himalayan Crisis scenario involving India, China, and Pakistan.",
+    "sides": ["IND", "CHN", "PAK"],
+    "default_side": "IND",
+    "tags": ["asia", "border", "multi-front", "curated"],
+    "region": {"lat": 34.5, "lng": 77.5},
+    "trigger_id": "patrol-contact",
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Himalayan Crisis: India, China, and Pakistan",
+      "countries": [
+        {"iso_code": "IND", "role": "defender", "name": "India"},
+        {"iso_code": "CHN", "role": "aggressor", "name": "China"},
+        {"iso_code": "PAK", "role": "third_actor", "name": "Pakistan"}
+      ],
+      "trigger_event": "A disputed patrol route produces a non-fatal confrontation and competing public accounts.",
+      "conflict_type": "border_crisis",
+      "geographic_scope": {"primary_theaters": ["Eastern Ladakh", "Sikkim and Arunachal sector"], "region": "South Asia"},
+      "implied_alliances": [],
+      "time_horizon_days": 21,
+      "time_resolution": "day",
+      "opening_escalation": 4
+    }
+  },
   "actors": [
     {"id": "IND", "name": "India", "role": "primary_defender", "confidence": "high", "source_ids": ["mea-lac-2020"]},
     {"id": "CHN", "name": "China", "role": "primary_adversary", "confidence": "high", "source_ids": ["mea-lac-2020"]},

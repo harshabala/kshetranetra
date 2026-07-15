@@ -8,6 +8,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.models.knowledge import ScenarioPack
 from app.prompts import PromptNotFoundError, load_prompt
 from app.schemas.wargame import WargamePresetSummary
 from app.services.world_state_builder import WorldStateBuilder
@@ -24,10 +25,59 @@ def _load_preset_records() -> list[dict]:
     return data if isinstance(data, list) else []
 
 
-def list_wargame_preset_summaries() -> list[WargamePresetSummary]:
+def _published_pack_preset(pack: ScenarioPack) -> dict | None:
+    """Expose a pack only when its authored launch contract is complete."""
+    metadata = dict(pack.metadata_json or {})
+    launch = metadata.get("launch")
+    if not isinstance(launch, dict):
+        return None
+    required = ("subtitle", "briefing", "prompt", "sides", "default_side", "region", "scenario_config")
+    if any(key not in launch for key in required):
+        return None
+    scenario_config = launch.get("scenario_config")
+    if not isinstance(scenario_config, dict):
+        return None
+    return {
+        "id": pack.slug,
+        "title": pack.title,
+        "subtitle": launch["subtitle"],
+        "briefing": launch["briefing"],
+        "prompt": launch["prompt"],
+        "sides": launch["sides"],
+        "default_side": launch["default_side"],
+        "tags": launch.get("tags", []),
+        "region": launch["region"],
+        "context_file": launch.get("context_file"),
+        "hidden_objective": launch.get("hidden_objective"),
+        "flashpoint_ids": launch.get("flashpoint_ids", []),
+        "scenario_config": {
+            **scenario_config,
+            "scenario_pack": {"slug": pack.slug, "version": pack.version},
+            "selected_trigger_id": launch.get("trigger_id"),
+        },
+    }
+
+
+def _published_pack_presets(db: Session | None) -> list[dict]:
+    if db is None:
+        return []
+    packs = (
+        db.query(ScenarioPack)
+        .filter(ScenarioPack.status == "published", ScenarioPack.is_current.is_(True))
+        .order_by(ScenarioPack.title.asc())
+        .all()
+    )
+    return [record for pack in packs if (record := _published_pack_preset(pack)) is not None]
+
+
+def list_wargame_preset_summaries(db: Session | None = None) -> list[WargamePresetSummary]:
     summaries: list[WargamePresetSummary] = []
-    for record in _load_preset_records():
+    records = [*_load_preset_records(), *_published_pack_presets(db)]
+    seen_ids: set[str] = set()
+    for record in records:
         try:
+            if record["id"] in seen_ids:
+                continue
             summaries.append(
                 WargamePresetSummary(
                     id=record["id"],
@@ -41,14 +91,18 @@ def list_wargame_preset_summaries() -> list[WargamePresetSummary]:
                     region=record.get("region", {}),
                 )
             )
+            seen_ids.add(record["id"])
         except (KeyError, IndexError, TypeError):
             continue
     return summaries
 
 
-def get_wargame_preset(preset_id: str) -> dict | None:
+def get_wargame_preset(preset_id: str, db: Session | None = None) -> dict | None:
     normalized = (preset_id or "").strip().lower()
     for record in _load_preset_records():
+        if str(record.get("id", "")).lower() == normalized:
+            return record
+    for record in _published_pack_presets(db):
         if str(record.get("id", "")).lower() == normalized:
             return record
     return None

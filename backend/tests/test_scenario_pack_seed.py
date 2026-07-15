@@ -63,3 +63,43 @@ def test_imported_ind_chn_pack_starts_and_resolves_through_generic_runtime(clien
     assert resolve.status_code == 200, resolve.text
     session = db.get(GameSession, session_id)
     assert (session.scenario_pack_slug, session.scenario_pack_version) == ("ind-chn", 1)
+
+
+def test_published_pack_is_discoverable_and_launches_with_trusted_scene_provenance(client_db, db, auth_user):
+    """A seeded pack must be playable without modifying a user scenario snapshot."""
+    seed_scenario_packs(db)
+
+    catalog = client_db.get("/api/wargame/presets")
+    assert catalog.status_code == 200
+    published = next(item for item in catalog.json()["presets"] if item["id"] == "ind-chn")
+    assert published["default_side"] == "IND"
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as adapter:
+        adapter.return_value.complete.side_effect = [
+            MOCK_SCENE_TURN_1 | {"escalation_level": 4},
+            _mock_scene_turn_2() | {"escalation_level": 5},
+        ]
+        start = client_db.post(
+            "/api/wargame/start",
+            json={"preset_id": "ind-chn", "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+        assert start.status_code == 200, start.text
+        started_scene = start.json()["turn"]
+        assert started_scene["scenario_pack"] == {"slug": "ind-chn", "version": 1}
+        assert started_scene["trigger"]["id"] == "patrol-contact"
+        assert started_scene["trigger"]["citations"]
+        assert started_scene["ladder_state"]["rung"] == 4
+        assert started_scene["ladder_state"]["citations"]
+
+        resolved = client_db.post(
+            f"/api/wargame/{start.json()['session_id']}/decide",
+            json={"choice_id": "c1", "acting_turn": 1},
+            headers=auth_user["headers"],
+        )
+
+    assert resolved.status_code == 200, resolved.text
+    resolved_scene = resolved.json()
+    assert resolved_scene["scenario_pack"] == {"slug": "ind-chn", "version": 1}
+    assert resolved_scene["trigger"]["id"] == "patrol-contact"
+    assert resolved_scene["ladder_state"]["rung"] == 5

@@ -34,7 +34,7 @@ from app.services.wargame_mechanics import (
 )
 from app.services.prompt_metadata import compute_prompt_hash
 from app.services.wargame_telemetry import append_session_telemetry, record_llm_calls
-from app.services.scenario_pack_runtime import resolve_scenario_config
+from app.services.scenario_pack_runtime import hydrate_scene_provenance, resolve_scenario_config
 from app.services.escalation_engine import ladder_for_scenario, nuclear_threshold_for
 
 # New extracted dependencies
@@ -275,6 +275,9 @@ class WargameMaster:
             nuclear_release_confirmed=nuclear_release_confirmed,
             freetext=sanitized_freetext,
         )
+        # Nuclear adjudication can adjust escalation after the initial Scene
+        # enrichment; keep the displayed authored ladder state in sync.
+        scene = hydrate_scene_provenance(scene, scenario_config)
         cumulative_score = new_resolved_state.cumulative_score + scene.score_delta
         new_resolved_state = new_resolved_state.model_copy(
             update={"cumulative_score": cumulative_score}
@@ -356,6 +359,7 @@ class WargameMaster:
             }
         )
         enriched = attach_pending_image_status(enriched)
+        enriched = hydrate_scene_provenance(enriched, scenario_config)
         return apply_post_llm_mechanics(
             enriched,
             GameStateSnapshot(

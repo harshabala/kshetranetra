@@ -129,7 +129,7 @@ def start_wargame(
     hidden_objective: dict | None = None
 
     if body.preset_id:
-        preset = get_wargame_preset(body.preset_id)
+        preset = get_wargame_preset(body.preset_id, db)
         if not preset:
             raise HTTPException(status_code=404, detail="Wargame preset not found")
         scenario_config = dict(preset.get("scenario_config") or {})

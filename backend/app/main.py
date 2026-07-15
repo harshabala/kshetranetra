@@ -328,9 +328,9 @@ from app.services.wargame_presets import list_wargame_preset_summaries
 
 
 @app.get("/api/wargame/presets", response_model=WargamePresetsListResponse)
-def list_wargame_presets_public():
+def list_wargame_presets_public(db=Depends(get_db)):
     """Public catalog of curated wargame presets (no auth required)."""
-    return WargamePresetsListResponse(presets=list_wargame_preset_summaries())
+    return WargamePresetsListResponse(presets=list_wargame_preset_summaries(db))
 _api(shipping.router)
 _api(arctic_infra.router)
 _api(undersea_cables.router)
