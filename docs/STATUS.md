@@ -52,6 +52,10 @@ KshetraNetra v4.0 (wargame product): Consolidated baseline on `main`. Authentica
 - Frontend `fetchApi` attaches Bearer token on GET when logged in
 - War Room launch no longer hard-blocked when LLM key unset (informational banner + optional toast)
 
+## Curated Scenario-Pack Constraints (2026-07-15)
+
+- [x] Published packs now declare permitted domains and bounded capability limits; constraints are validated, persisted, injected into game-master context, and enforced against generated choices and unsupported free-text orders.
+
 ## Security Fixes (2026-04-15)
 - [x] #2 Core APIs now require auth: scenarios create/clone/delete, admin refresh/bulk-delete, chat endpoints
 - [x] #3 Hardcoded JWT secret removed - now raises error if JWT_SECRET env var is not set
