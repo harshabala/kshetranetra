@@ -4,6 +4,7 @@ import os
 import re
 import uuid
 import logging
+from copy import deepcopy
 from pathlib import Path
 from sqlalchemy.orm import Session
 
@@ -12,9 +13,19 @@ from app.models import (
     MilitaryExercise, NuclearArsenal, Sanction, SupplyChainNode,
     Treaty, Weapon,
 )
+from app.models.knowledge import (
+    CausalRule,
+    KnowledgeEntity,
+    ScenarioLadderState,
+    ScenarioPack,
+    ScenarioPackSource,
+    ScenarioTrigger,
+)
+from app.services.scenario_pack_runtime import validate_pack_metadata
 
 logger = logging.getLogger(__name__)
 SEED_DIR = Path(__file__).parent
+KNOWLEDGE_SEED_DIR = SEED_DIR / "knowledge"
 
 
 def _load_json(filename: str) -> list:
@@ -29,6 +40,150 @@ def _load_json(filename: str) -> list:
 
 def _table_empty(db: Session, model) -> bool:
     return db.query(model).first() is None
+
+
+def _scenario_pack_version(value: object) -> int:
+    """Normalize a pack's major version into the runtime's integer contract."""
+    if isinstance(value, int) and value > 0:
+        return value
+    if isinstance(value, str):
+        match = re.fullmatch(r"([1-9][0-9]*)(?:\.[0-9]+){0,2}", value.strip())
+        if match:
+            return int(match.group(1))
+    raise ValueError("Scenario-pack version must be a positive integer or semantic version")
+
+
+def _citation_sources(source_ids: object, source_by_key: dict[str, ScenarioPackSource]) -> list[ScenarioPackSource]:
+    if not isinstance(source_ids, list) or not source_ids:
+        raise ValueError("Curated scenario-pack artifacts require cited source_ids")
+    unknown = set(source_ids) - set(source_by_key)
+    if unknown:
+        raise ValueError(f"Curated scenario-pack artifact cites unknown sources: {sorted(unknown)}")
+    return [source_by_key[key] for key in source_ids]
+
+
+def seed_scenario_pack_file(db: Session, path: Path) -> int:
+    """Import one generic curated pack file once, including its cited artifacts.
+
+    Pack identity is the data file's optional ``slug`` (or ``id``) and major
+    version.  This intentionally contains no scenario-specific branches, so a
+    new validated JSON pack can be published by placing it in ``knowledge/``.
+    """
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    slug = payload.get("slug", payload.get("id"))
+    if not isinstance(slug, str) or not slug.strip():
+        raise ValueError(f"Scenario-pack {path} requires a non-empty id or slug")
+    version = _scenario_pack_version(payload.get("version"))
+    if db.query(ScenarioPack).filter_by(slug=slug.strip(), version=version).one_or_none():
+        return 0
+
+    sources = payload.get("sources")
+    overlay = deepcopy(payload.get("escalation_overlay"))
+    if not isinstance(sources, list) or not isinstance(overlay, dict):
+        raise ValueError(f"Scenario-pack {slug} requires sources and escalation_overlay")
+    source_ids = [source.get("id") for source in sources if isinstance(source, dict)]
+    if len(source_ids) != len(sources) or len(set(source_ids)) != len(source_ids) or not all(source_ids):
+        raise ValueError(f"Scenario-pack {slug} requires unique source ids")
+
+    # Rung citations inherit the pack bibliography only when an authored rung
+    # has no narrower citation. This gives every persisted ladder state a
+    # resolvable provenance link without introducing pack-specific rules.
+    for rung in overlay.get("rungs", []):
+        if isinstance(rung, dict) and not rung.get("source_ids"):
+            rung["source_ids"] = list(source_ids)
+    metadata = {
+        key: deepcopy(value)
+        for key, value in payload.items()
+        if key not in {"id", "slug", "version", "title", "sources", "escalation_overlay"}
+    }
+    metadata.update({"sources": deepcopy(sources), "escalation_overlay": overlay})
+    validate_pack_metadata(metadata)
+
+    pack = ScenarioPack(
+        slug=slug.strip(),
+        version=version,
+        title=str(payload.get("title") or slug),
+        status="published",
+        source="seed",
+        metadata_json=metadata,
+        is_current=True,
+    )
+    db.add(pack)
+    db.flush()
+    source_by_key: dict[str, ScenarioPackSource] = {}
+    for source in sources:
+        source_row = ScenarioPackSource(
+            pack_id=pack.id,
+            stable_key=source["id"],
+            title=str(source.get("title") or source["id"]),
+            url=source.get("url"),
+            publisher=source.get("publisher"),
+            metadata_json={key: deepcopy(value) for key, value in source.items() if key not in {"id", "title", "url", "publisher"}},
+        )
+        db.add(source_row)
+        source_by_key[source["id"]] = source_row
+    db.flush()
+
+    for section, entity_type in (("actors", "actor"), ("flashpoints", "flashpoint"), ("objectives", "objective")):
+        for item in payload.get(section, []):
+            citations = list(item["source_ids"])
+            db.add(KnowledgeEntity(
+                pack_id=pack.id,
+                stable_key=item["id"],
+                entity_type=entity_type,
+                name=str(item.get("name") or item.get("summary") or item["id"]),
+                attributes=deepcopy(item),
+                citation_keys=citations,
+                confidence=item.get("confidence", "medium"),
+                sources=_citation_sources(citations, source_by_key),
+            ))
+    for item in payload.get("triggers", []):
+        citations = list(item["source_ids"])
+        db.add(ScenarioTrigger(
+            pack_id=pack.id,
+            stable_key=item["id"],
+            title=str(item.get("title") or item["id"]),
+            summary=str(item.get("summary") or ""),
+            definition=deepcopy(item),
+            citation_keys=citations,
+            confidence=item.get("confidence", "medium"),
+            sources=_citation_sources(citations, source_by_key),
+        ))
+    for item in payload.get("causal_rules", []):
+        citations = list(item["source_ids"])
+        db.add(CausalRule(
+            pack_id=pack.id,
+            stable_key=item["id"],
+            rule_type="causal",
+            definition=deepcopy(item),
+            citation_keys=citations,
+            confidence=item.get("confidence", "medium"),
+            sources=_citation_sources(citations, source_by_key),
+        ))
+    for rung in overlay["rungs"]:
+        citations = list(rung["source_ids"])
+        db.add(ScenarioLadderState(
+            pack_id=pack.id,
+            rung=rung["level"],
+            label=str(rung.get("id") or rung["level"]),
+            description=", ".join(rung.get("signals", [])),
+            allowed_domains=[],
+            citation_keys=citations,
+            confidence="medium",
+            sources=_citation_sources(citations, source_by_key),
+        ))
+    db.commit()
+    return 1
+
+
+def seed_scenario_packs(db: Session) -> int:
+    """Publish every generic curated knowledge pack found in the seed directory."""
+    if not KNOWLEDGE_SEED_DIR.exists():
+        return 0
+    count = 0
+    for path in sorted(KNOWLEDGE_SEED_DIR.glob("*.json")):
+        count += seed_scenario_pack_file(db, path)
+    return count
 
 
 def seed_alliances(db: Session) -> int:
@@ -403,6 +558,7 @@ def seed_all(db: Session) -> dict[str, int]:
         ("supply_chains", seed_supply_chains),
         ("force_profiles", seed_force_profiles),
         ("equipment", seed_equipment),
+        ("scenario_packs", seed_scenario_packs),
     ]
     for name, fn in seeders:
         try:
