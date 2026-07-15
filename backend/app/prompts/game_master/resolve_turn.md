@@ -46,6 +46,21 @@ If free text, interpret as a **written order** from the player's national comman
 
 ## Adjudication Instructions
 
+### Binding White-cell inputs
+
+The controller has already calculated bounded mechanics and Red-cell intent. They
+are authoritative: narrate their implications, but do not replace their values.
+
+**Binding adjudication:**
+```json
+{binding_adjudication_json}
+```
+
+**Red commander plan:**
+```json
+{red_commander_plan_json}
+```
+
 ### 1. Resolve the player's order
 - Determine **immediate military/diplomatic effects** within the current escalation band.
 - Update `forces_status` for all belligerents: readiness deltas, new losses, `notable` lines.

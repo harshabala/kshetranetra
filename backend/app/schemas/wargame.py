@@ -78,6 +78,34 @@ class LadderState(BaseModel):
     citations: list[Citation] = Field(..., min_length=1)
 
 
+class CourseOfAction(BaseModel):
+    summary: str
+    domain: DomainType | str
+    risk: RiskLevel | str = "medium"
+
+
+class RedCommanderPlan(BaseModel):
+    actor: str
+    mlcoa: CourseOfAction
+    mdcoa: CourseOfAction
+    rationale: str
+
+
+class AdjudicationReveal(BaseModel):
+    force_modifier: float = Field(ge=-1, le=1)
+    terrain_modifier: float = Field(ge=-1, le=1)
+    logistics_modifier: float = Field(ge=-1, le=1)
+    doctrine_modifier: float = Field(ge=-1, le=1)
+    roll: float = Field(ge=-1, le=1)
+    success_probability: float = Field(ge=0, le=1)
+    rationale: list[str] = Field(default_factory=list)
+
+
+class AnalystNote(BaseModel):
+    summary: str
+    citations: list[Citation] = Field(default_factory=list)
+
+
 class Choice(BaseModel):
     id: str
     label: str
@@ -154,6 +182,9 @@ class Scene(BaseModel):
     scenario_pack: ScenarioPackRef | None = None
     trigger: TriggerCard | None = None
     ladder_state: LadderState | None = None
+    red_commander_plan: RedCommanderPlan | None = None
+    adjudication: AdjudicationReveal | None = None
+    analyst_note: AnalystNote | None = None
 
 
 # Alias used in plan/docs

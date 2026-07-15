@@ -9,7 +9,10 @@ from sqlalchemy.orm import Session
 
 from app.models.game_session import GameSession, GameTurn
 from app.prompts import load_prompt
-from app.schemas.wargame import Choice, GameStateSnapshot, MapHighlight, Scene
+from app.schemas.wargame import (
+    AdjudicationReveal, AnalystNote, Choice, GameStateSnapshot, MapHighlight,
+    RedCommanderPlan, Scene,
+)
 from app.services.image_gen import attach_pending_image_status
 from app.services.wargame_context import (
     build_geography_context,
@@ -41,6 +44,10 @@ from app.services.scenario_pack_runtime import (
     resolve_scenario_config,
 )
 from app.services.escalation_engine import ladder_for_scenario, nuclear_threshold_for
+from app.services.escalation_engine import allowed_domains_for_level
+from app.services.adjudication import compute_binding_adjudication
+from app.services.red_cell import RedCell
+from app.services.analyst import build_analyst_debrief
 
 # New extracted dependencies
 from app.services.wargame_llm_client import WargameLLMClient, adapter_llm_model
@@ -56,6 +63,7 @@ from app.services.wargame_prompt_builder import (
 class WargameMaster:
     def __init__(self):
         self.llm_client = WargameLLMClient()
+        self.red_cell = RedCell()
 
     def start_game(
         self,
@@ -124,6 +132,13 @@ class WargameMaster:
             scenario_config=scenario_config,
             world_state=world_state,
         )
+        if pack is not None:
+            opening_inputs = self._multicell_inputs(
+                session_id=str(session.id), turn=1, scenario_config=scenario_config,
+                player_side=player_side, escalation_level=scene.escalation_level,
+                prior_scene=scene,
+            )
+            scene = self._attach_multicell(scene, opening_inputs, db, session.id)
         
         llm_model = adapter_llm_model(self.llm_client.adapter)
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
@@ -194,6 +209,11 @@ class WargameMaster:
             session.scenario_pack_slug = pack.slug
             session.scenario_pack_version = pack.version
         title = resolved_state.scenario_title or scenario_title(scenario_config)
+        multicell = self._multicell_inputs(
+            session_id=str(session.id), turn=prior_scene.turn + 1,
+            scenario_config=scenario_config, player_side=player_side,
+            escalation_level=prior_scene.escalation_level, prior_scene=prior_scene,
+        ) if pack is not None else None
 
         iso_codes = [
             c.get("iso_code")
@@ -247,6 +267,8 @@ class WargameMaster:
             player_side=player_side,
             scenario_title=title,
             world_context=world_context,
+            binding_adjudication_json=json.dumps(multicell["adjudication"].model_dump(), indent=2) if multicell else "Not applicable for legacy sessions.",
+            red_commander_plan_json=json.dumps(multicell["red_plan"].model_dump(), indent=2) if multicell else "Not applicable for legacy sessions.",
             geography_context=geography_context,
         )
         user_prompt = load_prompt(
@@ -262,6 +284,8 @@ class WargameMaster:
             prior_scene_json=json.dumps(prior_scene.model_dump(mode="json"), indent=2),
             turn_history_summary=turn_history_summary(db, session.id),
             world_context=world_context,
+            binding_adjudication_json=json.dumps(multicell["adjudication"].model_dump(), indent=2) if multicell else "Not applicable for legacy sessions.",
+            red_commander_plan_json=json.dumps(multicell["red_plan"].model_dump(), indent=2) if multicell else "Not applicable for legacy sessions.",
         )
 
         prompt_hash = compute_prompt_hash(system_prompt, user_prompt)
@@ -284,6 +308,8 @@ class WargameMaster:
             scenario_config=scenario_config,
             world_state=resolved_state.world_state,
         )
+        if multicell:
+            scene = self._attach_multicell(scene, multicell, db, session.id)
             
         llm_model = adapter_llm_model(self.llm_client.adapter)
         record_llm_calls(session.id, calls=llm_calls, tokens=llm_tokens)
@@ -331,6 +357,31 @@ class WargameMaster:
         db.refresh(turn)
         append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
         return scene
+
+    def _multicell_inputs(self, *, session_id: str, turn: int, scenario_config: dict,
+                          player_side: str, escalation_level: int, prior_scene: Scene) -> dict:
+        """Build generic mechanics before White narration; this data is authoritative."""
+        ladder = ladder_for_scenario(scenario_config)
+        allowed = allowed_domains_for_level(escalation_level, ladder)
+        actors = scenario_config.get("actors", []) or scenario_config.get("countries", [])
+        opponent = next((str(a.get("id") or a.get("iso_code")) for a in actors
+                         if isinstance(a, dict) and str(a.get("id") or a.get("iso_code", "")).upper() != player_side), "opponent")
+        objectives = [str(o.get("summary") or o.get("label")) for o in scenario_config.get("objectives", []) if isinstance(o, dict)]
+        terrain = str(scenario_config.get("geographic_scope", {}).get("terrain", ""))
+        adjudication = compute_binding_adjudication(seed=f"{session_id}:{turn}", terrain=terrain)
+        red_plan = self.red_cell.plan(actor=opponent, objectives=objectives, ladder_level=escalation_level,
+            allowed_domains=allowed, prior_scene=prior_scene.model_dump(mode="json"), seed=f"{session_id}:{turn}")
+        return {"adjudication": adjudication, "red_plan": red_plan}
+
+    def _attach_multicell(self, scene: Scene, inputs: dict, db: Session, session_id) -> Scene:
+        """Persist deterministic inputs beside White's scene, never accepting model substitutions."""
+        turns = db.query(GameTurn).filter(GameTurn.session_id == session_id).order_by(GameTurn.turn_number).all()
+        debrief = build_analyst_debrief(persisted_turns=[{"turn_number": turn.turn_number, "scene": turn.scene} for turn in turns])
+        return scene.model_copy(update={
+            "red_commander_plan": RedCommanderPlan.model_validate(inputs["red_plan"].model_dump()),
+            "adjudication": AdjudicationReveal.model_validate(inputs["adjudication"].model_dump()),
+            "analyst_note": AnalystNote.model_validate(debrief.model_dump()),
+        })
 
     def _enrich_scene(
         self,

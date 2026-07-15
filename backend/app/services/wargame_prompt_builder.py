@@ -19,6 +19,8 @@ def build_system_prompt(
     world_context: str,
     geography_context: str = "",
     scenario_context: str = "",
+    binding_adjudication_json: str = "",
+    red_commander_plan_json: str = "",
 ) -> str:
     """Build the core system prompt for the wargame LLM."""
     world_knowledge = load_prompt("context/world_knowledge")
@@ -46,6 +48,8 @@ def build_system_prompt(
         f"- scenario_title: {scenario_title}\n"
         f"- world_context:\n{world_context}\n"
         f"- geography_reference:\n{geography_context or 'No geography reference available.'}"
+        f"\n- binding_adjudication (authoritative; do not alter):\n{binding_adjudication_json or 'None'}"
+        f"\n- red_commander_plan (authoritative opponent intent):\n{red_commander_plan_json or 'None'}"
     )
 
 
