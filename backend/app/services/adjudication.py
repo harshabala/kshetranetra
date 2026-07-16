@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 from pydantic import BaseModel, Field
 
+from app.schemas.wargame import ForceStatus, Scene
+
 
 class BindingAdjudication(BaseModel):
     force_modifier: float = Field(ge=-1, le=1)
@@ -35,3 +37,63 @@ def compute_binding_adjudication(*, seed: str, force_ratio: float = 1.0,
         logistics_modifier=round(logistics_value, 3), doctrine_modifier=round(doctrine_value, 3),
         roll=roll, success_probability=probability,
         rationale=["force balance", "terrain", "logistics", "doctrine", "seeded bounded roll"])
+
+
+def apply_binding_adjudication(
+    scene: Scene,
+    adjudication: BindingAdjudication,
+    *,
+    player_side: str,
+) -> Scene:
+    """Apply the White cell's deterministic result after generation.
+
+    The model may describe the turn, but it is not allowed to choose whether the
+    operation succeeded.  This deliberately happens *after* parsing the White
+    response: a schema-valid but mechanically contradictory response must be as
+    harmless as a malformed response.  It is only used for curated multi-cell
+    sessions, leaving legacy replay data untouched.
+    """
+    # `success_probability` is the rounded, persisted source of truth.  Do not
+    # recompute it from raw modifiers here; replay must use the exact value that
+    # was supplied to White.
+    succeeded = adjudication.success_probability >= 0.5
+    magnitude = max(1, round(abs(adjudication.success_probability - 0.5) * 20))
+    score_delta = magnitude if succeeded else -magnitude
+    readiness_delta = round(max(0.01, magnitude / 100), 3)
+    player_key = next(
+        (key for key in scene.forces_status if key.upper() == player_side.upper()),
+        None,
+    )
+
+    forces: dict[str, ForceStatus] = {}
+    for actor, status in scene.forces_status.items():
+        direction = 1 if actor == player_key else -1
+        if not succeeded:
+            direction *= -1
+        readiness = max(0.0, min(1.0, status.readiness + direction * readiness_delta))
+        forces[actor] = status.model_copy(update={"readiness": round(readiness, 3)})
+
+    expected_terminal = "victory" if succeeded else "defeat"
+    contradictory = (
+        (scene.outcome is not None and scene.outcome != expected_terminal)
+        or (scene.score_delta > 0) != (score_delta > 0)
+    )
+    situation = scene.situation
+    outcome = scene.outcome
+    if contradictory:
+        # A terminal claim cannot be safely repaired from prose alone.  Retain
+        # the turn as non-terminal and make the authoritative record explicit.
+        outcome = None
+        result = "achieved" if succeeded else "did not achieve"
+        situation = (
+            "Deterministic adjudication superseded a contradictory White-cell "
+            f"claim. The player's bounded operation {result} its objective "
+            f"(seeded success probability {adjudication.success_probability:.3f})."
+        )
+
+    return scene.model_copy(update={
+        "forces_status": forces,
+        "score_delta": score_delta,
+        "outcome": outcome,
+        "situation": situation,
+    })

@@ -46,7 +46,7 @@ from app.services.scenario_pack_runtime import (
 )
 from app.services.escalation_engine import ladder_for_scenario, nuclear_threshold_for
 from app.services.escalation_engine import allowed_domains_for_level
-from app.services.adjudication import compute_binding_adjudication
+from app.services.adjudication import apply_binding_adjudication, compute_binding_adjudication
 from app.services.red_cell import RedCell
 from app.services.llm_adapter import create_llm_adapter
 from app.services.analyst import build_analyst_debrief
@@ -146,6 +146,9 @@ class WargameMaster:
                 session_id=str(session.id), turn=1, scenario_config=scenario_config,
                 player_side=player_side, escalation_level=scene.escalation_level,
                 prior_scene=scene,
+            )
+            scene = apply_binding_adjudication(
+                scene, opening_inputs["adjudication"], player_side=player_side,
             )
             scene = self._attach_multicell(scene, opening_inputs, db, session.id)
         
@@ -321,6 +324,9 @@ class WargameMaster:
             world_state=resolved_state.world_state,
         )
         if multicell:
+            scene = apply_binding_adjudication(
+                scene, multicell["adjudication"], player_side=player_side,
+            )
             scene = self._attach_multicell(scene, multicell, db, session.id)
             
         llm_model = adapter_llm_model(self.llm_client.adapter)

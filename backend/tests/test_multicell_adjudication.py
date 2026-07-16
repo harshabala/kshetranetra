@@ -1,5 +1,5 @@
 from app.schemas.wargame import Scene
-from app.services.adjudication import compute_binding_adjudication
+from app.services.adjudication import apply_binding_adjudication, compute_binding_adjudication
 from app.services.analyst import build_analyst_debrief
 from app.services.red_cell import RedCell, RedPlan
 from app.services.wargame_master import WargameMaster
@@ -113,3 +113,51 @@ def test_multicell_mechanics_come_from_pack_data_not_static_defaults():
     assert inputs["adjudication"].logistics_modifier > 0
     assert inputs["adjudication"].doctrine_modifier > 0
     assert inputs["adjudication"].terrain_modifier < 0
+
+
+def test_binding_adjudication_supersedes_a_schema_valid_contradictory_white_scene():
+    # White is schema-valid but claims a defeat despite a seeded operational
+    # success.  Its score and terminal claim must not become game state.
+    white_scene = Scene.model_validate(MOCK_SCENE_TURN_1 | {
+        "outcome": "defeat", "score_delta": -99,
+        "forces_status": {
+            "IND": {"readiness": 0.5, "losses": [], "notable": "White claims collapse"},
+            "PAK": {"readiness": 0.5, "losses": [], "notable": "White claims advantage"},
+        },
+    })
+    binding = compute_binding_adjudication(
+        seed="mechanics-win", force_ratio=2.0, logistics=1.0, doctrine=1.0,
+    )
+    assert binding.success_probability > 0.5
+
+    repaired = apply_binding_adjudication(white_scene, binding, player_side="IND")
+
+    assert repaired.outcome is None
+    assert repaired.score_delta > 0
+    assert repaired.forces_status["IND"].readiness > 0.5
+    assert repaired.forces_status["PAK"].readiness < 0.5
+    assert "Deterministic adjudication superseded" in repaired.situation
+
+
+def test_binding_adjudication_remains_bounded_across_eight_turns():
+    scene = Scene.model_validate(MOCK_SCENE_TURN_1)
+    scores: list[int] = []
+    for turn in range(1, 9):
+        binding = compute_binding_adjudication(
+            seed=f"eight-turn-session:{turn}", force_ratio=1.2,
+            terrain="mountain", logistics=0.65, doctrine=0.6,
+        )
+        # Each White response attempts to invert the deterministic result.
+        contradictory = scene.model_copy(update={
+            "turn": turn,
+            "score_delta": -5 if binding.success_probability >= 0.5 else 5,
+            "outcome": "defeat" if binding.success_probability >= 0.5 else "victory",
+        })
+        scene = apply_binding_adjudication(contradictory, binding, player_side="IND")
+        scores.append(scene.score_delta)
+        assert -10 <= scene.score_delta <= 10
+        assert all(0 <= force.readiness <= 1 for force in scene.forces_status.values())
+        assert scene.outcome is None
+    assert len(scores) == 8
+    assert any(score > 0 for score in scores)
+    assert any(score < 0 for score in scores)
