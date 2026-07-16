@@ -1,10 +1,26 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 import json
 import os
+from sqlalchemy.orm import Session
+from app.database import get_db
+from app.dependencies.auth import get_admin_user
+from app.models.user import User
+from app.services.research_agent import refresh_dyad_intelligence
 
 router = APIRouter(prefix="/intel", tags=["Intelligence Services"])
 
 SEED_FILE = "app/seed/intel_agencies.json"
+
+@router.post("/refresh")
+def refresh_intelligence(
+    dyad: str = Query(..., min_length=7, max_length=16),
+    db: Session = Depends(get_db),
+    _admin: User = Depends(get_admin_user),
+):
+    try:
+        return refresh_dyad_intelligence(db, dyad).__dict__
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 def load_agencies():
     if not os.path.exists(SEED_FILE):

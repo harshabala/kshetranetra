@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy import Date, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -149,6 +149,30 @@ class ScenarioLadderStateSource(Base):
     __tablename__ = "scenario_ladder_state_sources"
     ladder_state_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_ladder_states.id", ondelete="CASCADE"), primary_key=True)
     source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("scenario_pack_sources.id", ondelete="RESTRICT"), primary_key=True)
+
+
+class IntelReport(Base):
+    """A sourced, refreshable intelligence digest for one curated dyad.
+
+    Reports deliberately contain source URLs in event records so a digest never
+    becomes unsourced narrative. They are private operational data until a
+    curated scenario explicitly opts into showing a freshness badge.
+    """
+
+    __tablename__ = "intel_reports"
+    __table_args__ = (
+        UniqueConstraint("dyad", "report_date", name="uq_intel_reports_dyad_date"),
+        Index("ix_intel_reports_dyad_date", "dyad", "report_date"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    dyad: Mapped[str] = mapped_column(String(64), nullable=False)
+    report_date: Mapped[datetime] = mapped_column(Date, nullable=False)
+    headline: Mapped[str] = mapped_column(String(512), nullable=False)
+    body_md: Mapped[str] = mapped_column(Text, nullable=False)
+    events: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, default=list)
+    entity_updates: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, default=list)
+    staleness_days: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
 from app.services.scenario_pack_provenance import register_provenance_validation

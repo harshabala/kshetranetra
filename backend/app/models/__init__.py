@@ -26,7 +26,7 @@ from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.intelligence import OSINTEvent
 from app.models.knowledge import (
     CausalRule, CausalRuleSource, KnowledgeEdge, KnowledgeEdgeSource, KnowledgeEntity,
-    KnowledgeEntitySource, ScenarioLadderState, ScenarioLadderStateSource, ScenarioPack,
+    IntelReport, KnowledgeEntitySource, ScenarioLadderState, ScenarioLadderStateSource, ScenarioPack,
     ScenarioPackSource, ScenarioTrigger, ScenarioTriggerSource,
 )
 from app.models.supply_chain import SupplyChainNode
@@ -58,6 +58,7 @@ __all__ = [
     "MilitaryExercise",
     "MilitaryInventory",
     "OSINTEvent",
+    "IntelReport",
     "CausalRule",
     "CausalRuleSource",
     "KnowledgeEdge",

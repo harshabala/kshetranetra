@@ -1,23 +1,100 @@
-import json
+"""Safe, deterministic live-intelligence refresh for curated scenario dyads."""
 
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.models.knowledge import IntelReport
+from app.services.ingestion.base import NewsContextBundle, NewsContextQuery
+from app.services.ingestion.news import NewsContextRetriever
 from app.prompts import load_prompt
 from app.services.llm_adapter import create_llm_adapter
 
 
+@dataclass(frozen=True)
+class RefreshResult:
+    status: str
+    dyad: str
+    report_id: str | None = None
+    article_count: int = 0
+
+
+@dataclass(frozen=True)
+class IntelFreshness:
+    label: str
+    staleness_days: int | None
+    collected_on: date | None
+
+
+def _canonical_dyad(dyad: str) -> str:
+    parts = [part.strip().upper() for part in dyad.split("-") if part.strip()]
+    if len(parts) != 2 or len(set(parts)) != 2 or any(len(part) != 3 for part in parts):
+        raise ValueError("dyad must contain two ISO-3 codes, e.g. IND-CHN")
+    return "-".join(parts)
+
+
+def _collect_news(dyad: str) -> NewsContextBundle:
+    countries = {"CHN": "China", "IND": "India", "PAK": "Pakistan", "TWN": "Taiwan", "RUS": "Russia", "USA": "United States", "IRN": "Iran", "ISR": "Israel"}
+    codes = dyad.split("-")
+    return NewsContextRetriever.from_env().collect(NewsContextQuery(
+        country_codes=tuple(codes), country_names=tuple(countries.get(code, code) for code in codes),
+        keywords=("border", "security", "military"), max_items=10, lookback_days=31, label=dyad,
+    ))
+
+
+def refresh_dyad_intelligence(db: Session, dyad: str) -> RefreshResult:
+    """Collect citable items and idempotently upsert today's digest.
+
+    This intentionally does not let an LLM modify ontology records. Live input
+    remains an auditable report until a human review path is added.
+    """
+    canonical = _canonical_dyad(dyad)
+    bundle = _collect_news(canonical)
+    if not bundle.articles:
+        return RefreshResult("skipped_no_sources", canonical)
+    events = [
+        {"date": article.published_at.date().isoformat() if article.published_at else None,
+         "summary": article.summary or article.title, "title": article.title,
+         "source_name": article.source_name, "source_url": article.url or article.source_url,
+         "actors": canonical.split("-")}
+        for article in bundle.articles if (article.url or article.source_url)
+    ]
+    if not events:
+        return RefreshResult("skipped_no_citable_sources", canonical)
+    today = datetime.now(UTC).date()
+    report = db.query(IntelReport).filter_by(dyad=canonical, report_date=today).one_or_none()
+    headline = f"{canonical} intelligence digest — {today.isoformat()}"
+    body = "\n".join(f"- {event['summary']} ([source]({event['source_url']}))" for event in events)
+    if report is None:
+        report = IntelReport(dyad=canonical, report_date=today, headline=headline, body_md=body, events=events, staleness_days=0)
+        db.add(report)
+    else:
+        report.headline, report.body_md, report.events, report.staleness_days = headline, body, events, 0
+    db.commit()
+    db.refresh(report)
+    return RefreshResult("refreshed", canonical, str(report.id), len(events))
+
+
+def intel_freshness(db: Session, dyad: str, *, now: datetime | None = None) -> IntelFreshness:
+    canonical = _canonical_dyad(dyad)
+    report = db.query(IntelReport).filter_by(dyad=canonical).order_by(IntelReport.report_date.desc()).first()
+    if report is None:
+        return IntelFreshness("UNAVAILABLE", None, None)
+    today = (now or datetime.now(UTC)).date()
+    days = max(0, (today - report.report_date).days)
+    report.staleness_days = days
+    return IntelFreshness("FRESH" if days <= 30 else "STALE", days, report.report_date)
+
+
 class ResearchAgent:
+    """Compatibility wrapper retained for existing research-chat callers."""
     def __init__(self):
         self.adapter = create_llm_adapter()
 
     def answer(self, question: str, simulation_state: dict, recent_events: list[dict]) -> dict:
-        context = f"""CURRENT SIMULATION STATE:
-{json.dumps(simulation_state, indent=2)}
-
-RECENT EVENTS:
-{json.dumps(recent_events[-5:] if recent_events else [], indent=2)}
-
-USER QUESTION: {question}"""
-
-        return self.adapter.complete(
-            messages=[{"role": "user", "content": context}],
-            system_prompt=load_prompt("research/chat"),
-        )
+        context = f"CURRENT SIMULATION STATE:\n{simulation_state}\n\nRECENT EVENTS:\n{recent_events[-5:]}\n\nUSER QUESTION: {question}"
+        return self.adapter.complete(messages=[{"role": "user", "content": context}], system_prompt=load_prompt("research/chat"))

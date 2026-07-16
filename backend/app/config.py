@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     enable_reliefweb_refresh: bool = False
     firms_api_key: str | None = None
     enrichment_refresh_interval_hours: int = 24
+    enable_intelligence_refresh: bool = False
+    intelligence_refresh_interval_hours: int = 24 * 30
+    intelligence_refresh_dyads: str = "IND-CHN"
 
     # Production / ops
     environment: str = "development"
