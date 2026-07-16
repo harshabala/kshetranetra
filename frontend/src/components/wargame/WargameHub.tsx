@@ -50,6 +50,7 @@ function toScenarioPreset(preset: WargamePresetSummary): ScenarioPreset {
     sides: preset.sides,
     defaultSide: preset.default_side,
     triggers: preset.triggers,
+    curation: preset.curation,
   };
 }
 
@@ -343,6 +344,15 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
                 );
               })}
             </div>
+          </div>
+        ) : null}
+
+        {selectedPreset?.curation ? (
+          <div className="mt-4 rounded-sm border border-hairline bg-canvas-soft p-3" aria-label="Curated scenario provenance">
+            <Eyebrow className="text-body-mid">Curated scenario</Eyebrow>
+            <p className="mt-1 text-body-sm hud-text-readable">
+              Pack v{selectedPreset.curation.pack_version} · {selectedPreset.curation.confidence} confidence · reviewed {new Date(selectedPreset.curation.freshness).toLocaleDateString()}
+            </p>
           </div>
         ) : null}
 

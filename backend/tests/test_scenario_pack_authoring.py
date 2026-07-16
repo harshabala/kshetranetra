@@ -1,0 +1,100 @@
+"""Authoring safeguards for draft and published curated scenario packs."""
+
+from copy import deepcopy
+
+from app.models.knowledge import ScenarioPack
+from app.seed.seed_loader import seed_scenario_packs
+
+
+def test_public_catalog_exposes_curated_confidence_and_freshness_but_not_drafts(client_db, db):
+    seed_scenario_packs(db)
+    published = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    db.add(
+        ScenarioPack(
+            slug="draft-only", version=1, title="Unpublished Draft", status="draft",
+            source="test", metadata_json=deepcopy(published.metadata_json), is_current=True,
+        )
+    )
+    db.commit()
+
+    response = client_db.get("/api/wargame/presets")
+
+    assert response.status_code == 200
+    items = {item["id"]: item for item in response.json()["presets"]}
+    assert "draft-only" not in items
+    curated = items["ind-chn"]
+    assert curated["curation"]["pack_version"] == 1
+    assert curated["curation"]["confidence"] == "medium"
+    assert curated["curation"]["freshness"]
+
+
+def test_curated_start_rejects_side_not_authorized_by_launch_contract(client_db, db, auth_user):
+    seed_scenario_packs(db)
+    pack = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    metadata = deepcopy(pack.metadata_json)
+    metadata["launch"]["sides"] = ["IND"]
+    pack.metadata_json = metadata
+    db.commit()
+
+    response = client_db.post(
+        "/api/wargame/start", json={"preset_id": "ind-chn", "player_side": "CHN"},
+        headers=auth_user["headers"],
+    )
+
+    assert response.status_code == 400
+    assert "authorized" in response.json()["detail"].lower()
+
+
+def test_curated_start_rejects_requested_capability_outside_pack_domains(client_db, db, auth_user):
+    seed_scenario_packs(db)
+
+    response = client_db.post(
+        "/api/wargame/start",
+        json={"preset_id": "ind-chn", "player_side": "IND", "requested_capability": "naval"},
+        headers=auth_user["headers"],
+    )
+
+    assert response.status_code == 400
+    assert "capability" in response.json()["detail"].lower()
+
+
+def test_admin_can_validate_and_preview_draft_but_player_cannot(client_db, db, auth_headers, admin_headers):
+    seed_scenario_packs(db)
+    published = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    db.add(
+        ScenarioPack(
+            slug="draft-preview", version=1, title="Draft Preview", status="draft",
+            source="test", metadata_json=deepcopy(published.metadata_json), is_current=True,
+        )
+    )
+    db.commit()
+
+    forbidden = client_db.get("/api/admin/scenario-packs/draft-preview/1/preview", headers=auth_headers)
+    validation = client_db.get("/api/admin/scenario-packs/draft-preview/1/validate", headers=admin_headers)
+    preview = client_db.get("/api/admin/scenario-packs/draft-preview/1/preview", headers=admin_headers)
+
+    assert forbidden.status_code == 403
+    assert validation.status_code == 200
+    assert validation.json()["valid"] is True
+    assert preview.status_code == 200
+    assert preview.json()["id"] == "draft-preview"
+    assert preview.json()["status"] == "draft"
+    assert preview.json()["triggers"]
+
+
+def test_admin_validation_reports_invalid_source_confidence(client_db, db, admin_headers):
+    seed_scenario_packs(db)
+    pack = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    metadata = deepcopy(pack.metadata_json)
+    metadata["sources"][0]["confidence"] = "unverified"
+    db.add(ScenarioPack(
+        slug="invalid-preview", version=1, title="Invalid Preview", status="draft",
+        source="test", metadata_json=metadata, is_current=True,
+    ))
+    db.commit()
+
+    response = client_db.get("/api/admin/scenario-packs/invalid-preview/1/validate", headers=admin_headers)
+
+    assert response.status_code == 200
+    assert response.json()["valid"] is False
+    assert "confidence" in response.json()["errors"][0].lower()

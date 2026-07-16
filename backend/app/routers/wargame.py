@@ -172,6 +172,13 @@ def start_wargame(
         scenario_config, _ = resolve_scenario_config(db, scenario_config)
     except ScenarioPackError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if body.requested_capability and "scenario_pack_constraints" in scenario_config:
+        permitted = scenario_config["scenario_pack_constraints"].get("permitted_domains", [])
+        if body.requested_capability not in permitted:
+            raise HTTPException(
+                status_code=400,
+                detail="Requested capability is not supported by this curated scenario pack",
+            )
 
     player_side = body.player_side.upper()
     iso_codes = [
@@ -184,6 +191,10 @@ def start_wargame(
             status_code=400,
             detail=f"player_side must be one of: {', '.join(iso_codes)}",
         )
+    if body.preset_id and "scenario_pack" in scenario_config:
+        launch_sides = preset.get("sides", [])
+        if player_side not in launch_sides:
+            raise HTTPException(status_code=400, detail="player_side is not authorized by this curated scenario pack")
 
     try:
         check_can_consume(db, current_user.id, UsageKind.LLM_TURN)

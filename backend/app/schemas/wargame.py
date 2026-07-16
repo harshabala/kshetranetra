@@ -226,6 +226,7 @@ class WargamePresetSummary(BaseModel):
     tags: list[str] = Field(default_factory=list)
     region: dict[str, float] = Field(default_factory=dict)
     triggers: list[TriggerCard] = Field(default_factory=list)
+    curation: dict | None = None
 
 
 class WargamePresetsListResponse(BaseModel):
@@ -236,6 +237,7 @@ class WargameStartRequest(BaseModel):
     scenario_id: Optional[UUID] = None
     preset_id: Optional[str] = Field(default=None, min_length=1, max_length=64)
     trigger_id: Optional[str] = Field(default=None, min_length=1, max_length=160)
+    requested_capability: Optional[DomainType] = None
     prompt: Optional[str] = Field(default=None, min_length=1, max_length=10000)
     player_side: str = Field(..., min_length=2, max_length=3)
 

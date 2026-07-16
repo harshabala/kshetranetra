@@ -24,6 +24,9 @@ class ScenarioPackError(ValueError):
     """Raised when a curated pack reference or its authored data is invalid."""
 
 
+_CONFIDENCE_LABELS = {"high", "medium", "low"}
+
+
 @dataclass(frozen=True)
 class ResolvedScenarioPack:
     slug: str
@@ -74,6 +77,9 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
     }
     if not source_ids:
         raise ScenarioPackError("Scenario pack sources must have stable ids")
+    for source in sources:
+        if not isinstance(source, Mapping) or source.get("confidence") not in _CONFIDENCE_LABELS:
+            raise ScenarioPackError("Scenario pack sources must have high, medium, or low confidence")
     triggers = metadata.get("triggers")
     if not isinstance(triggers, list) or not triggers:
         raise ScenarioPackError("Scenario pack must include a selectable trigger")
@@ -88,6 +94,8 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
             or not set(trigger_source_ids) <= source_ids
         ):
             raise ScenarioPackError("Scenario pack triggers must have cited sources")
+        if trigger.get("confidence", "medium") not in _CONFIDENCE_LABELS:
+            raise ScenarioPackError("Scenario pack triggers must have high, medium, or low confidence")
     if not isinstance(overlay, Mapping):
         raise ScenarioPackError("Scenario pack must include an escalation_overlay")
     rungs = overlay.get("rungs")

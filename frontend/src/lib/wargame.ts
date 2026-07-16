@@ -235,6 +235,11 @@ export interface WargamePresetSummary {
   tags: string[];
   region: Record<string, number>;
   triggers: TriggerCard[];
+  curation?: {
+    pack_version: number;
+    confidence: ConfidenceLabel;
+    freshness: string;
+  } | null;
 }
 
 export interface WargamePresetsListResponse {

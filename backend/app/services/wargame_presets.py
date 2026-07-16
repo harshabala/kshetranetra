@@ -71,6 +71,50 @@ def _published_pack_preset(pack: ScenarioPack) -> dict | None:
             "selected_trigger_id": launch.get("trigger_id"),
         },
         "triggers": _trigger_cards(metadata),
+        "curation": _curation_summary(pack, metadata),
+    }
+
+
+def _curation_summary(pack: ScenarioPack, metadata: dict) -> dict:
+    """Small player-safe provenance summary; source drafts never leave admin APIs."""
+    order = {"low": 0, "medium": 1, "high": 2}
+    confidences = [source.get("confidence") for source in metadata.get("sources", []) if isinstance(source, dict)]
+    confidence = min(confidences, key=lambda value: order.get(value, -1), default="low")
+    freshness = metadata.get("freshness")
+    if isinstance(freshness, dict):
+        freshness = freshness.get("as_of") or freshness.get("reviewed_at")
+    return {
+        "pack_version": pack.version,
+        "confidence": confidence,
+        "freshness": str(freshness or pack.valid_from.isoformat()),
+    }
+
+
+def validate_pack_launch(pack: ScenarioPack) -> list[str]:
+    """Return author-facing validation errors without making draft data public."""
+    metadata = dict(pack.metadata_json or {})
+    try:
+        validate_pack_metadata(metadata)
+    except ScenarioPackError as exc:
+        return [str(exc)]
+    if _published_pack_preset(pack) is None:
+        return ["Scenario pack launch metadata is incomplete"]
+    return []
+
+
+def preview_scenario_pack(pack: ScenarioPack) -> dict:
+    """Admin-only, non-persistent preview of a draft's launch surface."""
+    errors = validate_pack_launch(pack)
+    metadata = dict(pack.metadata_json or {})
+    return {
+        "id": pack.slug,
+        "version": pack.version,
+        "title": pack.title,
+        "status": pack.status,
+        "valid": not errors,
+        "errors": errors,
+        "triggers": _trigger_cards(metadata),
+        "curation": _curation_summary(pack, metadata) if not errors else None,
     }
 
 
@@ -135,6 +179,7 @@ def list_wargame_preset_summaries(db: Session | None = None) -> list[WargamePres
                     tags=record.get("tags", []),
                     region=record.get("region", {}),
                     triggers=record.get("triggers", []),
+                    curation=record.get("curation"),
                 )
             )
             seen_ids.add(record["id"])

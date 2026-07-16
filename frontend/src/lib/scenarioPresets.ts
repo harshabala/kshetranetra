@@ -11,6 +11,7 @@ export interface ScenarioPreset {
   sides?: string[];
   defaultSide?: string;
   triggers?: import('./wargame').TriggerCard[];
+  curation?: import('./wargame').WargamePresetSummary['curation'];
 }
 
 export const SCENARIO_PRESETS: ScenarioPreset[] = [

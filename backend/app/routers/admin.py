@@ -23,14 +23,42 @@ from app.models.game_session import GameSession
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
+from app.models.knowledge import ScenarioPack
 from app.services.enrichment_scheduler import VALID_SOURCES, run_refresh
 from app.services.audit import record_audit
 from app.services.wargame_telemetry import list_recent_session_telemetry
+from app.services.wargame_presets import preview_scenario_pack, validate_pack_launch
 from uuid import UUID
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+def _scenario_pack_or_404(db: Session, slug: str, version: int) -> ScenarioPack:
+    pack = db.query(ScenarioPack).filter_by(slug=slug, version=version).one_or_none()
+    if pack is None:
+        raise HTTPException(status_code=404, detail="Scenario pack not found")
+    return pack
+
+
+@router.get("/scenario-packs/{slug}/{version}/validate")
+def validate_scenario_pack(
+    slug: str, version: int, db: Session = Depends(get_db),
+    _current_user: User = Depends(get_admin_user),
+):
+    """Validate published or draft packs without changing their publication state."""
+    errors = validate_pack_launch(_scenario_pack_or_404(db, slug, version))
+    return {"valid": not errors, "errors": errors}
+
+
+@router.get("/scenario-packs/{slug}/{version}/preview")
+def preview_pack(
+    slug: str, version: int, db: Session = Depends(get_db),
+    _current_user: User = Depends(get_admin_user),
+):
+    """Admin-only draft preview; public discovery remains published-only."""
+    return preview_scenario_pack(_scenario_pack_or_404(db, slug, version))
 
 
 class RefreshResponse(BaseModel):
