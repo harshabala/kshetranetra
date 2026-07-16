@@ -1,7 +1,12 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-07-15 (curated multi-cell learning UX)
+2026-07-16 (scenario-pack retrieval)
+
+## Scenario-Pack Retrieval Update (2026-07-16)
+
+- [x] Published scenario packs now have a generic loader/registry and deterministic, token-budgeted dyad retrieval with stable citations and confidence labels.
+- [x] Curated sessions inject their immutable pack reference into wargame context; legacy presets retain their original context path.
 
 ## Curated Learning UX Update (2026-07-15)
 
