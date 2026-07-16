@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
-import { Counter, Gauge, Trend } from 'k6/metrics';
+import { Gauge, Rate, Trend } from 'k6/metrics';
 
 const baseUrl = __ENV.BASE_URL.replace(/\/$/, '');
 const metricsToken = __ENV.METRICS_TOKEN || '';
@@ -16,7 +16,9 @@ export const options = {
 };
 
 export const resolveLatency = new Trend('resolve_latency', true);
-export const resolveFailures = new Counter('resolve_failures');
+// A Counter's `rate` is events/second, not failures/requests. Use Rate so the
+// threshold below is a true failure ratio across every attempted resolution.
+export const resolveFailures = new Rate('resolve_failures');
 export const queueDepth = new Gauge('queue_depth');
 export const providerCostUsd = new Gauge('provider_cost_usd');
 
@@ -37,7 +39,7 @@ export default function () {
   const response = http.get(url, { tags: { operation: 'resolve' } });
   resolveLatency.add(response.timings.duration);
   const ok = check(response, { 'resolve response is successful': (r) => r.status >= 200 && r.status < 300 });
-  if (!ok) resolveFailures.add(1);
+  resolveFailures.add(!ok);
   sampleOptionalMetric(queueDepthUrl, 'queue_depth', queueDepth);
   sampleOptionalMetric(providerCostUrl, 'cost_usd', providerCostUsd);
   sleep(Number(__ENV.THINK_TIME_SECONDS || 1));

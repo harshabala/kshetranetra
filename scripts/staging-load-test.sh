@@ -22,7 +22,19 @@ fi
 
 BASE_URL="${BASE_URL:-}"
 [[ "$BASE_URL" =~ ^https:// ]] || { echo "BASE_URL must be an https staging URL" >&2; exit 2; }
-[[ "$BASE_URL" =~ staging ]] || { echo "BASE_URL hostname must contain 'staging'" >&2; exit 2; }
+# Inspect the parsed hostname, never the full URL: a path, query string, or
+# credential containing "staging" must not make an arbitrary host eligible.
+STAGING_HOST="$(python3 - "$BASE_URL" <<'PY'
+import sys
+from urllib.parse import urlsplit
+
+parsed = urlsplit(sys.argv[1])
+if parsed.scheme != "https" or not parsed.hostname:
+    raise SystemExit(1)
+print(parsed.hostname.lower())
+PY
+)" || { echo "BASE_URL must be a valid https URL" >&2; exit 2; }
+[[ "$STAGING_HOST" =~ (^|[.-])staging([.-]|$) ]] || { echo "BASE_URL hostname must identify a staging environment" >&2; exit 2; }
 command -v k6 >/dev/null 2>&1 || { echo "k6 is required (https://grafana.com/docs/k6/latest/set-up/install-k6/)" >&2; exit 127; }
 
 mkdir -p artifacts/load-test

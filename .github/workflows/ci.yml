@@ -130,10 +130,11 @@ jobs:
       - name: Audit Python dependencies (fail on high/critical)
         working-directory: backend
         run: |
+          mkdir -p ../artifacts/security
           uv pip install -e ".[dev]"
           uv pip install pip-audit
-          uv run pip-audit -l -f json -o /tmp/pip-audit.json || true
-          python3 ../scripts/pip_audit_high_critical.py /tmp/pip-audit.json
+          uv run pip-audit -l -f json -o ../artifacts/security/pip-audit.json || true
+          python3 ../scripts/pip_audit_high_critical.py ../artifacts/security/pip-audit.json
 
       - uses: actions/setup-node@v4
         with:
@@ -143,8 +144,13 @@ jobs:
       - name: Audit npm dependencies (fail on high/critical)
         working-directory: frontend
         run: |
+          mkdir -p ../artifacts/security
           npm ci
-          npm audit --audit-level=high
+          set +e
+          npm audit --audit-level=high --json > ../artifacts/security/npm-audit.json
+          audit_status=$?
+          set -e
+          exit "$audit_status"
 
       - name: Build production image for scanning
         run: docker build -f Dockerfile.prod -t kshetranetra:ci-scan .
@@ -153,10 +159,20 @@ jobs:
         uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: kshetranetra:ci-scan
-          format: table
+          format: sarif
+          output: artifacts/security/trivy-results.sarif
           exit-code: '1'
           severity: HIGH,CRITICAL
           vuln-type: os,library
+
+      - name: Archive security scan reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan-reports
+          path: artifacts/security/
+          if-no-files-found: warn
+          retention-days: 30
 
   e2e:
     runs-on: ubuntu-latest

@@ -16,7 +16,7 @@ const trigger = {
 };
 
 function scene(turn: number, options: { outcome?: 'victory'; nuclear?: boolean } = {}) {
-  const rung = turn === 1 ? 5 : turn === 2 ? 4 : turn === 3 ? 12 : 14;
+  const rung = turn === 1 ? 5 : turn === 2 ? 4 : turn === 3 ? 12 : turn === 4 ? 13 : 14;
   return {
     turn,
     sim_time: `Day ${turn}, 0800 IST`,
@@ -44,7 +44,9 @@ function scene(turn: number, options: { outcome?: 'victory'; nuclear?: boolean }
           ? [{ id: 'reinforce', label: 'Reinforce mountain defenses', domain: 'land', risk: 'medium', description: 'Move reserves to the sector.' }]
           : turn === 3
             ? [{ id: 'nuclear-signal', label: 'Authorize nuclear signaling', domain: 'nuclear', risk: 'high', description: 'Request release authority for a strategic signal.' }]
-            : [{ id: 'stabilize', label: 'Accept verified de-escalation', domain: 'diplomacy', risk: 'low', description: 'Accept the verified disengagement package.' }],
+            : turn === 4
+              ? [{ id: 'stabilize', label: 'Accept verified de-escalation', domain: 'diplomacy', risk: 'low', description: 'Accept the verified disengagement package.' }]
+              : [{ id: 'verify-withdrawal', label: 'Verify the withdrawal', domain: 'diplomacy', risk: 'low', description: 'Confirm disengagement before ending the crisis.' }],
     allow_freetext: false,
     outcome: options.outcome ? 'victory' : null,
     score_delta: options.outcome ? 18 : 4,
@@ -90,9 +92,18 @@ function turnRecords(scenes: ReturnType<typeof scene>[]) {
 }
 
 async function installDeterministicCuratedApi(page: Page) {
-  const scenes = [scene(1), scene(2), scene(3), scene(4, { nuclear: true }), scene(5, { outcome: 'victory', nuclear: true })];
+  const scenes = [
+    scene(1),
+    scene(2),
+    scene(3),
+    scene(4, { nuclear: true }),
+    scene(5, { nuclear: true }),
+    scene(6, { outcome: 'victory', nuclear: true }),
+  ];
   let decided = 0;
   let shareCalls = 0;
+  let registered = false;
+  let engineConfigured = false;
   const unexpectedApiCalls: string[] = [];
 
   // Register this first: later, endpoint-specific routes take precedence.  Any
@@ -103,10 +114,22 @@ async function installDeterministicCuratedApi(page: Page) {
     await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Unexpected API request in curated E2E fixture' }) });
   });
 
-  await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ detail: 'guest' }) }));
-  await page.route('**/api/auth/dev-guest', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: 'test-token', user_id: 'guest', email: 'guest@example.test', role: 'guest' }) }));
+  await page.route('**/api/auth/me', (route) => route.fulfill({ status: registered ? 200 : 401, contentType: 'application/json', body: JSON.stringify(registered ? { id: 'test-user', email: 'release@example.test', role: 'user', email_verified: false } : { detail: 'anonymous' }) }));
+  await page.route('**/api/auth/register', async (route) => {
+    expect(route.request().method()).toBe('POST');
+    expect(route.request().postDataJSON()).toMatchObject({ email: 'release@example.test', password: 'SafeTestPassword123!', accept_terms: true });
+    registered = true;
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: 'test-token', user_id: 'test-user', email: 'release@example.test', role: 'user', email_verified: false }) });
+  });
   await page.route('**/api/client-logs', (route) => route.fulfill({ status: 204 }));
-  await page.route('**/api/settings/llm', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ provider: 'composer', engine_ready: true, reachable: true }) }));
+  await page.route('**/api/settings/llm', async (route) => {
+    const configured = { provider: 'composer', model: 'composer', api_key_set: false, engine_ready: engineConfigured, reachable: engineConfigured, generation_ok: engineConfigured };
+    if (route.request().method() === 'PUT') {
+      expect(route.request().postDataJSON()).toMatchObject({ provider: 'composer' });
+      engineConfigured = true;
+    }
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...configured, engine_ready: engineConfigured, reachable: engineConfigured, generation_ok: engineConfigured }) });
+  });
   await page.route('**/api/settings/image', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ provider: 'mock', enabled: false }) }));
   await page.route('**/api/osint/events**', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ events: [] }) }));
   await page.route('**/api/nuclear', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify([]) }));
@@ -118,8 +141,8 @@ async function installDeterministicCuratedApi(page: Page) {
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, session: session(), turn: scenes[0] }) });
   });
   await page.route(`**/api/wargame/${SESSION_ID}/turns`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, turns: turnRecords(scenes.slice(0, decided + 1)) }) }));
-  await page.route('**/api/wargame/sessions', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [{ ...session('complete', 4), scenario_title: 'India-China curated crisis' }] }) }));
-  await page.route(`**/api/wargame/${SESSION_ID}`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: session('complete', 4), current_turn: scenes[3], resolved_state: { scenario_title: 'India-China curated crisis' } }) }));
+  await page.route('**/api/wargame/sessions', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [{ ...session('complete', 6), scenario_title: 'India-China curated crisis' }] }) }));
+  await page.route(`**/api/wargame/${SESSION_ID}`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: session('complete', 6), current_turn: scenes[5], resolved_state: { scenario_title: 'India-China curated crisis' } }) }));
   await page.route(`**/api/wargame/${SESSION_ID}/branch`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: 'branch-session', session: session('active', 2) }) }));
   await page.route(`**/api/wargame/${SESSION_ID}/share`, (route) => {
     shareCalls += 1;
@@ -135,6 +158,7 @@ async function installDeterministicCuratedApi(page: Page) {
     if (decided === 1) expect(body.choice_id).toBe('reinforce');
     if (decided === 2) expect(body).toMatchObject({ choice_id: 'nuclear-signal', nuclear_release_confirmed: true });
     if (decided === 3) expect(body.choice_id).toBe('stabilize');
+    if (decided === 4) expect(body.choice_id).toBe('verify-withdrawal');
     decided += 1;
     const next = scenes[decided];
     await route.fulfill({ contentType: 'text/event-stream', body: `event: complete\ndata: ${JSON.stringify({ scene: next })}\n\n` });
@@ -164,8 +188,18 @@ async function enterTheater(page: Page) {
 test.describe('Curated India-China deterministic path', () => {
   test.setTimeout(60_000);
 
-  test('preserves cited provenance through five turns, nuclear gate, AAR, share, and replay', async ({ page }) => {
+  test('registers, configures, then preserves cited provenance through five resolutions, nuclear gate, AAR, share, and replay', async ({ page }) => {
     const assertNoUnexpectedApiCalls = await installDeterministicCuratedApi(page);
+    await page.goto('/register?next=/settings/simulation');
+    await page.getByLabel('Email').fill('release@example.test');
+    await page.getByLabel(/password \(min 8 characters\)/i).fill('SafeTestPassword123!');
+    await page.getByLabel('Confirm password').fill('SafeTestPassword123!');
+    await page.getByLabel(/i agree to the terms of service/i).check();
+    await page.getByRole('button', { name: /create account/i }).click();
+    await expect(page.getByRole('heading', { name: /simulation engine/i })).toBeVisible();
+    await page.getByRole('button', { name: /save settings/i }).click();
+    await expect(page.getByText(/settings saved/i)).toBeVisible();
+
     await page.goto('/play?preset=india-china-lac');
 
     await expect(page.getByRole('button', { name: /patrol contact at depsang/i })).toBeVisible();
@@ -190,8 +224,11 @@ test.describe('Curated India-China deterministic path', () => {
     await page.getByRole('button', { name: /accept verified de-escalation/i }).click();
     await enterTheater(page);
 
+    await page.getByRole('button', { name: /verify the withdrawal/i }).click();
+    await enterTheater(page);
+
     await expect(page.getByText('After-action report', { exact: true })).toBeVisible();
-    await expect(page.getByLabel('Cited escalation ladder trajectory')).toContainText('T5: 14/16');
+    await expect(page.getByLabel('Cited escalation ladder trajectory')).toContainText('T6: 14/16');
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.getByRole('button', { name: /copy link/i }).click();
 
