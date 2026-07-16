@@ -74,6 +74,40 @@ def test_imported_ind_chn_pack_starts_and_resolves_through_generic_runtime(clien
     assert (session.scenario_pack_slug, session.scenario_pack_version) == ("ind-chn", 1)
 
 
+def test_ind_chn_curated_flow_completes_eight_mocked_turns_with_bound_mechanics(client_db, db, auth_user):
+    """The reusable pack must retain Red/White mechanics throughout a full short game."""
+    seed_scenario_packs(db)
+    scenes = []
+    for turn in range(1, 9):
+        scene = deepcopy(MOCK_SCENE_TURN_1)
+        scene.update({"turn": turn, "sim_time": f"Day {turn}, 0600", "escalation_level": 4})
+        scenes.append(scene)
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as adapter:
+        adapter.return_value.complete.side_effect = scenes
+        start = client_db.post(
+            "/api/wargame/start", json={"preset_id": "ind-chn", "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+        assert start.status_code == 200, start.text
+        session_id = start.json()["session_id"]
+        current = start.json()["turn"]
+        for acting_turn in range(1, 8):
+            assert current["red_commander_plan"] is not None
+            assert current["adjudication"] is not None
+            response = client_db.post(
+                f"/api/wargame/{session_id}/decide",
+                json={"choice_id": "c1", "acting_turn": acting_turn},
+                headers=auth_user["headers"],
+            )
+            assert response.status_code == 200, response.text
+            current = response.json()
+
+    assert current["turn"] == 8
+    assert current["adjudication"]["success_probability"] >= 0
+    assert adapter.return_value.complete.call_count == 8
+
+
 def test_published_pack_is_discoverable_and_launches_with_trusted_scene_provenance(client_db, db, auth_user):
     """A seeded pack must be playable without modifying a user scenario snapshot."""
     seed_scenario_packs(db)

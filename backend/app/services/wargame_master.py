@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable
 
 from sqlalchemy.orm import Session
@@ -47,6 +48,7 @@ from app.services.escalation_engine import ladder_for_scenario, nuclear_threshol
 from app.services.escalation_engine import allowed_domains_for_level
 from app.services.adjudication import compute_binding_adjudication
 from app.services.red_cell import RedCell
+from app.services.llm_adapter import create_llm_adapter
 from app.services.analyst import build_analyst_debrief
 
 # New extracted dependencies
@@ -63,7 +65,11 @@ from app.services.wargame_prompt_builder import (
 class WargameMaster:
     def __init__(self):
         self.llm_client = WargameLLMClient()
-        self.red_cell = RedCell()
+        # Test runs retain deterministic/offline behavior; deployed games use the
+        # configured provider as the Red cell's primary path.
+        self.red_cell = RedCell(
+            adapter=None if os.getenv("TESTING", "").lower() == "true" else create_llm_adapter()
+        )
 
     def start_game(
         self,
@@ -373,11 +379,25 @@ class WargameMaster:
         opponent = next((str(a.get("id") or a.get("iso_code")) for a in actors
                          if isinstance(a, dict) and str(a.get("id") or a.get("iso_code", "")).upper() != player_side), "opponent")
         objectives = [str(o.get("summary") or o.get("label")) for o in scenario_config.get("objectives", []) if isinstance(o, dict)]
-        terrain = str(scenario_config.get("geographic_scope", {}).get("terrain", ""))
-        adjudication = compute_binding_adjudication(seed=f"{session_id}:{turn}", terrain=terrain)
+        mechanics = self._mechanics_inputs(scenario_config, prior_scene)
+        adjudication = compute_binding_adjudication(seed=f"{session_id}:{turn}", **mechanics)
         red_plan = self.red_cell.plan(actor=opponent, objectives=objectives, ladder_level=escalation_level,
             allowed_domains=allowed, prior_scene=prior_scene.model_dump(mode="json"), seed=f"{session_id}:{turn}")
         return {"adjudication": adjudication, "red_plan": red_plan}
+
+    @staticmethod
+    def _mechanics_inputs(scenario_config: dict, prior_scene: Scene) -> dict:
+        """Extract pack/world mechanics rather than silently using model defaults."""
+        scope = scenario_config.get("geographic_scope", {}) or {}
+        mechanics = scenario_config.get("mechanics", {}) or {}
+        force_status = prior_scene.forces_status or {}
+        readiness = [status.readiness for status in force_status.values()]
+        return {
+            "force_ratio": float(mechanics.get("force_ratio", scope.get("force_ratio", 1.0))),
+            "terrain": str(mechanics.get("terrain", scope.get("terrain", ""))),
+            "logistics": float(mechanics.get("logistics", scope.get("logistics", sum(readiness) / len(readiness) if readiness else 0.5))),
+            "doctrine": float(mechanics.get("doctrine_match", scenario_config.get("doctrine_match", 0.5))),
+        }
 
     def _attach_multicell(self, scene: Scene, inputs: dict, db: Session, session_id) -> Scene:
         """Persist deterministic inputs beside White's scene, never accepting model substitutions."""

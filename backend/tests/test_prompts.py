@@ -49,6 +49,8 @@ PROMPT_FIXTURES: dict[str, dict[str, str]] = {
         "turn_history_summary": "Turn 1: crisis opens. Turn 2: first shots avoided.",
         "world_context": "Force readiness and missile ranges excerpt.",
         "next_turn_number": "4",
+        "binding_adjudication_json": '{"success_probability": 0.55}',
+        "red_commander_plan_json": '{"actor": "CHN"}',
     },
     "image/combat_moment": {
         "prompt_hint": "Artillery duel at high altitude",
@@ -126,6 +128,8 @@ EXPECTED_PLACEHOLDERS: dict[str, set[str]] = {
         "turn_history_summary",
         "world_context",
         "next_turn_number",
+        "binding_adjudication_json",
+        "red_commander_plan_json",
     },
     "image/map_brief": {"prompt_hint", "focus_region", "escalation_level", "active_domains"},
     "game_master/system": {"player_side", "scenario_title", "world_context", "world_knowledge"},
