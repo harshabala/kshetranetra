@@ -106,6 +106,15 @@ def test_ind_chn_curated_flow_completes_eight_mocked_turns_with_bound_mechanics(
     assert current["turn"] == 8
     assert current["adjudication"]["success_probability"] >= 0
     assert adapter.return_value.complete.call_count == 8
+    persisted = (
+        db.query(GameTurn)
+        .filter_by(session_id=session_id)
+        .order_by(GameTurn.turn_number)
+        .all()
+    )
+    assert [turn.turn_number for turn in persisted] == list(range(1, 9))
+    assert all(turn.scene["outcome"] is None for turn in persisted)
+    assert all(turn.parent_turn_id == persisted[index - 1].id for index, turn in enumerate(persisted[1:], 1))
 
 
 def test_published_pack_is_discoverable_and_launches_with_trusted_scene_provenance(client_db, db, auth_user):

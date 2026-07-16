@@ -73,21 +73,21 @@ def apply_binding_adjudication(
         readiness = max(0.0, min(1.0, status.readiness + direction * readiness_delta))
         forces[actor] = status.model_copy(update={"readiness": round(readiness, 3)})
 
-    expected_terminal = "victory" if succeeded else "defeat"
-    contradictory = (
-        (scene.outcome is not None and scene.outcome != expected_terminal)
-        or (scene.score_delta > 0) != (score_delta > 0)
-    )
+    # A White response is never an authority for ending a curated game.  It may
+    # narrate the bounded operational result, but terminal state is derived
+    # later by ``evaluate_forced_outcome`` in the shared mechanics pipeline.
+    # Clearing even a same-direction victory/defeat is important: otherwise a
+    # cooperative model could bypass the forced-outcome checks just as easily
+    # as a contradictory one.
+    terminal_claimed = scene.outcome is not None
+    contradictory = terminal_claimed or (scene.score_delta > 0) != (score_delta > 0)
     situation = scene.situation
-    outcome = scene.outcome
+    outcome = None
     if contradictory:
-        # A terminal claim cannot be safely repaired from prose alone.  Retain
-        # the turn as non-terminal and make the authoritative record explicit.
-        outcome = None
         result = "achieved" if succeeded else "did not achieve"
         situation = (
-            "Deterministic adjudication superseded a contradictory White-cell "
-            f"claim. The player's bounded operation {result} its objective "
+            "Deterministic adjudication superseded a White-cell outcome or "
+            f"score claim. The player's bounded operation {result} its objective "
             f"(seeded success probability {adjudication.success_probability:.3f})."
         )
 

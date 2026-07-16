@@ -115,7 +115,7 @@ def test_multicell_mechanics_come_from_pack_data_not_static_defaults():
     assert inputs["adjudication"].terrain_modifier < 0
 
 
-def test_binding_adjudication_supersedes_a_schema_valid_contradictory_white_scene():
+def test_binding_adjudication_clears_a_schema_valid_contradictory_white_terminal_claim():
     # White is schema-valid but claims a defeat despite a seeded operational
     # success.  Its score and terminal claim must not become game state.
     white_scene = Scene.model_validate(MOCK_SCENE_TURN_1 | {
@@ -137,6 +137,22 @@ def test_binding_adjudication_supersedes_a_schema_valid_contradictory_white_scen
     assert repaired.forces_status["IND"].readiness > 0.5
     assert repaired.forces_status["PAK"].readiness < 0.5
     assert "Deterministic adjudication superseded" in repaired.situation
+
+
+def test_binding_adjudication_clears_same_direction_white_terminal_claims():
+    """Only the forced mechanical outcome pipeline may end a curated session."""
+    for success_probability, white_outcome in ((0.75, "victory"), (0.25, "defeat")):
+        white_scene = Scene.model_validate(MOCK_SCENE_TURN_1 | {
+            "outcome": white_outcome,
+            "score_delta": 5 if white_outcome == "victory" else -5,
+        })
+        binding = compute_binding_adjudication(
+            seed=f"same-direction-{white_outcome}", force_ratio=1.0,
+        ).model_copy(update={"success_probability": success_probability})
+
+        repaired = apply_binding_adjudication(white_scene, binding, player_side="IND")
+
+        assert repaired.outcome is None
 
 
 def test_binding_adjudication_remains_bounded_across_eight_turns():
