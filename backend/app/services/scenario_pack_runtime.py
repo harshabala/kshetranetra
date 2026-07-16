@@ -71,12 +71,16 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
     overlay = metadata.get("escalation_overlay")
     if not isinstance(sources, list) or not sources:
         raise ScenarioPackError("Scenario pack must include cited sources")
-    source_ids = {
-        item.get("id") for item in sources
-        if isinstance(item, Mapping) and isinstance(item.get("id"), str) and item["id"]
-    }
-    if not source_ids:
-        raise ScenarioPackError("Scenario pack sources must have stable ids")
+    source_id_values = [
+        item.get("id") if isinstance(item, Mapping) else None
+        for item in sources
+    ]
+    if (
+        not all(isinstance(source_id, str) and source_id.strip() for source_id in source_id_values)
+        or len(set(source_id_values)) != len(source_id_values)
+    ):
+        raise ScenarioPackError("Scenario pack sources must have non-empty, unique stable ids")
+    source_ids = set(source_id_values)
     for source in sources:
         # Confidence was absent from the original runtime pack contract. Keep
         # those immutable fixtures/loaders valid by treating omission as the
@@ -87,9 +91,14 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
     triggers = metadata.get("triggers")
     if not isinstance(triggers, list) or not triggers:
         raise ScenarioPackError("Scenario pack must include a selectable trigger")
+    trigger_ids: set[str] = set()
     for trigger in triggers:
         if not isinstance(trigger, Mapping) or not isinstance(trigger.get("id"), str) or not trigger["id"].strip():
             raise ScenarioPackError("Scenario pack triggers must have stable ids")
+        trigger_id = trigger["id"]
+        if trigger_id in trigger_ids:
+            raise ScenarioPackError("Scenario pack triggers must have non-empty, unique stable ids")
+        trigger_ids.add(trigger_id)
         trigger_source_ids = trigger.get("source_ids")
         if (
             not isinstance(trigger_source_ids, list)

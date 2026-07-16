@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from app.models.knowledge import ScenarioPack
 from app.seed.seed_loader import seed_scenario_packs
+from app.services.scenario_pack_runtime import ScenarioPackError, validate_pack_metadata
 from tests.test_wargame import _create_ready_scenario
 
 
@@ -123,6 +124,50 @@ def test_admin_validation_reports_invalid_source_confidence(client_db, db, admin
     assert response.status_code == 200
     assert response.json()["valid"] is False
     assert "confidence" in response.json()["errors"][0].lower()
+
+
+def test_admin_validation_rejects_duplicate_or_empty_source_ids(client_db, db, admin_headers):
+    seed_scenario_packs(db)
+    published = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+
+    for suffix, source_id in (("duplicate", "mea-lac-2020"), ("empty", "")):
+        metadata = deepcopy(published.metadata_json)
+        metadata["sources"][1]["id"] = source_id
+        db.add(ScenarioPack(
+            slug=f"invalid-source-{suffix}", version=1, title="Invalid source", status="draft",
+            source="test", metadata_json=metadata, is_current=True,
+        ))
+    db.commit()
+
+    for slug in ("invalid-source-duplicate", "invalid-source-empty"):
+        response = client_db.get(f"/api/admin/scenario-packs/{slug}/1/validate", headers=admin_headers)
+        assert response.status_code == 200
+        assert response.json()["valid"] is False
+        assert "non-empty, unique" in response.json()["errors"][0]
+
+
+def test_admin_validation_and_runtime_reject_duplicate_trigger_ids(client_db, db, admin_headers):
+    seed_scenario_packs(db)
+    published = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    metadata = deepcopy(published.metadata_json)
+    metadata["triggers"][1]["id"] = metadata["triggers"][0]["id"]
+    db.add(ScenarioPack(
+        slug="invalid-trigger-duplicate", version=1, title="Invalid trigger", status="draft",
+        source="test", metadata_json=metadata, is_current=True,
+    ))
+    db.commit()
+
+    response = client_db.get("/api/admin/scenario-packs/invalid-trigger-duplicate/1/validate", headers=admin_headers)
+    assert response.status_code == 200
+    assert response.json()["valid"] is False
+    assert "non-empty, unique" in response.json()["errors"][0]
+
+    try:
+        validate_pack_metadata(metadata)
+    except ScenarioPackError as exc:
+        assert "non-empty, unique" in str(exc)
+    else:
+        raise AssertionError("runtime validation accepted duplicate trigger ids")
 
 
 def test_admin_validation_accepts_legacy_sources_without_confidence(client_db, db, admin_headers):
