@@ -78,7 +78,11 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
     if not source_ids:
         raise ScenarioPackError("Scenario pack sources must have stable ids")
     for source in sources:
-        if not isinstance(source, Mapping) or source.get("confidence") not in _CONFIDENCE_LABELS:
+        # Confidence was absent from the original runtime pack contract. Keep
+        # those immutable fixtures/loaders valid by treating omission as the
+        # documented conservative default, while rejecting invalid explicit
+        # labels in all newly authored data.
+        if not isinstance(source, Mapping) or source.get("confidence", "medium") not in _CONFIDENCE_LABELS:
             raise ScenarioPackError("Scenario pack sources must have high, medium, or low confidence")
     triggers = metadata.get("triggers")
     if not isinstance(triggers, list) or not triggers:
@@ -212,6 +216,13 @@ def resolve_scenario_config(
     config["scenario_pack"] = {"slug": slug, "version": version}
     config["escalation_overlay"] = deepcopy(metadata["escalation_overlay"])
     config["scenario_pack_constraints"] = deepcopy(metadata["constraints"])
+    launch = metadata.get("launch")
+    if isinstance(launch, Mapping) and isinstance(launch.get("sides"), list):
+        launch_sides = [side.upper() for side in launch["sides"] if isinstance(side, str) and side.strip()]
+        if launch_sides:
+            # This is derived from the published pack (or its trusted replay
+            # snapshot), never from client scenario configuration.
+            config["_scenario_pack_launch_sides"] = launch_sides
     trigger_id = config.get("selected_trigger_id")
     triggers = metadata.get("triggers", [])
     if trigger_id is not None:
@@ -225,7 +236,6 @@ def resolve_scenario_config(
         # Legacy sessions and pre-trigger-picker clients did not send a trigger.
         # Keep their established launch behavior by using the pack's documented
         # default (and only fall back to first authored trigger for old packs).
-        launch = metadata.get("launch")
         default_trigger_id = launch.get("trigger_id") if isinstance(launch, Mapping) else None
         selected_trigger = next(
             (trigger for trigger in triggers if isinstance(trigger, Mapping) and trigger.get("id") == default_trigger_id),

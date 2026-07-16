@@ -78,7 +78,10 @@ def _published_pack_preset(pack: ScenarioPack) -> dict | None:
 def _curation_summary(pack: ScenarioPack, metadata: dict) -> dict:
     """Small player-safe provenance summary; source drafts never leave admin APIs."""
     order = {"low": 0, "medium": 1, "high": 2}
-    confidences = [source.get("confidence") for source in metadata.get("sources", []) if isinstance(source, dict)]
+    # Runtime packs created before authoring safeguards had no source
+    # confidence. Preserve their published contract with the conservative
+    # documented default rather than exposing an invalid/null value.
+    confidences = [source.get("confidence", "medium") for source in metadata.get("sources", []) if isinstance(source, dict)]
     confidence = min(confidences, key=lambda value: order.get(value, -1), default="low")
     freshness = metadata.get("freshness")
     if isinstance(freshness, dict):

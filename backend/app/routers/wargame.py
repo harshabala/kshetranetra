@@ -191,9 +191,9 @@ def start_wargame(
             status_code=400,
             detail=f"player_side must be one of: {', '.join(iso_codes)}",
         )
-    if body.preset_id and "scenario_pack" in scenario_config:
-        launch_sides = preset.get("sides", [])
-        if player_side not in launch_sides:
+    if "scenario_pack" in scenario_config:
+        launch_sides = scenario_config.get("_scenario_pack_launch_sides")
+        if isinstance(launch_sides, list) and launch_sides and player_side not in launch_sides:
             raise HTTPException(status_code=400, detail="player_side is not authorized by this curated scenario pack")
 
     try:

@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from app.models.knowledge import ScenarioPack
 from app.seed.seed_loader import seed_scenario_packs
+from tests.test_wargame import _create_ready_scenario
 
 
 def test_public_catalog_exposes_curated_confidence_and_freshness_but_not_drafts(client_db, db):
@@ -38,6 +39,30 @@ def test_curated_start_rejects_side_not_authorized_by_launch_contract(client_db,
 
     response = client_db.post(
         "/api/wargame/start", json={"preset_id": "ind-chn", "player_side": "CHN"},
+        headers=auth_user["headers"],
+    )
+
+    assert response.status_code == 400
+    assert "authorized" in response.json()["detail"].lower()
+
+
+def test_curated_scenario_id_start_rejects_side_not_authorized_by_launch_contract(client_db, db, auth_user):
+    """Curated constraints apply after resolving a saved scenario, not only presets."""
+    seed_scenario_packs(db)
+    pack = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    metadata = deepcopy(pack.metadata_json)
+    metadata["launch"]["sides"] = ["IND"]
+    pack.metadata_json = metadata
+    scenario = _create_ready_scenario(db, auth_user["user_id"])
+    snapshot = dict(scenario.world_state_snapshot)
+    config = dict(snapshot["_scenario_config"])
+    config["scenario_pack"] = {"slug": "ind-chn", "version": 1}
+    snapshot["_scenario_config"] = config
+    scenario.world_state_snapshot = snapshot
+    db.commit()
+
+    response = client_db.post(
+        "/api/wargame/start", json={"scenario_id": str(scenario.id), "player_side": "PAK"},
         headers=auth_user["headers"],
     )
 
@@ -98,3 +123,23 @@ def test_admin_validation_reports_invalid_source_confidence(client_db, db, admin
     assert response.status_code == 200
     assert response.json()["valid"] is False
     assert "confidence" in response.json()["errors"][0].lower()
+
+
+def test_admin_validation_accepts_legacy_sources_without_confidence(client_db, db, admin_headers):
+    """Missing legacy confidence is normalized to medium; invalid labels are still rejected."""
+    seed_scenario_packs(db)
+    published = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
+    metadata = deepcopy(published.metadata_json)
+    metadata["sources"][0].pop("confidence")
+    db.add(ScenarioPack(
+        slug="legacy-confidence", version=1, title="Legacy confidence", status="draft",
+        source="test", metadata_json=metadata, is_current=True,
+    ))
+    db.commit()
+
+    response = client_db.get("/api/admin/scenario-packs/legacy-confidence/1/validate", headers=admin_headers)
+
+    assert response.status_code == 200
+    assert response.json()["valid"] is True
+    preview = client_db.get("/api/admin/scenario-packs/legacy-confidence/1/preview", headers=admin_headers)
+    assert preview.json()["curation"]["confidence"] == "medium"
