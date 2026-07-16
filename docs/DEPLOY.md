@@ -7,7 +7,7 @@ This guide covers deploying the KshetraNetra backend to [Fly.io](https://fly.io)
 - [flyctl](https://fly.io/docs/hands-on/install-flyctl/) installed
 - A Fly.io account (`fly auth signup` or `fly auth login`)
 - PostgreSQL (Fly Postgres or external)
-- Optional: Redis for shared rate limiting across workers/instances
+- Authenticated Redis for shared rate limiting and RQ jobs across workers/instances
 
 ## 1. Install flyctl
 
@@ -77,12 +77,12 @@ fly secrets set \
   LLM_API_KEY=sk-ant-...
 ```
 
-**Optional (monitoring & rate limits):**
+**Required for multi-worker production (monitoring & rate limits):**
 
 ```bash
 fly secrets set \
   SENTRY_DSN=https://...@sentry.io/... \
-  REDIS_URL=redis://your-redis-host:6379/0 \
+  REDIS_URL=rediss://:your-redis-password@your-redis-host:6380/0 \
   RATE_LIMIT_AUTH_PER_MINUTE=20 \
   RATE_LIMIT_API_PER_MINUTE=300
 ```
@@ -125,7 +125,14 @@ For a full stack (Postgres + backend + frontend + Nginx + Redis) on a VPS:
 
 ```bash
 cp .env.example .env
-# Edit .env: JWT_SECRET, DB_*, CORS_ORIGINS, REDIS_URL=redis://redis:6379/0
+# Set the production values below. Do not use the development defaults.
+# JWT_SECRET=<long-random-secret>
+# DB_USER=<database-user>
+# DB_PASSWORD=<database-password>
+# CORS_ORIGINS=https://app.example.com
+# NEXT_PUBLIC_API_URL=https://app.example.com
+# NEXT_PUBLIC_WS_URL=wss://app.example.com
+# REDIS_PASSWORD=<long-random-secret>
 
 docker compose -f docker-compose.prod.yml up --build -d
 ./scripts/docker-smoke.sh
@@ -142,11 +149,34 @@ openssl req -x509 -newkey rsa:4096 \
 
 ## 9. Redis rate limiting
 
-When `REDIS_URL` is set, rate limits are shared across all uvicorn workers and Fly instances. Without Redis, the backend falls back to in-memory limits (single-process only).
+Production startup requires an authenticated `REDIS_URL`. Use `rediss://` for a managed TLS Redis service, for example `rediss://:password@redis.example.com:6380/0`. Passwordless URLs are rejected before the API starts. The local Compose stack derives its private URL from the required `REDIS_PASSWORD`; do not set a plaintext URL there.
 
-In `docker-compose.prod.yml`, Redis is included and the backend receives `REDIS_URL=redis://redis:6379/0`.
+For development only, the application can fall back to in-memory limits when Redis is unset. That mode is not valid for production.
 
-## 10. Scaling
+## 10. Production configuration checklist
+
+Set secrets with your deployment platform's secret store; never commit them or include them in images.
+
+| Setting | Required when | Notes |
+| --- | --- | --- |
+| `JWT_SECRET` | Always | Generate at least 32 random bytes; placeholder values are rejected. |
+| `DATABASE_URL` or `DB_*` | Always | Use a least-privileged production database user. |
+| `REDIS_URL` | Always outside Compose | Authenticated `redis://`/`rediss://` URL; prefer TLS (`rediss`). |
+| `REDIS_PASSWORD` | Compose stack | Long random password for the private Redis container. |
+| `CORS_ORIGINS` | Always | Comma-separated explicit `https://` browser origins, such as `https://app.example.com`. |
+| `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_WS_URL` | Compose frontend build | Public HTTPS/WSS endpoints; values are embedded at build time. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `FRONTEND_URL` | Email verification/reset | Configure SPF, DKIM, and DMARC for `SMTP_FROM` before enabling email delivery. |
+| `S3_BUCKET`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL` | Durable generated media | Supply all values together; keep the bucket private unless the public base URL is intentionally exposed. |
+| `METRICS_ENABLED`, `METRICS_SCRAPE_TOKEN` | Prometheus scraping | If enabled in production, a non-empty bearer token is mandatory. |
+| `SENTRY_DSN` | Error monitoring | Optional but recommended; store as a secret. |
+
+The production process fails closed when `JWT_SECRET`, authenticated Redis, valid HTTPS CORS origins, or an enabled metrics token is missing. Run this preflight before rollout:
+
+```bash
+docker compose -f docker-compose.prod.yml config --quiet
+```
+
+## 11. Scaling
 
 ```bash
 fly scale count 2          # more instances
@@ -159,11 +189,12 @@ fly scale vm shared-cpu-2x # larger VM
 |-------|-----|
 | `JWT_SECRET` missing | `fly secrets set JWT_SECRET=...` |
 | DB connection refused | Verify Postgres attach / `DB_HOST` |
-| 429 on all requests | Check `REDIS_URL`; ensure Redis is reachable |
+| API refuses to start | Check `JWT_SECRET`, authenticated `REDIS_URL`, and HTTPS `CORS_ORIGINS` |
+| 429 on all requests | Check Redis credentials and reachability |
 | WebSocket failures | Fly supports WebSockets on HTTP services — no extra config needed |
 | Deploy fails in CI | Confirm `FLY_API_TOKEN` secret and app name in `fly.toml` |
 
-## 10. Guest session retention (cron)
+## 12. Guest session retention (cron)
 
 Prune stale guest wargame sessions with `scripts/prune-guest-sessions.py`:
 

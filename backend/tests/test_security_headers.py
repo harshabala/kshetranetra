@@ -121,6 +121,13 @@ def test_csp_frame_ancestors_none(client):
     )
 
 
+def test_csp_blocks_base_tag_injection_and_cross_origin_form_posts(client):
+    """CSP must protect document URL resolution and form submissions."""
+    directives = _csp_directives(client)
+    assert directives["base-uri"] == "base-uri 'self'"
+    assert directives["form-action"] == "form-action 'self'"
+
+
 # ---------------------------------------------------------------------------
 # New headers — Permissions-Policy
 # ---------------------------------------------------------------------------

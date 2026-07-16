@@ -10,7 +10,7 @@ Rotate credentials on a schedule and immediately after suspected exposure.
 | DB password | `DB_PASSWORD` / `DATABASE_URL` | 90 days | Update connection string + restart backends |
 | LLM API keys | `LLM_API_KEY`, provider-specific keys | On leak / 180 days | Supports primary + secondary keys for zero-downtime swap |
 | Image / video keys | `IMAGE_API_KEY`, `VIDEO_API_KEY` | On leak / 180 days | |
-| Redis | `REDIS_URL` (password in URL) | 90 days | Brief rate-limit inconsistency during swap |
+| Redis | `REDIS_URL` (password in URL) / `REDIS_PASSWORD` (Compose) | 90 days | Production rejects unauthenticated Redis URLs |
 | Sentry DSN | `SENTRY_DSN` | On leak | |
 
 ## JWT secret rotation (zero-downtime pattern)
@@ -38,9 +38,9 @@ Rotate credentials on a schedule and immediately after suspected exposure.
 
 ## Redis URL
 
-1. Rotate ACL/password in Redis.
-2. Update `REDIS_URL` on API + RQ workers simultaneously.
-3. Confirm rate limits and job queue share the same URL.
+1. Rotate the Redis ACL/password. Prefer a `rediss://` endpoint for managed Redis.
+2. Update `REDIS_URL` on API + RQ workers simultaneously, or `REDIS_PASSWORD` for the Docker Compose stack.
+3. Restart the workload and confirm `/api/readyz`, rate limits, and the job queue share the authenticated store.
 
 ## Docker production user
 

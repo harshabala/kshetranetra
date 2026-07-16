@@ -27,6 +27,8 @@ def disable_disk_persist(monkeypatch):
 
 def test_production_defaults_persist_keys_false(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("REDIS_URL", "redis://:redis-password@redis:6379/0")
+    monkeypatch.setenv("CORS_ORIGINS", "https://app.example.com")
     monkeypatch.delenv("PERSIST_KEYS_TO_DISK", raising=False)
 
     from app.config import Settings
@@ -36,6 +38,8 @@ def test_production_defaults_persist_keys_false(monkeypatch):
 
 def test_persist_keys_env_override(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("REDIS_URL", "redis://:redis-password@redis:6379/0")
+    monkeypatch.setenv("CORS_ORIGINS", "https://app.example.com")
     monkeypatch.setenv("PERSIST_KEYS_TO_DISK", "true")
 
     from app.config import Settings

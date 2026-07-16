@@ -45,6 +45,9 @@ def test_metrics_production_requires_scrape_token(monkeypatch):
         metrics_enabled=True,
         environment="production",
         metrics_scrape_token="scrape-secret-token",
+        jwt_secret="a-production-jwt-secret-that-is-not-a-placeholder",
+        cors_origins="https://app.example.com",
+        redis_url="redis://:redis-password@redis:6379/0",
     )
     monkeypatch.setattr("app.config.settings", prod_settings)
     monkeypatch.setattr("app.routers.metrics.settings", prod_settings)

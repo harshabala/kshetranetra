@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 from pydantic import ConfigDict, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
@@ -98,6 +99,7 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     metrics_enabled: bool = False
     metrics_scrape_token: str = ""
+    redis_url: str = ""
 
     # PostgreSQL pool / timeout tuning (ignored for SQLite)
     db_pool_size: int | None = None
@@ -132,12 +134,51 @@ class Settings(BaseSettings):
             self.persist_keys_to_disk = False
         return self
 
+    @model_validator(mode="after")
+    def validate_production_configuration(self) -> "Settings":
+        """Fail closed when a production process is missing critical controls."""
+        if self.environment.lower() != "production":
+            return self
+
+        if not self.jwt_secret or self.jwt_secret in {
+            "dev-only-change-this-in-real-environments",
+            "your-secure-jwt-secret-here",
+        }:
+            raise ValueError("JWT_SECRET must be a non-placeholder secret in production")
+
+        if not self.redis_url:
+            raise ValueError("REDIS_URL is required in production")
+
+        redis = urlparse(self.redis_url)
+        if redis.scheme not in {"redis", "rediss"} or not redis.hostname or not redis.password:
+            raise ValueError(
+                "production requires an authenticated REDIS_URL using redis:// or rediss://"
+            )
+
+        origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        if not origins or any(
+            urlparse(origin).scheme != "https" or not urlparse(origin).hostname
+            for origin in origins
+        ):
+            raise ValueError("CORS_ORIGINS must contain explicit HTTPS origins in production")
+
+        if self.metrics_enabled and not self.metrics_scrape_token.strip():
+            raise ValueError(
+                "METRICS_SCRAPE_TOKEN is required when METRICS_ENABLED=true in production"
+            )
+
+        return self
+
 
 settings = Settings()
 
 
 def get_cors_origins() -> list[str]:
-    return [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+    return get_cors_origins_from_value(settings.cors_origins)
+
+
+def get_cors_origins_from_value(origins: str) -> list[str]:
+    return [origin.strip() for origin in origins.split(",") if origin.strip()]
 
 
 def is_dev_guest_mode_enabled() -> bool:

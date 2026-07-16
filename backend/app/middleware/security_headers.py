@@ -15,8 +15,11 @@ from starlette.responses import Response
 #   - frame-ancestors 'none'     : belt-and-suspenders with X-Frame-Options: DENY
 _CSP = (
     "default-src 'self'; "
+    "base-uri 'self'; "
+    "form-action 'self'; "
     "style-src 'self' 'unsafe-inline'; "
-    "img-src 'self' data:; "
+    "img-src 'self' data: blob: https:; "
+    "media-src 'self' blob: https:; "
     "connect-src 'self' wss:; "
     "font-src 'self'; "
     "object-src 'none'; "
