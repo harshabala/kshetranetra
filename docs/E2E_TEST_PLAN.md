@@ -7,10 +7,15 @@ This document outlines the core user journeys that should be covered by Playwrig
 ```bash
 cd frontend
 npm install
+# Required once per machine (and again after Playwright version changes):
 npx playwright install chromium
 npm run test:e2e          # starts next dev via playwright.config.ts if not running
 npm run test:e2e:ui       # interactive UI mode
 ```
+
+Playwright does not download browser binaries during `npm install`. If a local
+run reports that Chromium is missing, run `npx playwright install chromium`
+from `frontend/` before rerunning the suite.
 
 Smoke specs live in `frontend/e2e/smoke.spec.ts`. Full journeys below are the expansion backlog.
 

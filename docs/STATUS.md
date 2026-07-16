@@ -1,7 +1,12 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-07-16 (scenario-pack retrieval)
+2026-07-16 (curated E2E fixture hardening)
+
+## Curated E2E Fixture Hardening (2026-07-16)
+
+- [x] The deterministic India–China browser path asserts its start preset/trigger and every critical turn decision, including reinforcement.
+- [x] Its API fixture now fails closed for unexpected API calls instead of silently returning empty successes; local Chromium setup is documented in the E2E plan.
 
 ## Scenario-Pack Retrieval Update (2026-07-16)
 

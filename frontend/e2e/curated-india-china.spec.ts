@@ -90,33 +90,43 @@ function turnRecords(scenes: ReturnType<typeof scene>[]) {
 async function installDeterministicCuratedApi(page: Page) {
   const scenes = [scene(1), scene(2), scene(3), scene(4, { outcome: 'victory', nuclear: true })];
   let decided = 0;
+  const unexpectedApiCalls: string[] = [];
 
+  // Register this first: later, endpoint-specific routes take precedence.  Any
+  // newly introduced API dependency therefore fails closed instead of receiving
+  // a deceptive empty success response.
   await page.route('**/api/**', async (route) => {
-    const url = new URL(route.request().url());
-    const path = url.pathname;
-    if (path === '/api/auth/me') return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ detail: 'guest' }) });
-    if (path === '/api/auth/dev-guest') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: 'test-token', user_id: 'guest', email: 'guest@example.test', role: 'guest' }) });
-    if (path === '/api/settings/llm') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ provider: 'composer', engine_ready: true, reachable: true }) });
-    if (path === '/api/wargame/telemetry/summary') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions_with_turns: 0, avg_llm_calls: 0 }) });
-    if (path === '/api/wargame/presets') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ presets: [{ id: 'india-china-lac', title: 'LAC ESCALATION', subtitle: 'India vs China — Ladakh Border', briefing: 'Curated India-China scenario.', prompt: 'Curated India-China prompt', region: { lat: 34.5, lng: 77.5 }, tags: ['asia'], sides: ['IND', 'CHN'], default_side: 'IND', triggers: [trigger] }] }) });
-    if (path === '/api/wargame/start') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, session: session(), turn: scenes[0] }) });
-    if (path === `/api/wargame/${SESSION_ID}/turns`) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, turns: turnRecords(scenes.slice(0, decided + 1)) }) });
-    if (path === '/api/wargame/sessions') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [{ ...session('complete', 4), scenario_title: 'India-China curated crisis' }] }) });
-    if (path === `/api/wargame/${SESSION_ID}`) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: session('complete', 4), current_turn: scenes[3], resolved_state: { scenario_title: 'India-China curated crisis' } }) });
-    if (path === `/api/wargame/${SESSION_ID}/branch`) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: 'branch-session', session: session('active', 2) }) });
-    if (path === `/api/wargame/${SESSION_ID}/share`) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ share_url: '/shared/wargame/curated-share' }) });
-    if (path.includes('/images/status')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, turn: 1, image_status: {} }) });
-    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({}) });
+    unexpectedApiCalls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+    await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Unexpected API request in curated E2E fixture' }) });
   });
 
-  await page.route(`http://localhost:8000/api/wargame/${SESSION_ID}/decide/stream`, async (route) => {
+  await page.route('**/api/auth/me', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ detail: 'guest' }) }));
+  await page.route('**/api/auth/dev-guest', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: 'test-token', user_id: 'guest', email: 'guest@example.test', role: 'guest' }) }));
+  await page.route('**/api/settings/llm', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ provider: 'composer', engine_ready: true, reachable: true }) }));
+  await page.route('**/api/wargame/telemetry/summary', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions_with_turns: 0, avg_llm_calls: 0 }) }));
+  await page.route('**/api/wargame/presets', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ presets: [{ id: 'india-china-lac', title: 'LAC ESCALATION', subtitle: 'India vs China — Ladakh Border', briefing: 'Curated India-China scenario.', prompt: 'Curated India-China prompt', region: { lat: 34.5, lng: 77.5 }, tags: ['asia'], sides: ['IND', 'CHN'], default_side: 'IND', triggers: [trigger] }] }) }));
+  await page.route('**/api/wargame/start', async (route) => {
+    expect(route.request().method()).toBe('POST');
+    expect(route.request().postDataJSON()).toMatchObject({ preset_id: 'india-china-lac', trigger_id: 'patrol-contact', player_side: 'IND' });
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, session: session(), turn: scenes[0] }) });
+  });
+  await page.route(`**/api/wargame/${SESSION_ID}/turns`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, turns: turnRecords(scenes.slice(0, decided + 1)) }) }));
+  await page.route('**/api/wargame/sessions', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [{ ...session('complete', 4), scenario_title: 'India-China curated crisis' }] }) }));
+  await page.route(`**/api/wargame/${SESSION_ID}`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: session('complete', 4), current_turn: scenes[3], resolved_state: { scenario_title: 'India-China curated crisis' } }) }));
+  await page.route(`**/api/wargame/${SESSION_ID}/branch`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: 'branch-session', session: session('active', 2) }) }));
+  await page.route(`**/api/wargame/${SESSION_ID}/share`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ share_url: '/shared/wargame/curated-share' }) }));
+  await page.route(`**/api/wargame/${SESSION_ID}/images/status?*`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, turn: 1, image_status: {} }) }));
+  await page.route(`**/api/wargame/${SESSION_ID}/decide/stream`, async (route) => {
     const body = route.request().postDataJSON() as { choice_id?: string; nuclear_release_confirmed?: boolean };
     if (decided === 0) expect(body.choice_id).toBe('off-ramp');
+    if (decided === 1) expect(body.choice_id).toBe('reinforce');
     if (decided === 2) expect(body).toMatchObject({ choice_id: 'nuclear-signal', nuclear_release_confirmed: true });
     decided += 1;
     const next = scenes[decided];
     await route.fulfill({ contentType: 'text/event-stream', body: `event: complete\ndata: ${JSON.stringify({ scene: next })}\n\n` });
   });
+
+  return () => expect(unexpectedApiCalls).toEqual([]);
 }
 
 async function enterTheater(page: Page) {
@@ -128,7 +138,7 @@ async function enterTheater(page: Page) {
 
 test.describe('Curated India-China deterministic path', () => {
   test('preserves cited provenance through off-ramp, nuclear gate, AAR, and replay', async ({ page }) => {
-    await installDeterministicCuratedApi(page);
+    const assertNoUnexpectedApiCalls = await installDeterministicCuratedApi(page);
     await page.goto('/play?preset=india-china-lac');
 
     await expect(page.getByRole('button', { name: /patrol contact at depsang/i })).toBeVisible();
@@ -157,5 +167,6 @@ test.describe('Curated India-China deterministic path', () => {
     await expect(page.getByRole('heading', { name: 'India-China curated crisis' })).toBeVisible();
     await page.getByRole('button', { name: /branch from here/i }).click();
     await expect(page.getByText('Timeline branched')).toBeVisible();
+    assertNoUnexpectedApiCalls();
   });
 });
