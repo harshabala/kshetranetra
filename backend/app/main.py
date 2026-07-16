@@ -167,7 +167,12 @@ async def _intelligence_refresh_loop() -> None:
     interval = app_settings.intelligence_refresh_interval_hours * 3600
     while True:
         await asyncio.sleep(interval)
-        _run_intelligence_refresh_cycle()
+        await _dispatch_intelligence_refresh_cycle()
+
+
+async def _dispatch_intelligence_refresh_cycle() -> None:
+    """Dispatch blocking ingestion work away from FastAPI's event loop."""
+    await asyncio.to_thread(_run_intelligence_refresh_cycle)
 
 
 def _close_refresh_session(db) -> None:

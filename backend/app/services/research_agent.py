@@ -121,15 +121,18 @@ def refresh_dyad_intelligence(db: Session, dyad: str) -> RefreshResult:
 
 
 def intel_freshness(db: Session, dyad: str, *, now: datetime | None = None) -> IntelFreshness:
+    """Return a report's computed freshness without mutating operational data.
+
+    This is called by the player-facing status endpoint, often during UI
+    renders.  Recording a check here would turn a harmless GET into a database
+    write and needlessly contend with refresh jobs.
+    """
     canonical = _canonical_dyad(dyad)
     report = db.query(IntelReport).filter_by(dyad=canonical).order_by(IntelReport.report_date.desc()).first()
     if report is None:
         return IntelFreshness("UNAVAILABLE", None, None)
     today = (now or datetime.now(UTC)).date()
     days = max(0, (today - report.report_date).days)
-    report.staleness_days = days
-    report.freshness_checked_at = (now or datetime.now(UTC))
-    db.commit()
     return IntelFreshness("FRESH" if days <= 30 else "STALE", days, report.report_date)
 
 

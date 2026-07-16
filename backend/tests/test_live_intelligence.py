@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from unittest.mock import AsyncMock
 
 from app.models.knowledge import IntelReport
 
@@ -43,17 +44,20 @@ def test_refresh_without_configured_sources_degrades_without_report(db, monkeypa
     assert db.query(IntelReport).count() == 0
 
 
-def test_freshness_marks_old_report_stale(db):
+def test_freshness_marks_old_report_stale_without_writing_on_read(db):
     from app.services.research_agent import intel_freshness
     db.add(IntelReport(dyad="IND-CHN", report_date=(datetime.now(UTC) - timedelta(days=61)).date(), headline="old", body_md="old", events=[]))
     db.commit()
+    report = db.query(IntelReport).filter_by(dyad="IND-CHN").one()
+    original_staleness = report.staleness_days
+    original_checked_at = report.freshness_checked_at
     freshness = intel_freshness(db, "IND-CHN")
     assert freshness.label == "STALE"
     assert freshness.staleness_days >= 60
     db.expire_all()
     persisted = db.query(IntelReport).filter_by(dyad="IND-CHN").one()
-    assert persisted.staleness_days >= 60
-    assert persisted.freshness_checked_at is not None
+    assert persisted.staleness_days == original_staleness
+    assert persisted.freshness_checked_at == original_checked_at
 
 
 def test_refresh_rejects_uncitable_or_unlicensed_source_urls(db, monkeypatch):
@@ -119,3 +123,14 @@ def test_scheduled_cycle_isolates_invalid_dyads_and_does_not_require_provider_ke
     main._run_intelligence_refresh_cycle()
 
     assert refreshed == ["IND-CHN", "USA-RUS"]
+
+
+async def test_scheduled_cycle_dispatches_blocking_refresh_to_a_worker_thread(monkeypatch):
+    import app.main as main
+
+    dispatch = AsyncMock()
+    monkeypatch.setattr(main.asyncio, "to_thread", dispatch)
+
+    await main._dispatch_intelligence_refresh_cycle()
+
+    dispatch.assert_awaited_once_with(main._run_intelligence_refresh_cycle)
