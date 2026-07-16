@@ -94,6 +94,11 @@ export default function WargameShell({
 
   const scene = currentScene;
   const playerSide = session?.player_side || '';
+  const intelligenceDyad = (resolvedState?.scenario_config?.countries as Array<{ iso_code?: string }> | undefined)
+    ?.map((country) => country.iso_code)
+    .filter((code): code is string => Boolean(code))
+    .slice(0, 2)
+    .join('-');
   const isResolving = phase === 'resolving';
   const resolveOverlay = useResolveOverlay(isResolving, statusMessage);
   const isBriefing = phase === 'mission_briefing' && !!briefingScene;
@@ -337,6 +342,7 @@ export default function WargameShell({
             <ScenarioProvenance
               trigger={scene!.trigger}
               ladderState={scene!.ladder_state}
+              dyad={intelligenceDyad}
             />
 
             {sessionId ? (

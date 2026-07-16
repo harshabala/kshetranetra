@@ -167,16 +167,26 @@ async def _intelligence_refresh_loop() -> None:
     interval = app_settings.intelligence_refresh_interval_hours * 3600
     while True:
         await asyncio.sleep(interval)
-        dyads = [value.strip() for value in app_settings.intelligence_refresh_dyads.split(",") if value.strip()]
-        for dyad in dyads:
-            db = SessionLocal()
-            try:
-                result = refresh_dyad_intelligence(db, dyad)
-                logger.info("Scheduled intelligence refresh %s: %s", dyad, result.status)
-            except Exception:
-                logger.exception("Scheduled intelligence refresh failed for %s", dyad)
-            finally:
-                db.close()
+        _run_intelligence_refresh_cycle()
+
+
+def _close_refresh_session(db) -> None:
+    """Small seam for scheduler tests; production sessions always expose close."""
+    db.close()
+
+
+def _run_intelligence_refresh_cycle() -> None:
+    """Run each configured dyad independently so one bad feed cannot halt refreshes."""
+    dyads = [value.strip() for value in app_settings.intelligence_refresh_dyads.split(",") if value.strip()]
+    for dyad in dyads:
+        db = SessionLocal()
+        try:
+            result = refresh_dyad_intelligence(db, dyad)
+            logger.info("Scheduled intelligence refresh %s: %s", dyad, result.status)
+        except Exception:
+            logger.exception("Scheduled intelligence refresh failed for %s", dyad)
+        finally:
+            _close_refresh_session(db)
 
 
 @asynccontextmanager

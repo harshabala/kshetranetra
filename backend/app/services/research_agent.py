@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from os import getenv
+from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
 
@@ -46,6 +48,51 @@ def _collect_news(dyad: str) -> NewsContextBundle:
     ))
 
 
+_SOURCE_LICENSES = {
+    "rss": "publisher_terms",
+    "newsapi": "newsapi_terms",
+}
+
+
+def _is_permitted_https_url(value: str) -> bool:
+    """Accept externally citable HTTPS URLs, optionally constrained by operators.
+
+    The allow-list is deliberately opt-in: an empty development configuration
+    still accepts lawful public feeds, while production can restrict ingestion
+    to reviewed publishers with ``INTEL_ALLOWED_SOURCE_HOSTS``.
+    """
+    parsed = urlsplit(value.strip())
+    if parsed.scheme.lower() != "https" or not parsed.hostname or parsed.username or parsed.password:
+        return False
+    allowed = {host.strip().lower() for host in getenv("INTEL_ALLOWED_SOURCE_HOSTS", "").split(",") if host.strip()}
+    return not allowed or parsed.hostname.lower() in allowed
+
+
+def _events_with_provenance(bundle: NewsContextBundle, canonical: str) -> list[dict]:
+    events: list[dict] = []
+    for article in bundle.articles:
+        source_url = article.url or article.source_url
+        if (
+            article.source_kind not in _SOURCE_LICENSES
+            or not article.source_name.strip()
+            or not article.title.strip()
+            or not _is_permitted_https_url(source_url)
+            or not _is_permitted_https_url(article.source_url)
+        ):
+            continue
+        events.append({
+            "date": article.published_at.date().isoformat() if article.published_at else None,
+            "summary": article.summary or article.title,
+            "title": article.title,
+            "source_name": article.source_name,
+            "source_url": source_url,
+            "source_kind": article.source_kind,
+            "license_basis": _SOURCE_LICENSES[article.source_kind],
+            "actors": canonical.split("-"),
+        })
+    return events
+
+
 def refresh_dyad_intelligence(db: Session, dyad: str) -> RefreshResult:
     """Collect citable items and idempotently upsert today's digest.
 
@@ -56,13 +103,7 @@ def refresh_dyad_intelligence(db: Session, dyad: str) -> RefreshResult:
     bundle = _collect_news(canonical)
     if not bundle.articles:
         return RefreshResult("skipped_no_sources", canonical)
-    events = [
-        {"date": article.published_at.date().isoformat() if article.published_at else None,
-         "summary": article.summary or article.title, "title": article.title,
-         "source_name": article.source_name, "source_url": article.url or article.source_url,
-         "actors": canonical.split("-")}
-        for article in bundle.articles if (article.url or article.source_url)
-    ]
+    events = _events_with_provenance(bundle, canonical)
     if not events:
         return RefreshResult("skipped_no_citable_sources", canonical)
     today = datetime.now(UTC).date()
@@ -87,6 +128,8 @@ def intel_freshness(db: Session, dyad: str, *, now: datetime | None = None) -> I
     today = (now or datetime.now(UTC)).date()
     days = max(0, (today - report.report_date).days)
     report.staleness_days = days
+    report.freshness_checked_at = (now or datetime.now(UTC))
+    db.commit()
     return IntelFreshness("FRESH" if days <= 30 else "STALE", days, report.report_date)
 
 

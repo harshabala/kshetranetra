@@ -172,6 +172,9 @@ class IntelReport(Base):
     events: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, default=list)
     entity_updates: Mapped[list[dict]] = mapped_column(JSONB, nullable=False, default=list)
     staleness_days: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Recorded whenever freshness is read so operational dashboards can tell a
+    # genuinely stale report from one whose status has never been evaluated.
+    freshness_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import ScenarioPresets from '@/components/ScenarioPresets';
 import { Button, Card, Eyebrow, SectionHeader } from '@/components/ui';
 import { knClasses } from '@/lib/design-tokens';
-import { getLLMSettings, getWargameTelemetrySummary, listWargamePresets } from '@/lib/api';
+import { getIntelFreshness, getLLMSettings, getWargameTelemetrySummary, listWargamePresets, type IntelFreshness } from '@/lib/api';
 import {
   DEFAULT_WARGAME_SIDES,
   SCENARIO_PRESETS,
@@ -90,6 +90,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
   const [careerSummary, setCareerSummary] = useState(() => getLifetimeSummary(loadCommanderStats()));
   const [resolveEta, setResolveEta] = useState<string | null>(null);
   const [communityAvgLlmCalls, setCommunityAvgLlmCalls] = useState<number | null>(null);
+  const [intelFreshness, setIntelFreshness] = useState<IntelFreshness | null>(null);
 
   useEffect(() => {
     setTutorialDone(isWargameTutorialDone());
@@ -129,6 +130,18 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
         setPresets(SCENARIO_PRESETS);
       });
   }, [presetFromUrl]);
+
+  useEffect(() => {
+    const sides = selectedPreset?.curation ? (selectedPreset.sides ?? []).slice(0, 2) : [];
+    const dyad = sides.length === 2 ? sides.join('-') : null;
+    let active = true;
+    setIntelFreshness(null);
+    if (!dyad) return () => { active = false; };
+    getIntelFreshness(dyad)
+      .then((freshness) => { if (active) setIntelFreshness(freshness); })
+      .catch(() => { if (active) setIntelFreshness({ dyad, label: 'UNAVAILABLE', staleness_days: null, collected_on: null }); });
+    return () => { active = false; };
+  }, [selectedPreset]);
 
   useEffect(() => {
     getLLMSettings()
@@ -353,6 +366,11 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
             <p className="mt-1 text-body-sm hud-text-readable">
               Pack v{selectedPreset.curation.pack_version} · {selectedPreset.curation.confidence} confidence · reviewed {new Date(selectedPreset.curation.freshness).toLocaleDateString()}
             </p>
+            {intelFreshness ? (
+              <p className="mt-1 font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid" aria-label="Live intelligence freshness">
+                Intel {intelFreshness.label}{intelFreshness.staleness_days === null ? '' : ` · ${intelFreshness.staleness_days}d old`}
+              </p>
+            ) : null}
           </div>
         ) : null}
 

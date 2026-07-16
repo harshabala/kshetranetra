@@ -529,6 +529,17 @@ export const getRunEvents = (runId: string) =>
 export const listWargamePresets = () =>
   fetchApi<WargamePresetsListResponse>('/api/wargame/presets');
 
+export type IntelFreshness = {
+  dyad: string;
+  label: 'FRESH' | 'STALE' | 'UNAVAILABLE';
+  staleness_days: number | null;
+  collected_on: string | null;
+};
+
+/** Player-safe status; report content and source URLs remain admin-only. */
+export const getIntelFreshness = (dyad: string) =>
+  fetchApi<IntelFreshness>(`/api/intel/freshness?dyad=${encodeURIComponent(dyad)}`);
+
 export const startWargame = (body: WargameStartRequest) =>
   postApi<WargameStartResponse>('/api/wargame/start', body);
 

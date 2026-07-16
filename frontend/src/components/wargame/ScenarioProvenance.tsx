@@ -1,8 +1,12 @@
+import { useEffect, useState } from 'react';
+import { getIntelFreshness, type IntelFreshness } from '@/lib/api';
 import type { Citation, LadderState, TriggerCard } from '@/lib/wargame';
 
 interface ScenarioProvenanceProps {
   trigger?: TriggerCard | null;
   ladderState?: LadderState | null;
+  /** The curated pack's declared primary dyad, if it has live intelligence. */
+  dyad?: string | null;
 }
 
 function confidenceLabel(confidence: Citation['confidence']) {
@@ -35,7 +39,22 @@ function Citations({ citations }: { citations: Citation[] }) {
   );
 }
 
-export default function ScenarioProvenance({ trigger, ladderState }: ScenarioProvenanceProps) {
+export default function ScenarioProvenance({ trigger, ladderState, dyad }: ScenarioProvenanceProps) {
+  const [freshness, setFreshness] = useState<IntelFreshness | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setFreshness(null);
+    if (!dyad) return () => { active = false; };
+    getIntelFreshness(dyad).then((value) => {
+      if (active) setFreshness(value);
+    }).catch(() => {
+      // Safe degradation: authored provenance remains usable without live data.
+      if (active) setFreshness({ dyad, label: 'UNAVAILABLE', staleness_days: null, collected_on: null });
+    });
+    return () => { active = false; };
+  }, [dyad]);
+
   if (!trigger && !ladderState) return null;
 
   return (
@@ -43,6 +62,11 @@ export default function ScenarioProvenance({ trigger, ladderState }: ScenarioPro
       className="grid gap-3 rounded-sm border border-accent-breeze/25 bg-canvas-soft p-3 lg:grid-cols-2"
       aria-label="Curated scenario context"
     >
+      {freshness ? (
+        <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid lg:col-span-2" aria-label="Live intelligence freshness">
+          Intel {freshness.label}{freshness.staleness_days === null ? '' : ` · ${freshness.staleness_days}d old`}
+        </p>
+      ) : null}
       {trigger ? (
         <div>
           <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-breeze">

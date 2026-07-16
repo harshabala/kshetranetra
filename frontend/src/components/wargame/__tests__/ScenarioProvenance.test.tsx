@@ -3,6 +3,10 @@ import { axe, toHaveNoViolations } from 'jest-axe';
 import ScenarioProvenance from '@/components/wargame/ScenarioProvenance';
 import type { LadderState, TriggerCard } from '@/lib/wargame';
 
+jest.mock('@/lib/api', () => ({
+  getIntelFreshness: jest.fn().mockResolvedValue({ label: 'FRESH', staleness_days: 2, collected_on: '2026-07-16' }),
+}));
+
 expect.extend(toHaveNoViolations);
 
 const citation = {
@@ -28,8 +32,8 @@ const ladderState: LadderState = {
 };
 
 describe('ScenarioProvenance', () => {
-  it('renders the selected cited trigger and authored escalation off-ramp', () => {
-    render(<ScenarioProvenance trigger={trigger} ladderState={ladderState} />);
+  it('renders the selected cited trigger and authored escalation off-ramp', async () => {
+    render(<ScenarioProvenance trigger={trigger} ladderState={ladderState} dyad="IND-CHN" />);
 
     expect(screen.getByRole('region', { name: 'Curated scenario context' })).toBeInTheDocument();
     expect(screen.getByText('Patrol contact near Tawang')).toBeInTheDocument();
@@ -37,6 +41,7 @@ describe('ScenarioProvenance', () => {
     expect(screen.getByText('Local disengagement')).toBeInTheDocument();
     expect(screen.getAllByText(/High confidence/)).toHaveLength(2);
     expect(screen.getAllByRole('link', { name: /India--China Agreement/i })).toHaveLength(2);
+    expect(await screen.findByText('Intel FRESH · 2d old')).toBeInTheDocument();
   });
 
   it('is accessible and stays absent for legacy scenes', async () => {
