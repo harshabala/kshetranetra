@@ -65,3 +65,29 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://localhost:8000/api/readyz
 ```
 
 Simulate DB failure: stop Postgres and confirm `503` with `"failed": ["database"]`.
+
+## Staging load test (release gate)
+
+Load tests are intentionally opt-in and staging-only. The launcher refuses any
+environment except `LOAD_TEST_ENV=staging` and requires an HTTPS URL whose host
+contains `staging`; it cannot be pointed at production or a local environment.
+
+```bash
+LOAD_TEST_ENV=staging \\
+BASE_URL=https://api.staging.example.com \\
+METRICS_TOKEN="$STAGING_METRICS_TOKEN" \\
+QUEUE_DEPTH_URL=https://ops.staging.example.com/load-test/queue-depth \\
+PROVIDER_COST_URL=https://ops.staging.example.com/load-test/provider-cost \\
+./scripts/staging-load-test.sh
+```
+
+The k6 artifact at `artifacts/load-test/k6-summary.json` records:
+
+- `resolve_latency` p95 (release threshold: under 5 seconds)
+- `resolve_failures` (release threshold: under 2%)
+- sampled `queue_depth` and `provider_cost_usd` when the staging-only ops
+  endpoints are supplied
+
+`STAGING_RESOLVE_URL` may point to a deterministic, non-persisting fixture
+endpoint. Do not point it at a live game mutation endpoint. Record the artifact,
+provider budget, queue peak, and run window in the release sign-off.

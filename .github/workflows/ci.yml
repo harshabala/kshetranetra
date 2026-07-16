@@ -172,8 +172,20 @@ jobs:
       - name: Install Playwright browsers
         working-directory: frontend
         run: npx playwright install --with-deps chromium
-      - name: Run E2E smoke
+      - name: Run deterministic E2E release paths
         working-directory: frontend
-        run: npx playwright test --project=chromium e2e/smoke.spec.ts
+        # This fixture owns all API dependencies, so it remains deterministic
+        # without a live provider or a separately deployed backend in CI.
+        run: npx playwright test --project=chromium e2e/curated-india-china.spec.ts
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8000
+      - name: Archive Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: warn
+          retention-days: 14

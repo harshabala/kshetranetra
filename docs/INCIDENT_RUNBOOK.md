@@ -69,3 +69,18 @@ Next update: <time>
 | Primary on-call | _TBD_ |
 | Database / infra | _TBD_ |
 | Security | _TBD_ |
+
+## Release verification checklist
+
+Before production promotion:
+
+- [ ] CI Playwright artifact contains the deterministic five-turn curated path,
+  nuclear confirmation, AAR, share, and replay.
+- [ ] `scripts/verify-restore-drill.sh <backup>` emitted
+  `RESTORE_DRILL_ASSERTION=pass` against staging data.
+- [ ] Staging k6 summary satisfies the documented p95 and failure thresholds;
+  queue peak and provider-cost figures are within the approved budget.
+- [ ] Confirm `/api/readyz`, authenticated `/api/metrics`, login, one curated
+  turn, AAR, and shared replay manually on the staged release.
+- [ ] Archive the CI artifacts and the staging load-test JSON with the release
+  ticket before deployment.

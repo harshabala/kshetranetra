@@ -8,6 +8,7 @@ KshetraNetra uses PostgreSQL with PostGIS. Backups are plain SQL dumps (`pg_dump
 |--------|---------|
 | `scripts/backup-db.sh` | Create a timestamped dump in `backups/` |
 | `scripts/restore-db.sh` | Restore a dump into a scratch DB and run verification queries |
+| `scripts/verify-restore-drill.sh` | Restore to scratch and assert revision plus critical-table counts match the source DB |
 
 Both scripts load credentials from `.env` (`DB_USER`, `DB_PASSWORD`, `DB_NAME`, optional `DB_HOST`/`DB_PORT`). When the Compose `db` service is running, they use `docker compose exec`; otherwise they fall back to local `pg_dump`/`psql`.
 
@@ -19,6 +20,9 @@ Both scripts load credentials from `.env` (`DB_USER`, `DB_PASSWORD`, `DB_NAME`, 
 
 # Restore drill (scratch DB — safe):
 ./scripts/restore-db.sh backups/kshetranetra_<timestamp>.sql.gz --force
+
+# Machine-verifiable quarterly drill (preferred):
+./scripts/verify-restore-drill.sh backups/kshetranetra_<timestamp>.sql.gz
 
 # Re-run verification only:
 ./scripts/restore-db.sh --verify-only --force --target-db kshetranetra_restore_drill
@@ -74,10 +78,15 @@ Label important dumps before risky changes:
    ./scripts/backup-db.sh
    ```
 
-2. **Restore to scratch DB** (default: `kshetranetra_restore_drill`)
+2. **Restore to scratch DB and assert recovery** (default: `kshetranetra_restore_drill`)
    ```bash
-   ./scripts/restore-db.sh backups/<latest>.sql.gz --force
+   ./scripts/verify-restore-drill.sh backups/<latest>.sql.gz
    ```
+
+   The drill passes only when it prints `RESTORE_DRILL_ASSERTION=pass`. It
+   compares the source and scratch Alembic revision and row counts for
+   `countries`, `scenarios`, `simulation_runs`, `game_sessions`, and
+   `wargame_turns`; a mismatch exits non-zero.
 
 3. **Verify** — the script prints:
    - PostGIS version
@@ -105,6 +114,7 @@ Label important dumps before risky changes:
 - [ ] Restore completes without `ON_ERROR_STOP` failures
 - [ ] `alembic_version` matches production at backup time
 - [ ] Core table counts match production (within concurrent-write tolerance)
+- [ ] `verify-restore-drill.sh` printed `RESTORE_DRILL_ASSERTION=pass`
 
 ## Production restore (incident)
 
