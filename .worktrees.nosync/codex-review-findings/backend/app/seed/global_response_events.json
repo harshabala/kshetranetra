@@ -1,8 +1,0 @@
-[
-  { "time": "04:00Z", "actor": "NATO", "action": "Baltic Air Policing Scramble", "severity": "medium" },
-  { "time": "05:12Z", "actor": "CN", "action": "South China Sea Drills Initiated", "severity": "high" },
-  { "time": "05:45Z", "actor": "RU", "action": "Zapad-24 Mobilization Alpha", "severity": "critical" },
-  { "time": "06:30Z", "actor": "US", "action": "Carrier Strike Group 2 Transit", "severity": "medium" },
-  { "time": "07:15Z", "actor": "UN", "action": "Emergency Security Council Call", "severity": "low" },
-  { "time": "08:00Z", "actor": "IL", "action": "Northern Border Alert Level 4", "severity": "critical" }
-]
