@@ -115,6 +115,7 @@ from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
 from app.seed.seed_loader import seed_all
 from app.services.enrichment_scheduler import run_refresh
+from app.services.research_agent import refresh_dyad_intelligence
 from app.ws.alerts_ws import alerts_websocket
 from app.ws.annotation_ws import annotation_websocket
 from app.ws.simulation_ws import simulation_websocket
@@ -161,6 +162,23 @@ async def _enrichment_loop() -> None:
             db.close()
 
 
+async def _intelligence_refresh_loop() -> None:
+    """Monthly, opt-in refresh for reviewed curated dyads only."""
+    interval = app_settings.intelligence_refresh_interval_hours * 3600
+    while True:
+        await asyncio.sleep(interval)
+        dyads = [value.strip() for value in app_settings.intelligence_refresh_dyads.split(",") if value.strip()]
+        for dyad in dyads:
+            db = SessionLocal()
+            try:
+                result = refresh_dyad_intelligence(db, dyad)
+                logger.info("Scheduled intelligence refresh %s: %s", dyad, result.status)
+            except Exception:
+                logger.exception("Scheduled intelligence refresh failed for %s", dyad)
+            finally:
+                db.close()
+
+
 @asynccontextmanager
 async def lifespan(app_instance):
     db = SessionLocal()
@@ -187,12 +205,16 @@ async def lifespan(app_instance):
 
     # Start background enrichment scheduler if external enrichment is enabled
     enrichment_task = None
+    intelligence_task = None
     if app_settings.enable_external_enrichment:
         logger.info(
             "Starting enrichment scheduler (interval=%dh)",
             app_settings.enrichment_refresh_interval_hours,
         )
         enrichment_task = asyncio.create_task(_enrichment_loop())
+    if app_settings.enable_intelligence_refresh:
+        logger.info("Starting monthly intelligence refresh scheduler")
+        intelligence_task = asyncio.create_task(_intelligence_refresh_loop())
 
     yield
 
@@ -201,6 +223,12 @@ async def lifespan(app_instance):
         enrichment_task.cancel()
         try:
             await enrichment_task
+        except asyncio.CancelledError:
+            pass
+    if intelligence_task is not None:
+        intelligence_task.cancel()
+        try:
+            await intelligence_task
         except asyncio.CancelledError:
             pass
 
