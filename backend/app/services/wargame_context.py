@@ -106,6 +106,7 @@ def build_wargame_context(
     iso_codes: list[str],
     *,
     max_chars: int = DEFAULT_MAX_CHARS,
+    scenario_pack: dict | None = None,
 ) -> str:
     """Pull belligerent forces/nuclear/cyber into a token-budgeted context string."""
     unique_codes = []
@@ -120,6 +121,16 @@ def build_wargame_context(
         return "No belligerent ISO codes supplied."
 
     sections = [build_country_context(db, iso) for iso in unique_codes]
+    if scenario_pack:
+        from app.services.knowledge_retriever import retrieve_pack_knowledge
+
+        remaining_chars = max(1, max_chars - len("\n\n".join(sections)))
+        retrieved = retrieve_pack_knowledge(
+            db, scenario_pack, unique_codes,
+            token_budget=max(1, remaining_chars // 5),
+        )
+        if retrieved.text:
+            sections.append(f"CURATED SCENARIO KNOWLEDGE:\n{retrieved.text}")
     result = "\n\n".join(sections)
     if len(result) <= max_chars:
         return result

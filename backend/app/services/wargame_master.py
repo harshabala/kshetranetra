@@ -86,7 +86,10 @@ class WargameMaster:
             for c in scenario_config.get("countries", [])
             if c.get("iso_code")
         ]
-        world_context = build_wargame_context(db, iso_codes)
+        world_context = build_wargame_context(
+            db, iso_codes,
+            scenario_pack={"slug": pack.slug, "version": pack.version} if pack else None,
+        )
         constraints_context = format_pack_constraints_context(scenario_config)
         if constraints_context:
             world_context = f"{world_context}\n\n{constraints_context}"
@@ -220,7 +223,10 @@ class WargameMaster:
             for c in scenario_config.get("countries", [])
             if c.get("iso_code")
         ]
-        world_context = build_wargame_context(db, iso_codes)
+        world_context = build_wargame_context(
+            db, iso_codes,
+            scenario_pack={"slug": pack.slug, "version": pack.version} if pack else None,
+        )
         constraints_context = format_pack_constraints_context(scenario_config)
         if constraints_context:
             world_context = f"{world_context}\n\n{constraints_context}"
