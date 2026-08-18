@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BACKEND_DOCKERFILE="$ROOT/backend/Dockerfile"
 PROD_DOCKERFILE="$ROOT/Dockerfile.prod"
 FRONTEND_DOCKERFILE="$ROOT/frontend/Dockerfile"
+COMPOSE_FILE="$ROOT/docker-compose.yml"
 CI_FILE="$ROOT/.github/workflows/ci.yml"
 DUPLICATE_FILE="$ROOT/backend/app/services/red_cell 2.py"
 
@@ -73,6 +74,19 @@ require_ci_job_order() {
 
 [[ ! -e "$DUPLICATE_FILE" ]] || fail "ignored duplicate artifact still exists: $DUPLICATE_FILE"
 bash "$ROOT/scripts/check-duplicate-files.sh" || fail "duplicate-file check failed"
+
+require_regex "$COMPOSE_FILE" \
+  '^[[:space:]]*-[[:space:]]+[.]/backend:/app[[:space:]]*$' \
+  "dev backend must retain the live source bind mount"
+require_regex "$COMPOSE_FILE" \
+  '^[[:space:]]*-[[:space:]]+/app/[.]venv[[:space:]]*$' \
+  "dev backend must preserve the image uv environment"
+require_order "$COMPOSE_FILE" \
+  '^[[:space:]]*-[[:space:]]+[.]/backend:/app[[:space:]]*$' \
+  '^[[:space:]]*-[[:space:]]+/app/[.]venv[[:space:]]*$' \
+  "dev uv environment volume must overlay the source bind mount"
+require_regex "$CI_FILE" '^  workflow_dispatch:[[:space:]]*$' \
+  "CI must expose workflow_dispatch for the manual gm_eval job"
 
 require_ci_job_contains backend 'run:[[:space:]]*(bash[[:space:]]+)?scripts/tests/test-duplicate-and-locked-installs[.]sh' \
   "normal backend CI job must invoke the focused duplicate and lock validation"
