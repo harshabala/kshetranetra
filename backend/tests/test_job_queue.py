@@ -11,6 +11,7 @@ from app.services.job_queue import (
     cancel_job,
     enqueue_job,
     enqueue_scene_images,
+    enqueue_session_recap,
     is_queue_enabled,
     rq_generate_scene_images,
 )
@@ -147,6 +148,7 @@ def test_enqueue_scene_images_dispatches_via_helper(monkeypatch):
 def test_enqueue_job_reuses_deterministic_rq_job(monkeypatch):
     monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
     existing_job = MagicMock(id="stable-job")
+    existing_job.get_status.return_value = "queued"
     mock_queue = MagicMock()
     mock_queue.fetch_job.return_value = existing_job
 
@@ -161,6 +163,60 @@ def test_enqueue_job_reuses_deterministic_rq_job(monkeypatch):
 
     assert mode == "rq-existing:stable-job"
     mock_queue.enqueue.assert_not_called()
+
+
+@pytest.mark.parametrize("status", ["failed", "canceled"])
+def test_enqueue_job_requeues_failed_or_canceled_rq_job(monkeypatch, status):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    stale_job = MagicMock(id="stale-job")
+    stale_job.get_status.return_value = status
+    new_job = MagicMock(id="new-job")
+    mock_queue = MagicMock()
+    mock_queue.fetch_job.return_value = stale_job
+    mock_queue.enqueue.return_value = new_job
+
+    with patch("app.services.job_queue._get_queue", return_value=mock_queue):
+        mode = enqueue_job(
+            rq_generate_scene_images,
+            "sess",
+            {},
+            None,
+            job_id="wargame-scene-images:sess:1",
+        )
+
+    assert mode == "rq:new-job"
+    stale_job.delete.assert_called_once_with()
+    mock_queue.enqueue.assert_called_once()
+
+
+def test_enqueue_session_recap_has_deterministic_job_id(monkeypatch):
+    monkeypatch.setattr("app.config.settings.redis_url", "")
+    session_id = uuid4()
+    scenes = [Scene.model_validate(_minimal_scene_dict())]
+
+    with patch("app.services.job_queue.enqueue_job", return_value="background_tasks") as enqueue:
+        enqueue_session_recap(session_id, scenes)
+
+    assert enqueue.call_args.kwargs["job_id"] == f"wargame-session-recap:{session_id}"
+
+
+def test_scene_worker_skips_side_effect_when_source_was_not_committed(monkeypatch):
+    from app.services import job_queue
+
+    fake_db = MagicMock()
+    fake_db.get.return_value = None
+    monkeypatch.setattr(job_queue, "SessionLocal", lambda: fake_db)
+    monkeypatch.setattr(job_queue, "PERSISTENCE_CHECK_ATTEMPTS", 1)
+
+    with patch("app.services.image_gen.generate_scene_images") as generate:
+        job_queue.rq_generate_scene_images(
+            str(uuid4()),
+            _minimal_scene_dict(),
+            None,
+        )
+
+    generate.assert_not_called()
+    fake_db.close.assert_called_once_with()
 
 
 def test_cancel_job_deletes_precommit_rq_job(monkeypatch):

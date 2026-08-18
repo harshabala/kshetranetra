@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Any, Callable
 from uuid import UUID
 
 from fastapi import BackgroundTasks
 
 from app.config import get_redis_url
+from app.database import SessionLocal
+from app.models.game_session import GameSession, GameTurn
 from app.schemas.wargame import Scene
 
 logger = logging.getLogger(__name__)
@@ -22,6 +25,11 @@ logger = logging.getLogger(__name__)
 _queue = None
 _queue_url: str | None = None
 REDIS_SOCKET_TIMEOUT_SECONDS = 1.0
+PERSISTENCE_CHECK_ATTEMPTS = 20
+PERSISTENCE_CHECK_INTERVAL_SECONDS = 0.25
+REUSABLE_RQ_STATUSES = frozenset(
+    {"queued", "started", "deferred", "scheduled", "finished"}
+)
 
 
 class JobQueueUnavailable(RuntimeError):
@@ -104,6 +112,16 @@ def _reset_queue() -> None:
     _queue_url = None
 
 
+def _normalized_job_status(job) -> str | None:
+    try:
+        status = job.get_status(refresh=True)
+    except Exception as exc:
+        logger.warning("Unable to inspect existing RQ job status: %s", exc)
+        return None
+    status = getattr(status, "value", status)
+    return str(status).lower().rsplit(".", 1)[-1]
+
+
 def enqueue_job(
     func: Callable[..., Any],
     *args: Any,
@@ -121,8 +139,29 @@ def enqueue_job(
             if job_id:
                 existing_job = queue.fetch_job(job_id)
                 if existing_job is not None:
-                    logger.info("Reusing existing RQ job id=%s func=%s", job_id, func.__name__)
-                    return f"rq-existing:{existing_job.id}"
+                    status = _normalized_job_status(existing_job)
+                    if status in REUSABLE_RQ_STATUSES:
+                        logger.info(
+                            "Reusing %s RQ job id=%s func=%s",
+                            status,
+                            job_id,
+                            func.__name__,
+                        )
+                        return f"rq-existing:{existing_job.id}"
+                    logger.info(
+                        "Requeueing %s RQ job id=%s func=%s",
+                        status or "unknown",
+                        job_id,
+                        func.__name__,
+                    )
+                    try:
+                        existing_job.delete()
+                    except Exception:
+                        logger.warning(
+                            "Unable to remove stale RQ job id=%s before requeue",
+                            job_id,
+                            exc_info=True,
+                        )
             enqueue_kwargs = {"job_timeout": job_timeout}
             if job_id:
                 enqueue_kwargs["job_id"] = job_id
@@ -165,6 +204,73 @@ def cancel_job(dispatch_mode: str | None) -> None:
         logger.exception("Failed to cancel RQ job id=%s after DB commit failure", job_id)
 
 
+def _scene_is_persisted(session_id: UUID, turn_number: int) -> bool:
+    db = SessionLocal()
+    try:
+        session = db.get(GameSession, session_id)
+        if session is None:
+            return False
+        return (
+            db.query(GameTurn)
+            .filter(
+                GameTurn.session_id == session_id,
+                GameTurn.turn_number == turn_number,
+            )
+            .first()
+            is not None
+        )
+    except Exception:
+        logger.exception(
+            "Unable to verify persisted scene job source session=%s turn=%s",
+            session_id,
+            turn_number,
+        )
+        return False
+    finally:
+        db.close()
+
+
+def _wait_for_persisted_scene(session_id: UUID, turn_number: int) -> bool:
+    for attempt in range(PERSISTENCE_CHECK_ATTEMPTS):
+        if _scene_is_persisted(session_id, turn_number):
+            return True
+        if attempt + 1 < PERSISTENCE_CHECK_ATTEMPTS:
+            time.sleep(PERSISTENCE_CHECK_INTERVAL_SECONDS)
+    return False
+
+
+def _recap_sources_are_persisted(session_id: UUID, turn_numbers: set[int]) -> bool:
+    db = SessionLocal()
+    try:
+        session = db.get(GameSession, session_id)
+        if session is None or session.status != "complete":
+            return False
+        persisted_turns = {
+            turn_number
+            for (turn_number,) in db.query(GameTurn.turn_number)
+            .filter(
+                GameTurn.session_id == session_id,
+                GameTurn.turn_number.in_(turn_numbers),
+            )
+            .all()
+        }
+        return persisted_turns == turn_numbers
+    except Exception:
+        logger.exception("Unable to verify persisted recap source session=%s", session_id)
+        return False
+    finally:
+        db.close()
+
+
+def _wait_for_persisted_recap(session_id: UUID, turn_numbers: set[int]) -> bool:
+    for attempt in range(PERSISTENCE_CHECK_ATTEMPTS):
+        if _recap_sources_are_persisted(session_id, turn_numbers):
+            return True
+        if attempt + 1 < PERSISTENCE_CHECK_ATTEMPTS:
+            time.sleep(PERSISTENCE_CHECK_INTERVAL_SECONDS)
+    return False
+
+
 # ---------------------------------------------------------------------------
 # RQ worker entrypoints (JSON-serializable args only)
 # ---------------------------------------------------------------------------
@@ -177,9 +283,17 @@ def rq_generate_scene_images(
 ) -> None:
     from app.services.image_gen import generate_scene_images
 
+    scene = Scene.model_validate(scene_dict)
+    if not _wait_for_persisted_scene(UUID(session_id), scene.turn):
+        logger.warning(
+            "Skipping scene image job without persisted source session=%s turn=%s",
+            session_id,
+            scene.turn,
+        )
+        return
     generate_scene_images(
         UUID(session_id),
-        Scene.model_validate(scene_dict),
+        scene,
         UUID(user_id) if user_id else None,
     )
 
@@ -188,6 +302,12 @@ def rq_generate_session_recap(session_id: str, scenes_dicts: list[dict]) -> None
     from app.services.video_gen import generate_session_recap
 
     scenes = [Scene.model_validate(item) for item in scenes_dicts]
+    if not _wait_for_persisted_recap(
+        UUID(session_id),
+        {scene.turn for scene in scenes},
+    ):
+        logger.warning("Skipping recap job without persisted source session=%s", session_id)
+        return
     generate_session_recap(UUID(session_id), scenes)
 
 
@@ -222,4 +342,5 @@ def enqueue_session_recap(
         [scene.model_dump(mode="json") for scene in scenes],
         background_tasks=background_tasks,
         job_timeout=1800,
+        job_id=f"wargame-session-recap:{session_id}",
     )

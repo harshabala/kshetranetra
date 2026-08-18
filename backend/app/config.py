@@ -173,6 +173,17 @@ class Settings(BaseSettings):
                 "production requires an authenticated REDIS_URL using redis:// or rediss://"
             )
 
+        if self.llm_provider.strip().lower() == "ollama":
+            if not self.llm_base_url or not self.llm_base_url.strip():
+                raise ValueError(
+                    "LLM_BASE_URL is required in production when LLM_PROVIDER=ollama"
+                )
+            llm_host = urlparse(self.llm_base_url).hostname
+            if llm_host and llm_host.lower() in {"localhost", "127.0.0.1", "::1"}:
+                raise ValueError(
+                    "LLM_BASE_URL must point to a reachable production Ollama service"
+                )
+
         origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
         if not origins or any(
             urlparse(origin).scheme != "https" or not urlparse(origin).hostname

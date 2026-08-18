@@ -47,10 +47,9 @@ def test_production_worker_restarts_and_has_a_healthcheck():
 
     assert "restart: unless-stopped" in worker
     assert "healthcheck:" in worker
-    assert "$$REDIS_HOST" in worker
-    assert "$$REDIS_PORT" in worker
-    assert "$$REDIS_DB" in worker
-    assert "$$REDIS_PASSWORD" in worker
+    assert "redis-cli" not in worker
+    assert 'test: ["CMD", "python", "-c"' in worker
+    assert "Redis.from_url(get_redis_url()" in worker
 
 
 def test_production_dockerfile_installs_rq_runtime_dependencies():

@@ -542,7 +542,17 @@ def queue_session_recap(
 
     current = get_recap_status(session_id)
     if current.get("status") in {"queued", "generating_clips", "stitching", "ready"}:
-        return current
+        existing = dict(current)
+        if current.get("status") == "queued":
+            # Redis-backed retries use the deterministic RQ job id to reuse active
+            # work or requeue failed/canceled work. Local development tasks have
+            # already been handed to FastAPI BackgroundTasks and must not repeat.
+            from app.services.job_queue import is_queue_enabled
+
+            existing["_should_dispatch"] = is_queue_enabled()
+        else:
+            existing["_should_dispatch"] = False
+        return existing
 
     estimate = estimate_recap_cost(len(scenes))
     status = {
@@ -558,7 +568,24 @@ def queue_session_recap(
         "title": title,
     }
     _save_recap_status(session_id, status)
-    return status
+    status_to_dispatch = dict(status)
+    status_to_dispatch["_should_dispatch"] = True
+    return status_to_dispatch
+
+
+def mark_recap_dispatch_failed(session_id: UUID) -> None:
+    """Make a failed queue handoff retryable without rerunning video work."""
+    status = get_recap_status(session_id)
+    if status.get("status") != "queued":
+        return
+    status.update(
+        {
+            "status": "failed",
+            "error": "queue_unavailable",
+            "failed_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+    _save_recap_status(session_id, status)
 
 
 def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:

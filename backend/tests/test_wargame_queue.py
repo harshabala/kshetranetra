@@ -189,7 +189,10 @@ def test_recap_returns_503_when_video_job_is_not_scheduled(client_db, db, auth_u
     db.commit()
 
     with (
-        patch("app.routers.wargame.queue_session_recap", return_value={"status": "queued"}),
+        patch(
+            "app.routers.wargame.queue_session_recap",
+            return_value={"status": "queued", "_should_dispatch": True},
+        ),
         patch(
             "app.routers.wargame.enqueue_session_recap",
             side_effect=JobQueueUnavailable("RQ queue unavailable; job was not scheduled"),

@@ -41,9 +41,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME:-kshetranetra}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-llama3.1}
+      LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}
+      LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
       ENVIRONMENT: production
       LOG_LEVEL: INFO
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
@@ -77,9 +78,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME:-kshetranetra}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-llama3.1}
+      LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}
+      LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}
       LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
       ENVIRONMENT: production
       LOG_LEVEL: INFO
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
@@ -99,7 +101,7 @@ services:
         condition: service_healthy
     command: ["python", "-m", "app.worker"]
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -h \"$$REDIS_HOST\" -p \"$$REDIS_PORT\" -n \"$$REDIS_DB\" --no-auth-warning -a \"$$REDIS_PASSWORD\" ping"]
+      test: ["CMD", "python", "-c", "from app.config import get_redis_url; from redis import Redis; assert Redis.from_url(get_redis_url(), socket_connect_timeout=2, socket_timeout=2).ping()"]
       interval: 15s
       timeout: 5s
       retries: 5

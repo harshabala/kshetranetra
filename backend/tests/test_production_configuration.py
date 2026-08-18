@@ -15,6 +15,7 @@ def production_settings(**overrides) -> Settings:
         "jwt_secret": "a-production-jwt-secret-that-is-not-a-placeholder",
         "cors_origins": "https://app.example.com",
         "redis_url": "redis://:redis-password@redis:6379/0",
+        "llm_provider": "openai",
     }
     values.update(overrides)
     return Settings(**values)
@@ -51,6 +52,14 @@ def test_production_accepts_authenticated_redis_and_https_cors():
     assert settings.redis_url == "redis://:redis-password@redis:6379/0"
 
 
+def test_production_ollama_requires_explicit_non_local_base_url():
+    with pytest.raises(ValidationError, match="LLM_BASE_URL"):
+        production_settings(llm_provider="ollama", llm_base_url="")
+
+    with pytest.raises(ValidationError, match="reachable production Ollama"):
+        production_settings(llm_provider="ollama", llm_base_url="http://localhost:11434")
+
+
 def test_production_url_encodes_reserved_redis_password_characters():
     settings = production_settings(
         redis_url="",
@@ -74,3 +83,12 @@ def test_production_compose_passes_redis_credentials_as_config_parts():
     assert compose.count("REDIS_PORT: 6379") == 2
     assert compose.count("REDIS_DB: 0") == 2
     assert compose.count("REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}") >= 3
+
+
+def test_production_compose_requires_explicit_llm_configuration():
+    compose = (Path(__file__).resolve().parents[2] / "docker-compose.prod.yml").read_text()
+
+    assert compose.count("LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}") == 2
+    assert compose.count("LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}") == 2
+    assert compose.count("LLM_BASE_URL: ${LLM_BASE_URL:-}") == 2
+    assert "LLM_PROVIDER: ${LLM_PROVIDER:-ollama}" not in compose

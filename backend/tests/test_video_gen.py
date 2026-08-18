@@ -29,6 +29,11 @@ def isolated_video_root(tmp_path, monkeypatch):
     generated = tmp_path / "generated"
     monkeypatch.setattr("app.services.video_gen.GENERATED_ROOT", generated)
     monkeypatch.setattr("app.services.video_gen.USER_RECAP_LOG", generated / "_recap_user_log.json")
+    monkeypatch.setattr("app.services.wargame_telemetry.TELEMETRY_DIR", generated / "telemetry")
+    monkeypatch.setattr(
+        "app.services.wargame_telemetry.TELEMETRY_FILE",
+        generated / "telemetry" / "wargame_sessions.jsonl",
+    )
     generated.mkdir(parents=True, exist_ok=True)
     yield generated
 
@@ -135,9 +140,17 @@ def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
     assert payload["clip_count"] == 1
     assert payload["provider"] == "mock"
 
-    active = client_db.post(f"/api/wargame/{session_id}/recap", headers=headers)
+    with patch(
+        "app.routers.wargame.enqueue_session_recap",
+        return_value="background_tasks",
+    ) as enqueue_recap:
+        active = client_db.post(f"/api/wargame/{session_id}/recap", headers=headers)
+        repeated = client_db.post(f"/api/wargame/{session_id}/recap", headers=headers)
+
     assert active.status_code == 200
     assert active.json()["recap"]["status"] == "queued"
+    assert repeated.status_code == 200
+    enqueue_recap.assert_called_once()
 
     generate_session_recap(session_id, [scene_complete])
 

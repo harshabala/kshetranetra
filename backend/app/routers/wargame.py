@@ -60,6 +60,7 @@ from app.services.object_storage import ensure_local_media
 from app.services.video_gen import (
     estimate_recap_cost,
     get_recap_status,
+    mark_recap_dispatch_failed,
     queue_session_recap,
     recap_output_path,
 )
@@ -646,13 +647,17 @@ def request_wargame_recap(
             headers={"Retry-After": str(status.get("retry_after", 3600))},
         )
 
-    if status.get("status") == "queued":
-        _dispatch_background_job(
-            enqueue_session_recap,
-            session_id,
-            scenes,
-            background_tasks=background_tasks,
-        )
+    if status.get("_should_dispatch") is True:
+        try:
+            _dispatch_background_job(
+                enqueue_session_recap,
+                session_id,
+                scenes,
+                background_tasks=background_tasks,
+            )
+        except HTTPException:
+            mark_recap_dispatch_failed(session_id)
+            raise
 
     return WargameRecapRequestResponse(
         session_id=session_id,
