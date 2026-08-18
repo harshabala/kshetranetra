@@ -8,6 +8,8 @@ from fastapi import BackgroundTasks
 
 from app.schemas.wargame import Scene
 from app.services.job_queue import (
+    RECAP_CLAIM_TTL_SECONDS,
+    claim_recap_dispatch,
     cancel_job,
     enqueue_job,
     enqueue_scene_images,
@@ -198,6 +200,22 @@ def test_enqueue_session_recap_has_deterministic_job_id(monkeypatch):
         enqueue_session_recap(session_id, scenes)
 
     assert enqueue.call_args.kwargs["job_id"] == f"wargame-session-recap:{session_id}"
+
+
+def test_recap_dispatch_claim_uses_bounded_recovery_lease(monkeypatch):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    connection = MagicMock()
+    connection.set.return_value = True
+    queue = MagicMock(connection=connection)
+    session_id = uuid4()
+
+    with patch("app.services.job_queue._get_queue", return_value=queue):
+        assert claim_recap_dispatch(session_id) is True
+
+    kwargs = connection.set.call_args.kwargs
+    assert kwargs["nx"] is True
+    assert kwargs["ex"] == RECAP_CLAIM_TTL_SECONDS
+    assert RECAP_CLAIM_TTL_SECONDS < 3600
 
 
 def test_scene_worker_skips_side_effect_when_source_was_not_committed(monkeypatch):

@@ -279,11 +279,12 @@ def test_migration_check_fails_closed_on_exception_in_production(monkeypatch):
 
 
 def test_llm_readiness_does_not_run_composer_generation(monkeypatch):
-    """Readiness must not trigger an unbounded Composer generation request."""
+    """Development keeps Composer's cached informational readiness behavior."""
     from app.routers import health
     from app.routers import settings as settings_router
     from app.services import llm_health, llm_runtime_config
 
+    monkeypatch.setattr(health.settings, "environment", "development")
     cfg = SimpleNamespace(
         provider="composer",
         model="composer-model",
@@ -302,6 +303,31 @@ def test_llm_readiness_does_not_run_composer_generation(monkeypatch):
 
     assert result["provider"] == "composer"
     assert result["reachable"] is None
+
+
+def test_production_composer_readiness_populates_cold_cache(monkeypatch):
+    """Production readiness performs a bounded probe when the cache is cold."""
+    from app.routers import health
+    from app.services import llm_health, llm_runtime_config
+
+    cfg = SimpleNamespace(
+        provider="composer",
+        model="composer-model",
+        api_key_primary="",
+        base_url=None,
+    )
+    monkeypatch.setattr(health.settings, "environment", "production")
+    monkeypatch.setattr(llm_runtime_config, "get_resolved_config", lambda: cfg)
+    monkeypatch.setattr(llm_health, "get_cached_generation_status", lambda: (None, None))
+    with patch.object(
+        health,
+        "_bounded_composer_probe",
+        return_value=(True, None),
+    ) as probe:
+        result = health._llm_reachable()
+
+    assert result == {"reachable": True, "error": None, "provider": "composer"}
+    probe.assert_called_once_with()
 
 
 # ---------------------------------------------------------------------------

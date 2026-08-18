@@ -27,7 +27,10 @@ _queue_url: str | None = None
 REDIS_SOCKET_TIMEOUT_SECONDS = 1.0
 PERSISTENCE_CHECK_ATTEMPTS = 20
 PERSISTENCE_CHECK_INTERVAL_SECONDS = 0.25
-RECAP_CLAIM_TTL_SECONDS = 3600
+# A claim only covers the short state-transition/enqueue handoff. The worker
+# owns the durable RQ job after enqueue, so a crashed API process must become
+# retryable quickly instead of leaving a recap stuck for an hour.
+RECAP_CLAIM_TTL_SECONDS = 60
 REUSABLE_RQ_STATUSES = frozenset(
     {"queued", "started", "deferred", "scheduled", "finished"}
 )

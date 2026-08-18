@@ -21,6 +21,8 @@ from app.services.video_gen import (
     get_recap_status,
     queue_session_recap,
     recap_output_path,
+    recap_status_path,
+    _save_recap_status,
 )
 from app.services.media_runtime_config import ResolvedVideoConfig
 from tests.test_wargame import MOCK_SCENE_TURN_1
@@ -87,6 +89,18 @@ def test_generate_session_recap_writes_reel(isolated_video_root):
     status = get_recap_status(session_id)
     assert status["status"] == "ready"
     assert status["clip_count"] == 2
+
+
+def test_recap_status_write_replaces_file_atomically(isolated_video_root):
+    from app.services import video_gen
+
+    session_id = uuid.uuid4()
+    with patch.object(video_gen.os, "replace", wraps=video_gen.os.replace) as replace:
+        _save_recap_status(session_id, {"status": "queued", "clip_count": 1})
+
+    replace.assert_called_once()
+    assert get_recap_status(session_id)["status"] == "queued"
+    assert not list(recap_status_path(session_id).parent.glob(".recap_status.*.tmp"))
 
 
 def test_queue_session_recap_rate_limits(monkeypatch, isolated_video_root, db):
@@ -167,6 +181,36 @@ def test_failed_recap_dispatch_can_be_reclaimed(monkeypatch, isolated_video_root
     retry = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
 
     assert first["_should_dispatch"] is True
+    assert retry["status"] == "queued"
+    assert retry["_should_dispatch"] is True
+
+
+def test_recap_claim_recovers_after_api_crash_before_enqueue(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    claims: set[uuid.UUID] = set()
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+
+    def claim(candidate):
+        if candidate in claims:
+            return False
+        claims.add(candidate)
+        return True
+
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
+    monkeypatch.setattr(job_queue, "recap_dispatch_claimed", lambda candidate: candidate in claims)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: None)
+
+    first = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+    assert first["_should_dispatch"] is True
+
+    # Simulate a process dying after the state write but before enqueue. The
+    # distributed claim lease eventually expires; a retry must claim again.
+    claims.clear()
+    retry = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+
     assert retry["status"] == "queued"
     assert retry["_should_dispatch"] is True
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from typing import Any
 
 from fastapi import APIRouter, Depends
@@ -25,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["health"])
 REDIS_PROBE_TIMEOUT_SECONDS = 1.0
+LLM_PROBE_TIMEOUT_SECONDS = 5.0
 REDIS_UNAVAILABLE_ERROR = {
     "code": "redis_unavailable",
     "message": "Redis is unavailable",
@@ -127,11 +129,11 @@ def _llm_reachable() -> dict[str, Any]:
 
         cfg = get_resolved_config()
         if cfg.provider == "composer":
-            # Composer's existing reachability helper performs a generation call.
-            # Use only its cached informational status in readiness instead.
             from app.services.llm_health import get_cached_generation_status
 
             reachable, error = get_cached_generation_status()
+            if reachable is None and _is_production():
+                reachable, error = _bounded_composer_probe()
             if error:
                 logger.warning("LLM readiness check failed: %s", error)
             return {
@@ -159,6 +161,27 @@ def _llm_reachable() -> dict[str, Any]:
             "error": dict(LLM_UNAVAILABLE_ERROR),
             "provider": "unknown",
         }
+
+
+def _bounded_composer_probe() -> tuple[bool, str | None]:
+    """Run the Composer generation probe without allowing readiness to hang."""
+    from app.services.llm_health import probe_llm_generation
+
+    executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="llm-ready")
+    future = executor.submit(probe_llm_generation, bypass_cache=True)
+    try:
+        return future.result(timeout=LLM_PROBE_TIMEOUT_SECONDS)
+    except TimeoutError:
+        logger.error(
+            "Composer readiness probe exceeded %.1fs",
+            LLM_PROBE_TIMEOUT_SECONDS,
+        )
+        return False, "LLM readiness probe timed out"
+    except Exception as exc:
+        logger.warning("Composer readiness probe failed: %s", exc, exc_info=True)
+        return False, str(exc)
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
 
 
 def _public_llm_status(status: dict[str, Any]) -> dict[str, Any]:
@@ -210,7 +233,8 @@ def readyz(db: Session = Depends(get_db)) -> JSONResponse:
     """Readiness probe — checks DB connectivity and migration currency.
 
     Returns 200 if ready, 503 with failed-check details if not.
-    LLM provider status is informational and never causes a 503.
+    LLM provider status is informational in development and causes a 503 in
+    production when unreachable.
     """
     checks: dict[str, Any] = {}
     failed: list[str] = []

@@ -9,6 +9,8 @@ from enum import Enum
 from uuid import UUID
 
 from fastapi import HTTPException
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -84,9 +86,23 @@ def get_or_create_usage(db: Session, user_id: UUID, *, usage_date: date | None =
         return row
 
     row = UserDailyUsage(user_id=user_id, usage_date=day)
-    db.add(row)
-    db.flush()
-    return row
+    try:
+        # The unique key makes creation safe across API processes. A savepoint
+        # lets a losing concurrent insert recover without rolling back the
+        # caller's surrounding transaction.
+        with db.begin_nested():
+            db.add(row)
+            db.flush()
+    except IntegrityError:
+        row = None
+
+    if row is not None and row in db:
+        return row
+    return (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == user_id, UserDailyUsage.usage_date == day)
+        .one()
+    )
 
 
 def current_count(db: Session, user_id: UUID, kind: UsageKind) -> int:
@@ -134,11 +150,49 @@ def consume(
     if amount <= 0:
         return get_or_create_usage(db, user_id)
 
-    check_can_consume(db, user_id, kind, amount=amount)
-    row = get_or_create_usage(db, user_id)
+    day = utc_today()
+    # Ensure the unique (user, day) row exists before the conditional update.
+    # The increment itself is a single SQL statement, so concurrent callers
+    # cannot both pass a Python-side read/check and exceed the cap.
+    get_or_create_usage(db, user_id, usage_date=day)
     attr = _counter_attr(kind)
-    setattr(row, attr, int(getattr(row, attr) or 0) + amount)
-    db.flush()
+    counter = getattr(UserDailyUsage, attr)
+    result = db.execute(
+        update(UserDailyUsage)
+        .where(
+            UserDailyUsage.user_id == user_id,
+            UserDailyUsage.usage_date == day,
+            counter + amount <= _limit_for_kind(kind),
+        )
+        .values({attr: counter + amount})
+    )
+    if result.rowcount != 1:
+        row = db.execute(
+            select(UserDailyUsage)
+            .where(
+                UserDailyUsage.user_id == user_id,
+                UserDailyUsage.usage_date == day,
+            )
+        ).scalar_one()
+        current = int(getattr(row, attr) or 0)
+        kind_label = kind.value.replace("_", " ")
+        raise UsageLimitExceeded(
+            kind=kind,
+            limit=_limit_for_kind(kind),
+            current=current,
+            message=(
+                f"Daily {kind_label} limit reached ({_limit_for_kind(kind)} per day). "
+                "Try again tomorrow."
+            ),
+        )
+
+    row = db.execute(
+        select(UserDailyUsage)
+        .where(
+            UserDailyUsage.user_id == user_id,
+            UserDailyUsage.usage_date == day,
+        )
+    ).scalar_one()
     _maybe_log_estimated_spend(row)
     return row
 

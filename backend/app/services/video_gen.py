@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager
 import json
 import logging
+import os
 import shutil
 import subprocess
-import threading
+import tempfile
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -16,7 +18,9 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
+import fcntl
 import httpx
+import fcntl
 
 from app.config import settings
 from app.database import SessionLocal
@@ -41,7 +45,6 @@ logger = logging.getLogger(__name__)
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
 USER_RECAP_LOG = GENERATED_ROOT / "_recap_user_log.json"  # legacy; caps use user_daily_usage
-_RECAP_STATE_LOCK = threading.Lock()
 
 VideoStatus = Literal[
     "idle",
@@ -431,7 +434,37 @@ def get_recap_status(session_id: UUID) -> dict:
 def _save_recap_status(session_id: UUID, data: dict) -> None:
     path = recap_status_path(session_id)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    payload = json.dumps(data, indent=2)
+    fd, temp_path = tempfile.mkstemp(
+        prefix=".recap_status.",
+        suffix=".tmp",
+        dir=path.parent,
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as temp_file:
+            temp_file.write(payload)
+            temp_file.flush()
+            os.fsync(temp_file.fileno())
+        os.replace(temp_path, path)
+    except Exception:
+        try:
+            os.unlink(temp_path)
+        except FileNotFoundError:
+            pass
+        raise
+
+
+@contextmanager
+def _recap_state_lock(session_id: UUID):
+    """Serialize recap state transitions across API processes on shared media."""
+    lock_path = session_dir(session_id) / ".recap-state.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
 
 def _load_user_recap_log() -> dict[str, list[str]]:
@@ -631,7 +664,7 @@ def queue_session_recap(
     db=None,
 ) -> dict:
     """Atomically transition recap state and return one dispatch decision."""
-    with _RECAP_STATE_LOCK:
+    with _recap_state_lock(session_id):
         return _queue_session_recap(
             session_id,
             user_id=user_id,
@@ -643,10 +676,18 @@ def queue_session_recap(
 
 def mark_recap_dispatch_failed(session_id: UUID) -> None:
     """Make a failed queue handoff retryable without rerunning video work."""
-    with _RECAP_STATE_LOCK:
+    with _recap_state_lock(session_id):
         status = get_recap_status(session_id)
         if status.get("status") != "queued":
             return
+        from app.services.job_queue import release_recap_dispatch
+
+        # Release first. If the process dies before the state write, the
+        # queued state is still claimable and the next request can retry.
+        try:
+            release_recap_dispatch(session_id)
+        except Exception:
+            logger.warning("Unable to release failed recap dispatch claim", exc_info=True)
         status.update(
             {
                 "status": "failed",
@@ -655,12 +696,6 @@ def mark_recap_dispatch_failed(session_id: UUID) -> None:
             }
         )
         _save_recap_status(session_id, status)
-        from app.services.job_queue import release_recap_dispatch
-
-        try:
-            release_recap_dispatch(session_id)
-        except Exception:
-            logger.warning("Unable to release failed recap dispatch claim", exc_info=True)
 
 
 def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
