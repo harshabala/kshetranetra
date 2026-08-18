@@ -128,6 +128,7 @@ jobs:
       - name: Build and smoke-test frontend production image
         run: bash scripts/frontend-production-smoke.sh
         env:
+          BACKEND_URL: http://localhost:8000
           NEXT_PUBLIC_API_URL: http://localhost:8000
           NEXT_PUBLIC_WS_URL: ws://localhost:8000
 

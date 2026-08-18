@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE="${FRONTEND_PRODUCTION_IMAGE:-kshetranetra-frontend:ci-production}"
 API_URL="${NEXT_PUBLIC_API_URL:-http://localhost:8000}"
 WS_URL="${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}"
+BACKEND_URL="${BACKEND_URL:-$API_URL}"
 container_id=""
 
 cleanup() {
@@ -21,6 +22,7 @@ docker build \
   --tag "$IMAGE" \
   --build-arg "NEXT_PUBLIC_API_URL=$API_URL" \
   --build-arg "NEXT_PUBLIC_WS_URL=$WS_URL" \
+  --build-arg "BACKEND_URL=$BACKEND_URL" \
   "$ROOT/frontend"
 
 echo "==> start frontend production command"
@@ -44,7 +46,7 @@ port=""
 for attempt in $(seq 1 30); do
   port="$(docker port "$container_id" 3000/tcp 2>/dev/null | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | head -n 1)"
   if [[ -n "$port" ]] && curl --fail --silent --show-error "http://127.0.0.1:$port/" >/dev/null; then
-    echo "frontend production smoke passed (user=$runtime_user, port=$port)"
+    echo "frontend production smoke passed (user=$runtime_user, port=$port, attempt=$attempt)"
     exit 0
   fi
 
