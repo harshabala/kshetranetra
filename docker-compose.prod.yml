@@ -34,6 +34,8 @@ services:
       dockerfile: Dockerfile.prod
     ports:
       - "8000:8000"
+    volumes:
+      - generated_media:/app/data/generated
     environment:
       DB_HOST: db
       DB_PORT: 5432
@@ -71,6 +73,8 @@ services:
   worker:
     image: kshetranetra-backend:prod
     restart: unless-stopped
+    volumes:
+      - generated_media:/app/data/generated
     environment:
       DB_HOST: db
       DB_PORT: 5432
@@ -138,3 +142,4 @@ services:
 volumes:
   pgdata:
   redis_data:
+  generated_media:

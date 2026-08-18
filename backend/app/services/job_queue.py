@@ -27,6 +27,7 @@ _queue_url: str | None = None
 REDIS_SOCKET_TIMEOUT_SECONDS = 1.0
 PERSISTENCE_CHECK_ATTEMPTS = 20
 PERSISTENCE_CHECK_INTERVAL_SECONDS = 0.25
+RECAP_CLAIM_TTL_SECONDS = 3600
 REUSABLE_RQ_STATUSES = frozenset(
     {"queued", "started", "deferred", "scheduled", "finished"}
 )
@@ -120,6 +121,58 @@ def _normalized_job_status(job) -> str | None:
         return None
     status = getattr(status, "value", status)
     return str(status).lower().rsplit(".", 1)[-1]
+
+
+def recap_job_id(session_id: UUID) -> str:
+    return f"wargame-session-recap:{session_id}"
+
+
+def _recap_claim_key(session_id: UUID) -> str:
+    return f"kshetranetra:recap:claim:{session_id}"
+
+
+def claim_recap_dispatch(session_id: UUID) -> bool:
+    """Atomically claim the right to transition and dispatch one recap job."""
+    if not _redis_url():
+        return True
+    queue = _get_queue()
+    if queue is None:
+        return True
+    return bool(
+        queue.connection.set(
+            _recap_claim_key(session_id),
+            recap_job_id(session_id),
+            nx=True,
+            ex=RECAP_CLAIM_TTL_SECONDS,
+        )
+    )
+
+
+def recap_dispatch_claimed(session_id: UUID) -> bool:
+    if not _redis_url():
+        return False
+    queue = _get_queue()
+    if queue is None:
+        return False
+    return bool(queue.connection.get(_recap_claim_key(session_id)))
+
+
+def release_recap_dispatch(session_id: UUID) -> None:
+    if not _redis_url():
+        return
+    queue = _get_queue()
+    if queue is not None:
+        queue.connection.delete(_recap_claim_key(session_id))
+
+
+def get_recap_job_status(session_id: UUID) -> str | None:
+    if not _redis_url():
+        return None
+    queue = _get_queue()
+    if queue is None:
+        return None
+    job = queue.fetch_job(recap_job_id(session_id))
+    return _normalized_job_status(job) if job is not None else None
 
 
 def enqueue_job(
@@ -302,13 +355,20 @@ def rq_generate_session_recap(session_id: str, scenes_dicts: list[dict]) -> None
     from app.services.video_gen import generate_session_recap
 
     scenes = [Scene.model_validate(item) for item in scenes_dicts]
-    if not _wait_for_persisted_recap(
-        UUID(session_id),
-        {scene.turn for scene in scenes},
-    ):
-        logger.warning("Skipping recap job without persisted source session=%s", session_id)
-        return
-    generate_session_recap(UUID(session_id), scenes)
+    session_uuid = UUID(session_id)
+    try:
+        if not _wait_for_persisted_recap(
+            session_uuid,
+            {scene.turn for scene in scenes},
+        ):
+            logger.warning("Skipping recap job without persisted source session=%s", session_id)
+            return
+        generate_session_recap(session_uuid, scenes)
+    finally:
+        try:
+            release_recap_dispatch(session_uuid)
+        except Exception:
+            logger.warning("Unable to release completed recap dispatch claim", exc_info=True)
 
 
 def enqueue_scene_images(
@@ -342,5 +402,5 @@ def enqueue_session_recap(
         [scene.model_dump(mode="json") for scene in scenes],
         background_tasks=background_tasks,
         job_timeout=1800,
-        job_id=f"wargame-session-recap:{session_id}",
+        job_id=recap_job_id(session_id),
     )

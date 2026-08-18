@@ -1,4 +1,6 @@
 import uuid
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -100,6 +102,73 @@ def test_queue_session_recap_rate_limits(monkeypatch, isolated_video_root, db):
 
     second = queue_session_recap(session_b, user_id=user_id, scenes=scenes, db=db)
     assert second["status"] == "rate_limited"
+
+
+def test_concurrent_recap_requests_claim_one_dispatch(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    user_id = uuid.uuid4()
+    scenes = [_scene_turn(1)]
+    claims: set[uuid.UUID] = set()
+    claims_lock = threading.Lock()
+
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+
+    def claim(candidate):
+        with claims_lock:
+            if candidate in claims:
+                return False
+            claims.add(candidate)
+            return True
+
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
+    monkeypatch.setattr(job_queue, "recap_dispatch_claimed", lambda candidate: candidate in claims)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: "queued")
+    monkeypatch.setattr(job_queue, "release_recap_dispatch", lambda _candidate: claims.discard(_candidate))
+
+    def request():
+        return queue_session_recap(
+            session_id,
+            user_id=user_id,
+            scenes=scenes,
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _index: request(), range(2)))
+
+    assert sum(result.get("_should_dispatch") is True for result in results) == 1
+
+
+def test_failed_recap_dispatch_can_be_reclaimed(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    claims: set[uuid.UUID] = set()
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+
+    def claim(candidate):
+        if candidate in claims:
+            return False
+        claims.add(candidate)
+        return True
+
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
+    monkeypatch.setattr(job_queue, "recap_dispatch_claimed", lambda candidate: candidate in claims)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: None)
+    monkeypatch.setattr(job_queue, "release_recap_dispatch", lambda candidate: claims.discard(candidate))
+
+    first = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+    from app.services.video_gen import mark_recap_dispatch_failed
+
+    mark_recap_dispatch_failed(session_id)
+    retry = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+
+    assert first["_should_dispatch"] is True
+    assert retry["status"] == "queued"
+    assert retry["_should_dispatch"] is True
 
 
 def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):

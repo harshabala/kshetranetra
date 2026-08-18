@@ -26,6 +26,8 @@ def test_production_backend_uses_prod_dockerfile_and_worker_uses_same_image():
     assert "image: kshetranetra-backend:prod" in backend
     assert "image: kshetranetra-backend:prod" in worker
     assert 'command: ["python", "-m", "app.worker"]' in worker
+    assert "generated_media:/app/data/generated" in backend
+    assert "generated_media:/app/data/generated" in worker
     assert "REDIS_URL:" not in backend
     assert "REDIS_URL:" not in worker
     for required in (
@@ -66,3 +68,10 @@ def test_worker_entrypoint_uses_application_redis_url_builder():
     assert "redis_url = get_redis_url()" in worker
     assert "Redis.from_url(redis_url)" in worker
     assert 'Queue("kshetranetra", connection=connection)' in worker
+
+
+def test_production_compose_declares_shared_generated_media_volume():
+    compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
+
+    assert "\n  generated_media:\n" in compose
+    assert compose.count("generated_media:/app/data/generated") == 2

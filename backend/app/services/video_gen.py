@@ -7,6 +7,7 @@ import json
 import logging
 import shutil
 import subprocess
+import threading
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -40,6 +41,7 @@ logger = logging.getLogger(__name__)
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
 USER_RECAP_LOG = GENERATED_ROOT / "_recap_user_log.json"  # legacy; caps use user_daily_usage
+_RECAP_STATE_LOCK = threading.Lock()
 
 VideoStatus = Literal[
     "idle",
@@ -520,7 +522,34 @@ def _broadcast_recap_ready(
         asyncio.run(_send())
 
 
-def queue_session_recap(
+def _existing_recap_should_dispatch(session_id: UUID) -> bool:
+    from app.services.job_queue import (
+        REUSABLE_RQ_STATUSES,
+        claim_recap_dispatch,
+        get_recap_job_status,
+        recap_dispatch_claimed,
+        release_recap_dispatch,
+    )
+
+    try:
+        if not recap_dispatch_claimed(session_id):
+            status = get_recap_job_status(session_id)
+            if status in REUSABLE_RQ_STATUSES:
+                return False
+            return claim_recap_dispatch(session_id)
+
+        status = get_recap_job_status(session_id)
+        if status in {"failed", "canceled", "cancelled"}:
+            release_recap_dispatch(session_id)
+            return claim_recap_dispatch(session_id)
+        return False
+    except Exception:
+        # Let the router's dispatch boundary surface Redis failure as HTTP 503.
+        logger.warning("Unable to inspect recap dispatch claim", exc_info=True)
+        return True
+
+
+def _queue_session_recap(
     session_id: UUID,
     *,
     user_id: UUID,
@@ -544,15 +573,35 @@ def queue_session_recap(
     if current.get("status") in {"queued", "generating_clips", "stitching", "ready"}:
         existing = dict(current)
         if current.get("status") == "queued":
-            # Redis-backed retries use the deterministic RQ job id to reuse active
-            # work or requeue failed/canceled work. Local development tasks have
-            # already been handed to FastAPI BackgroundTasks and must not repeat.
             from app.services.job_queue import is_queue_enabled
 
-            existing["_should_dispatch"] = is_queue_enabled()
+            existing["_should_dispatch"] = (
+                _existing_recap_should_dispatch(session_id)
+                if is_queue_enabled()
+                else False
+            )
         else:
             existing["_should_dispatch"] = False
         return existing
+
+    from app.services.job_queue import claim_recap_dispatch
+    from app.services.job_queue import is_queue_enabled, recap_dispatch_claimed
+
+    if current.get("status") == "failed" and is_queue_enabled():
+        try:
+            if recap_dispatch_claimed(session_id):
+                return {**current, "_should_dispatch": False}
+        except Exception:
+            logger.warning("Unable to inspect failed recap dispatch claim", exc_info=True)
+
+    try:
+        claimed = claim_recap_dispatch(session_id)
+    except Exception:
+        # Preserve HTTP-level queue failure visibility at the dispatch boundary.
+        logger.warning("Unable to claim recap dispatch", exc_info=True)
+        claimed = True
+    if not claimed:
+        return {**get_recap_status(session_id), "_should_dispatch": False}
 
     estimate = estimate_recap_cost(len(scenes))
     status = {
@@ -573,19 +622,45 @@ def queue_session_recap(
     return status_to_dispatch
 
 
+def queue_session_recap(
+    session_id: UUID,
+    *,
+    user_id: UUID,
+    title: str | None = None,
+    scenes: list[Scene],
+    db=None,
+) -> dict:
+    """Atomically transition recap state and return one dispatch decision."""
+    with _RECAP_STATE_LOCK:
+        return _queue_session_recap(
+            session_id,
+            user_id=user_id,
+            title=title,
+            scenes=scenes,
+            db=db,
+        )
+
+
 def mark_recap_dispatch_failed(session_id: UUID) -> None:
     """Make a failed queue handoff retryable without rerunning video work."""
-    status = get_recap_status(session_id)
-    if status.get("status") != "queued":
-        return
-    status.update(
-        {
-            "status": "failed",
-            "error": "queue_unavailable",
-            "failed_at": datetime.now(timezone.utc).isoformat(),
-        }
-    )
-    _save_recap_status(session_id, status)
+    with _RECAP_STATE_LOCK:
+        status = get_recap_status(session_id)
+        if status.get("status") != "queued":
+            return
+        status.update(
+            {
+                "status": "failed",
+                "error": "queue_unavailable",
+                "failed_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        _save_recap_status(session_id, status)
+        from app.services.job_queue import release_recap_dispatch
+
+        try:
+            release_recap_dispatch(session_id)
+        except Exception:
+            logger.warning("Unable to release failed recap dispatch claim", exc_info=True)
 
 
 def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
