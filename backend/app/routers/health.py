@@ -4,8 +4,8 @@
 /api/readyz — is this instance ready to serve traffic?
               Checks DB connectivity, Redis availability, and Alembic migration currency.
               Returns 503 with failed-check detail when not ready.
-              LLM provider status is included for observability only
-              and never causes a 503.
+              LLM provider status is informational in development and mandatory
+              in production.
 """
 from __future__ import annotations
 
@@ -28,6 +28,14 @@ REDIS_PROBE_TIMEOUT_SECONDS = 1.0
 REDIS_UNAVAILABLE_ERROR = {
     "code": "redis_unavailable",
     "message": "Redis is unavailable",
+}
+DATABASE_UNAVAILABLE_ERROR = {
+    "code": "database_unavailable",
+    "message": "Database is unavailable",
+}
+LLM_UNAVAILABLE_ERROR = {
+    "code": "llm_unavailable",
+    "message": "LLM provider is unavailable",
 }
 
 
@@ -108,11 +116,11 @@ def _check_migrations(db: Session) -> tuple[bool, str | None]:
 
 
 # ---------------------------------------------------------------------------
-# LLM provider reachability (informational only)
+# LLM provider reachability
 # ---------------------------------------------------------------------------
 
 def _llm_reachable() -> dict[str, Any]:
-    """Non-blocking LLM reachability info. Never raises."""
+    """Return stable public reachability data and log provider details privately."""
     try:
         from app.services.llm_runtime_config import get_resolved_config
         from app.routers.settings import check_provider_reachable
@@ -124,17 +132,45 @@ def _llm_reachable() -> dict[str, Any]:
             from app.services.llm_health import get_cached_generation_status
 
             reachable, error = get_cached_generation_status()
-            return {"reachable": reachable, "error": error, "provider": cfg.provider}
+            if error:
+                logger.warning("LLM readiness check failed: %s", error)
+            return {
+                "reachable": reachable,
+                "error": None if reachable is True or not error else dict(LLM_UNAVAILABLE_ERROR),
+                "provider": cfg.provider,
+            }
         ok, err = check_provider_reachable(
             cfg.provider,
             cfg.model,
             cfg.api_key_primary or "",
             cfg.base_url,
         )
-        return {"reachable": ok, "error": err, "provider": cfg.provider}
+        if not ok:
+            logger.warning("LLM readiness check failed: %s", err or "provider unreachable")
+        return {
+            "reachable": ok,
+            "error": None if ok else dict(LLM_UNAVAILABLE_ERROR),
+            "provider": cfg.provider,
+        }
     except Exception as exc:
-        logger.debug("LLM reachability check failed: %s", exc)
-        return {"reachable": False, "error": str(exc)}
+        logger.warning("LLM readiness check failed: %s", exc, exc_info=True)
+        return {
+            "reachable": False,
+            "error": dict(LLM_UNAVAILABLE_ERROR),
+            "provider": "unknown",
+        }
+
+
+def _public_llm_status(status: dict[str, Any]) -> dict[str, Any]:
+    """Defensively remove provider exception details at the HTTP boundary."""
+    public_status = dict(status)
+    error = public_status.get("error")
+    if error is not None and error != LLM_UNAVAILABLE_ERROR:
+        logger.warning("LLM readiness status contained a private error: %s", error)
+        public_status["error"] = dict(LLM_UNAVAILABLE_ERROR)
+    elif public_status.get("reachable") is False:
+        public_status["error"] = dict(LLM_UNAVAILABLE_ERROR)
+    return public_status
 
 
 def _check_redis() -> tuple[bool, dict[str, str] | None]:
@@ -186,7 +222,11 @@ def readyz(db: Session = Depends(get_db)) -> JSONResponse:
         checks["database"] = {"ok": True}
     except Exception as exc:
         db.rollback()
-        checks["database"] = {"ok": False, "error": str(exc)}
+        logger.error("Database readiness check failed: %s", exc, exc_info=True)
+        checks["database"] = {
+            "ok": False,
+            "error": dict(DATABASE_UNAVAILABLE_ERROR),
+        }
         failed.append("database")
 
     # --- 2. Migrations (only if DB is up) ---
@@ -219,8 +259,10 @@ def readyz(db: Session = Depends(get_db)) -> JSONResponse:
         if not redis_ok:
             failed.append("redis")
 
-    # --- 4. LLM provider (informational only) ---
-    checks["llm"] = _llm_reachable()
+    # --- 4. LLM provider (mandatory in production, informational in development) ---
+    checks["llm"] = _public_llm_status(_llm_reachable())
+    if _is_production() and checks["llm"].get("reachable") is not True:
+        failed.append("llm")
 
     if failed:
         body = {

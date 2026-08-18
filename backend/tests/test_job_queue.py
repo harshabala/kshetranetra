@@ -8,6 +8,7 @@ from fastapi import BackgroundTasks
 
 from app.schemas.wargame import Scene
 from app.services.job_queue import (
+    cancel_job,
     enqueue_job,
     enqueue_scene_images,
     is_queue_enabled,
@@ -140,6 +141,39 @@ def test_enqueue_scene_images_dispatches_via_helper(monkeypatch):
     assert args[1] == str(session_id)
     assert args[2] == scene.model_dump(mode="json")
     assert args[3] == str(user_id)
+    assert enqueue.call_args.kwargs["job_id"] == f"wargame-scene-images:{session_id}:1"
+
+
+def test_enqueue_job_reuses_deterministic_rq_job(monkeypatch):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    existing_job = MagicMock(id="stable-job")
+    mock_queue = MagicMock()
+    mock_queue.fetch_job.return_value = existing_job
+
+    with patch("app.services.job_queue._get_queue", return_value=mock_queue):
+        mode = enqueue_job(
+            rq_generate_scene_images,
+            "sess",
+            {},
+            None,
+            job_id="wargame-scene-images:sess:1",
+        )
+
+    assert mode == "rq-existing:stable-job"
+    mock_queue.enqueue.assert_not_called()
+
+
+def test_cancel_job_deletes_precommit_rq_job(monkeypatch):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    job = MagicMock()
+    mock_queue = MagicMock()
+    mock_queue.fetch_job.return_value = job
+
+    with patch("app.services.job_queue._get_queue", return_value=mock_queue):
+        cancel_job("rq:stable-job")
+
+    mock_queue.fetch_job.assert_called_once_with("stable-job")
+    job.delete.assert_called_once_with()
 
 
 def test_wargame_router_imports_job_queue_helpers():

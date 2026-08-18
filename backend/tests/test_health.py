@@ -48,11 +48,45 @@ def test_readyz_checks_structure(client):
     assert checks["database"]["ok"] is True
 
 
-def test_readyz_llm_never_causes_503(client):
-    """Even when LLM is not reachable, readyz must not return 503."""
+def test_readyz_llm_failure_is_optional_in_development(client, monkeypatch):
+    """Development keeps the no-LLM fallback available."""
+    from app.routers import health
+
+    monkeypatch.setattr(health.settings, "environment", "development")
     with patch("app.routers.health._llm_reachable", return_value={"reachable": False, "error": "no key"}):
         response = client.get("/api/readyz")
     assert response.status_code == 200
+    assert response.json()["checks"]["llm"]["error"] == {
+        "code": "llm_unavailable",
+        "message": "LLM provider is unavailable",
+    }
+    assert "no key" not in response.text
+
+
+def test_readyz_llm_failure_is_503_in_production(client, monkeypatch):
+    """Production readiness must fail closed when the configured LLM is unreachable."""
+    from app.routers import health
+
+    monkeypatch.setattr(health.settings, "environment", "production")
+    monkeypatch.setattr(health.settings, "redis_url", "redis://:secret@redis:6379/0")
+    with (
+        patch.object(health, "_check_redis", return_value=(True, None)),
+        patch.object(
+            health,
+            "_llm_reachable",
+            return_value={
+                "reachable": False,
+                "error": dict(health.LLM_UNAVAILABLE_ERROR),
+                "provider": "ollama",
+            },
+        ),
+    ):
+        response = client.get("/api/readyz")
+
+    assert response.status_code == 503
+    body = response.json()
+    assert "llm" in body["failed"]
+    assert body["checks"]["llm"]["error"] == health.LLM_UNAVAILABLE_ERROR
 
 
 def test_readyz_503_when_configured_redis_unavailable(client, monkeypatch):
@@ -144,24 +178,34 @@ def test_readyz_503_when_production_redis_is_missing(client, monkeypatch):
 # Readiness — DB unavailable → 503
 # ---------------------------------------------------------------------------
 
-def test_readyz_503_when_db_unavailable(client):
+def test_readyz_503_when_db_unavailable(client, caplog):
     """Simulate a DB failure: readyz must return 503."""
     from app.main import app
     from app.database import get_db
 
+    raw_error = "DB password=database-secret#raw"
+
     def broken_db():
         mock = MagicMock()
-        mock.execute.side_effect = OperationalError("DB down", None, None)
+        mock.execute.side_effect = OperationalError(raw_error, None, None)
         mock.rollback.return_value = None
         yield mock
 
     app.dependency_overrides[get_db] = broken_db
     try:
-        response = client.get("/api/readyz")
+        with patch("app.routers.health._llm_reachable", return_value={"reachable": None}):
+            with caplog.at_level("ERROR", logger="app.routers.health"):
+                response = client.get("/api/readyz")
         assert response.status_code == 503
         body = response.json()
         assert body["status"] == "not_ready"
         assert "database" in body["failed"]
+        assert body["checks"]["database"]["error"] == {
+            "code": "database_unavailable",
+            "message": "Database is unavailable",
+        }
+        assert raw_error not in str(body)
+        assert raw_error in caplog.text
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -183,6 +227,26 @@ def test_readyz_503_body_has_failed_list(client):
         assert "database" in body.get("failed", [])
     finally:
         app.dependency_overrides.pop(get_db, None)
+
+
+def test_llm_readiness_redacts_provider_exception_and_logs_it(monkeypatch, caplog):
+    """Provider details stay in server logs, never in the readiness body."""
+    from app.routers import health
+    from app.services import llm_runtime_config
+
+    raw_error = "connection failed for api-key=llm-secret#raw"
+    monkeypatch.setattr(
+        llm_runtime_config,
+        "get_resolved_config",
+        lambda: (_ for _ in ()).throw(RuntimeError(raw_error)),
+    )
+
+    with caplog.at_level("WARNING", logger="app.routers.health"):
+        result = health._llm_reachable()
+
+    assert result["error"] == health.LLM_UNAVAILABLE_ERROR
+    assert raw_error not in str(result)
+    assert raw_error in caplog.text
 
 
 # ---------------------------------------------------------------------------

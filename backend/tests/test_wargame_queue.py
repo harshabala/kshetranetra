@@ -1,6 +1,7 @@
 """HTTP boundary behavior when production media jobs cannot be queued."""
 
 import copy
+import pytest
 from unittest.mock import patch
 
 from app.models.game_session import GameSession, GameTurn
@@ -94,6 +95,36 @@ def test_start_persists_session_and_usage_when_scene_images_are_scheduled(
         .one()
     )
     assert usage.llm_turns == 1
+
+
+def test_start_commit_failure_cancels_precommit_job_and_rolls_back(
+    client_db, db, auth_user, monkeypatch
+):
+    scenario = _create_ready_scenario(db, auth_user["user_id"])
+    scene = Scene.model_validate(MOCK_SCENE_TURN_1)
+    monkeypatch.setattr(db, "commit", lambda: (_ for _ in ()).throw(RuntimeError("commit failed")))
+
+    with (
+        patch("app.routers.wargame.WargameMaster") as master_cls,
+        patch("app.routers.wargame.enqueue_scene_images", return_value="rq:scene-1"),
+        patch("app.routers.wargame.cancel_job") as cancel,
+    ):
+        master_cls.return_value.start_game.return_value = scene
+        with pytest.raises(RuntimeError, match="commit failed"):
+            client_db.post(
+                "/api/wargame/start",
+                json={"scenario_id": str(scenario.id), "player_side": "IND"},
+                headers=auth_user["headers"],
+            )
+
+    cancel.assert_called_once_with("rq:scene-1")
+    assert db.query(GameSession).filter(GameSession.user_id == auth_user["user_id"]).count() == 0
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one_or_none()
+    )
+    assert usage is None or usage.llm_turns == 0
 
 
 def test_decide_queue_failure_rolls_back_turn_and_usage(client_db, db, auth_user):

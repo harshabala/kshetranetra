@@ -25,8 +25,9 @@ def test_production_backend_uses_prod_dockerfile_and_worker_uses_same_image():
     assert "dockerfile: Dockerfile.prod" in backend
     assert "image: kshetranetra-backend:prod" in backend
     assert "image: kshetranetra-backend:prod" in worker
-    assert re.search(r"command:\s*\[\"rq\",\s*\"worker\"", worker)
-    assert "REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379/0" in worker
+    assert 'command: ["python", "-m", "app.worker"]' in worker
+    assert "REDIS_URL:" not in backend
+    assert "REDIS_URL:" not in worker
     for required in (
         "DB_HOST: db",
         "DB_PORT: 5432",
@@ -46,7 +47,10 @@ def test_production_worker_restarts_and_has_a_healthcheck():
 
     assert "restart: unless-stopped" in worker
     assert "healthcheck:" in worker
-    assert "$$REDIS_URL" in worker
+    assert "$$REDIS_HOST" in worker
+    assert "$$REDIS_PORT" in worker
+    assert "$$REDIS_DB" in worker
+    assert "$$REDIS_PASSWORD" in worker
 
 
 def test_production_dockerfile_installs_rq_runtime_dependencies():
@@ -54,3 +58,12 @@ def test_production_dockerfile_installs_rq_runtime_dependencies():
 
     assert "COPY backend/pyproject.toml backend/uv.lock ./" in dockerfile
     assert "uv sync --frozen --extra prod" in dockerfile
+
+
+def test_worker_entrypoint_uses_application_redis_url_builder():
+    worker = (REPO_ROOT / "backend" / "app" / "worker.py").read_text()
+
+    assert "from app.config import get_redis_url" in worker
+    assert "redis_url = get_redis_url()" in worker
+    assert "Redis.from_url(redis_url)" in worker
+    assert 'Queue("kshetranetra", connection=connection)' in worker

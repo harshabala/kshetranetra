@@ -109,6 +109,7 @@ def enqueue_job(
     *args: Any,
     background_tasks: BackgroundTasks | None = None,
     job_timeout: int = 900,
+    job_id: str | None = None,
     **kwargs: Any,
 ) -> str:
     """Dispatch a background job. Returns dispatch mode for observability."""
@@ -117,7 +118,15 @@ def enqueue_job(
         if queue is None:
             raise JobQueueUnavailable("RQ queue unavailable; job was not scheduled")
         try:
-            job = queue.enqueue(func, *args, **kwargs, job_timeout=job_timeout)
+            if job_id:
+                existing_job = queue.fetch_job(job_id)
+                if existing_job is not None:
+                    logger.info("Reusing existing RQ job id=%s func=%s", job_id, func.__name__)
+                    return f"rq-existing:{existing_job.id}"
+            enqueue_kwargs = {"job_timeout": job_timeout}
+            if job_id:
+                enqueue_kwargs["job_id"] = job_id
+            job = queue.enqueue(func, *args, **kwargs, **enqueue_kwargs)
             logger.info("Enqueued RQ job id=%s func=%s", job.id, func.__name__)
             return f"rq:{job.id}"
         except Exception as exc:
@@ -136,6 +145,24 @@ def enqueue_job(
     except RuntimeError:
         func(*args, **kwargs)
         return "sync"
+
+
+def cancel_job(dispatch_mode: str | None) -> None:
+    """Best-effort cancellation for a job queued before DB commit."""
+    if not dispatch_mode or not dispatch_mode.startswith("rq:"):
+        return
+
+    job_id = dispatch_mode.removeprefix("rq:")
+    try:
+        queue = _get_queue()
+        if queue is None:
+            return
+        job = queue.fetch_job(job_id)
+        if job is not None:
+            job.delete()
+            logger.warning("Cancelled RQ job id=%s after DB commit failure", job_id)
+    except Exception:
+        logger.exception("Failed to cancel RQ job id=%s after DB commit failure", job_id)
 
 
 # ---------------------------------------------------------------------------
@@ -178,6 +205,7 @@ def enqueue_scene_images(
         scene.model_dump(mode="json"),
         str(user_id) if user_id else None,
         background_tasks=background_tasks,
+        job_id=f"wargame-scene-images:{session_id}:{scene.turn}",
     )
 
 

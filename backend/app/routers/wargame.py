@@ -47,6 +47,7 @@ from app.services.wargame_serializers import (
 )
 from app.services.job_queue import (
     JobQueueUnavailable,
+    cancel_job,
     ensure_queue_available,
     enqueue_scene_images,
     enqueue_session_recap,
@@ -260,8 +261,9 @@ def start_wargame(
             raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "3600"}) from exc
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
+    dispatch_mode = None
     try:
-        _dispatch_background_job(
+        dispatch_mode = _dispatch_background_job(
             enqueue_scene_images,
             session.id,
             scene,
@@ -272,8 +274,13 @@ def start_wargame(
         db.rollback()
         raise
 
-    consume(db, current_user.id, UsageKind.LLM_TURN)
-    db.commit()
+    try:
+        consume(db, current_user.id, UsageKind.LLM_TURN)
+        db.commit()
+    except Exception:
+        db.rollback()
+        cancel_job(dispatch_mode)
+        raise
     db.refresh(session)
     record_wargame_turn("start")
     return WargameStartResponse(
@@ -315,8 +322,9 @@ def decide_wargame(
             ) from exc
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
+    dispatch_mode = None
     try:
-        _dispatch_background_job(
+        dispatch_mode = _dispatch_background_job(
             enqueue_scene_images,
             session.id,
             scene,
@@ -327,7 +335,12 @@ def decide_wargame(
         db.rollback()
         raise
 
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        cancel_job(dispatch_mode)
+        raise
     record_wargame_turn("decide")
     return scene
 
@@ -354,6 +367,7 @@ def decide_wargame_stream(
 
     def run_decide() -> None:
         worker_db = SessionLocal()
+        dispatch_mode = None
         try:
             worker_session = worker_db.get(GameSession, session.id)
             if worker_session is None:
@@ -367,14 +381,19 @@ def decide_wargame_stream(
                 on_progress=on_progress,
                 commit=False,
             )
-            _dispatch_background_job(
+            dispatch_mode = _dispatch_background_job(
                 enqueue_scene_images,
                 session.id,
                 scene,
                 current_user.id,
                 background_tasks=background_tasks,
             )
-            worker_db.commit()
+            try:
+                worker_db.commit()
+            except Exception:
+                worker_db.rollback()
+                cancel_job(dispatch_mode)
+                raise
             record_wargame_turn("decide")
             progress_queue.put(("complete", scene))
         except HTTPException as exc:

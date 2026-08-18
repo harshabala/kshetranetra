@@ -97,7 +97,7 @@ services:
         condition: service_healthy
       backend:
         condition: service_healthy
-    command: ["rq", "worker", "kshetranetra"]
+    command: ["python", "-m", "app.worker"]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -h \"$$REDIS_HOST\" -p \"$$REDIS_PORT\" -n \"$$REDIS_DB\" --no-auth-warning -a \"$$REDIS_PASSWORD\" ping"]
       interval: 15s
