@@ -35,6 +35,21 @@ except ImportError:
 
 _redis_client: aioredis.Redis | None = None
 REDIS_OPERATION_TIMEOUT_SECONDS = 1.0
+RATE_LIMIT_SCRIPT = """
+local count = redis.call('INCR', KEYS[1])
+if count == 1 then
+    local expiry = redis.pcall('EXPIRE', KEYS[1], ARGV[1])
+    if type(expiry) == 'table' and expiry.err then
+        redis.call('DEL', KEYS[1])
+        return redis.error_reply(expiry.err)
+    end
+    if expiry ~= 1 then
+        redis.call('DEL', KEYS[1])
+        return redis.error_reply('failed to set rate-limit expiry')
+    end
+end
+return count
+"""
 
 
 class RedisRateLimitUnavailable(RuntimeError):
@@ -110,17 +125,8 @@ class RateLimiter:
 
     @staticmethod
     async def _allow_with_redis(redis, key: str, limit: int, window_sec: int) -> bool:
-        count = await redis.incr(key)
-        if count == 1:
-            try:
-                await redis.expire(key, window_sec)
-            except Exception:
-                try:
-                    await redis.delete(key)
-                except Exception:
-                    logger.exception("Failed to remove rate-limit key after expiry failure")
-                raise
-        return count <= limit
+        count = await redis.eval(RATE_LIMIT_SCRIPT, 1, key, window_sec)
+        return int(count) <= limit
 
 
 def _reset_redis() -> None:

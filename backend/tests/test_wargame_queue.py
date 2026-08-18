@@ -7,6 +7,7 @@ from app.models.game_session import GameSession, GameTurn
 from app.schemas.wargame import Scene
 from app.services.job_queue import JobQueueUnavailable
 from tests.test_wargame import MOCK_SCENE_TURN_1, SCENARIO_CONFIG, _create_ready_scenario
+from tests.test_wargame_sse import _seed_session
 
 
 def test_start_returns_503_when_scene_images_are_not_scheduled(client_db, db, auth_user):
@@ -71,3 +72,30 @@ def test_recap_returns_503_when_video_job_is_not_scheduled(client_db, db, auth_u
 
     assert response.status_code == 503
     assert response.json()["detail"] == "Background job queue unavailable; job was not scheduled"
+
+
+def test_decide_stream_queue_failure_is_http_visible_before_sse_starts(
+    client_db, db, auth_user, monkeypatch
+):
+    session = _seed_session(db, auth_user["user_id"])
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://:secret@redis:6379/0")
+
+    with (
+        patch(
+            "app.routers.wargame.ensure_queue_available",
+            side_effect=JobQueueUnavailable("RQ queue unavailable; job was not scheduled"),
+        ) as ensure_queue,
+        patch("app.routers.wargame.execute_decide") as execute_decide,
+        patch("app.routers.wargame.enqueue_scene_images") as enqueue_images,
+    ):
+        response = client_db.post(
+            f"/api/wargame/{session.id}/decide/stream",
+            json={"choice_id": "c1", "acting_turn": 1},
+            headers=auth_user["headers"],
+        )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Background job queue unavailable; job was not scheduled"
+    ensure_queue.assert_called_once_with()
+    execute_decide.assert_not_called()
+    enqueue_images.assert_not_called()

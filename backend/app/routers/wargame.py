@@ -47,6 +47,7 @@ from app.services.wargame_serializers import (
 )
 from app.services.job_queue import (
     JobQueueUnavailable,
+    ensure_queue_available,
     enqueue_scene_images,
     enqueue_session_recap,
 )
@@ -114,6 +115,17 @@ def _load_session_scenes(db: Session, session: GameSession) -> list[Scene]:
 def _dispatch_background_job(dispatcher, *args, **kwargs):
     try:
         return dispatcher(*args, **kwargs)
+    except JobQueueUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Background job queue unavailable; job was not scheduled",
+            headers={"Retry-After": "5"},
+        ) from exc
+
+
+def _ensure_background_queue_available() -> None:
+    try:
+        ensure_queue_available()
     except JobQueueUnavailable as exc:
         raise HTTPException(
             status_code=503,
@@ -316,6 +328,7 @@ def decide_wargame_stream(
 ):
     """SSE stream of turn-resolution phases, then the resolved scene."""
     session = get_owned_game_session(session_id, current_user, db)
+    _ensure_background_queue_available()
     progress_queue: SimpleQueue[tuple[str, object]] = SimpleQueue()
     seen_phases: set[str] = set()
 

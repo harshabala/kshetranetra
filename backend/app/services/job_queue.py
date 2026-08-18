@@ -51,6 +51,22 @@ def is_queue_enabled() -> bool:
     return bool(_redis_url())
 
 
+def ensure_queue_available() -> None:
+    """Fail fast when configured Redis cannot serve the RQ worker boundary."""
+    if not is_queue_enabled():
+        return
+
+    queue = _get_queue()
+    if queue is None:
+        raise JobQueueUnavailable("RQ queue unavailable; job was not scheduled")
+    try:
+        queue.connection.ping()
+    except Exception as exc:
+        _reset_queue()
+        logger.exception("RQ queue health check failed")
+        raise JobQueueUnavailable("RQ queue unavailable; job was not scheduled") from exc
+
+
 def _get_queue():
     global _queue, _queue_url
     redis_url = _redis_url()
