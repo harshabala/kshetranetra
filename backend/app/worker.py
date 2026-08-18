@@ -13,9 +13,11 @@ def main() -> None:
 
     from redis import Redis
     from rq import Queue, Worker
+    from app.services.object_storage import retry_pending_uploads
 
     connection = Redis.from_url(redis_url)
     queue = Queue("kshetranetra", connection=connection)
+    retry_pending_uploads()
     Worker([queue], connection=connection).work()
 
 

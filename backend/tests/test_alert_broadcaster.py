@@ -1,0 +1,79 @@
+"""Cross-process and local-fallback alert broadcaster tests."""
+
+import asyncio
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
+from app.services.alert_broadcaster import AlertBroadcaster
+
+
+class FakeWebSocket:
+    def __init__(self):
+        self.send_text = AsyncMock()
+
+
+@pytest.mark.asyncio
+async def test_broadcast_publishes_to_redis_and_sends_local_connections():
+    broadcaster = AlertBroadcaster()
+    websocket = FakeWebSocket()
+    redis_client = MagicMock()
+    redis_client.pubsub.return_value.subscribe = AsyncMock()
+    redis_client.pubsub.return_value.unsubscribe = AsyncMock()
+    redis_client.pubsub.return_value.get_message = AsyncMock(return_value=None)
+    redis_client.publish = AsyncMock()
+
+    with patch("app.services.alert_broadcaster.get_redis_url", return_value="redis://redis:6379/0"):
+        with patch("app.services.alert_broadcaster._create_async_redis", return_value=redis_client):
+            await broadcaster.register(websocket)
+            await broadcaster.broadcast({"type": "recap_ready"})
+            await broadcaster.disconnect(websocket)
+
+    websocket.send_text.assert_awaited_once()
+    redis_client.publish.assert_awaited_once()
+    redis_client.pubsub.return_value.unsubscribe.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_broadcast_uses_local_fallback_when_redis_is_unavailable():
+    broadcaster = AlertBroadcaster()
+    websocket = FakeWebSocket()
+
+    with patch("app.services.alert_broadcaster.get_redis_url", return_value="redis://redis:6379/0"):
+        with patch(
+            "app.services.alert_broadcaster._create_async_redis",
+            side_effect=ConnectionError("redis offline"),
+        ):
+            await broadcaster.register(websocket)
+            await broadcaster.broadcast({"type": "alert"})
+            await broadcaster.disconnect(websocket)
+
+    websocket.send_text.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_remote_redis_alert_reaches_local_websocket_and_cleanup_unsubscribes():
+    broadcaster = AlertBroadcaster()
+    websocket = FakeWebSocket()
+    pubsub = MagicMock()
+    pubsub.subscribe = AsyncMock()
+    pubsub.unsubscribe = AsyncMock()
+    pubsub.get_message = AsyncMock(
+        side_effect=[
+            {
+                "data": '{"origin":"other-api","message":{"type":"remote"}}',
+            },
+            None,
+        ]
+    )
+    redis_client = MagicMock(pubsub=MagicMock(return_value=pubsub))
+
+    with patch("app.services.alert_broadcaster.get_redis_url", return_value="redis://redis:6379/0"):
+        with patch("app.services.alert_broadcaster._create_async_redis", return_value=redis_client):
+            await broadcaster.register(websocket)
+            await asyncio.sleep(0.1)
+            await broadcaster.disconnect(websocket)
+
+    websocket.send_text.assert_awaited_once()
+    assert '"remote"' in websocket.send_text.await_args.args[0]
+    pubsub.unsubscribe.assert_awaited_once()

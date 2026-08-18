@@ -7,9 +7,41 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      FLY_APP_NAME: ${{ vars.FLY_APP_NAME }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1
+      - name: Capture deployed release for rollback
+        run: |
+          set -euo pipefail
+          test -n "$FLY_APP_NAME"
+          previous_version="$(flyctl releases --app "$FLY_APP_NAME" --json | jq -r '.[0].Version // empty')"
+          test -n "$previous_version"
+          echo "PREVIOUS_VERSION=$previous_version" >> "$GITHUB_ENV"
+      - name: Deploy and validate readiness
+        run: |
+          set -Eeuo pipefail
+          rollback() {
+            if [[ -n "${PREVIOUS_VERSION:-}" ]]; then
+              flyctl releases rollback "$PREVIOUS_VERSION" --app "$FLY_APP_NAME" || true
+            fi
+          }
+          trap rollback ERR
+          flyctl deploy --remote-only --app "$FLY_APP_NAME"
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if flyctl status --app "$FLY_APP_NAME" >/dev/null 2>&1 && \
+              curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/readyz" >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 10
+          done
+          test "$ready" -eq 1
+
+          curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/livez" >/dev/null
+          curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/readyz" >/dev/null
+          trap - ERR

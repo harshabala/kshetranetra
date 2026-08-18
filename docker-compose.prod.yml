@@ -33,7 +33,8 @@ services:
     restart: "no"
     volumes:
       - generated_media:/app/data/generated
-    command: ["sh", "-c", "install -d -o 1000 -g 1000 /app/data/generated && chown -R 1000:1000 /app/data/generated"]
+      - telemetry_data:/app/data/telemetry
+    command: ["sh", "-c", "install -d -o 1000 -g 1000 /app/data/generated /app/data/telemetry && chown -R 1000:1000 /app/data/generated /app/data/telemetry"]
 
   backend:
     image: kshetranetra-backend:prod
@@ -44,6 +45,7 @@ services:
       - "8000:8000"
     volumes:
       - generated_media:/app/data/generated
+      - telemetry_data:/app/data/telemetry
     environment:
       DB_HOST: db
       DB_PORT: 5432
@@ -85,6 +87,7 @@ services:
     restart: unless-stopped
     volumes:
       - generated_media:/app/data/generated
+      - telemetry_data:/app/data/telemetry
     environment:
       DB_HOST: db
       DB_PORT: 5432
@@ -155,3 +158,4 @@ volumes:
   pgdata:
   redis_data:
   generated_media:
+  telemetry_data:

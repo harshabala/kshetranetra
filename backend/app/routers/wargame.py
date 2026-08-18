@@ -57,6 +57,11 @@ from app.services.image_gen import (
     resolve_image_path,
 )
 from app.services.object_storage import ensure_local_media
+from app.services.recap_dispatch_ledger import (
+    mark_recap_dispatch_enqueued,
+    release_recap_dispatch_quota,
+    reserve_recap_dispatch,
+)
 from app.services.video_gen import (
     estimate_recap_cost,
     get_recap_status,
@@ -653,29 +658,42 @@ def request_wargame_recap(
 
     if status.get("_should_dispatch") is True:
         dispatch_mode = None
+        reservation_committed = False
+        dispatch_succeeded = False
         try:
-            consume(db, current_user.id, UsageKind.VIDEO_GEN)
+            reserve_recap_dispatch(db, session_id, current_user.id)
+            db.commit()
+            reservation_committed = True
             dispatch_mode = _dispatch_background_job(
                 enqueue_session_recap,
                 session_id,
                 scenes,
                 background_tasks=background_tasks,
             )
+            dispatch_succeeded = True
+            mark_recap_dispatch_enqueued(db, session_id, dispatch_mode)
             db.commit()
         except UsageLimitExceeded as exc:
             db.rollback()
-            cancel_job(dispatch_mode)
             mark_recap_dispatch_failed(session_id)
             raise_usage_limit_http(exc)
         except HTTPException:
             db.rollback()
-            cancel_job(dispatch_mode)
-            mark_recap_dispatch_failed(session_id)
+            if reservation_committed and not dispatch_succeeded:
+                release_recap_dispatch_quota(
+                    db, session_id, error_code="queue_unavailable"
+                )
+            if not dispatch_succeeded:
+                mark_recap_dispatch_failed(session_id)
             raise
         except Exception:
             db.rollback()
-            cancel_job(dispatch_mode)
-            mark_recap_dispatch_failed(session_id)
+            if reservation_committed and not dispatch_succeeded:
+                release_recap_dispatch_quota(
+                    db, session_id, error_code="dispatch_failed"
+                )
+            if not dispatch_succeeded:
+                mark_recap_dispatch_failed(session_id)
             raise
 
     return WargameRecapRequestResponse(

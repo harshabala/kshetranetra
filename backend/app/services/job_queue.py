@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import threading
+import os
 import time
 from typing import Any, Callable
 from uuid import UUID
@@ -38,8 +38,7 @@ RQ_ACTIVE_STATUSES = frozenset(
 REUSABLE_RQ_STATUSES = frozenset(
     {*RQ_ACTIVE_STATUSES, "finished"}
 )
-_local_recap_claims: set[UUID] = set()
-_local_recap_claim_lock = threading.Lock()
+LOCAL_RECAP_CLAIM_FILENAME = ".recap-dispatch-claim"
 
 
 class JobQueueUnavailable(RuntimeError):
@@ -152,14 +151,38 @@ def _recap_claim_key(session_id: UUID) -> str:
     return f"kshetranetra:recap:claim:{session_id}"
 
 
+def _local_recap_claim_path(session_id: UUID):
+    from app.services.video_gen import session_dir
+
+    return session_dir(session_id) / LOCAL_RECAP_CLAIM_FILENAME
+
+
+def _remove_stale_local_claim(path) -> bool:
+    try:
+        if time.time() - path.stat().st_mtime < RECAP_CLAIM_TTL_SECONDS:
+            return False
+        path.unlink()
+        return True
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+
+
 def claim_recap_dispatch(session_id: UUID) -> bool:
     """Atomically claim the right to transition and dispatch one recap job."""
     if not _redis_url():
-        with _local_recap_claim_lock:
-            if session_id in _local_recap_claims:
-                return False
-            _local_recap_claims.add(session_id)
-            return True
+        path = _local_recap_claim_path(session_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        for _ in range(2):
+            try:
+                fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o660)
+                os.close(fd)
+                return True
+            except FileExistsError:
+                if not _remove_stale_local_claim(path):
+                    return False
+        return False
     queue = _get_queue()
     if queue is None:
         return True
@@ -175,8 +198,14 @@ def claim_recap_dispatch(session_id: UUID) -> bool:
 
 def recap_dispatch_claimed(session_id: UUID) -> bool:
     if not _redis_url():
-        with _local_recap_claim_lock:
-            return session_id in _local_recap_claims
+        path = _local_recap_claim_path(session_id)
+        try:
+            if time.time() - path.stat().st_mtime >= RECAP_CLAIM_TTL_SECONDS:
+                path.unlink()
+                return False
+            return True
+        except FileNotFoundError:
+            return False
     queue = _get_queue()
     if queue is None:
         return False
@@ -185,8 +214,10 @@ def recap_dispatch_claimed(session_id: UUID) -> bool:
 
 def release_recap_dispatch(session_id: UUID) -> None:
     if not _redis_url():
-        with _local_recap_claim_lock:
-            _local_recap_claims.discard(session_id)
+        try:
+            _local_recap_claim_path(session_id).unlink()
+        except FileNotFoundError:
+            pass
         return
     queue = _get_queue()
     if queue is not None:

@@ -77,6 +77,16 @@ def test_production_compose_declares_shared_generated_media_volume():
     assert compose.count("generated_media:/app/data/generated") == 3
 
 
+def test_production_services_share_telemetry_storage():
+    compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
+    backend = _service_block(compose, "backend")
+    worker = _service_block(compose, "worker")
+
+    assert "telemetry_data:/app/data/telemetry" in backend
+    assert "telemetry_data:/app/data/telemetry" in worker
+    assert "\n  telemetry_data:\n" in compose
+
+
 def test_production_media_volume_is_initialized_for_appuser():
     compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
     init = _service_block(compose, "media_init")

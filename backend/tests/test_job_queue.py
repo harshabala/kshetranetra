@@ -1,7 +1,9 @@
 """Tests for config-gated RQ / BackgroundTasks job dispatch."""
 
+import multiprocessing
+import os
 from unittest.mock import MagicMock, patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import BackgroundTasks
@@ -56,6 +58,17 @@ def _minimal_scene_dict() -> dict:
         },
         "video_prompt": "test",
     }
+
+
+def _claim_recap_in_process(generated_root: str, session_id: str, result_queue) -> None:
+    from pathlib import Path
+
+    from app.config import settings
+    from app.services import job_queue, video_gen
+
+    settings.redis_url = ""
+    video_gen.GENERATED_ROOT = Path(generated_root)
+    result_queue.put(job_queue.claim_recap_dispatch(UUID(session_id)))
 
 
 def test_is_queue_enabled_false_without_redis(monkeypatch):
@@ -292,6 +305,43 @@ def test_recap_dispatch_claim_uses_bounded_recovery_lease(monkeypatch):
     assert kwargs["nx"] is True
     assert kwargs["ex"] == RECAP_CLAIM_TTL_SECONDS
     assert RECAP_CLAIM_TTL_SECONDS < 3600
+
+
+def test_no_redis_recap_claim_is_shared_across_processes_and_recovers_stale_claim(
+    monkeypatch, tmp_path
+):
+    from app.config import settings
+    from app.services import job_queue, video_gen
+
+    monkeypatch.setattr(settings, "redis_url", "")
+    generated_root = tmp_path / "generated"
+    monkeypatch.setattr(video_gen, "GENERATED_ROOT", generated_root)
+    session_id = uuid4()
+    context = multiprocessing.get_context("fork")
+    result_queue = context.Queue()
+    processes = [
+        context.Process(
+            target=_claim_recap_in_process,
+            args=(str(generated_root), str(session_id), result_queue),
+        )
+        for _ in range(2)
+    ]
+
+    for process in processes:
+        process.start()
+    for process in processes:
+        process.join(timeout=5)
+        assert process.exitcode == 0
+
+    assert sorted(result_queue.get() for _ in processes) == [False, True]
+    job_queue.release_recap_dispatch(session_id)
+    claim_path = generated_root / str(session_id) / ".recap-dispatch-claim"
+    claim_path.parent.mkdir(parents=True, exist_ok=True)
+    claim_path.touch()
+    old = claim_path.stat().st_mtime - RECAP_CLAIM_TTL_SECONDS - 1
+    os.utime(claim_path, (old, old))
+    assert job_queue.claim_recap_dispatch(session_id) is True
+    job_queue.release_recap_dispatch(session_id)
 
 
 def test_scene_worker_skips_side_effect_when_source_was_not_committed(monkeypatch):

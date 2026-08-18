@@ -38,6 +38,38 @@ def test_upload_file_when_configured(tmp_path, monkeypatch):
     mock_client.upload_file.assert_called_once()
 
 
+def test_failed_upload_persists_retryable_state(tmp_path, monkeypatch):
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", tmp_path / "generated")
+    local = object_storage.GENERATED_ROOT / "retry-session" / "1_hero.png"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    local.write_bytes(b"png-data")
+    mock_client = MagicMock()
+    mock_client.upload_file.side_effect = OSError("object store unavailable")
+
+    with patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")):
+        with patch("app.services.object_storage._s3_client", return_value=mock_client):
+            assert object_storage.maybe_upload_generated_file(local, content_type="image/png") is False
+
+    state = object_storage.upload_state_path(local)
+    assert state.is_file()
+    assert state.read_text(encoding="utf-8").find('"status":"failed"') >= 0
+
+
+def test_retry_pending_uploads_retries_failed_artifacts(tmp_path, monkeypatch):
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", tmp_path / "generated")
+    local = object_storage.GENERATED_ROOT / "retry-session-2" / "1_hero.png"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    local.write_bytes(b"png-data")
+    object_storage._write_upload_state(local, status="failed", attempts=1, error="offline")
+    mock_client = MagicMock()
+
+    with patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")):
+        with patch("app.services.object_storage._s3_client", return_value=mock_client):
+            assert object_storage.retry_pending_uploads() == 1
+
+    assert '"status":"uploaded"' in object_storage.upload_state_path(local).read_text()
+
+
 def test_ensure_local_media_fetches_from_object_storage(tmp_path, monkeypatch):
     root = object_storage.GENERATED_ROOT
     local = root / "missing-session" / "2_inset.png"
