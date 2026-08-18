@@ -74,4 +74,22 @@ def test_production_compose_declares_shared_generated_media_volume():
     compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
 
     assert "\n  generated_media:\n" in compose
-    assert compose.count("generated_media:/app/data/generated") == 2
+    assert compose.count("generated_media:/app/data/generated") == 3
+
+
+def test_production_media_volume_is_initialized_for_appuser():
+    compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
+    init = _service_block(compose, "media_init")
+    backend = _service_block(compose, "backend")
+    worker = _service_block(compose, "worker")
+    dockerfile = (REPO_ROOT / "Dockerfile.prod").read_text()
+
+    assert 'user: "0:0"' in init
+    assert "generated_media:/app/data/generated" in init
+    assert "install -d -o 1000 -g 1000 /app/data/generated" in init
+    assert "chown -R 1000:1000 /app/data/generated" in init
+    assert "media_init:\n        condition: service_completed_successfully" in backend
+    assert "media_init:\n        condition: service_completed_successfully" in worker
+    assert "RUN mkdir -p /app/data/generated" in dockerfile
+    assert "chown -R appuser:appuser /app" in dockerfile
+    assert "USER appuser" in dockerfile

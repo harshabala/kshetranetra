@@ -15,6 +15,7 @@ from app.services.job_queue import (
     enqueue_scene_images,
     enqueue_session_recap,
     is_queue_enabled,
+    recap_result_is_valid,
     rq_generate_scene_images,
 )
 
@@ -200,6 +201,81 @@ def test_enqueue_session_recap_has_deterministic_job_id(monkeypatch):
         enqueue_session_recap(session_id, scenes)
 
     assert enqueue.call_args.kwargs["job_id"] == f"wargame-session-recap:{session_id}"
+
+
+@pytest.mark.parametrize("status", ["failed", "canceled"])
+def test_enqueue_session_recap_requeues_failed_or_canceled_job(monkeypatch, status):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    stale_job = MagicMock(id="stale-recap")
+    stale_job.get_status.return_value = status
+    new_job = MagicMock(id="new-recap")
+    mock_queue = MagicMock()
+    mock_queue.fetch_job.return_value = stale_job
+    mock_queue.enqueue.return_value = new_job
+    session_id = uuid4()
+    scenes = [Scene.model_validate(_minimal_scene_dict())]
+
+    with patch("app.services.job_queue._get_queue", return_value=mock_queue):
+        mode = enqueue_session_recap(session_id, scenes)
+
+    assert mode == "rq:new-recap"
+    stale_job.delete.assert_called_once_with()
+    mock_queue.enqueue.assert_called_once()
+
+
+def test_enqueue_session_recap_requeues_finished_job_without_artifact(monkeypatch):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    stale_job = MagicMock(id="finished-recap")
+    stale_job.get_status.return_value = "finished"
+    new_job = MagicMock(id="retry-recap")
+    mock_queue = MagicMock()
+    mock_queue.fetch_job.return_value = stale_job
+    mock_queue.enqueue.return_value = new_job
+    session_id = uuid4()
+    scenes = [Scene.model_validate(_minimal_scene_dict())]
+
+    with (
+        patch("app.services.job_queue._get_queue", return_value=mock_queue),
+        patch("app.services.job_queue.recap_result_is_valid", return_value=False),
+    ):
+        mode = enqueue_session_recap(session_id, scenes)
+
+    assert mode == "rq:retry-recap"
+    stale_job.delete.assert_called_once_with()
+    mock_queue.enqueue.assert_called_once()
+
+
+def test_enqueue_session_recap_reuses_finished_job_with_valid_artifact(monkeypatch):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    existing_job = MagicMock(id="finished-recap")
+    existing_job.get_status.return_value = "finished"
+    mock_queue = MagicMock()
+    mock_queue.fetch_job.return_value = existing_job
+    session_id = uuid4()
+    scenes = [Scene.model_validate(_minimal_scene_dict())]
+
+    with (
+        patch("app.services.job_queue._get_queue", return_value=mock_queue),
+        patch("app.services.job_queue.recap_result_is_valid", return_value=True),
+    ):
+        mode = enqueue_session_recap(session_id, scenes)
+
+    assert mode == "rq-existing:finished-recap"
+    existing_job.delete.assert_not_called()
+    mock_queue.enqueue.assert_not_called()
+
+
+def test_recap_result_requires_ready_status_and_artifact(monkeypatch, tmp_path):
+    from app.services import video_gen
+
+    session_id = uuid4()
+    artifact = tmp_path / "recap.mp4"
+    monkeypatch.setattr(video_gen, "get_recap_status", lambda _candidate: {"status": "ready"})
+    monkeypatch.setattr(video_gen, "recap_output_path", lambda _candidate: artifact)
+
+    assert recap_result_is_valid(session_id) is False
+    artifact.write_bytes(b"mp4")
+    assert recap_result_is_valid(session_id) is True
 
 
 def test_recap_dispatch_claim_uses_bounded_recovery_lease(monkeypatch):

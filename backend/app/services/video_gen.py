@@ -563,25 +563,24 @@ def _broadcast_recap_ready(
 
 def _existing_recap_should_dispatch(session_id: UUID) -> bool:
     from app.services.job_queue import (
-        REUSABLE_RQ_STATUSES,
+        RQ_ACTIVE_STATUSES,
         claim_recap_dispatch,
         get_recap_job_status,
         recap_dispatch_claimed,
+        recap_result_is_valid,
         release_recap_dispatch,
     )
 
     try:
-        if not recap_dispatch_claimed(session_id):
-            status = get_recap_job_status(session_id)
-            if status in REUSABLE_RQ_STATUSES:
-                return False
-            return claim_recap_dispatch(session_id)
-
+        claimed = recap_dispatch_claimed(session_id)
         status = get_recap_job_status(session_id)
-        if status in {"failed", "canceled", "cancelled"}:
+        if status in RQ_ACTIVE_STATUSES:
+            return False
+        if status == "finished" and recap_result_is_valid(session_id):
+            return False
+        if claimed:
             release_recap_dispatch(session_id)
-            return claim_recap_dispatch(session_id)
-        return False
+        return claim_recap_dispatch(session_id)
     except Exception:
         # Let the router's dispatch boundary surface Redis failure as HTTP 503.
         logger.warning("Unable to inspect recap dispatch claim", exc_info=True)
@@ -605,17 +604,20 @@ def _recap_is_stale(status: dict) -> bool:
 def _claim_stale_recap_dispatch(session_id: UUID) -> bool:
     """Reclaim only when no active deterministic RQ job can finish the recap."""
     from app.services.job_queue import (
-        REUSABLE_RQ_STATUSES,
+        RQ_ACTIVE_STATUSES,
         claim_recap_dispatch,
         get_recap_job_status,
         is_queue_enabled,
+        recap_result_is_valid,
         release_recap_dispatch,
     )
 
     if not is_queue_enabled():
         return True
     job_status = get_recap_job_status(session_id)
-    if job_status in REUSABLE_RQ_STATUSES:
+    if job_status in RQ_ACTIVE_STATUSES:
+        return False
+    if job_status == "finished" and recap_result_is_valid(session_id):
         return False
     # A missing/failed/cancelled deterministic job is safe to reclaim. The
     # Redis claim is released before acquiring a new lease so a crashed API
@@ -693,12 +695,20 @@ def _queue_session_recap(
         return existing
 
     from app.services.job_queue import claim_recap_dispatch
-    from app.services.job_queue import is_queue_enabled, recap_dispatch_claimed
+    from app.services.job_queue import (
+        RQ_ACTIVE_STATUSES,
+        get_recap_job_status,
+        is_queue_enabled,
+        recap_dispatch_claimed,
+        release_recap_dispatch,
+    )
 
     if current.get("status") == "failed" and is_queue_enabled():
         try:
-            if recap_dispatch_claimed(session_id):
+            if get_recap_job_status(session_id) in RQ_ACTIVE_STATUSES:
                 return {**current, "_should_dispatch": False}
+            if recap_dispatch_claimed(session_id):
+                release_recap_dispatch(session_id)
         except Exception:
             logger.warning("Unable to inspect failed recap dispatch claim", exc_info=True)
 

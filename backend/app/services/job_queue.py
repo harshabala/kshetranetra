@@ -31,8 +31,11 @@ PERSISTENCE_CHECK_INTERVAL_SECONDS = 0.25
 # owns the durable RQ job after enqueue, so a crashed API process must become
 # retryable quickly instead of leaving a recap stuck for an hour.
 RECAP_CLAIM_TTL_SECONDS = 60
+RQ_ACTIVE_STATUSES = frozenset(
+    {"queued", "started", "deferred", "scheduled"}
+)
 REUSABLE_RQ_STATUSES = frozenset(
-    {"queued", "started", "deferred", "scheduled", "finished"}
+    {*RQ_ACTIVE_STATUSES, "finished"}
 )
 
 
@@ -130,6 +133,18 @@ def recap_job_id(session_id: UUID) -> str:
     return f"wargame-session-recap:{session_id}"
 
 
+def recap_result_is_valid(session_id: UUID) -> bool:
+    """Return True only when a finished recap job has a usable local result."""
+    try:
+        from app.services.video_gen import get_recap_status, recap_output_path
+
+        status = get_recap_status(session_id)
+        return status.get("status") == "ready" and recap_output_path(session_id).is_file()
+    except Exception:
+        logger.warning("Unable to validate finished recap result session=%s", session_id, exc_info=True)
+        return False
+
+
 def _recap_claim_key(session_id: UUID) -> str:
     return f"kshetranetra:recap:claim:{session_id}"
 
@@ -196,7 +211,11 @@ def enqueue_job(
                 existing_job = queue.fetch_job(job_id)
                 if existing_job is not None:
                     status = _normalized_job_status(existing_job)
-                    if status in REUSABLE_RQ_STATUSES:
+                    finished_reusable = status == "finished" and (
+                        not job_id.startswith("wargame-session-recap:")
+                        or recap_result_is_valid(UUID(job_id.rsplit(":", 1)[-1]))
+                    )
+                    if status in RQ_ACTIVE_STATUSES or finished_reusable:
                         logger.info(
                             "Reusing %s RQ job id=%s func=%s",
                             status,

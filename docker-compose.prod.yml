@@ -27,6 +27,14 @@ services:
       timeout: 3s
       retries: 10
 
+  media_init:
+    image: kshetranetra-backend:prod
+    user: "0:0"
+    restart: "no"
+    volumes:
+      - generated_media:/app/data/generated
+    command: ["sh", "-c", "install -d -o 1000 -g 1000 /app/data/generated && chown -R 1000:1000 /app/data/generated"]
+
   backend:
     image: kshetranetra-backend:prod
     build:
@@ -62,6 +70,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      media_init:
+        condition: service_completed_successfully
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/readyz').read()\""]
@@ -103,6 +113,8 @@ services:
         condition: service_healthy
       backend:
         condition: service_healthy
+      media_init:
+        condition: service_completed_successfully
     command: ["python", "-m", "app.worker"]
     healthcheck:
       test: ["CMD", "python", "-c", "from app.config import get_redis_url; from redis import Redis; assert Redis.from_url(get_redis_url(), socket_connect_timeout=2, socket_timeout=2).ping()"]
