@@ -4,10 +4,13 @@ WORKDIR /app
 
 RUN pip install --no-cache-dir uv
 
-COPY pyproject.toml uv.lock* ./
-RUN uv pip install --system -e ".[dev]"
+COPY pyproject.toml uv.lock ./
 
 COPY . .
+
+RUN uv sync --frozen --extra dev
+
+ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
 

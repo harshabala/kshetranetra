@@ -8,11 +8,13 @@ RUN groupadd -r appuser --gid 1000 \
 
 RUN pip install --no-cache-dir uv
 
-COPY backend/pyproject.toml backend/uv.lock* ./
-RUN uv pip install --system -e ".[prod]"
+COPY backend/pyproject.toml backend/uv.lock ./
 
 COPY backend/ .
+RUN uv sync --frozen --extra prod
 RUN chown -R appuser:appuser /app
+
+ENV PATH="/app/.venv/bin:$PATH"
 
 USER appuser
 

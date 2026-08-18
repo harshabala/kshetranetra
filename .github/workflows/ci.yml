@@ -42,7 +42,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.12'
-      - run: uv pip install -e ".[dev]"
+      - run: uv lock --check
+      - run: uv sync --frozen --extra dev
       - name: Verify single migration head (forward-only chain)
         run: |
           heads=$(uv run alembic heads | wc -l | tr -d ' ')
@@ -95,7 +96,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.12'
-      - run: uv pip install -e ".[dev]"
+      - run: uv sync --frozen --extra dev
       - name: Run live game-master eval (cheap model)
         run: uv run pytest tests/eval/test_gm_eval_live.py -m gm_eval -q
 
@@ -186,7 +187,8 @@ jobs:
         working-directory: backend
         run: |
           mkdir -p ../artifacts/security
-          uv pip install -e ".[dev]"
+          uv lock --check
+          uv sync --frozen --extra dev
           uv pip install pip-audit
           uv run pip-audit -l -f json -o ../artifacts/security/pip-audit.json || true
           python3 ../scripts/pip_audit_high_critical.py ../artifacts/security/pip-audit.json
