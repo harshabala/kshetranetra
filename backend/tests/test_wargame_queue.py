@@ -4,7 +4,9 @@ import copy
 import pytest
 from unittest.mock import patch
 
+from app.database import SessionLocal, get_db
 from app.models.game_session import GameSession, GameTurn
+from app.models.recap_dispatch_ledger import RecapDispatchLedger
 from app.models.user_daily_usage import UserDailyUsage
 from app.schemas.wargame import Scene
 from app.services.job_queue import JobQueueUnavailable
@@ -340,11 +342,15 @@ def test_recap_quota_is_atomic_at_dispatch_and_deduped_requests_do_not_charge(
 
     assert first.status_code == 200
     assert duplicate.status_code == 200
-    usage = (
-        db.query(UserDailyUsage)
-        .filter(UserDailyUsage.user_id == auth_user["user_id"])
-        .one()
-    )
+    verification_db = SessionLocal()
+    try:
+        usage = (
+            verification_db.query(UserDailyUsage)
+            .filter(UserDailyUsage.user_id == auth_user["user_id"])
+            .one()
+        )
+    finally:
+        verification_db.close()
     assert usage.video_gens == 1
 
 
@@ -374,6 +380,94 @@ def test_recap_quota_limit_returns_429_at_dispatch_boundary(client_db, db, auth_
     assert limited.status_code == 429
     assert "limit" in limited.json()["detail"].lower()
     assert video_gens_after_first == 1
+
+
+def test_recap_enqueue_commit_crash_reuses_durable_quota_reservation(
+    client_db, db, auth_user
+):
+    session = _create_complete_recap_session(db, auth_user["user_id"])
+    session_id = session.id
+    db.commit()
+    try:
+        from app.main import app
+
+        def request_db():
+            request_session = SessionLocal()
+            try:
+                yield request_session
+            finally:
+                request_session.close()
+
+        app.dependency_overrides[get_db] = request_db
+        with (
+            patch(
+                "app.routers.wargame.queue_session_recap",
+                return_value={"status": "queued", "_should_dispatch": True},
+            ),
+            patch("app.routers.wargame.enqueue_session_recap", return_value="rq:stable-recap"),
+            patch(
+                "app.routers.wargame.mark_recap_dispatch_enqueued",
+                side_effect=RuntimeError("simulated crash after enqueue"),
+            ),
+        ):
+            with pytest.raises(RuntimeError, match="simulated crash after enqueue"):
+                client_db.post(
+                    f"/api/wargame/{session_id}/recap",
+                    headers=auth_user["headers"],
+                )
+
+        verification_db = SessionLocal()
+        try:
+            usage = (
+                verification_db.query(UserDailyUsage)
+                .filter(UserDailyUsage.user_id == auth_user["user_id"])
+                .one()
+            )
+            ledger = (
+                verification_db.query(RecapDispatchLedger)
+                .filter(RecapDispatchLedger.session_id == session_id)
+                .one()
+            )
+        finally:
+            verification_db.close()
+        assert usage.video_gens == 1
+        assert ledger.status == "reserved"
+        assert ledger.quota_charged is True
+
+        with (
+            patch(
+                "app.routers.wargame.queue_session_recap",
+                return_value={"status": "queued", "_should_dispatch": True},
+            ),
+            patch(
+                "app.routers.wargame.enqueue_session_recap",
+                return_value="rq-existing:stable-recap",
+            ),
+        ):
+            retry = client_db.post(
+                f"/api/wargame/{session_id}/recap",
+                headers=auth_user["headers"],
+            )
+
+        assert retry.status_code == 200
+        verification_db = SessionLocal()
+        try:
+            usage = (
+                verification_db.query(UserDailyUsage)
+                .filter(UserDailyUsage.user_id == auth_user["user_id"])
+                .one()
+            )
+            ledger = (
+                verification_db.query(RecapDispatchLedger)
+                .filter(RecapDispatchLedger.session_id == session_id)
+                .one()
+            )
+        finally:
+            verification_db.close()
+        assert usage.video_gens == 1
+        assert ledger.status == "enqueued"
+    finally:
+        app.dependency_overrides.pop(get_db, None)
 
 
 def test_decide_stream_queue_failure_is_http_visible_before_sse_starts(

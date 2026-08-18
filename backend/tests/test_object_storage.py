@@ -27,6 +27,7 @@ def test_maybe_upload_skips_when_unconfigured(tmp_path, monkeypatch):
 
 
 def test_upload_file_when_configured(tmp_path, monkeypatch):
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", tmp_path / "generated")
     local = object_storage.GENERATED_ROOT / "test-session" / "1_hero.png"
     local.parent.mkdir(parents=True, exist_ok=True)
     local.write_bytes(b"png-data")
@@ -71,7 +72,8 @@ def test_retry_pending_uploads_retries_failed_artifacts(tmp_path, monkeypatch):
 
 
 def test_ensure_local_media_fetches_from_object_storage(tmp_path, monkeypatch):
-    root = object_storage.GENERATED_ROOT
+    root = tmp_path / "generated"
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", root)
     local = root / "missing-session" / "2_inset.png"
     if local.exists():
         local.unlink()

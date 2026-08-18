@@ -58,14 +58,18 @@ async def test_remote_redis_alert_reaches_local_websocket_and_cleanup_unsubscrib
     pubsub = MagicMock()
     pubsub.subscribe = AsyncMock()
     pubsub.unsubscribe = AsyncMock()
-    pubsub.get_message = AsyncMock(
-        side_effect=[
-            {
-                "data": '{"origin":"other-api","message":{"type":"remote"}}',
-            },
-            None,
-        ]
-    )
+
+    delivered = False
+
+    async def get_message(**_kwargs):
+        nonlocal delivered
+        if not delivered:
+            delivered = True
+            return {"data": '{"origin":"other-api","message":{"type":"remote"}}'}
+        await asyncio.sleep(0.05)
+        return None
+
+    pubsub.get_message = AsyncMock(side_effect=get_message)
     redis_client = MagicMock(pubsub=MagicMock(return_value=pubsub))
 
     with patch("app.services.alert_broadcaster.get_redis_url", return_value="redis://redis:6379/0"):
