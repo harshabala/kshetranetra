@@ -5,6 +5,19 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
+FROM node:20-slim AS development
+
+WORKDIR /app
+
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json package-lock.json ./
+COPY . .
+
+CMD ["npm", "run", "dev"]
+
 FROM node:20-slim AS builder
 
 WORKDIR /app

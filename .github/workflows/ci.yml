@@ -84,6 +84,15 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      ollama:
+        image: ollama/ollama:0.30.0
+        ports:
+          - 11434:11434
+        options: >-
+          --health-cmd "ollama list"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 30
     env:
       TESTING: "true"
       GM_EVAL_LIVE: "true"
@@ -95,11 +104,42 @@ jobs:
       DB_NAME: kshetranetra
       LLM_PROVIDER: ollama
       LLM_MODEL: llama3.1
+      LLM_BASE_URL: http://127.0.0.1:11434
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: '3.12'
+      - name: Prepare Ollama for live game-master eval
+        timeout-minutes: 20
+        env:
+          OLLAMA_BASE_URL: http://127.0.0.1:11434
+          OLLAMA_MODEL: llama3.1
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent "$OLLAMA_BASE_URL/api/tags" >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$ready" != "1" ]]; then
+            echo "Ollama did not become ready at $OLLAMA_BASE_URL" >&2
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            --max-time 900 \
+            -H 'Content-Type: application/json' \
+            "$OLLAMA_BASE_URL/api/pull" \
+            -d '{"name":"'"$OLLAMA_MODEL"'","stream":false}'
+
+          if ! curl --fail --silent "$OLLAMA_BASE_URL/api/tags" | grep -Fq '"name":"'"$OLLAMA_MODEL"; then
+            echo "Ollama model $OLLAMA_MODEL was not available after pull" >&2
+            exit 1
+          fi
       - run: uv lock --check
       - run: uv sync --frozen --extra dev
       - name: Run live game-master eval (cheap model)
