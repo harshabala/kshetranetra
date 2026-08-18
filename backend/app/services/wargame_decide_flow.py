@@ -78,6 +78,7 @@ def execute_decide(
     body: WargameDecideRequest,
     current_user: User,
     on_progress: Callable[[str], None] | None = None,
+    commit: bool = True,
 ) -> Scene:
     """Resolve a wargame turn. Raises DecideFlowError on client/server failures."""
     if not body.choice_id and not body.freetext:
@@ -105,6 +106,7 @@ def execute_decide(
             freetext=body.freetext,
             nuclear_release_confirmed=body.nuclear_release_confirmed,
             on_progress=on_progress,
+            commit=commit,
         )
     except ValueError as exc:
         raise DecideFlowError(400, str(exc)) from exc
@@ -118,6 +120,7 @@ def execute_decide(
         raise DecideFlowError(502, str(exc)) from exc
 
     consume(db, current_user.id, UsageKind.LLM_TURN)
-    db.commit()
-    record_wargame_turn("decide")
+    if commit:
+        db.commit()
+        record_wargame_turn("decide")
     return scene

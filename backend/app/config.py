@@ -1,5 +1,5 @@
 import os
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from pydantic import ConfigDict, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
@@ -103,6 +103,10 @@ class Settings(BaseSettings):
     metrics_enabled: bool = False
     metrics_scrape_token: str = ""
     redis_url: str = ""
+    redis_password: str = ""
+    redis_host: str = "localhost"
+    redis_port: int = 6379
+    redis_db: int = 0
 
     # PostgreSQL pool / timeout tuning (ignored for SQLite)
     db_pool_size: int | None = None
@@ -135,6 +139,17 @@ class Settings(BaseSettings):
             self.persist_keys_to_disk = env_flag.strip().lower() in {"true", "1", "yes"}
         elif self.environment == "production":
             self.persist_keys_to_disk = False
+        return self
+
+    @model_validator(mode="after")
+    def build_redis_url_from_parts(self) -> "Settings":
+        """Build a safe Redis URL when deployment passes credentials separately."""
+        if not self.redis_url and self.redis_password:
+            encoded_password = quote(self.redis_password, safe="")
+            self.redis_url = (
+                f"redis://:{encoded_password}@{self.redis_host}:"
+                f"{self.redis_port}/{self.redis_db}"
+            )
         return self
 
     @model_validator(mode="after")

@@ -4,10 +4,40 @@ import copy
 from unittest.mock import patch
 
 from app.models.game_session import GameSession, GameTurn
+from app.models.user_daily_usage import UserDailyUsage
 from app.schemas.wargame import Scene
 from app.services.job_queue import JobQueueUnavailable
-from tests.test_wargame import MOCK_SCENE_TURN_1, SCENARIO_CONFIG, _create_ready_scenario
+from app.services.usage_limits import UsageKind, consume
+from tests.test_wargame import (
+    MOCK_SCENE_TURN_1,
+    SCENARIO_CONFIG,
+    _create_ready_scenario,
+    _mock_scene_turn_2,
+)
 from tests.test_wargame_sse import _seed_session
+
+
+def _fake_execute_decide_with_uncommitted_state(
+    db, *, session, current_user, commit=True, **_kwargs
+):
+    scene = Scene.model_validate(_mock_scene_turn_2())
+    session.current_turn = scene.turn
+    db.add(
+        GameTurn(
+            session_id=session.id,
+            turn_number=scene.turn,
+            scene=scene.model_dump(mode="json"),
+            resolved_state={
+                "player_side": session.player_side,
+                "scenario_config": SCENARIO_CONFIG,
+                "world_state": {},
+            },
+        )
+    )
+    consume(db, current_user.id, UsageKind.LLM_TURN)
+    if commit:
+        db.commit()
+    return scene
 
 
 def test_start_returns_503_when_scene_images_are_not_scheduled(client_db, db, auth_user):
@@ -30,6 +60,75 @@ def test_start_returns_503_when_scene_images_are_not_scheduled(client_db, db, au
 
     assert response.status_code == 503
     assert response.json()["detail"] == "Background job queue unavailable; job was not scheduled"
+    assert db.query(GameSession).filter(GameSession.user_id == auth_user["user_id"]).count() == 0
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one_or_none()
+    )
+    assert usage is None or usage.llm_turns == 0
+
+
+def test_start_persists_session_and_usage_when_scene_images_are_scheduled(
+    client_db, db, auth_user
+):
+    scenario = _create_ready_scenario(db, auth_user["user_id"])
+    scene = Scene.model_validate(MOCK_SCENE_TURN_1)
+
+    with (
+        patch("app.routers.wargame.WargameMaster") as master_cls,
+        patch("app.routers.wargame.enqueue_scene_images", return_value="rq:scene-1"),
+    ):
+        master_cls.return_value.start_game.return_value = scene
+        response = client_db.post(
+            "/api/wargame/start",
+            json={"scenario_id": str(scenario.id), "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+
+    assert response.status_code == 200
+    assert db.query(GameSession).filter(GameSession.user_id == auth_user["user_id"]).count() == 1
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one()
+    )
+    assert usage.llm_turns == 1
+
+
+def test_decide_queue_failure_rolls_back_turn_and_usage(client_db, db, auth_user):
+    session = _seed_session(db, auth_user["user_id"])
+    session_id = session.id
+
+    with (
+        patch(
+            "app.routers.wargame.execute_decide",
+            side_effect=_fake_execute_decide_with_uncommitted_state,
+        ),
+        patch(
+            "app.routers.wargame.enqueue_scene_images",
+            side_effect=JobQueueUnavailable("RQ queue unavailable; job was not scheduled"),
+        ),
+        ):
+        response = client_db.post(
+            f"/api/wargame/{session_id}/decide",
+            json={"choice_id": "c1", "acting_turn": 1},
+            headers=auth_user["headers"],
+        )
+
+    assert response.status_code == 503
+    assert (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session_id, GameTurn.turn_number == 2)
+        .count()
+        == 0
+    )
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one_or_none()
+    )
+    assert usage is None or usage.llm_turns == 0
 
 
 def test_recap_returns_503_when_video_job_is_not_scheduled(client_db, db, auth_user):
@@ -99,3 +198,41 @@ def test_decide_stream_queue_failure_is_http_visible_before_sse_starts(
     ensure_queue.assert_called_once_with()
     execute_decide.assert_not_called()
     enqueue_images.assert_not_called()
+
+
+def test_decide_stream_queue_failure_rolls_back_turn_and_usage(client_db, db, auth_user):
+    session = _seed_session(db, auth_user["user_id"])
+
+    with (
+        patch("app.routers.wargame.ensure_queue_available"),
+        patch(
+            "app.routers.wargame.execute_decide",
+            side_effect=_fake_execute_decide_with_uncommitted_state,
+        ),
+        patch(
+            "app.routers.wargame.enqueue_scene_images",
+            side_effect=JobQueueUnavailable("RQ queue unavailable; job was not scheduled"),
+        ),
+    ):
+        with client_db.stream(
+            "POST",
+            f"/api/wargame/{session.id}/decide/stream",
+            json={"choice_id": "c1", "acting_turn": 1},
+            headers=auth_user["headers"],
+        ) as response:
+            assert response.status_code == 200
+            body = "".join(response.iter_text())
+
+    assert "Background job queue unavailable; job was not scheduled" in body
+    assert (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session.id, GameTurn.turn_number == 2)
+        .count()
+        == 0
+    )
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one_or_none()
+    )
+    assert usage is None or usage.llm_turns == 0

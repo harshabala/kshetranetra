@@ -50,7 +50,10 @@ services:
       RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
       RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
       SENTRY_DSN: ${SENTRY_DSN:-}
-      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
     depends_on:
       db:
         condition: service_healthy
@@ -83,7 +86,10 @@ services:
       RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
       RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
       SENTRY_DSN: ${SENTRY_DSN:-}
-      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
     depends_on:
       db:
         condition: service_healthy
@@ -93,7 +99,7 @@ services:
         condition: service_healthy
     command: ["rq", "worker", "kshetranetra"]
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"from redis import Redis; Redis.from_url('$$REDIS_URL').ping()\""]
+      test: ["CMD-SHELL", "redis-cli -h \"$$REDIS_HOST\" -p \"$$REDIS_PORT\" -n \"$$REDIS_DB\" --no-auth-warning -a \"$$REDIS_PASSWORD\" ping"]
       interval: 15s
       timeout: 5s
       retries: 5

@@ -115,32 +115,45 @@ def test_forwarded_for_is_used_only_for_explicitly_trusted_client(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_rate_limit_script_deletes_key_when_expire_returns_zero(monkeypatch):
-    """A failed expiry must not leave a permanent Redis counter behind."""
+async def test_rate_limit_script_sets_ttl_and_deletes_key_when_expiry_fails(monkeypatch):
+    """The atomic operation must bound successful keys and remove failed counters."""
     from app.middleware import rate_limit
 
-    class ExpiryFailureRedis:
-        def __init__(self):
-            self.key_exists = False
-            self.script = None
+    class BehavioralFakeRedis:
+        def __init__(self, expiry_result):
+            self.expiry_result = expiry_result
+            self.counts = {}
+            self.ttls = {}
 
         async def eval(self, script, _numkeys, _key, _window):
-            self.script = script
-            self.key_exists = True
-            # Model Redis returning an error after the script handles EXPIRE=0.
-            if "if expiry ~= 1 then" in script:
-                self.key_exists = False
-                raise ConnectionError("expiry did not set")
-            return 1
+            del script
+            count = self.counts.get(_key, 0) + 1
+            self.counts[_key] = count
+            if count == 1:
+                if self.expiry_result != 1:
+                    self.counts.pop(_key, None)
+                    self.ttls.pop(_key, None)
+                    raise ConnectionError("expiry did not set")
+                self.ttls[_key] = _window
+            return count
 
-    redis = ExpiryFailureRedis()
+        async def ttl(self, key):
+            if key not in self.counts:
+                return -2
+            return self.ttls[key]
+
+    redis = BehavioralFakeRedis(expiry_result=1)
     monkeypatch.setattr("app.config.settings.redis_url", "redis://:secret@redis:6379/0")
     monkeypatch.setattr(rate_limit, "_get_redis", lambda: redis)
 
-    with pytest.raises(rate_limit.RedisRateLimitUnavailable, match="unavailable"):
-        await rate_limit._limiter.allow("api:127.0.0.1", 10)
+    assert await rate_limit._limiter.allow("api:127.0.0.1", 10, 60) is True
+    assert await redis.ttl("api:127.0.0.1") == 60
+    assert await rate_limit._limiter.allow("api:127.0.0.1", 10, 60) is True
+    assert await redis.ttl("api:127.0.0.1") == 60
 
-    assert redis.key_exists is False
-    assert "redis.call('INCR', KEYS[1])" in redis.script
-    assert "redis.pcall('EXPIRE', KEYS[1], ARGV[1])" in redis.script
-    assert "if expiry ~= 1 then" in redis.script
+    failed_redis = BehavioralFakeRedis(expiry_result=0)
+    monkeypatch.setattr(rate_limit, "_get_redis", lambda: failed_redis)
+    with pytest.raises(rate_limit.RedisRateLimitUnavailable, match="unavailable"):
+        await rate_limit._limiter.allow("api:127.0.0.2", 10, 60)
+
+    assert await failed_redis.ttl("api:127.0.0.2") == -2

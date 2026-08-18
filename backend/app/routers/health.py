@@ -25,6 +25,10 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["health"])
 REDIS_PROBE_TIMEOUT_SECONDS = 1.0
+REDIS_UNAVAILABLE_ERROR = {
+    "code": "redis_unavailable",
+    "message": "Redis is unavailable",
+}
 
 
 def _is_production() -> bool:
@@ -133,7 +137,7 @@ def _llm_reachable() -> dict[str, Any]:
         return {"reachable": False, "error": str(exc)}
 
 
-def _check_redis() -> tuple[bool, str | None]:
+def _check_redis() -> tuple[bool, dict[str, str] | None]:
     """Ping configured Redis with bounded socket timeouts and never raise."""
     redis_url = _configured_redis_url()
     if not redis_url:
@@ -151,8 +155,8 @@ def _check_redis() -> tuple[bool, str | None]:
         client.ping()
         return True, None
     except Exception as exc:
-        logger.warning("Redis readiness check failed: %s", exc)
-        return False, str(exc)[:200] or "Redis unavailable"
+        logger.warning("Redis readiness check failed: %s", exc, exc_info=True)
+        return False, dict(REDIS_UNAVAILABLE_ERROR)
     finally:
         if client is not None:
             try:

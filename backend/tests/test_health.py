@@ -1,4 +1,5 @@
 """Tests for liveness (/api/livez) and readiness (/api/readyz) probes."""
+import sys
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -60,7 +61,15 @@ def test_readyz_503_when_configured_redis_unavailable(client, monkeypatch):
 
     monkeypatch.setattr(health.settings, "redis_url", "redis://:secret@redis:6379/0")
     with (
-        patch.object(health, "_check_redis", return_value=(False, "connection refused"), create=True),
+        patch.object(
+            health,
+            "_check_redis",
+            return_value=(
+                False,
+                {"code": "redis_unavailable", "message": "Redis is unavailable"},
+            ),
+            create=True,
+        ),
         patch.object(health, "_llm_reachable", return_value={"reachable": None}),
     ):
         response = client.get("/api/readyz")
@@ -68,7 +77,31 @@ def test_readyz_503_when_configured_redis_unavailable(client, monkeypatch):
     assert response.status_code == 503
     body = response.json()
     assert "redis" in body["failed"]
-    assert body["checks"]["redis"] == {"ok": False, "detail": "connection refused"}
+    assert body["checks"]["redis"] == {
+        "ok": False,
+        "detail": {"code": "redis_unavailable", "message": "Redis is unavailable"},
+    }
+
+
+def test_redis_probe_redacts_exception_from_public_detail_and_logs_it(monkeypatch, caplog):
+    from app.routers import health
+
+    raw_error = "AUTH failed for password=redis-secret#raw"
+    client = MagicMock()
+    client.ping.side_effect = RuntimeError(raw_error)
+    fake_redis_module = SimpleNamespace(
+        Redis=SimpleNamespace(from_url=MagicMock(return_value=client))
+    )
+    monkeypatch.setattr(health, "_configured_redis_url", lambda: "redis://redis:6379/0")
+
+    with patch.dict(sys.modules, {"redis": fake_redis_module}):
+        with caplog.at_level("WARNING", logger="app.routers.health"):
+            ok, detail = health._check_redis()
+
+    assert ok is False
+    assert detail == {"code": "redis_unavailable", "message": "Redis is unavailable"}
+    assert raw_error not in str(detail)
+    assert raw_error in caplog.text
 
 
 def test_readyz_reports_development_redis_fallback(client, monkeypatch):

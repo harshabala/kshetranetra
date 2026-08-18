@@ -81,6 +81,7 @@ class WargameMaster:
         session: GameSession,
         scenario_context: str = "",
         hidden_objective: dict | None = None,
+        commit: bool = True,
     ) -> Scene:
         """Open a new game session with turn 1."""
         scenario_config, pack = resolve_scenario_config(db, scenario_config)
@@ -180,7 +181,9 @@ class WargameMaster:
         if scene.outcome:
             session.outcome = scene.outcome
             session.final_score = resolved_state.get("cumulative_score")
-        db.commit()
+        db.flush()
+        if commit:
+            db.commit()
         db.refresh(turn)
         append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
         return scene
@@ -194,6 +197,7 @@ class WargameMaster:
         freetext: str | None = None,
         nuclear_release_confirmed: bool = False,
         on_progress: Callable[[str], None] | None = None,
+        commit: bool = True,
     ) -> Scene:
         """Resolve the player's decision and emit the next turn."""
         prior_turn = (
@@ -371,7 +375,9 @@ class WargameMaster:
         if scene.outcome:
             session.outcome = scene.outcome
             session.final_score = new_resolved_state.cumulative_score
-        db.commit()
+        db.flush()
+        if commit:
+            db.commit()
         db.refresh(turn)
         append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
         return scene

@@ -248,6 +248,7 @@ def start_wargame(
             session=session,
             scenario_context=scenario_context,
             hidden_objective=hidden_objective,
+            commit=False,
         )
     except ValueError as exc:
         db.rollback()
@@ -259,17 +260,22 @@ def start_wargame(
             raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "3600"}) from exc
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
+    try:
+        _dispatch_background_job(
+            enqueue_scene_images,
+            session.id,
+            scene,
+            current_user.id,
+            background_tasks=background_tasks,
+        )
+    except HTTPException:
+        db.rollback()
+        raise
+
     consume(db, current_user.id, UsageKind.LLM_TURN)
     db.commit()
     db.refresh(session)
     record_wargame_turn("start")
-    _dispatch_background_job(
-        enqueue_scene_images,
-        session.id,
-        scene,
-        current_user.id,
-        background_tasks=background_tasks,
-    )
     return WargameStartResponse(
         session_id=session.id,
         session=GameSessionResponse.model_validate(session),
@@ -292,6 +298,7 @@ def decide_wargame(
             session=session,
             body=body,
             current_user=current_user,
+            commit=False,
         )
     except DecideFlowError as exc:
         if exc.status_code == 429:
@@ -308,13 +315,20 @@ def decide_wargame(
             ) from exc
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
-    _dispatch_background_job(
-        enqueue_scene_images,
-        session.id,
-        scene,
-        current_user.id,
-        background_tasks=background_tasks,
-    )
+    try:
+        _dispatch_background_job(
+            enqueue_scene_images,
+            session.id,
+            scene,
+            current_user.id,
+            background_tasks=background_tasks,
+        )
+    except HTTPException:
+        db.rollback()
+        raise
+
+    db.commit()
+    record_wargame_turn("decide")
     return scene
 
 
@@ -351,11 +365,26 @@ def decide_wargame_stream(
                 body=body,
                 current_user=current_user,
                 on_progress=on_progress,
+                commit=False,
             )
+            _dispatch_background_job(
+                enqueue_scene_images,
+                session.id,
+                scene,
+                current_user.id,
+                background_tasks=background_tasks,
+            )
+            worker_db.commit()
+            record_wargame_turn("decide")
             progress_queue.put(("complete", scene))
+        except HTTPException as exc:
+            worker_db.rollback()
+            progress_queue.put(("queue_error", exc.detail))
         except DecideFlowError as exc:
+            worker_db.rollback()
             progress_queue.put(("error", exc))
         except Exception as exc:
+            worker_db.rollback()
             progress_queue.put(("error", DecideFlowError(502, str(exc))))
         finally:
             worker_db.close()
@@ -372,21 +401,13 @@ def decide_wargame_stream(
                         yield sse_event("phase", phase_payload(str(payload)))
                     elif kind == "complete":
                         scene = payload
-                        try:
-                            _dispatch_background_job(
-                                enqueue_scene_images,
-                                session.id,
-                                scene,
-                                current_user.id,
-                                background_tasks=background_tasks,
-                            )
-                        except HTTPException as exc:
-                            yield sse_event("error", {"detail": exc.detail})
-                            return
                         yield sse_event(
                             "complete",
                             {"scene": scene.model_dump(mode="json")},
                         )
+                        return
+                    elif kind == "queue_error":
+                        yield sse_event("error", {"detail": str(payload)})
                         return
                     elif kind == "error":
                         err = payload

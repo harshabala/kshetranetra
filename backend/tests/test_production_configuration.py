@@ -1,5 +1,7 @@
 """Production-only configuration safety checks."""
 
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -47,3 +49,28 @@ def test_production_accepts_authenticated_redis_and_https_cors():
     settings = production_settings()
 
     assert settings.redis_url == "redis://:redis-password@redis:6379/0"
+
+
+def test_production_url_encodes_reserved_redis_password_characters():
+    settings = production_settings(
+        redis_url="",
+        redis_password="hash#question?/percent%@colon:",
+        redis_host="redis",
+        redis_port=6379,
+        redis_db=0,
+    )
+
+    assert (
+        settings.redis_url
+        == "redis://:hash%23question%3F%2Fpercent%25%40colon%3A@redis:6379/0"
+    )
+
+
+def test_production_compose_passes_redis_credentials_as_config_parts():
+    compose = (Path(__file__).resolve().parents[2] / "docker-compose.prod.yml").read_text()
+
+    assert "REDIS_URL: redis://" not in compose
+    assert compose.count("REDIS_HOST: redis") == 2
+    assert compose.count("REDIS_PORT: 6379") == 2
+    assert compose.count("REDIS_DB: 0") == 2
+    assert compose.count("REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}") >= 3
