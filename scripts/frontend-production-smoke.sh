@@ -7,6 +7,9 @@ IMAGE="${FRONTEND_PRODUCTION_IMAGE:-kshetranetra-frontend:ci-production}"
 API_URL="${NEXT_PUBLIC_API_URL:-http://localhost:8000}"
 WS_URL="${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}"
 BACKEND_URL="${BACKEND_URL:-$API_URL}"
+BACKEND_CHECK_URL="${FRONTEND_PRODUCTION_BACKEND_URL:-}"
+BACKEND_CHECK_URL="${BACKEND_CHECK_URL%/}"
+API_PATH="${FRONTEND_PRODUCTION_API_PATH:-/api/readyz}"
 container_id=""
 
 cleanup() {
@@ -46,6 +49,20 @@ port=""
 for attempt in $(seq 1 30); do
   port="$(docker port "$container_id" 3000/tcp 2>/dev/null | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | head -n 1)"
   if [[ -n "$port" ]] && curl --fail --silent --show-error "http://127.0.0.1:$port/" >/dev/null; then
+    frontend_url="http://127.0.0.1:$port"
+    if [[ -n "$BACKEND_CHECK_URL" ]]; then
+      echo "==> verify frontend API rewrite"
+      if ! curl --fail --silent --show-error "$BACKEND_CHECK_URL$API_PATH" >/dev/null; then
+        echo "configured backend did not serve $API_PATH" >&2
+        docker logs "$container_id" >&2 || true
+        exit 1
+      fi
+      if ! curl --fail --silent --show-error "$frontend_url$API_PATH" >/dev/null; then
+        echo "frontend API rewrite did not serve $API_PATH" >&2
+        docker logs "$container_id" >&2 || true
+        exit 1
+      fi
+    fi
     echo "frontend production smoke passed (user=$runtime_user, port=$port, attempt=$attempt)"
     exit 0
   fi
