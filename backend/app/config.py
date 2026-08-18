@@ -176,6 +176,11 @@ class Settings(BaseSettings):
 settings = Settings()
 
 
+def get_redis_url() -> str:
+    """Return the single configured Redis URL used by all Redis consumers."""
+    return (settings.redis_url or "").strip()
+
+
 def get_cors_origins() -> list[str]:
     return get_cors_origins_from_value(settings.cors_origins)
 

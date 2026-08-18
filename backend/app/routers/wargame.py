@@ -15,7 +15,6 @@ from app.models.user import User
 from app.schemas.wargame import (
     GameSessionResponse,
     GameStateSnapshot,
-    GameTurnRecord,
     Scene,
     WargameBranchRequest,
     WargameBranchResponse,
@@ -46,7 +45,11 @@ from app.services.wargame_serializers import (
     session_to_summary,
     turn_to_record,
 )
-from app.services.job_queue import enqueue_scene_images, enqueue_session_recap
+from app.services.job_queue import (
+    JobQueueUnavailable,
+    enqueue_scene_images,
+    enqueue_session_recap,
+)
 from app.services.image_gen import (
     get_turn_image_status,
     resolve_image_path,
@@ -106,6 +109,17 @@ def _load_session_scenes(db: Session, session: GameSession) -> list[Scene]:
         .all()
     )
     return [Scene.model_validate(turn.scene) for turn in turns]
+
+
+def _dispatch_background_job(dispatcher, *args, **kwargs):
+    try:
+        return dispatcher(*args, **kwargs)
+    except JobQueueUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Background job queue unavailable; job was not scheduled",
+            headers={"Retry-After": "5"},
+        ) from exc
 
 
 @router.post("/start", response_model=WargameStartResponse)
@@ -237,7 +251,8 @@ def start_wargame(
     db.commit()
     db.refresh(session)
     record_wargame_turn("start")
-    enqueue_scene_images(
+    _dispatch_background_job(
+        enqueue_scene_images,
         session.id,
         scene,
         current_user.id,
@@ -281,7 +296,8 @@ def decide_wargame(
             ) from exc
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
-    enqueue_scene_images(
+    _dispatch_background_job(
+        enqueue_scene_images,
         session.id,
         scene,
         current_user.id,
@@ -343,12 +359,17 @@ def decide_wargame_stream(
                         yield sse_event("phase", phase_payload(str(payload)))
                     elif kind == "complete":
                         scene = payload
-                        enqueue_scene_images(
-                            session.id,
-                            scene,
-                            current_user.id,
-                            background_tasks=background_tasks,
-                        )
+                        try:
+                            _dispatch_background_job(
+                                enqueue_scene_images,
+                                session.id,
+                                scene,
+                                current_user.id,
+                                background_tasks=background_tasks,
+                            )
+                        except HTTPException as exc:
+                            yield sse_event("error", {"detail": exc.detail})
+                            return
                         yield sse_event(
                             "complete",
                             {"scene": scene.model_dump(mode="json")},
@@ -573,7 +594,12 @@ def request_wargame_recap(
         )
 
     if status.get("status") == "queued":
-        enqueue_session_recap(session_id, scenes, background_tasks=background_tasks)
+        _dispatch_background_job(
+            enqueue_session_recap,
+            session_id,
+            scenes,
+            background_tasks=background_tasks,
+        )
 
     return WargameRecapRequestResponse(
         session_id=session_id,

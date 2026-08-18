@@ -54,17 +54,17 @@ def _minimal_scene_dict() -> dict:
 
 
 def test_is_queue_enabled_false_without_redis(monkeypatch):
-    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.setattr("app.config.settings.redis_url", "")
     assert is_queue_enabled() is False
 
 
 def test_is_queue_enabled_true_with_redis(monkeypatch):
-    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
     assert is_queue_enabled() is True
 
 
 def test_enqueue_job_uses_background_tasks_when_no_redis(monkeypatch):
-    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.setattr("app.config.settings.redis_url", "")
     tasks = BackgroundTasks()
     sentinel = object()
 
@@ -76,7 +76,7 @@ def test_enqueue_job_uses_background_tasks_when_no_redis(monkeypatch):
 
 
 def test_enqueue_job_uses_rq_when_redis_configured(monkeypatch):
-    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
     mock_job = MagicMock()
     mock_job.id = "abc123"
     mock_queue = MagicMock()
@@ -91,7 +91,7 @@ def test_enqueue_job_uses_rq_when_redis_configured(monkeypatch):
 
 def test_configured_queue_initialization_failure_is_observable(monkeypatch):
     """Configured Redis must not silently switch an expensive job to local work."""
-    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
     tasks = BackgroundTasks()
 
     with patch("app.services.job_queue._get_queue", return_value=None), patch.object(
@@ -105,7 +105,7 @@ def test_configured_queue_initialization_failure_is_observable(monkeypatch):
 
 def test_configured_queue_enqueue_failure_is_observable(monkeypatch):
     """An RQ enqueue outage must not run the job in the API process."""
-    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
     mock_queue = MagicMock()
     mock_queue.enqueue.side_effect = ConnectionError("redis unavailable")
     tasks = BackgroundTasks()
@@ -120,7 +120,7 @@ def test_configured_queue_enqueue_failure_is_observable(monkeypatch):
 
 
 def test_enqueue_scene_images_dispatches_via_helper(monkeypatch):
-    monkeypatch.delenv("REDIS_URL", raising=False)
+    monkeypatch.setattr("app.config.settings.redis_url", "")
     tasks = BackgroundTasks()
     scene = Scene.model_validate(_minimal_scene_dict())
     session_id = uuid4()
@@ -148,3 +148,19 @@ def test_wargame_router_imports_job_queue_helpers():
 
     assert hasattr(wargame_router, "enqueue_scene_images")
     assert hasattr(wargame_router, "enqueue_session_recap")
+
+
+def test_redis_consumers_share_the_settings_value(monkeypatch):
+    """Queue, limiter, and readiness must use the same settings-backed URL."""
+    from app.config import settings
+    from app.middleware import rate_limit
+    from app.routers import health
+    from app.services import job_queue
+
+    redis_url = "redis://:from-settings@redis:6379/0"
+    monkeypatch.setattr(settings, "redis_url", redis_url)
+    monkeypatch.delenv("REDIS_URL", raising=False)
+
+    assert job_queue._redis_url() == redis_url
+    assert rate_limit._redis_url() == redis_url
+    assert health._configured_redis_url() == redis_url

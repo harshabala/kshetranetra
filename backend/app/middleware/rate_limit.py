@@ -13,6 +13,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from app.config import get_redis_url
+
 logger = logging.getLogger(__name__)
 
 # path prefix -> max requests per window
@@ -40,7 +42,7 @@ class RedisRateLimitUnavailable(RuntimeError):
 
 
 def _redis_url() -> str:
-    return os.getenv("REDIS_URL", "").strip()
+    return get_redis_url()
 
 
 def _get_redis() -> aioredis.Redis | None:
@@ -110,7 +112,14 @@ class RateLimiter:
     async def _allow_with_redis(redis, key: str, limit: int, window_sec: int) -> bool:
         count = await redis.incr(key)
         if count == 1:
-            await redis.expire(key, window_sec)
+            try:
+                await redis.expire(key, window_sec)
+            except Exception:
+                try:
+                    await redis.delete(key)
+                except Exception:
+                    logger.exception("Failed to remove rate-limit key after expiry failure")
+                raise
         return count <= limit
 
 
@@ -134,7 +143,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         
         if forwarded:
             trusted_proxies = os.getenv("TRUSTED_PROXIES", "")
-            if not trusted_proxies or client_host in [p.strip() for p in trusted_proxies.split(",")]:
+            if client_host in {p.strip() for p in trusted_proxies.split(",") if p.strip()}:
                 return forwarded.split(",")[0].strip()
         
         return client_host
@@ -160,7 +169,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                         headers={"Retry-After": "60"},
                     )
 
-            if path.startswith("/api/") and not path.startswith("/api/health"):
+            if (
+                path.startswith("/api/")
+                and not path.startswith("/api/health")
+                and path not in {"/api/livez", "/api/readyz"}
+            ):
                 if not await _limiter.allow(f"api:{key_base}", self.api_limit):
                     return JSONResponse(
                         status_code=429,

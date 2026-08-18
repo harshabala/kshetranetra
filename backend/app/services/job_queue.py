@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
 from typing import Any, Callable
 from uuid import UUID
 
 from fastapi import BackgroundTasks
 
+from app.config import get_redis_url
 from app.schemas.wargame import Scene
 
 logger = logging.getLogger(__name__)
@@ -43,7 +43,7 @@ def _redact_redis_url(url: str) -> str:
 
 
 def _redis_url() -> str:
-    return os.getenv("REDIS_URL", "").strip()
+    return get_redis_url()
 
 
 def is_queue_enabled() -> bool:

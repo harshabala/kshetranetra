@@ -26,7 +26,27 @@ def test_production_backend_uses_prod_dockerfile_and_worker_uses_same_image():
     assert "image: kshetranetra-backend:prod" in backend
     assert "image: kshetranetra-backend:prod" in worker
     assert re.search(r"command:\s*\[\"rq\",\s*\"worker\"", worker)
-    assert "REDIS_URL:" in worker
+    assert "REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379/0" in worker
+    for required in (
+        "DB_HOST: db",
+        "DB_PORT: 5432",
+        "DB_USER:",
+        "DB_PASSWORD:",
+        "DB_NAME:",
+        "JWT_SECRET:",
+        "CORS_ORIGINS:",
+        "ENVIRONMENT: production",
+    ):
+        assert required in worker
+
+
+def test_production_worker_restarts_and_has_a_healthcheck():
+    compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
+    worker = _service_block(compose, "worker")
+
+    assert "restart: unless-stopped" in worker
+    assert "healthcheck:" in worker
+    assert "$$REDIS_URL" in worker
 
 
 def test_production_dockerfile_installs_rq_runtime_dependencies():

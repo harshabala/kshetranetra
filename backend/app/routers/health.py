@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.config import settings
+from app.config import get_redis_url, settings
 from app.database import get_db
 
 logger = logging.getLogger(__name__)
@@ -35,7 +35,7 @@ def _is_production() -> bool:
 
 
 def _configured_redis_url() -> str:
-    return (os.getenv("REDIS_URL") or settings.redis_url or "").strip()
+    return get_redis_url()
 
 
 # ---------------------------------------------------------------------------
