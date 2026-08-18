@@ -22,22 +22,102 @@ require_fixed() {
   grep -Fq -- "$needle" "$file" || fail "$message"
 }
 
+require_regex() {
+  local file="$1"
+  local pattern="$2"
+  local message="$3"
+
+  grep -Eq -- "$pattern" "$file" || fail "$message"
+}
+
+require_order() {
+  local file="$1"
+  local first_pattern="$2"
+  local second_pattern="$3"
+  local message="$4"
+  local first_line
+  local second_line
+
+  first_line="$(grep -Enm1 -- "$first_pattern" "$file" | cut -d: -f1 || true)"
+  second_line="$(grep -Enm1 -- "$second_pattern" "$file" | cut -d: -f1 || true)"
+  [[ -n "$first_line" && -n "$second_line" && "$first_line" -lt "$second_line" ]] || fail "$message"
+}
+
+require_ci_job_contains() {
+  local job="$1"
+  local pattern="$2"
+  local message="$3"
+
+  awk -v job="$job" -v pattern="$pattern" '
+    $0 == "  " job ":" { in_job = 1; next }
+    in_job && $0 ~ /^  [A-Za-z0-9_-]+:/ { in_job = 0 }
+    in_job && $0 ~ pattern { found = 1 }
+    END { exit !found }
+  ' "$CI_FILE" || fail "$message"
+}
+
+require_ci_job_order() {
+  local job="$1"
+  local first_pattern="$2"
+  local second_pattern="$3"
+  local message="$4"
+
+  awk -v job="$job" -v first_pattern="$first_pattern" -v second_pattern="$second_pattern" '
+    $0 == "  " job ":" { in_job = 1; next }
+    in_job && $0 ~ /^  [A-Za-z0-9_-]+:/ { in_job = 0 }
+    in_job && !saw_first && $0 ~ first_pattern { saw_first = 1; next }
+    in_job && saw_first && $0 ~ second_pattern { found = 1 }
+    END { exit !(saw_first && found) }
+  ' "$CI_FILE" || fail "$message"
+}
+
 [[ ! -e "$DUPLICATE_FILE" ]] || fail "ignored duplicate artifact still exists: $DUPLICATE_FILE"
 bash "$ROOT/scripts/check-duplicate-files.sh" || fail "duplicate-file check failed"
 
-require_fixed "$BACKEND_DOCKERFILE" 'COPY pyproject.toml uv.lock ./' \
+require_ci_job_contains backend 'run:[[:space:]]*(bash[[:space:]]+)?scripts/tests/test-duplicate-and-locked-installs[.]sh' \
+  "normal backend CI job must invoke the focused duplicate and lock validation"
+require_ci_job_order gm_eval 'uv lock --check' 'uv sync --frozen --extra dev' \
+  "gm_eval must check uv.lock before the frozen sync"
+
+require_regex "$BACKEND_DOCKERFILE" \
+  '^COPY[[:space:]]+pyproject[.]toml[[:space:]]+uv[.]lock[[:space:]]+[.]/[[:space:]]*$' \
   "backend Dockerfile must copy the committed uv.lock"
-require_fixed "$BACKEND_DOCKERFILE" 'RUN uv sync --frozen --extra dev' \
+require_regex "$BACKEND_DOCKERFILE" \
+  '^RUN[[:space:]]+uv[[:space:]]+sync[[:space:]]+--frozen[[:space:]]+--no-install-project[[:space:]]+--extra[[:space:]]+dev[[:space:]]*$' \
+  "backend Dockerfile must install locked dependencies before copying source"
+require_regex "$BACKEND_DOCKERFILE" \
+  '^RUN[[:space:]]+uv[[:space:]]+sync[[:space:]]+--frozen[[:space:]]+--extra[[:space:]]+dev[[:space:]]*$' \
   "backend Dockerfile must install the dev extra with frozen uv sync"
 require_fixed "$BACKEND_DOCKERFILE" 'ENV PATH="/app/.venv/bin:$PATH"' \
   "backend Dockerfile must expose the uv-managed environment at runtime"
+require_order "$BACKEND_DOCKERFILE" \
+  '^RUN[[:space:]]+uv sync[[:space:]]+--frozen[[:space:]]+--no-install-project[[:space:]]+--extra[[:space:]]+dev[[:space:]]*$' \
+  '^COPY[[:space:]]+\.[[:space:]]+\.[[:space:]]*$' \
+  "backend dependency sync must precede the full source copy"
+require_order "$BACKEND_DOCKERFILE" \
+  '^COPY[[:space:]]+\.[[:space:]]+\.[[:space:]]*$' \
+  '^RUN[[:space:]]+uv sync[[:space:]]+--frozen[[:space:]]+--extra[[:space:]]+dev[[:space:]]*$' \
+  "backend source copy must precede the final project sync"
 
-require_fixed "$PROD_DOCKERFILE" 'COPY backend/pyproject.toml backend/uv.lock ./' \
+require_regex "$PROD_DOCKERFILE" \
+  '^COPY[[:space:]]+backend/pyproject[.]toml[[:space:]]+backend/uv[.]lock[[:space:]]+[.]/[[:space:]]*$' \
   "production Dockerfile must copy the committed uv.lock"
-require_fixed "$PROD_DOCKERFILE" 'RUN uv sync --frozen --extra prod' \
+require_regex "$PROD_DOCKERFILE" \
+  '^RUN[[:space:]]+uv[[:space:]]+sync[[:space:]]+--frozen[[:space:]]+--no-install-project[[:space:]]+--extra[[:space:]]+prod[[:space:]]*$' \
+  "production Dockerfile must install locked dependencies before copying source"
+require_regex "$PROD_DOCKERFILE" \
+  '^RUN[[:space:]]+uv[[:space:]]+sync[[:space:]]+--frozen[[:space:]]+--extra[[:space:]]+prod[[:space:]]*$' \
   "production Dockerfile must install the prod extra with frozen uv sync"
 require_fixed "$PROD_DOCKERFILE" 'ENV PATH="/app/.venv/bin:$PATH"' \
   "production Dockerfile must expose the uv-managed environment at runtime"
+require_order "$PROD_DOCKERFILE" \
+  '^RUN[[:space:]]+uv sync[[:space:]]+--frozen[[:space:]]+--no-install-project[[:space:]]+--extra[[:space:]]+prod[[:space:]]*$' \
+  '^COPY[[:space:]]+backend/[[:space:]]+\.[[:space:]]*$' \
+  "production dependency sync must precede the full source copy"
+require_order "$PROD_DOCKERFILE" \
+  '^COPY[[:space:]]+backend/[[:space:]]+\.[[:space:]]*$' \
+  '^RUN[[:space:]]+uv sync[[:space:]]+--frozen[[:space:]]+--extra[[:space:]]+prod[[:space:]]*$' \
+  "production source copy must precede the final project sync"
 
 require_fixed "$FRONTEND_DOCKERFILE" 'RUN npm ci' \
   "frontend Dockerfile must preserve npm ci"

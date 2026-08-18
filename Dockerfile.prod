@@ -9,6 +9,7 @@ RUN groupadd -r appuser --gid 1000 \
 RUN pip install --no-cache-dir uv
 
 COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --frozen --no-install-project --extra prod
 
 COPY backend/ .
 RUN uv sync --frozen --extra prod
