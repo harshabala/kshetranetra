@@ -278,6 +278,10 @@ def start_wargame(
     try:
         consume(db, current_user.id, UsageKind.LLM_TURN)
         db.commit()
+    except UsageLimitExceeded as exc:
+        db.rollback()
+        cancel_job(dispatch_mode)
+        raise_usage_limit_http(exc)
     except Exception:
         db.rollback()
         cancel_job(dispatch_mode)

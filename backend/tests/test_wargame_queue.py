@@ -8,7 +8,7 @@ from app.models.game_session import GameSession, GameTurn
 from app.models.user_daily_usage import UserDailyUsage
 from app.schemas.wargame import Scene
 from app.services.job_queue import JobQueueUnavailable
-from app.services.usage_limits import UsageKind, consume
+from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 from tests.test_wargame import (
     MOCK_SCENE_TURN_1,
     SCENARIO_CONFIG,
@@ -97,6 +97,41 @@ def test_start_persists_session_and_usage_when_scene_images_are_scheduled(
     assert usage.llm_turns == 1
 
 
+def test_start_usage_race_returns_429_and_rolls_back(client_db, db, auth_user):
+    scenario = _create_ready_scenario(db, auth_user["user_id"])
+    scene = Scene.model_validate(MOCK_SCENE_TURN_1)
+    limit_error = UsageLimitExceeded(
+        kind=UsageKind.LLM_TURN,
+        limit=1,
+        current=1,
+        message="Daily llm turn limit reached (1 per day). Try again tomorrow.",
+    )
+
+    with (
+        patch("app.routers.wargame.WargameMaster") as master_cls,
+        patch("app.routers.wargame.enqueue_scene_images", return_value="rq:scene-1"),
+        patch("app.routers.wargame.consume", side_effect=limit_error),
+        patch("app.routers.wargame.cancel_job") as cancel,
+    ):
+        master_cls.return_value.start_game.return_value = scene
+        response = client_db.post(
+            "/api/wargame/start",
+            json={"scenario_id": str(scenario.id), "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+
+    assert response.status_code == 429
+    assert response.json()["detail"] == limit_error.message
+    cancel.assert_called_once_with("rq:scene-1")
+    assert db.query(GameSession).filter(GameSession.user_id == auth_user["user_id"]).count() == 0
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one_or_none()
+    )
+    assert usage is None or usage.llm_turns == 0
+
+
 def test_start_commit_failure_cancels_precommit_job_and_rolls_back(
     client_db, db, auth_user, monkeypatch
 ):
@@ -160,6 +195,51 @@ def test_decide_queue_failure_rolls_back_turn_and_usage(client_db, db, auth_user
         .one_or_none()
     )
     assert usage is None or usage.llm_turns == 0
+
+
+def test_decide_usage_race_returns_429_and_rolls_back(client_db, db, auth_user):
+    from app.services import wargame_decide_flow
+
+    session = _seed_session(db, auth_user["user_id"])
+    session_id = session.id
+    scene = Scene.model_validate(_mock_scene_turn_2())
+    limit_error = UsageLimitExceeded(
+        kind=UsageKind.LLM_TURN,
+        limit=1,
+        current=1,
+        message="Daily llm turn limit reached (1 per day). Try again tomorrow.",
+    )
+
+    def resolve_with_uncommitted_turn(_master, session_db, *, session, **_kwargs):
+        session.current_turn = scene.turn
+        session_db.add(
+            GameTurn(
+                session_id=session.id,
+                turn_number=scene.turn,
+                scene=scene.model_dump(mode="json"),
+                resolved_state={"player_side": session.player_side},
+            )
+        )
+        return scene
+
+    with (
+        patch.object(wargame_decide_flow.WargameMaster, "resolve_turn", resolve_with_uncommitted_turn),
+        patch.object(wargame_decide_flow, "consume", side_effect=limit_error),
+    ):
+        response = client_db.post(
+            f"/api/wargame/{session_id}/decide",
+            json={"choice_id": "c1", "acting_turn": 1},
+            headers=auth_user["headers"],
+        )
+
+    assert response.status_code == 429
+    assert response.json()["detail"] == limit_error.message
+    assert (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session_id, GameTurn.turn_number == 2)
+        .count()
+        == 0
+    )
 
 
 def test_recap_returns_503_when_video_job_is_not_scheduled(client_db, db, auth_user):

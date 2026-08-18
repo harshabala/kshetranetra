@@ -13,14 +13,13 @@ import tempfile
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
 import fcntl
 import httpx
-import fcntl
 
 from app.config import settings
 from app.database import SessionLocal
@@ -45,6 +44,7 @@ logger = logging.getLogger(__name__)
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
 USER_RECAP_LOG = GENERATED_ROOT / "_recap_user_log.json"  # legacy; caps use user_daily_usage
+RECAP_STALE_AFTER_SECONDS = 15 * 60
 
 VideoStatus = Literal[
     "idle",
@@ -454,6 +454,12 @@ def _save_recap_status(session_id: UUID, data: dict) -> None:
         raise
 
 
+def _save_recap_progress(session_id: UUID, data: dict) -> None:
+    """Persist progress and renew the lease used for stale-state recovery."""
+    data["heartbeat_at"] = datetime.now(timezone.utc).isoformat()
+    _save_recap_status(session_id, data)
+
+
 @contextmanager
 def _recap_state_lock(session_id: UUID):
     """Serialize recap state transitions across API processes on shared media."""
@@ -582,6 +588,70 @@ def _existing_recap_should_dispatch(session_id: UUID) -> bool:
         return True
 
 
+def _recap_is_stale(status: dict) -> bool:
+    """Return whether a non-terminal worker state has lost its progress lease."""
+    timestamp = status.get("heartbeat_at") or status.get("started_at")
+    if not timestamp:
+        return True
+    try:
+        started = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
+        if started.tzinfo is None:
+            started = started.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return True
+    return datetime.now(timezone.utc) - started > timedelta(seconds=RECAP_STALE_AFTER_SECONDS)
+
+
+def _claim_stale_recap_dispatch(session_id: UUID) -> bool:
+    """Reclaim only when no active deterministic RQ job can finish the recap."""
+    from app.services.job_queue import (
+        REUSABLE_RQ_STATUSES,
+        claim_recap_dispatch,
+        get_recap_job_status,
+        is_queue_enabled,
+        release_recap_dispatch,
+    )
+
+    if not is_queue_enabled():
+        return True
+    job_status = get_recap_job_status(session_id)
+    if job_status in REUSABLE_RQ_STATUSES:
+        return False
+    # A missing/failed/cancelled deterministic job is safe to reclaim. The
+    # Redis claim is released before acquiring a new lease so a crashed API
+    # handoff cannot block recovery until the old lease expires.
+    release_recap_dispatch(session_id)
+    return claim_recap_dispatch(session_id)
+
+
+def _requeue_stale_recap(session_id: UUID, current: dict) -> dict:
+    try:
+        should_dispatch = _claim_stale_recap_dispatch(session_id)
+    except Exception:
+        # Keep the state queued so the router can expose queue failure as 503
+        # and mark this handoff retryable rather than leaving it stale.
+        logger.warning("Unable to reclaim stale recap dispatch", exc_info=True)
+        should_dispatch = True
+    if not should_dispatch:
+        return {**current, "_should_dispatch": False}
+
+    status = dict(current)
+    now = datetime.now(timezone.utc).isoformat()
+    status.update(
+        {
+            "status": "queued",
+            "requested_at": now,
+            "attempt": int(status.get("attempt", 1)) + 1,
+            "recovered_at": now,
+        }
+    )
+    status.pop("started_at", None)
+    status.pop("heartbeat_at", None)
+    status.pop("error", None)
+    _save_recap_status(session_id, status)
+    return {**status, "_should_dispatch": True}
+
+
 def _queue_session_recap(
     session_id: UUID,
     *,
@@ -603,7 +673,12 @@ def _queue_session_recap(
         return status
 
     current = get_recap_status(session_id)
-    if current.get("status") in {"queued", "generating_clips", "stitching", "ready"}:
+    if current.get("status") in {"generating_clips", "stitching"}:
+        if _recap_is_stale(current):
+            return _requeue_stale_recap(session_id, current)
+        return {**current, "_should_dispatch": False}
+
+    if current.get("status") in {"queued", "ready"}:
         existing = dict(current)
         if current.get("status") == "queued":
             from app.services.job_queue import is_queue_enabled
@@ -646,6 +721,7 @@ def _queue_session_recap(
         "estimated_seconds": estimate.estimated_seconds,
         "provider": estimate.provider,
         "requested_at": datetime.now(timezone.utc).isoformat(),
+        "attempt": 1,
         "user_id": str(user_id),
         "title": title,
     }
@@ -726,7 +802,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             "started_at": datetime.now(timezone.utc).isoformat(),
         }
     )
-    _save_recap_status(session_id, status)
+    _save_recap_progress(session_id, status)
 
     clips_dir = session_dir(session_id) / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
@@ -739,7 +815,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             if dest.exists():
                 clip_paths.append(dest)
                 status["clips_ready"] = len(clip_paths)
-                _save_recap_status(session_id, status)
+                _save_recap_progress(session_id, status)
                 continue
 
             prompt = expand_video_prompt(scene)
@@ -748,7 +824,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             maybe_upload_generated_file(dest, content_type="video/mp4")
             clip_paths.append(dest)
             status["clips_ready"] = len(clip_paths)
-            _save_recap_status(session_id, status)
+            _save_recap_progress(session_id, status)
             logger.info(
                 "Generated recap clip session=%s turn=%s path=%s",
                 session_id,
@@ -757,7 +833,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             )
 
         status["status"] = "stitching"
-        _save_recap_status(session_id, status)
+        _save_recap_progress(session_id, status)
         recap_path = recap_output_path(session_id)
         _stitch_clips(clip_paths, recap_path)
         maybe_upload_generated_file(recap_path, content_type="video/mp4")

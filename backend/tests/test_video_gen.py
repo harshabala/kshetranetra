@@ -1,6 +1,7 @@
 import uuid
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -209,6 +210,83 @@ def test_recap_claim_recovers_after_api_crash_before_enqueue(monkeypatch, isolat
     # Simulate a process dying after the state write but before enqueue. The
     # distributed claim lease eventually expires; a retry must claim again.
     claims.clear()
+    retry = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+
+    assert retry["status"] == "queued"
+    assert retry["_should_dispatch"] is True
+
+
+@pytest.mark.parametrize("phase", ["generating_clips", "stitching"])
+def test_stale_recap_worker_phase_is_reclaimed(monkeypatch, isolated_video_root, phase):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    old = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    _save_recap_status(
+        session_id,
+        {
+            "status": phase,
+            "clip_count": 2,
+            "clips_ready": 1,
+            "attempt": 1,
+            "started_at": old,
+            "heartbeat_at": old,
+        },
+    )
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: None)
+    monkeypatch.setattr(job_queue, "release_recap_dispatch", MagicMock())
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _candidate: True)
+
+    result = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+
+    assert result["status"] == "queued"
+    assert result["_should_dispatch"] is True
+    assert result["attempt"] == 2
+    assert result["clips_ready"] == 1
+    assert get_recap_status(session_id)["status"] == "queued"
+
+
+def test_stale_recap_reuses_active_rq_job(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    old = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    _save_recap_status(
+        session_id,
+        {"status": "stitching", "started_at": old, "heartbeat_at": old},
+    )
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: "started")
+    claim = MagicMock(return_value=True)
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
+
+    result = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+
+    assert result["status"] == "stitching"
+    assert result["_should_dispatch"] is False
+    claim.assert_not_called()
+
+
+def test_failed_recap_worker_can_be_retried(monkeypatch, isolated_video_root):
+    session_id = uuid.uuid4()
+
+    class FailingProvider:
+        def generate_clip(self, _prompt):
+            raise RuntimeError("provider failed")
+
+    monkeypatch.setattr("app.services.video_gen.create_video_adapter", lambda: FailingProvider())
+    generate_session_recap(session_id, [_scene_turn(1)])
+    assert get_recap_status(session_id)["status"] == "failed"
+
+    from app.services import job_queue
+
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: False)
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _candidate: True)
+
     retry = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
 
     assert retry["status"] == "queued"

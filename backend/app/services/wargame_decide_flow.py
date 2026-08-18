@@ -119,7 +119,11 @@ def execute_decide(
             raise DecideFlowError(503, str(exc)) from exc
         raise DecideFlowError(502, str(exc)) from exc
 
-    consume(db, current_user.id, UsageKind.LLM_TURN)
+    try:
+        consume(db, current_user.id, UsageKind.LLM_TURN)
+    except UsageLimitExceeded as exc:
+        db.rollback()
+        raise DecideFlowError(429, exc.message) from exc
     if commit:
         db.commit()
         record_wargame_turn("decide")
