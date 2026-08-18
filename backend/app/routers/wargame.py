@@ -652,14 +652,29 @@ def request_wargame_recap(
         )
 
     if status.get("_should_dispatch") is True:
+        dispatch_mode = None
         try:
-            _dispatch_background_job(
+            consume(db, current_user.id, UsageKind.VIDEO_GEN)
+            dispatch_mode = _dispatch_background_job(
                 enqueue_session_recap,
                 session_id,
                 scenes,
                 background_tasks=background_tasks,
             )
+            db.commit()
+        except UsageLimitExceeded as exc:
+            db.rollback()
+            cancel_job(dispatch_mode)
+            mark_recap_dispatch_failed(session_id)
+            raise_usage_limit_http(exc)
         except HTTPException:
+            db.rollback()
+            cancel_job(dispatch_mode)
+            mark_recap_dispatch_failed(session_id)
+            raise
+        except Exception:
+            db.rollback()
+            cancel_job(dispatch_mode)
             mark_recap_dispatch_failed(session_id)
             raise
 

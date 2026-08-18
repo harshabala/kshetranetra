@@ -566,27 +566,23 @@ def _existing_recap_should_dispatch(session_id: UUID) -> bool:
         RQ_ACTIVE_STATUSES,
         claim_recap_dispatch,
         get_recap_job_status,
-        is_queue_enabled,
         recap_dispatch_claimed,
         recap_result_is_valid,
-        release_recap_dispatch,
     )
 
     try:
         claimed = recap_dispatch_claimed(session_id)
+        # The live distributed/local claim belongs to the caller that is
+        # completing the state-to-enqueue handoff. Do not delete and recreate
+        # it while that caller may still be enqueueing the deterministic job.
+        # Redis/local claim expiry or worker release makes recovery retryable.
+        if claimed:
+            return False
         status = get_recap_job_status(session_id)
         if status in RQ_ACTIVE_STATUSES:
             return False
         if status == "finished" and recap_result_is_valid(session_id):
             return False
-        if claimed:
-            # In no-Redis mode this process-local claim represents the
-            # BackgroundTasks handoff. Keep it while the worker is active;
-            # a crashed process loses the claim and the queued state becomes
-            # immediately retryable in the next process.
-            if not is_queue_enabled():
-                return False
-            release_recap_dispatch(session_id)
         return claim_recap_dispatch(session_id)
     except Exception:
         # Let the router's dispatch boundary surface Redis failure as HTTP 503.
@@ -699,17 +695,6 @@ def _queue_session_recap(
     db=None,
 ) -> dict:
     """Mark a recap job as queued (caller schedules background work)."""
-    allowed, reason = can_request_recap(user_id, db=db)
-    if not allowed:
-        status = {
-            "status": "rate_limited",
-            "error": reason,
-            "retry_after": seconds_until_utc_midnight(),
-            "requested_at": datetime.now(timezone.utc).isoformat(),
-        }
-        _save_recap_status(session_id, status)
-        return status
-
     current = get_recap_status(session_id)
     if current.get("status") in {"generating_clips", "stitching"}:
         if _active_recap_needs_recovery(session_id) or _recap_is_stale(current):
@@ -888,8 +873,6 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
         )
         _save_recap_status(session_id, status)
         user_ref = status.get("user_id")
-        if user_ref:
-            _record_user_recap_usage(UUID(user_ref))
         record_videos_generated(
             session_id,
             clip_count=len(clip_paths),

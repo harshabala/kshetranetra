@@ -42,11 +42,20 @@ def test_consume_increments_counters(db, auth_user):
     assert row.video_gens == 1
 
 
-def test_concurrent_consumers_cannot_oversubscribe_daily_cap(db, auth_user, monkeypatch, tmp_path):
+@pytest.mark.parametrize(
+    ("kind", "setting_name", "counter_name"),
+    [
+        (UsageKind.LLM_TURN, "daily_llm_turns_per_user", "llm_turns"),
+        (UsageKind.VIDEO_GEN, "video_max_per_user_per_day", "video_gens"),
+    ],
+)
+def test_concurrent_consumers_cannot_oversubscribe_daily_cap(
+    db, auth_user, monkeypatch, tmp_path, kind, setting_name, counter_name
+):
     """Concurrent transactions may consume the final unit only once."""
     from app.models.user import User
 
-    monkeypatch.setattr("app.config.settings.daily_llm_turns_per_user", 1)
+    monkeypatch.setattr(f"app.config.settings.{setting_name}", 1)
     sqlite_engine = create_engine(
         f"sqlite:///{tmp_path / 'usage-concurrency.db'}",
         connect_args={"check_same_thread": False, "timeout": 5},
@@ -74,7 +83,7 @@ def test_concurrent_consumers_cannot_oversubscribe_daily_cap(db, auth_user, monk
         session = Session()
         try:
             barrier.wait()
-            consume(session, user_id, UsageKind.LLM_TURN)
+            consume(session, user_id, kind)
             session.commit()
             return "consumed"
         except UsageLimitExceeded:
@@ -89,7 +98,7 @@ def test_concurrent_consumers_cannot_oversubscribe_daily_cap(db, auth_user, monk
 
         assert sorted(outcomes) == ["consumed", "limited"]
         verify = Session()
-        assert verify.query(UserDailyUsage).one().llm_turns == 1
+        assert getattr(verify.query(UserDailyUsage).one(), counter_name) == 1
         verify.close()
     finally:
         sqlite_engine.dispose()

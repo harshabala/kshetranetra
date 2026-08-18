@@ -285,6 +285,95 @@ def test_recap_returns_503_when_video_job_is_not_scheduled(client_db, db, auth_u
 
     assert response.status_code == 503
     assert response.json()["detail"] == "Background job queue unavailable; job was not scheduled"
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one_or_none()
+    )
+    assert usage is None or usage.video_gens == 0
+
+
+def _create_complete_recap_session(db, user_id):
+    scenario = _create_ready_scenario(db, user_id)
+    session = GameSession(
+        user_id=user_id,
+        scenario_id=scenario.id,
+        player_side="IND",
+        status="complete",
+        current_turn=1,
+        title="Test recap",
+    )
+    db.add(session)
+    db.flush()
+    db.add(
+        GameTurn(
+            session_id=session.id,
+            turn_number=1,
+            scene=copy.deepcopy(MOCK_SCENE_TURN_1),
+            resolved_state={
+                "scenario_config": SCENARIO_CONFIG,
+                "world_state": {},
+                "player_side": "IND",
+            },
+        )
+    )
+    db.flush()
+    return session
+
+
+def test_recap_quota_is_atomic_at_dispatch_and_deduped_requests_do_not_charge(
+    client_db, db, auth_user, monkeypatch
+):
+    monkeypatch.setattr("app.config.settings.video_max_per_user_per_day", 1)
+    session = _create_complete_recap_session(db, auth_user["user_id"])
+    db.commit()
+
+    with patch("app.routers.wargame.enqueue_session_recap", return_value="background_tasks"):
+        first = client_db.post(
+            f"/api/wargame/{session.id}/recap",
+            headers=auth_user["headers"],
+        )
+        duplicate = client_db.post(
+            f"/api/wargame/{session.id}/recap",
+            headers=auth_user["headers"],
+        )
+
+    assert first.status_code == 200
+    assert duplicate.status_code == 200
+    usage = (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == auth_user["user_id"])
+        .one()
+    )
+    assert usage.video_gens == 1
+
+
+def test_recap_quota_limit_returns_429_at_dispatch_boundary(client_db, db, auth_user, monkeypatch):
+    monkeypatch.setattr("app.config.settings.video_max_per_user_per_day", 1)
+    first_session = _create_complete_recap_session(db, auth_user["user_id"])
+    second_session = _create_complete_recap_session(db, auth_user["user_id"])
+    db.commit()
+
+    with patch("app.routers.wargame.enqueue_session_recap", return_value="background_tasks"):
+        first = client_db.post(
+            f"/api/wargame/{first_session.id}/recap",
+            headers=auth_user["headers"],
+        )
+        usage_after_first = (
+            db.query(UserDailyUsage)
+            .filter(UserDailyUsage.user_id == auth_user["user_id"])
+            .one()
+        )
+        video_gens_after_first = usage_after_first.video_gens
+        limited = client_db.post(
+            f"/api/wargame/{second_session.id}/recap",
+            headers=auth_user["headers"],
+        )
+
+    assert first.status_code == 200
+    assert limited.status_code == 429
+    assert "limit" in limited.json()["detail"].lower()
+    assert video_gens_after_first == 1
 
 
 def test_decide_stream_queue_failure_is_http_visible_before_sse_starts(

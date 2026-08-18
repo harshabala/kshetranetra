@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
+from app.models.user_daily_usage import UserDailyUsage
 from app.schemas.wargame import Scene
 from tests.conftest import ensure_user
 from app.services.video_gen import (
@@ -104,8 +105,9 @@ def test_recap_status_write_replaces_file_atomically(isolated_video_root):
     assert not list(recap_status_path(session_id).parent.glob(".recap_status.*.tmp"))
 
 
-def test_queue_session_recap_rate_limits(monkeypatch, isolated_video_root, db):
-    monkeypatch.setattr("app.config.settings.video_max_per_user_per_day", 1)
+def test_queue_session_recap_leaves_quota_to_request_dispatch_boundary(
+    monkeypatch, isolated_video_root, db
+):
     session_a = uuid.uuid4()
     session_b = uuid.uuid4()
     user_id = ensure_user(db)
@@ -116,7 +118,13 @@ def test_queue_session_recap_rate_limits(monkeypatch, isolated_video_root, db):
     generate_session_recap(session_a, scenes)
 
     second = queue_session_recap(session_b, user_id=user_id, scenes=scenes, db=db)
-    assert second["status"] == "rate_limited"
+    assert second["status"] == "queued"
+    assert (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == user_id)
+        .one_or_none()
+        is None
+    )
 
 
 def test_concurrent_recap_requests_claim_one_dispatch(monkeypatch, isolated_video_root):
@@ -140,8 +148,9 @@ def test_concurrent_recap_requests_claim_one_dispatch(monkeypatch, isolated_vide
 
     monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
     monkeypatch.setattr(job_queue, "recap_dispatch_claimed", lambda candidate: candidate in claims)
-    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: "queued")
-    monkeypatch.setattr(job_queue, "release_recap_dispatch", lambda _candidate: claims.discard(_candidate))
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: None)
+    release = MagicMock(side_effect=lambda candidate: claims.discard(candidate))
+    monkeypatch.setattr(job_queue, "release_recap_dispatch", release)
 
     def request():
         return queue_session_recap(
@@ -154,6 +163,7 @@ def test_concurrent_recap_requests_claim_one_dispatch(monkeypatch, isolated_vide
         results = list(executor.map(lambda _index: request(), range(2)))
 
     assert sum(result.get("_should_dispatch") is True for result in results) == 1
+    release.assert_not_called()
 
 
 def test_no_redis_queued_recap_reclaims_after_enqueue_crash(monkeypatch, isolated_video_root):
