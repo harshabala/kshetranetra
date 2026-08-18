@@ -1,4 +1,5 @@
 """Tests for liveness (/api/livez) and readiness (/api/readyz) probes."""
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from sqlalchemy.exc import OperationalError
@@ -51,6 +52,59 @@ def test_readyz_llm_never_causes_503(client):
     with patch("app.routers.health._llm_reachable", return_value={"reachable": False, "error": "no key"}):
         response = client.get("/api/readyz")
     assert response.status_code == 200
+
+
+def test_readyz_503_when_configured_redis_unavailable(client, monkeypatch):
+    """Configured Redis is mandatory for readiness, even when the DB is healthy."""
+    from app.routers import health
+
+    monkeypatch.setattr(health.settings, "redis_url", "redis://:secret@redis:6379/0")
+    with (
+        patch.object(health, "_check_redis", return_value=(False, "connection refused"), create=True),
+        patch.object(health, "_llm_reachable", return_value={"reachable": None}),
+    ):
+        response = client.get("/api/readyz")
+
+    assert response.status_code == 503
+    body = response.json()
+    assert "redis" in body["failed"]
+    assert body["checks"]["redis"] == {"ok": False, "detail": "connection refused"}
+
+
+def test_readyz_reports_development_redis_fallback(client, monkeypatch):
+    """No Redis URL keeps the documented in-memory development fallback available."""
+    from app.routers import health
+
+    monkeypatch.setattr(health.settings, "redis_url", "")
+    with patch.object(health, "_llm_reachable", return_value={"reachable": None}):
+        body = client.get("/api/readyz").json()
+
+    assert body["status"] == "ready"
+    assert body["checks"]["redis"] == {
+        "ok": True,
+        "configured": False,
+        "detail": "not configured; using in-memory fallback",
+    }
+
+
+def test_readyz_503_when_production_redis_is_missing(client, monkeypatch):
+    """Production readiness fails closed when the mandatory Redis URL is absent."""
+    from app.routers import health
+
+    monkeypatch.setattr(health.settings, "environment", "production")
+    monkeypatch.setattr(health.settings, "redis_url", "")
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    with patch.object(health, "_llm_reachable", return_value={"reachable": None}):
+        response = client.get("/api/readyz")
+
+    assert response.status_code == 503
+    body = response.json()
+    assert body["checks"]["redis"] == {
+        "ok": False,
+        "configured": False,
+        "detail": "REDIS_URL is required in production",
+    }
+    assert "redis" in body["failed"]
 
 
 # ---------------------------------------------------------------------------
@@ -109,6 +163,48 @@ def test_readyz_503_when_migrations_behind(client):
     assert response.status_code == 503
     body = response.json()
     assert "migrations" in body["failed"]
+
+
+def test_migration_check_fails_closed_on_exception_in_production(monkeypatch):
+    """A production migration probe error must not produce a false-ready result."""
+    from app.routers import health
+
+    monkeypatch.delenv("TESTING", raising=False)
+    monkeypatch.setattr(health.settings, "environment", "production")
+    with (
+        patch.object(health.os.path, "exists", return_value=True),
+        patch("alembic.script.ScriptDirectory.from_config", side_effect=RuntimeError("boom")),
+    ):
+        ok, detail = health._check_migrations(MagicMock())
+
+    assert ok is False
+    assert detail == "migration check failed"
+
+
+def test_llm_readiness_does_not_run_composer_generation(monkeypatch):
+    """Readiness must not trigger an unbounded Composer generation request."""
+    from app.routers import health
+    from app.routers import settings as settings_router
+    from app.services import llm_health, llm_runtime_config
+
+    cfg = SimpleNamespace(
+        provider="composer",
+        model="composer-model",
+        api_key_primary="",
+        base_url=None,
+    )
+    monkeypatch.setattr(llm_runtime_config, "get_resolved_config", lambda: cfg)
+    monkeypatch.setattr(llm_health, "get_cached_generation_status", lambda: (None, None))
+
+    def fail_if_called(*_args, **_kwargs):
+        raise AssertionError("readiness attempted an LLM generation probe")
+
+    monkeypatch.setattr(settings_router, "check_provider_reachable", fail_if_called)
+
+    result = health._llm_reachable()
+
+    assert result["provider"] == "composer"
+    assert result["reachable"] is None
 
 
 # ---------------------------------------------------------------------------

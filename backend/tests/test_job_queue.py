@@ -89,6 +89,36 @@ def test_enqueue_job_uses_rq_when_redis_configured(monkeypatch):
     mock_queue.enqueue.assert_called_once()
 
 
+def test_configured_queue_initialization_failure_is_observable(monkeypatch):
+    """Configured Redis must not silently switch an expensive job to local work."""
+    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
+    tasks = BackgroundTasks()
+
+    with patch("app.services.job_queue._get_queue", return_value=None), patch.object(
+        tasks, "add_task"
+    ) as add_task:
+        with pytest.raises(RuntimeError, match="RQ queue unavailable"):
+            enqueue_job(lambda: None, background_tasks=tasks)
+
+    add_task.assert_not_called()
+
+
+def test_configured_queue_enqueue_failure_is_observable(monkeypatch):
+    """An RQ enqueue outage must not run the job in the API process."""
+    monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
+    mock_queue = MagicMock()
+    mock_queue.enqueue.side_effect = ConnectionError("redis unavailable")
+    tasks = BackgroundTasks()
+
+    with patch("app.services.job_queue._get_queue", return_value=mock_queue), patch.object(
+        tasks, "add_task"
+    ) as add_task:
+        with pytest.raises(RuntimeError, match="RQ enqueue failed"):
+            enqueue_job(lambda: None, background_tasks=tasks)
+
+    add_task.assert_not_called()
+
+
 def test_enqueue_scene_images_dispatches_via_helper(monkeypatch):
     monkeypatch.delenv("REDIS_URL", raising=False)
     tasks = BackgroundTasks()

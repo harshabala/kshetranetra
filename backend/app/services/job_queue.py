@@ -20,6 +20,12 @@ from app.schemas.wargame import Scene
 logger = logging.getLogger(__name__)
 
 _queue = None
+_queue_url: str | None = None
+REDIS_SOCKET_TIMEOUT_SECONDS = 1.0
+
+
+class JobQueueUnavailable(RuntimeError):
+    """Raised when a configured RQ queue cannot accept a background job."""
 
 
 def _redact_redis_url(url: str) -> str:
@@ -46,24 +52,40 @@ def is_queue_enabled() -> bool:
 
 
 def _get_queue():
-    global _queue
+    global _queue, _queue_url
     redis_url = _redis_url()
-    if _queue is not None:
+    if _queue is not None and _queue_url == redis_url:
         return _queue
+    _queue = None
+    _queue_url = None
     if not redis_url:
         return None
     try:
         from redis import Redis
         from rq import Queue
 
-        _queue = Queue("kshetranetra", connection=Redis.from_url(redis_url))
+        connection = Redis.from_url(
+            redis_url,
+            socket_connect_timeout=REDIS_SOCKET_TIMEOUT_SECONDS,
+            socket_timeout=REDIS_SOCKET_TIMEOUT_SECONDS,
+        )
+        _queue = Queue("kshetranetra", connection=connection)
+        _queue_url = redis_url
         return _queue
     except Exception:
         logger.exception(
             "Failed to initialize RQ queue (REDIS_URL=%s)",
             _redact_redis_url(redis_url),
         )
-        return None
+        raise JobQueueUnavailable(
+            "RQ queue unavailable; job was not scheduled"
+        ) from None
+
+
+def _reset_queue() -> None:
+    global _queue, _queue_url
+    _queue = None
+    _queue_url = None
 
 
 def enqueue_job(
@@ -74,11 +96,18 @@ def enqueue_job(
     **kwargs: Any,
 ) -> str:
     """Dispatch a background job. Returns dispatch mode for observability."""
-    queue = _get_queue()
-    if queue is not None:
-        job = queue.enqueue(func, *args, **kwargs, job_timeout=job_timeout)
-        logger.info("Enqueued RQ job id=%s func=%s", job.id, func.__name__)
-        return f"rq:{job.id}"
+    if _redis_url():
+        queue = _get_queue()
+        if queue is None:
+            raise JobQueueUnavailable("RQ queue unavailable; job was not scheduled")
+        try:
+            job = queue.enqueue(func, *args, **kwargs, job_timeout=job_timeout)
+            logger.info("Enqueued RQ job id=%s func=%s", job.id, func.__name__)
+            return f"rq:{job.id}"
+        except Exception as exc:
+            _reset_queue()
+            logger.exception("Failed to enqueue RQ job func=%s", func.__name__)
+            raise JobQueueUnavailable("RQ enqueue failed; job was not scheduled") from exc
 
     if background_tasks is not None:
         background_tasks.add_task(func, *args, **kwargs)

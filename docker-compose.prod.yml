@@ -28,7 +28,10 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    image: kshetranetra-backend:prod
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
     ports:
       - "8000:8000"
     environment:
@@ -60,6 +63,34 @@ services:
       timeout: 5s
       retries: 8
       start_period: 30s
+
+  worker:
+    image: kshetranetra-backend:prod
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-kshetranetra}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-llama3.1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
+      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
+      RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    command: ["rq", "worker", "kshetranetra"]
 
   frontend:
     build:

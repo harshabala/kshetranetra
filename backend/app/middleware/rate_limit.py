@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
 import time
 from collections import defaultdict
@@ -10,6 +12,8 @@ from threading import Lock
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
+
+logger = logging.getLogger(__name__)
 
 # path prefix -> max requests per window
 AUTH_PATHS = (
@@ -27,16 +31,30 @@ try:
 except ImportError:
     aioredis = None  # type: ignore[assignment,misc]
 
-REDIS_URL = os.getenv("REDIS_URL")
 _redis_client: aioredis.Redis | None = None
+REDIS_OPERATION_TIMEOUT_SECONDS = 1.0
+
+
+class RedisRateLimitUnavailable(RuntimeError):
+    """Raised when configured Redis cannot serve a rate-limit operation."""
+
+
+def _redis_url() -> str:
+    return os.getenv("REDIS_URL", "").strip()
 
 
 def _get_redis() -> aioredis.Redis | None:
     global _redis_client
-    if aioredis is None or not REDIS_URL:
+    redis_url = _redis_url()
+    if aioredis is None or not redis_url:
         return None
     if _redis_client is None:
-        _redis_client = aioredis.from_url(REDIS_URL, decode_responses=True)
+        _redis_client = aioredis.from_url(
+            redis_url,
+            decode_responses=True,
+            socket_connect_timeout=REDIS_OPERATION_TIMEOUT_SECONDS,
+            socket_timeout=REDIS_OPERATION_TIMEOUT_SECONDS,
+        )
     return _redis_client
 
 
@@ -65,13 +83,40 @@ class RateLimiter:
     """Unified limiter: Redis when REDIS_URL is set, else in-memory (single process)."""
 
     async def allow(self, key: str, limit: int, window_sec: int = DEFAULT_WINDOW_SEC) -> bool:
-        redis = _get_redis()
-        if redis is not None:
-            count = await redis.incr(key)
-            if count == 1:
-                await redis.expire(key, window_sec)
-            return count <= limit
-        return _memory_limiter.allow(key, limit, window_sec)
+        if not _redis_url():
+            return _memory_limiter.allow(key, limit, window_sec)
+
+        try:
+            redis = _get_redis()
+            if redis is None:
+                raise RedisRateLimitUnavailable("Redis client is not available")
+            return await asyncio.wait_for(
+                self._allow_with_redis(redis, key, limit, window_sec),
+                timeout=REDIS_OPERATION_TIMEOUT_SECONDS,
+            )
+        except RedisRateLimitUnavailable as exc:
+            logger.warning("Redis rate limiter unavailable: %s", exc)
+            raise
+        except asyncio.TimeoutError as exc:
+            _reset_redis()
+            logger.warning("Redis rate limiter timed out")
+            raise RedisRateLimitUnavailable("Redis rate limiter timed out") from exc
+        except Exception as exc:
+            _reset_redis()
+            logger.warning("Redis rate limiter unavailable: %s", exc)
+            raise RedisRateLimitUnavailable("Redis rate limiter is unavailable") from exc
+
+    @staticmethod
+    async def _allow_with_redis(redis, key: str, limit: int, window_sec: int) -> bool:
+        count = await redis.incr(key)
+        if count == 1:
+            await redis.expire(key, window_sec)
+        return count <= limit
+
+
+def _reset_redis() -> None:
+    global _redis_client
+    _redis_client = None
 
 
 _limiter = RateLimiter()
@@ -98,28 +143,35 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         path = request.url.path
         key_base = self._client_key(request)
 
-        if path in AUTH_PATHS and request.method == "POST":
-            if not await _limiter.allow(f"auth:{key_base}", self.auth_limit):
-                return JSONResponse(
-                    status_code=429,
-                    content={"detail": "Too many authentication attempts. Try again later."},
-                    headers={"Retry-After": "60"},
-                )
+        try:
+            if path in AUTH_PATHS and request.method == "POST":
+                if not await _limiter.allow(f"auth:{key_base}", self.auth_limit):
+                    return JSONResponse(
+                        status_code=429,
+                        content={"detail": "Too many authentication attempts. Try again later."},
+                        headers={"Retry-After": "60"},
+                    )
 
-        if path == CLIENT_LOGS_PATH and request.method == "POST":
-            if not await _limiter.allow(f"client_logs:{key_base}", min(self.api_limit, 60)):
-                return JSONResponse(
-                    status_code=429,
-                    content={"detail": "Rate limit exceeded."},
-                    headers={"Retry-After": "60"},
-                )
+            if path == CLIENT_LOGS_PATH and request.method == "POST":
+                if not await _limiter.allow(f"client_logs:{key_base}", min(self.api_limit, 60)):
+                    return JSONResponse(
+                        status_code=429,
+                        content={"detail": "Rate limit exceeded."},
+                        headers={"Retry-After": "60"},
+                    )
 
-        if path.startswith("/api/") and not path.startswith("/api/health"):
-            if not await _limiter.allow(f"api:{key_base}", self.api_limit):
-                return JSONResponse(
-                    status_code=429,
-                    content={"detail": "Rate limit exceeded."},
-                    headers={"Retry-After": "60"},
-                )
+            if path.startswith("/api/") and not path.startswith("/api/health"):
+                if not await _limiter.allow(f"api:{key_base}", self.api_limit):
+                    return JSONResponse(
+                        status_code=429,
+                        content={"detail": "Rate limit exceeded."},
+                        headers={"Retry-After": "60"},
+                    )
+        except RedisRateLimitUnavailable:
+            return JSONResponse(
+                status_code=503,
+                content={"detail": "Rate limiter unavailable; retry shortly."},
+                headers={"Retry-After": "5"},
+            )
 
         return await call_next(request)

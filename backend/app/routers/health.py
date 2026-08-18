@@ -2,7 +2,7 @@
 
 /api/livez  — is the process up? Always 200, no dependency checks.
 /api/readyz — is this instance ready to serve traffic?
-              Checks DB connectivity and Alembic migration currency.
+              Checks DB connectivity, Redis availability, and Alembic migration currency.
               Returns 503 with failed-check detail when not ready.
               LLM provider status is included for observability only
               and never causes a 503.
@@ -24,6 +24,18 @@ from app.database import get_db
 logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["health"])
+REDIS_PROBE_TIMEOUT_SECONDS = 1.0
+
+
+def _is_production() -> bool:
+    return (
+        settings.environment.lower() == "production"
+        or os.getenv("ENVIRONMENT", "").strip().lower() == "production"
+    )
+
+
+def _configured_redis_url() -> str:
+    return (os.getenv("REDIS_URL") or settings.redis_url or "").strip()
 
 
 # ---------------------------------------------------------------------------
@@ -60,7 +72,11 @@ def _check_migrations(db: Session) -> tuple[bool, str | None]:
         ini_path = os.path.join(os.path.dirname(__file__), "..", "..", "alembic.ini")
         ini_path = os.path.normpath(ini_path)
         if not os.path.exists(ini_path):
-            logger.warning("alembic.ini not found at %s — skipping migration check", ini_path)
+            detail = "alembic.ini not found"
+            if _is_production():
+                logger.error("%s at %s", detail, ini_path)
+                return False, detail
+            logger.warning("%s at %s — skipping migration check", detail, ini_path)
             return True, None  # soft pass
 
         cfg = AlembicConfig(ini_path)
@@ -80,8 +96,9 @@ def _check_migrations(db: Session) -> tuple[bool, str | None]:
             return True, None
         return False, f"DB at {current or 'base'}, head is {heads}"
     except Exception as exc:
-        # Defensive: any failure in the migration check is a soft warning, not a
-        # hard fail, so we don't accidentally 503 healthy instances.
+        if _is_production():
+            logger.error("Migration check failed closed in production: %s", exc)
+            return False, "migration check failed"
         logger.warning("Migration check error (treating as soft-pass): %s", exc)
         return True, None
 
@@ -97,6 +114,13 @@ def _llm_reachable() -> dict[str, Any]:
         from app.routers.settings import check_provider_reachable
 
         cfg = get_resolved_config()
+        if cfg.provider == "composer":
+            # Composer's existing reachability helper performs a generation call.
+            # Use only its cached informational status in readiness instead.
+            from app.services.llm_health import get_cached_generation_status
+
+            reachable, error = get_cached_generation_status()
+            return {"reachable": reachable, "error": error, "provider": cfg.provider}
         ok, err = check_provider_reachable(
             cfg.provider,
             cfg.model,
@@ -107,6 +131,34 @@ def _llm_reachable() -> dict[str, Any]:
     except Exception as exc:
         logger.debug("LLM reachability check failed: %s", exc)
         return {"reachable": False, "error": str(exc)}
+
+
+def _check_redis() -> tuple[bool, str | None]:
+    """Ping configured Redis with bounded socket timeouts and never raise."""
+    redis_url = _configured_redis_url()
+    if not redis_url:
+        return True, None
+
+    client = None
+    try:
+        from redis import Redis
+
+        client = Redis.from_url(
+            redis_url,
+            socket_connect_timeout=REDIS_PROBE_TIMEOUT_SECONDS,
+            socket_timeout=REDIS_PROBE_TIMEOUT_SECONDS,
+        )
+        client.ping()
+        return True, None
+    except Exception as exc:
+        logger.warning("Redis readiness check failed: %s", exc)
+        return False, str(exc)[:200] or "Redis unavailable"
+    finally:
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                logger.debug("Failed to close Redis readiness client", exc_info=True)
 
 
 # ---------------------------------------------------------------------------
@@ -142,7 +194,28 @@ def readyz(db: Session = Depends(get_db)) -> JSONResponse:
     else:
         checks["migrations"] = {"ok": None, "detail": "skipped (DB unavailable)"}
 
-    # --- 3. LLM provider (informational only) ---
+    # --- 3. Redis (mandatory when configured, and always mandatory in production) ---
+    redis_url = _configured_redis_url()
+    if not redis_url and _is_production():
+        checks["redis"] = {
+            "ok": False,
+            "configured": False,
+            "detail": "REDIS_URL is required in production",
+        }
+        failed.append("redis")
+    elif not redis_url:
+        checks["redis"] = {
+            "ok": True,
+            "configured": False,
+            "detail": "not configured; using in-memory fallback",
+        }
+    else:
+        redis_ok, redis_detail = _check_redis()
+        checks["redis"] = {"ok": redis_ok, "detail": redis_detail}
+        if not redis_ok:
+            failed.append("redis")
+
+    # --- 4. LLM provider (informational only) ---
     checks["llm"] = _llm_reachable()
 
     if failed:
