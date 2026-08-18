@@ -566,6 +566,7 @@ def _existing_recap_should_dispatch(session_id: UUID) -> bool:
         RQ_ACTIVE_STATUSES,
         claim_recap_dispatch,
         get_recap_job_status,
+        is_queue_enabled,
         recap_dispatch_claimed,
         recap_result_is_valid,
         release_recap_dispatch,
@@ -579,6 +580,12 @@ def _existing_recap_should_dispatch(session_id: UUID) -> bool:
         if status == "finished" and recap_result_is_valid(session_id):
             return False
         if claimed:
+            # In no-Redis mode this process-local claim represents the
+            # BackgroundTasks handoff. Keep it while the worker is active;
+            # a crashed process loses the claim and the queued state becomes
+            # immediately retryable in the next process.
+            if not is_queue_enabled():
+                return False
             release_recap_dispatch(session_id)
         return claim_recap_dispatch(session_id)
     except Exception:
@@ -602,7 +609,7 @@ def _recap_is_stale(status: dict) -> bool:
 
 
 def _claim_stale_recap_dispatch(session_id: UUID) -> bool:
-    """Reclaim only when no active deterministic RQ job can finish the recap."""
+    """Reclaim only when no active local or deterministic RQ job can finish."""
     from app.services.job_queue import (
         RQ_ACTIVE_STATUSES,
         claim_recap_dispatch,
@@ -613,7 +620,9 @@ def _claim_stale_recap_dispatch(session_id: UUID) -> bool:
     )
 
     if not is_queue_enabled():
-        return True
+        if recap_dispatch_claimed(session_id):
+            return False
+        return claim_recap_dispatch(session_id)
     job_status = get_recap_job_status(session_id)
     if job_status in RQ_ACTIVE_STATUSES:
         return False
@@ -626,7 +635,7 @@ def _claim_stale_recap_dispatch(session_id: UUID) -> bool:
     return claim_recap_dispatch(session_id)
 
 
-def _requeue_stale_recap(session_id: UUID, current: dict) -> dict:
+def _requeue_recap(session_id: UUID, current: dict) -> dict:
     try:
         should_dispatch = _claim_stale_recap_dispatch(session_id)
     except Exception:
@@ -654,6 +663,33 @@ def _requeue_stale_recap(session_id: UUID, current: dict) -> dict:
     return {**status, "_should_dispatch": True}
 
 
+def _active_recap_needs_recovery(session_id: UUID) -> bool:
+    """Check the associated local/RQ job before relying on a stale timestamp."""
+    from app.services.job_queue import (
+        RQ_ACTIVE_STATUSES,
+        get_recap_job_status,
+        is_queue_enabled,
+        recap_dispatch_claimed,
+        recap_result_is_valid,
+    )
+
+    try:
+        if not is_queue_enabled():
+            return not recap_dispatch_claimed(session_id)
+
+        job_status = get_recap_job_status(session_id)
+        if job_status in RQ_ACTIVE_STATUSES:
+            return False
+        if job_status == "finished" and recap_result_is_valid(session_id):
+            return False
+        # Missing, failed, canceled, and finished-without-artifact jobs are
+        # retryable immediately; the lease timestamp is only a last resort.
+        return True
+    except Exception:
+        logger.warning("Unable to inspect active recap job", exc_info=True)
+        return True
+
+
 def _queue_session_recap(
     session_id: UUID,
     *,
@@ -676,20 +712,14 @@ def _queue_session_recap(
 
     current = get_recap_status(session_id)
     if current.get("status") in {"generating_clips", "stitching"}:
-        if _recap_is_stale(current):
-            return _requeue_stale_recap(session_id, current)
+        if _active_recap_needs_recovery(session_id) or _recap_is_stale(current):
+            return _requeue_recap(session_id, current)
         return {**current, "_should_dispatch": False}
 
     if current.get("status") in {"queued", "ready"}:
         existing = dict(current)
         if current.get("status") == "queued":
-            from app.services.job_queue import is_queue_enabled
-
-            existing["_should_dispatch"] = (
-                _existing_recap_should_dispatch(session_id)
-                if is_queue_enabled()
-                else False
-            )
+            existing["_should_dispatch"] = _existing_recap_should_dispatch(session_id)
         else:
             existing["_should_dispatch"] = False
         return existing

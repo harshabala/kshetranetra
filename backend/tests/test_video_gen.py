@@ -156,6 +156,40 @@ def test_concurrent_recap_requests_claim_one_dispatch(monkeypatch, isolated_vide
     assert sum(result.get("_should_dispatch") is True for result in results) == 1
 
 
+def test_no_redis_queued_recap_reclaims_after_enqueue_crash(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr("app.config.settings.redis_url", "")
+
+    first = queue_session_recap(
+        session_id,
+        user_id=uuid.uuid4(),
+        scenes=[_scene_turn(1)],
+    )
+    assert first["_should_dispatch"] is True
+
+    duplicate = queue_session_recap(
+        session_id,
+        user_id=uuid.uuid4(),
+        scenes=[_scene_turn(1)],
+    )
+    assert duplicate["_should_dispatch"] is False
+
+    # The state write completed, but the process died before BackgroundTasks
+    # accepted the job. A new process has no local claim and must retry.
+    job_queue.release_recap_dispatch(session_id)
+    retry = queue_session_recap(
+        session_id,
+        user_id=uuid.uuid4(),
+        scenes=[_scene_turn(1)],
+    )
+
+    assert retry["status"] == "queued"
+    assert retry["_should_dispatch"] is True
+
+
 def test_failed_recap_dispatch_can_be_reclaimed(monkeypatch, isolated_video_root):
     from app.services import job_queue
 
@@ -268,6 +302,48 @@ def test_stale_recap_reuses_active_rq_job(monkeypatch, isolated_video_root):
     assert result["status"] == "stitching"
     assert result["_should_dispatch"] is False
     claim.assert_not_called()
+
+
+@pytest.mark.parametrize("phase", ["generating_clips", "stitching"])
+@pytest.mark.parametrize("job_status", ["failed", "canceled"])
+def test_failed_or_canceled_recap_job_is_retried_immediately(
+    monkeypatch,
+    isolated_video_root,
+    phase,
+    job_status,
+):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    recent = datetime.now(timezone.utc).isoformat()
+    _save_recap_status(
+        session_id,
+        {
+            "status": phase,
+            "clip_count": 2,
+            "clips_ready": 1,
+            "attempt": 1,
+            "started_at": recent,
+            "heartbeat_at": recent,
+        },
+    )
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: job_status)
+    release = MagicMock()
+    monkeypatch.setattr(job_queue, "release_recap_dispatch", release)
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _candidate: True)
+
+    result = queue_session_recap(
+        session_id,
+        user_id=uuid.uuid4(),
+        scenes=[_scene_turn(1)],
+    )
+
+    assert result["status"] == "queued"
+    assert result["_should_dispatch"] is True
+    assert result["attempt"] == 2
+    release.assert_called_once_with(session_id)
 
 
 def test_failed_recap_worker_can_be_retried(monkeypatch, isolated_video_root):

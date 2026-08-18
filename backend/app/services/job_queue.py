@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import threading
 import time
 from typing import Any, Callable
 from uuid import UUID
@@ -37,6 +38,8 @@ RQ_ACTIVE_STATUSES = frozenset(
 REUSABLE_RQ_STATUSES = frozenset(
     {*RQ_ACTIVE_STATUSES, "finished"}
 )
+_local_recap_claims: set[UUID] = set()
+_local_recap_claim_lock = threading.Lock()
 
 
 class JobQueueUnavailable(RuntimeError):
@@ -152,7 +155,11 @@ def _recap_claim_key(session_id: UUID) -> str:
 def claim_recap_dispatch(session_id: UUID) -> bool:
     """Atomically claim the right to transition and dispatch one recap job."""
     if not _redis_url():
-        return True
+        with _local_recap_claim_lock:
+            if session_id in _local_recap_claims:
+                return False
+            _local_recap_claims.add(session_id)
+            return True
     queue = _get_queue()
     if queue is None:
         return True
@@ -168,7 +175,8 @@ def claim_recap_dispatch(session_id: UUID) -> bool:
 
 def recap_dispatch_claimed(session_id: UUID) -> bool:
     if not _redis_url():
-        return False
+        with _local_recap_claim_lock:
+            return session_id in _local_recap_claims
     queue = _get_queue()
     if queue is None:
         return False
@@ -177,6 +185,8 @@ def recap_dispatch_claimed(session_id: UUID) -> bool:
 
 def release_recap_dispatch(session_id: UUID) -> None:
     if not _redis_url():
+        with _local_recap_claim_lock:
+            _local_recap_claims.discard(session_id)
         return
     queue = _get_queue()
     if queue is not None:
