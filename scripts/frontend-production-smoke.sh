@@ -10,6 +10,7 @@ BACKEND_URL="${BACKEND_URL:-$API_URL}"
 BACKEND_CHECK_URL="${FRONTEND_PRODUCTION_BACKEND_URL:-}"
 BACKEND_CHECK_URL="${BACKEND_CHECK_URL%/}"
 API_PATH="${FRONTEND_PRODUCTION_API_PATH:-/api/readyz}"
+EXPECTED_API_BODY="${FRONTEND_PRODUCTION_EXPECTED_API_BODY:-}"
 container_id=""
 
 cleanup() {
@@ -29,14 +30,16 @@ docker build \
   "$ROOT/frontend"
 
 echo "==> start frontend production command"
-container_id="$(docker run --detach --publish 127.0.0.1::3000 "$IMAGE")"
+container_id="$(docker run --detach --add-host "host.docker.internal:host-gateway" --publish 127.0.0.1::3000 "$IMAGE")"
 
 runtime_user="$(docker inspect --format '{{.Config.User}}' "$container_id")"
-if [[ -z "$runtime_user" || "$runtime_user" == "0" || "$runtime_user" == "root" ]]; then
-  echo "frontend production container must run as a non-root user (got: ${runtime_user:-unset})" >&2
-  docker logs "$container_id" >&2 || true
-  exit 1
-fi
+case "$runtime_user" in
+  ''|root|root:*|0|0:*)
+    echo "frontend production container must run as a non-root user (got: ${runtime_user:-unset})" >&2
+    docker logs "$container_id" >&2 || true
+    exit 1
+    ;;
+esac
 
 command="$(docker inspect --format '{{join .Config.Cmd " "}}' "$container_id")"
 if [[ "$command" != "npm run start" ]]; then
@@ -52,13 +55,37 @@ for attempt in $(seq 1 30); do
     frontend_url="http://127.0.0.1:$port"
     if [[ -n "$BACKEND_CHECK_URL" ]]; then
       echo "==> verify frontend API rewrite"
-      if ! curl --fail --silent --show-error "$BACKEND_CHECK_URL$API_PATH" >/dev/null; then
+      if [[ -z "$EXPECTED_API_BODY" ]]; then
+        echo "FRONTEND_PRODUCTION_EXPECTED_API_BODY is required with FRONTEND_PRODUCTION_BACKEND_URL" >&2
+        docker logs "$container_id" >&2 || true
+        exit 1
+      fi
+      if ! backend_response="$(curl --fail --silent --show-error "$BACKEND_CHECK_URL$API_PATH")"; then
         echo "configured backend did not serve $API_PATH" >&2
         docker logs "$container_id" >&2 || true
         exit 1
       fi
-      if ! curl --fail --silent --show-error "$frontend_url$API_PATH" >/dev/null; then
+      if [[ "$backend_response" == "$EXPECTED_API_BODY" ]]; then
+        :
+      else
+        echo "configured backend returned an unexpected body for $API_PATH" >&2
+        docker logs "$container_id" >&2 || true
+        exit 1
+      fi
+      if ! rewrite_response="$(curl --fail --silent --show-error "$frontend_url$API_PATH")"; then
         echo "frontend API rewrite did not serve $API_PATH" >&2
+        docker logs "$container_id" >&2 || true
+        exit 1
+      fi
+      if [[ "$rewrite_response" == "$EXPECTED_API_BODY" ]]; then
+        :
+      else
+        echo "frontend API rewrite returned an unexpected body for $API_PATH" >&2
+        docker logs "$container_id" >&2 || true
+        exit 1
+      fi
+      if [[ "$rewrite_response" != "$backend_response" ]]; then
+        echo "frontend API rewrite body did not match the backend response" >&2
         docker logs "$container_id" >&2 || true
         exit 1
       fi

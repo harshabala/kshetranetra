@@ -7,6 +7,7 @@ DOCKERFILE="$ROOT/frontend/Dockerfile"
 NEXT_CONFIG="$ROOT/frontend/next.config.js"
 COMPOSE_FILE="$ROOT/docker-compose.prod.yml"
 SMOKE_SCRIPT="$ROOT/scripts/frontend-production-smoke.sh"
+CI_FILE="$ROOT/.github/workflows/ci.yml"
 
 fail() {
   echo "frontend production image validation failed: $*" >&2
@@ -42,11 +43,15 @@ require_fixed "$DOCKERFILE" 'ENV NEXT_PUBLIC_WS_URL=' "Dockerfile must persist N
 require_fixed "$DOCKERFILE" 'ENV BACKEND_URL=$BACKEND_URL' "Dockerfile must persist BACKEND_URL for the build"
 require_fixed "$NEXT_CONFIG" 'process.env.BACKEND_URL' "next.config.js must read BACKEND_URL"
 if ! awk '
-  /^  frontend:$/ { in_frontend = 1; next }
-  in_frontend && /^    build:$/ { in_build = 1; next }
+  /^  [A-Za-z0-9_-]+:$/ {
+    if ($1 == "frontend:") { in_frontend = 1; next }
+    if (in_frontend) { exit !(build_url && runtime_url) }
+  }
+  !in_frontend { next }
+  /^    build:$/ { in_build = 1; next }
   in_build && /^      args:$/ { in_args = 1; next }
   in_args && /^        BACKEND_URL: http:\/\/backend:8000$/ { build_url = 1; next }
-  in_frontend && /^    environment:$/ { in_build = 0; in_args = 0; in_environment = 1; next }
+  /^    environment:$/ { in_build = 0; in_args = 0; in_environment = 1; next }
   in_environment && /^      BACKEND_URL: http:\/\/backend:8000$/ { runtime_url = 1; next }
   END { exit !(build_url && runtime_url) }
 ' "$COMPOSE_FILE"; then
@@ -56,8 +61,26 @@ require_fixed "$SMOKE_SCRIPT" 'BACKEND_URL="${BACKEND_URL:-$API_URL}"' "smoke sc
 require_fixed "$SMOKE_SCRIPT" '--build-arg "BACKEND_URL=$BACKEND_URL"' "smoke script must pass BACKEND_URL to the build"
 require_fixed "$SMOKE_SCRIPT" 'API_PATH="${FRONTEND_PRODUCTION_API_PATH:-/api/readyz}"' "smoke script must define an API rewrite path"
 require_fixed "$SMOKE_SCRIPT" 'BACKEND_CHECK_URL="${FRONTEND_PRODUCTION_BACKEND_URL:-}"' "smoke script must support an optional backend check"
-require_fixed "$SMOKE_SCRIPT" 'curl --fail --silent --show-error "$BACKEND_CHECK_URL$API_PATH" >/dev/null' "smoke script must check the backend API path"
-require_fixed "$SMOKE_SCRIPT" 'curl --fail --silent --show-error "$frontend_url$API_PATH" >/dev/null' "smoke script must check the frontend API rewrite"
+require_fixed "$SMOKE_SCRIPT" 'backend_response="$(curl --fail --silent --show-error "$BACKEND_CHECK_URL$API_PATH")"' "smoke script must check the backend API path"
+require_fixed "$SMOKE_SCRIPT" 'rewrite_response="$(curl --fail --silent --show-error "$frontend_url$API_PATH")"' "smoke script must check the frontend API rewrite"
+require_fixed "$SMOKE_SCRIPT" 'EXPECTED_API_BODY="${FRONTEND_PRODUCTION_EXPECTED_API_BODY:-}"' "smoke script must define an expected API body"
+require_fixed "$SMOKE_SCRIPT" 'backend_response' "smoke script must capture the backend API body"
+require_fixed "$SMOKE_SCRIPT" 'rewrite_response' "smoke script must capture the frontend API body"
+require_fixed "$SMOKE_SCRIPT" '[[ "$backend_response" == "$EXPECTED_API_BODY" ]]' "smoke script must verify the backend API body"
+require_fixed "$SMOKE_SCRIPT" '[[ "$rewrite_response" == "$EXPECTED_API_BODY" ]]' "smoke script must verify the rewritten API body"
+require_fixed "$SMOKE_SCRIPT" 'root:*|0|0:*)' "smoke script must reject root:root and 0:0"
+if ! awk '
+  /^  frontend_production:$/ { in_job = 1; next }
+  in_job && /^  [A-Za-z0-9_-]+:$/ { exit !(stub && build_url && check_url && expected_body && cleanup) }
+  in_job && /Start deterministic frontend API stub/ { stub = 1 }
+  in_job && /BACKEND_URL: http:\/\/host\.docker\.internal:8000/ { build_url = 1 }
+  in_job && /FRONTEND_PRODUCTION_BACKEND_URL: http:\/\/127\.0\.0\.1:8000/ { check_url = 1 }
+  in_job && /FRONTEND_PRODUCTION_EXPECTED_API_BODY: kshetranetra-production-api-stub/ { expected_body = 1 }
+  in_job && /Stop deterministic frontend API stub/ { cleanup = 1 }
+  END { exit !(stub && build_url && check_url && expected_body && cleanup) }
+' "$CI_FILE"; then
+  fail "CI must start, exercise, and stop the deterministic frontend API stub"
+fi
 require_fixed "$DOCKERFILE" 'RUN npm run build' "Dockerfile must build the Next.js app"
 require_fixed "$DOCKERFILE" 'CMD ["npm", "run", "start"]' "Dockerfile must start with npm run start"
 require_regex "$DOCKERFILE" '^FROM[[:space:]].+[[:space:]]AS[[:space:]]' "Dockerfile must use multiple named stages"
