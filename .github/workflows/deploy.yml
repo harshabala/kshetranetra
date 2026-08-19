@@ -61,9 +61,32 @@ jobs:
             -H "Authorization: Bearer $FLY_SMOKE_TOKEN" \
             "https://${FLY_APP_NAME}.fly.dev/api/auth/me" \
             | jq --exit-status '(.id != null) and (.email != null)'
-          curl --fail --silent --show-error \
+          smoke_response="$(curl --fail --silent --show-error \
             -X POST \
             -H "Authorization: Bearer $FLY_SMOKE_TOKEN" \
-            "https://${FLY_APP_NAME}.fly.dev/api/wargame/smoke/recap-dispatch" \
-            | jq --exit-status '(.session_id != null) and (.recap.status | IN("queued", "generating_clips", "stitching", "ready"))'
+            "https://${FLY_APP_NAME}.fly.dev/api/wargame/smoke/recap-dispatch")"
+          smoke_session_id="$(jq --raw-output '.session_id // empty' <<<"$smoke_response")"
+          test -n "$smoke_session_id"
+
+          smoke_ready=0
+          for attempt in $(seq 1 30); do
+            recap_status="$(curl --fail --silent --show-error \
+              -H "Authorization: Bearer $FLY_SMOKE_TOKEN" \
+              "https://${FLY_APP_NAME}.fly.dev/api/wargame/${smoke_session_id}/recap/status")"
+            if jq -e '.status == "ready"' >/dev/null <<<"$recap_status"; then
+              smoke_ready=1
+              break
+            fi
+            if jq -e '.status == "failed"' >/dev/null <<<"$recap_status"; then
+              echo "Deterministic recap smoke failed: $recap_status" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          test "$smoke_ready" -eq 1
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $FLY_SMOKE_TOKEN" \
+            "https://${FLY_APP_NAME}.fly.dev/api/wargame/${smoke_session_id}/recap/video" \
+            -o "$RUNNER_TEMP/recap-smoke.mp4"
+          test -s "$RUNNER_TEMP/recap-smoke.mp4"
           trap - ERR

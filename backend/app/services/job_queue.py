@@ -15,6 +15,7 @@ import os
 import secrets
 import threading
 import time
+from datetime import datetime, timezone
 from typing import Any, Callable
 from uuid import UUID
 
@@ -63,6 +64,10 @@ return 0
 
 class JobQueueUnavailable(RuntimeError):
     """Raised when a configured RQ queue cannot accept a background job."""
+
+
+class JobSourceNotPersisted(RuntimeError):
+    """Raised so RQ retries a job whose DB source is not visible yet."""
 
 
 def _redact_redis_url(url: str) -> str:
@@ -519,6 +524,43 @@ def _wait_for_persisted_recap(session_id: UUID, turn_numbers: set[int]) -> bool:
     return False
 
 
+def _record_scene_job_failure(session_id: UUID, scene: Scene, error_code: str) -> None:
+    try:
+        from app.services.image_gen import _set_image_status
+
+        for request in scene.visuals.image_requests:
+            _set_image_status(session_id, scene.turn, request.slot, "failed")
+    except Exception:
+        logger.warning(
+            "Unable to record scene image job failure session=%s error=%s",
+            session_id,
+            error_code,
+            exc_info=True,
+        )
+
+
+def _record_recap_job_failure(session_id: UUID, error_code: str) -> None:
+    try:
+        from app.services.video_gen import _save_recap_status, get_recap_status
+
+        status = get_recap_status(session_id)
+        status.update(
+            {
+                "status": "failed",
+                "error": error_code,
+                "failed_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        _save_recap_status(session_id, status)
+    except Exception:
+        logger.warning(
+            "Unable to record recap job failure session=%s error=%s",
+            session_id,
+            error_code,
+            exc_info=True,
+        )
+
+
 # ---------------------------------------------------------------------------
 # RQ worker entrypoints (JSON-serializable args only)
 # ---------------------------------------------------------------------------
@@ -532,18 +574,24 @@ def rq_generate_scene_images(
     from app.services.image_gen import generate_scene_images
 
     scene = Scene.model_validate(scene_dict)
-    if not _wait_for_persisted_scene(UUID(session_id), scene.turn):
-        logger.warning(
-            "Skipping scene image job without persisted source session=%s turn=%s",
-            session_id,
-            scene.turn,
+    session_uuid = UUID(session_id)
+    try:
+        if not _wait_for_persisted_scene(session_uuid, scene.turn):
+            _record_scene_job_failure(session_uuid, scene, "source_not_persisted")
+            raise JobSourceNotPersisted(
+                f"scene source was not persisted for session={session_id} turn={scene.turn}"
+            )
+        generate_scene_images(
+            session_uuid,
+            scene,
+            UUID(user_id) if user_id else None,
         )
-        return
-    generate_scene_images(
-        UUID(session_id),
-        scene,
-        UUID(user_id) if user_id else None,
-    )
+    except JobSourceNotPersisted:
+        _record_scene_job_failure(session_uuid, scene, "source_not_persisted")
+        raise
+    except Exception:
+        _record_scene_job_failure(session_uuid, scene, "worker_failed")
+        raise
 
 
 def rq_generate_session_recap(
@@ -560,9 +608,17 @@ def rq_generate_session_recap(
             session_uuid,
             {scene.turn for scene in scenes},
         ):
-            logger.warning("Skipping recap job without persisted source session=%s", session_id)
-            return
+            _record_recap_job_failure(session_uuid, "source_not_persisted")
+            raise JobSourceNotPersisted(
+                f"recap source was not persisted for session={session_id}"
+            )
         generate_session_recap(session_uuid, scenes, claim_token)
+    except JobSourceNotPersisted:
+        _record_recap_job_failure(session_uuid, "source_not_persisted")
+        raise
+    except Exception:
+        _record_recap_job_failure(session_uuid, "worker_failed")
+        raise
     finally:
         try:
             release_recap_dispatch(session_uuid, claim_token)

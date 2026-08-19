@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from app.database import SessionLocal
 from app.models.game_session import GameSession, GameTurn
 from tests.test_wargame import (
     MOCK_SCENE_TURN_1,
@@ -8,6 +9,7 @@ from tests.test_wargame import (
     _create_ready_scenario,
     _mock_scene_turn_2,
 )
+from app.services.job_queue import JobQueueUnavailable
 
 
 def _ws_url(session_id: str, auth_user: dict) -> str:
@@ -72,6 +74,37 @@ def test_wargame_ws_decide_returns_turn_ready(db, auth_user, client_db):
                     assert msg["type"] == "resolving"
             assert turn_ready["scene"]["turn"] == 2
             assert turn_ready["scene"]["escalation_level"] == 5
+
+
+def test_wargame_ws_queue_failure_rolls_back_turn_and_usage(db, auth_user, client_db):
+    session = _seed_active_session(db, auth_user["user_id"])
+
+    with (
+        patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter,
+        patch(
+            "app.ws.wargame_ws.enqueue_scene_images",
+            side_effect=JobQueueUnavailable("RQ queue unavailable"),
+        ),
+    ):
+        MockAdapter.return_value.complete.return_value = _mock_scene_turn_2()
+        with client_db.websocket_connect(_ws_url(str(session.id), auth_user)) as ws:
+            ws.send_json({"action": "decide", "choice_id": "c1"})
+            assert ws.receive_json()["type"] == "resolving"
+            error = ws.receive_json()
+
+    assert error["type"] == "error"
+    assert error["error_kind"] == "queue_unavailable"
+    assert "not scheduled" in error["message"]
+    verification_db = SessionLocal()
+    try:
+        assert (
+            verification_db.query(GameTurn)
+            .filter(GameTurn.session_id == session.id, GameTurn.turn_number == 2)
+            .count()
+            == 0
+        )
+    finally:
+        verification_db.close()
 
 
 def test_wargame_ws_requires_auth(client_db, db, auth_user):

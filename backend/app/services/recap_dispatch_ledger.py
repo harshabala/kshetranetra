@@ -36,7 +36,7 @@ def reserve_recap_dispatch(
         .with_for_update()
         .one_or_none()
     )
-    if ledger is not None and ledger.quota_charged and ledger.status in {"reserved", "enqueued"}:
+    if ledger is not None and ledger.quota_charged:
         return ledger
 
     consume(db, user_id, UsageKind.VIDEO_GEN)

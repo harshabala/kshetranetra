@@ -48,6 +48,28 @@ def test_recap_reservation_is_idempotent_across_enqueue_commit_failure(db, auth_
     assert usage.video_gens == 1
 
 
+def test_stale_dispatching_reclaim_preserves_original_quota_charge(db, auth_user):
+    session = _session(db, auth_user["user_id"])
+    reserve_recap_dispatch(db, session.id, auth_user["user_id"])
+    db.commit()
+
+    first_owner = claim_recap_dispatch_lease(db, session.id)
+    db.commit()
+    ledger = db.query(RecapDispatchLedger).filter_by(session_id=session.id).one()
+    ledger.dispatch_lease_until = datetime.now(timezone.utc) - timedelta(seconds=1)
+    db.commit()
+
+    reserve_recap_dispatch(db, session.id, auth_user["user_id"])
+    db.commit()
+    usage = db.query(UserDailyUsage).filter_by(user_id=auth_user["user_id"]).one()
+    reclaimed = db.query(RecapDispatchLedger).filter_by(session_id=session.id).one()
+
+    assert isinstance(first_owner, str)
+    assert usage.video_gens == 1
+    assert reclaimed.quota_charged is True
+    assert reclaimed.usage_date is not None
+
+
 def test_recap_enqueue_failure_releases_quota_and_retry_recharges_once(db, auth_user):
     session = _session(db, auth_user["user_id"])
     reserve_recap_dispatch(db, session.id, auth_user["user_id"])

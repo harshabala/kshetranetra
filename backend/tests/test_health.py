@@ -89,6 +89,29 @@ def test_readyz_llm_failure_is_503_in_production(client, monkeypatch):
     assert body["checks"]["llm"]["error"] == health.LLM_UNAVAILABLE_ERROR
 
 
+def test_readyz_object_storage_failure_is_503_in_production(client, monkeypatch):
+    from app.routers import health
+
+    monkeypatch.setattr(health.settings, "environment", "production")
+    monkeypatch.setattr(health.settings, "redis_url", "redis://:secret@redis:6379/0")
+    monkeypatch.setattr(health.settings, "s3_bucket", "media")
+    with (
+        patch.object(health, "_check_redis", return_value=(True, None)),
+        patch.object(
+            health,
+            "_llm_reachable",
+            return_value={"reachable": True, "error": None, "provider": "ollama"},
+        ),
+        patch.object(health, "check_object_storage_access", return_value=(False, "unavailable")),
+    ):
+        response = client.get("/api/readyz")
+
+    assert response.status_code == 503
+    body = response.json()
+    assert "object_storage" in body["failed"]
+    assert body["checks"]["object_storage"]["error"] == health.OBJECT_STORAGE_UNAVAILABLE_ERROR
+
+
 def test_readyz_503_when_configured_redis_unavailable(client, monkeypatch):
     """Configured Redis is mandatory for readiness, even when the DB is healthy."""
     from app.routers import health

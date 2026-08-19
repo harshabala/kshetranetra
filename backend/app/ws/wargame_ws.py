@@ -8,7 +8,7 @@ from app.database import SessionLocal
 from app.dependencies.ownership import check_game_session_ownership
 from app.models.game_session import GameSession, GameTurn
 from app.services.alert_broadcaster import alert_broadcaster
-from app.services.job_queue import enqueue_scene_images
+from app.services.job_queue import JobQueueUnavailable, cancel_job, enqueue_scene_images
 from app.services.llm_health import format_llm_error_for_user
 from app.services.usage_limits import (
     UsageKind,
@@ -193,13 +193,48 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await websocket.close()
             return
 
-        consume(db, user.id, UsageKind.LLM_TURN)
-        db.commit()
-
         for phase in progress_phases:
             await websocket.send_json({"type": "resolving", "phase": phase})
 
-        enqueue_scene_images(session.id, scene, user.id)
+        dispatch_mode = None
+        try:
+            # Enqueue before committing the turn. Workers wait for the source
+            # row to become visible, while a queue outage leaves no durable
+            # turn or quota charge behind.
+            dispatch_mode = enqueue_scene_images(session.id, scene, user.id)
+            consume(db, user.id, UsageKind.LLM_TURN)
+            db.commit()
+        except UsageLimitExceeded as exc:
+            db.rollback()
+            cancel_job(dispatch_mode)
+            await websocket.send_json(
+                {
+                    "type": "error",
+                    "message": exc.message,
+                    "error_kind": "rate_limited",
+                    "retry_after": exc.retry_after_seconds(),
+                    "recoverable": True,
+                }
+            )
+            await websocket.close(code=4429)
+            return
+        except JobQueueUnavailable:
+            db.rollback()
+            cancel_job(dispatch_mode)
+            await websocket.send_json(
+                {
+                    "type": "error",
+                    "message": "Background job queue unavailable; job was not scheduled",
+                    "error_kind": "queue_unavailable",
+                    "recoverable": True,
+                }
+            )
+            await websocket.close(code=4503)
+            return
+        except Exception:
+            db.rollback()
+            cancel_job(dispatch_mode)
+            raise
 
         await websocket.send_json(
             {

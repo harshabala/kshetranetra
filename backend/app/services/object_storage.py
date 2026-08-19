@@ -6,6 +6,7 @@ import json
 import logging
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import uuid4
 
 from app.config import settings
 
@@ -16,6 +17,7 @@ TELEMETRY_ROOT = Path(__file__).resolve().parents[2] / "data" / "telemetry"
 _OBJECT_PREFIX = "generated"
 _TELEMETRY_PREFIX = "telemetry"
 _UPLOAD_STATE_SUFFIX = ".upload.json"
+_PROBE_PREFIX = "_health/readiness/"
 
 
 class ObjectStorageUnavailable(RuntimeError):
@@ -32,14 +34,12 @@ def validate_object_storage_configuration() -> None:
         raise ObjectStorageUnavailable(
             "Durable object storage is not configured; set S3_BUCKET"
         )
-    try:
-        client = _s3_client()
-        client.head_bucket(Bucket=settings.s3_bucket)
-    except Exception as exc:
-        logger.exception("Configured object storage is unavailable")
+    ok, _error_code = check_object_storage_access()
+    if not ok:
+        logger.error("Configured object storage is unavailable")
         raise ObjectStorageUnavailable(
             "Configured durable object storage is unavailable"
-        ) from exc
+        ) from None
 
 
 def object_key_for_local_path(local_path: Path) -> str | None:
@@ -103,6 +103,43 @@ def _s3_client():
     if settings.s3_endpoint_url:
         kwargs["endpoint_url"] = settings.s3_endpoint_url
     return boto3.client(**kwargs)
+
+
+def check_object_storage_access() -> tuple[bool, str | None]:
+    """Verify bucket write/read/delete permissions with a short-lived probe object."""
+    if not is_object_storage_enabled():
+        return False, "not_configured"
+
+    client = None
+    key = f"{_PROBE_PREFIX}{uuid4().hex}"
+    payload = b"kshetranetra-object-storage-readiness"
+    probe_ok = False
+    delete_ok = True
+    try:
+        client = _s3_client()
+        client.head_bucket(Bucket=settings.s3_bucket)
+        client.put_object(
+            Bucket=settings.s3_bucket,
+            Key=key,
+            Body=payload,
+            ContentType="application/octet-stream",
+        )
+        response = client.get_object(Bucket=settings.s3_bucket, Key=key)
+        if response["Body"].read() != payload:
+            raise ObjectStorageUnavailable("object storage probe returned unexpected data")
+        probe_ok = True
+    except Exception:
+        logger.exception("Durable object storage permission probe failed")
+    finally:
+        if client is not None:
+            try:
+                client.delete_object(Bucket=settings.s3_bucket, Key=key)
+            except Exception:
+                delete_ok = False
+                logger.exception("Unable to delete object storage readiness probe")
+    if probe_ok and delete_ok:
+        return True, None
+    return False, "unavailable"
 
 
 def upload_file(local_path: Path, *, content_type: str) -> bool:

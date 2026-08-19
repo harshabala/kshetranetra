@@ -17,7 +17,10 @@ def test_deploy_workflow_polls_readiness_smokes_and_rolls_back():
     assert "Authorization: Bearer $FLY_SMOKE_TOKEN" in workflow
     assert "/api/auth/me" in workflow
     assert "/api/wargame/smoke/recap-dispatch" in workflow
-    assert "recap.status" in workflow
+    assert "/recap/status" in workflow
+    assert 'status == "ready"' in workflow
+    assert "recap/video" in workflow
+    assert "wargame/start" in workflow or "smoke/recap-dispatch" in workflow
     assert "Validate durable production storage configuration" in workflow
     assert 'S3_SECRET_ACCESS_KEY' in workflow
     assert "jq --exit-status" in workflow

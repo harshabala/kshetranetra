@@ -88,6 +88,9 @@ def test_failed_upload_persists_retryable_state(tmp_path, monkeypatch):
 
 def test_production_object_storage_validation_is_fail_fast():
     client = MagicMock()
+    client.get_object.return_value = {
+        "Body": MagicMock(read=lambda: b"kshetranetra-object-storage-readiness")
+    }
     with patch(
         "app.services.object_storage.settings",
         Settings(
@@ -100,6 +103,9 @@ def test_production_object_storage_validation_is_fail_fast():
         with patch("app.services.object_storage._s3_client", return_value=client):
             object_storage.validate_object_storage_configuration()
     client.head_bucket.assert_called_once_with(Bucket="kn-media")
+    client.put_object.assert_called_once()
+    client.get_object.assert_called_once()
+    client.delete_object.assert_called_once()
 
     with patch(
         "app.services.object_storage.settings",

@@ -16,6 +16,7 @@ from app.services.job_queue import (
     enqueue_job,
     enqueue_scene_images,
     enqueue_session_recap,
+    JobSourceNotPersisted,
     is_queue_enabled,
     recap_result_is_valid,
     renew_recap_dispatch,
@@ -318,7 +319,7 @@ def test_recap_dispatch_claim_uses_bounded_recovery_lease(monkeypatch):
     session_id = uuid4()
 
     with patch("app.services.job_queue._get_queue", return_value=queue):
-        assert claim_recap_dispatch(session_id) is True
+        assert isinstance(claim_recap_dispatch(session_id), str)
 
     kwargs = connection.set.call_args.kwargs
     assert kwargs["nx"] is True
@@ -352,14 +353,15 @@ def test_no_redis_recap_claim_is_shared_across_processes_and_recovers_stale_clai
         process.join(timeout=5)
         assert process.exitcode == 0
 
-    assert sorted(result_queue.get() for _ in processes) == [False, True]
+    claims = [result_queue.get() for _ in processes]
+    assert sum(claim is not None for claim in claims) == 1
     job_queue.release_recap_dispatch(session_id)
     claim_path = generated_root / str(session_id) / ".recap-dispatch-claim"
     claim_path.parent.mkdir(parents=True, exist_ok=True)
     claim_path.touch()
     old = claim_path.stat().st_mtime - RECAP_CLAIM_TTL_SECONDS - 1
     os.utime(claim_path, (old, old))
-    assert job_queue.claim_recap_dispatch(session_id) is True
+    assert isinstance(job_queue.claim_recap_dispatch(session_id), str)
     job_queue.release_recap_dispatch(session_id)
 
 
@@ -372,14 +374,27 @@ def test_scene_worker_skips_side_effect_when_source_was_not_committed(monkeypatc
     monkeypatch.setattr(job_queue, "PERSISTENCE_CHECK_ATTEMPTS", 1)
 
     with patch("app.services.image_gen.generate_scene_images") as generate:
-        job_queue.rq_generate_scene_images(
-            str(uuid4()),
-            _minimal_scene_dict(),
-            None,
-        )
+        with pytest.raises(JobSourceNotPersisted, match="scene source was not persisted"):
+            job_queue.rq_generate_scene_images(
+                str(uuid4()),
+                _minimal_scene_dict(),
+                None,
+            )
 
     generate.assert_not_called()
     fake_db.close.assert_called_once_with()
+
+
+def test_recap_worker_raises_when_source_was_not_committed(monkeypatch):
+    from app.services import job_queue
+
+    fake_db = MagicMock()
+    fake_db.get.return_value = None
+    monkeypatch.setattr(job_queue, "SessionLocal", lambda: fake_db)
+    monkeypatch.setattr(job_queue, "PERSISTENCE_CHECK_ATTEMPTS", 1)
+
+    with pytest.raises(JobSourceNotPersisted, match="recap source was not persisted"):
+        job_queue.rq_generate_session_recap(str(uuid4()), [_minimal_scene_dict()])
 
 
 def test_worker_entrypoints_reraise_media_failures(monkeypatch):
@@ -413,7 +428,7 @@ def test_no_redis_recap_lease_can_be_renewed_and_stopped(monkeypatch, tmp_path):
     session_id = uuid4()
     monkeypatch.setattr("app.config.settings.redis_url", "")
     monkeypatch.setattr(video_gen, "GENERATED_ROOT", tmp_path / "generated")
-    assert claim_recap_dispatch(session_id) is True
+    assert isinstance(claim_recap_dispatch(session_id), str)
     claim_path = tmp_path / "generated" / str(session_id) / ".recap-dispatch-claim"
     old = claim_path.stat().st_mtime - 5
     os.utime(claim_path, (old, old))

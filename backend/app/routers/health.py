@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_redis_url, settings
 from app.database import get_db
+from app.services.object_storage import check_object_storage_access, is_object_storage_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,10 @@ DATABASE_UNAVAILABLE_ERROR = {
 LLM_UNAVAILABLE_ERROR = {
     "code": "llm_unavailable",
     "message": "LLM provider is unavailable",
+}
+OBJECT_STORAGE_UNAVAILABLE_ERROR = {
+    "code": "object_storage_unavailable",
+    "message": "Durable object storage is unavailable",
 }
 
 
@@ -287,6 +292,25 @@ def readyz(db: Session = Depends(get_db)) -> JSONResponse:
     checks["llm"] = _public_llm_status(_llm_reachable())
     if _is_production() and checks["llm"].get("reachable") is not True:
         failed.append("llm")
+
+    # Development may intentionally use local generated media. A configured
+    # bucket is checked in every environment, while production requires it.
+    storage_configured = is_object_storage_enabled()
+    if _is_production() or storage_configured:
+        storage_ok, _storage_error = check_object_storage_access()
+        checks["object_storage"] = {
+            "ok": storage_ok,
+            "configured": storage_configured,
+            "error": None if storage_ok else dict(OBJECT_STORAGE_UNAVAILABLE_ERROR),
+        }
+        if not storage_ok:
+            failed.append("object_storage")
+    else:
+        checks["object_storage"] = {
+            "ok": True,
+            "configured": False,
+            "detail": "not configured; using local development fallback",
+        }
 
     if failed:
         body = {
