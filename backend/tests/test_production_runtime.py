@@ -102,4 +102,16 @@ def test_production_media_volume_is_initialized_for_appuser():
     assert "media_init:\n        condition: service_completed_successfully" in worker
     assert "RUN mkdir -p /app/data/generated" in dockerfile
     assert "chown -R appuser:appuser /app" in dockerfile
-    assert "USER appuser" in dockerfile
+    assert "gosu appuser" in dockerfile
+    assert 'ENTRYPOINT ["/app/docker-entrypoint.sh"]' in dockerfile
+
+
+def test_fly_production_defines_worker_and_durable_process_mounts():
+    fly = (REPO_ROOT / "fly.toml").read_text()
+
+    assert "[processes]" in fly
+    assert 'worker = "python -m app.worker"' in fly
+    assert 'source = "generated_media"' in fly
+    assert 'source = "telemetry_data"' in fly
+    assert 'processes = ["app", "worker"]' in fly
+    assert 'processes = ["app"]' in fly

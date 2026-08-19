@@ -7,7 +7,6 @@ import inspect
 import json
 import logging
 from contextlib import suppress
-from typing import Set
 from uuid import uuid4
 
 from fastapi import WebSocket
@@ -37,28 +36,30 @@ async def _close_resource(resource, method: str) -> None:
 
 class AlertBroadcaster:
     def __init__(self):
-        self._connections: Set[WebSocket] = set()
+        self._connections: dict[WebSocket, str] = {}
         self._lock = asyncio.Lock()
         self._instance_id = str(uuid4())
         self._redis_client = None
         self._redis_pubsub = None
         self._redis_task: asyncio.Task | None = None
 
-    async def connect(self, ws: WebSocket):
+    async def connect(self, ws: WebSocket, user_id: str):
         await ws.accept()
-        await self.register(ws)
+        await self.register(ws, user_id)
 
-    async def register(self, ws: WebSocket):
-        """Track an already-accepted WebSocket connection."""
+    async def register(self, ws: WebSocket, user_id: str):
+        """Track an already-authenticated WebSocket connection."""
+        if not user_id:
+            raise ValueError("Authenticated user identity is required")
         async with self._lock:
-            self._connections.add(ws)
+            self._connections[ws] = str(user_id)
             should_start = len(self._connections) == 1
         if should_start:
             await self._start_redis_listener()
 
     async def disconnect(self, ws: WebSocket):
         async with self._lock:
-            self._connections.discard(ws)
+            self._connections.pop(ws, None)
             should_stop = not self._connections
         if should_stop:
             await self._stop_redis_listener()
@@ -115,14 +116,21 @@ class AlertBroadcaster:
                 logger.warning("Ignoring malformed Redis alert message")
 
     async def _send_local(self, message: dict) -> None:
+        target_user_id = message.get("user_id")
+        if message.get("type") == "recap_ready" and not target_user_id:
+            logger.warning("Dropping owner-scoped recap alert without user_id")
+            return
         async with self._lock:
             dead = set()
-            for ws in self._connections:
+            for ws, user_id in self._connections.items():
+                if target_user_id is not None and user_id != str(target_user_id):
+                    continue
                 try:
                     await ws.send_text(json.dumps(message))
                 except Exception:
                     dead.add(ws)
-            self._connections -= dead
+            for ws in dead:
+                self._connections.pop(ws, None)
 
     async def broadcast(self, message: dict):
         # Local delivery is immediate and remains the safe fallback when Redis

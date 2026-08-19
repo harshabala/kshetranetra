@@ -31,6 +31,7 @@ services:
     image: kshetranetra-backend:prod
     user: "0:0"
     restart: "no"
+    entrypoint: [""]
     volumes:
       - generated_media:/app/data/generated
       - telemetry_data:/app/data/telemetry

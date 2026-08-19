@@ -833,6 +833,9 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
     clips_dir.mkdir(parents=True, exist_ok=True)
     adapter = create_video_adapter()
     clip_paths: list[Path] = []
+    from app.services.job_queue import start_recap_dispatch_heartbeat
+
+    stop_heartbeat = start_recap_dispatch_heartbeat(session_id)
 
     try:
         for scene in capped:
@@ -872,7 +875,6 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             }
         )
         _save_recap_status(session_id, status)
-        user_ref = status.get("user_id")
         record_videos_generated(
             session_id,
             clip_count=len(clip_paths),
@@ -895,6 +897,9 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             }
         )
         _save_recap_status(session_id, status)
+        raise
+    finally:
+        stop_heartbeat()
 
 
 def _stitch_clips(clip_paths: list[Path], output_path: Path) -> None:

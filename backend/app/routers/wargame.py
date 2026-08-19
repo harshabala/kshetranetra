@@ -58,6 +58,7 @@ from app.services.image_gen import (
 )
 from app.services.object_storage import ensure_local_media
 from app.services.recap_dispatch_ledger import (
+    claim_recap_dispatch_lease,
     mark_recap_dispatch_enqueued,
     release_recap_dispatch_quota,
     reserve_recap_dispatch,
@@ -664,15 +665,20 @@ def request_wargame_recap(
             reserve_recap_dispatch(db, session_id, current_user.id)
             db.commit()
             reservation_committed = True
-            dispatch_mode = _dispatch_background_job(
-                enqueue_session_recap,
-                session_id,
-                scenes,
-                background_tasks=background_tasks,
-            )
-            dispatch_succeeded = True
-            mark_recap_dispatch_enqueued(db, session_id, dispatch_mode)
+            should_enqueue = claim_recap_dispatch_lease(db, session_id)
             db.commit()
+            if should_enqueue:
+                dispatch_mode = _dispatch_background_job(
+                    enqueue_session_recap,
+                    session_id,
+                    scenes,
+                    background_tasks=background_tasks,
+                )
+                dispatch_succeeded = True
+                mark_recap_dispatch_enqueued(db, session_id, dispatch_mode)
+                db.commit()
+            else:
+                dispatch_succeeded = True
         except UsageLimitExceeded as exc:
             db.rollback()
             mark_recap_dispatch_failed(session_id)

@@ -2,6 +2,10 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gosu \
+    && rm -rf /var/lib/apt/lists/*
+
 # Non-root runtime user (D12)
 RUN groupadd -r appuser --gid 1000 \
     && useradd -r -g appuser --uid 1000 --home-dir /app --shell /usr/sbin/nologin appuser
@@ -13,12 +17,15 @@ RUN uv sync --frozen --no-install-project --extra prod
 
 COPY backend/ .
 RUN uv sync --frozen --extra prod
+RUN chmod 0755 /app/docker-entrypoint.sh
 RUN mkdir -p /app/data/generated \
     && chown -R appuser:appuser /app
 
 ENV PATH="/app/.venv/bin:$PATH"
 
-USER appuser
+USER root
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 EXPOSE 8000
 

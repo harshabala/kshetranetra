@@ -18,7 +18,10 @@ from app.services.job_queue import (
     enqueue_session_recap,
     is_queue_enabled,
     recap_result_is_valid,
+    renew_recap_dispatch,
     rq_generate_scene_images,
+    rq_generate_session_recap,
+    start_recap_dispatch_heartbeat,
 )
 
 
@@ -105,6 +108,22 @@ def test_enqueue_job_uses_rq_when_redis_configured(monkeypatch):
 
     assert mode == "rq:abc123"
     mock_queue.enqueue.assert_called_once()
+
+
+def test_media_jobs_use_rq_retry_policy(monkeypatch):
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    mock_job = MagicMock(id="retryable")
+    mock_queue = MagicMock()
+    mock_queue.enqueue.return_value = mock_job
+    retry_policy = object()
+
+    with (
+        patch("app.services.job_queue._get_queue", return_value=mock_queue),
+        patch("app.services.job_queue._rq_retry_policy", return_value=retry_policy),
+    ):
+        enqueue_job(rq_generate_scene_images, "sess", {}, None)
+
+    assert mock_queue.enqueue.call_args.kwargs["retry"] is retry_policy
 
 
 def test_configured_queue_initialization_failure_is_observable(monkeypatch):
@@ -361,6 +380,58 @@ def test_scene_worker_skips_side_effect_when_source_was_not_committed(monkeypatc
 
     generate.assert_not_called()
     fake_db.close.assert_called_once_with()
+
+
+def test_worker_entrypoints_reraise_media_failures(monkeypatch):
+    from app.services import job_queue
+    session_id = str(uuid4())
+
+    monkeypatch.setattr(job_queue, "_wait_for_persisted_scene", lambda *_args: True)
+    with patch(
+        "app.services.image_gen.generate_scene_images",
+        side_effect=RuntimeError("image provider failed"),
+    ):
+        with pytest.raises(RuntimeError, match="image provider failed"):
+            job_queue.rq_generate_scene_images(session_id, _minimal_scene_dict(), None)
+
+    monkeypatch.setattr(job_queue, "_wait_for_persisted_recap", lambda *_args: True)
+    with (
+        patch(
+            "app.services.video_gen.generate_session_recap",
+            side_effect=RuntimeError("video provider failed"),
+        ),
+        patch.object(job_queue, "release_recap_dispatch") as release,
+    ):
+        with pytest.raises(RuntimeError, match="video provider failed"):
+            rq_generate_session_recap(session_id, [_minimal_scene_dict()])
+    release.assert_called_once()
+
+
+def test_no_redis_recap_lease_can_be_renewed_and_stopped(monkeypatch, tmp_path):
+    from app.services import video_gen
+
+    session_id = uuid4()
+    monkeypatch.setattr("app.config.settings.redis_url", "")
+    monkeypatch.setattr(video_gen, "GENERATED_ROOT", tmp_path / "generated")
+    assert claim_recap_dispatch(session_id) is True
+    claim_path = tmp_path / "generated" / str(session_id) / ".recap-dispatch-claim"
+    old = claim_path.stat().st_mtime - 5
+    os.utime(claim_path, (old, old))
+    assert renew_recap_dispatch(session_id) is True
+    assert claim_path.stat().st_mtime > old
+
+    monkeypatch.setattr("app.services.job_queue.RECAP_CLAIM_HEARTBEAT_SECONDS", 0.01)
+    renew = MagicMock(return_value=True)
+    monkeypatch.setattr("app.services.job_queue.renew_recap_dispatch", renew)
+    stop = start_recap_dispatch_heartbeat(session_id)
+    import time
+
+    time.sleep(0.03)
+    stop()
+    renew.assert_called()
+    from app.services.job_queue import release_recap_dispatch
+
+    release_recap_dispatch(session_id)
 
 
 def test_cancel_job_deletes_precommit_rq_job(monkeypatch):

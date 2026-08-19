@@ -1,15 +1,21 @@
 """Crash-window and retry tests for durable recap dispatch reservations."""
 
 import uuid
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
-from app.models.game_session import GameSession
+from app.models.game_session import GameSession, GameTurn
 from app.models.recap_dispatch_ledger import RecapDispatchLedger
 from app.models.user_daily_usage import UserDailyUsage
 from app.services.recap_dispatch_ledger import (
+    RECAP_DISPATCH_LEASE_SECONDS,
+    claim_recap_dispatch_lease,
+    recover_recap_dispatch_reservations,
     release_recap_dispatch_quota,
     reserve_recap_dispatch,
 )
 from app.services.usage_limits import UsageKind
+from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
 def _session(db, user_id):
@@ -55,3 +61,85 @@ def test_recap_enqueue_failure_releases_quota_and_retry_recharges_once(db, auth_
     reserve_recap_dispatch(db, session.id, auth_user["user_id"])
     db.commit()
     assert db.query(UserDailyUsage).filter_by(user_id=auth_user["user_id"]).one().video_gens == 1
+
+
+def test_recap_outbox_recovers_stale_reservation_without_double_charge(db, auth_user, monkeypatch):
+    from app.database import SessionLocal
+    from app.services import recap_dispatch_ledger as ledger_service
+
+    session = _session(db, auth_user["user_id"])
+    db.add(
+        GameTurn(
+            session_id=session.id,
+            turn_number=1,
+            scene=MOCK_SCENE_TURN_1,
+            resolved_state={},
+        )
+    )
+    ledger = reserve_recap_dispatch(db, session.id, auth_user["user_id"])
+    ledger.updated_at = datetime.now(timezone.utc) - timedelta(
+        seconds=RECAP_DISPATCH_LEASE_SECONDS + 1
+    )
+    db.commit()
+    recovery_db = SessionLocal()
+    monkeypatch.setattr(ledger_service, "SessionLocal", lambda: recovery_db)
+
+    with patch(
+        "app.services.job_queue.enqueue_session_recap",
+        return_value="rq:stable-recap",
+    ) as enqueue:
+        assert recover_recap_dispatch_reservations() == 1
+        assert recover_recap_dispatch_reservations() == 0
+
+    enqueue.assert_called_once()
+    refreshed = db.query(RecapDispatchLedger).filter_by(session_id=session.id).one()
+    usage = db.query(UserDailyUsage).filter_by(user_id=auth_user["user_id"]).one()
+    assert refreshed.status == "enqueued"
+    assert refreshed.quota_charged is True
+    assert usage.video_gens == 1
+
+
+def test_recap_outbox_enqueue_failure_keeps_reservation_retryable(db, auth_user, monkeypatch):
+    from app.database import SessionLocal
+    from app.services import recap_dispatch_ledger as ledger_service
+    from app.services.job_queue import JobQueueUnavailable
+
+    session = _session(db, auth_user["user_id"])
+    db.add(
+        GameTurn(
+            session_id=session.id,
+            turn_number=1,
+            scene=MOCK_SCENE_TURN_1,
+            resolved_state={},
+        )
+    )
+    ledger = reserve_recap_dispatch(db, session.id, auth_user["user_id"])
+    ledger.updated_at = datetime.now(timezone.utc) - timedelta(
+        seconds=RECAP_DISPATCH_LEASE_SECONDS + 1
+    )
+    db.commit()
+    recovery_db = SessionLocal()
+    monkeypatch.setattr(ledger_service, "SessionLocal", lambda: recovery_db)
+
+    with patch(
+        "app.services.job_queue.enqueue_session_recap",
+        side_effect=JobQueueUnavailable("queue unavailable"),
+    ):
+        assert recover_recap_dispatch_reservations() == 0
+
+    refreshed = db.query(RecapDispatchLedger).filter_by(session_id=session.id).one()
+    usage = db.query(UserDailyUsage).filter_by(user_id=auth_user["user_id"]).one()
+    assert refreshed.status == "reserved"
+    assert refreshed.quota_charged is True
+    assert refreshed.last_error == "dispatch_retry_failed"
+    assert usage.video_gens == 1
+
+
+def test_recap_dispatch_lease_allows_one_enqueue_owner(db, auth_user):
+    session = _session(db, auth_user["user_id"])
+    reserve_recap_dispatch(db, session.id, auth_user["user_id"])
+    db.commit()
+
+    assert claim_recap_dispatch_lease(db, session.id) is True
+    db.commit()
+    assert claim_recap_dispatch_lease(db, session.id) is False

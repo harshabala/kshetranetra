@@ -530,6 +530,7 @@ def generate_scene_images(
     adapter = create_image_adapter()
     generated_count = _count_billed_images(session_id)
     newly_generated = 0
+    failed_slots: list[str] = []
 
     for request in scene.visuals.image_requests:
         slot = request.slot
@@ -604,9 +605,14 @@ def generate_scene_images(
             )
             _write_placeholder(dest, image_type=request.type)
             _set_image_status(session_id, scene.turn, slot, "failed")
+            failed_slots.append(slot)
 
     if newly_generated:
         record_images_generated(session_id, count=newly_generated)
+    if failed_slots:
+        raise RuntimeError(
+            "Image generation failed for slots: " + ", ".join(sorted(failed_slots))
+        )
 
 
 def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:

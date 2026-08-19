@@ -364,7 +364,8 @@ def test_failed_recap_worker_can_be_retried(monkeypatch, isolated_video_root):
             raise RuntimeError("provider failed")
 
     monkeypatch.setattr("app.services.video_gen.create_video_adapter", lambda: FailingProvider())
-    generate_session_recap(session_id, [_scene_turn(1)])
+    with pytest.raises(RuntimeError, match="provider failed"):
+        generate_session_recap(session_id, [_scene_turn(1)])
     assert get_recap_status(session_id)["status"] == "failed"
 
     from app.services import job_queue

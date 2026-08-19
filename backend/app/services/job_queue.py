@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import threading
 import time
 from typing import Any, Callable
 from uuid import UUID
@@ -32,6 +33,9 @@ PERSISTENCE_CHECK_INTERVAL_SECONDS = 0.25
 # owns the durable RQ job after enqueue, so a crashed API process must become
 # retryable quickly instead of leaving a recap stuck for an hour.
 RECAP_CLAIM_TTL_SECONDS = 60
+RECAP_CLAIM_HEARTBEAT_SECONDS = 20
+RQ_RETRY_MAX = 3
+RQ_RETRY_INTERVAL_SECONDS = [30, 120, 300]
 RQ_ACTIVE_STATUSES = frozenset(
     {"queued", "started", "deferred", "scheduled"}
 )
@@ -224,6 +228,60 @@ def release_recap_dispatch(session_id: UUID) -> None:
         queue.connection.delete(_recap_claim_key(session_id))
 
 
+def renew_recap_dispatch(session_id: UUID) -> bool:
+    """Renew the active local or Redis lease while a recap is generating."""
+    if not _redis_url():
+        path = _local_recap_claim_path(session_id)
+        try:
+            os.utime(path, None)
+            return True
+        except FileNotFoundError:
+            return False
+    queue = _get_queue()
+    if queue is None:
+        return False
+    return bool(
+        queue.connection.expire(
+            _recap_claim_key(session_id), RECAP_CLAIM_TTL_SECONDS
+        )
+    )
+
+
+def start_recap_dispatch_heartbeat(session_id: UUID) -> Callable[[], None]:
+    """Keep a recap claim alive until the worker calls the returned stopper."""
+    stop_event = threading.Event()
+
+    def heartbeat() -> None:
+        while not stop_event.wait(RECAP_CLAIM_HEARTBEAT_SECONDS):
+            try:
+                renew_recap_dispatch(session_id)
+            except Exception:
+                logger.warning(
+                    "Unable to renew recap dispatch lease session=%s",
+                    session_id,
+                    exc_info=True,
+                )
+
+    thread = threading.Thread(
+        target=heartbeat,
+        name=f"recap-heartbeat-{session_id}",
+        daemon=True,
+    )
+    thread.start()
+
+    def stop() -> None:
+        stop_event.set()
+        thread.join(timeout=1)
+
+    return stop
+
+
+def _rq_retry_policy():
+    from rq import Retry
+
+    return Retry(max=RQ_RETRY_MAX, interval=list(RQ_RETRY_INTERVAL_SECONDS))
+
+
 def get_recap_job_status(session_id: UUID) -> str | None:
     if not _redis_url():
         return None
@@ -278,7 +336,10 @@ def enqueue_job(
                             job_id,
                             exc_info=True,
                         )
-            enqueue_kwargs = {"job_timeout": job_timeout}
+            enqueue_kwargs = {
+                "job_timeout": job_timeout,
+                "retry": _rq_retry_policy(),
+            }
             if job_id:
                 enqueue_kwargs["job_id"] = job_id
             job = queue.enqueue(func, *args, **kwargs, **enqueue_kwargs)
