@@ -10,8 +10,10 @@ from app.models.user_daily_usage import UserDailyUsage
 from app.services.recap_dispatch_ledger import (
     RECAP_DISPATCH_LEASE_SECONDS,
     claim_recap_dispatch_lease,
+    mark_recap_dispatch_enqueued,
     recover_recap_dispatch_reservations,
     release_recap_dispatch_quota,
+    renew_recap_dispatch_lease,
     reserve_recap_dispatch,
 )
 from app.services.usage_limits import UsageKind
@@ -140,6 +142,41 @@ def test_recap_dispatch_lease_allows_one_enqueue_owner(db, auth_user):
     reserve_recap_dispatch(db, session.id, auth_user["user_id"])
     db.commit()
 
-    assert claim_recap_dispatch_lease(db, session.id) is True
+    first_owner = claim_recap_dispatch_lease(db, session.id)
+    assert isinstance(first_owner, str)
     db.commit()
-    assert claim_recap_dispatch_lease(db, session.id) is False
+    assert claim_recap_dispatch_lease(db, session.id) is None
+
+
+def test_stale_db_lease_owner_cannot_complete_newer_recovery(db, auth_user):
+    session = _session(db, auth_user["user_id"])
+    reserve_recap_dispatch(db, session.id, auth_user["user_id"])
+    db.commit()
+
+    old_owner = claim_recap_dispatch_lease(db, session.id)
+    db.commit()
+    ledger = db.query(RecapDispatchLedger).filter_by(session_id=session.id).one()
+    ledger.dispatch_lease_until = datetime.now(timezone.utc) - timedelta(seconds=1)
+    db.commit()
+
+    new_owner = claim_recap_dispatch_lease(db, session.id)
+    db.commit()
+    assert isinstance(old_owner, str)
+    assert isinstance(new_owner, str)
+    assert old_owner != new_owner
+
+    assert renew_recap_dispatch_lease(db, session.id, old_owner) is False
+    assert renew_recap_dispatch_lease(db, session.id, new_owner) is True
+    db.commit()
+
+    assert (
+        mark_recap_dispatch_enqueued(
+            db,
+            session.id,
+            "rq:old",
+            owner_token=old_owner,
+        )
+        is None
+    )
+    db.rollback()
+    assert db.query(RecapDispatchLedger).filter_by(session_id=session.id).one().status == "dispatching"

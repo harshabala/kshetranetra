@@ -18,8 +18,28 @@ _TELEMETRY_PREFIX = "telemetry"
 _UPLOAD_STATE_SUFFIX = ".upload.json"
 
 
+class ObjectStorageUnavailable(RuntimeError):
+    """Raised when configured durable object storage cannot be used."""
+
+
 def is_object_storage_enabled() -> bool:
     return bool(settings.s3_bucket.strip())
+
+
+def validate_object_storage_configuration() -> None:
+    """Fail startup when production cannot reach its configured bucket."""
+    if not is_object_storage_enabled():
+        raise ObjectStorageUnavailable(
+            "Durable object storage is not configured; set S3_BUCKET"
+        )
+    try:
+        client = _s3_client()
+        client.head_bucket(Bucket=settings.s3_bucket)
+    except Exception as exc:
+        logger.exception("Configured object storage is unavailable")
+        raise ObjectStorageUnavailable(
+            "Configured durable object storage is unavailable"
+        ) from exc
 
 
 def object_key_for_local_path(local_path: Path) -> str | None:
@@ -92,7 +112,14 @@ def upload_file(local_path: Path, *, content_type: str) -> bool:
 
     key = object_key_for_local_path(local_path)
     if not key:
-        logger.warning("Skipping object upload for path outside generated root: %s", local_path)
+        _write_upload_state(
+            local_path,
+            status="failed",
+            attempts=int(_read_upload_state(local_path).get("attempts", 0)) + 1,
+            error="path_outside_durable_storage_roots",
+            content_type=content_type,
+        )
+        logger.error("Object upload path is outside durable storage roots: %s", local_path)
         return False
 
     try:
@@ -163,10 +190,14 @@ def ensure_local_media(local_path: Path) -> Path:
 
 
 def maybe_upload_generated_file(local_path: Path, *, content_type: str) -> bool:
-    """Upload media or telemetry and persist a retryable failure state."""
+    """Upload media or telemetry; configured failures remain retryable and explicit."""
     if not is_object_storage_enabled():
         return True
-    return upload_file(local_path, content_type=content_type)
+    if upload_file(local_path, content_type=content_type):
+        return True
+    raise ObjectStorageUnavailable(
+        f"Durable object upload failed for {local_path.name}; retry state was recorded"
+    )
 
 
 def retry_pending_uploads() -> int:

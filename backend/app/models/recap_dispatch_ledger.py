@@ -39,6 +39,9 @@ class RecapDispatchLedger(Base):
     dispatch_lease_until: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    dispatch_owner_token: Mapped[str | None] = mapped_column(
+        String(128), nullable=True
+    )
     enqueued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

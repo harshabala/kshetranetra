@@ -92,6 +92,7 @@ class Settings(BaseSettings):
     # Production / ops
     environment: str = "development"
     media_storage_required: bool = False
+    deploy_smoke_enabled: bool = False
     persist_keys_to_disk: bool = True
     dev_guest_mode: bool | None = None
     debug: bool = False

@@ -3,8 +3,11 @@
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from app.config import Settings
 from app.services import object_storage
+from app.services.object_storage import ObjectStorageUnavailable
 
 
 def test_object_storage_disabled_by_default():
@@ -75,11 +78,44 @@ def test_failed_upload_persists_retryable_state(tmp_path, monkeypatch):
 
     with patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")):
         with patch("app.services.object_storage._s3_client", return_value=mock_client):
-            assert object_storage.maybe_upload_generated_file(local, content_type="image/png") is False
+            with pytest.raises(ObjectStorageUnavailable, match="Durable object upload failed"):
+                object_storage.maybe_upload_generated_file(local, content_type="image/png")
 
     state = object_storage.upload_state_path(local)
     assert state.is_file()
     assert state.read_text(encoding="utf-8").find('"status":"failed"') >= 0
+
+
+def test_production_object_storage_validation_is_fail_fast():
+    client = MagicMock()
+    with patch(
+        "app.services.object_storage.settings",
+        Settings(
+            environment="production",
+            s3_bucket="kn-media",
+            s3_access_key_id="access",
+            s3_secret_access_key="secret",
+        ),
+    ):
+        with patch("app.services.object_storage._s3_client", return_value=client):
+            object_storage.validate_object_storage_configuration()
+    client.head_bucket.assert_called_once_with(Bucket="kn-media")
+
+    with patch(
+        "app.services.object_storage.settings",
+        Settings(
+            environment="production",
+            s3_bucket="kn-media",
+            s3_access_key_id="access",
+            s3_secret_access_key="secret",
+        ),
+    ):
+        with patch(
+            "app.services.object_storage._s3_client",
+            side_effect=ImportError("boto3 missing"),
+        ):
+            with pytest.raises(ObjectStorageUnavailable, match="unavailable"):
+                object_storage.validate_object_storage_configuration()
 
 
 def test_retry_pending_uploads_retries_failed_artifacts(tmp_path, monkeypatch):

@@ -61,4 +61,9 @@ jobs:
             -H "Authorization: Bearer $FLY_SMOKE_TOKEN" \
             "https://${FLY_APP_NAME}.fly.dev/api/auth/me" \
             | jq --exit-status '(.id != null) and (.email != null)'
+          curl --fail --silent --show-error \
+            -X POST \
+            -H "Authorization: Bearer $FLY_SMOKE_TOKEN" \
+            "https://${FLY_APP_NAME}.fly.dev/api/wargame/smoke/recap-dispatch" \
+            | jq --exit-status '(.session_id != null) and (.recap.status | IN("queued", "generating_clips", "stitching", "ready"))'
           trap - ERR

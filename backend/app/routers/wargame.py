@@ -1,13 +1,14 @@
 import asyncio
 import secrets
 from queue import SimpleQueue
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal, get_db
+from app.config import settings as app_settings
 from app.dependencies.auth import get_current_user
 from app.dependencies.ownership import get_owned_game_session, get_owned_scenario
 from app.models.game_session import GameSession, GameTurn
@@ -140,6 +141,85 @@ def _ensure_background_queue_available() -> None:
             detail="Background job queue unavailable; job was not scheduled",
             headers={"Retry-After": "5"},
         ) from exc
+
+
+def _smoke_scene() -> Scene:
+    """Deterministic no-LLM scene used only by the authenticated deploy smoke."""
+    return Scene.model_validate(
+        {
+            "turn": 1,
+            "sim_time": "Smoke fixture",
+            "situation": "Deterministic deployment smoke fixture",
+            "map": {
+                "focus_region": "Smoke Theater",
+                "highlights": [
+                    {
+                        "region": "Smoke sector",
+                        "coords": [0, 0],
+                        "intensity": "low",
+                        "label": "Smoke",
+                        "why": "Deployment validation",
+                    }
+                ],
+            },
+            "active_domains": ["land"],
+            "escalation_level": 1,
+            "forces_status": {
+                "SMK": {"readiness": 1.0, "losses": [], "notable": "Ready"}
+            },
+            "choices": [],
+            "allow_freetext": False,
+            "outcome": "stalemate",
+            "score_delta": 0,
+            "visuals": {
+                "loading_brief": {
+                    "text": "Smoke fixture",
+                    "image_prompt_hint": "No image generation",
+                },
+                "image_requests": [],
+                "image_status": {},
+            },
+            "video_prompt": "Deterministic deployment smoke recap",
+        }
+    )
+
+
+@router.post("/smoke/recap-dispatch", response_model=WargameRecapRequestResponse)
+def smoke_recap_dispatch(
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Exercise the real recap route with a deterministic persisted fixture."""
+    if not app_settings.deploy_smoke_enabled:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    session_id = uuid5(NAMESPACE_URL, f"kshetranetra-deploy-smoke:{current_user.id}")
+    session = db.get(GameSession, session_id)
+    if session is None:
+        session = GameSession(
+            id=session_id,
+            user_id=current_user.id,
+            player_side="SMK",
+            status="complete",
+            current_turn=1,
+            title="Deployment smoke fixture",
+            outcome="stalemate",
+        )
+        db.add(session)
+        db.add(
+            GameTurn(
+                session_id=session_id,
+                turn_number=1,
+                scene=_smoke_scene().model_dump(mode="json"),
+                resolved_state={},
+            )
+        )
+        db.commit()
+    elif session.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    return request_wargame_recap(session_id, background_tasks, db, current_user)
 
 
 @router.post("/start", response_model=WargameStartResponse)
@@ -661,13 +741,14 @@ def request_wargame_recap(
         dispatch_mode = None
         reservation_committed = False
         dispatch_succeeded = False
+        dispatch_owner_token = None
         try:
             reserve_recap_dispatch(db, session_id, current_user.id)
             db.commit()
             reservation_committed = True
-            should_enqueue = claim_recap_dispatch_lease(db, session_id)
+            dispatch_owner_token = claim_recap_dispatch_lease(db, session_id)
             db.commit()
-            if should_enqueue:
+            if dispatch_owner_token:
                 dispatch_mode = _dispatch_background_job(
                     enqueue_session_recap,
                     session_id,
@@ -676,7 +757,12 @@ def request_wargame_recap(
                     background_tasks=background_tasks,
                 )
                 dispatch_succeeded = True
-                mark_recap_dispatch_enqueued(db, session_id, dispatch_mode)
+                mark_recap_dispatch_enqueued(
+                    db,
+                    session_id,
+                    dispatch_mode,
+                    owner_token=dispatch_owner_token,
+                )
                 db.commit()
             else:
                 dispatch_succeeded = True
@@ -688,7 +774,10 @@ def request_wargame_recap(
             db.rollback()
             if reservation_committed and not dispatch_succeeded:
                 release_recap_dispatch_quota(
-                    db, session_id, error_code="queue_unavailable"
+                    db,
+                    session_id,
+                    error_code="queue_unavailable",
+                    owner_token=dispatch_owner_token,
                 )
             if not dispatch_succeeded:
                 mark_recap_dispatch_failed(session_id)
@@ -697,7 +786,10 @@ def request_wargame_recap(
             db.rollback()
             if reservation_committed and not dispatch_succeeded:
                 release_recap_dispatch_quota(
-                    db, session_id, error_code="dispatch_failed"
+                    db,
+                    session_id,
+                    error_code="dispatch_failed",
+                    owner_token=dispatch_owner_token,
                 )
             if not dispatch_succeeded:
                 mark_recap_dispatch_failed(session_id)

@@ -886,6 +886,12 @@ def generate_session_recap(
         _stitch_clips(clip_paths, recap_path)
         maybe_upload_generated_file(recap_path, content_type="video/mp4")
 
+        record_videos_generated(
+            session_id,
+            clip_count=len(clip_paths),
+            estimated_usd=estimate.estimated_usd,
+        )
+        append_session_telemetry(session_id, "recap_complete")
         status.update(
             {
                 "status": "ready",
@@ -895,12 +901,6 @@ def generate_session_recap(
             }
         )
         _save_recap_status(session_id, status)
-        record_videos_generated(
-            session_id,
-            clip_count=len(clip_paths),
-            estimated_usd=estimate.estimated_usd,
-        )
-        append_session_telemetry(session_id, "recap_complete")
         _broadcast_recap_ready(
             session_id=session_id,
             title=status.get("title"),

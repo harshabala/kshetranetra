@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from app.config import get_cors_origins, settings as app_settings
+from app.config import get_cors_origins, get_redis_url, settings as app_settings
 from app.database import get_db
 from app.logging_setup import configure_logging
 from app.middleware import (
@@ -115,6 +115,11 @@ from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
 from app.seed.seed_loader import seed_all
 from app.services.enrichment_scheduler import run_refresh
+from app.services.object_storage import validate_object_storage_configuration
+from app.services.recap_recovery import (
+    start_recap_recovery_supervisor,
+    stop_recap_recovery_supervisor,
+)
 from app.services.research_agent import refresh_dyad_intelligence
 from app.ws.alerts_ws import alerts_websocket
 from app.ws.annotation_ws import annotation_websocket
@@ -218,6 +223,15 @@ async def lifespan(app_instance):
     finally:
         db.close()
 
+    if app_settings.environment.lower() == "production":
+        validate_object_storage_configuration()
+
+    # The API owns the no-Redis supervisor. Production with Redis delegates to
+    # the dedicated worker, avoiding two periodic consumers in one deployment.
+    recovery_handle = None
+    if not get_redis_url():
+        recovery_handle = start_recap_recovery_supervisor()
+
     # Start background enrichment scheduler if external enrichment is enabled
     enrichment_task = None
     intelligence_task = None
@@ -246,6 +260,7 @@ async def lifespan(app_instance):
             await intelligence_task
         except asyncio.CancelledError:
             pass
+    stop_recap_recovery_supervisor(recovery_handle)
 
 
 app = FastAPI(

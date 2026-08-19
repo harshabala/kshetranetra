@@ -70,6 +70,18 @@ def test_worker_entrypoint_uses_application_redis_url_builder():
     assert 'Queue("kshetranetra", connection=connection)' in worker
 
 
+def test_api_runtime_owns_no_redis_recovery_without_duplicate_worker_supervisor():
+    main = (REPO_ROOT / "backend" / "app" / "main.py").read_text()
+    worker = (REPO_ROOT / "backend" / "app" / "worker.py").read_text()
+    recovery = (REPO_ROOT / "backend" / "app" / "services" / "recap_recovery.py").read_text()
+
+    assert "if not get_redis_url():" in main
+    assert "start_recap_recovery_supervisor()" in main
+    assert "stop_recap_recovery_supervisor(recovery_handle)" in main
+    assert "API runtime owns the local recap recovery supervisor" in worker
+    assert "Start at most one recovery supervisor per Python runtime" in recovery
+
+
 def test_production_compose_declares_shared_generated_media_volume():
     compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
 
@@ -124,5 +136,5 @@ def test_worker_recovers_without_redis_and_runs_rq_scheduler():
     worker = (REPO_ROOT / "backend" / "app" / "worker.py").read_text()
 
     assert "start_recap_recovery_supervisor()" in worker
-    assert "Redis is disabled; running local recap recovery supervisor" in worker
+    assert "API runtime owns the local recap recovery supervisor" in worker
     assert ".work(with_scheduler=True)" in worker
