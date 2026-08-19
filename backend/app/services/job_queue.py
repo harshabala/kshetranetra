@@ -8,8 +8,11 @@ when no task runner is available, e.g. WebSocket handlers).
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import fcntl
 import logging
 import os
+import secrets
 import threading
 import time
 from typing import Any, Callable
@@ -43,6 +46,19 @@ REUSABLE_RQ_STATUSES = frozenset(
     {*RQ_ACTIVE_STATUSES, "finished"}
 )
 LOCAL_RECAP_CLAIM_FILENAME = ".recap-dispatch-claim"
+LOCAL_RECAP_CLAIM_LOCK_FILENAME = ".recap-dispatch-claim.lock"
+_RECAP_CLAIM_RELEASE_SCRIPT = """
+if redis.call('get', KEYS[1]) == ARGV[1] then
+    return redis.call('del', KEYS[1])
+end
+return 0
+"""
+_RECAP_CLAIM_RENEW_SCRIPT = """
+if redis.call('get', KEYS[1]) == ARGV[1] then
+    return redis.call('expire', KEYS[1], ARGV[2])
+end
+return 0
+"""
 
 
 class JobQueueUnavailable(RuntimeError):
@@ -161,6 +177,31 @@ def _local_recap_claim_path(session_id: UUID):
     return session_dir(session_id) / LOCAL_RECAP_CLAIM_FILENAME
 
 
+@contextlib.contextmanager
+def _local_recap_claim_lock(session_id: UUID):
+    """Serialize local claim compare-and-set operations across processes."""
+    path = _local_recap_claim_path(session_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = path.parent / LOCAL_RECAP_CLAIM_LOCK_FILENAME
+    with lock_path.open("a+", encoding="utf-8") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        try:
+            yield path
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+
+
+def _new_recap_claim_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def _read_local_claim_token(path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (FileNotFoundError, OSError):
+        return None
+
+
 def _remove_stale_local_claim(path) -> bool:
     try:
         if time.time() - path.stat().st_mtime < RECAP_CLAIM_TTL_SECONDS:
@@ -173,88 +214,118 @@ def _remove_stale_local_claim(path) -> bool:
         return False
 
 
-def claim_recap_dispatch(session_id: UUID) -> bool:
-    """Atomically claim the right to transition and dispatch one recap job."""
+def claim_recap_dispatch(session_id: UUID) -> str | None:
+    """Atomically claim dispatch and return a fencing token."""
+    claim_token = _new_recap_claim_token()
     if not _redis_url():
-        path = _local_recap_claim_path(session_id)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        for _ in range(2):
+        with _local_recap_claim_lock(session_id) as path:
+            if path.exists() and not _remove_stale_local_claim(path):
+                return None
             try:
                 fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o660)
-                os.close(fd)
-                return True
             except FileExistsError:
-                if not _remove_stale_local_claim(path):
-                    return False
-        return False
+                return None
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(claim_token)
+                handle.flush()
+                os.fsync(handle.fileno())
+            return claim_token
     queue = _get_queue()
     if queue is None:
-        return True
-    return bool(
+        return None
+    claimed = bool(
         queue.connection.set(
             _recap_claim_key(session_id),
-            recap_job_id(session_id),
+            claim_token,
             nx=True,
             ex=RECAP_CLAIM_TTL_SECONDS,
         )
     )
+    return claim_token if claimed else None
 
 
-def recap_dispatch_claimed(session_id: UUID) -> bool:
+def recap_dispatch_claimed(session_id: UUID, owner_token: str | None = None) -> bool:
     if not _redis_url():
-        path = _local_recap_claim_path(session_id)
-        try:
-            if time.time() - path.stat().st_mtime >= RECAP_CLAIM_TTL_SECONDS:
-                path.unlink()
+        with _local_recap_claim_lock(session_id) as path:
+            try:
+                if time.time() - path.stat().st_mtime >= RECAP_CLAIM_TTL_SECONDS:
+                    path.unlink()
+                    return False
+                current_token = _read_local_claim_token(path)
+                return owner_token is None or current_token == owner_token
+            except FileNotFoundError:
                 return False
-            return True
-        except FileNotFoundError:
-            return False
     queue = _get_queue()
     if queue is None:
         return False
-    return bool(queue.connection.get(_recap_claim_key(session_id)))
+    current_token = queue.connection.get(_recap_claim_key(session_id))
+    return bool(current_token) and (owner_token is None or current_token == owner_token)
 
 
-def release_recap_dispatch(session_id: UUID) -> None:
+def release_recap_dispatch(session_id: UUID, owner_token: str | None = None) -> bool:
     if not _redis_url():
-        try:
-            _local_recap_claim_path(session_id).unlink()
-        except FileNotFoundError:
-            pass
-        return
-    queue = _get_queue()
-    if queue is not None:
-        queue.connection.delete(_recap_claim_key(session_id))
-
-
-def renew_recap_dispatch(session_id: UUID) -> bool:
-    """Renew the active local or Redis lease while a recap is generating."""
-    if not _redis_url():
-        path = _local_recap_claim_path(session_id)
-        try:
-            os.utime(path, None)
-            return True
-        except FileNotFoundError:
+        if not owner_token:
             return False
+        with _local_recap_claim_lock(session_id) as path:
+            if _read_local_claim_token(path) != owner_token:
+                return False
+            try:
+                path.unlink()
+                return True
+            except FileNotFoundError:
+                return False
+
     queue = _get_queue()
-    if queue is None:
+    if queue is None or not owner_token:
         return False
     return bool(
-        queue.connection.expire(
-            _recap_claim_key(session_id), RECAP_CLAIM_TTL_SECONDS
+        queue.connection.eval(
+            _RECAP_CLAIM_RELEASE_SCRIPT,
+            1,
+            _recap_claim_key(session_id),
+            owner_token,
         )
     )
 
 
-def start_recap_dispatch_heartbeat(session_id: UUID) -> Callable[[], None]:
+def renew_recap_dispatch(session_id: UUID, owner_token: str | None = None) -> bool:
+    """Renew the active local or Redis lease while a recap is generating."""
+    if not owner_token:
+        return False
+    if not _redis_url():
+        with _local_recap_claim_lock(session_id) as path:
+            try:
+                if _read_local_claim_token(path) != owner_token:
+                    return False
+                os.utime(path, None)
+                return True
+            except FileNotFoundError:
+                return False
+    queue = _get_queue()
+    if queue is None:
+        return False
+    return bool(
+        queue.connection.eval(
+            _RECAP_CLAIM_RENEW_SCRIPT,
+            1,
+            _recap_claim_key(session_id),
+            owner_token,
+            RECAP_CLAIM_TTL_SECONDS,
+        )
+    )
+
+
+def start_recap_dispatch_heartbeat(
+    session_id: UUID,
+    owner_token: str | None,
+) -> Callable[[], None]:
     """Keep a recap claim alive until the worker calls the returned stopper."""
     stop_event = threading.Event()
 
     def heartbeat() -> None:
         while not stop_event.wait(RECAP_CLAIM_HEARTBEAT_SECONDS):
             try:
-                renew_recap_dispatch(session_id)
+                renew_recap_dispatch(session_id, owner_token)
             except Exception:
                 logger.warning(
                     "Unable to renew recap dispatch lease session=%s",
@@ -475,7 +546,11 @@ def rq_generate_scene_images(
     )
 
 
-def rq_generate_session_recap(session_id: str, scenes_dicts: list[dict]) -> None:
+def rq_generate_session_recap(
+    session_id: str,
+    scenes_dicts: list[dict],
+    claim_token: str | None = None,
+) -> None:
     from app.services.video_gen import generate_session_recap
 
     scenes = [Scene.model_validate(item) for item in scenes_dicts]
@@ -487,10 +562,10 @@ def rq_generate_session_recap(session_id: str, scenes_dicts: list[dict]) -> None
         ):
             logger.warning("Skipping recap job without persisted source session=%s", session_id)
             return
-        generate_session_recap(session_uuid, scenes)
+        generate_session_recap(session_uuid, scenes, claim_token)
     finally:
         try:
-            release_recap_dispatch(session_uuid)
+            release_recap_dispatch(session_uuid, claim_token)
         except Exception:
             logger.warning("Unable to release completed recap dispatch claim", exc_info=True)
 
@@ -517,6 +592,7 @@ def enqueue_session_recap(
     session_id: UUID,
     scenes: list[Scene],
     *,
+    claim_token: str | None = None,
     background_tasks: BackgroundTasks | None = None,
 ) -> str:
     """Queue recap video generation (RQ when configured, else inline)."""
@@ -524,6 +600,7 @@ def enqueue_session_recap(
         rq_generate_session_recap,
         str(session_id),
         [scene.model_dump(mode="json") for scene in scenes],
+        claim_token,
         background_tasks=background_tasks,
         job_timeout=1800,
         job_id=recap_job_id(session_id),

@@ -672,6 +672,7 @@ def request_wargame_recap(
                     enqueue_session_recap,
                     session_id,
                     scenes,
+                    claim_token=status.get("_dispatch_claim_token"),
                     background_tasks=background_tasks,
                 )
                 dispatch_succeeded = True

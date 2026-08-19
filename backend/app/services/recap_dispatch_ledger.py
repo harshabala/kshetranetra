@@ -44,6 +44,7 @@ def reserve_recap_dispatch(
         ledger = RecapDispatchLedger(
             session_id=session_id,
             user_id=user_id,
+            usage_date=utc_today(),
             job_id=_job_id(session_id),
             status="reserved",
             attempts=1,
@@ -54,6 +55,7 @@ def reserve_recap_dispatch(
         db.add(ledger)
     else:
         ledger.user_id = user_id
+        ledger.usage_date = utc_today()
         ledger.job_id = _job_id(session_id)
         ledger.status = "reserved"
         ledger.attempts = int(ledger.attempts or 0) + 1
@@ -133,7 +135,7 @@ def release_recap_dispatch_quota(
             update(UserDailyUsage)
             .where(
                 UserDailyUsage.user_id == ledger.user_id,
-                UserDailyUsage.usage_date == utc_today(),
+                UserDailyUsage.usage_date == ledger.usage_date,
                 UserDailyUsage.video_gens > 0,
             )
             .values(video_gens=UserDailyUsage.video_gens - 1)
@@ -172,7 +174,7 @@ def recover_recap_dispatch_reservations(*, limit: int = 50) -> int:
     """Recover stale charged reservations without requiring another API request."""
     from app.models.game_session import GameSession, GameTurn
     from app.schemas.wargame import Scene
-    from app.services.job_queue import enqueue_session_recap
+    from app.services.job_queue import claim_recap_dispatch, enqueue_session_recap
 
     db = SessionLocal()
     recovered = 0
@@ -230,7 +232,17 @@ def recover_recap_dispatch_reservations(*, limit: int = 50) -> int:
             ledger.updated_at = now
             db.commit()
             try:
-                enqueue_session_recap(session.id, scenes)
+                claim_token = claim_recap_dispatch(session.id)
+                if not claim_token:
+                    mark_recap_dispatch_retryable(
+                        db, session.id, error_code="claim_unavailable"
+                    )
+                    continue
+                enqueue_session_recap(
+                    session.id,
+                    scenes,
+                    claim_token=claim_token,
+                )
             except Exception as exc:
                 logger.warning(
                     "Recap outbox dispatch retry failed session=%s: %s",

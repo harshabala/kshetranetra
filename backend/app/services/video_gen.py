@@ -561,7 +561,7 @@ def _broadcast_recap_ready(
         asyncio.run(_send())
 
 
-def _existing_recap_should_dispatch(session_id: UUID) -> bool:
+def _existing_recap_should_dispatch(session_id: UUID) -> str | bool:
     from app.services.job_queue import (
         RQ_ACTIVE_STATUSES,
         claim_recap_dispatch,
@@ -604,7 +604,10 @@ def _recap_is_stale(status: dict) -> bool:
     return datetime.now(timezone.utc) - started > timedelta(seconds=RECAP_STALE_AFTER_SECONDS)
 
 
-def _claim_stale_recap_dispatch(session_id: UUID) -> bool:
+def _claim_stale_recap_dispatch(
+    session_id: UUID,
+    owner_token: str | None = None,
+) -> str | None:
     """Reclaim only when no active local or deterministic RQ job can finish."""
     from app.services.job_queue import (
         RQ_ACTIVE_STATUSES,
@@ -627,13 +630,16 @@ def _claim_stale_recap_dispatch(session_id: UUID) -> bool:
     # A missing/failed/cancelled deterministic job is safe to reclaim. The
     # Redis claim is released before acquiring a new lease so a crashed API
     # handoff cannot block recovery until the old lease expires.
-    release_recap_dispatch(session_id)
+    release_recap_dispatch(session_id, owner_token)
     return claim_recap_dispatch(session_id)
 
 
 def _requeue_recap(session_id: UUID, current: dict) -> dict:
     try:
-        should_dispatch = _claim_stale_recap_dispatch(session_id)
+        should_dispatch = _claim_stale_recap_dispatch(
+            session_id,
+            current.get("_dispatch_claim_token"),
+        )
     except Exception:
         # Keep the state queued so the router can expose queue failure as 503
         # and mark this handoff retryable rather than leaving it stale.
@@ -704,7 +710,10 @@ def _queue_session_recap(
     if current.get("status") in {"queued", "ready"}:
         existing = dict(current)
         if current.get("status") == "queued":
-            existing["_should_dispatch"] = _existing_recap_should_dispatch(session_id)
+            dispatch_claim = _existing_recap_should_dispatch(session_id)
+            existing["_should_dispatch"] = bool(dispatch_claim)
+            if isinstance(dispatch_claim, str):
+                existing["_dispatch_claim_token"] = dispatch_claim
         else:
             existing["_should_dispatch"] = False
         return existing
@@ -723,7 +732,10 @@ def _queue_session_recap(
             if get_recap_job_status(session_id) in RQ_ACTIVE_STATUSES:
                 return {**current, "_should_dispatch": False}
             if recap_dispatch_claimed(session_id):
-                release_recap_dispatch(session_id)
+                release_recap_dispatch(
+                    session_id,
+                    current.get("_dispatch_claim_token"),
+                )
         except Exception:
             logger.warning("Unable to inspect failed recap dispatch claim", exc_info=True)
 
@@ -749,6 +761,7 @@ def _queue_session_recap(
         "attempt": 1,
         "user_id": str(user_id),
         "title": title,
+        "_dispatch_claim_token": claimed if isinstance(claimed, str) else None,
     }
     _save_recap_status(session_id, status)
     status_to_dispatch = dict(status)
@@ -786,7 +799,10 @@ def mark_recap_dispatch_failed(session_id: UUID) -> None:
         # Release first. If the process dies before the state write, the
         # queued state is still claimable and the next request can retry.
         try:
-            release_recap_dispatch(session_id)
+            release_recap_dispatch(
+                session_id,
+                status.get("_dispatch_claim_token"),
+            )
         except Exception:
             logger.warning("Unable to release failed recap dispatch claim", exc_info=True)
         status.update(
@@ -799,7 +815,11 @@ def mark_recap_dispatch_failed(session_id: UUID) -> None:
         _save_recap_status(session_id, status)
 
 
-def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
+def generate_session_recap(
+    session_id: UUID,
+    scenes: list[Scene],
+    claim_token: str | None = None,
+) -> None:
     """Generate per-turn clips and stitch into a recap reel (sync — background task)."""
     if not scenes:
         _save_recap_status(
@@ -835,7 +855,7 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
     clip_paths: list[Path] = []
     from app.services.job_queue import start_recap_dispatch_heartbeat
 
-    stop_heartbeat = start_recap_dispatch_heartbeat(session_id)
+    stop_heartbeat = start_recap_dispatch_heartbeat(session_id, claim_token)
 
     try:
         for scene in capped:
