@@ -422,6 +422,37 @@ def test_worker_entrypoints_reraise_media_failures(monkeypatch):
     release.assert_called_once()
 
 
+def test_recap_worker_records_retry_pending_before_reraising(monkeypatch):
+    from app.services import job_queue
+
+    session_id = str(uuid4())
+    retry = {
+        "retry_pending": True,
+        "retry_count": 1,
+        "retry_max": 3,
+        "retries_left": 2,
+        "next_retry_at": "2030-01-01T00:00:00+00:00",
+    }
+    monkeypatch.setattr(job_queue, "_wait_for_persisted_recap", lambda *_args: True)
+    monkeypatch.setattr(job_queue, "current_rq_retry_metadata", lambda: retry)
+
+    with (
+        patch(
+            "app.services.video_gen.generate_session_recap",
+            side_effect=RuntimeError("video provider failed"),
+        ),
+        patch("app.services.video_gen.get_recap_status", return_value={"status": "stitching"}),
+        patch("app.services.video_gen._save_recap_status") as save_status,
+        patch.object(job_queue, "release_recap_dispatch"),
+    ):
+        with pytest.raises(RuntimeError, match="video provider failed"):
+            rq_generate_session_recap(session_id, [_minimal_scene_dict()])
+
+    saved_status = save_status.call_args.args[1]
+    assert saved_status["status"] == "retry_pending"
+    assert saved_status["retry"] == retry
+
+
 def test_no_redis_recap_lease_can_be_renewed_and_stopped(monkeypatch, tmp_path):
     from app.services import video_gen
 

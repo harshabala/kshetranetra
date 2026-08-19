@@ -24,6 +24,44 @@ def _job_id(session_id: UUID) -> str:
     return f"wargame-session-recap:{session_id}"
 
 
+def persist_recap_status(
+    db: Session,
+    session_id: UUID,
+    payload: dict,
+) -> bool:
+    """Persist the authoritative recap status for an existing reservation."""
+    ledger = (
+        db.query(RecapDispatchLedger)
+        .filter(RecapDispatchLedger.session_id == session_id)
+        .with_for_update()
+        .one_or_none()
+    )
+    if ledger is None:
+        return False
+    ledger.recap_status_payload = dict(payload)
+    ledger.updated_at = datetime.now(timezone.utc)
+    db.flush()
+    return True
+
+
+def read_recap_status(session_id: UUID) -> dict | None:
+    """Read recap status from the durable ledger, if a reservation exists."""
+    db = SessionLocal()
+    try:
+        ledger = (
+            db.query(RecapDispatchLedger)
+            .filter(RecapDispatchLedger.session_id == session_id)
+            .one_or_none()
+        )
+        payload = ledger.recap_status_payload if ledger is not None else None
+        return dict(payload) if isinstance(payload, dict) else None
+    except Exception:
+        logger.exception("Unable to read durable recap status session=%s", session_id)
+        return None
+    finally:
+        db.close()
+
+
 def reserve_recap_dispatch(
     db: Session,
     session_id: UUID,

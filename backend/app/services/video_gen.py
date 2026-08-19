@@ -52,6 +52,7 @@ VideoStatus = Literal[
     "generating_clips",
     "stitching",
     "ready",
+    "retry_pending",
     "failed",
     "rate_limited",
 ]
@@ -421,6 +422,12 @@ def estimate_recap_cost(turn_count: int, *, provider: str | None = None) -> Reca
 
 def get_recap_status(session_id: UUID) -> dict:
     """Return persisted recap job status for a session."""
+    from app.services.recap_dispatch_ledger import read_recap_status
+
+    durable_status = read_recap_status(session_id)
+    if durable_status is not None:
+        return durable_status
+
     path = recap_status_path(session_id)
     if not path.exists():
         return {"status": "idle", "clip_count": 0, "clips_ready": 0}
@@ -452,6 +459,19 @@ def _save_recap_status(session_id: UUID, data: dict) -> None:
         except FileNotFoundError:
             pass
         raise
+
+    from app.services.recap_dispatch_ledger import persist_recap_status
+
+    db = SessionLocal()
+    try:
+        if persist_recap_status(db, session_id, data):
+            db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("Unable to persist durable recap status session=%s", session_id)
+        raise
+    finally:
+        db.close()
 
 
 def _save_recap_progress(session_id: UUID, data: dict) -> None:
@@ -909,13 +929,18 @@ def generate_session_recap(
         logger.info("Recap reel ready session=%s path=%s", session_id, recap_path)
     except Exception as exc:
         logger.exception("Recap generation failed session=%s", session_id)
+        from app.services.job_queue import current_rq_retry_metadata
+
+        retry = current_rq_retry_metadata()
         status.update(
             {
-                "status": "failed",
+                "status": "retry_pending" if retry and retry.get("retry_pending") else "failed",
                 "error": str(exc),
                 "failed_at": datetime.now(timezone.utc).isoformat(),
             }
         )
+        if retry:
+            status["retry"] = retry
         _save_recap_status(session_id, status)
         raise
     finally:

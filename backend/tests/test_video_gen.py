@@ -1,12 +1,14 @@
 import uuid
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.models.game_session import GameSession
+from app.models.recap_dispatch_ledger import RecapDispatchLedger
 from app.models.user_daily_usage import UserDailyUsage
 from app.schemas.wargame import Scene
 from tests.conftest import ensure_user
@@ -103,6 +105,74 @@ def test_recap_status_write_replaces_file_atomically(isolated_video_root):
     replace.assert_called_once()
     assert get_recap_status(session_id)["status"] == "queued"
     assert not list(recap_status_path(session_id).parent.glob(".recap_status.*.tmp"))
+
+
+def test_recap_status_prefers_durable_ledger_over_local_cache(db, isolated_video_root):
+    user_id = ensure_user(db)
+    session_id = uuid.uuid4()
+    db.add(
+        GameSession(
+            id=session_id,
+            user_id=user_id,
+            player_side="IND",
+            status="complete",
+            current_turn=1,
+        )
+    )
+    durable_status = {
+        "status": "ready",
+        "clip_count": 1,
+        "clips_ready": 1,
+        "recap_path": "recap.mp4",
+    }
+    db.add(
+        RecapDispatchLedger(
+            session_id=session_id,
+            user_id=user_id,
+            usage_date=date.today(),
+            job_id=f"wargame-session-recap:{session_id}",
+            status="enqueued",
+            quota_charged=True,
+            recap_status_payload=durable_status,
+        )
+    )
+    db.commit()
+
+    status_path = recap_status_path(session_id)
+    status_path.parent.mkdir(parents=True, exist_ok=True)
+    status_path.write_text('{"status":"failed"}', encoding="utf-8")
+
+    assert get_recap_status(session_id)["status"] == "ready"
+    status_path.unlink()
+    assert get_recap_status(session_id)["status"] == "ready"
+
+
+def test_recap_failure_preserves_retry_pending_metadata(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    adapter = MagicMock()
+    adapter.generate_clip.side_effect = RuntimeError("provider unavailable")
+    monkeypatch.setattr("app.services.video_gen.create_video_adapter", lambda: adapter)
+    monkeypatch.setattr(
+        job_queue,
+        "current_rq_retry_metadata",
+        lambda: {
+            "retry_pending": True,
+            "retry_count": 1,
+            "retry_max": 3,
+            "retries_left": 2,
+            "next_retry_at": "2030-01-01T00:00:00+00:00",
+        },
+        raising=False,
+    )
+
+    with pytest.raises(RuntimeError, match="provider unavailable"):
+        generate_session_recap(session_id, [_scene_turn()])
+
+    status = get_recap_status(session_id)
+    assert status["status"] == "retry_pending"
+    assert status["retry"]["retries_left"] == 2
 
 
 def test_queue_session_recap_leaves_quota_to_request_dispatch_boundary(
@@ -439,10 +509,20 @@ def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
     assert status.status_code == 200
     assert status.json()["status"] == "ready"
 
-    video = client_db.get(
-        f"/api/wargame/{session_id}/recap/video",
-        headers=headers,
-    )
+    # Simulate a fresh API instance: local status/media caches are absent, but
+    # the ledger/object store still has the authoritative recap.
+    recap_status_path(session_id).unlink()
+    recap_output_path(session_id).unlink()
+
+    def restore_durable_media(path):
+        path.write_bytes(_MINIMAL_MP4)
+        return path
+
+    with patch("app.routers.wargame.ensure_local_media", side_effect=restore_durable_media):
+        video = client_db.get(
+            f"/api/wargame/{session_id}/recap/video",
+            headers=headers,
+        )
     assert video.status_code == 200
     assert video.headers["content-type"].startswith("video/mp4")
 

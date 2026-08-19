@@ -15,7 +15,7 @@ import os
 import secrets
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 from uuid import UUID
 
@@ -161,12 +161,14 @@ def recap_job_id(session_id: UUID) -> str:
 
 
 def recap_result_is_valid(session_id: UUID) -> bool:
-    """Return True only when a finished recap job has a usable local result."""
+    """Return True only when a finished recap has durable status and media."""
     try:
+        from app.services.object_storage import ensure_local_media
         from app.services.video_gen import get_recap_status, recap_output_path
 
         status = get_recap_status(session_id)
-        return status.get("status") == "ready" and recap_output_path(session_id).is_file()
+        media_path = ensure_local_media(recap_output_path(session_id))
+        return status.get("status") == "ready" and media_path.is_file()
     except Exception:
         logger.warning("Unable to validate finished recap result session=%s", session_id, exc_info=True)
         return False
@@ -358,6 +360,44 @@ def _rq_retry_policy():
     return Retry(max=RQ_RETRY_MAX, interval=list(RQ_RETRY_INTERVAL_SECONDS))
 
 
+def current_rq_retry_metadata() -> dict | None:
+    """Return retry-window metadata for the currently executing RQ job."""
+    try:
+        from rq import get_current_job
+    except ImportError:
+        return None
+
+    job = get_current_job()
+    if job is None:
+        return None
+    retries_left = getattr(job, "retries_left", None)
+    if retries_left is None:
+        return None
+    retries_left = max(int(retries_left), 0)
+    retry_count = max(RQ_RETRY_MAX - retries_left, 0)
+    next_retry_at = getattr(job, "next_run_at", None) or getattr(job, "scheduled_at", None)
+    if next_retry_at is not None and hasattr(next_retry_at, "isoformat"):
+        next_retry_at = next_retry_at.isoformat()
+    elif next_retry_at is not None:
+        next_retry_at = str(next_retry_at)
+    elif retries_left:
+        interval_index = min(retry_count, len(RQ_RETRY_INTERVAL_SECONDS) - 1)
+        next_retry_at = (
+            datetime.now(timezone.utc)
+            + timedelta(
+                seconds=RQ_RETRY_INTERVAL_SECONDS[interval_index]
+            )
+        ).isoformat()
+
+    return {
+        "retry_pending": retries_left > 0,
+        "retry_count": retry_count,
+        "retry_max": RQ_RETRY_MAX,
+        "retries_left": retries_left,
+        "next_retry_at": next_retry_at,
+    }
+
+
 def get_recap_job_status(session_id: UUID) -> str | None:
     if not _redis_url():
         return None
@@ -544,13 +584,20 @@ def _record_recap_job_failure(session_id: UUID, error_code: str) -> None:
         from app.services.video_gen import _save_recap_status, get_recap_status
 
         status = get_recap_status(session_id)
+        retry = current_rq_retry_metadata()
+        retry_pending = bool(
+            status.get("status") == "retry_pending"
+            or (retry and retry.get("retry_pending"))
+        )
         status.update(
             {
-                "status": "failed",
+                "status": "retry_pending" if retry_pending else "failed",
                 "error": error_code,
                 "failed_at": datetime.now(timezone.utc).isoformat(),
             }
         )
+        if retry:
+            status["retry"] = retry
         _save_recap_status(session_id, status)
     except Exception:
         logger.warning(

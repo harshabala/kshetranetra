@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -33,6 +33,7 @@ class RecapDispatchLedger(Base):
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     quota_charged: Mapped[bool] = mapped_column(nullable=False, default=True)
     last_error: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    recap_status_payload: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     reserved_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

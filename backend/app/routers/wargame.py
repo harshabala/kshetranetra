@@ -61,6 +61,7 @@ from app.services.object_storage import ensure_local_media
 from app.services.recap_dispatch_ledger import (
     claim_recap_dispatch_lease,
     mark_recap_dispatch_enqueued,
+    persist_recap_status,
     release_recap_dispatch_quota,
     reserve_recap_dispatch,
 )
@@ -104,6 +105,7 @@ def _recap_status_response(session_id: UUID) -> WargameRecapStatusResponse:
         estimated_seconds=raw.get("estimated_seconds", 0),
         provider=raw.get("provider", "mock"),
         error=raw.get("error"),
+        retry=raw.get("retry"),
         requested_at=raw.get("requested_at"),
         started_at=raw.get("started_at"),
         completed_at=raw.get("completed_at"),
@@ -744,6 +746,7 @@ def request_wargame_recap(
         dispatch_owner_token = None
         try:
             reserve_recap_dispatch(db, session_id, current_user.id)
+            persist_recap_status(db, session_id, status)
             db.commit()
             reservation_committed = True
             dispatch_owner_token = claim_recap_dispatch_lease(db, session_id)
