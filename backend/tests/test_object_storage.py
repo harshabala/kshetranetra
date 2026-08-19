@@ -18,6 +18,32 @@ def test_object_key_for_local_path():
     assert object_storage.object_key_for_local_path(local) == "generated/session-1/1_hero.png"
 
 
+def test_object_key_for_telemetry_path(tmp_path, monkeypatch):
+    telemetry_root = tmp_path / "telemetry"
+    monkeypatch.setattr(object_storage, "TELEMETRY_ROOT", telemetry_root)
+    local = telemetry_root / "wargame_sessions.jsonl"
+
+    assert object_storage.object_key_for_local_path(local) == "telemetry/wargame_sessions.jsonl"
+
+
+def test_retry_pending_uploads_includes_telemetry(tmp_path, monkeypatch):
+    generated_root = tmp_path / "generated"
+    telemetry_root = tmp_path / "telemetry"
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", generated_root)
+    monkeypatch.setattr(object_storage, "TELEMETRY_ROOT", telemetry_root)
+    local = telemetry_root / "wargame_sessions.jsonl"
+    local.parent.mkdir(parents=True)
+    local.write_text('{"session_id":"one"}\n', encoding="utf-8")
+    object_storage._write_upload_state(local, status="failed", attempts=1, error="offline")
+    mock_client = MagicMock()
+
+    with patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")):
+        with patch("app.services.object_storage._s3_client", return_value=mock_client):
+            assert object_storage.retry_pending_uploads() == 1
+
+    mock_client.upload_file.assert_called_once()
+
+
 def test_maybe_upload_skips_when_unconfigured(tmp_path, monkeypatch):
     local = tmp_path / "1_hero.png"
     local.write_bytes(b"png")

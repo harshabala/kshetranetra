@@ -46,6 +46,22 @@ class TestWargameTelemetryService:
         assert persisted["session_id"] == str(session_id)
         assert persisted["event"] == "turn_resolve"
 
+    def test_configured_telemetry_requests_durable_upload(self, telemetry_file: Path):
+        session_id = uuid.uuid4()
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                return_value=True,
+            ) as upload,
+        ):
+            append_session_telemetry(session_id, "turn_resolve", turn=1)
+
+        upload.assert_called_once_with(
+            telemetry_file,
+            content_type="application/x-ndjson",
+        )
+
     def test_record_llm_calls_with_actual_tokens(self, telemetry_file: Path):
         session_id = uuid.uuid4()
         record_llm_calls(session_id, calls=1, tokens=1234)

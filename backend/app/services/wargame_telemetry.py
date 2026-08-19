@@ -12,6 +12,7 @@ from typing import Literal
 from uuid import UUID
 
 from app.services.media_runtime_config import get_resolved_image_config
+from app.services.object_storage import is_object_storage_enabled, maybe_upload_generated_file
 
 logger = logging.getLogger(__name__)
 
@@ -145,6 +146,17 @@ def append_session_telemetry(
     with _lock:
         with TELEMETRY_FILE.open("a", encoding="utf-8") as handle:
             handle.write(line + "\n")
+
+    if is_object_storage_enabled():
+        if not maybe_upload_generated_file(
+            TELEMETRY_FILE,
+            content_type="application/x-ndjson",
+        ):
+            logger.error(
+                "Telemetry durable upload is pending retry session=%s file=%s",
+                stats.session_id,
+                TELEMETRY_FILE,
+            )
 
     logger.info(
         "Wargame telemetry session=%s event=%s llm_calls=%s images=%s videos=%s usd=%.4f",

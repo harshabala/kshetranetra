@@ -3,6 +3,7 @@
 import asyncio
 from uuid import uuid4
 from unittest.mock import AsyncMock, MagicMock, patch
+from pathlib import Path
 
 import pytest
 
@@ -113,3 +114,45 @@ async def test_recap_ready_without_identity_is_dropped():
     await broadcaster.broadcast({"type": "recap_ready"})
     await broadcaster.disconnect(websocket)
     websocket.send_text.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("event_type", ["wargame_complete", "simulation_complete"])
+async def test_completion_events_are_delivered_only_to_owner(event_type):
+    broadcaster = AlertBroadcaster()
+    owner = FakeWebSocket()
+    other = FakeWebSocket()
+    owner_id = str(uuid4())
+    other_id = str(uuid4())
+
+    await broadcaster.register(owner, owner_id)
+    await broadcaster.register(other, other_id)
+    await broadcaster.broadcast({"type": event_type, "user_id": owner_id})
+    await broadcaster.disconnect(owner)
+    await broadcaster.disconnect(other)
+
+    owner.send_text.assert_awaited_once()
+    other.send_text.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("event_type", ["wargame_complete", "simulation_complete"])
+async def test_completion_events_without_owner_are_dropped(event_type):
+    broadcaster = AlertBroadcaster()
+    websocket = FakeWebSocket()
+    await broadcaster.register(websocket, str(uuid4()))
+    await broadcaster.broadcast({"type": event_type})
+    await broadcaster.disconnect(websocket)
+
+    websocket.send_text.assert_not_awaited()
+
+
+def test_completion_websocket_producers_forward_authenticated_identity():
+    root = Path(__file__).resolve().parents[1] / "app" / "ws"
+    wargame = (root / "wargame_ws.py").read_text()
+    simulation = (root / "simulation_ws.py").read_text()
+
+    assert '"type": "wargame_complete"' in wargame
+    assert '"user_id": connected_user_id' in wargame
+    assert simulation.count('"type": "simulation_complete"') == 2
+    assert simulation.count('"user_id": connected_user_id') >= 2

@@ -15,6 +15,9 @@ from app.config import get_redis_url
 
 logger = logging.getLogger(__name__)
 ALERT_CHANNEL = "kshetranetra:alerts"
+OWNER_SCOPED_EVENT_TYPES = frozenset(
+    {"recap_ready", "wargame_complete", "simulation_complete"}
+)
 
 
 def _create_async_redis(url: str):
@@ -117,8 +120,11 @@ class AlertBroadcaster:
 
     async def _send_local(self, message: dict) -> None:
         target_user_id = message.get("user_id")
-        if message.get("type") == "recap_ready" and not target_user_id:
-            logger.warning("Dropping owner-scoped recap alert without user_id")
+        if message.get("type") in OWNER_SCOPED_EVENT_TYPES and not target_user_id:
+            logger.warning(
+                "Dropping owner-scoped event without user_id type=%s",
+                message.get("type"),
+            )
             return
         async with self._lock:
             dead = set()

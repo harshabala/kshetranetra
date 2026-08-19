@@ -115,3 +115,14 @@ def test_fly_production_defines_worker_and_durable_process_mounts():
     assert 'source = "telemetry_data"' in fly
     assert 'processes = ["app", "worker"]' in fly
     assert 'processes = ["app"]' in fly
+    assert 'MEDIA_STORAGE_REQUIRED = "true"' in fly
+    assert "S3_BUCKET" in fly
+    assert "S3_SECRET_ACCESS_KEY" in fly
+
+
+def test_worker_recovers_without_redis_and_runs_rq_scheduler():
+    worker = (REPO_ROOT / "backend" / "app" / "worker.py").read_text()
+
+    assert "start_recap_recovery_supervisor()" in worker
+    assert "Redis is disabled; running local recap recovery supervisor" in worker
+    assert ".work(with_scheduler=True)" in worker

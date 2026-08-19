@@ -12,7 +12,9 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
+TELEMETRY_ROOT = Path(__file__).resolve().parents[2] / "data" / "telemetry"
 _OBJECT_PREFIX = "generated"
+_TELEMETRY_PREFIX = "telemetry"
 _UPLOAD_STATE_SUFFIX = ".upload.json"
 
 
@@ -21,12 +23,18 @@ def is_object_storage_enabled() -> bool:
 
 
 def object_key_for_local_path(local_path: Path) -> str | None:
-    """Map a generated media file to an object key under the generated/ prefix."""
-    try:
-        relative = local_path.resolve().relative_to(GENERATED_ROOT.resolve())
-    except ValueError:
-        return None
-    return f"{_OBJECT_PREFIX}/{relative.as_posix()}"
+    """Map generated media and telemetry files to durable object keys."""
+    resolved = local_path.resolve()
+    for root, prefix in (
+        (GENERATED_ROOT, _OBJECT_PREFIX),
+        (TELEMETRY_ROOT, _TELEMETRY_PREFIX),
+    ):
+        try:
+            relative = resolved.relative_to(root.resolve())
+        except ValueError:
+            continue
+        return f"{prefix}/{relative.as_posix()}"
+    return None
 
 
 def upload_state_path(local_path: Path) -> Path:
@@ -155,26 +163,29 @@ def ensure_local_media(local_path: Path) -> Path:
 
 
 def maybe_upload_generated_file(local_path: Path, *, content_type: str) -> bool:
-    """Upload generated media and persist a retryable failure state."""
+    """Upload media or telemetry and persist a retryable failure state."""
     if not is_object_storage_enabled():
         return True
     return upload_file(local_path, content_type=content_type)
 
 
 def retry_pending_uploads() -> int:
-    """Retry failed uploads from the durable generated-media volume."""
-    if not is_object_storage_enabled() or not GENERATED_ROOT.is_dir():
+    """Retry failed media and telemetry uploads from shared local volumes."""
+    if not is_object_storage_enabled():
         return 0
 
     retried = 0
-    for state_path in GENERATED_ROOT.rglob(f"*{_UPLOAD_STATE_SUFFIX}"):
-        local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
-        state = _read_upload_state(local_path)
-        if state.get("status") != "failed" or not local_path.is_file():
+    for root in {GENERATED_ROOT, TELEMETRY_ROOT}:
+        if not root.is_dir():
             continue
-        if upload_file(
-            local_path,
-            content_type=state.get("content_type", "application/octet-stream"),
-        ):
-            retried += 1
+        for state_path in root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"):
+            local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
+            state = _read_upload_state(local_path)
+            if state.get("status") != "failed" or not local_path.is_file():
+                continue
+            if upload_file(
+                local_path,
+                content_type=state.get("content_type", "application/octet-stream"),
+            ):
+                retried += 1
     return retried

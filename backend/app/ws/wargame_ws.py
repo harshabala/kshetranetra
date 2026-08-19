@@ -219,6 +219,7 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await alert_broadcaster.broadcast(
                 {
                     "type": "wargame_complete",
+                    "user_id": connected_user_id,
                     "session_id": str(session.id),
                     "title": _session_title(session, latest_turn),
                     "outcome": scene.outcome,

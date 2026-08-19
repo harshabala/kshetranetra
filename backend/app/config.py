@@ -91,6 +91,7 @@ class Settings(BaseSettings):
 
     # Production / ops
     environment: str = "development"
+    media_storage_required: bool = False
     persist_keys_to_disk: bool = True
     dev_guest_mode: bool | None = None
     debug: bool = False
@@ -155,7 +156,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_production_configuration(self) -> "Settings":
         """Fail closed when a production process is missing critical controls."""
-        if self.environment.lower() != "production":
+        if self.environment.lower() != "production" and not self.media_storage_required:
             return self
 
         if not self.jwt_secret or self.jwt_secret in {
@@ -183,6 +184,15 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "LLM_BASE_URL must point to a reachable production Ollama service"
                 )
+
+        if not self.s3_bucket.strip():
+            raise ValueError(
+                "S3_BUCKET is required in production for durable media and telemetry storage"
+            )
+        if not self.s3_access_key_id.strip() or not self.s3_secret_access_key.strip():
+            raise ValueError(
+                "S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY are required in production"
+            )
 
         origins = [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
         if not origins or any(

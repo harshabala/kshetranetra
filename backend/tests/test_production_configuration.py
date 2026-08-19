@@ -16,6 +16,9 @@ def production_settings(**overrides) -> Settings:
         "cors_origins": "https://app.example.com",
         "redis_url": "redis://:redis-password@redis:6379/0",
         "llm_provider": "openai",
+        "s3_bucket": "kn-media",
+        "s3_access_key_id": "access-key",
+        "s3_secret_access_key": "secret-key",
     }
     values.update(overrides)
     return Settings(**values)
@@ -60,6 +63,14 @@ def test_production_ollama_requires_explicit_non_local_base_url():
         production_settings(llm_provider="ollama", llm_base_url="http://localhost:11434")
 
 
+def test_production_requires_durable_object_storage_credentials():
+    with pytest.raises(ValidationError, match="S3_BUCKET"):
+        production_settings(s3_bucket="")
+
+    with pytest.raises(ValidationError, match="S3_ACCESS_KEY_ID"):
+        production_settings(s3_access_key_id="")
+
+
 def test_production_url_encodes_reserved_redis_password_characters():
     settings = production_settings(
         redis_url="",
@@ -92,3 +103,14 @@ def test_production_compose_requires_explicit_llm_configuration():
     assert compose.count("LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}") == 2
     assert compose.count("LLM_BASE_URL: ${LLM_BASE_URL:-}") == 2
     assert "LLM_PROVIDER: ${LLM_PROVIDER:-ollama}" not in compose
+
+
+def test_production_compose_requires_durable_object_storage_for_backend_and_worker():
+    compose = (Path(__file__).resolve().parents[2] / "docker-compose.prod.yml").read_text()
+
+    for variable in (
+        "S3_BUCKET: ${S3_BUCKET:?S3_BUCKET required}",
+        "S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID required}",
+        "S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY required}",
+    ):
+        assert compose.count(variable) == 2

@@ -369,6 +369,7 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
         await websocket.send_json(
             {
                 "type": "simulation_complete",
+                "user_id": connected_user_id,
                 "outcome_summary": run.outcome_summary,
                 "run_id": str(run.id),
             }
@@ -377,6 +378,7 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
         await alert_broadcaster.broadcast(
             {
                 "type": "simulation_complete",
+                "user_id": connected_user_id,
                 "scenario": _scenario_display_name(scenario, config),
                 "outcome": _format_simulation_outcome(run.outcome_summary),
                 "severity": "info",

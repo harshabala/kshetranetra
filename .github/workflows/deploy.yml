@@ -10,9 +10,19 @@ jobs:
     env:
       FLY_APP_NAME: ${{ vars.FLY_APP_NAME }}
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_SMOKE_TOKEN: ${{ secrets.FLY_SMOKE_TOKEN }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1
+      - name: Validate durable production storage configuration
+        run: |
+          set -euo pipefail
+          secrets_json="$(flyctl secrets list --app "$FLY_APP_NAME" --json)"
+          echo "$secrets_json" | jq -e '
+            (map(.Name) | index("S3_BUCKET")) and
+            (map(.Name) | index("S3_ACCESS_KEY_ID")) and
+            (map(.Name) | index("S3_SECRET_ACCESS_KEY"))
+          ' >/dev/null
       - name: Capture deployed release for rollback
         run: |
           set -euo pipefail
@@ -46,4 +56,9 @@ jobs:
           curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/readyz" >/dev/null
           curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/health" \
             | jq --exit-status '(.status == "online") and (.database == "connected")'
+          test -n "$FLY_SMOKE_TOKEN"
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $FLY_SMOKE_TOKEN" \
+            "https://${FLY_APP_NAME}.fly.dev/api/auth/me" \
+            | jq --exit-status '(.id != null) and (.email != null)'
           trap - ERR
