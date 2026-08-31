@@ -1,13 +1,34 @@
 """Tests for S3/R2 object storage helpers."""
 
 from pathlib import Path
+from types import SimpleNamespace
+from uuid import uuid4
 from unittest.mock import MagicMock, patch
+import sys
 
 import pytest
 
 from app.config import Settings
 from app.services import object_storage
 from app.services.object_storage import ObjectStorageUnavailable
+from app.services import image_gen
+from app.schemas.wargame import Scene
+from tests.test_wargame import MOCK_SCENE_TURN_1
+
+
+def _production_settings(**overrides) -> Settings:
+    values = {
+        "environment": "production",
+        "jwt_secret": "test-secret-that-is-not-a-placeholder",
+        "redis_url": "redis://:secret@redis:6379/0",
+        "llm_provider": "mock",
+        "cors_origins": "https://app.example.test",
+        "s3_bucket": "kn-media",
+        "s3_access_key_id": "access",
+        "s3_secret_access_key": "secret",
+    }
+    values.update(overrides)
+    return Settings(**values)
 
 
 def test_object_storage_disabled_by_default():
@@ -86,6 +107,25 @@ def test_failed_upload_persists_retryable_state(tmp_path, monkeypatch):
     assert state.read_text(encoding="utf-8").find('"status":"failed"') >= 0
 
 
+def test_durable_image_upload_failure_never_reports_ready(tmp_path, monkeypatch):
+    generated = tmp_path / "generated"
+    monkeypatch.setattr(image_gen, "GENERATED_ROOT", generated)
+    monkeypatch.setattr(image_gen, "CACHE_FILE", generated / "_prompt_cache.json")
+    session_id = uuid4()
+    scene = Scene.model_validate(MOCK_SCENE_TURN_1)
+
+    with patch(
+        "app.services.image_gen.maybe_upload_generated_file",
+        side_effect=ObjectStorageUnavailable("storage unavailable"),
+    ):
+        with pytest.raises(RuntimeError, match="Image generation failed"):
+            image_gen.generate_scene_images(session_id, scene)
+        with pytest.raises(RuntimeError, match="Image generation failed"):
+            image_gen.generate_scene_images(session_id, scene)
+
+    assert image_gen.get_turn_image_status(session_id, scene.turn)["hero"] == "failed"
+
+
 def test_production_object_storage_validation_is_fail_fast():
     client = MagicMock()
     client.get_object.return_value = {
@@ -93,12 +133,7 @@ def test_production_object_storage_validation_is_fail_fast():
     }
     with patch(
         "app.services.object_storage.settings",
-        Settings(
-            environment="production",
-            s3_bucket="kn-media",
-            s3_access_key_id="access",
-            s3_secret_access_key="secret",
-        ),
+        _production_settings(),
     ):
         with patch("app.services.object_storage._s3_client", return_value=client):
             object_storage.validate_object_storage_configuration()
@@ -109,12 +144,7 @@ def test_production_object_storage_validation_is_fail_fast():
 
     with patch(
         "app.services.object_storage.settings",
-        Settings(
-            environment="production",
-            s3_bucket="kn-media",
-            s3_access_key_id="access",
-            s3_secret_access_key="secret",
-        ),
+        _production_settings(),
     ):
         with patch(
             "app.services.object_storage._s3_client",
@@ -122,6 +152,44 @@ def test_production_object_storage_validation_is_fail_fast():
         ):
             with pytest.raises(ObjectStorageUnavailable, match="unavailable"):
                 object_storage.validate_object_storage_configuration()
+
+
+def test_s3_client_has_bounded_connect_read_and_retry_limits():
+    create_client = MagicMock()
+
+    class FakeConfig:
+        def __init__(self, **kwargs):
+            self.connect_timeout = kwargs["connect_timeout"]
+            self.read_timeout = kwargs["read_timeout"]
+            self.retries = kwargs["retries"]
+
+    with (
+        patch("app.services.object_storage.settings", _production_settings(
+            s3_connect_timeout_seconds=1.5,
+            s3_read_timeout_seconds=2.5,
+            s3_max_attempts=2,
+        )),
+        patch.dict(
+            sys.modules,
+            {
+                "boto3": SimpleNamespace(client=create_client),
+                "botocore.config": SimpleNamespace(Config=FakeConfig),
+            },
+        ),
+    ):
+        object_storage._s3_client()
+
+    config = create_client.call_args.kwargs["config"]
+    assert config.connect_timeout == 1.5
+    assert config.read_timeout == 2.5
+    assert config.retries["total_max_attempts"] == 2
+
+
+def test_production_storage_timeouts_must_be_positive_and_bounded():
+    with pytest.raises(ValueError, match="s3_connect_timeout_seconds"):
+        _production_settings(s3_connect_timeout_seconds=0)
+    with pytest.raises(ValueError, match="s3_max_attempts"):
+        _production_settings(s3_max_attempts=4)
 
 
 def test_retry_pending_uploads_retries_failed_artifacts(tmp_path, monkeypatch):

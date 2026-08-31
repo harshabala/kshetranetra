@@ -1079,7 +1079,7 @@ prod = [
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.14.1" },
     { name = "alembic", specifier = ">=1.14.0" },
-    { name = "boto3", marker = "extra == 'prod'", specifier = ">=1.35.0" },
+    { name = "boto3", marker = "extra == 'prod'", specifier = "==1.43.74" },
     { name = "cryptography", specifier = ">=48.0.1" },
     { name = "fastapi", specifier = ">=0.115.0" },
     { name = "geoalchemy2", specifier = ">=0.15.0" },

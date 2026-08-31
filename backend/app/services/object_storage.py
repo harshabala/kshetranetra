@@ -98,7 +98,12 @@ def _s3_client():
         "region_name": settings.s3_region or "auto",
         "aws_access_key_id": settings.s3_access_key_id or None,
         "aws_secret_access_key": settings.s3_secret_access_key or None,
-        "config": Config(signature_version="s3v4"),
+        "config": Config(
+            signature_version="s3v4",
+            connect_timeout=settings.s3_connect_timeout_seconds,
+            read_timeout=settings.s3_read_timeout_seconds,
+            retries={"mode": "standard", "total_max_attempts": settings.s3_max_attempts},
+        ),
     }
     if settings.s3_endpoint_url:
         kwargs["endpoint_url"] = settings.s3_endpoint_url

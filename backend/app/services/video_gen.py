@@ -884,6 +884,7 @@ def generate_session_recap(
         for scene in capped:
             dest = clip_output_path(session_id, scene.turn)
             if dest.exists():
+                maybe_upload_generated_file(dest, content_type="video/mp4")
                 clip_paths.append(dest)
                 status["clips_ready"] = len(clip_paths)
                 _save_recap_progress(session_id, status)

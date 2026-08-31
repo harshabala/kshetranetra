@@ -9,10 +9,16 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from app.services.media_runtime_config import get_resolved_image_config
-from app.services.object_storage import is_object_storage_enabled, maybe_upload_generated_file
+from app.services.object_storage import (
+    ObjectStorageUnavailable,
+    _read_upload_state,
+    _write_upload_state,
+    is_object_storage_enabled,
+    maybe_upload_generated_file,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -133,7 +139,9 @@ def append_session_telemetry(
         stats.last_turn = turn
     stats.updated_at = datetime.now(UTC).isoformat()
 
+    event_id = uuid4().hex
     record = {
+        "event_id": event_id,
         "session_id": stats.session_id,
         "event": event,
         "turn": turn,
@@ -147,15 +155,19 @@ def append_session_telemetry(
         with TELEMETRY_FILE.open("a", encoding="utf-8") as handle:
             handle.write(line + "\n")
 
+    event_path = TELEMETRY_DIR / "events" / f"{event_id}.json"
+    event_path.parent.mkdir(parents=True, exist_ok=True)
+    event_path.write_text(line, encoding="utf-8")
+
     if is_object_storage_enabled():
-        if not maybe_upload_generated_file(
-            TELEMETRY_FILE,
-            content_type="application/x-ndjson",
-        ):
+        try:
+            maybe_upload_generated_file(event_path, content_type="application/json")
+        except ObjectStorageUnavailable as exc:
+            _mark_event_upload_failed(event_path, error=str(exc))
             logger.error(
-                "Telemetry durable upload is pending retry session=%s file=%s",
+                "Telemetry durable upload is pending retry session=%s event=%s",
                 stats.session_id,
-                TELEMETRY_FILE,
+                event_id,
             )
 
     logger.info(
@@ -168,6 +180,46 @@ def append_session_telemetry(
         stats.estimated_usd,
     )
     return record
+
+
+def _mark_event_upload_failed(event_path: Path, *, error: str) -> None:
+    state = _read_upload_state(event_path)
+    _write_upload_state(
+        event_path,
+        status="failed",
+        attempts=int(state.get("attempts", 0)) + 1,
+        error=error,
+        content_type="application/json",
+    )
+
+
+def retry_pending_telemetry_uploads() -> int:
+    """Retry immutable telemetry events retained by this instance's local outbox."""
+    if not is_object_storage_enabled():
+        return 0
+
+    retried = 0
+    events_dir = TELEMETRY_DIR / "events"
+    if not events_dir.is_dir():
+        return retried
+
+    for state_path in events_dir.glob("*.json.upload.json"):
+        event_path = Path(str(state_path)[: -len(".upload.json")])
+        state = _read_upload_state(event_path)
+        if state.get("status") != "failed" or not event_path.is_file():
+            continue
+        try:
+            if maybe_upload_generated_file(event_path, content_type="application/json"):
+                _write_upload_state(
+                    event_path,
+                    status="uploaded",
+                    attempts=int(state.get("attempts", 0)) + 1,
+                    content_type="application/json",
+                )
+                retried += 1
+        except ObjectStorageUnavailable as exc:
+            _mark_event_upload_failed(event_path, error=str(exc))
+    return retried
 
 
 def get_session_telemetry(session_id: UUID | str) -> SessionTelemetry | None:

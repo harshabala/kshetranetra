@@ -537,6 +537,18 @@ def generate_scene_images(
         dest = image_output_path(session_id, scene.turn, slot)
 
         if dest.exists():
+            try:
+                maybe_upload_generated_file(dest, content_type="image/png")
+            except Exception:
+                logger.exception(
+                    "Image durable upload retry failed session=%s turn=%s slot=%s",
+                    session_id,
+                    scene.turn,
+                    slot,
+                )
+                _set_image_status(session_id, scene.turn, slot, "failed")
+                failed_slots.append(slot)
+                continue
             _set_image_status(session_id, scene.turn, slot, "ready")
             continue
 
@@ -603,8 +615,16 @@ def generate_scene_images(
                 scene.turn,
                 slot,
             )
-            _write_placeholder(dest, image_type=request.type)
             _set_image_status(session_id, scene.turn, slot, "failed")
+            try:
+                _write_placeholder(dest, image_type=request.type)
+            except Exception:
+                logger.exception(
+                    "Image placeholder upload failed session=%s turn=%s slot=%s",
+                    session_id,
+                    scene.turn,
+                    slot,
+                )
             failed_slots.append(slot)
 
     if newly_generated:

@@ -1,6 +1,6 @@
 import os
 from urllib.parse import quote, urlparse
-from pydantic import ConfigDict, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
 
@@ -123,6 +123,9 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_region: str = "auto"
     s3_public_base_url: str | None = None
+    s3_connect_timeout_seconds: float = Field(default=2.0, gt=0, le=10)
+    s3_read_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
+    s3_max_attempts: int = Field(default=2, ge=1, le=3)
 
     @field_validator("s3_endpoint_url", "s3_public_base_url", mode="after")
     @classmethod

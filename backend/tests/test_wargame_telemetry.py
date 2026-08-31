@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
+from app.services import wargame_telemetry
+from app.services.object_storage import ObjectStorageUnavailable
 from app.services.wargame_telemetry import (
     append_session_telemetry,
     get_hub_telemetry_summary,
@@ -57,10 +59,54 @@ class TestWargameTelemetryService:
         ):
             append_session_telemetry(session_id, "turn_resolve", turn=1)
 
-        upload.assert_called_once_with(
-            telemetry_file,
-            content_type="application/x-ndjson",
-        )
+        upload.assert_called_once()
+        uploaded_path = upload.call_args.args[0]
+        assert uploaded_path.parent.name == "events"
+        assert upload.call_args.kwargs["content_type"] == "application/json"
+
+    def test_configured_telemetry_uses_unique_durable_event_objects(self, telemetry_file: Path):
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                return_value=True,
+            ) as upload,
+        ):
+            append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
+            append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
+
+        assert upload.call_count == 2
+        uploaded_paths = [call.args[0] for call in upload.call_args_list]
+        assert len({path.name for path in uploaded_paths}) == 2
+        assert all(path.parent.name == "events" for path in uploaded_paths)
+
+    def test_failed_durable_event_upload_is_retained_and_retried(self, telemetry_file: Path):
+        session_id = uuid.uuid4()
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                side_effect=ObjectStorageUnavailable("unavailable"),
+            ),
+        ):
+            record = append_session_telemetry(session_id, "turn_resolve", turn=1)
+
+        event_path = telemetry_file.parent / "events" / f"{record['event_id']}.json"
+        assert event_path.is_file()
+        assert json.loads(event_path.read_text(encoding="utf-8")) == record
+        assert event_path.with_name(f"{event_path.name}.upload.json").is_file()
+
+        assert hasattr(wargame_telemetry, "retry_pending_telemetry_uploads")
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                return_value=True,
+            ) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
+
+        upload.assert_called_once_with(event_path, content_type="application/json")
 
     def test_record_llm_calls_with_actual_tokens(self, telemetry_file: Path):
         session_id = uuid.uuid4()
