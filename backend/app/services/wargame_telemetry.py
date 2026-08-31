@@ -15,12 +15,11 @@ from uuid import UUID, uuid4
 from app.config import settings
 from app.services.media_runtime_config import get_resolved_image_config
 from app.services.object_storage import (
-    ObjectStorageUnavailable,
     _read_upload_state,
     _write_upload_state,
     is_object_storage_enabled,
-    maybe_upload_generated_file,
     read_json_objects,
+    upload_file,
 )
 
 logger = logging.getLogger(__name__)
@@ -180,32 +179,15 @@ def append_session_telemetry(
             stats.session_id, event_id, timestamp=stats.updated_at
         ),
     )
-    # Create fully recoverable outbox entries before either local cache write.
-    # Each copy uses an immutable object key: recent records select sessions,
-    # while the session partition supplies the complete aggregate.
-    for event_path in event_paths:
-        _mark_event_upload_pending(
-            event_path,
-            payload=line,
-            event_key=_event_key_for_path(event_path),
-        )
+    ledger_path = event_paths[0]
+    _mark_event_ledger_pending(ledger_path, event_paths, payload=line)
 
     _append_local_cache(line)
     for event_path in event_paths:
         _write_event_payload(event_path, line)
 
     if is_object_storage_enabled():
-        for event_path in event_paths:
-            try:
-                maybe_upload_generated_file(event_path, content_type="application/json")
-                _mark_event_upload_completed(event_path)
-            except ObjectStorageUnavailable as exc:
-                _mark_event_upload_failed(event_path, error=str(exc))
-                logger.error(
-                    "Telemetry durable upload is pending retry session=%s event=%s",
-                    stats.session_id,
-                    event_id,
-                )
+        _reconcile_event_ledger(ledger_path)
         if _has_pending_telemetry_uploads():
             _schedule_pending_telemetry_retry()
 
@@ -283,41 +265,30 @@ def _usage_delta(stats: SessionTelemetry) -> dict[str, float | int]:
     return delta
 
 
-def _mark_event_upload_pending(
-    event_path: Path, *, payload: str, event_key: str
+def _mark_event_ledger_pending(
+    ledger_path: Path, event_paths: tuple[Path, Path], *, payload: str
 ) -> None:
-    state = _read_upload_state(event_path)
-    if state.get("status") in {"pending", "failed", "uploaded"}:
+    state = _read_upload_state(ledger_path)
+    if isinstance(state.get("destinations"), list):
         return
     _write_upload_state(
-        event_path,
+        ledger_path,
         status="pending",
         attempts=int(state.get("attempts", 0)),
         content_type="application/json",
-        metadata={"payload": payload, "event_key": event_key},
-    )
-
-
-def _mark_event_upload_completed(event_path: Path) -> None:
-    state = _read_upload_state(event_path)
-    _write_upload_state(
-        event_path,
-        status="uploaded",
-        attempts=max(int(state.get("attempts", 0)), 1),
-        content_type="application/json",
-    )
-
-
-def _mark_event_upload_failed(event_path: Path, *, error: str) -> None:
-    state = _read_upload_state(event_path)
-    if state.get("status") == "failed":
-        return
-    _write_upload_state(
-        event_path,
-        status="failed",
-        attempts=int(state.get("attempts", 0)) + 1,
-        error=error,
-        content_type="application/json",
+        metadata={
+            "payload": payload,
+            "event_key": _event_key_for_path(ledger_path),
+            "destinations": [
+                {
+                    "path": path.relative_to(TELEMETRY_DIR).as_posix(),
+                    "key": _event_key_for_path(path),
+                    "status": "pending",
+                    "attempts": 0,
+                }
+                for path in event_paths
+            ],
+        },
     )
 
 
@@ -337,37 +308,99 @@ def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
         state = _read_upload_state(event_path)
         if state.get("status") not in {"pending", "failed"}:
             continue
-        if not event_path.is_file() and not _restore_event_payload(event_path, state):
+        destinations = state.get("destinations")
+        if not isinstance(destinations, list):
             continue
         attempted += 1
-        try:
-            if maybe_upload_generated_file(event_path, content_type="application/json"):
-                _mark_event_upload_completed(event_path)
-                retried += 1
-        except ObjectStorageUnavailable as exc:
-            _mark_event_upload_failed(event_path, error=str(exc))
+        if _reconcile_event_ledger(event_path):
+            retried += 1
         if attempted == limit:
             break
     return retried
 
 
-def _restore_event_payload(event_path: Path, state: dict) -> bool:
+def _reconcile_event_ledger(ledger_path: Path) -> bool:
+    """Reconcile both immutable destinations from one atomic event ledger."""
+    state = _read_upload_state(ledger_path)
     payload = state.get("payload")
-    if not isinstance(payload, str):
+    destinations = state.get("destinations")
+    if not isinstance(payload, str) or not isinstance(destinations, list):
         return False
-    try:
-        parsed = json.loads(payload)
-    except json.JSONDecodeError:
-        logger.error("Telemetry outbox payload is corrupt: %s", event_path)
+
+    updated_destinations = [
+        dict(destination) for destination in destinations if isinstance(destination, dict)
+    ]
+    if len(updated_destinations) != len(destinations):
         return False
-    if not isinstance(parsed, dict):
-        return False
-    try:
-        _write_event_payload(event_path, payload)
-    except OSError:
-        logger.exception("Unable to restore telemetry event from outbox: %s", event_path)
-        return False
-    return True
+    for index, destination in enumerate(updated_destinations):
+        if not isinstance(destination, dict):
+            continue
+        path_value = destination.get("path")
+        key = destination.get("key")
+        if not isinstance(path_value, str) or not isinstance(key, str):
+            return False
+        event_path = (TELEMETRY_DIR / path_value).resolve()
+        try:
+            event_path.relative_to(TELEMETRY_DIR.resolve())
+        except ValueError:
+            return False
+        updated = dict(destination)
+        if updated.get("status") == "uploaded":
+            continue
+        if not event_path.is_file():
+            try:
+                _write_event_payload(event_path, payload)
+            except OSError:
+                continue
+        try:
+            if upload_file(
+                event_path,
+                content_type="application/json",
+                object_key=key,
+                persist_state=False,
+            ):
+                updated["status"] = "uploaded"
+        except Exception as exc:
+            # Keep the atomic ledger pending even if a client wrapper raises
+            # instead of returning False. SystemExit/KeyboardInterrupt are
+            # deliberately not caught: they model a real process crash.
+            updated["error"] = str(exc)
+            logger.warning(
+                "Telemetry durable upload is pending retry key=%s", key, exc_info=True
+            )
+        updated["attempts"] = int(updated.get("attempts", 0)) + 1
+        updated_destinations[index] = updated
+        _write_event_ledger(ledger_path, state, updated_destinations)
+
+    complete = bool(updated_destinations) and all(
+        destination.get("status") == "uploaded" for destination in updated_destinations
+    )
+    _write_event_ledger(ledger_path, state, updated_destinations, complete=complete)
+    return complete
+
+
+def _write_event_ledger(
+    ledger_path: Path,
+    state: dict,
+    destinations: list[dict],
+    *,
+    complete: bool | None = None,
+) -> None:
+    if complete is None:
+        complete = bool(destinations) and all(
+            destination.get("status") == "uploaded" for destination in destinations
+        )
+    _write_upload_state(
+        ledger_path,
+        status="uploaded" if complete else "pending",
+        attempts=int(state.get("attempts", 0)) + 1,
+        content_type="application/json",
+        metadata={
+            "payload": state.get("payload"),
+            "event_key": state.get("event_key"),
+            "destinations": destinations,
+        },
+    )
 
 
 def _schedule_pending_telemetry_retry() -> None:
@@ -405,10 +438,21 @@ def _has_pending_telemetry_uploads() -> bool:
     if not events_dir.is_dir():
         return False
     return any(
-        _read_upload_state(Path(str(state_path)[: -len(".upload.json")])).get("status")
+        (
+            state := _read_upload_state(
+                Path(str(state_path)[: -len(".upload.json")])
+            )
+        ).get("status")
         in {"pending", "failed"}
+        and isinstance(state.get("destinations"), list)
         for state_path in events_dir.rglob("*.json.upload.json")
     )
+
+
+def start_telemetry_outbox_recovery() -> None:
+    """Schedule recovery of persisted telemetry ledgers without blocking startup."""
+    if is_object_storage_enabled() and _has_pending_telemetry_uploads():
+        _schedule_pending_telemetry_retry()
 
 
 def get_session_telemetry(session_id: UUID | str) -> SessionTelemetry | None:

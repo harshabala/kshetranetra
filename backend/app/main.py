@@ -121,6 +121,7 @@ from app.services.recap_recovery import (
     stop_recap_recovery_supervisor,
 )
 from app.services.research_agent import refresh_dyad_intelligence
+from app.services.wargame_telemetry import start_telemetry_outbox_recovery
 from app.ws.alerts_ws import alerts_websocket
 from app.ws.annotation_ws import annotation_websocket
 from app.ws.simulation_ws import simulation_websocket
@@ -225,6 +226,7 @@ async def lifespan(app_instance):
 
     if app_settings.environment.lower() == "production":
         validate_object_storage_configuration()
+    start_telemetry_outbox_recovery()
 
     # The API owns the no-Redis supervisor. Production with Redis delegates to
     # the dedicated worker, avoiding two periodic consumers in one deployment.

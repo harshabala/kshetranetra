@@ -25,7 +25,12 @@ from app.prompts import load_prompt
 from app.services.media_runtime_config import get_resolved_image_config
 from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 from app.schemas.wargame import ImageRequest, Scene
-from app.services.object_storage import _read_upload_state, maybe_upload_generated_file
+from app.services.object_storage import (
+    _read_upload_state,
+    _write_upload_state,
+    is_object_storage_enabled,
+    maybe_upload_generated_file,
+)
 from app.services.wargame_telemetry import record_images_generated
 
 logger = logging.getLogger(__name__)
@@ -537,6 +542,7 @@ def generate_scene_images(
         dest = image_output_path(session_id, scene.turn, slot)
 
         if dest.exists():
+            _mark_image_upload_pending(dest)
             try:
                 maybe_upload_generated_file(dest, content_type="image/png")
             except Exception:
@@ -546,9 +552,11 @@ def generate_scene_images(
                     scene.turn,
                     slot,
                 )
+                _mark_image_upload_failed(dest)
                 _set_image_status(session_id, scene.turn, slot, "failed")
                 failed_slots.append(slot)
                 continue
+            _mark_image_upload_completed(dest)
             _set_image_status(session_id, scene.turn, slot, "ready")
             continue
 
@@ -566,6 +574,10 @@ def generate_scene_images(
         cached = _lookup_cached_image(prompt)
         try:
             art_unavailable = False
+            # Record the durable-write intent before *any* local artifact is
+            # created. This covers cache copies as well as provider output, so
+            # a process crash can never make an untracked local image public.
+            _mark_image_upload_pending(dest)
             if cached is not None:
                 shutil.copy2(cached, dest)
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
@@ -617,9 +629,11 @@ def generate_scene_images(
                 scene.turn,
                 slot,
             )
+            _mark_image_upload_failed(dest)
             _set_image_status(session_id, scene.turn, slot, "failed")
             failed_slots.append(slot)
             continue
+        _mark_image_upload_completed(dest)
 
         if cached is None and not art_unavailable:
             _register_cache(prompt, dest)
@@ -654,15 +668,62 @@ def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:
     status = dict(data.get(str(turn), {}))
     session_dir = GENERATED_ROOT / str(session_id)
     if session_dir.is_dir():
+        for state_path in session_dir.glob(f"{turn}_*.png.upload.json"):
+            path = Path(str(state_path).removesuffix(".upload.json"))
+            slot = path.stem.removeprefix(f"{turn}_")
+            durable_status = _read_upload_state(path).get("status")
+            if durable_status in {"pending", "failed"}:
+                status[slot] = durable_status
         for path in session_dir.glob(f"{turn}_*.png"):
             slot = path.stem.removeprefix(f"{turn}_")
             durable_status = _read_upload_state(path).get("status")
             if durable_status in {"pending", "failed"}:
                 status[slot] = durable_status
                 continue
+            if durable_status != "uploaded" and is_object_storage_enabled():
+                status[slot] = "pending"
+                continue
             if path.is_file() and status.get(slot) not in _TERMINAL_IMAGE_STATUSES:
                 status[slot] = "ready"
     return status
+
+
+def _mark_image_upload_pending(dest: Path) -> None:
+    state = _read_upload_state(dest)
+    if state.get("status") == "uploaded":
+        return
+    relative = dest.relative_to(GENERATED_ROOT)
+    _write_upload_state(
+        dest,
+        status="pending",
+        attempts=int(state.get("attempts", 0)),
+        content_type="image/png",
+        metadata={
+            "event_key": f"generated/{relative.as_posix()}",
+            "artifact_path": relative.as_posix(),
+        },
+    )
+
+
+def _mark_image_upload_completed(dest: Path) -> None:
+    state = _read_upload_state(dest)
+    _write_upload_state(
+        dest,
+        status="uploaded",
+        attempts=max(int(state.get("attempts", 0)), 1),
+        content_type="image/png",
+    )
+
+
+def _mark_image_upload_failed(dest: Path) -> None:
+    state = _read_upload_state(dest)
+    _write_upload_state(
+        dest,
+        status="failed",
+        attempts=int(state.get("attempts", 0)) + 1,
+        error="durable_upload_failed",
+        content_type="image/png",
+    )
 
 
 def get_session_image_status(session_id: UUID) -> dict[str, dict[str, str]]:

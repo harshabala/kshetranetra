@@ -87,7 +87,7 @@ def _write_upload_state(
         "content_type": content_type,
         "updated_at": datetime.now(UTC).isoformat(),
     }
-    for key in ("payload", "event_key"):
+    for key in ("payload", "event_key", "destinations", "artifact_path"):
         if key in previous:
             state[key] = previous[key]
     if metadata:
@@ -96,7 +96,12 @@ def _write_upload_state(
         state["error"] = error
     path = upload_state_path(local_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(state, separators=(",", ":")), encoding="utf-8")
+    temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_text(json.dumps(state, separators=(",", ":")), encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _s3_client():
@@ -157,20 +162,27 @@ def check_object_storage_access() -> tuple[bool, str | None]:
     return False, "unavailable"
 
 
-def upload_file(local_path: Path, *, content_type: str) -> bool:
+def upload_file(
+    local_path: Path,
+    *,
+    content_type: str,
+    object_key: str | None = None,
+    persist_state: bool = True,
+) -> bool:
     """Upload a local generated media file to object storage when configured."""
     if not is_object_storage_enabled() or not local_path.is_file():
         return False
 
-    key = object_key_for_local_path(local_path)
+    key = object_key or object_key_for_local_path(local_path)
     if not key:
-        _write_upload_state(
-            local_path,
-            status="failed",
-            attempts=int(_read_upload_state(local_path).get("attempts", 0)) + 1,
-            error="path_outside_durable_storage_roots",
-            content_type=content_type,
-        )
+        if persist_state:
+            _write_upload_state(
+                local_path,
+                status="failed",
+                attempts=int(_read_upload_state(local_path).get("attempts", 0)) + 1,
+                error="path_outside_durable_storage_roots",
+                content_type=content_type,
+            )
         logger.error("Object upload path is outside durable storage roots: %s", local_path)
         return False
 
@@ -183,24 +195,26 @@ def upload_file(local_path: Path, *, content_type: str) -> bool:
             key,
             ExtraArgs=extra_args,
         )
-        attempts = int(_read_upload_state(local_path).get("attempts", 0)) + 1
-        _write_upload_state(
-            local_path,
-            status="uploaded",
-            attempts=attempts,
-            content_type=content_type,
-        )
+        if persist_state:
+            attempts = int(_read_upload_state(local_path).get("attempts", 0)) + 1
+            _write_upload_state(
+                local_path,
+                status="uploaded",
+                attempts=attempts,
+                content_type=content_type,
+            )
         logger.info("Uploaded generated media to s3://%s/%s", settings.s3_bucket, key)
         return True
     except Exception as exc:
-        attempts = int(_read_upload_state(local_path).get("attempts", 0)) + 1
-        _write_upload_state(
-            local_path,
-            status="failed",
-            attempts=attempts,
-            error=str(exc),
-            content_type=content_type,
-        )
+        if persist_state:
+            attempts = int(_read_upload_state(local_path).get("attempts", 0)) + 1
+            _write_upload_state(
+                local_path,
+                status="failed",
+                attempts=attempts,
+                error=str(exc),
+                content_type=content_type,
+            )
         logger.exception("Object storage upload failed for %s", local_path)
         return False
 
@@ -328,6 +342,8 @@ def retry_pending_uploads() -> int:
             local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
             state = _read_upload_state(local_path)
             if state.get("status") not in {"pending", "failed"}:
+                continue
+            if isinstance(state.get("destinations"), list):
                 continue
             if not local_path.is_file() and not _restore_pending_telemetry_payload(
                 local_path, state

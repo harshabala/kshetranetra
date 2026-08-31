@@ -100,6 +100,23 @@ def test_retry_pending_uploads_reconstructs_pending_telemetry_payload(tmp_path, 
     mock_client.upload_file.assert_called_once()
 
 
+def test_upload_state_uses_atomic_replace(tmp_path, monkeypatch):
+    local = tmp_path / "generated" / "1_hero.png"
+    replacements: list[tuple[Path, Path]] = []
+    original_replace = Path.replace
+
+    def track_replace(source: Path, target: Path) -> Path:
+        replacements.append((source, target))
+        return original_replace(source, target)
+
+    monkeypatch.setattr(Path, "replace", track_replace)
+    object_storage._write_upload_state(local, status="pending", attempts=0)
+
+    assert replacements
+    assert replacements[0][1] == object_storage.upload_state_path(local)
+    assert object_storage._read_upload_state(local)["status"] == "pending"
+
+
 def test_maybe_upload_skips_when_unconfigured(tmp_path, monkeypatch):
     local = tmp_path / "1_hero.png"
     local.write_bytes(b"png")

@@ -1,18 +1,18 @@
 """Tests for wargame token/cost telemetry."""
 
 import json
+import asyncio
 import threading
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from app.services import object_storage, wargame_telemetry
-from app.services.object_storage import ObjectStorageUnavailable
 from app.services.wargame_telemetry import (
     append_session_telemetry,
     get_hub_telemetry_summary,
@@ -32,6 +32,33 @@ def telemetry_file(tmp_path: Path):
     reset_telemetry_state()
     yield path
     reset_telemetry_state()
+
+
+def _create_pending_event_ledger(*, event_id: str | None = None) -> tuple[Path, tuple[Path, Path]]:
+    """Create one atomic telemetry outbox whose two destinations are pending."""
+    event_id = event_id or uuid.uuid4().hex
+    session_id = str(uuid.uuid4())
+    timestamp = datetime.now(UTC).isoformat()
+    payload = json.dumps(
+        {
+            "event_id": event_id,
+            "session_id": session_id,
+            "event": "turn_resolve",
+            "timestamp": timestamp,
+            "usage_delta": {"llm_calls": 1},
+        },
+        separators=(",", ":"),
+    )
+    event_paths = (
+        wargame_telemetry.telemetry_event_path(event_id, timestamp=timestamp),
+        wargame_telemetry.telemetry_session_event_path(
+            session_id, event_id, timestamp=timestamp
+        ),
+    )
+    wargame_telemetry._mark_event_ledger_pending(
+        event_paths[0], event_paths, payload=payload
+    )
+    return event_paths[0], event_paths
 
 
 class TestWargameTelemetryService:
@@ -57,7 +84,7 @@ class TestWargameTelemetryService:
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 return_value=True,
             ) as upload,
         ):
@@ -68,12 +95,14 @@ class TestWargameTelemetryService:
         assert uploaded_paths[0].parent.name == "recent"
         assert uploaded_paths[1].parent.parent.name == "sessions"
         assert all(call.kwargs["content_type"] == "application/json" for call in upload.call_args_list)
+        assert all(call.kwargs["persist_state"] is False for call in upload.call_args_list)
+        assert all(call.kwargs["object_key"].startswith("telemetry/events/") for call in upload.call_args_list)
 
     def test_configured_telemetry_uses_unique_durable_event_objects(self, telemetry_file: Path):
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 return_value=True,
             ) as upload,
         ):
@@ -92,31 +121,43 @@ class TestWargameTelemetryService:
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch("app.services.wargame_telemetry._schedule_pending_telemetry_retry"),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
-                side_effect=ObjectStorageUnavailable("unavailable"),
+                "app.services.wargame_telemetry.upload_file",
+                return_value=False,
             ) as upload,
         ):
             record = append_session_telemetry(session_id, "turn_resolve", turn=1)
 
-        event_paths = [call.args[0] for call in upload.call_args_list]
-        assert len(event_paths) == 2
+        assert upload.call_count == 2
+        ledger_states = list((telemetry_file.parent / "events").rglob("*.json.upload.json"))
+        assert len(ledger_states) == 1
+        ledger_path = Path(str(ledger_states[0]).removesuffix(".upload.json"))
+        ledger = object_storage._read_upload_state(ledger_path)
+        assert ledger["status"] == "pending"
+        assert json.loads(ledger["payload"]) == record
+        assert len(ledger["destinations"]) == 2
+        assert {destination["status"] for destination in ledger["destinations"]} == {"pending"}
+        event_paths = tuple(
+            telemetry_file.parent / destination["path"]
+            for destination in ledger["destinations"]
+        )
         for event_path in event_paths:
             assert event_path.is_file()
             assert json.loads(event_path.read_text(encoding="utf-8")) == record
-            assert event_path.with_name(f"{event_path.name}.upload.json").is_file()
 
-        assert hasattr(wargame_telemetry, "retry_pending_telemetry_uploads")
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 return_value=True,
             ) as upload,
         ):
-            assert wargame_telemetry.retry_pending_telemetry_uploads() == 2
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
 
         assert upload.call_count == 2
         assert {call.args[0] for call in upload.call_args_list} == set(event_paths)
+        recovered = object_storage._read_upload_state(ledger_path)
+        assert recovered["status"] == "uploaded"
+        assert {destination["status"] for destination in recovered["destinations"]} == {"uploaded"}
 
     def test_production_telemetry_uses_durable_records_from_multiple_instances(
         self, telemetry_file: Path, monkeypatch
@@ -181,26 +222,29 @@ class TestWargameTelemetryService:
                 append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
 
         outbox_paths = list((telemetry_file.parent / "events").rglob("*.json.upload.json"))
-        assert len(outbox_paths) == 2
-        event_paths = [Path(str(path).removesuffix(".upload.json")) for path in outbox_paths]
-        for event_path in event_paths:
-            pending_state = object_storage._read_upload_state(event_path)
-            assert not event_path.exists()
-            assert pending_state["status"] == "pending"
-            assert json.loads(pending_state["payload"])["event_id"]
+        assert len(outbox_paths) == 1
+        ledger_path = Path(str(outbox_paths[0]).removesuffix(".upload.json"))
+        pending_state = object_storage._read_upload_state(ledger_path)
+        assert pending_state["status"] == "pending"
+        assert json.loads(pending_state["payload"])["event_id"]
+        assert len(pending_state["destinations"]) == 2
+        event_paths = tuple(
+            telemetry_file.parent / destination["path"]
+            for destination in pending_state["destinations"]
+        )
+        assert all(not event_path.exists() for event_path in event_paths)
 
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 return_value=True,
             ) as upload,
         ):
-            assert wargame_telemetry.retry_pending_telemetry_uploads() == 2
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
 
-        for event_path in event_paths:
-            assert object_storage._read_upload_state(event_path)["status"] == "uploaded"
-            assert event_path.is_file()
+        assert object_storage._read_upload_state(ledger_path)["status"] == "uploaded"
+        assert all(event_path.is_file() for event_path in event_paths)
         assert {call.args[0] for call in upload.call_args_list} == set(event_paths)
 
     def test_outbox_is_persisted_before_local_cache_append(self, telemetry_file: Path):
@@ -212,86 +256,128 @@ class TestWargameTelemetryService:
                 append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
 
         outbox_paths = list((telemetry_file.parent / "events").rglob("*.json.upload.json"))
-        assert len(outbox_paths) == 2
-        event_paths = [Path(str(path).removesuffix(".upload.json")) for path in outbox_paths]
-        for event_path in event_paths:
-            state = object_storage._read_upload_state(event_path)
-            assert state["status"] == "pending"
-            assert json.loads(state["payload"])["event_id"]
-            assert state["event_key"].startswith("telemetry/events/")
+        assert len(outbox_paths) == 1
+        ledger_path = Path(str(outbox_paths[0]).removesuffix(".upload.json"))
+        state = object_storage._read_upload_state(ledger_path)
+        assert state["status"] == "pending"
+        assert json.loads(state["payload"])["event_id"]
+        assert state["event_key"].startswith("telemetry/events/")
+        assert len(state["destinations"]) == 2
+        event_paths = tuple(
+            telemetry_file.parent / destination["path"] for destination in state["destinations"]
+        )
         assert not telemetry_file.exists()
 
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 return_value=True,
             ) as upload,
         ):
-            assert wargame_telemetry.retry_pending_telemetry_uploads() == 2
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
 
         assert all(event_path.is_file() for event_path in event_paths)
         assert {call.args[0] for call in upload.call_args_list} == set(event_paths)
 
-    def test_event_write_schedules_one_bounded_outbox_retry(self, telemetry_file: Path):
-        pending_event = telemetry_file.parent / "events" / "pending.json"
-        pending_event.parent.mkdir(parents=True)
-        pending_event.write_text("{}", encoding="utf-8")
-        object_storage._write_upload_state(
-            pending_event,
-            status="pending",
-            attempts=0,
-            content_type="application/json",
-        )
-        retried = threading.Event()
+    def test_one_telemetry_ledger_recovers_after_crash_between_destinations(
+        self, telemetry_file: Path
+    ):
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.upload_file",
+                side_effect=[True, SystemExit("simulated destination crash")],
+                create=True,
+            ),
+        ):
+            with pytest.raises(SystemExit, match="simulated destination crash"):
+                append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
 
-        def retry_once(*, limit: int):
-            assert limit == 1
-            object_storage._write_upload_state(
-                pending_event,
-                status="uploaded",
-                attempts=1,
-                content_type="application/json",
-            )
-            retried.set()
-            return 1
+        ledgers = list((telemetry_file.parent / "events").rglob("*.json.upload.json"))
+        assert len(ledgers) == 1
+        ledger_path = Path(str(ledgers[0]).removesuffix(".upload.json"))
+        ledger = object_storage._read_upload_state(ledger_path)
+        assert len(ledger["destinations"]) == 2
+        assert [entry["status"] for entry in ledger["destinations"]] == [
+            "uploaded",
+            "pending",
+        ]
 
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.retry_pending_telemetry_uploads",
-                side_effect=retry_once,
-            ),
-            patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 return_value=True,
+                create=True,
+            ) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
+
+        assert upload.call_count == 1
+        recovered = object_storage._read_upload_state(ledger_path)
+        assert recovered["status"] == "uploaded"
+        assert [entry["status"] for entry in recovered["destinations"]] == [
+            "uploaded",
+            "uploaded",
+        ]
+
+    def test_lifespan_schedules_pending_telemetry_recovery(self, telemetry_file: Path, monkeypatch):
+        import app.main as main
+
+        class FakeDatabase:
+            def execute(self, _statement):
+                return None
+
+            def commit(self):
+                return None
+
+            def rollback(self):
+                return None
+
+            def close(self):
+                return None
+
+        recovery = MagicMock()
+        monkeypatch.setenv("TESTING", "true")
+        monkeypatch.setattr(main, "SessionLocal", FakeDatabase)
+        monkeypatch.setattr(main, "get_redis_url", lambda: "redis://configured")
+        monkeypatch.setattr(main, "start_telemetry_outbox_recovery", recovery, raising=False)
+        monkeypatch.setattr(main.app_settings, "environment", "development")
+
+        async def run_lifespan():
+            async with main.lifespan(main.app):
+                pass
+
+        asyncio.run(run_lifespan())
+        recovery.assert_called_once_with()
+
+    def test_event_write_schedules_one_bounded_outbox_retry(self, telemetry_file: Path):
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.upload_file", return_value=False
             ),
+            patch("app.services.wargame_telemetry._schedule_pending_telemetry_retry") as schedule,
         ):
             append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
 
-        assert retried.wait(timeout=1)
+        schedule.assert_called_once_with()
 
     def test_background_retry_recovers_after_two_failures_without_new_event(
         self, telemetry_file: Path, monkeypatch
     ):
-        pending_event = telemetry_file.parent / "events" / "recent" / "retry.json"
-        pending_event.parent.mkdir(parents=True)
-        pending_event.write_text("{}", encoding="utf-8")
-        object_storage._write_upload_state(
-            pending_event,
-            status="pending",
-            attempts=0,
-            content_type="application/json",
-        )
+        ledger_path, event_paths = _create_pending_event_ledger(event_id="retry")
         recovered = threading.Event()
         attempts = 0
 
         def transient_upload(*_args, **_kwargs):
             nonlocal attempts
             attempts += 1
-            if attempts < 3:
-                raise ObjectStorageUnavailable("temporary outage")
-            recovered.set()
+            if attempts <= 2:
+                return False
+            if attempts == 4:
+                recovered.set()
             return True
 
         monkeypatch.setattr(
@@ -300,21 +386,24 @@ class TestWargameTelemetryService:
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 side_effect=transient_upload,
             ),
         ):
             wargame_telemetry._schedule_pending_telemetry_retry()
             assert recovered.wait(timeout=1)
 
-        assert attempts == 3
+        assert attempts == 4
         deadline = time.monotonic() + 1
         while (
-            object_storage._read_upload_state(pending_event).get("status") != "uploaded"
+            object_storage._read_upload_state(ledger_path).get("status") != "uploaded"
             and time.monotonic() < deadline
         ):
             time.sleep(0.01)
-        assert object_storage._read_upload_state(pending_event)["status"] == "uploaded"
+        state = object_storage._read_upload_state(ledger_path)
+        assert state["status"] == "uploaded"
+        assert all(event_path.is_file() for event_path in event_paths)
+        assert {destination["status"] for destination in state["destinations"]} == {"uploaded"}
 
     def test_recent_durable_keys_sort_newest_events_inside_read_bound(
         self, telemetry_file: Path, monkeypatch
@@ -454,35 +543,38 @@ class TestWargameTelemetryService:
         assert records[0]["estimated_usd"] == pytest.approx(event_count * 0.001)
 
     def test_bounded_outbox_retry_skips_uploaded_events(self, telemetry_file: Path):
-        events_dir = telemetry_file.parent / "events"
-        uploaded_event = events_dir / "a-uploaded.json"
-        pending_event = events_dir / "z-pending.json"
-        events_dir.mkdir(parents=True)
-        uploaded_event.write_text("{}", encoding="utf-8")
-        pending_event.write_text("{}", encoding="utf-8")
+        uploaded_ledger, _uploaded_paths = _create_pending_event_ledger(event_id="uploaded")
+        pending_ledger, pending_paths = _create_pending_event_ledger(event_id="pending")
+        uploaded_state = object_storage._read_upload_state(uploaded_ledger)
+        uploaded_destinations = [
+            {**destination, "status": "uploaded", "attempts": 1}
+            for destination in uploaded_state["destinations"]
+        ]
         object_storage._write_upload_state(
-            uploaded_event,
+            uploaded_ledger,
             status="uploaded",
             attempts=1,
             content_type="application/json",
-        )
-        object_storage._write_upload_state(
-            pending_event,
-            status="pending",
-            attempts=0,
-            content_type="application/json",
+            metadata={
+                "payload": uploaded_state["payload"],
+                "event_key": uploaded_state["event_key"],
+                "destinations": uploaded_destinations,
+            },
         )
 
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
             patch(
-                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                "app.services.wargame_telemetry.upload_file",
                 return_value=True,
             ) as upload,
         ):
             assert wargame_telemetry.retry_pending_telemetry_uploads(limit=1) == 1
 
-        upload.assert_called_once_with(pending_event, content_type="application/json")
+        assert upload.call_count == 2
+        assert {call.args[0] for call in upload.call_args_list} == set(pending_paths)
+        assert object_storage._read_upload_state(uploaded_ledger)["status"] == "uploaded"
+        assert object_storage._read_upload_state(pending_ledger)["status"] == "uploaded"
 
     def test_record_llm_calls_with_actual_tokens(self, telemetry_file: Path):
         session_id = uuid.uuid4()
