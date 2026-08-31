@@ -384,7 +384,11 @@ def current_rq_retry_metadata() -> dict | None:
     elif next_retry_at is not None:
         next_retry_at = str(next_retry_at)
     elif retries_left:
-        interval_index = min(retry_count, len(RQ_RETRY_INTERVAL_SECONDS) - 1)
+        # RQ chooses its retry interval before decrementing retries_left.
+        interval_index = min(
+            max(RQ_RETRY_MAX - retries_left, 0),
+            len(RQ_RETRY_INTERVAL_SECONDS) - 1,
+        )
         next_retry_at = (
             datetime.now(timezone.utc)
             + timedelta(

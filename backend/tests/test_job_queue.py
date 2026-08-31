@@ -3,6 +3,7 @@
 import multiprocessing
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID, uuid4
@@ -129,25 +130,40 @@ def test_media_jobs_use_rq_retry_policy(monkeypatch):
     assert mock_queue.enqueue.call_args.kwargs["retry"] is retry_policy
 
 
-def test_retry_metadata_accounts_for_the_current_failed_attempt(monkeypatch):
+@pytest.mark.parametrize(
+    ("retries_left", "retry_count", "scheduled_retries_left", "retry_delay"),
+    [
+        (3, 1, 2, 30),
+        (2, 2, 1, 120),
+    ],
+)
+def test_retry_metadata_uses_rq_interval_before_decrementing_retries_left(
+    monkeypatch,
+    retries_left,
+    retry_count,
+    scheduled_retries_left,
+    retry_delay,
+):
     from app.services import job_queue
 
+    now = datetime(2030, 1, 1, tzinfo=timezone.utc)
     fake_rq = ModuleType("rq")
     fake_rq.get_current_job = lambda: SimpleNamespace(
-        retries_left=3,
+        retries_left=retries_left,
         retry=SimpleNamespace(max=3),
         next_run_at=None,
         scheduled_at=None,
     )
     monkeypatch.setitem(sys.modules, "rq", fake_rq)
+    monkeypatch.setattr(job_queue, "datetime", SimpleNamespace(now=lambda _timezone: now))
 
     metadata = job_queue.current_rq_retry_metadata()
 
     assert metadata["retry_pending"] is True
-    assert metadata["retry_count"] == 1
+    assert metadata["retry_count"] == retry_count
     assert metadata["retry_max"] == 3
-    assert metadata["retries_left"] == 2
-    assert metadata["next_retry_at"] is not None
+    assert metadata["retries_left"] == scheduled_retries_left
+    assert metadata["next_retry_at"] == (now + timedelta(seconds=retry_delay)).isoformat()
 
 
 def test_configured_queue_initialization_failure_is_observable(monkeypatch):
