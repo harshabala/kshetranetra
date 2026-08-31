@@ -2,6 +2,7 @@
 
 import json
 import asyncio
+import os
 import threading
 import time
 import uuid
@@ -463,6 +464,135 @@ class TestWargameTelemetryService:
             assert wargame_telemetry.retry_pending_telemetry_uploads(limit=3) == 3
 
         assert upload.call_count == 6
+
+    def test_failed_ledger_defers_so_a_later_pending_ledger_is_not_starved(
+        self, telemetry_file: Path, monkeypatch
+    ):
+        first_ledger, _first_paths = _create_pending_event_ledger(event_id="first")
+        second_ledger, second_paths = _create_pending_event_ledger(event_id="second")
+        state_paths = [
+            object_storage.upload_state_path(first_ledger),
+            object_storage.upload_state_path(second_ledger),
+        ]
+        events_dir = telemetry_file.parent / "events"
+
+        def ordered_rglob(path: Path, pattern: str):
+            assert path == events_dir
+            assert pattern == "*.json.upload.json"
+            yield from state_paths
+
+        monkeypatch.setattr(Path, "rglob", ordered_rglob)
+        second_keys = {
+            destination["key"]
+            for destination in object_storage._read_upload_state(second_ledger)["destinations"]
+        }
+
+        def upload_with_first_failure(_path: Path, *, object_key: str, **_kwargs) -> bool:
+            return object_key in second_keys
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.upload_file",
+                side_effect=upload_with_first_failure,
+            ) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads(limit=1) == 0
+            assert wargame_telemetry.retry_pending_telemetry_uploads(limit=1) == 1
+
+        assert {call.args[0] for call in upload.call_args_list[-2:]} == set(second_paths)
+        assert object_storage._read_upload_state(first_ledger)["status"] == "pending"
+        assert object_storage._read_upload_state(second_ledger)["status"] == "uploaded"
+
+    def test_prune_completed_telemetry_outbox_removes_old_completed_only(
+        self, telemetry_file: Path
+    ):
+        old_ledger, old_paths = _create_pending_event_ledger(event_id="old")
+        fresh_ledger, fresh_paths = _create_pending_event_ledger(event_id="fresh")
+        pending_ledger, pending_paths = _create_pending_event_ledger(event_id="pending")
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry.upload_file", return_value=True),
+        ):
+            assert wargame_telemetry._reconcile_event_ledger(old_ledger) is True
+            assert wargame_telemetry._reconcile_event_ledger(fresh_ledger) is True
+
+        old_state = object_storage.upload_state_path(old_ledger).with_name(
+            f"{object_storage.upload_state_path(old_ledger).name}.completed"
+        )
+        old_timestamp = datetime.now().timestamp() - 86_400
+        os.utime(old_state, (old_timestamp, old_timestamp))
+
+        removed = wargame_telemetry.prune_completed_telemetry_outbox(
+            max_entries=1,
+            max_age_seconds=60,
+        )
+
+        assert removed == 1
+        assert not old_state.exists()
+        assert all(not path.exists() for path in old_paths)
+        assert object_storage._read_upload_state(fresh_ledger)["status"] == "uploaded"
+        assert all(path.exists() for path in fresh_paths)
+        assert object_storage.upload_state_path(pending_ledger).exists()
+        assert all(not path.exists() for path in pending_paths)
+
+    def test_production_recent_sessions_requests_distinct_session_pagination(
+        self, telemetry_file: Path, monkeypatch
+    ):
+        busy_session = str(uuid.uuid4())
+        quieter_session = str(uuid.uuid4())
+        calls: list[tuple[str, dict]] = []
+
+        def paginated_read(prefix: str, **kwargs):
+            calls.append((prefix, kwargs))
+            if prefix == "telemetry/events/recent/":
+                if kwargs.get("min_distinct_sessions") == 2:
+                    return [
+                        {
+                            "session_id": busy_session,
+                            "timestamp": "2026-08-31T10:02:00+00:00",
+                            "llm_calls": 5,
+                            "last_turn": 3,
+                        },
+                        {
+                            "session_id": quieter_session,
+                            "timestamp": "2026-08-31T10:01:00+00:00",
+                            "llm_calls": 1,
+                            "last_turn": 1,
+                        },
+                    ]
+                return [
+                    {
+                        "session_id": busy_session,
+                        "timestamp": "2026-08-31T10:02:00+00:00",
+                        "llm_calls": 5,
+                        "last_turn": 3,
+                    }
+                ]
+            return []
+
+        monkeypatch.setattr(
+            wargame_telemetry,
+            "settings",
+            SimpleNamespace(environment="production"),
+            raising=False,
+        )
+        monkeypatch.setattr(wargame_telemetry, "read_json_objects", paginated_read)
+
+        records = list_recent_session_telemetry(limit=2)
+
+        assert {record["session_id"] for record in records} == {
+            busy_session,
+            quieter_session,
+        }
+        assert calls[0] == (
+            "telemetry/events/recent/",
+            {
+                "limit": wargame_telemetry._DURABLE_READ_LIMIT,
+                "min_distinct_sessions": 2,
+            },
+        )
 
     def test_event_write_schedules_one_bounded_outbox_retry(self, telemetry_file: Path):
         with (

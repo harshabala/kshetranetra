@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
+import time
 from hashlib import sha256
 from datetime import UTC, datetime
+from itertools import islice
 from pathlib import Path
 from uuid import uuid4
 
@@ -20,8 +23,16 @@ _TELEMETRY_PREFIX = "telemetry"
 _UPLOAD_STATE_SUFFIX = ".upload.json"
 _PROBE_PREFIX = "_health/readiness/"
 _MAX_JSON_READS = 500
-_MAX_JSON_PAGES = 5
+_MAX_JSON_PAGES = 10
 _JSON_PAGE_SIZE = 100
+_MAX_JSON_DISCOVERY_READS = 1_000
+_MAX_JSON_DISCOVERY_PAGES = 10
+_PENDING_UPLOAD_RECOVERY_BATCH_SIZE = 20
+_PENDING_UPLOAD_RECOVERY_SCAN_SIZE = 100
+_PENDING_UPLOAD_RECOVERY_INTERVAL_SECONDS = 30.0
+
+_pending_upload_recovery_lock = threading.Lock()
+_pending_upload_recovery_active = False
 
 
 class ObjectStorageUnavailable(RuntimeError):
@@ -278,16 +289,56 @@ def upload_file(
 
 
 def download_file(key: str, dest: Path) -> bool:
-    """Download an object to dest when object storage is configured."""
+    """Atomically download a verified durable object without exposing partial media."""
     if not is_object_storage_enabled():
         return False
+    temporary = dest.with_name(f".{dest.name}.{uuid4().hex}.download")
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
         client = _s3_client()
-        client.download_file(settings.s3_bucket, key, str(dest))
-        return dest.is_file()
+        client.download_file(settings.s3_bucket, key, str(temporary))
+        if not _downloaded_media_is_complete(temporary, dest):
+            logger.warning("Discarding incomplete object storage download key=%s", key)
+            if not _generated_artifact_is_complete(dest, _read_upload_state(dest)):
+                dest.unlink(missing_ok=True)
+            return False
+        temporary.replace(dest)
+        return True
     except Exception:
         logger.exception("Object storage download failed for key=%s", key)
+        if not _generated_artifact_is_complete(dest, _read_upload_state(dest)):
+            dest.unlink(missing_ok=True)
+        return False
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _downloaded_media_is_complete(temporary: Path, dest: Path) -> bool:
+    """Validate a staged download before publishing it at its final path."""
+    if not temporary.is_file():
+        return False
+    state = _read_upload_state(dest)
+    if state.get("artifact_complete") is True:
+        expected_size = state.get("artifact_size")
+        expected_digest = state.get("artifact_sha256")
+        if not isinstance(expected_size, int) or expected_size < 0:
+            return False
+        if not isinstance(expected_digest, str) or len(expected_digest) != 64:
+            return False
+        try:
+            return (
+                temporary.stat().st_size == expected_size
+                and sha256(temporary.read_bytes()).hexdigest() == expected_digest
+            )
+        except OSError:
+            return False
+
+    # Legacy media has no local integrity state. Do not manufacture a final
+    # path from an empty or failed transfer; modern generated artifacts always
+    # take the verified branch above.
+    try:
+        return temporary.stat().st_size > 0
+    except OSError:
         return False
 
 
@@ -307,25 +358,45 @@ def read_json_objects(
     *,
     limit: int | None = _MAX_JSON_READS,
     max_pages: int | None = _MAX_JSON_PAGES,
+    min_distinct_sessions: int | None = None,
 ) -> list[dict]:
-    """Read JSON objects under a prefix with bounded defaults and page size."""
+    """Read JSON objects under a prefix with bounded pagination.
+
+    A session-discovery caller can request enough distinct session ids. In
+    that mode the read stays bounded, but does not let one busy session use up
+    the entire ordinary result window before later pages are inspected.
+    """
     if not is_object_storage_enabled() or (limit is not None and limit <= 0):
         return []
 
     records: list[dict] = []
+    requested_distinct = max(min_distinct_sessions or 0, 0)
     remaining = min(limit, _MAX_JSON_READS) if limit is not None else None
-    pages = min(max(max_pages, 1), _MAX_JSON_PAGES) if max_pages is not None else None
+    if requested_distinct:
+        read_budget = _MAX_JSON_DISCOVERY_READS
+        pages = (
+            min(max(max_pages, 1), _MAX_JSON_DISCOVERY_PAGES)
+            if max_pages is not None
+            else None
+        )
+    else:
+        read_budget = remaining
+        pages = min(max(max_pages, 1), _MAX_JSON_PAGES) if max_pages is not None else None
     continuation_token: str | None = None
+    distinct_sessions: set[str] = set()
+    scanned_objects = 0
     try:
         client = _s3_client()
         page_number = 0
         while pages is None or page_number < pages:
+            if read_budget is not None and scanned_objects >= read_budget:
+                break
             page_number += 1
             request = {
                 "Bucket": settings.s3_bucket,
                 "Prefix": prefix,
-                "MaxKeys": min(_JSON_PAGE_SIZE, remaining)
-                if remaining is not None
+                "MaxKeys": min(_JSON_PAGE_SIZE, read_budget - scanned_objects)
+                if read_budget is not None
                 else _JSON_PAGE_SIZE,
             }
             if continuation_token:
@@ -335,6 +406,7 @@ def read_json_objects(
                 key = item.get("Key", "")
                 if not key.endswith(".json"):
                     continue
+                scanned_objects += 1
                 body = None
                 try:
                     response = client.get_object(Bucket=settings.s3_bucket, Key=key)
@@ -343,7 +415,10 @@ def read_json_objects(
                     record = json.loads(payload)
                     if isinstance(record, dict):
                         records.append(record)
-                        if remaining is not None:
+                        session_id = record.get("session_id")
+                        if session_id:
+                            distinct_sessions.add(str(session_id))
+                        if remaining is not None and not requested_distinct:
                             remaining -= 1
                 except Exception:
                     logger.warning("Skipping unreadable JSON object key=%s", key, exc_info=True)
@@ -353,7 +428,9 @@ def read_json_objects(
                             body.close()
                         except Exception:
                             logger.debug("Failed to close JSON object body key=%s", key)
-                if remaining == 0:
+                if requested_distinct and len(distinct_sessions) >= requested_distinct:
+                    return records
+                if not requested_distinct and remaining == 0:
                     return records
             if not page.get("IsTruncated"):
                 break
@@ -368,7 +445,9 @@ def read_json_objects(
 def ensure_local_media(local_path: Path) -> Path:
     """Return a readable local path, fetching from object storage when needed."""
     if local_path.is_file():
-        return local_path
+        if _generated_artifact_is_complete(local_path, _read_upload_state(local_path)):
+            return local_path
+        local_path.unlink(missing_ok=True)
 
     key = object_key_for_local_path(local_path)
     if key and download_file(key, local_path):
@@ -387,16 +466,23 @@ def maybe_upload_generated_file(local_path: Path, *, content_type: str) -> bool:
     )
 
 
-def retry_pending_uploads() -> int:
-    """Retry failed media and telemetry uploads from shared local volumes."""
+def retry_pending_uploads(
+    *,
+    limit: int = _PENDING_UPLOAD_RECOVERY_BATCH_SIZE,
+    scan_limit: int = _PENDING_UPLOAD_RECOVERY_SCAN_SIZE,
+) -> int:
+    """Retry a bounded batch of failed non-telemetry media uploads."""
     if not is_object_storage_enabled():
         return 0
 
     retried = 0
+    processed = 0
+    scanned = 0
     for root in {GENERATED_ROOT, TELEMETRY_ROOT}:
         if not root.is_dir():
             continue
-        for state_path in root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"):
+        for state_path in islice(root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"), scan_limit):
+            scanned += 1
             local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
             state = _read_upload_state(local_path)
             if state.get("status") not in {"pending", "failed"}:
@@ -415,7 +501,57 @@ def retry_pending_uploads() -> int:
                 content_type=state.get("content_type", "application/octet-stream"),
             ):
                 retried += 1
+            processed += 1
+            if processed >= limit or scanned >= scan_limit:
+                return retried
     return retried
+
+
+def _has_pending_media_uploads(*, scan_limit: int = _PENDING_UPLOAD_RECOVERY_SCAN_SIZE) -> bool:
+    """Bounded check for generic media work; telemetry owns its own outbox."""
+    for root in {GENERATED_ROOT, TELEMETRY_ROOT}:
+        if not root.is_dir():
+            continue
+        for state_path in islice(root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"), scan_limit):
+            local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
+            state = _read_upload_state(local_path)
+            if (
+                state.get("status") in {"pending", "failed"}
+                and not isinstance(state.get("destinations"), list)
+            ):
+                return True
+    return False
+
+
+def start_pending_upload_recovery() -> None:
+    """Schedule bounded media recovery without delaying worker startup."""
+    global _pending_upload_recovery_active
+    if not is_object_storage_enabled():
+        return
+    with _pending_upload_recovery_lock:
+        if _pending_upload_recovery_active:
+            return
+        _pending_upload_recovery_active = True
+
+    def retry_until_drained() -> None:
+        global _pending_upload_recovery_active
+        try:
+            while is_object_storage_enabled():
+                retry_pending_uploads()
+                if not _has_pending_media_uploads():
+                    return
+                time.sleep(_PENDING_UPLOAD_RECOVERY_INTERVAL_SECONDS)
+        except Exception:
+            logger.exception("Background durable media recovery failed")
+        finally:
+            with _pending_upload_recovery_lock:
+                _pending_upload_recovery_active = False
+
+    threading.Thread(
+        target=retry_until_drained,
+        name="media-upload-recovery",
+        daemon=True,
+    ).start()
 
 
 def _restore_pending_telemetry_payload(local_path: Path, state: dict) -> bool:

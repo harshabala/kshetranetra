@@ -38,6 +38,8 @@ _DURABLE_READ_LIMIT = 500
 _BACKGROUND_RETRY_INTERVAL_SECONDS = 30.0
 _TELEMETRY_RECOVERY_BATCH_SIZE = 20
 _TELEMETRY_RECOVERY_SCAN_MAX_SIZE = 100
+_TELEMETRY_COMPLETED_RETENTION_SECONDS = 7 * 24 * 60 * 60
+_TELEMETRY_COMPLETED_PRUNE_BATCH_SIZE = 100
 _MAX_EVENT_TIMESTAMP_MILLISECONDS = 9_999_999_999_999
 _USAGE_METRICS = (
     "llm_calls",
@@ -192,8 +194,10 @@ def append_session_telemetry(
 
     if is_object_storage_enabled():
         _reconcile_event_ledger(ledger_path)
-        if _has_pending_telemetry_uploads():
-            _schedule_pending_telemetry_retry()
+        # The supervisor also prunes completed entries. Scheduling it after
+        # every durable write keeps retention bounded even when uploads never
+        # fail, while its single-flight guard avoids duplicate workers.
+        _schedule_pending_telemetry_retry()
 
     logger.info(
         "Wargame telemetry session=%s event=%s llm_calls=%s images=%s videos=%s usd=%.4f",
@@ -312,8 +316,8 @@ def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
     if not events_dir.is_dir():
         return retried
 
-    scan_limit = min(limit * 2, _TELEMETRY_RECOVERY_SCAN_MAX_SIZE)
-    processed = 0
+    scan_limit = min(max(limit * 2, limit), _TELEMETRY_RECOVERY_SCAN_MAX_SIZE)
+    candidates: list[tuple[int, str, Path]] = []
     for state_path in islice(events_dir.rglob("*.json.upload.json"), scan_limit):
         event_path = Path(str(state_path)[: -len(".upload.json")])
         state = _read_upload_state(event_path)
@@ -327,12 +331,79 @@ def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
         destinations = state.get("destinations")
         if not isinstance(destinations, list):
             continue
+        # Attempts and timestamps are persisted in the ledger. Ordering the
+        # bounded batch by those values prevents a permanently failing first
+        # path from starving later durable events after process restarts.
+        attempts = state.get("attempts", 0)
+        candidates.append(
+            (
+                attempts if isinstance(attempts, int) else 0,
+                str(state.get("updated_at", "")),
+                event_path,
+            )
+        )
+
+    for _attempts, _updated_at, event_path in sorted(candidates)[:limit]:
         if _reconcile_event_ledger(event_path):
             retried += 1
-        processed += 1
-        if processed == limit:
-            break
     return retried
+
+
+def prune_completed_telemetry_outbox(
+    *,
+    max_entries: int = _TELEMETRY_COMPLETED_PRUNE_BATCH_SIZE,
+    max_age_seconds: float = _TELEMETRY_COMPLETED_RETENTION_SECONDS,
+) -> int:
+    """Bound retention for completed telemetry payloads and their ledgers."""
+    if max_entries <= 0 or max_age_seconds < 0:
+        return 0
+    events_dir = TELEMETRY_DIR / "events"
+    if not events_dir.is_dir():
+        return 0
+
+    scan_limit = max(max_entries * 10, _TELEMETRY_COMPLETED_PRUNE_BATCH_SIZE)
+    completed = list(
+        islice(events_dir.rglob("*.json.upload.json.completed"), scan_limit)
+    )
+    cutoff = time.time() - max_age_seconds
+    removed = 0
+    def modified_at(path: Path) -> float:
+        try:
+            return path.stat().st_mtime
+        except OSError:
+            return float("inf")
+
+    for state_path in sorted(completed, key=modified_at):
+        if removed >= max_entries:
+            break
+        try:
+            if state_path.stat().st_mtime > cutoff:
+                continue
+            ledger_path = Path(str(state_path)[: -len(".upload.json.completed")])
+            state = _read_upload_state(ledger_path)
+            if state.get("status") != "uploaded":
+                continue
+            destinations = state.get("destinations")
+            if not isinstance(destinations, list):
+                continue
+            payload_paths: list[Path] = []
+            for destination in destinations:
+                path_value = destination.get("path") if isinstance(destination, dict) else None
+                if not isinstance(path_value, str):
+                    payload_paths = []
+                    break
+                payload_path = (TELEMETRY_DIR / path_value).resolve()
+                payload_path.relative_to(TELEMETRY_DIR.resolve())
+                payload_paths.append(payload_path)
+            if not payload_paths:
+                continue
+            for payload_path in payload_paths:
+                payload_path.unlink(missing_ok=True)
+            state_path.unlink(missing_ok=True)
+            removed += 1
+        except (OSError, ValueError):
+            logger.warning("Unable to prune completed telemetry outbox %s", state_path, exc_info=True)
+    return removed
 
 
 def _reconcile_event_ledger(ledger_path: Path) -> bool:
@@ -438,6 +509,7 @@ def _schedule_pending_telemetry_retry() -> None:
                 except Exception:
                     logger.exception("Background telemetry outbox retry failed")
                 if not _has_pending_telemetry_uploads():
+                    prune_completed_telemetry_outbox()
                     return
                 time.sleep(_BACKGROUND_RETRY_INTERVAL_SECONDS)
         finally:
@@ -508,7 +580,8 @@ def list_recent_session_telemetry(*, limit: int = 50) -> list[dict]:
     if settings.environment.lower() == "production":
         recent_records = read_json_objects(
             _DURABLE_EVENT_PREFIX,
-            limit=min(max(limit * 4, 200), _DURABLE_READ_LIMIT),
+            limit=_DURABLE_READ_LIMIT,
+            min_distinct_sessions=limit,
         )
         recent_by_session = _latest_telemetry_records(recent_records)
         selected = sorted(

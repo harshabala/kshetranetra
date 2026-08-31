@@ -1,6 +1,7 @@
 """Tests for S3/R2 object storage helpers."""
 
 import json
+from hashlib import sha256
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -309,3 +310,44 @@ def test_ensure_local_media_fetches_from_object_storage(tmp_path, monkeypatch):
     assert result.is_file()
     assert result.read_bytes() == b"fetched"
     local.unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("suffix", [".png", ".mp4"])
+def test_download_rejects_partial_media_and_cleans_every_local_copy(
+    tmp_path, monkeypatch, suffix
+):
+    """Verified image and video downloads never expose a partial final file."""
+    generated = tmp_path / "generated"
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", generated)
+    dest = generated / "session" / f"artifact{suffix}"
+    dest.parent.mkdir(parents=True)
+    dest.write_bytes(b"old-partial")
+    expected = b"durable-media"
+    object_storage._write_upload_state(
+        dest,
+        status="uploaded",
+        attempts=1,
+        content_type="image/png" if suffix == ".png" else "video/mp4",
+        metadata={
+            "artifact_complete": True,
+            "artifact_size": len(expected),
+            "artifact_sha256": sha256(expected).hexdigest(),
+        },
+    )
+
+    client = MagicMock()
+
+    def write_partial(_bucket: str, _key: str, target: str):
+        Path(target).write_bytes(b"partial-download")
+
+    client.download_file.side_effect = write_partial
+    with (
+        patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")),
+        patch("app.services.object_storage._s3_client", return_value=client),
+    ):
+        assert object_storage.download_file("generated/session/artifact", dest) is False
+        result = object_storage.ensure_local_media(dest)
+
+    assert result == dest
+    assert not result.exists()
+    assert not list(dest.parent.glob(f".{dest.name}.*.download"))

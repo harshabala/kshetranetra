@@ -22,12 +22,12 @@ def main() -> None:
 
     from redis import Redis
     from rq import Queue, Worker
-    from app.services.object_storage import retry_pending_uploads
+    from app.services.object_storage import start_pending_upload_recovery
     from app.services.wargame_telemetry import start_telemetry_outbox_recovery
 
     connection = Redis.from_url(redis_url)
     queue = Queue("kshetranetra", connection=connection)
-    retry_pending_uploads()
+    start_pending_upload_recovery()
     start_telemetry_outbox_recovery()
     recovery_handle = start_recap_recovery_supervisor()
     try:
