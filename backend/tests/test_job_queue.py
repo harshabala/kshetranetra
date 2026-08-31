@@ -522,6 +522,24 @@ def test_no_redis_recap_lease_can_be_renewed_and_stopped(monkeypatch, tmp_path):
     release_recap_dispatch(session_id, claim_token)
 
 
+def test_no_redis_recap_lease_renewal_rejects_and_cleans_expired_owner(
+    monkeypatch, tmp_path
+):
+    from app.services import video_gen
+
+    session_id = uuid4()
+    monkeypatch.setattr("app.config.settings.redis_url", "")
+    monkeypatch.setattr(video_gen, "GENERATED_ROOT", tmp_path / "generated")
+    claim_token = claim_recap_dispatch(session_id)
+    assert isinstance(claim_token, str)
+    claim_path = tmp_path / "generated" / str(session_id) / ".recap-dispatch-claim"
+    expired = claim_path.stat().st_mtime - RECAP_CLAIM_TTL_SECONDS - 1
+    os.utime(claim_path, (expired, expired))
+
+    assert renew_recap_dispatch(session_id, claim_token) is False
+    assert not claim_path.exists()
+
+
 def test_cancel_job_deletes_precommit_rq_job(monkeypatch):
     monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
     job = MagicMock()

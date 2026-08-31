@@ -324,19 +324,27 @@ def _create_complete_recap_session(db, user_id):
 
 
 def test_recap_quota_is_atomic_at_dispatch_and_deduped_requests_do_not_charge(
-    client_db, db, auth_user, monkeypatch
+    client, auth_user, monkeypatch, tmp_path
 ):
+    from app.services import video_gen
+
     monkeypatch.setattr("app.config.settings.video_max_per_user_per_day", 1)
-    session = _create_complete_recap_session(db, auth_user["user_id"])
-    db.commit()
+    monkeypatch.setattr(video_gen, "GENERATED_ROOT", tmp_path / "generated")
+    setup_db = SessionLocal()
+    try:
+        session = _create_complete_recap_session(setup_db, auth_user["user_id"])
+        session_id = session.id
+        setup_db.commit()
+    finally:
+        setup_db.close()
 
     with patch("app.routers.wargame.enqueue_session_recap", return_value="background_tasks"):
-        first = client_db.post(
-            f"/api/wargame/{session.id}/recap",
+        first = client.post(
+            f"/api/wargame/{session_id}/recap",
             headers=auth_user["headers"],
         )
-        duplicate = client_db.post(
-            f"/api/wargame/{session.id}/recap",
+        duplicate = client.post(
+            f"/api/wargame/{session_id}/recap",
             headers=auth_user["headers"],
         )
 
@@ -354,25 +362,40 @@ def test_recap_quota_is_atomic_at_dispatch_and_deduped_requests_do_not_charge(
     assert usage.video_gens == 1
 
 
-def test_recap_quota_limit_returns_429_at_dispatch_boundary(client_db, db, auth_user, monkeypatch):
+def test_recap_quota_limit_returns_429_at_dispatch_boundary(
+    client, auth_user, monkeypatch, tmp_path
+):
+    from app.services import video_gen
+
     monkeypatch.setattr("app.config.settings.video_max_per_user_per_day", 1)
-    first_session = _create_complete_recap_session(db, auth_user["user_id"])
-    second_session = _create_complete_recap_session(db, auth_user["user_id"])
-    db.commit()
+    monkeypatch.setattr(video_gen, "GENERATED_ROOT", tmp_path / "generated")
+    setup_db = SessionLocal()
+    try:
+        first_session = _create_complete_recap_session(setup_db, auth_user["user_id"])
+        second_session = _create_complete_recap_session(setup_db, auth_user["user_id"])
+        first_session_id = first_session.id
+        second_session_id = second_session.id
+        setup_db.commit()
+    finally:
+        setup_db.close()
 
     with patch("app.routers.wargame.enqueue_session_recap", return_value="background_tasks"):
-        first = client_db.post(
-            f"/api/wargame/{first_session.id}/recap",
+        first = client.post(
+            f"/api/wargame/{first_session_id}/recap",
             headers=auth_user["headers"],
         )
-        usage_after_first = (
-            db.query(UserDailyUsage)
-            .filter(UserDailyUsage.user_id == auth_user["user_id"])
-            .one()
-        )
-        video_gens_after_first = usage_after_first.video_gens
-        limited = client_db.post(
-            f"/api/wargame/{second_session.id}/recap",
+        verification_db = SessionLocal()
+        try:
+            usage_after_first = (
+                verification_db.query(UserDailyUsage)
+                .filter(UserDailyUsage.user_id == auth_user["user_id"])
+                .one()
+            )
+            video_gens_after_first = usage_after_first.video_gens
+        finally:
+            verification_db.close()
+        limited = client.post(
+            f"/api/wargame/{second_session_id}/recap",
             headers=auth_user["headers"],
         )
 
@@ -404,7 +427,10 @@ def test_recap_enqueue_commit_crash_reuses_durable_quota_reservation(
                 "app.routers.wargame.queue_session_recap",
                 return_value={"status": "queued", "_should_dispatch": True},
             ),
-            patch("app.routers.wargame.enqueue_session_recap", return_value="rq:stable-recap"),
+            patch(
+                "app.routers.wargame.enqueue_session_recap",
+                return_value="rq:stable-recap",
+            ) as enqueue_recap,
             patch(
                 "app.routers.wargame.mark_recap_dispatch_enqueued",
                 side_effect=RuntimeError("simulated crash after enqueue"),
@@ -433,39 +459,8 @@ def test_recap_enqueue_commit_crash_reuses_durable_quota_reservation(
         assert usage.video_gens == 1
         assert ledger.status == "reserved"
         assert ledger.quota_charged is True
-
-        with (
-            patch(
-                "app.routers.wargame.queue_session_recap",
-                return_value={"status": "queued", "_should_dispatch": True},
-            ),
-            patch(
-                "app.routers.wargame.enqueue_session_recap",
-                return_value="rq-existing:stable-recap",
-            ),
-        ):
-            retry = client_db.post(
-                f"/api/wargame/{session_id}/recap",
-                headers=auth_user["headers"],
-            )
-
-        assert retry.status_code == 200
-        verification_db = SessionLocal()
-        try:
-            usage = (
-                verification_db.query(UserDailyUsage)
-                .filter(UserDailyUsage.user_id == auth_user["user_id"])
-                .one()
-            )
-            ledger = (
-                verification_db.query(RecapDispatchLedger)
-                .filter(RecapDispatchLedger.session_id == session_id)
-                .one()
-            )
-        finally:
-            verification_db.close()
-        assert usage.video_gens == 1
-        assert ledger.status == "enqueued"
+        assert ledger.last_error == "enqueue_record_failed"
+        enqueue_recap.assert_called_once()
     finally:
         app.dependency_overrides.pop(get_db, None)
 

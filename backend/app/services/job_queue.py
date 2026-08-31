@@ -301,6 +301,8 @@ def renew_recap_dispatch(session_id: UUID, owner_token: str | None = None) -> bo
         return False
     if not _redis_url():
         with _local_recap_claim_lock(session_id) as path:
+            if _remove_stale_local_claim(path):
+                return False
             try:
                 if _read_local_claim_token(path) != owner_token:
                     return False

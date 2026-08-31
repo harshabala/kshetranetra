@@ -61,6 +61,7 @@ from app.services.object_storage import ensure_local_media
 from app.services.recap_dispatch_ledger import (
     claim_recap_dispatch_lease,
     mark_recap_dispatch_enqueued,
+    mark_recap_dispatch_retryable,
     persist_recap_status,
     release_recap_dispatch_quota,
     reserve_recap_dispatch,
@@ -787,6 +788,13 @@ def request_wargame_recap(
             raise
         except Exception:
             db.rollback()
+            if reservation_committed and dispatch_succeeded and dispatch_owner_token:
+                mark_recap_dispatch_retryable(
+                    db,
+                    session_id,
+                    error_code="enqueue_record_failed",
+                    owner_token=dispatch_owner_token,
+                )
             if reservation_committed and not dispatch_succeeded:
                 release_recap_dispatch_quota(
                     db,
