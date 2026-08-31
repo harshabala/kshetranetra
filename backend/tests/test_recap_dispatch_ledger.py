@@ -107,6 +107,10 @@ def test_recap_outbox_recovers_stale_reservation_without_double_charge(db, auth_
     db.commit()
     recovery_db = SessionLocal()
     monkeypatch.setattr(ledger_service, "SessionLocal", lambda: recovery_db)
+    monkeypatch.setattr(
+        "app.services.job_queue.claim_recap_dispatch",
+        lambda _session_id: "recovered-recap-claim",
+    )
 
     with patch(
         "app.services.job_queue.enqueue_session_recap",
@@ -144,6 +148,10 @@ def test_recap_outbox_enqueue_failure_keeps_reservation_retryable(db, auth_user,
     db.commit()
     recovery_db = SessionLocal()
     monkeypatch.setattr(ledger_service, "SessionLocal", lambda: recovery_db)
+    monkeypatch.setattr(
+        "app.services.job_queue.claim_recap_dispatch",
+        lambda _session_id: "recovered-recap-claim",
+    )
 
     with patch(
         "app.services.job_queue.enqueue_session_recap",
@@ -168,6 +176,34 @@ def test_recap_dispatch_lease_allows_one_enqueue_owner(db, auth_user):
     assert isinstance(first_owner, str)
     db.commit()
     assert claim_recap_dispatch_lease(db, session.id) is None
+
+
+def test_recap_dispatch_lease_handles_naive_sqlite_timestamps(db, auth_user):
+    session = _session(db, auth_user["user_id"])
+    reserve_recap_dispatch(db, session.id, auth_user["user_id"])
+    db.commit()
+
+    first_owner = claim_recap_dispatch_lease(db, session.id)
+    assert isinstance(first_owner, str)
+    db.commit()
+    ledger = db.query(RecapDispatchLedger).filter_by(session_id=session.id).one()
+    naive_utc_now = datetime.now(timezone.utc).replace(tzinfo=None)
+    ledger.dispatch_lease_until = naive_utc_now + timedelta(seconds=30)
+    db.commit()
+    db.expire_all()
+
+    assert claim_recap_dispatch_lease(db, session.id) is None
+    assert renew_recap_dispatch_lease(db, session.id, first_owner) is True
+    db.commit()
+
+    ledger = db.query(RecapDispatchLedger).filter_by(session_id=session.id).one()
+    ledger.dispatch_lease_until = naive_utc_now - timedelta(seconds=1)
+    db.commit()
+    db.expire_all()
+
+    reclaimed_owner = claim_recap_dispatch_lease(db, session.id)
+    assert isinstance(reclaimed_owner, str)
+    assert reclaimed_owner != first_owner
 
 
 def test_stale_db_lease_owner_cannot_complete_newer_recovery(db, auth_user):
@@ -200,5 +236,4 @@ def test_stale_db_lease_owner_cannot_complete_newer_recovery(db, auth_user):
         )
         is None
     )
-    db.rollback()
     assert db.query(RecapDispatchLedger).filter_by(session_id=session.id).one().status == "dispatching"

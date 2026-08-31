@@ -322,6 +322,34 @@ def test_no_redis_queued_recap_reclaims_after_enqueue_crash(monkeypatch, isolate
     assert retry["_should_dispatch"] is True
 
 
+def test_no_redis_stale_recap_reclaims_missing_claim_with_new_token(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    old_token = "orphaned-recap-claim"
+    new_token = "reclaimed-recap-claim"
+    stale = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    _save_recap_status(
+        session_id,
+        {
+            "status": "stitching",
+            "attempt": 1,
+            "started_at": stale,
+            "heartbeat_at": stale,
+            "_dispatch_claim_token": old_token,
+        },
+    )
+    monkeypatch.setattr("app.config.settings.redis_url", "")
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _session_id: new_token)
+
+    result = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+
+    assert result["status"] == "queued"
+    assert result["_should_dispatch"] is True
+    assert result["_dispatch_claim_token"] == new_token
+    assert result["_dispatch_claim_token"] != old_token
+
+
 def test_failed_recap_dispatch_can_be_reclaimed(monkeypatch, isolated_video_root):
     from app.services import job_queue
 
@@ -623,6 +651,75 @@ def test_wargame_recap_endpoints(client: TestClient, auth_user):
         )
     assert video.status_code == 200
     assert video.headers["content-type"].startswith("video/mp4")
+
+
+def test_stale_recap_endpoint_hands_reclaimed_token_to_worker(
+    client: TestClient,
+    auth_user,
+    monkeypatch,
+    isolated_video_root,
+):
+    from app.database import SessionLocal
+    from app.models.game_session import GameSession, GameTurn
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    old_token = "orphaned-recap-claim"
+    new_token = "reclaimed-recap-claim"
+    scene = _scene_turn(1).model_copy(update={"outcome": "stalemate"})
+    db = SessionLocal()
+    try:
+        db.add(
+            GameSession(
+                id=session_id,
+                user_id=auth_user["user_id"],
+                player_side="IND",
+                status="complete",
+                current_turn=1,
+            )
+        )
+        db.add(UserDailyUsage(user_id=auth_user["user_id"], usage_date=date.today()))
+        db.add(
+            GameTurn(
+                session_id=session_id,
+                turn_number=1,
+                scene=scene.model_dump(mode="json"),
+                player_decision="c1",
+                resolved_state={},
+            )
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    stale = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    _save_recap_status(
+        session_id,
+        {
+            "status": "stitching",
+            "attempt": 1,
+            "started_at": stale,
+            "heartbeat_at": stale,
+            "_dispatch_claim_token": old_token,
+        },
+    )
+    worker = MagicMock()
+    monkeypatch.setattr("app.config.settings.redis_url", "")
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _session_id: new_token)
+    monkeypatch.setattr(job_queue, "rq_generate_session_recap", worker)
+
+    response = client.post(
+        f"/api/wargame/{session_id}/recap",
+        headers=auth_user["headers"],
+    )
+
+    assert response.status_code == 200
+    worker.assert_called_once()
+    worker_session_id, worker_scenes, worker_claim_token = worker.call_args.args
+    assert worker_session_id == str(session_id)
+    assert worker_scenes[0]["turn"] == 1
+    assert worker_claim_token == new_token
+    assert worker_claim_token != old_token
 
 
 def test_fal_video_provider_poll_success():

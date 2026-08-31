@@ -634,6 +634,7 @@ def _claim_stale_recap_dispatch(
         claim_recap_dispatch,
         get_recap_job_status,
         is_queue_enabled,
+        recap_dispatch_claimed,
         recap_result_is_valid,
         release_recap_dispatch,
     )

@@ -24,6 +24,17 @@ def _job_id(session_id: UUID) -> str:
     return f"wargame-session-recap:{session_id}"
 
 
+def _as_utc(value: datetime) -> datetime:
+    """Treat naive SQLite timestamps as UTC before comparing leases."""
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def _lease_is_active(lease_until: datetime | None, now: datetime) -> bool:
+    return lease_until is not None and _as_utc(lease_until) > now
+
+
 def persist_recap_status(
     db: Session,
     session_id: UUID,
@@ -120,8 +131,7 @@ def claim_recap_dispatch_lease(db: Session, session_id: UUID) -> str | None:
         return None
     if (
         ledger.status == "dispatching"
-        and ledger.dispatch_lease_until is not None
-        and ledger.dispatch_lease_until > now
+        and _lease_is_active(ledger.dispatch_lease_until, now)
     ):
         return None
     owner_token = secrets.token_urlsafe(32)
@@ -147,12 +157,11 @@ def renew_recap_dispatch_lease(
             RecapDispatchLedger.session_id == session_id,
             RecapDispatchLedger.status == "dispatching",
             RecapDispatchLedger.dispatch_owner_token == owner_token,
-            RecapDispatchLedger.dispatch_lease_until > now,
         )
         .with_for_update()
         .one_or_none()
     )
-    if ledger is None:
+    if ledger is None or not _lease_is_active(ledger.dispatch_lease_until, now):
         return False
     ledger.dispatch_lease_until = now + timedelta(seconds=RECAP_DISPATCH_LEASE_SECONDS)
     ledger.updated_at = now
@@ -175,12 +184,11 @@ def mark_recap_dispatch_enqueued(
             RecapDispatchLedger.session_id == session_id,
             RecapDispatchLedger.status == "dispatching",
             RecapDispatchLedger.dispatch_owner_token == owner_token,
-            RecapDispatchLedger.dispatch_lease_until > now,
         )
         .with_for_update()
         .one_or_none()
     )
-    if ledger is None:
+    if ledger is None or not _lease_is_active(ledger.dispatch_lease_until, now):
         return None
     ledger.status = "enqueued"
     ledger.dispatch_lease_until = None
@@ -212,8 +220,7 @@ def release_recap_dispatch_quota(
         if (
             not owner_token
             or ledger.dispatch_owner_token != owner_token
-            or ledger.dispatch_lease_until is None
-            or ledger.dispatch_lease_until <= now
+            or not _lease_is_active(ledger.dispatch_lease_until, now)
         ):
             return False
     elif ledger.status != "reserved":
@@ -259,8 +266,7 @@ def mark_recap_dispatch_retryable(
         if (
             not owner_token
             or ledger.dispatch_owner_token != owner_token
-            or ledger.dispatch_lease_until is None
-            or ledger.dispatch_lease_until <= now
+            or not _lease_is_active(ledger.dispatch_lease_until, now)
         ):
             return False
     elif ledger.status != "reserved":
@@ -305,13 +311,11 @@ def recover_recap_dispatch_reservations(*, limit: int = 50) -> int:
                 continue
             lease_expired = (
                 ledger.status == "reserved"
-                and ledger.updated_at <= now - timedelta(seconds=RECAP_DISPATCH_LEASE_SECONDS)
+                and _as_utc(ledger.updated_at)
+                <= now - timedelta(seconds=RECAP_DISPATCH_LEASE_SECONDS)
             ) or (
                 ledger.status == "dispatching"
-                and (
-                    ledger.dispatch_lease_until is None
-                    or ledger.dispatch_lease_until <= now
-                )
+                and not _lease_is_active(ledger.dispatch_lease_until, now)
             )
             if not lease_expired:
                 continue
