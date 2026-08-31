@@ -8,7 +8,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 
@@ -247,6 +247,49 @@ class TestWargameTelemetryService:
         assert all(event_path.is_file() for event_path in event_paths)
         assert {call.args[0] for call in upload.call_args_list} == set(event_paths)
 
+    def test_recovery_rebuilds_corrupt_event_files_from_full_ledger_payload(
+        self, telemetry_file: Path
+    ):
+        ledger_path, event_paths = _create_pending_event_ledger(event_id="corrupt")
+        ledger = object_storage._read_upload_state(ledger_path)
+        for event_path in event_paths:
+            event_path.parent.mkdir(parents=True, exist_ok=True)
+            event_path.write_text('{"corrupt":true}', encoding="utf-8")
+
+        uploaded_payloads: dict[str, str] = {}
+
+        def upload_known_good(event_path: Path, *, object_key: str, **_kwargs) -> bool:
+            uploaded_payloads[object_key] = event_path.read_text(encoding="utf-8")
+            return True
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.upload_file",
+                side_effect=upload_known_good,
+            ),
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
+
+        assert set(uploaded_payloads) == {
+            destination["key"] for destination in ledger["destinations"]
+        }
+        assert set(uploaded_payloads.values()) == {ledger["payload"]}
+        assert {event_path.read_text(encoding="utf-8") for event_path in event_paths} == {
+            ledger["payload"]
+        }
+
+    def test_completed_telemetry_ledger_leaves_the_retry_set(self, telemetry_file: Path):
+        ledger_path, _event_paths = _create_pending_event_ledger(event_id="complete")
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry.upload_file", return_value=True),
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
+
+        assert not object_storage.upload_state_path(ledger_path).exists()
+
     def test_outbox_is_persisted_before_local_cache_append(self, telemetry_file: Path):
         with patch(
             "app.services.wargame_telemetry._append_local_cache",
@@ -351,6 +394,47 @@ class TestWargameTelemetryService:
 
         asyncio.run(run_lifespan())
         recovery.assert_called_once_with()
+
+    def test_startup_schedules_recovery_without_scanning_telemetry_history(
+        self, telemetry_file: Path
+    ):
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry._schedule_pending_telemetry_retry") as schedule,
+            patch(
+                "app.services.wargame_telemetry._has_pending_telemetry_uploads",
+                side_effect=AssertionError("startup must not scan historical telemetry"),
+            ),
+        ):
+            wargame_telemetry.start_telemetry_outbox_recovery()
+
+        schedule.assert_called_once_with()
+
+    def test_background_recovery_uses_bounded_batches(self, telemetry_file: Path, monkeypatch):
+        monkeypatch.setattr(
+            wargame_telemetry, "_TELEMETRY_RECOVERY_BATCH_SIZE", 3, raising=False
+        )
+        worker = MagicMock()
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry.threading.Thread", return_value=worker) as thread,
+        ):
+            wargame_telemetry._schedule_pending_telemetry_retry()
+            target = thread.call_args.kwargs["target"]
+            with (
+                patch("app.services.wargame_telemetry.retry_pending_telemetry_uploads") as retry,
+                patch(
+                    "app.services.wargame_telemetry._has_pending_telemetry_uploads",
+                    side_effect=[True, False],
+                ),
+                patch("app.services.wargame_telemetry.time.sleep"),
+            ):
+                target()
+
+        assert retry.call_args_list == [
+            call(limit=3),
+            call(limit=3),
+        ]
 
     def test_event_write_schedules_one_bounded_outbox_retry(self, telemetry_file: Path):
         with (

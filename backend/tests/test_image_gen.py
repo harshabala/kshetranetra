@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.schemas.wargame import ImageRequest, Scene, SceneVisuals
+from app.services import object_storage
 from app.services.image_gen import (
     GENERATED_ROOT,
     FluxImageProvider,
@@ -99,6 +100,35 @@ def test_image_upload_pending_state_precedes_original_bytes(isolated_generated_r
     assert state["event_key"] == f"generated/{session_id}/{scene.turn}_hero.png"
     assert not artifact.exists()
     assert get_turn_image_status(session_id, scene.turn)["hero"] == "pending"
+
+
+def test_incomplete_image_final_is_not_retried_or_marked_ready(
+    isolated_generated_root, monkeypatch
+):
+    """A crash before promotion must not upload or expose partial final bytes."""
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", isolated_generated_root)
+    session_id = uuid.uuid4()
+    artifact = image_output_path(session_id, 1, "hero")
+    artifact.parent.mkdir(parents=True)
+    artifact.write_bytes(b"partial-png")
+    artifact.with_name(f".{artifact.name}.interrupted.tmp").write_bytes(b"partial-temp")
+    _write_upload_state(
+        artifact,
+        status="pending",
+        attempts=0,
+        content_type="image/png",
+        metadata={"artifact_complete": False},
+    )
+
+    with (
+        patch("app.services.object_storage.is_object_storage_enabled", return_value=True),
+        patch("app.services.object_storage.upload_file") as upload,
+        patch("app.services.image_gen.is_object_storage_enabled", return_value=True),
+    ):
+        assert object_storage.retry_pending_uploads() == 0
+        assert get_turn_image_status(session_id, 1)["hero"] == "pending"
+
+    upload.assert_not_called()
 
 
 def test_prompt_cache_reuses_identical_prompt(isolated_generated_root):

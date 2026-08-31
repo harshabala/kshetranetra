@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from hashlib import sha256
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -64,11 +65,19 @@ def upload_state_path(local_path: Path) -> Path:
     return local_path.with_name(f"{local_path.name}{_UPLOAD_STATE_SUFFIX}")
 
 
+def _completed_upload_state_path(local_path: Path) -> Path:
+    """Return the archival path for a completed, immutable outbox entry."""
+    state_path = upload_state_path(local_path)
+    return state_path.with_name(f"{state_path.name}.completed")
+
+
 def _read_upload_state(local_path: Path) -> dict:
-    try:
-        return json.loads(upload_state_path(local_path).read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError, OSError):
-        return {}
+    for state_path in (upload_state_path(local_path), _completed_upload_state_path(local_path)):
+        try:
+            return json.loads(state_path.read_text(encoding="utf-8"))
+        except (FileNotFoundError, json.JSONDecodeError, OSError):
+            continue
+    return {}
 
 
 def _write_upload_state(
@@ -87,7 +96,15 @@ def _write_upload_state(
         "content_type": content_type,
         "updated_at": datetime.now(UTC).isoformat(),
     }
-    for key in ("payload", "event_key", "destinations", "artifact_path"):
+    for key in (
+        "payload",
+        "event_key",
+        "destinations",
+        "artifact_path",
+        "artifact_complete",
+        "artifact_size",
+        "artifact_sha256",
+    ):
         if key in previous:
             state[key] = previous[key]
     if metadata:
@@ -102,6 +119,43 @@ def _write_upload_state(
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
+
+
+def archive_completed_upload_state(local_path: Path) -> None:
+    """Move a terminal outbox state out of the pending retry scan atomically."""
+    state_path = upload_state_path(local_path)
+    if not state_path.is_file():
+        return
+    state_path.replace(_completed_upload_state_path(local_path))
+
+
+def _generated_artifact_is_complete(local_path: Path, state: dict) -> bool:
+    """Reject a generated file that was not atomically promoted and verified."""
+    try:
+        local_path.resolve().relative_to(GENERATED_ROOT.resolve())
+    except ValueError:
+        return True
+
+    # Pre-existing artifacts did not have promotion metadata. They remain
+    # readable for backwards compatibility, while every new writer must add
+    # the integrity fields below before it can be uploaded.
+    if "artifact_complete" not in state:
+        return True
+    if state.get("artifact_complete") is not True:
+        return False
+
+    expected_size = state.get("artifact_size")
+    expected_digest = state.get("artifact_sha256")
+    if not isinstance(expected_size, int) or expected_size < 0:
+        return False
+    if not isinstance(expected_digest, str) or len(expected_digest) != 64:
+        return False
+    try:
+        if local_path.stat().st_size != expected_size:
+            return False
+        return sha256(local_path.read_bytes()).hexdigest() == expected_digest
+    except OSError:
+        return False
 
 
 def _s3_client():
@@ -171,6 +225,10 @@ def upload_file(
 ) -> bool:
     """Upload a local generated media file to object storage when configured."""
     if not is_object_storage_enabled() or not local_path.is_file():
+        return False
+
+    if not _generated_artifact_is_complete(local_path, _read_upload_state(local_path)):
+        logger.warning("Refusing to upload incomplete generated artifact: %s", local_path)
         return False
 
     key = object_key or object_key_for_local_path(local_path)
@@ -345,6 +403,9 @@ def retry_pending_uploads() -> int:
                 continue
             if isinstance(state.get("destinations"), list):
                 continue
+            if not _generated_artifact_is_complete(local_path, state):
+                logger.warning("Skipping incomplete generated artifact recovery: %s", local_path)
+                continue
             if not local_path.is_file() and not _restore_pending_telemetry_payload(
                 local_path, state
             ):
@@ -377,7 +438,12 @@ def _restore_pending_telemetry_payload(local_path: Path, state: dict) -> bool:
 
     try:
         local_path.parent.mkdir(parents=True, exist_ok=True)
-        local_path.write_text(payload, encoding="utf-8")
+        temporary = local_path.with_name(f".{local_path.name}.{uuid4().hex}.tmp")
+        try:
+            temporary.write_text(payload, encoding="utf-8")
+            temporary.replace(local_path)
+        finally:
+            temporary.unlink(missing_ok=True)
     except OSError:
         logger.exception("Unable to restore pending telemetry event: %s", local_path)
         return False

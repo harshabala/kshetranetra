@@ -17,6 +17,7 @@ from app.services.media_runtime_config import get_resolved_image_config
 from app.services.object_storage import (
     _read_upload_state,
     _write_upload_state,
+    archive_completed_upload_state,
     is_object_storage_enabled,
     read_json_objects,
     upload_file,
@@ -34,6 +35,7 @@ _DURABLE_EVENT_PREFIX = "telemetry/events/recent/"
 _DURABLE_SESSION_PREFIX = "telemetry/events/sessions/"
 _DURABLE_READ_LIMIT = 500
 _BACKGROUND_RETRY_INTERVAL_SECONDS = 30.0
+_TELEMETRY_RECOVERY_BATCH_SIZE = 20
 _MAX_EVENT_TIMESTAMP_MILLISECONDS = 9_999_999_999_999
 _USAGE_METRICS = (
     "llm_calls",
@@ -240,8 +242,14 @@ def _event_key_for_path(event_path: Path) -> str:
 
 
 def _write_event_payload(event_path: Path, payload: str) -> None:
+    """Atomically cache the ledger payload; recovery always overwrites stale bytes."""
     event_path.parent.mkdir(parents=True, exist_ok=True)
-    event_path.write_text(payload, encoding="utf-8")
+    temporary = event_path.with_name(f".{event_path.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_text(payload, encoding="utf-8")
+        temporary.replace(event_path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def _usage_delta(stats: SessionTelemetry) -> dict[str, float | int]:
@@ -347,11 +355,12 @@ def _reconcile_event_ledger(ledger_path: Path) -> bool:
         updated = dict(destination)
         if updated.get("status") == "uploaded":
             continue
-        if not event_path.is_file():
-            try:
-                _write_event_payload(event_path, payload)
-            except OSError:
-                continue
+        try:
+            # The ledger is authoritative. Always rebuild the local cache so
+            # an interrupted write cannot become a durable telemetry event.
+            _write_event_payload(event_path, payload)
+        except OSError:
+            continue
         try:
             if upload_file(
                 event_path,
@@ -401,6 +410,8 @@ def _write_event_ledger(
             "destinations": destinations,
         },
     )
+    if complete:
+        archive_completed_upload_state(ledger_path)
 
 
 def _schedule_pending_telemetry_retry() -> None:
@@ -415,7 +426,7 @@ def _schedule_pending_telemetry_retry() -> None:
         try:
             while is_object_storage_enabled():
                 try:
-                    retry_pending_telemetry_uploads(limit=1)
+                    retry_pending_telemetry_uploads(limit=_TELEMETRY_RECOVERY_BATCH_SIZE)
                 except Exception:
                     logger.exception("Background telemetry outbox retry failed")
                 if not _has_pending_telemetry_uploads():
@@ -451,7 +462,7 @@ def _has_pending_telemetry_uploads() -> bool:
 
 def start_telemetry_outbox_recovery() -> None:
     """Schedule recovery of persisted telemetry ledgers without blocking startup."""
-    if is_object_storage_enabled() and _has_pending_telemetry_uploads():
+    if is_object_storage_enabled():
         _schedule_pending_telemetry_retry()
 
 

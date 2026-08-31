@@ -7,7 +7,6 @@ import hashlib
 import json
 import logging
 import re
-import shutil
 import struct
 import time
 import zlib
@@ -15,7 +14,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 
@@ -541,7 +540,8 @@ def generate_scene_images(
         slot = request.slot
         dest = image_output_path(session_id, scene.turn, slot)
 
-        if dest.exists():
+        existing_state = _read_upload_state(dest)
+        if dest.exists() and _image_artifact_is_complete(dest, existing_state):
             _mark_image_upload_pending(dest)
             try:
                 maybe_upload_generated_file(dest, content_type="image/png")
@@ -559,6 +559,11 @@ def generate_scene_images(
             _mark_image_upload_completed(dest)
             _set_image_status(session_id, scene.turn, slot, "ready")
             continue
+        if dest.exists():
+            # A final-looking file without a completed promotion record may
+            # have been interrupted mid-write. Never retry or serve it.
+            logger.warning("Discarding incomplete image artifact before retry: %s", dest)
+            dest.unlink(missing_ok=True)
 
         if generated_count >= get_resolved_image_config().max_per_session:
             _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
@@ -579,7 +584,7 @@ def generate_scene_images(
             # a process crash can never make an untracked local image public.
             _mark_image_upload_pending(dest)
             if cached is not None:
-                shutil.copy2(cached, dest)
+                _write_image_artifact_atomically(dest, cached.read_bytes())
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
             else:
                 if not _consume_image_gen_quota(user_id):
@@ -597,7 +602,7 @@ def generate_scene_images(
                     prompt,
                     image_type=request.type,
                 )
-                dest.write_bytes(outcome.png_bytes)
+                _write_image_artifact_atomically(dest, outcome.png_bytes)
                 source = outcome.source
                 art_unavailable = outcome.art_unavailable
         except Exception:
@@ -701,8 +706,66 @@ def _mark_image_upload_pending(dest: Path) -> None:
         metadata={
             "event_key": f"generated/{relative.as_posix()}",
             "artifact_path": relative.as_posix(),
+            "artifact_complete": state.get("artifact_complete") is True,
+            **(
+                {
+                    "artifact_size": state["artifact_size"],
+                    "artifact_sha256": state["artifact_sha256"],
+                }
+                if state.get("artifact_complete") is True
+                and isinstance(state.get("artifact_size"), int)
+                and isinstance(state.get("artifact_sha256"), str)
+                else {}
+            ),
         },
     )
+
+
+def _write_image_artifact_atomically(dest: Path, payload: bytes) -> None:
+    """Atomically promote verified bytes so recovery never uploads a partial file."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(payload).hexdigest()
+    temporary = dest.with_name(f".{dest.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_bytes(payload)
+        if temporary.stat().st_size != len(payload):
+            raise OSError(f"Incomplete image staging write: {temporary}")
+        if hashlib.sha256(temporary.read_bytes()).hexdigest() != digest:
+            raise OSError(f"Image staging digest mismatch: {temporary}")
+        temporary.replace(dest)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+    _write_upload_state(
+        dest,
+        status="pending",
+        attempts=int(_read_upload_state(dest).get("attempts", 0)),
+        content_type="image/png",
+        metadata={
+            "artifact_complete": True,
+            "artifact_size": len(payload),
+            "artifact_sha256": digest,
+        },
+    )
+
+
+def _image_artifact_is_complete(dest: Path, state: dict) -> bool:
+    """Return whether a local image is safe to retry after a crash."""
+    if state.get("status") == "uploaded":
+        return True
+    if state.get("artifact_complete") is not True:
+        return False
+    size = state.get("artifact_size")
+    digest = state.get("artifact_sha256")
+    if not isinstance(size, int) or not isinstance(digest, str):
+        return False
+    try:
+        return (
+            dest.stat().st_size == size
+            and hashlib.sha256(dest.read_bytes()).hexdigest() == digest
+        )
+    except OSError:
+        return False
 
 
 def _mark_image_upload_completed(dest: Path) -> None:
@@ -833,8 +896,8 @@ def _placeholder_png_for_type(
 
 
 def _write_placeholder(path: Path, *, image_type: str = "map_brief") -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(_placeholder_png_for_type(image_type))
+    _mark_image_upload_pending(path)
+    _write_image_artifact_atomically(path, _placeholder_png_for_type(image_type))
     maybe_upload_generated_file(path, content_type="image/png")
 
 
