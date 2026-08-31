@@ -645,6 +645,9 @@ def get_wargame_image(
         image_path = resolve_image_path(session_id, turn, slot)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    image_status = get_turn_image_status(session_id, turn).get(slot)
+    if image_status in {"pending", "failed"}:
+        raise HTTPException(status_code=409, detail="Image not ready")
     image_path = ensure_local_media(image_path)
     if not image_path.is_file():
         raise HTTPException(status_code=404, detail="Image not ready")

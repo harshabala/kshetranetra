@@ -1,5 +1,7 @@
 """Tests for S3/R2 object storage helpers."""
 
+import json
+
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
@@ -65,6 +67,36 @@ def test_retry_pending_uploads_includes_telemetry(tmp_path, monkeypatch):
         with patch("app.services.object_storage._s3_client", return_value=mock_client):
             assert object_storage.retry_pending_uploads() == 1
 
+    mock_client.upload_file.assert_called_once()
+
+
+def test_retry_pending_uploads_reconstructs_pending_telemetry_payload(tmp_path, monkeypatch):
+    generated_root = tmp_path / "generated"
+    telemetry_root = tmp_path / "telemetry"
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", generated_root)
+    monkeypatch.setattr(object_storage, "TELEMETRY_ROOT", telemetry_root)
+    local = telemetry_root / "events" / "recent" / "pending.json"
+    payload = '{"event_id":"pending","session_id":"one"}'
+    state_path = object_storage.upload_state_path(local)
+    state_path.parent.mkdir(parents=True)
+    state_path.write_text(
+        json.dumps(
+            {
+                "status": "pending",
+                "attempts": 0,
+                "content_type": "application/json",
+                "payload": payload,
+            }
+        ),
+        encoding="utf-8",
+    )
+    mock_client = MagicMock()
+
+    with patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")):
+        with patch("app.services.object_storage._s3_client", return_value=mock_client):
+            assert object_storage.retry_pending_uploads() == 1
+
+    assert local.read_text(encoding="utf-8") == payload
     mock_client.upload_file.assert_called_once()
 
 

@@ -78,13 +78,20 @@ def _write_upload_state(
     attempts: int,
     error: str | None = None,
     content_type: str = "application/octet-stream",
+    metadata: dict[str, object] | None = None,
 ) -> None:
+    previous = _read_upload_state(local_path)
     state = {
         "status": status,
         "attempts": attempts,
         "content_type": content_type,
         "updated_at": datetime.now(UTC).isoformat(),
     }
+    for key in ("payload", "event_key"):
+        if key in previous:
+            state[key] = previous[key]
+    if metadata:
+        state.update(metadata)
     if error:
         state["error"] = error
     path = upload_state_path(local_path)
@@ -315,7 +322,11 @@ def retry_pending_uploads() -> int:
         for state_path in root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"):
             local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
             state = _read_upload_state(local_path)
-            if state.get("status") not in {"pending", "failed"} or not local_path.is_file():
+            if state.get("status") not in {"pending", "failed"}:
+                continue
+            if not local_path.is_file() and not _restore_pending_telemetry_payload(
+                local_path, state
+            ):
                 continue
             if upload_file(
                 local_path,
@@ -323,3 +334,30 @@ def retry_pending_uploads() -> int:
             ):
                 retried += 1
     return retried
+
+
+def _restore_pending_telemetry_payload(local_path: Path, state: dict) -> bool:
+    """Recreate a telemetry event persisted in its outbox before a crash."""
+    try:
+        local_path.resolve().relative_to(TELEMETRY_ROOT.resolve())
+    except ValueError:
+        return False
+
+    payload = state.get("payload")
+    if local_path.suffix != ".json" or not isinstance(payload, str):
+        return False
+    try:
+        decoded = json.loads(payload)
+    except json.JSONDecodeError:
+        logger.error("Pending telemetry outbox payload is corrupt: %s", local_path)
+        return False
+    if not isinstance(decoded, dict):
+        return False
+
+    try:
+        local_path.parent.mkdir(parents=True, exist_ok=True)
+        local_path.write_text(payload, encoding="utf-8")
+    except OSError:
+        logger.exception("Unable to restore pending telemetry event: %s", local_path)
+        return False
+    return True

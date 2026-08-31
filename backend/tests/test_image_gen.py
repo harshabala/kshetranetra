@@ -21,6 +21,7 @@ from app.services.image_gen import (
     validate_image_slot,
 )
 from app.services.media_runtime_config import ResolvedImageConfig
+from app.services.object_storage import ObjectStorageUnavailable
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
@@ -164,7 +165,25 @@ def test_wargame_image_endpoints(client_db: TestClient, db, auth_user):
     )
     assert missing.status_code == 404
 
-    generate_scene_images(session_id, scene)
+    # A failed durable upload leaves the original bytes available for retry,
+    # but the public endpoint must not expose them before that retry succeeds.
+    with patch(
+        "app.services.image_gen.maybe_upload_generated_file",
+        side_effect=ObjectStorageUnavailable("storage unavailable"),
+    ):
+        with pytest.raises(RuntimeError, match="Image generation failed"):
+            generate_scene_images(session_id, scene)
+
+    pending = client_db.get(
+        f"/api/wargame/{session_id}/image/1/hero",
+        headers=headers,
+    )
+    assert pending.status_code == 409
+
+    with patch(
+        "app.services.image_gen.maybe_upload_generated_file", return_value=True
+    ):
+        generate_scene_images(session_id, scene)
 
     ready = client_db.get(
         f"/api/wargame/{session_id}/image/1/hero",
