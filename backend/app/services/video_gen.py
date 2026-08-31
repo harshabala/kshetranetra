@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import contextmanager
+import hashlib
 import json
 import logging
 import os
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import fcntl
 import httpx
@@ -37,7 +38,11 @@ from app.services.usage_limits import (
 )
 from app.schemas.wargame import Scene
 from app.services.alert_broadcaster import alert_broadcaster
-from app.services.object_storage import maybe_upload_generated_file
+from app.services.object_storage import (
+    _read_upload_state,
+    _write_upload_state,
+    maybe_upload_generated_file,
+)
 from app.services.wargame_telemetry import append_session_telemetry, record_videos_generated
 
 logger = logging.getLogger(__name__)
@@ -876,6 +881,7 @@ def generate_session_recap(
     clips_dir.mkdir(parents=True, exist_ok=True)
     adapter = create_video_adapter()
     clip_paths: list[Path] = []
+    active_artifact: Path | None = None
     from app.services.job_queue import start_recap_dispatch_heartbeat
 
     stop_heartbeat = start_recap_dispatch_heartbeat(session_id, claim_token)
@@ -883,17 +889,26 @@ def generate_session_recap(
     try:
         for scene in capped:
             dest = clip_output_path(session_id, scene.turn)
-            if dest.exists():
+            active_artifact = dest
+            existing_state = _read_upload_state(dest)
+            if dest.exists() and _video_artifact_is_complete(dest, existing_state):
+                _mark_video_upload_pending(dest)
                 maybe_upload_generated_file(dest, content_type="video/mp4")
+                _mark_video_upload_completed(dest)
                 clip_paths.append(dest)
                 status["clips_ready"] = len(clip_paths)
                 _save_recap_progress(session_id, status)
                 continue
+            if dest.exists():
+                logger.warning("Discarding incomplete recap clip before retry: %s", dest)
+                dest.unlink(missing_ok=True)
 
             prompt = expand_video_prompt(scene)
             mp4_bytes = adapter.generate_clip(prompt)
-            dest.write_bytes(mp4_bytes)
+            _mark_video_upload_pending(dest)
+            _write_video_artifact_atomically(dest, mp4_bytes)
             maybe_upload_generated_file(dest, content_type="video/mp4")
+            _mark_video_upload_completed(dest)
             clip_paths.append(dest)
             status["clips_ready"] = len(clip_paths)
             _save_recap_progress(session_id, status)
@@ -907,8 +922,11 @@ def generate_session_recap(
         status["status"] = "stitching"
         _save_recap_progress(session_id, status)
         recap_path = recap_output_path(session_id)
+        active_artifact = recap_path
+        _mark_video_upload_pending(recap_path)
         _stitch_clips(clip_paths, recap_path)
         maybe_upload_generated_file(recap_path, content_type="video/mp4")
+        _mark_video_upload_completed(recap_path)
 
         record_videos_generated(
             session_id,
@@ -933,6 +951,8 @@ def generate_session_recap(
         logger.info("Recap reel ready session=%s path=%s", session_id, recap_path)
     except Exception as exc:
         logger.exception("Recap generation failed session=%s", session_id)
+        if active_artifact is not None:
+            _mark_video_upload_failed(active_artifact)
         from app.services.job_queue import current_rq_retry_metadata
 
         retry = current_rq_retry_metadata()
@@ -957,37 +977,140 @@ def _stitch_clips(clip_paths: list[Path], output_path: Path) -> None:
         raise ValueError("No clips to stitch")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_output = output_path.with_name(
+        f".{output_path.stem}.{uuid4().hex}{output_path.suffix}"
+    )
     ffmpeg = shutil.which("ffmpeg")
-    if ffmpeg and len(clip_paths) > 1:
-        list_file = output_path.parent / "clips_concat.txt"
-        list_file.write_text(
-            "\n".join(f"file '{path.resolve()}'" for path in clip_paths),
-            encoding="utf-8",
-        )
-        try:
-            subprocess.run(
-                [
-                    ffmpeg,
-                    "-y",
-                    "-f",
-                    "concat",
-                    "-safe",
-                    "0",
-                    "-i",
-                    str(list_file),
-                    "-c",
-                    "copy",
-                    str(output_path),
-                ],
-                check=True,
-                capture_output=True,
-                timeout=120,
+    try:
+        if ffmpeg and len(clip_paths) > 1:
+            list_file = output_path.parent / "clips_concat.txt"
+            list_file.write_text(
+                "\n".join(f"file '{path.resolve()}'" for path in clip_paths),
+                encoding="utf-8",
             )
-            return
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
-            logger.warning("ffmpeg stitch failed, falling back to single clip: %s", exc)
+            try:
+                subprocess.run(
+                    [
+                        ffmpeg,
+                        "-y",
+                        "-f",
+                        "concat",
+                        "-safe",
+                        "0",
+                        "-i",
+                        str(list_file),
+                        "-c",
+                        "copy",
+                        str(temporary_output),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=120,
+                )
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                logger.warning("ffmpeg stitch failed, falling back to single clip: %s", exc)
+                temporary_output.unlink(missing_ok=True)
+                shutil.copy2(clip_paths[0], temporary_output)
+        else:
+            shutil.copy2(clip_paths[0], temporary_output)
+        _promote_video_artifact(temporary_output, output_path)
+    finally:
+        temporary_output.unlink(missing_ok=True)
 
-    shutil.copy2(clip_paths[0], output_path)
+
+def _mark_video_upload_pending(path: Path) -> None:
+    state = _read_upload_state(path)
+    if state.get("status") == "uploaded":
+        return
+    relative = path.relative_to(GENERATED_ROOT)
+    metadata: dict[str, object] = {
+        "event_key": f"generated/{relative.as_posix()}",
+        "artifact_path": relative.as_posix(),
+        "artifact_complete": state.get("artifact_complete") is True,
+    }
+    if (
+        state.get("artifact_complete") is True
+        and isinstance(state.get("artifact_size"), int)
+        and isinstance(state.get("artifact_sha256"), str)
+    ):
+        metadata["artifact_size"] = state["artifact_size"]
+        metadata["artifact_sha256"] = state["artifact_sha256"]
+    _write_upload_state(
+        path,
+        status="pending",
+        attempts=int(state.get("attempts", 0)),
+        content_type="video/mp4",
+        metadata=metadata,
+    )
+
+
+def _write_video_artifact_atomically(path: Path, payload: bytes) -> None:
+    """Stage direct-provider bytes before atomically promoting the final clip."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_bytes(payload)
+        _promote_video_artifact(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _promote_video_artifact(temporary: Path, path: Path) -> None:
+    """Verify staged MP4 bytes, then atomically publish their durable intent."""
+    size = temporary.stat().st_size
+    if size <= 0:
+        raise OSError(f"Empty recap video staging file: {temporary}")
+    digest = hashlib.sha256(temporary.read_bytes()).hexdigest()
+    os.replace(temporary, path)
+    _write_upload_state(
+        path,
+        status="pending",
+        attempts=int(_read_upload_state(path).get("attempts", 0)),
+        content_type="video/mp4",
+        metadata={
+            "artifact_complete": True,
+            "artifact_size": size,
+            "artifact_sha256": digest,
+        },
+    )
+
+
+def _video_artifact_is_complete(path: Path, state: dict) -> bool:
+    """Accept only a verified, promoted clip for a resume/retry path."""
+    if state.get("artifact_complete") is not True:
+        return False
+    size = state.get("artifact_size")
+    digest = state.get("artifact_sha256")
+    if not isinstance(size, int) or not isinstance(digest, str):
+        return False
+    try:
+        return (
+            path.stat().st_size == size
+            and hashlib.sha256(path.read_bytes()).hexdigest() == digest
+        )
+    except OSError:
+        return False
+
+
+def _mark_video_upload_completed(path: Path) -> None:
+    state = _read_upload_state(path)
+    _write_upload_state(
+        path,
+        status="uploaded",
+        attempts=max(int(state.get("attempts", 0)), 1),
+        content_type="video/mp4",
+    )
+
+
+def _mark_video_upload_failed(path: Path) -> None:
+    state = _read_upload_state(path)
+    _write_upload_state(
+        path,
+        status="failed",
+        attempts=int(state.get("attempts", 0)) + 1,
+        error="durable_upload_failed",
+        content_type="video/mp4",
+    )
 
 
 def download_remote_clip(url: str) -> bytes:

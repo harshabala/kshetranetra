@@ -12,6 +12,7 @@ from app.models.recap_dispatch_ledger import RecapDispatchLedger
 from app.models.user_daily_usage import UserDailyUsage
 from app.schemas.wargame import Scene
 from tests.conftest import ensure_user
+from app.services import object_storage
 from app.services.video_gen import (
     GENERATED_ROOT,
     FalVideoProvider,
@@ -27,7 +28,9 @@ from app.services.video_gen import (
     recap_output_path,
     recap_status_path,
     _save_recap_status,
+    clip_output_path,
 )
+from app.services.object_storage import ObjectStorageUnavailable, _read_upload_state, _write_upload_state
 from app.services.media_runtime_config import ResolvedVideoConfig
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
@@ -93,6 +96,75 @@ def test_generate_session_recap_writes_reel(isolated_video_root):
     status = get_recap_status(session_id)
     assert status["status"] == "ready"
     assert status["clip_count"] == 2
+
+
+def test_partial_video_without_promotion_marker_is_not_retried_or_accepted(
+    isolated_video_root, monkeypatch
+):
+    """A final-looking partial clip must be discarded, not uploaded or reused."""
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", isolated_video_root)
+    session_id = uuid.uuid4()
+    clip = clip_output_path(session_id, 1)
+    clip.parent.mkdir(parents=True)
+    clip.write_bytes(b"partial-mp4")
+    clip.with_name(f".{clip.name}.interrupted.tmp").write_bytes(b"partial-temp")
+    _write_upload_state(
+        clip,
+        status="pending",
+        attempts=0,
+        content_type="video/mp4",
+    )
+
+    with (
+        patch("app.services.object_storage.is_object_storage_enabled", return_value=True),
+        patch("app.services.object_storage.upload_file") as recovery_upload,
+    ):
+        assert object_storage.retry_pending_uploads() == 0
+    recovery_upload.assert_not_called()
+
+    adapter = MagicMock()
+    adapter.generate_clip.return_value = _MINIMAL_MP4
+    monkeypatch.setattr("app.services.video_gen.create_video_adapter", lambda: adapter)
+    with patch("app.services.video_gen.maybe_upload_generated_file", return_value=True):
+        generate_session_recap(session_id, [_scene_turn(1)])
+
+    assert adapter.generate_clip.call_count == 1
+    assert clip.read_bytes() == _MINIMAL_MP4
+    state = _read_upload_state(clip)
+    assert state["status"] == "uploaded"
+    assert state["artifact_complete"] is True
+
+
+def test_durable_video_retry_preserves_promoted_clip_until_upload_succeeds(
+    isolated_video_root, monkeypatch
+):
+    """A storage outage retains the exact promoted clip for a later durable retry."""
+    session_id = uuid.uuid4()
+    adapter = MagicMock()
+    adapter.generate_clip.return_value = _MINIMAL_MP4
+    monkeypatch.setattr("app.services.video_gen.create_video_adapter", lambda: adapter)
+
+    with (
+        patch(
+            "app.services.video_gen.maybe_upload_generated_file",
+            side_effect=ObjectStorageUnavailable("storage unavailable"),
+        ),
+        pytest.raises(RuntimeError, match="storage unavailable"),
+    ):
+        generate_session_recap(session_id, [_scene_turn(1)])
+
+    clip = clip_output_path(session_id, 1)
+    assert clip.read_bytes() == _MINIMAL_MP4
+    failed_state = _read_upload_state(clip)
+    assert failed_state["status"] == "failed"
+    assert failed_state["artifact_complete"] is True
+
+    with patch("app.services.video_gen.maybe_upload_generated_file", return_value=True):
+        generate_session_recap(session_id, [_scene_turn(1)])
+
+    assert adapter.generate_clip.call_count == 1
+    assert get_recap_status(session_id)["status"] == "ready"
+    assert _read_upload_state(clip)["status"] == "uploaded"
 
 
 def test_recap_status_write_replaces_file_atomically(isolated_video_root):

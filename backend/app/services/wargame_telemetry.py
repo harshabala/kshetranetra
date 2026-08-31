@@ -6,6 +6,7 @@ import json
 import logging
 import threading
 import time
+from itertools import islice
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -36,6 +37,7 @@ _DURABLE_SESSION_PREFIX = "telemetry/events/sessions/"
 _DURABLE_READ_LIMIT = 500
 _BACKGROUND_RETRY_INTERVAL_SECONDS = 30.0
 _TELEMETRY_RECOVERY_BATCH_SIZE = 20
+_TELEMETRY_RECOVERY_SCAN_MAX_SIZE = 100
 _MAX_EVENT_TIMESTAMP_MILLISECONDS = 9_999_999_999_999
 _USAGE_METRICS = (
     "llm_calls",
@@ -310,19 +312,25 @@ def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
     if not events_dir.is_dir():
         return retried
 
-    attempted = 0
-    for state_path in sorted(events_dir.rglob("*.json.upload.json")):
+    scan_limit = min(limit * 2, _TELEMETRY_RECOVERY_SCAN_MAX_SIZE)
+    processed = 0
+    for state_path in islice(events_dir.rglob("*.json.upload.json"), scan_limit):
         event_path = Path(str(state_path)[: -len(".upload.json")])
         state = _read_upload_state(event_path)
+        if state.get("status") == "uploaded":
+            # A crash after ledger completion but before archival must not
+            # leave a terminal entry consuming every later recovery batch.
+            archive_completed_upload_state(event_path)
+            continue
         if state.get("status") not in {"pending", "failed"}:
             continue
         destinations = state.get("destinations")
         if not isinstance(destinations, list):
             continue
-        attempted += 1
         if _reconcile_event_ledger(event_path):
             retried += 1
-        if attempted == limit:
+        processed += 1
+        if processed == limit:
             break
     return retried
 

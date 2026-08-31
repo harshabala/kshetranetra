@@ -436,6 +436,34 @@ class TestWargameTelemetryService:
             call(limit=3),
         ]
 
+    def test_pending_recovery_stops_scanning_after_the_bounded_batch(
+        self, telemetry_file: Path, monkeypatch
+    ):
+        """A recovery cycle must not materialize telemetry beyond its work budget."""
+        monkeypatch.setattr(
+            wargame_telemetry, "_TELEMETRY_RECOVERY_SCAN_MAX_SIZE", 3
+        )
+        ledgers = [_create_pending_event_ledger(event_id=f"bounded-{index}")[0] for index in range(4)]
+        state_paths = [object_storage.upload_state_path(ledger) for ledger in ledgers]
+        events_dir = telemetry_file.parent / "events"
+
+        def bounded_rglob(path: Path, pattern: str):
+            assert path == events_dir
+            assert pattern == "*.json.upload.json"
+            for index, state_path in enumerate(state_paths):
+                if index == 3:
+                    raise AssertionError("recovery scanned beyond its bounded batch")
+                yield state_path
+
+        monkeypatch.setattr(Path, "rglob", bounded_rglob)
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry.upload_file", return_value=True) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads(limit=3) == 3
+
+        assert upload.call_count == 6
+
     def test_event_write_schedules_one_bounded_outbox_retry(self, telemetry_file: Path):
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),

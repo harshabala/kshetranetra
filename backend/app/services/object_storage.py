@@ -136,11 +136,11 @@ def _generated_artifact_is_complete(local_path: Path, state: dict) -> bool:
     except ValueError:
         return True
 
-    # Pre-existing artifacts did not have promotion metadata. They remain
-    # readable for backwards compatibility, while every new writer must add
-    # the integrity fields below before it can be uploaded.
+    # Pre-existing images did not have promotion metadata. Keep their retry
+    # compatibility, but fail closed for recap videos: a partial MP4 can look
+    # like a valid final path to a recovery worker.
     if "artifact_complete" not in state:
-        return True
+        return local_path.suffix.lower() != ".mp4"
     if state.get("artifact_complete") is not True:
         return False
 
