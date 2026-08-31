@@ -32,6 +32,7 @@ ESTIMATED_TOKENS_PER_LLM_CALL = 500
 USD_PER_TOKEN = 0.000002
 USD_PER_IMAGE = 0.02
 _DURABLE_EVENT_PREFIX = "telemetry/events/recent/"
+_DURABLE_SESSION_PREFIX = "telemetry/events/sessions/"
 _DURABLE_READ_LIMIT = 500
 _BACKGROUND_RETRY_INTERVAL_SECONDS = 30.0
 _MAX_EVENT_TIMESTAMP_MILLISECONDS = 9_999_999_999_999
@@ -172,34 +173,41 @@ def append_session_telemetry(
         **{k: v for k, v in asdict(stats).items() if k not in {"session_id", "updated_at"}},
     }
 
-    TELEMETRY_DIR.mkdir(parents=True, exist_ok=True)
     line = json.dumps(record, separators=(",", ":"))
-    with _lock:
-        with TELEMETRY_FILE.open("a", encoding="utf-8") as handle:
-            handle.write(line + "\n")
-
-    event_path = telemetry_event_path(event_id, timestamp=stats.updated_at)
-    # The outbox is the first durable write.  If the process dies before the
-    # event file reaches disk, the payload in this state record recreates it.
-    _mark_event_upload_pending(
-        event_path,
-        payload=line,
-        event_key=_DURABLE_EVENT_PREFIX + event_path.name,
+    event_paths = (
+        telemetry_event_path(event_id, timestamp=stats.updated_at),
+        telemetry_session_event_path(
+            stats.session_id, event_id, timestamp=stats.updated_at
+        ),
     )
-    _write_event_payload(event_path, line)
+    # Create fully recoverable outbox entries before either local cache write.
+    # Each copy uses an immutable object key: recent records select sessions,
+    # while the session partition supplies the complete aggregate.
+    for event_path in event_paths:
+        _mark_event_upload_pending(
+            event_path,
+            payload=line,
+            event_key=_event_key_for_path(event_path),
+        )
+
+    _append_local_cache(line)
+    for event_path in event_paths:
+        _write_event_payload(event_path, line)
 
     if is_object_storage_enabled():
-        try:
-            maybe_upload_generated_file(event_path, content_type="application/json")
-            _mark_event_upload_completed(event_path)
-        except ObjectStorageUnavailable as exc:
-            _mark_event_upload_failed(event_path, error=str(exc))
-            logger.error(
-                "Telemetry durable upload is pending retry session=%s event=%s",
-                stats.session_id,
-                event_id,
-            )
-        _schedule_pending_telemetry_retry()
+        for event_path in event_paths:
+            try:
+                maybe_upload_generated_file(event_path, content_type="application/json")
+                _mark_event_upload_completed(event_path)
+            except ObjectStorageUnavailable as exc:
+                _mark_event_upload_failed(event_path, error=str(exc))
+                logger.error(
+                    "Telemetry durable upload is pending retry session=%s event=%s",
+                    stats.session_id,
+                    event_id,
+                )
+        if _has_pending_telemetry_uploads():
+            _schedule_pending_telemetry_retry()
 
     logger.info(
         "Wargame telemetry session=%s event=%s llm_calls=%s images=%s videos=%s usd=%.4f",
@@ -213,6 +221,12 @@ def append_session_telemetry(
     return record
 
 
+def _append_local_cache(line: str) -> None:
+    TELEMETRY_DIR.mkdir(parents=True, exist_ok=True)
+    with _lock:
+        with TELEMETRY_FILE.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+
 def telemetry_event_path(event_id: str, *, timestamp: str | datetime) -> Path:
     """Return an immutable key whose ascending order is newest-first."""
     if isinstance(timestamp, str):
@@ -224,6 +238,23 @@ def telemetry_event_path(event_id: str, *, timestamp: str | datetime) -> Path:
     milliseconds = int(parsed.astimezone(UTC).timestamp() * 1000)
     reverse_timestamp = max(_MAX_EVENT_TIMESTAMP_MILLISECONDS - milliseconds, 0)
     return TELEMETRY_DIR / "events" / "recent" / f"{reverse_timestamp:013d}-{event_id}.json"
+
+
+def telemetry_session_event_path(
+    session_id: UUID | str, event_id: str, *, timestamp: str | datetime
+) -> Path:
+    """Return the immutable per-session durable event path."""
+    return (
+        TELEMETRY_DIR
+        / "events"
+        / "sessions"
+        / str(session_id)
+        / telemetry_event_path(event_id, timestamp=timestamp).name
+    )
+
+
+def _event_key_for_path(event_path: Path) -> str:
+    return f"telemetry/{event_path.relative_to(TELEMETRY_DIR).as_posix()}"
 
 
 def _write_event_payload(event_path: Path, payload: str) -> None:
@@ -412,10 +443,27 @@ def list_recent_session_telemetry(*, limit: int = 50) -> list[dict]:
         return []
 
     if settings.environment.lower() == "production":
-        records = read_json_objects(
+        recent_records = read_json_objects(
             _DURABLE_EVENT_PREFIX,
             limit=min(max(limit * 4, 200), _DURABLE_READ_LIMIT),
         )
+        recent_by_session = _latest_telemetry_records(recent_records)
+        selected = sorted(
+            recent_by_session.values(),
+            key=lambda item: item.get("timestamp", ""),
+            reverse=True,
+        )[:limit]
+        records = []
+        for selection in selected:
+            session_id = selection.get("session_id")
+            if not session_id:
+                continue
+            partition_records = read_json_objects(
+                f"{_DURABLE_SESSION_PREFIX}{session_id}/",
+                limit=None,
+                max_pages=None,
+            )
+            records.extend(partition_records or [selection])
     else:
         records = _read_local_telemetry_records()
 

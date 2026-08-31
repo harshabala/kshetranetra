@@ -25,7 +25,7 @@ from app.prompts import load_prompt
 from app.services.media_runtime_config import get_resolved_image_config
 from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 from app.schemas.wargame import ImageRequest, Scene
-from app.services.object_storage import maybe_upload_generated_file
+from app.services.object_storage import _read_upload_state, maybe_upload_generated_file
 from app.services.wargame_telemetry import record_images_generated
 
 logger = logging.getLogger(__name__)
@@ -656,6 +656,10 @@ def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:
     if session_dir.is_dir():
         for path in session_dir.glob(f"{turn}_*.png"):
             slot = path.stem.removeprefix(f"{turn}_")
+            durable_status = _read_upload_state(path).get("status")
+            if durable_status in {"pending", "failed"}:
+                status[slot] = durable_status
+                continue
             if path.is_file() and status.get(slot) not in _TERMINAL_IMAGE_STATUSES:
                 status[slot] = "ready"
     return status

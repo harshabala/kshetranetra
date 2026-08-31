@@ -233,24 +233,28 @@ def object_exists(key: str) -> bool:
 def read_json_objects(
     prefix: str,
     *,
-    limit: int = _MAX_JSON_READS,
-    max_pages: int = _MAX_JSON_PAGES,
+    limit: int | None = _MAX_JSON_READS,
+    max_pages: int | None = _MAX_JSON_PAGES,
 ) -> list[dict]:
-    """Read a bounded set of JSON objects under an object-storage prefix."""
-    if not is_object_storage_enabled() or limit <= 0:
+    """Read JSON objects under a prefix with bounded defaults and page size."""
+    if not is_object_storage_enabled() or (limit is not None and limit <= 0):
         return []
 
     records: list[dict] = []
-    remaining = min(limit, _MAX_JSON_READS)
-    pages = min(max(max_pages, 1), _MAX_JSON_PAGES)
+    remaining = min(limit, _MAX_JSON_READS) if limit is not None else None
+    pages = min(max(max_pages, 1), _MAX_JSON_PAGES) if max_pages is not None else None
     continuation_token: str | None = None
     try:
         client = _s3_client()
-        for _ in range(pages):
+        page_number = 0
+        while pages is None or page_number < pages:
+            page_number += 1
             request = {
                 "Bucket": settings.s3_bucket,
                 "Prefix": prefix,
-                "MaxKeys": min(_JSON_PAGE_SIZE, remaining),
+                "MaxKeys": min(_JSON_PAGE_SIZE, remaining)
+                if remaining is not None
+                else _JSON_PAGE_SIZE,
             }
             if continuation_token:
                 request["ContinuationToken"] = continuation_token
@@ -267,7 +271,8 @@ def read_json_objects(
                     record = json.loads(payload)
                     if isinstance(record, dict):
                         records.append(record)
-                        remaining -= 1
+                        if remaining is not None:
+                            remaining -= 1
                 except Exception:
                     logger.warning("Skipping unreadable JSON object key=%s", key, exc_info=True)
                 finally:

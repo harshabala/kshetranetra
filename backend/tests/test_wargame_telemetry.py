@@ -63,11 +63,11 @@ class TestWargameTelemetryService:
         ):
             append_session_telemetry(session_id, "turn_resolve", turn=1)
 
-        upload.assert_called_once()
-        uploaded_path = upload.call_args.args[0]
-        assert uploaded_path.parent.name == "recent"
-        assert uploaded_path.parent.parent.name == "events"
-        assert upload.call_args.kwargs["content_type"] == "application/json"
+        assert upload.call_count == 2
+        uploaded_paths = [call.args[0] for call in upload.call_args_list]
+        assert uploaded_paths[0].parent.name == "recent"
+        assert uploaded_paths[1].parent.parent.name == "sessions"
+        assert all(call.kwargs["content_type"] == "application/json" for call in upload.call_args_list)
 
     def test_configured_telemetry_uses_unique_durable_event_objects(self, telemetry_file: Path):
         with (
@@ -80,10 +80,11 @@ class TestWargameTelemetryService:
             append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
             append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
 
-        assert upload.call_count == 2
+        assert upload.call_count == 4
         uploaded_paths = [call.args[0] for call in upload.call_args_list]
         assert len({path.name for path in uploaded_paths}) == 2
-        assert all(path.parent.name == "recent" for path in uploaded_paths)
+        assert sum(path.parent.name == "recent" for path in uploaded_paths) == 2
+        assert sum(path.parent.parent.name == "sessions" for path in uploaded_paths) == 2
 
     def test_failed_durable_event_upload_is_retained_and_retried(self, telemetry_file: Path):
         session_id = uuid.uuid4()
@@ -97,10 +98,12 @@ class TestWargameTelemetryService:
         ):
             record = append_session_telemetry(session_id, "turn_resolve", turn=1)
 
-        event_path = upload.call_args.args[0]
-        assert event_path.is_file()
-        assert json.loads(event_path.read_text(encoding="utf-8")) == record
-        assert event_path.with_name(f"{event_path.name}.upload.json").is_file()
+        event_paths = [call.args[0] for call in upload.call_args_list]
+        assert len(event_paths) == 2
+        for event_path in event_paths:
+            assert event_path.is_file()
+            assert json.loads(event_path.read_text(encoding="utf-8")) == record
+            assert event_path.with_name(f"{event_path.name}.upload.json").is_file()
 
         assert hasattr(wargame_telemetry, "retry_pending_telemetry_uploads")
         with (
@@ -110,9 +113,10 @@ class TestWargameTelemetryService:
                 return_value=True,
             ) as upload,
         ):
-            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 2
 
-        upload.assert_called_once_with(event_path, content_type="application/json")
+        assert upload.call_count == 2
+        assert {call.args[0] for call in upload.call_args_list} == set(event_paths)
 
     def test_production_telemetry_uses_durable_records_from_multiple_instances(
         self, telemetry_file: Path, monkeypatch
@@ -177,12 +181,13 @@ class TestWargameTelemetryService:
                 append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
 
         outbox_paths = list((telemetry_file.parent / "events").rglob("*.json.upload.json"))
-        assert len(outbox_paths) == 1
-        event_path = Path(str(outbox_paths[0]).removesuffix(".upload.json"))
-        pending_state = object_storage._read_upload_state(event_path)
-        assert not event_path.exists()
-        assert pending_state["status"] == "pending"
-        assert json.loads(pending_state["payload"])["event_id"]
+        assert len(outbox_paths) == 2
+        event_paths = [Path(str(path).removesuffix(".upload.json")) for path in outbox_paths]
+        for event_path in event_paths:
+            pending_state = object_storage._read_upload_state(event_path)
+            assert not event_path.exists()
+            assert pending_state["status"] == "pending"
+            assert json.loads(pending_state["payload"])["event_id"]
 
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
@@ -191,11 +196,42 @@ class TestWargameTelemetryService:
                 return_value=True,
             ) as upload,
         ):
-            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 2
 
-        assert object_storage._read_upload_state(event_path)["status"] == "uploaded"
-        assert event_path.is_file()
-        upload.assert_called_once_with(event_path, content_type="application/json")
+        for event_path in event_paths:
+            assert object_storage._read_upload_state(event_path)["status"] == "uploaded"
+            assert event_path.is_file()
+        assert {call.args[0] for call in upload.call_args_list} == set(event_paths)
+
+    def test_outbox_is_persisted_before_local_cache_append(self, telemetry_file: Path):
+        with patch(
+            "app.services.wargame_telemetry._append_local_cache",
+            side_effect=SystemExit("simulated cache crash"),
+        ):
+            with pytest.raises(SystemExit, match="simulated cache crash"):
+                append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
+
+        outbox_paths = list((telemetry_file.parent / "events").rglob("*.json.upload.json"))
+        assert len(outbox_paths) == 2
+        event_paths = [Path(str(path).removesuffix(".upload.json")) for path in outbox_paths]
+        for event_path in event_paths:
+            state = object_storage._read_upload_state(event_path)
+            assert state["status"] == "pending"
+            assert json.loads(state["payload"])["event_id"]
+            assert state["event_key"].startswith("telemetry/events/")
+        assert not telemetry_file.exists()
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                return_value=True,
+            ) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 2
+
+        assert all(event_path.is_file() for event_path in event_paths)
+        assert {call.args[0] for call in upload.call_args_list} == set(event_paths)
 
     def test_event_write_schedules_one_bounded_outbox_retry(self, telemetry_file: Path):
         pending_event = telemetry_file.parent / "events" / "pending.json"
@@ -308,8 +344,10 @@ class TestWargameTelemetryService:
         assert newest_first[0][1]["event_id"] == f"event-{wargame_telemetry._DURABLE_READ_LIMIT}"
 
         def read_newest_keys(prefix: str, *, limit: int, **_kwargs):
-            assert prefix == "telemetry/events/recent/"
-            return [record for _path, record in newest_first[:limit]]
+            if prefix == "telemetry/events/recent/":
+                return [record for _path, record in newest_first[:limit]]
+            assert prefix.startswith("telemetry/events/sessions/")
+            return []
 
         monkeypatch.setattr(
             wargame_telemetry,
@@ -370,6 +408,50 @@ class TestWargameTelemetryService:
         assert records[0]["llm_calls"] == 3
         assert records[0]["videos_generated"] == 4
         assert records[0]["estimated_usd"] == pytest.approx(0.483)
+
+    def test_production_totals_full_page_selected_session_partition(
+        self, telemetry_file: Path, monkeypatch
+    ):
+        session_id = str(uuid.uuid4())
+        event_count = wargame_telemetry._DURABLE_READ_LIMIT + 1
+        events = [
+            {
+                "event_id": f"event-{offset}",
+                "session_id": session_id,
+                "timestamp": f"2026-08-31T10:{offset // 60:02d}:{offset % 60:02d}+00:00",
+                "event": "turn_resolve",
+                "turn": offset + 1,
+                "usage_delta": {"llm_calls": 1, "estimated_usd": 0.001},
+            }
+            for offset in range(event_count)
+        ]
+        recent = [events[-1]]
+        requested_prefixes: list[str] = []
+
+        def durable_read(prefix: str, **_kwargs):
+            requested_prefixes.append(prefix)
+            if prefix == "telemetry/events/recent/":
+                return recent
+            assert prefix == f"telemetry/events/sessions/{session_id}/"
+            return events
+
+        monkeypatch.setattr(
+            wargame_telemetry,
+            "settings",
+            SimpleNamespace(environment="production"),
+            raising=False,
+        )
+        monkeypatch.setattr(wargame_telemetry, "read_json_objects", durable_read)
+
+        records = list_recent_session_telemetry(limit=1)
+
+        assert requested_prefixes == [
+            "telemetry/events/recent/",
+            f"telemetry/events/sessions/{session_id}/",
+        ]
+        assert records[0]["session_id"] == session_id
+        assert records[0]["llm_calls"] == event_count
+        assert records[0]["estimated_usd"] == pytest.approx(event_count * 0.001)
 
     def test_bounded_outbox_retry_skips_uploaded_events(self, telemetry_file: Path):
         events_dir = telemetry_file.parent / "events"

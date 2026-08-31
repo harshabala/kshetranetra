@@ -21,7 +21,7 @@ from app.services.image_gen import (
     validate_image_slot,
 )
 from app.services.media_runtime_config import ResolvedImageConfig
-from app.services.object_storage import ObjectStorageUnavailable
+from app.services.object_storage import ObjectStorageUnavailable, _write_upload_state, upload_state_path
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
@@ -164,6 +164,26 @@ def test_wargame_image_endpoints(client_db: TestClient, db, auth_user):
         headers=headers,
     )
     assert missing.status_code == 404
+
+    # A crash between storage's failed marker and image-status persistence must
+    # not expose the locally retained original bytes.
+    seam_artifact = image_output_path(session_id, scene.turn, "hero")
+    seam_artifact.parent.mkdir(parents=True, exist_ok=True)
+    seam_artifact.write_bytes(MockImageProvider().generate_image("hero"))
+    _write_upload_state(
+        seam_artifact,
+        status="failed",
+        attempts=1,
+        error="storage unavailable",
+        content_type="image/png",
+    )
+    seam_response = client_db.get(
+        f"/api/wargame/{session_id}/image/1/hero",
+        headers=headers,
+    )
+    assert seam_response.status_code == 409
+    seam_artifact.unlink()
+    upload_state_path(seam_artifact).unlink()
 
     # A failed durable upload leaves the original bytes available for retry,
     # but the public endpoint must not expose them before that retry succeeds.
