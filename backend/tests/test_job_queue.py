@@ -394,14 +394,16 @@ def test_no_redis_recap_claim_is_shared_across_processes_and_recovers_stale_clai
 
     claims = [result_queue.get() for _ in processes]
     assert sum(claim is not None for claim in claims) == 1
-    job_queue.release_recap_dispatch(session_id)
+    claim_token = next(claim for claim in claims if claim is not None)
+    job_queue.release_recap_dispatch(session_id, claim_token)
     claim_path = generated_root / str(session_id) / ".recap-dispatch-claim"
     claim_path.parent.mkdir(parents=True, exist_ok=True)
     claim_path.touch()
     old = claim_path.stat().st_mtime - RECAP_CLAIM_TTL_SECONDS - 1
     os.utime(claim_path, (old, old))
-    assert isinstance(job_queue.claim_recap_dispatch(session_id), str)
-    job_queue.release_recap_dispatch(session_id)
+    reclaimed_token = job_queue.claim_recap_dispatch(session_id)
+    assert isinstance(reclaimed_token, str)
+    job_queue.release_recap_dispatch(session_id, reclaimed_token)
 
 
 def test_scene_worker_skips_side_effect_when_source_was_not_committed(monkeypatch):
@@ -498,25 +500,26 @@ def test_no_redis_recap_lease_can_be_renewed_and_stopped(monkeypatch, tmp_path):
     session_id = uuid4()
     monkeypatch.setattr("app.config.settings.redis_url", "")
     monkeypatch.setattr(video_gen, "GENERATED_ROOT", tmp_path / "generated")
-    assert isinstance(claim_recap_dispatch(session_id), str)
+    claim_token = claim_recap_dispatch(session_id)
+    assert isinstance(claim_token, str)
     claim_path = tmp_path / "generated" / str(session_id) / ".recap-dispatch-claim"
     old = claim_path.stat().st_mtime - 5
     os.utime(claim_path, (old, old))
-    assert renew_recap_dispatch(session_id) is True
+    assert renew_recap_dispatch(session_id, claim_token) is True
     assert claim_path.stat().st_mtime > old
 
     monkeypatch.setattr("app.services.job_queue.RECAP_CLAIM_HEARTBEAT_SECONDS", 0.01)
     renew = MagicMock(return_value=True)
     monkeypatch.setattr("app.services.job_queue.renew_recap_dispatch", renew)
-    stop = start_recap_dispatch_heartbeat(session_id)
+    stop = start_recap_dispatch_heartbeat(session_id, claim_token)
     import time
 
     time.sleep(0.03)
     stop()
-    renew.assert_called()
+    renew.assert_called_with(session_id, claim_token)
     from app.services.job_queue import release_recap_dispatch
 
-    release_recap_dispatch(session_id)
+    release_recap_dispatch(session_id, claim_token)
 
 
 def test_cancel_job_deletes_precommit_rq_job(monkeypatch):

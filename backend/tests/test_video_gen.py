@@ -107,36 +107,42 @@ def test_recap_status_write_replaces_file_atomically(isolated_video_root):
     assert not list(recap_status_path(session_id).parent.glob(".recap_status.*.tmp"))
 
 
-def test_recap_status_prefers_durable_ledger_over_local_cache(db, isolated_video_root):
-    user_id = ensure_user(db)
-    session_id = uuid.uuid4()
-    db.add(
-        GameSession(
-            id=session_id,
-            user_id=user_id,
-            player_side="IND",
-            status="complete",
-            current_turn=1,
+def test_recap_status_prefers_durable_ledger_over_local_cache(isolated_video_root):
+    from app.database import SessionLocal
+
+    db = SessionLocal()
+    try:
+        user_id = ensure_user(db)
+        session_id = uuid.uuid4()
+        db.add(
+            GameSession(
+                id=session_id,
+                user_id=user_id,
+                player_side="IND",
+                status="complete",
+                current_turn=1,
+            )
         )
-    )
-    durable_status = {
-        "status": "ready",
-        "clip_count": 1,
-        "clips_ready": 1,
-        "recap_path": "recap.mp4",
-    }
-    db.add(
-        RecapDispatchLedger(
-            session_id=session_id,
-            user_id=user_id,
-            usage_date=date.today(),
-            job_id=f"wargame-session-recap:{session_id}",
-            status="enqueued",
-            quota_charged=True,
-            recap_status_payload=durable_status,
+        durable_status = {
+            "status": "ready",
+            "clip_count": 1,
+            "clips_ready": 1,
+            "recap_path": "recap.mp4",
+        }
+        db.add(
+            RecapDispatchLedger(
+                session_id=session_id,
+                user_id=user_id,
+                usage_date=date.today(),
+                job_id=f"wargame-session-recap:{session_id}",
+                status="enqueued",
+                quota_charged=True,
+                recap_status_payload=durable_status,
+            )
         )
-    )
-    db.commit()
+        db.commit()
+    finally:
+        db.close()
 
     status_path = recap_status_path(session_id)
     status_path.parent.mkdir(parents=True, exist_ok=True)
@@ -305,7 +311,7 @@ def test_no_redis_queued_recap_reclaims_after_enqueue_crash(monkeypatch, isolate
 
     # The state write completed, but the process died before BackgroundTasks
     # accepted the job. A new process has no local claim and must retry.
-    job_queue.release_recap_dispatch(session_id)
+    job_queue.release_recap_dispatch(session_id, first["_dispatch_claim_token"])
     retry = queue_session_recap(
         session_id,
         user_id=uuid.uuid4(),
@@ -320,20 +326,26 @@ def test_failed_recap_dispatch_can_be_reclaimed(monkeypatch, isolated_video_root
     from app.services import job_queue
 
     session_id = uuid.uuid4()
-    claims: set[uuid.UUID] = set()
+    claims: dict[uuid.UUID, str] = {}
     monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
     monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
 
     def claim(candidate):
         if candidate in claims:
-            return False
-        claims.add(candidate)
-        return True
+            return None
+        token = f"claim-{len(claims) + 1}"
+        claims[candidate] = token
+        return token
 
     monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
     monkeypatch.setattr(job_queue, "recap_dispatch_claimed", lambda candidate: candidate in claims)
     monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: None)
-    monkeypatch.setattr(job_queue, "release_recap_dispatch", lambda candidate: claims.discard(candidate))
+
+    def release(candidate, owner_token=None):
+        if claims.get(candidate) == owner_token:
+            claims.pop(candidate)
+
+    monkeypatch.setattr(job_queue, "release_recap_dispatch", release)
 
     first = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
     from app.services.video_gen import mark_recap_dispatch_failed
@@ -408,6 +420,38 @@ def test_stale_recap_worker_phase_is_reclaimed(monkeypatch, isolated_video_root,
     assert get_recap_status(session_id)["status"] == "queued"
 
 
+def test_stale_recap_requeue_returns_reclaimed_claim_token(monkeypatch, isolated_video_root):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    old_token = "old-recap-claim"
+    new_token = "new-recap-claim"
+    recent = datetime.now(timezone.utc).isoformat()
+    _save_recap_status(
+        session_id,
+        {
+            "status": "stitching",
+            "attempt": 1,
+            "started_at": recent,
+            "heartbeat_at": recent,
+            "_dispatch_claim_token": old_token,
+        },
+    )
+    monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: "failed")
+    release = MagicMock()
+    monkeypatch.setattr(job_queue, "release_recap_dispatch", release)
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _candidate: new_token)
+
+    result = queue_session_recap(session_id, user_id=uuid.uuid4(), scenes=[_scene_turn(1)])
+
+    assert result["status"] == "queued"
+    assert result["_should_dispatch"] is True
+    assert result["_dispatch_claim_token"] == new_token
+    release.assert_called_once_with(session_id, old_token)
+
+
 def test_stale_recap_reuses_active_rq_job(monkeypatch, isolated_video_root):
     from app.services import job_queue
 
@@ -451,6 +495,7 @@ def test_failed_or_canceled_recap_job_is_retried_immediately(
             "attempt": 1,
             "started_at": recent,
             "heartbeat_at": recent,
+            "_dispatch_claim_token": "old-recap-claim",
         },
     )
     monkeypatch.setattr("app.services.video_gen.can_request_recap", lambda *_args, **_kwargs: (True, None))
@@ -458,7 +503,7 @@ def test_failed_or_canceled_recap_job_is_retried_immediately(
     monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _candidate: job_status)
     release = MagicMock()
     monkeypatch.setattr(job_queue, "release_recap_dispatch", release)
-    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _candidate: True)
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", lambda _candidate: "new-recap-claim")
 
     result = queue_session_recap(
         session_id,
@@ -469,7 +514,8 @@ def test_failed_or_canceled_recap_job_is_retried_immediately(
     assert result["status"] == "queued"
     assert result["_should_dispatch"] is True
     assert result["attempt"] == 2
-    release.assert_called_once_with(session_id)
+    assert result["_dispatch_claim_token"] == "new-recap-claim"
+    release.assert_called_once_with(session_id, "old-recap-claim")
 
 
 def test_failed_recap_worker_can_be_retried(monkeypatch, isolated_video_root):
@@ -496,36 +542,42 @@ def test_failed_recap_worker_can_be_retried(monkeypatch, isolated_video_root):
     assert retry["_should_dispatch"] is True
 
 
-def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
+def test_wargame_recap_endpoints(client: TestClient, auth_user):
+    from app.database import SessionLocal
     from app.models.game_session import GameSession, GameTurn
 
     session_id = uuid.uuid4()
     scene = _scene_turn(1)
     scene_complete = scene.model_copy(update={"outcome": "stalemate"})
-    session = GameSession(
-        id=session_id,
-        user_id=auth_user["user_id"],
-        scenario_id=None,
-        player_side="IND",
-        status="complete",
-        current_turn=1,
-    )
-    db.add(session)
-    db.add(
-        GameTurn(
-            session_id=session_id,
-            turn_number=1,
-            parent_turn_id=None,
-            scene=scene_complete.model_dump(mode="json"),
-            player_decision="c1",
-            resolved_state={},
+    db = SessionLocal()
+    try:
+        session = GameSession(
+            id=session_id,
+            user_id=auth_user["user_id"],
+            scenario_id=None,
+            player_side="IND",
+            status="complete",
+            current_turn=1,
         )
-    )
-    db.commit()
+        db.add(UserDailyUsage(user_id=auth_user["user_id"], usage_date=date.today()))
+        db.add(session)
+        db.add(
+            GameTurn(
+                session_id=session_id,
+                turn_number=1,
+                parent_turn_id=None,
+                scene=scene_complete.model_dump(mode="json"),
+                player_decision="c1",
+                resolved_state={},
+            )
+        )
+        db.commit()
+    finally:
+        db.close()
 
     headers = auth_user["headers"]
 
-    estimate = client_db.get(
+    estimate = client.get(
         f"/api/wargame/{session_id}/recap/estimate",
         headers=headers,
     )
@@ -538,8 +590,8 @@ def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
         "app.routers.wargame.enqueue_session_recap",
         return_value="background_tasks",
     ) as enqueue_recap:
-        active = client_db.post(f"/api/wargame/{session_id}/recap", headers=headers)
-        repeated = client_db.post(f"/api/wargame/{session_id}/recap", headers=headers)
+        active = client.post(f"/api/wargame/{session_id}/recap", headers=headers)
+        repeated = client.post(f"/api/wargame/{session_id}/recap", headers=headers)
 
     assert active.status_code == 200
     assert active.json()["recap"]["status"] == "queued"
@@ -548,7 +600,7 @@ def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
 
     generate_session_recap(session_id, [scene_complete])
 
-    status = client_db.get(
+    status = client.get(
         f"/api/wargame/{session_id}/recap/status",
         headers=headers,
     )
@@ -565,7 +617,7 @@ def test_wargame_recap_endpoints(client_db: TestClient, db, auth_user):
         return path
 
     with patch("app.routers.wargame.ensure_local_media", side_effect=restore_durable_media):
-        video = client_db.get(
+        video = client.get(
             f"/api/wargame/{session_id}/recap/video",
             headers=headers,
         )

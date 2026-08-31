@@ -669,6 +669,8 @@ def _requeue_recap(session_id: UUID, current: dict) -> dict:
         return {**current, "_should_dispatch": False}
 
     status = dict(current)
+    if isinstance(should_dispatch, str):
+        status["_dispatch_claim_token"] = should_dispatch
     now = datetime.now(timezone.utc).isoformat()
     status.update(
         {
