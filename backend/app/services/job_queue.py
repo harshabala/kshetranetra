@@ -41,7 +41,7 @@ RECAP_CLAIM_HEARTBEAT_SECONDS = 20
 RQ_RETRY_MAX = 3
 RQ_RETRY_INTERVAL_SECONDS = [30, 120, 300]
 RQ_ACTIVE_STATUSES = frozenset(
-    {"queued", "started", "deferred", "scheduled"}
+    {"queued", "started", "deferred", "scheduled", "retrying"}
 )
 REUSABLE_RQ_STATUSES = frozenset(
     {*RQ_ACTIVE_STATUSES, "finished"}
@@ -374,7 +374,10 @@ def current_rq_retry_metadata() -> dict | None:
     if retries_left is None:
         return None
     retries_left = max(int(retries_left), 0)
-    retry_count = max(RQ_RETRY_MAX - retries_left, 0)
+    # The current attempt has already failed. The retry RQ is about to
+    # schedule therefore consumes one remaining retry.
+    scheduled_retries_left = max(retries_left - 1, 0)
+    retry_count = max(RQ_RETRY_MAX - scheduled_retries_left, 0)
     next_retry_at = getattr(job, "next_run_at", None) or getattr(job, "scheduled_at", None)
     if next_retry_at is not None and hasattr(next_retry_at, "isoformat"):
         next_retry_at = next_retry_at.isoformat()
@@ -393,7 +396,7 @@ def current_rq_retry_metadata() -> dict | None:
         "retry_pending": retries_left > 0,
         "retry_count": retry_count,
         "retry_max": RQ_RETRY_MAX,
-        "retries_left": retries_left,
+        "retries_left": scheduled_retries_left,
         "next_retry_at": next_retry_at,
     }
 

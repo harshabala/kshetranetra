@@ -175,6 +175,40 @@ def test_recap_failure_preserves_retry_pending_metadata(monkeypatch, isolated_vi
     assert status["retry"]["retries_left"] == 2
 
 
+@pytest.mark.parametrize("rq_status", ["scheduled", "queued", "retrying"])
+def test_retry_pending_reuses_active_rq_job(monkeypatch, isolated_video_root, rq_status):
+    from app.services import job_queue
+
+    session_id = uuid.uuid4()
+    retry = {
+        "retry_pending": True,
+        "retry_count": 1,
+        "retry_max": 3,
+        "retries_left": 2,
+        "next_retry_at": "2030-01-01T00:00:00+00:00",
+    }
+    _save_recap_status(
+        session_id,
+        {"status": "retry_pending", "retry": retry, "attempt": 1},
+    )
+    monkeypatch.setattr("app.config.settings.redis_url", "redis://localhost:6379/0")
+    monkeypatch.setattr(job_queue, "is_queue_enabled", lambda: True)
+    monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _session_id: rq_status)
+    claim = MagicMock()
+    monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
+
+    result = queue_session_recap(
+        session_id,
+        user_id=uuid.uuid4(),
+        scenes=[_scene_turn()],
+    )
+
+    assert result["status"] == "retry_pending"
+    assert result["retry"] == retry
+    assert result["_should_dispatch"] is False
+    claim.assert_not_called()
+
+
 def test_queue_session_recap_leaves_quota_to_request_dispatch_boundary(
     monkeypatch, isolated_video_root, db
 ):

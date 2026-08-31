@@ -2,6 +2,8 @@
 
 import multiprocessing
 import os
+import sys
+from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID, uuid4
 
@@ -125,6 +127,27 @@ def test_media_jobs_use_rq_retry_policy(monkeypatch):
         enqueue_job(rq_generate_scene_images, "sess", {}, None)
 
     assert mock_queue.enqueue.call_args.kwargs["retry"] is retry_policy
+
+
+def test_retry_metadata_accounts_for_the_current_failed_attempt(monkeypatch):
+    from app.services import job_queue
+
+    fake_rq = ModuleType("rq")
+    fake_rq.get_current_job = lambda: SimpleNamespace(
+        retries_left=3,
+        retry=SimpleNamespace(max=3),
+        next_run_at=None,
+        scheduled_at=None,
+    )
+    monkeypatch.setitem(sys.modules, "rq", fake_rq)
+
+    metadata = job_queue.current_rq_retry_metadata()
+
+    assert metadata["retry_pending"] is True
+    assert metadata["retry_count"] == 1
+    assert metadata["retry_max"] == 3
+    assert metadata["retries_left"] == 2
+    assert metadata["next_retry_at"] is not None
 
 
 def test_configured_queue_initialization_failure_is_observable(monkeypatch):

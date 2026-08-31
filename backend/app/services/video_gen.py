@@ -747,7 +747,7 @@ def _queue_session_recap(
         release_recap_dispatch,
     )
 
-    if current.get("status") == "failed" and is_queue_enabled():
+    if current.get("status") in {"failed", "retry_pending"} and is_queue_enabled():
         try:
             if get_recap_job_status(session_id) in RQ_ACTIVE_STATUSES:
                 return {**current, "_should_dispatch": False}
