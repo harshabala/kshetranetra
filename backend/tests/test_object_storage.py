@@ -139,6 +139,94 @@ def test_upload_file_when_configured(tmp_path, monkeypatch):
     mock_client.upload_file.assert_called_once()
 
 
+def test_upload_records_remote_integrity_metadata(tmp_path, monkeypatch):
+    """Every modern media upload carries the bytes needed by a fresh reader."""
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", tmp_path / "generated")
+    local = object_storage.GENERATED_ROOT / "test-session" / "1_hero.png"
+    payload = b"verified-png-data"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    local.write_bytes(payload)
+    client = MagicMock()
+
+    with (
+        patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")),
+        patch("app.services.object_storage._s3_client", return_value=client),
+    ):
+        assert object_storage.upload_file(local, content_type="image/png") is True
+
+    extra_args = client.upload_file.call_args.kwargs["ExtraArgs"]
+    assert extra_args["Metadata"] == {
+        "kshetranetra-sha256": sha256(payload).hexdigest(),
+        "kshetranetra-size": str(len(payload)),
+    }
+
+
+def test_fresh_instance_rejects_download_without_matching_remote_integrity_metadata(
+    tmp_path, monkeypatch
+):
+    """A node with no local state must not publish an unverified remote object."""
+    generated = tmp_path / "generated"
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", generated)
+    dest = generated / "fresh-session" / "1_hero.png"
+    expected = b"durable-payload"
+    client = MagicMock()
+    client.head_object.return_value = {
+        "ContentLength": len(expected),
+        "Metadata": {
+            "kshetranetra-sha256": sha256(expected).hexdigest(),
+            "kshetranetra-size": str(len(expected)),
+        },
+    }
+
+    def write_mismatched(_bucket: str, _key: str, target: str):
+        Path(target).write_bytes(b"truncated")
+
+    client.download_file.side_effect = write_mismatched
+    with (
+        patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")),
+        patch("app.services.object_storage._s3_client", return_value=client),
+    ):
+        assert object_storage.download_file("generated/fresh-session/1_hero.png", dest) is False
+
+    assert not dest.exists()
+
+
+def test_media_recovery_rotates_past_a_terminal_first_batch(tmp_path, monkeypatch):
+    """Later pending media cannot be hidden behind a full terminal prefix."""
+    generated = tmp_path / "generated"
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", generated)
+    monkeypatch.setattr(object_storage, "TELEMETRY_ROOT", tmp_path / "telemetry")
+    object_storage.reset_pending_upload_recovery_state()
+
+    terminal_paths = []
+    for name in ("first", "second"):
+        local = generated / f"{name}.png"
+        local.parent.mkdir(parents=True, exist_ok=True)
+        local.write_bytes(name.encode())
+        object_storage._write_upload_state(local, status="uploaded", attempts=1)
+        terminal_paths.append(object_storage.upload_state_path(local))
+    pending = generated / "third.png"
+    pending.write_bytes(b"pending")
+    object_storage._write_upload_state(pending, status="pending", attempts=0)
+    pending_path = object_storage.upload_state_path(pending)
+
+    def ordered_rglob(path: Path, pattern: str):
+        if path == generated:
+            assert pattern == "*.upload.json"
+            yield from [*terminal_paths, pending_path]
+        return
+
+    monkeypatch.setattr(Path, "rglob", ordered_rglob)
+    with (
+        patch("app.services.object_storage.is_object_storage_enabled", return_value=True),
+        patch("app.services.object_storage.upload_file", return_value=True) as upload,
+    ):
+        assert object_storage.retry_pending_uploads(limit=1, scan_limit=2) == 0
+        assert object_storage.retry_pending_uploads(limit=1, scan_limit=2) == 1
+
+    upload.assert_called_once_with(pending, content_type="application/octet-stream")
+
+
 def test_failed_upload_persists_retryable_state(tmp_path, monkeypatch):
     monkeypatch.setattr(object_storage, "GENERATED_ROOT", tmp_path / "generated")
     local = object_storage.GENERATED_ROOT / "retry-session" / "1_hero.png"
@@ -310,6 +398,59 @@ def test_ensure_local_media_fetches_from_object_storage(tmp_path, monkeypatch):
     assert result.is_file()
     assert result.read_bytes() == b"fetched"
     local.unlink(missing_ok=True)
+
+
+def test_distinct_session_discovery_pages_past_a_busy_session(tmp_path, monkeypatch):
+    """Bounded pages continue until the requested unique sessions are found."""
+    monkeypatch.setattr(object_storage, "_MAX_JSON_DISCOVERY_READS", 2)
+    monkeypatch.setattr(object_storage, "_MAX_JSON_DISCOVERY_PAGES", 1)
+    busy = {"session_id": "busy", "timestamp": "2026-08-31T10:02:00+00:00"}
+    quiet = {"session_id": "quiet", "timestamp": "2026-08-31T10:01:00+00:00"}
+    payloads = {
+        "telemetry/events/recent/one.json": busy,
+        "telemetry/events/recent/two.json": busy,
+        "telemetry/events/recent/three.json": quiet,
+    }
+    calls: list[dict] = []
+    client = MagicMock()
+
+    def list_page(**request):
+        calls.append(request)
+        if request.get("ContinuationToken"):
+            return {
+                "Contents": [{"Key": "telemetry/events/recent/three.json"}],
+                "IsTruncated": False,
+            }
+        return {
+            "Contents": [
+                {"Key": "telemetry/events/recent/one.json"},
+                {"Key": "telemetry/events/recent/two.json"},
+            ],
+            "IsTruncated": True,
+            "NextContinuationToken": "more",
+        }
+
+    client.list_objects_v2.side_effect = list_page
+
+    def get_record(*, Bucket: str, Key: str):
+        payload = json.dumps(payloads[Key]).encode()
+        return {
+            "Body": SimpleNamespace(read=lambda: payload, close=lambda: None),
+        }
+
+    client.get_object.side_effect = get_record
+    with (
+        patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")),
+        patch("app.services.object_storage._s3_client", return_value=client),
+    ):
+        records = object_storage.read_json_objects(
+            "telemetry/events/recent/",
+            limit=2,
+            min_distinct_sessions=2,
+        )
+
+    assert {record["session_id"] for record in records} == {"busy", "quiet"}
+    assert len(calls) == 2
 
 
 @pytest.mark.parametrize("suffix", [".png", ".mp4"])

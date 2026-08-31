@@ -33,6 +33,12 @@ _PENDING_UPLOAD_RECOVERY_INTERVAL_SECONDS = 30.0
 
 _pending_upload_recovery_lock = threading.Lock()
 _pending_upload_recovery_active = False
+_media_recovery_state_lock = threading.Lock()
+_media_recovery_offset = 0
+_media_recovery_root_index = 0
+_media_recovery_cycle_complete = False
+_media_recovery_cycle_has_pending = False
+_media_recovery_roots_snapshot: tuple[Path, Path] | None = None
 
 
 class ObjectStorageUnavailable(RuntimeError):
@@ -169,6 +175,49 @@ def _generated_artifact_is_complete(local_path: Path, state: dict) -> bool:
         return False
 
 
+def _file_integrity(local_path: Path) -> tuple[int, str]:
+    """Return a size and digest without loading a recap video into memory."""
+    digest = sha256()
+    size = 0
+    with local_path.open("rb") as handle:
+        while chunk := handle.read(1024 * 1024):
+            size += len(chunk)
+            digest.update(chunk)
+    return size, digest.hexdigest()
+
+
+def _state_integrity(state: dict) -> tuple[int, str] | None:
+    size = state.get("artifact_size")
+    digest = state.get("artifact_sha256")
+    if isinstance(size, int) and size >= 0 and isinstance(digest, str) and len(digest) == 64:
+        return size, digest
+    return None
+
+
+def _remote_integrity(client, key: str) -> tuple[int, str] | None:
+    """Read integrity metadata written alongside a durable media object."""
+    try:
+        head = client.head_object(Bucket=settings.s3_bucket, Key=key)
+    except Exception:
+        logger.warning("Unable to inspect durable media integrity key=%s", key, exc_info=True)
+        return None
+    metadata = head.get("Metadata") if isinstance(head, dict) else None
+    if not isinstance(metadata, dict):
+        return None
+    digest = metadata.get("kshetranetra-sha256")
+    declared_size = metadata.get("kshetranetra-size")
+    try:
+        size = int(declared_size)
+    except (TypeError, ValueError):
+        return None
+    if size < 0 or not isinstance(digest, str) or len(digest) != 64:
+        return None
+    content_length = head.get("ContentLength") if isinstance(head, dict) else None
+    if isinstance(content_length, int) and content_length != size:
+        return None
+    return size, digest
+
+
 def _s3_client():
     import boto3
     from botocore.config import Config
@@ -257,7 +306,14 @@ def upload_file(
 
     try:
         client = _s3_client()
-        extra_args = {"ContentType": content_type}
+        size, digest = _file_integrity(local_path)
+        extra_args = {
+            "ContentType": content_type,
+            "Metadata": {
+                "kshetranetra-sha256": digest,
+                "kshetranetra-size": str(size),
+            },
+        }
         client.upload_file(
             str(local_path),
             settings.s3_bucket,
@@ -296,8 +352,14 @@ def download_file(key: str, dest: Path) -> bool:
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
         client = _s3_client()
+        expected = _state_integrity(_read_upload_state(dest))
+        if expected is None:
+            expected = _remote_integrity(client, key)
+        if expected is None:
+            logger.warning("Refusing unverified durable media download key=%s", key)
+            return False
         client.download_file(settings.s3_bucket, key, str(temporary))
-        if not _downloaded_media_is_complete(temporary, dest):
+        if not _downloaded_media_is_complete(temporary, expected):
             logger.warning("Discarding incomplete object storage download key=%s", key)
             if not _generated_artifact_is_complete(dest, _read_upload_state(dest)):
                 dest.unlink(missing_ok=True)
@@ -313,31 +375,14 @@ def download_file(key: str, dest: Path) -> bool:
         temporary.unlink(missing_ok=True)
 
 
-def _downloaded_media_is_complete(temporary: Path, dest: Path) -> bool:
+def _downloaded_media_is_complete(temporary: Path, expected: tuple[int, str]) -> bool:
     """Validate a staged download before publishing it at its final path."""
     if not temporary.is_file():
         return False
-    state = _read_upload_state(dest)
-    if state.get("artifact_complete") is True:
-        expected_size = state.get("artifact_size")
-        expected_digest = state.get("artifact_sha256")
-        if not isinstance(expected_size, int) or expected_size < 0:
-            return False
-        if not isinstance(expected_digest, str) or len(expected_digest) != 64:
-            return False
-        try:
-            return (
-                temporary.stat().st_size == expected_size
-                and sha256(temporary.read_bytes()).hexdigest() == expected_digest
-            )
-        except OSError:
-            return False
-
-    # Legacy media has no local integrity state. Do not manufacture a final
-    # path from an empty or failed transfer; modern generated artifacts always
-    # take the verified branch above.
+    expected_size, expected_digest = expected
     try:
-        return temporary.stat().st_size > 0
+        actual_size, actual_digest = _file_integrity(temporary)
+        return actual_size == expected_size and actual_digest == expected_digest
     except OSError:
         return False
 
@@ -373,12 +418,11 @@ def read_json_objects(
     requested_distinct = max(min_distinct_sessions or 0, 0)
     remaining = min(limit, _MAX_JSON_READS) if limit is not None else None
     if requested_distinct:
-        read_budget = _MAX_JSON_DISCOVERY_READS
-        pages = (
-            min(max(max_pages, 1), _MAX_JSON_DISCOVERY_PAGES)
-            if max_pages is not None
-            else None
-        )
+        # Recent keys are newest-first. Keep only the first (newest) event for
+        # each session and continue one bounded page at a time until enough
+        # distinct sessions have been found or the prefix is exhausted.
+        read_budget = None
+        pages = None
     else:
         read_budget = remaining
         pages = min(max(max_pages, 1), _MAX_JSON_PAGES) if max_pages is not None else None
@@ -414,12 +458,17 @@ def read_json_objects(
                     payload = body.read()
                     record = json.loads(payload)
                     if isinstance(record, dict):
-                        records.append(record)
                         session_id = record.get("session_id")
-                        if session_id:
-                            distinct_sessions.add(str(session_id))
-                        if remaining is not None and not requested_distinct:
-                            remaining -= 1
+                        if requested_distinct:
+                            if session_id and str(session_id) not in distinct_sessions:
+                                distinct_sessions.add(str(session_id))
+                                records.append(record)
+                        else:
+                            records.append(record)
+                            if session_id:
+                                distinct_sessions.add(str(session_id))
+                            if remaining is not None:
+                                remaining -= 1
                 except Exception:
                     logger.warning("Skipping unreadable JSON object key=%s", key, exc_info=True)
                 finally:
@@ -476,51 +525,127 @@ def retry_pending_uploads(
         return 0
 
     retried = 0
-    processed = 0
-    scanned = 0
-    for root in {GENERATED_ROOT, TELEMETRY_ROOT}:
-        if not root.is_dir():
+    candidates: list[tuple[int, str, Path, dict]] = []
+    for state_path in _next_media_state_batch(scan_limit):
+        local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
+        state = _read_upload_state(local_path)
+        if state.get("status") not in {"pending", "failed"}:
             continue
-        for state_path in islice(root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"), scan_limit):
-            scanned += 1
-            local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
-            state = _read_upload_state(local_path)
-            if state.get("status") not in {"pending", "failed"}:
-                continue
-            if isinstance(state.get("destinations"), list):
-                continue
-            if not _generated_artifact_is_complete(local_path, state):
-                logger.warning("Skipping incomplete generated artifact recovery: %s", local_path)
-                continue
-            if not local_path.is_file() and not _restore_pending_telemetry_payload(
-                local_path, state
-            ):
-                continue
-            if upload_file(
+        if isinstance(state.get("destinations"), list):
+            continue
+        _note_media_pending()
+        if not _generated_artifact_is_complete(local_path, state):
+            logger.warning("Skipping incomplete generated artifact recovery: %s", local_path)
+            continue
+        if not local_path.is_file() and not _restore_pending_telemetry_payload(
+            local_path, state
+        ):
+            continue
+        attempts = state.get("attempts", 0)
+        candidates.append(
+            (
+                attempts if isinstance(attempts, int) else 0,
+                str(state.get("updated_at", "")),
                 local_path,
-                content_type=state.get("content_type", "application/octet-stream"),
-            ):
-                retried += 1
-            processed += 1
-            if processed >= limit or scanned >= scan_limit:
-                return retried
+                state,
+            )
+        )
+
+    for _attempts, _updated_at, local_path, state in sorted(candidates)[:limit]:
+        if upload_file(
+            local_path,
+            content_type=state.get("content_type", "application/octet-stream"),
+        ):
+            retried += 1
     return retried
 
 
 def _has_pending_media_uploads(*, scan_limit: int = _PENDING_UPLOAD_RECOVERY_SCAN_SIZE) -> bool:
-    """Bounded check for generic media work; telemetry owns its own outbox."""
-    for root in {GENERATED_ROOT, TELEMETRY_ROOT}:
-        if not root.is_dir():
-            continue
-        for state_path in islice(root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"), scan_limit):
-            local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
-            state = _read_upload_state(local_path)
-            if (
-                state.get("status") in {"pending", "failed"}
-                and not isinstance(state.get("destinations"), list)
-            ):
-                return True
-    return False
+    """Return recovery progress without re-scanning a fixed first window."""
+    del scan_limit  # The preceding retry owns the bounded scan budget.
+    global _media_recovery_cycle_complete, _media_recovery_cycle_has_pending
+    with _media_recovery_state_lock:
+        if not _media_recovery_cycle_complete:
+            return True
+        has_pending = _media_recovery_cycle_has_pending
+        _media_recovery_cycle_complete = False
+        _media_recovery_cycle_has_pending = False
+        return has_pending
+
+
+def _media_recovery_roots() -> tuple[Path, Path]:
+    return GENERATED_ROOT, TELEMETRY_ROOT
+
+
+def _next_media_state_batch(scan_limit: int) -> list[Path]:
+    """Advance a cursor through media state files without materializing an outbox."""
+    global _media_recovery_offset, _media_recovery_root_index, _media_recovery_cycle_complete
+    global _media_recovery_cycle_has_pending, _media_recovery_roots_snapshot
+    if scan_limit <= 0:
+        return []
+    with _media_recovery_state_lock:
+        roots = _media_recovery_roots()
+        if _media_recovery_roots_snapshot != roots:
+            _media_recovery_roots_snapshot = roots
+            _media_recovery_offset = 0
+            _media_recovery_root_index = 0
+            _media_recovery_cycle_complete = False
+            _media_recovery_cycle_has_pending = False
+        for _ in roots:
+            root = roots[_media_recovery_root_index]
+            if not root.is_dir():
+                _media_recovery_root_index = (_media_recovery_root_index + 1) % len(roots)
+                _media_recovery_offset = 0
+                if _media_recovery_root_index == 0:
+                    _media_recovery_cycle_complete = True
+                continue
+            batch = list(
+                islice(
+                    root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"),
+                    _media_recovery_offset,
+                    _media_recovery_offset + scan_limit,
+                )
+            )
+            if batch:
+                if len(batch) < scan_limit:
+                    _media_recovery_root_index = (_media_recovery_root_index + 1) % len(roots)
+                    _media_recovery_offset = 0
+                    if _media_recovery_root_index == 0:
+                        _media_recovery_cycle_complete = True
+                else:
+                    _media_recovery_offset += len(batch)
+                return batch
+            if _media_recovery_offset:
+                # Exactly-full page: move to the next root before wrapping so
+                # generated-media states cannot hide a telemetry-cache retry.
+                _media_recovery_offset = 0
+                _media_recovery_root_index = (_media_recovery_root_index + 1) % len(roots)
+                if _media_recovery_root_index == 0:
+                    _media_recovery_cycle_complete = True
+                continue
+            _media_recovery_root_index = (_media_recovery_root_index + 1) % len(roots)
+            if _media_recovery_root_index == 0:
+                _media_recovery_cycle_complete = True
+        return []
+
+
+def _note_media_pending() -> None:
+    global _media_recovery_cycle_has_pending
+    with _media_recovery_state_lock:
+        _media_recovery_cycle_has_pending = True
+
+
+def reset_pending_upload_recovery_state() -> None:
+    """Clear in-memory media scan cursors; intended for tests."""
+    global _media_recovery_offset, _media_recovery_root_index
+    global _media_recovery_cycle_complete, _media_recovery_cycle_has_pending
+    global _media_recovery_roots_snapshot
+    with _media_recovery_state_lock:
+        _media_recovery_offset = 0
+        _media_recovery_root_index = 0
+        _media_recovery_cycle_complete = False
+        _media_recovery_cycle_has_pending = False
+        _media_recovery_roots_snapshot = None
 
 
 def start_pending_upload_recovery() -> None:

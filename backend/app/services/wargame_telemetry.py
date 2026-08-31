@@ -60,6 +60,10 @@ _session_stats: dict[str, "SessionTelemetry"] = {}
 _last_emitted_usage: dict[str, dict[str, float | int]] = {}
 _background_retry_lock = threading.Lock()
 _background_retry_active = False
+_telemetry_recovery_state_lock = threading.Lock()
+_telemetry_recovery_offset = 0
+_telemetry_recovery_cycle_complete = False
+_telemetry_recovery_cycle_has_pending = False
 
 
 @dataclass
@@ -318,7 +322,7 @@ def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
 
     scan_limit = min(max(limit * 2, limit), _TELEMETRY_RECOVERY_SCAN_MAX_SIZE)
     candidates: list[tuple[int, str, Path]] = []
-    for state_path in islice(events_dir.rglob("*.json.upload.json"), scan_limit):
+    for state_path in _next_telemetry_ledger_batch(events_dir, scan_limit):
         event_path = Path(str(state_path)[: -len(".upload.json")])
         state = _read_upload_state(event_path)
         if state.get("status") == "uploaded":
@@ -331,6 +335,7 @@ def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
         destinations = state.get("destinations")
         if not isinstance(destinations, list):
             continue
+        _note_pending_telemetry()
         # Attempts and timestamps are persisted in the ledger. Ordering the
         # bounded batch by those values prevents a permanently failing first
         # path from starving later durable events after process restarts.
@@ -347,6 +352,45 @@ def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
         if _reconcile_event_ledger(event_path):
             retried += 1
     return retried
+
+
+def _next_telemetry_ledger_batch(events_dir: Path, scan_limit: int) -> list[Path]:
+    """Advance the durable telemetry cursor by one bounded page."""
+    global _telemetry_recovery_offset, _telemetry_recovery_cycle_complete
+    if scan_limit <= 0:
+        return []
+    with _telemetry_recovery_state_lock:
+        batch = list(
+            islice(
+                events_dir.rglob("*.json.upload.json"),
+                _telemetry_recovery_offset,
+                _telemetry_recovery_offset + scan_limit,
+            )
+        )
+        if batch:
+            if len(batch) < scan_limit:
+                _telemetry_recovery_offset = 0
+                _telemetry_recovery_cycle_complete = True
+            else:
+                _telemetry_recovery_offset += len(batch)
+            return batch
+        if _telemetry_recovery_offset:
+            # A page exactly filled the prior call. Complete the cycle and
+            # restart so lower-attempt ledgers in that page still rotate.
+            _telemetry_recovery_offset = 0
+            _telemetry_recovery_cycle_complete = True
+            batch = list(islice(events_dir.rglob("*.json.upload.json"), scan_limit))
+            if batch:
+                _telemetry_recovery_offset = len(batch) if len(batch) == scan_limit else 0
+                return batch
+        _telemetry_recovery_cycle_complete = True
+        return []
+
+
+def _note_pending_telemetry() -> None:
+    global _telemetry_recovery_cycle_has_pending
+    with _telemetry_recovery_state_lock:
+        _telemetry_recovery_cycle_has_pending = True
 
 
 def prune_completed_telemetry_outbox(
@@ -508,8 +552,10 @@ def _schedule_pending_telemetry_retry() -> None:
                     retry_pending_telemetry_uploads(limit=_TELEMETRY_RECOVERY_BATCH_SIZE)
                 except Exception:
                     logger.exception("Background telemetry outbox retry failed")
+                # Retention is independent of current retry state: one
+                # unavailable object must not retain completed ledgers forever.
+                prune_completed_telemetry_outbox()
                 if not _has_pending_telemetry_uploads():
-                    prune_completed_telemetry_outbox()
                     return
                 time.sleep(_BACKGROUND_RETRY_INTERVAL_SECONDS)
         finally:
@@ -524,20 +570,19 @@ def _schedule_pending_telemetry_retry() -> None:
     ).start()
 
 
-def _has_pending_telemetry_uploads() -> bool:
-    events_dir = TELEMETRY_DIR / "events"
-    if not events_dir.is_dir():
-        return False
-    return any(
-        (
-            state := _read_upload_state(
-                Path(str(state_path)[: -len(".upload.json")])
-            )
-        ).get("status")
-        in {"pending", "failed"}
-        and isinstance(state.get("destinations"), list)
-        for state_path in events_dir.rglob("*.json.upload.json")
-    )
+def _has_pending_telemetry_uploads(
+    *, scan_limit: int = _TELEMETRY_RECOVERY_SCAN_MAX_SIZE
+) -> bool:
+    """Report state from the preceding bounded retry page, never full-scan."""
+    del scan_limit  # The preceding retry owns the bounded scan budget.
+    global _telemetry_recovery_cycle_complete, _telemetry_recovery_cycle_has_pending
+    with _telemetry_recovery_state_lock:
+        if not _telemetry_recovery_cycle_complete:
+            return True
+        has_pending = _telemetry_recovery_cycle_has_pending
+        _telemetry_recovery_cycle_complete = False
+        _telemetry_recovery_cycle_has_pending = False
+        return has_pending
 
 
 def start_telemetry_outbox_recovery() -> None:
@@ -708,6 +753,17 @@ def reset_telemetry_state() -> None:
         _last_emitted_usage.clear()
     with _background_retry_lock:
         _background_retry_active = False
+    reset_telemetry_outbox_recovery_state()
+
+
+def reset_telemetry_outbox_recovery_state() -> None:
+    """Clear in-memory durable-outbox scan state; intended for tests."""
+    global _telemetry_recovery_offset
+    global _telemetry_recovery_cycle_complete, _telemetry_recovery_cycle_has_pending
+    with _telemetry_recovery_state_lock:
+        _telemetry_recovery_offset = 0
+        _telemetry_recovery_cycle_complete = False
+        _telemetry_recovery_cycle_has_pending = False
 
 
 def set_telemetry_file(path: Path) -> None:

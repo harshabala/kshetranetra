@@ -504,6 +504,73 @@ class TestWargameTelemetryService:
         assert object_storage._read_upload_state(first_ledger)["status"] == "pending"
         assert object_storage._read_upload_state(second_ledger)["status"] == "uploaded"
 
+    def test_retry_cursor_reaches_pending_ledger_beyond_a_full_failing_batch(
+        self, telemetry_file: Path, monkeypatch
+    ):
+        """A fixed scan prefix cannot starve later telemetry forever."""
+        monkeypatch.setattr(wargame_telemetry, "_TELEMETRY_RECOVERY_SCAN_MAX_SIZE", 2)
+        wargame_telemetry.reset_telemetry_outbox_recovery_state()
+        first, _first_paths = _create_pending_event_ledger(event_id="first")
+        second, _second_paths = _create_pending_event_ledger(event_id="second")
+        third, third_paths = _create_pending_event_ledger(event_id="third")
+        state_paths = [
+            object_storage.upload_state_path(first),
+            object_storage.upload_state_path(second),
+            object_storage.upload_state_path(third),
+        ]
+        events_dir = telemetry_file.parent / "events"
+
+        def ordered_rglob(path: Path, pattern: str):
+            assert path == events_dir
+            assert pattern == "*.json.upload.json"
+            yield from state_paths
+
+        monkeypatch.setattr(Path, "rglob", ordered_rglob)
+        third_keys = {
+            entry["key"]
+            for entry in object_storage._read_upload_state(third)["destinations"]
+        }
+
+        def only_third_succeeds(_path: Path, *, object_key: str, **_kwargs) -> bool:
+            return object_key in third_keys
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.upload_file",
+                side_effect=only_third_succeeds,
+            ) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads(limit=1) == 0
+            assert wargame_telemetry.retry_pending_telemetry_uploads(limit=1) == 1
+
+        assert {call.args[0] for call in upload.call_args_list[-2:]} == set(third_paths)
+
+    def test_pending_check_is_bounded_and_keeps_scanning_when_page_is_full(
+        self, telemetry_file: Path, monkeypatch
+    ):
+        """A full page with no pending entry cannot terminate recovery early."""
+        wargame_telemetry.reset_telemetry_outbox_recovery_state()
+        monkeypatch.setattr(wargame_telemetry, "_TELEMETRY_RECOVERY_SCAN_MAX_SIZE", 2)
+        ledgers = [_create_pending_event_ledger(event_id=f"terminal-{index}")[0] for index in range(3)]
+        for ledger in ledgers:
+            object_storage._write_upload_state(ledger, status="uploaded", attempts=1)
+        state_paths = [object_storage.upload_state_path(ledger) for ledger in ledgers]
+        events_dir = telemetry_file.parent / "events"
+
+        def bounded_rglob(path: Path, pattern: str):
+            assert path == events_dir
+            assert pattern == "*.json.upload.json"
+            for index, state_path in enumerate(state_paths):
+                if index == 2:
+                    raise AssertionError("pending check scanned past its page")
+                yield state_path
+
+        monkeypatch.setattr(Path, "rglob", bounded_rglob)
+        with patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True):
+            assert wargame_telemetry.retry_pending_telemetry_uploads(limit=1) == 0
+        assert wargame_telemetry._has_pending_telemetry_uploads(scan_limit=2) is True
+
     def test_prune_completed_telemetry_outbox_removes_old_completed_only(
         self, telemetry_file: Path
     ):
@@ -536,6 +603,29 @@ class TestWargameTelemetryService:
         assert all(path.exists() for path in fresh_paths)
         assert object_storage.upload_state_path(pending_ledger).exists()
         assert all(not path.exists() for path in pending_paths)
+
+    def test_background_retry_prunes_completed_entries_even_while_work_remains(
+        self, telemetry_file: Path
+    ):
+        worker = MagicMock()
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry.threading.Thread", return_value=worker) as thread,
+        ):
+            wargame_telemetry._schedule_pending_telemetry_retry()
+            target = thread.call_args.kwargs["target"]
+            with (
+                patch("app.services.wargame_telemetry.retry_pending_telemetry_uploads"),
+                patch("app.services.wargame_telemetry.prune_completed_telemetry_outbox") as prune,
+                patch(
+                    "app.services.wargame_telemetry._has_pending_telemetry_uploads",
+                    side_effect=[True, False],
+                ),
+                patch("app.services.wargame_telemetry.time.sleep"),
+            ):
+                target()
+
+        assert prune.call_count == 2
 
     def test_production_recent_sessions_requests_distinct_session_pagination(
         self, telemetry_file: Path, monkeypatch
