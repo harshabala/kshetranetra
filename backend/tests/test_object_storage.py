@@ -227,6 +227,21 @@ def test_retry_pending_uploads_retries_failed_artifacts(tmp_path, monkeypatch):
     assert '"status":"uploaded"' in object_storage.upload_state_path(local).read_text()
 
 
+def test_retry_pending_uploads_retries_pending_artifacts(tmp_path, monkeypatch):
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", tmp_path / "generated")
+    local = object_storage.GENERATED_ROOT / "pending-session" / "1_hero.png"
+    local.parent.mkdir(parents=True, exist_ok=True)
+    local.write_bytes(b"png-data")
+    object_storage._write_upload_state(local, status="pending", attempts=0)
+    mock_client = MagicMock()
+
+    with patch("app.services.object_storage.settings", Settings(s3_bucket="kn-media")):
+        with patch("app.services.object_storage._s3_client", return_value=mock_client):
+            assert object_storage.retry_pending_uploads() == 1
+
+    assert '"status":"uploaded"' in object_storage.upload_state_path(local).read_text()
+
+
 def test_ensure_local_media_fetches_from_object_storage(tmp_path, monkeypatch):
     root = tmp_path / "generated"
     monkeypatch.setattr(object_storage, "GENERATED_ROOT", root)

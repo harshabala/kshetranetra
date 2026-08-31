@@ -18,6 +18,9 @@ _OBJECT_PREFIX = "generated"
 _TELEMETRY_PREFIX = "telemetry"
 _UPLOAD_STATE_SUFFIX = ".upload.json"
 _PROBE_PREFIX = "_health/readiness/"
+_MAX_JSON_READS = 500
+_MAX_JSON_PAGES = 5
+_JSON_PAGE_SIZE = 100
 
 
 class ObjectStorageUnavailable(RuntimeError):
@@ -220,6 +223,64 @@ def object_exists(key: str) -> bool:
         return False
 
 
+def read_json_objects(
+    prefix: str,
+    *,
+    limit: int = _MAX_JSON_READS,
+    max_pages: int = _MAX_JSON_PAGES,
+) -> list[dict]:
+    """Read a bounded set of JSON objects under an object-storage prefix."""
+    if not is_object_storage_enabled() or limit <= 0:
+        return []
+
+    records: list[dict] = []
+    remaining = min(limit, _MAX_JSON_READS)
+    pages = min(max(max_pages, 1), _MAX_JSON_PAGES)
+    continuation_token: str | None = None
+    try:
+        client = _s3_client()
+        for _ in range(pages):
+            request = {
+                "Bucket": settings.s3_bucket,
+                "Prefix": prefix,
+                "MaxKeys": min(_JSON_PAGE_SIZE, remaining),
+            }
+            if continuation_token:
+                request["ContinuationToken"] = continuation_token
+            page = client.list_objects_v2(**request)
+            for item in page.get("Contents", []):
+                key = item.get("Key", "")
+                if not key.endswith(".json"):
+                    continue
+                body = None
+                try:
+                    response = client.get_object(Bucket=settings.s3_bucket, Key=key)
+                    body = response["Body"]
+                    payload = body.read()
+                    record = json.loads(payload)
+                    if isinstance(record, dict):
+                        records.append(record)
+                        remaining -= 1
+                except Exception:
+                    logger.warning("Skipping unreadable JSON object key=%s", key, exc_info=True)
+                finally:
+                    if body is not None:
+                        try:
+                            body.close()
+                        except Exception:
+                            logger.debug("Failed to close JSON object body key=%s", key)
+                if remaining == 0:
+                    return records
+            if not page.get("IsTruncated"):
+                break
+            continuation_token = page.get("NextContinuationToken")
+            if not continuation_token:
+                break
+    except Exception:
+        logger.warning("Unable to list durable JSON objects prefix=%s", prefix, exc_info=True)
+    return records
+
+
 def ensure_local_media(local_path: Path) -> Path:
     """Return a readable local path, fetching from object storage when needed."""
     if local_path.is_file():
@@ -254,7 +315,7 @@ def retry_pending_uploads() -> int:
         for state_path in root.rglob(f"*{_UPLOAD_STATE_SUFFIX}"):
             local_path = Path(str(state_path)[: -len(_UPLOAD_STATE_SUFFIX)])
             state = _read_upload_state(local_path)
-            if state.get("status") != "failed" or not local_path.is_file():
+            if state.get("status") not in {"pending", "failed"} or not local_path.is_file():
                 continue
             if upload_file(
                 local_path,

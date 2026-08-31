@@ -1,13 +1,15 @@
 """Tests for wargame token/cost telemetry."""
 
 import json
+import threading
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
-from app.services import wargame_telemetry
+from app.services import object_storage, wargame_telemetry
 from app.services.object_storage import ObjectStorageUnavailable
 from app.services.wargame_telemetry import (
     append_session_telemetry,
@@ -84,6 +86,7 @@ class TestWargameTelemetryService:
         session_id = uuid.uuid4()
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry._schedule_pending_telemetry_retry"),
             patch(
                 "app.services.wargame_telemetry.maybe_upload_generated_file",
                 side_effect=ObjectStorageUnavailable("unavailable"),
@@ -107,6 +110,151 @@ class TestWargameTelemetryService:
             assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
 
         upload.assert_called_once_with(event_path, content_type="application/json")
+
+    def test_production_telemetry_uses_durable_records_from_multiple_instances(
+        self, telemetry_file: Path, monkeypatch
+    ):
+        first_session = str(uuid.uuid4())
+        second_session = str(uuid.uuid4())
+        durable_records = [
+            {
+                "event_id": "instance-a-event",
+                "session_id": first_session,
+                "timestamp": "2026-08-31T10:00:00+00:00",
+                "llm_calls": 2,
+                "last_turn": 1,
+            },
+            {
+                "event_id": "instance-b-event",
+                "session_id": second_session,
+                "timestamp": "2026-08-31T10:01:00+00:00",
+                "llm_calls": 4,
+                "last_turn": 2,
+            },
+        ]
+        monkeypatch.setattr(
+            wargame_telemetry,
+            "settings",
+            SimpleNamespace(environment="production"),
+            raising=False,
+        )
+        monkeypatch.setattr(
+            wargame_telemetry,
+            "read_json_objects",
+            lambda _prefix, **_kwargs: durable_records,
+            raising=False,
+        )
+
+        records = list_recent_session_telemetry(limit=10)
+
+        assert {record["session_id"] for record in records} == {
+            first_session,
+            second_session,
+        }
+        assert get_hub_telemetry_summary() == {
+            "sessions_with_turns": 2,
+            "avg_llm_calls": 2.0,
+        }
+
+    def test_crash_before_first_event_upload_leaves_pending_outbox_for_recovery(
+        self, telemetry_file: Path
+    ):
+        def crash_before_upload(*_args, **_kwargs):
+            raise SystemExit("simulated process crash")
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                side_effect=crash_before_upload,
+            ),
+        ):
+            with pytest.raises(SystemExit, match="simulated process crash"):
+                append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
+
+        event_paths = [
+            path
+            for path in (telemetry_file.parent / "events").glob("*.json")
+            if not path.name.endswith(".upload.json")
+        ]
+        assert len(event_paths) == 1
+        event_path = event_paths[0]
+        assert object_storage._read_upload_state(event_path)["status"] == "pending"
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                return_value=True,
+            ) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads() == 1
+
+        assert object_storage._read_upload_state(event_path)["status"] == "uploaded"
+        upload.assert_called_once_with(event_path, content_type="application/json")
+
+    def test_event_write_schedules_one_bounded_outbox_retry(self, telemetry_file: Path):
+        pending_event = telemetry_file.parent / "events" / "pending.json"
+        pending_event.parent.mkdir(parents=True)
+        pending_event.write_text("{}", encoding="utf-8")
+        object_storage._write_upload_state(
+            pending_event,
+            status="pending",
+            attempts=0,
+            content_type="application/json",
+        )
+        retried = threading.Event()
+
+        def retry_once(*, limit: int):
+            assert limit == 1
+            retried.set()
+            return 1
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.retry_pending_telemetry_uploads",
+                side_effect=retry_once,
+            ),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                return_value=True,
+            ),
+        ):
+            append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
+
+        assert retried.wait(timeout=1)
+
+    def test_bounded_outbox_retry_skips_uploaded_events(self, telemetry_file: Path):
+        events_dir = telemetry_file.parent / "events"
+        uploaded_event = events_dir / "a-uploaded.json"
+        pending_event = events_dir / "z-pending.json"
+        events_dir.mkdir(parents=True)
+        uploaded_event.write_text("{}", encoding="utf-8")
+        pending_event.write_text("{}", encoding="utf-8")
+        object_storage._write_upload_state(
+            uploaded_event,
+            status="uploaded",
+            attempts=1,
+            content_type="application/json",
+        )
+        object_storage._write_upload_state(
+            pending_event,
+            status="pending",
+            attempts=0,
+            content_type="application/json",
+        )
+
+        with (
+            patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch(
+                "app.services.wargame_telemetry.maybe_upload_generated_file",
+                return_value=True,
+            ) as upload,
+        ):
+            assert wargame_telemetry.retry_pending_telemetry_uploads(limit=1) == 1
+
+        upload.assert_called_once_with(pending_event, content_type="application/json")
 
     def test_record_llm_calls_with_actual_tokens(self, telemetry_file: Path):
         session_id = uuid.uuid4()

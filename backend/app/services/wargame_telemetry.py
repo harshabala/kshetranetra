@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
 
+from app.config import settings
 from app.services.media_runtime_config import get_resolved_image_config
 from app.services.object_storage import (
     ObjectStorageUnavailable,
@@ -18,6 +20,7 @@ from app.services.object_storage import (
     _write_upload_state,
     is_object_storage_enabled,
     maybe_upload_generated_file,
+    read_json_objects,
 )
 
 logger = logging.getLogger(__name__)
@@ -28,11 +31,16 @@ TELEMETRY_FILE = TELEMETRY_DIR / "wargame_sessions.jsonl"
 ESTIMATED_TOKENS_PER_LLM_CALL = 500
 USD_PER_TOKEN = 0.000002
 USD_PER_IMAGE = 0.02
+_DURABLE_EVENT_PREFIX = "telemetry/events/"
+_DURABLE_READ_LIMIT = 500
+_BACKGROUND_RETRY_INTERVAL_SECONDS = 30.0
 
 TelemetryEvent = Literal["turn_resolve", "recap_complete"]
 
 _lock = threading.Lock()
 _session_stats: dict[str, "SessionTelemetry"] = {}
+_background_retry_lock = threading.Lock()
+_next_background_retry_at = 0.0
 
 
 @dataclass
@@ -158,10 +166,12 @@ def append_session_telemetry(
     event_path = TELEMETRY_DIR / "events" / f"{event_id}.json"
     event_path.parent.mkdir(parents=True, exist_ok=True)
     event_path.write_text(line, encoding="utf-8")
+    _mark_event_upload_pending(event_path)
 
     if is_object_storage_enabled():
         try:
             maybe_upload_generated_file(event_path, content_type="application/json")
+            _mark_event_upload_completed(event_path)
         except ObjectStorageUnavailable as exc:
             _mark_event_upload_failed(event_path, error=str(exc))
             logger.error(
@@ -169,6 +179,7 @@ def append_session_telemetry(
                 stats.session_id,
                 event_id,
             )
+        _schedule_pending_telemetry_retry()
 
     logger.info(
         "Wargame telemetry session=%s event=%s llm_calls=%s images=%s videos=%s usd=%.4f",
@@ -182,8 +193,32 @@ def append_session_telemetry(
     return record
 
 
+def _mark_event_upload_pending(event_path: Path) -> None:
+    state = _read_upload_state(event_path)
+    if state.get("status") in {"pending", "failed", "uploaded"}:
+        return
+    _write_upload_state(
+        event_path,
+        status="pending",
+        attempts=int(state.get("attempts", 0)),
+        content_type="application/json",
+    )
+
+
+def _mark_event_upload_completed(event_path: Path) -> None:
+    state = _read_upload_state(event_path)
+    _write_upload_state(
+        event_path,
+        status="uploaded",
+        attempts=max(int(state.get("attempts", 0)), 1),
+        content_type="application/json",
+    )
+
+
 def _mark_event_upload_failed(event_path: Path, *, error: str) -> None:
     state = _read_upload_state(event_path)
+    if state.get("status") == "failed":
+        return
     _write_upload_state(
         event_path,
         status="failed",
@@ -193,9 +228,9 @@ def _mark_event_upload_failed(event_path: Path, *, error: str) -> None:
     )
 
 
-def retry_pending_telemetry_uploads() -> int:
+def retry_pending_telemetry_uploads(*, limit: int = 20) -> int:
     """Retry immutable telemetry events retained by this instance's local outbox."""
-    if not is_object_storage_enabled():
+    if not is_object_storage_enabled() or limit <= 0:
         return 0
 
     retried = 0
@@ -203,23 +238,44 @@ def retry_pending_telemetry_uploads() -> int:
     if not events_dir.is_dir():
         return retried
 
-    for state_path in events_dir.glob("*.json.upload.json"):
+    attempted = 0
+    for state_path in sorted(events_dir.glob("*.json.upload.json")):
         event_path = Path(str(state_path)[: -len(".upload.json")])
         state = _read_upload_state(event_path)
-        if state.get("status") != "failed" or not event_path.is_file():
+        if state.get("status") not in {"pending", "failed"} or not event_path.is_file():
             continue
+        attempted += 1
         try:
             if maybe_upload_generated_file(event_path, content_type="application/json"):
-                _write_upload_state(
-                    event_path,
-                    status="uploaded",
-                    attempts=int(state.get("attempts", 0)) + 1,
-                    content_type="application/json",
-                )
+                _mark_event_upload_completed(event_path)
                 retried += 1
         except ObjectStorageUnavailable as exc:
             _mark_event_upload_failed(event_path, error=str(exc))
+        if attempted == limit:
+            break
     return retried
+
+
+def _schedule_pending_telemetry_retry() -> None:
+    """Schedule at most one bounded retry batch without blocking the caller."""
+    global _next_background_retry_at
+    now = time.monotonic()
+    with _background_retry_lock:
+        if now < _next_background_retry_at:
+            return
+        _next_background_retry_at = now + _BACKGROUND_RETRY_INTERVAL_SECONDS
+
+    def retry_once() -> None:
+        try:
+            retry_pending_telemetry_uploads(limit=1)
+        except Exception:
+            logger.exception("Background telemetry outbox retry failed")
+
+    threading.Thread(
+        target=retry_once,
+        name="telemetry-outbox-retry",
+        daemon=True,
+    ).start()
 
 
 def get_session_telemetry(session_id: UUID | str) -> SessionTelemetry | None:
@@ -253,16 +309,31 @@ def list_recent_session_telemetry(*, limit: int = 50) -> list[dict]:
     if limit <= 0:
         return []
 
+    if settings.environment.lower() == "production":
+        records = read_json_objects(
+            _DURABLE_EVENT_PREFIX,
+            limit=min(max(limit * 4, 200), _DURABLE_READ_LIMIT),
+        )
+    else:
+        records = _read_local_telemetry_records()
+
+    latest_by_session = _latest_telemetry_records(records)
+    latest = list(latest_by_session.values())
+    latest.sort(key=lambda item: item.get("timestamp", ""), reverse=True)
+    return latest[:limit]
+
+
+def _read_local_telemetry_records() -> list[dict]:
     if not TELEMETRY_FILE.is_file():
         return []
 
-    latest_by_session: dict[str, dict] = {}
     try:
         lines = TELEMETRY_FILE.read_text(encoding="utf-8").splitlines()
     except OSError:
         logger.exception("Failed to read wargame telemetry file")
         return []
 
+    records: list[dict] = []
     for line in lines:
         line = line.strip()
         if not line:
@@ -272,20 +343,30 @@ def list_recent_session_telemetry(*, limit: int = 50) -> list[dict]:
         except json.JSONDecodeError:
             logger.warning("Skipping corrupt telemetry line: %s", line[:120])
             continue
+        if isinstance(record, dict):
+            records.append(record)
+    return records
+
+
+def _latest_telemetry_records(records: list[dict]) -> dict[str, dict]:
+    latest_by_session: dict[str, dict] = {}
+    for record in records:
         session_id = record.get("session_id")
         if not session_id:
             continue
-        latest_by_session[str(session_id)] = record
-
-    records = list(latest_by_session.values())
-    records.sort(key=lambda item: item.get("timestamp", ""), reverse=True)
-    return records[:limit]
+        existing = latest_by_session.get(str(session_id))
+        if existing is None or record.get("timestamp", "") >= existing.get("timestamp", ""):
+            latest_by_session[str(session_id)] = record
+    return latest_by_session
 
 
 def reset_telemetry_state() -> None:
     """Clear in-memory counters — intended for tests."""
+    global _next_background_retry_at
     with _lock:
         _session_stats.clear()
+    with _background_retry_lock:
+        _next_background_retry_at = 0.0
 
 
 def set_telemetry_file(path: Path) -> None:
