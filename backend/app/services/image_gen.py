@@ -568,7 +568,6 @@ def generate_scene_images(
             art_unavailable = False
             if cached is not None:
                 shutil.copy2(cached, dest)
-                maybe_upload_generated_file(dest, content_type="image/png")
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
             else:
                 if not _consume_image_gen_quota(user_id):
@@ -587,27 +586,8 @@ def generate_scene_images(
                     image_type=request.type,
                 )
                 dest.write_bytes(outcome.png_bytes)
-                maybe_upload_generated_file(dest, content_type="image/png")
                 source = outcome.source
                 art_unavailable = outcome.art_unavailable
-                if not art_unavailable:
-                    _register_cache(prompt, dest)
-                    generated_count += 1
-                    _increment_billed_images(session_id)
-                    if source == "generated":
-                        newly_generated += 1
-
-            slot_status: ImageStatus = "art_unavailable" if art_unavailable else "ready"
-            _set_image_status(session_id, scene.turn, slot, slot_status)
-            logger.info(
-                "Generated wargame image session=%s turn=%s slot=%s source=%s status=%s path=%s",
-                session_id,
-                scene.turn,
-                slot,
-                source,
-                slot_status,
-                dest,
-            )
         except Exception:
             logger.exception(
                 "Image generation failed session=%s turn=%s slot=%s",
@@ -626,6 +606,39 @@ def generate_scene_images(
                     slot,
                 )
             failed_slots.append(slot)
+            continue
+
+        try:
+            maybe_upload_generated_file(dest, content_type="image/png")
+        except Exception:
+            logger.exception(
+                "Image durable upload failed session=%s turn=%s slot=%s",
+                session_id,
+                scene.turn,
+                slot,
+            )
+            _set_image_status(session_id, scene.turn, slot, "failed")
+            failed_slots.append(slot)
+            continue
+
+        if cached is None and not art_unavailable:
+            _register_cache(prompt, dest)
+            generated_count += 1
+            _increment_billed_images(session_id)
+            if source == "generated":
+                newly_generated += 1
+
+        slot_status: ImageStatus = "art_unavailable" if art_unavailable else "ready"
+        _set_image_status(session_id, scene.turn, slot, slot_status)
+        logger.info(
+            "Generated wargame image session=%s turn=%s slot=%s source=%s status=%s path=%s",
+            session_id,
+            scene.turn,
+            slot,
+            source,
+            slot_status,
+            dest,
+        )
 
     if newly_generated:
         record_images_generated(session_id, count=newly_generated)

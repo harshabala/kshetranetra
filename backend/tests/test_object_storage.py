@@ -107,23 +107,43 @@ def test_failed_upload_persists_retryable_state(tmp_path, monkeypatch):
     assert state.read_text(encoding="utf-8").find('"status":"failed"') >= 0
 
 
-def test_durable_image_upload_failure_never_reports_ready(tmp_path, monkeypatch):
+def test_durable_image_upload_retry_preserves_generated_payload(tmp_path, monkeypatch):
     generated = tmp_path / "generated"
     monkeypatch.setattr(image_gen, "GENERATED_ROOT", generated)
     monkeypatch.setattr(image_gen, "CACHE_FILE", generated / "_prompt_cache.json")
     session_id = uuid4()
     scene = Scene.model_validate(MOCK_SCENE_TURN_1)
+    generated_payload = b"original generated image"
+    outcome = image_gen._GenerationOutcome(
+        png_bytes=generated_payload,
+        source="generated",
+    )
 
-    with patch(
-        "app.services.image_gen.maybe_upload_generated_file",
-        side_effect=ObjectStorageUnavailable("storage unavailable"),
+    with (
+        patch(
+            "app.services.image_gen._generate_with_policy_fallback",
+            return_value=outcome,
+        ),
+        patch(
+            "app.services.image_gen.maybe_upload_generated_file",
+            side_effect=ObjectStorageUnavailable("storage unavailable"),
+        ),
     ):
         with pytest.raises(RuntimeError, match="Image generation failed"):
             image_gen.generate_scene_images(session_id, scene)
-        with pytest.raises(RuntimeError, match="Image generation failed"):
-            image_gen.generate_scene_images(session_id, scene)
 
-    assert image_gen.get_turn_image_status(session_id, scene.turn)["hero"] == "failed"
+    dest = image_gen.image_output_path(session_id, scene.turn, "hero")
+    assert dest.read_bytes() == generated_payload
+
+    with patch(
+        "app.services.image_gen.maybe_upload_generated_file",
+        return_value=True,
+    ) as upload:
+        image_gen.generate_scene_images(session_id, scene)
+
+    assert dest.read_bytes() == generated_payload
+    assert image_gen.get_turn_image_status(session_id, scene.turn)["hero"] == "ready"
+    upload.assert_called_once_with(dest, content_type="image/png")
 
 
 def test_production_object_storage_validation_is_fail_fast():
