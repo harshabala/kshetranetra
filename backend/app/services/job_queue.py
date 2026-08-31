@@ -41,7 +41,7 @@ RECAP_CLAIM_HEARTBEAT_SECONDS = 20
 RQ_RETRY_MAX = 3
 RQ_RETRY_INTERVAL_SECONDS = [30, 120, 300]
 RQ_ACTIVE_STATUSES = frozenset(
-    {"queued", "started", "deferred", "scheduled", "retrying"}
+    {"queued", "started", "deferred", "scheduled"}
 )
 REUSABLE_RQ_STATUSES = frozenset(
     {*RQ_ACTIVE_STATUSES, "finished"}

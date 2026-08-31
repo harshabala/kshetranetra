@@ -175,7 +175,15 @@ def test_recap_failure_preserves_retry_pending_metadata(monkeypatch, isolated_vi
     assert status["retry"]["retries_left"] == 2
 
 
-@pytest.mark.parametrize("rq_status", ["scheduled", "queued", "retrying"])
+@pytest.mark.parametrize(
+    "rq_status",
+    [
+        "queued",
+        "started",
+        "deferred",
+        "scheduled",
+    ],
+)
 def test_retry_pending_reuses_active_rq_job(monkeypatch, isolated_video_root, rq_status):
     from app.services import job_queue
 
@@ -196,6 +204,10 @@ def test_retry_pending_reuses_active_rq_job(monkeypatch, isolated_video_root, rq
     monkeypatch.setattr(job_queue, "get_recap_job_status", lambda _session_id: rq_status)
     claim = MagicMock()
     monkeypatch.setattr(job_queue, "claim_recap_dispatch", claim)
+
+    assert job_queue.RQ_ACTIVE_STATUSES == frozenset(
+        {"queued", "started", "deferred", "scheduled"}
+    )
 
     result = queue_session_recap(
         session_id,
