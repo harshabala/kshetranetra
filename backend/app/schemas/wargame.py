@@ -30,6 +30,61 @@ class ScenarioPackRef(BaseModel):
     version: int = Field(..., ge=1)
 
 
+class LearningCheckAnswer(BaseModel):
+    """A learner-facing answer choice without the authored answer key."""
+
+    id: str = Field(..., min_length=1, max_length=160)
+    label: str = Field(..., min_length=1, max_length=240)
+
+
+class LearningCheckPrompt(BaseModel):
+    """The authored question and answer choices for a completed tutorial."""
+
+    available: bool = True
+    question: str = Field(..., min_length=1, max_length=600)
+    answers: list[LearningCheckAnswer] = Field(..., min_length=2, max_length=4)
+    takeaway: str = Field(..., min_length=1, max_length=900)
+    submitted: bool = False
+    selected_answer_id: str | None = Field(default=None, max_length=160)
+    correct: bool | None = None
+    feedback: str | None = Field(default=None, max_length=600)
+    reflection: str | None = Field(default=None, max_length=2000)
+
+
+class LearningCheckSubmitRequest(BaseModel):
+    """The only learner-provided fields accepted by the learning-check endpoint."""
+
+    answer_id: str = Field(..., min_length=1, max_length=160)
+    reflection: str | None = Field(default=None, max_length=2000)
+
+
+class LearningCheckResponse(BaseModel):
+    """The server-scored result of a one-time learning-check submission."""
+
+    submitted: bool = True
+    selected_answer_id: str
+    correct: bool
+    feedback: str = Field(..., min_length=1, max_length=600)
+    takeaway: str = Field(..., min_length=1, max_length=900)
+    reflection: str | None = Field(default=None, max_length=2000)
+
+
+class WargameLearningAggregate(BaseModel):
+    """Aggregate-only private-beta learning outcomes for one scenario version."""
+
+    scenario_pack_slug: str
+    scenario_pack_version: int
+    tutorial_starts: int = 0
+    completed_tutorials: int = 0
+    submitted_checks: int = 0
+    correct_checks: int = 0
+    reflections: int = 0
+    completion_rate: float = 0.0
+    learning_check_completion_rate: float = 0.0
+    comprehension_rate: float = 0.0
+    reflection_rate: float = 0.0
+
+
 class Citation(BaseModel):
     """Stable provenance key and its confidence for an agent-visible fact."""
 
@@ -264,6 +319,7 @@ class GameSessionResponse(BaseModel):
     scenario_pack_version: Optional[int] = None
     player_side: str
     status: str
+    is_tutorial: bool = False
     current_turn: int
     parent_session_id: Optional[UUID] = None
     branch_from_turn_id: Optional[UUID] = None
@@ -283,6 +339,7 @@ class WargameSessionSummary(BaseModel):
     scenario_title: Optional[str] = None
     player_side: str
     status: str
+    is_tutorial: bool = False
     current_turn: int
     parent_session_id: Optional[UUID] = None
     branch_from_turn_id: Optional[UUID] = None
