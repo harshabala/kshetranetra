@@ -121,9 +121,15 @@ def test_get_learning_prompt_uses_the_immutable_snapshot_without_exposing_answer
         "verify-and-communicate",
         "public-threat",
     ]
-    assert prompt.takeaway == LEARNING_CHECK["takeaway"]
+    assert prompt.takeaway is None
     assert not hasattr(prompt, "correct_answer_id")
     assert all(not hasattr(answer, "feedback") for answer in prompt.answers)
+
+    result = submit_learning_check(db, session, "verify-and-communicate", None)
+    submitted_prompt = get_learning_prompt(session)
+    assert result.takeaway == LEARNING_CHECK["takeaway"]
+    assert submitted_prompt is not None
+    assert submitted_prompt.takeaway == LEARNING_CHECK["takeaway"]
 
 
 def test_submit_learning_check_marks_correctness_on_server_and_trims_reflection(db):

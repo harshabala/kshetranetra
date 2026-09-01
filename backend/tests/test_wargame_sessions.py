@@ -86,6 +86,20 @@ def test_list_wargame_sessions(client_db, db, auth_user):
     assert summary["current_turn"] == 2
 
 
+def test_list_wargame_sessions_preserves_tutorial_flag(client_db, db, auth_user):
+    session, _ = _seed_session_with_turns(db, auth_user["user_id"])
+    session.is_tutorial = True
+    db.commit()
+
+    response = client_db.get(
+        "/api/wargame/sessions",
+        headers=auth_user["headers"],
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["sessions"][0]["is_tutorial"] is True
+
+
 def test_branch_wargame_session(client_db, db, auth_user):
     session, turns = _seed_session_with_turns(db, auth_user["user_id"], turn_count=2)
     branch_turn = turns[0]

@@ -186,7 +186,6 @@ def get_learning_prompt(session: GameSession) -> LearningCheckPrompt | None:
             LearningCheckAnswer(id=answer["id"], label=answer["label"])
             for answer in content["answers"]
         ],
-        takeaway=content["takeaway"],
     )
     db = object_session(session)
     if db is None:
@@ -205,6 +204,7 @@ def get_learning_prompt(session: GameSession) -> LearningCheckPrompt | None:
             "selected_answer_id": row.selected_answer_id,
             "correct": bool(row.is_correct),
             "feedback": str(answer["feedback"]),
+            "takeaway": content["takeaway"],
             "reflection": row.reflection,
         }
     )

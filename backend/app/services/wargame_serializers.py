@@ -28,6 +28,7 @@ def session_to_summary(
         scenario_title=scenario_title,
         player_side=session.player_side,
         status=session.status,
+        is_tutorial=session.is_tutorial,
         current_turn=session.current_turn,
         parent_session_id=session.parent_session_id,
         branch_from_turn_id=session.branch_from_turn_id,

@@ -43,7 +43,7 @@ class LearningCheckPrompt(BaseModel):
     available: bool = True
     question: str = Field(..., min_length=1, max_length=600)
     answers: list[LearningCheckAnswer] = Field(..., min_length=2, max_length=4)
-    takeaway: str = Field(..., min_length=1, max_length=900)
+    takeaway: str | None = Field(default=None, max_length=900)
     submitted: bool = False
     selected_answer_id: str | None = Field(default=None, max_length=160)
     correct: bool | None = None
