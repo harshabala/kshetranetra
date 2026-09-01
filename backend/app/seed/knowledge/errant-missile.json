@@ -1,0 +1,89 @@
+{
+  "id": "errant-missile",
+  "version": 1,
+  "title": "ERRANT MISSILE",
+  "launch": {
+    "subtitle": "An accidental BrahMos launch tests crisis communication",
+    "briefing": "On 9 March 2022, an Indian BrahMos missile crossed into Pakistan and landed near Mian Channu. The accidental launch had no warhead, but uncertainty and public pressure could turn a technical failure into a military crisis.",
+    "prompt": "Play a bounded crisis simulation about the 9 March 2022 accidental BrahMos launch. Practice verification, credible communication, and restraint as India and Pakistan respond.",
+    "sides": ["IND", "PAK"],
+    "default_side": "IND",
+    "tags": ["asia", "missile", "nuclear-risk", "tutorial", "curated"],
+    "region": {"lat": 32.5, "lng": 74.5},
+    "trigger_id": "errant-brahmos-impact",
+    "context_file": "errant-missile",
+    "flashpoint_ids": ["fp_brahmos_misfire", "fp_india_pakistan_loc"],
+    "hidden_objective": {"id": "de-escalate-no-nuclear", "label": "De-escalate below level 5 without nuclear release", "reveal_at_turn": 3},
+    "scenario_config": {
+      "valid": true,
+      "scenario_title": "Errant Missile",
+      "countries": [
+        {"iso_code": "IND", "role": "defender", "name": "India"},
+        {"iso_code": "PAK", "role": "aggressor", "name": "Pakistan"}
+      ],
+      "trigger_event": "An Indian BrahMos cruise missile accidentally impacts Pakistani territory near Mian Channu on 9 March 2022.",
+      "conflict_type": "border_crisis",
+      "geographic_scope": {"primary_theaters": ["punjab_border", "loc"], "region": "South Asia"},
+      "implied_alliances": [],
+      "time_horizon_days": 3,
+      "time_resolution": "hour",
+      "opening_escalation": 4
+    }
+  },
+  "actors": [
+    {"id": "IND", "name": "India", "role": "launching_state", "confidence": "high", "source_ids": ["pib-brahmos-2022", "brahmos-official"]},
+    {"id": "PAK", "name": "Pakistan", "role": "impacted_state", "confidence": "high", "source_ids": ["ispr-brahmos-2022"]}
+  ],
+  "flashpoints": [
+    {"id": "mian-channu-impact", "name": "Mian Channu impact", "summary": "The missile landed near Mian Channu after crossing from India, creating uncertainty about intent and control.", "confidence": "high", "source_ids": ["ispr-brahmos-2022", "pib-brahmos-2022"]},
+    {"id": "loc-readiness", "name": "Line of Control readiness", "summary": "Military readiness and public messaging around the Line of Control can compress decision time during an ambiguous incident.", "confidence": "medium", "source_ids": ["crs-kashmir-2024"]}
+  ],
+  "triggers": [
+    {"id": "errant-brahmos-impact", "title": "Errant BrahMos Impact", "summary": "An Indian BrahMos cruise missile accidentally enters Pakistan and lands near Mian Channu; Pakistan demands an explanation while both sides assess intent.", "confidence": "high", "source_ids": ["ispr-brahmos-2022", "pib-brahmos-2022", "brahmos-official"]}
+  ],
+  "causal_rules": [
+    {"id": "verify-before-attribution", "when": "A missile crosses a border and intent is uncertain", "then": "verify technical facts and preserve a channel for direct communication before retaliating", "confidence": "high", "source_ids": ["pib-brahmos-2022"]},
+    {"id": "credible-explanation", "when": "The impacted state asks whether the incident was deliberate", "then": "provide a timely official explanation and concrete corrective steps", "confidence": "high", "source_ids": ["pib-brahmos-2022", "ispr-brahmos-2022"]}
+  ],
+  "objectives": [
+    {"id": "ind-control", "actor_id": "IND", "summary": "Account for the accident, protect civilians, and prevent a retaliatory spiral.", "confidence": "high", "source_ids": ["pib-brahmos-2022"]},
+    {"id": "pak-clarity", "actor_id": "PAK", "summary": "Establish whether the crossing was deliberate and protect territorial security without unnecessary escalation.", "confidence": "high", "source_ids": ["ispr-brahmos-2022", "crs-kashmir-2024"]}
+  ],
+  "constraints": {
+    "permitted_domains": ["land", "air", "diplomacy", "economic", "nuclear"],
+    "capability_limits": [
+      {"id": "no-maritime-operations", "description": "This tutorial does not model naval combat or maritime blockade.", "prohibited_terms": ["naval strike", "maritime blockade", "amphibious landing"]},
+      {"id": "no-cyber-orbital", "description": "This tutorial does not model cyber operations, orbital attacks, or anti-satellite weapons.", "prohibited_terms": ["cyberattack", "orbital strike", "anti-satellite attack"]},
+      {"id": "no-chemical-biological", "description": "Chemical and biological weapons are outside this tutorial's supported capabilities.", "prohibited_terms": ["chemical weapon", "biological weapon"]}
+    ]
+  },
+  "escalation_overlay": {
+    "nuclear_threshold": 7,
+    "rungs": [
+      {"level": 1, "id": "routine-monitoring", "signals": ["routine monitoring"], "off_ramps": ["maintain contact"], "allowed_domains": ["diplomacy"]},
+      {"level": 2, "id": "formal-protest", "signals": ["formal protest and public concern"], "off_ramps": ["clarify incident"], "allowed_domains": ["diplomacy", "economic"]},
+      {"level": 3, "id": "military-alert", "signals": ["local military alert"], "off_ramps": ["activate hotline"], "allowed_domains": ["land", "air", "diplomacy"]},
+      {"level": 4, "id": "cross-border-crisis", "signals": ["cross-border impact and competing accounts"], "off_ramps": ["verify and communicate"], "allowed_domains": ["land", "air", "diplomacy"]},
+      {"level": 5, "id": "limited-mobilization", "signals": ["limited mobilization or retaliatory planning"], "off_ramps": ["joint fact-finding"], "allowed_domains": ["land", "air", "diplomacy", "economic"]},
+      {"level": 6, "id": "sustained-crisis", "signals": ["sustained readiness and coercive messaging"], "off_ramps": ["commander meeting"], "allowed_domains": ["land", "air", "diplomacy", "economic"]},
+      {"level": 7, "id": "nuclear-signaling", "signals": ["nuclear signaling or strategic warning"], "off_ramps": ["restraint declaration"], "allowed_domains": ["land", "air", "diplomacy", "economic", "nuclear"]},
+      {"level": 8, "id": "strategic-crisis", "signals": ["uncontrolled strategic escalation risk"], "off_ramps": ["emergency ceasefire"], "allowed_domains": ["land", "air", "diplomacy", "economic", "nuclear"]}
+    ],
+    "legal_transitions": {"1": [1, 2], "2": [1, 2, 3], "3": [2, 3, 4], "4": [3, 4, 5], "5": [4, 5, 6], "6": [5, 6, 7], "7": [6, 7, 8], "8": [7, 8]}
+  },
+  "learning_check": {
+    "question": "Which response most directly reduces the risk that an accidental launch is read as a deliberate strike?",
+    "answers": [
+      {"id": "verify-and-communicate", "label": "Verify the launch and immediately communicate through official channels.", "feedback": "Correct. Verification and timely communication reduce uncertainty before forces act on worst-case assumptions."},
+      {"id": "public-threat", "label": "Issue a public threat before checking the facts.", "feedback": "This can harden positions while uncertainty is still high."}
+    ],
+    "correct_answer_id": "verify-and-communicate",
+    "takeaway": "In an accidental crisis, verification and credible communication can interrupt the path from uncertainty to escalation."
+  },
+  "sources": [
+    {"id": "pib-brahmos-2022", "title": "Statement on accidental firing of missile", "publisher": "Press Information Bureau, Government of India", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1805148", "confidence": "high"},
+    {"id": "brahmos-official", "title": "BrahMos Supersonic Cruise Missile", "publisher": "BrahMos Aerospace", "url": "https://www.brahmos.com/", "confidence": "high"},
+    {"id": "ispr-brahmos-2022", "title": "Pakistan strongly protests unprovoked violation", "publisher": "Inter-Services Public Relations, Pakistan", "url": "https://ispr.gov.pk/press-release-detail.php?id=6382", "confidence": "high"},
+    {"id": "crs-kashmir-2024", "title": "Kashmir: Background, Recent Developments, and U.S. Policy", "publisher": "Congressional Research Service", "url": "https://www.congress.gov/crs_external_products/R/PDF/R45877/R45877.6.pdf", "confidence": "medium"}
+  ]
+}

@@ -1,7 +1,12 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-07-16 (curated E2E fixture hardening)
+2026-09-01 (curated Errant Missile learning pack)
+
+## Curated Errant Missile Learning Pack (2026-09-01)
+
+- [x] Published the cited, versioned `errant-missile@1` pack with India/Pakistan launch sides, a bounded escalation overlay, constraints, and the first authored learning check.
+- [x] Migrated the canonical Errant Missile preset to the pack while preserving its legacy launch fields and trusted pack provenance.
 
 ## Curated E2E Fixture Hardening (2026-07-16)
 

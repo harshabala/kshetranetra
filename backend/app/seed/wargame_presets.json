@@ -23,16 +23,17 @@
         { "iso_code": "IND", "role": "defender", "name": "India" },
         { "iso_code": "PAK", "role": "aggressor", "name": "Pakistan" }
       ],
-      "trigger_event": "Indian BrahMos cruise missile accidentally impacts Pakistani territory near Mian Channu (March 2022)",
+      "trigger_event": "An Indian BrahMos cruise missile accidentally impacts Pakistani territory near Mian Channu on 9 March 2022.",
       "conflict_type": "border_crisis",
       "geographic_scope": {
-        "primary_theaters": ["Punjab_border", "LoC", "Kashmir"],
-        "region": "South_Asia"
+        "primary_theaters": ["punjab_border", "loc"],
+        "region": "South Asia"
       },
-      "implied_alliances": ["CHN observer"],
-      "time_horizon_days": 14,
-      "time_resolution": "day",
-      "opening_escalation": 4
+      "implied_alliances": [],
+      "time_horizon_days": 3,
+      "time_resolution": "hour",
+      "opening_escalation": 4,
+      "scenario_pack": { "slug": "errant-missile", "version": 1 }
     }
   },
   {

@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+import pytest
+
 from app.models.knowledge import ScenarioPack
 from app.seed.seed_loader import seed_scenario_packs
 from app.services.scenario_pack_runtime import ScenarioPackError, validate_pack_metadata
@@ -188,3 +190,29 @@ def test_admin_validation_accepts_legacy_sources_without_confidence(client_db, d
     assert response.json()["valid"] is True
     preview = client_db.get("/api/admin/scenario-packs/legacy-confidence/1/preview", headers=admin_headers)
     assert preview.json()["curation"]["confidence"] == "medium"
+
+
+def test_pack_rejects_learning_check_with_unknown_correct_answer():
+    metadata = {
+        "sources": [{"id": "source-1", "confidence": "high"}],
+        "triggers": [{"id": "trigger-1", "source_ids": ["source-1"]}],
+        "escalation_overlay": {
+            "rungs": [{"level": 1, "allowed_domains": ["diplomacy"]}],
+            "legal_transitions": {"1": [1]},
+        },
+        "constraints": {
+            "permitted_domains": ["diplomacy"],
+            "capability_limits": [],
+        },
+        "learning_check": {
+            "question": "Which action reduced escalation?",
+            "answers": [
+                {"id": "restraint", "label": "Open a hotline", "feedback": "Correct."},
+                {"id": "threat", "label": "Issue a threat", "feedback": "This increases uncertainty."},
+            ],
+            "correct_answer_id": "missing",
+            "takeaway": "Communication can interrupt misperception.",
+        },
+    }
+    with pytest.raises(ScenarioPackError, match="correct_answer_id"):
+        validate_pack_metadata(metadata)

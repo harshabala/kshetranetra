@@ -164,7 +164,7 @@ def _published_pack_presets(db: Session | None) -> list[dict]:
 
 def list_wargame_preset_summaries(db: Session | None = None) -> list[WargamePresetSummary]:
     summaries: list[WargamePresetSummary] = []
-    records = [*_load_preset_records(), *_published_pack_presets(db)]
+    records = [*_published_pack_presets(db), *_load_preset_records()]
     seen_ids: set[str] = set()
     for record in records:
         try:
@@ -193,10 +193,10 @@ def list_wargame_preset_summaries(db: Session | None = None) -> list[WargamePres
 
 def get_wargame_preset(preset_id: str, db: Session | None = None) -> dict | None:
     normalized = (preset_id or "").strip().lower()
-    for record in _load_preset_records():
+    for record in _published_pack_presets(db):
         if str(record.get("id", "")).lower() == normalized:
             return record
-    for record in _published_pack_presets(db):
+    for record in _load_preset_records():
         if str(record.get("id", "")).lower() == normalized:
             return record
     return None

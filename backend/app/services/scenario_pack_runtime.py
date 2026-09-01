@@ -178,6 +178,37 @@ def validate_pack_metadata(metadata: Mapping[str, Any]) -> None:
                 "Scenario pack rung allowed_domains must be non-empty, unique, and within permitted_domains"
             )
 
+    learning_check = metadata.get("learning_check")
+    if learning_check is not None:
+        if not isinstance(learning_check, Mapping):
+            raise ScenarioPackError("Scenario pack learning_check must be an object")
+        question = learning_check.get("question")
+        if not isinstance(question, str) or not question.strip() or len(question) > 600:
+            raise ScenarioPackError("Scenario pack learning_check question must be non-empty and at most 600 characters")
+        answers = learning_check.get("answers")
+        if not isinstance(answers, list) or not 2 <= len(answers) <= 4:
+            raise ScenarioPackError("Scenario pack learning_check answers must contain 2 to 4 answers")
+        answer_ids: set[str] = set()
+        for answer in answers:
+            if not isinstance(answer, Mapping):
+                raise ScenarioPackError("Scenario pack learning_check answers must be objects")
+            answer_id = answer.get("id")
+            if not isinstance(answer_id, str) or not answer_id.strip() or answer_id in answer_ids:
+                raise ScenarioPackError("Scenario pack learning_check answers require unique non-empty ids")
+            answer_ids.add(answer_id)
+            label = answer.get("label")
+            if not isinstance(label, str) or not label.strip() or len(label) > 240:
+                raise ScenarioPackError("Scenario pack learning_check answer labels must be non-empty and at most 240 characters")
+            feedback = answer.get("feedback")
+            if not isinstance(feedback, str) or not feedback.strip() or len(feedback) > 600:
+                raise ScenarioPackError("Scenario pack learning_check answer feedback must be non-empty and at most 600 characters")
+        correct_answer_id = learning_check.get("correct_answer_id")
+        if not isinstance(correct_answer_id, str) or correct_answer_id not in answer_ids:
+            raise ScenarioPackError("Scenario pack learning_check correct_answer_id must name an authored answer")
+        takeaway = learning_check.get("takeaway")
+        if not isinstance(takeaway, str) or not takeaway.strip() or len(takeaway) > 900:
+            raise ScenarioPackError("Scenario pack learning_check takeaway must be non-empty and at most 900 characters")
+
 
 _SNAPSHOT_KEY = "_scenario_pack_metadata_snapshot"
 
@@ -222,10 +253,16 @@ def resolve_scenario_config(
         # immutable FK matches it (see trusted_pack_ref above).
         config[_SNAPSHOT_KEY] = {"slug": pack.slug, "version": pack.version, "metadata": deepcopy(metadata)}
     validate_pack_metadata(metadata)
+    launch = metadata.get("launch")
+    launch_scenario_config = launch.get("scenario_config") if isinstance(launch, Mapping) else None
+    if isinstance(launch_scenario_config, Mapping):
+        # Legacy preset records may contain only the immutable pack reference.
+        # Hydrate the authored launch config, letting published pack values win
+        # over any client-supplied copy while preserving the reference itself.
+        config = {**config, **deepcopy(dict(launch_scenario_config))}
     config["scenario_pack"] = {"slug": slug, "version": version}
     config["escalation_overlay"] = deepcopy(metadata["escalation_overlay"])
     config["scenario_pack_constraints"] = deepcopy(metadata["constraints"])
-    launch = metadata.get("launch")
     if isinstance(launch, Mapping) and isinstance(launch.get("sides"), list):
         launch_sides = [side.upper() for side in launch["sides"] if isinstance(side, str) and side.strip()]
         if launch_sides:

@@ -5,6 +5,8 @@ from app.services.wargame_presets import (
     list_wargame_preset_summaries,
     load_scenario_context,
 )
+from app.seed.seed_loader import seed_scenario_packs
+from app.services.wargame_telemetry import set_telemetry_file
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
@@ -26,6 +28,11 @@ def test_get_wargame_preset_has_scenario_config():
     assert config["scenario_title"] == "Errant Missile"
     iso_codes = {c["iso_code"] for c in config["countries"]}
     assert iso_codes == {"IND", "PAK"}
+    assert config["trigger_event"] == "An Indian BrahMos cruise missile accidentally impacts Pakistani territory near Mian Channu on 9 March 2022."
+    assert config["geographic_scope"] == {"primary_theaters": ["punjab_border", "loc"], "region": "South Asia"}
+    assert config["implied_alliances"] == []
+    assert config["time_horizon_days"] == 3
+    assert config["time_resolution"] == "hour"
     hidden = preset.get("hidden_objective")
     assert hidden is not None
     assert hidden["id"] == "de-escalate-no-nuclear"
@@ -37,10 +44,14 @@ def test_load_scenario_context_errant_missile():
     assert "March 2022" in context
 
 
-def test_start_wargame_with_preset_skips_parser(client_db, auth_user):
+def test_start_wargame_with_preset_skips_parser(client_db, auth_user, db, tmp_path):
+    seed_scenario_packs(db)
+    set_telemetry_file(tmp_path / "telemetry.jsonl")
     with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
         MockAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
-        with patch("app.services.scenario_parser.create_llm_adapter") as MockParser:
+        with patch("app.services.scenario_parser.create_llm_adapter") as MockParser, patch(
+            "app.routers.wargame.enqueue_scene_images", return_value="test-image-job"
+        ):
             response = client_db.post(
                 "/api/wargame/start",
                 json={"preset_id": "errant-missile", "player_side": "IND"},

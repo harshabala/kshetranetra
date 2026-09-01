@@ -128,13 +128,25 @@ def start_wargame(
     scenario_context = ""
     session_title: str | None = None
     hidden_objective: dict | None = None
+    scenario_config_resolved = False
 
     if body.preset_id:
         preset = get_wargame_preset(body.preset_id, db)
         if not preset:
             raise HTTPException(status_code=404, detail="Wargame preset not found")
         scenario_config = dict(preset.get("scenario_config") or {})
-        world_state = build_preset_world_state(db, preset)
+        if body.trigger_id is not None:
+            scenario_config["selected_trigger_id"] = body.trigger_id
+        try:
+            # Resolve pack launch metadata before deriving world context. A
+            # pack-only legacy preset still gets its authored countries and
+            # geography before the world-state builder runs.
+            scenario_config, _ = resolve_scenario_config(db, scenario_config)
+            scenario_config_resolved = True
+        except ScenarioPackError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        resolved_preset = {**preset, "scenario_config": scenario_config}
+        world_state = build_preset_world_state(db, resolved_preset)
         scenario_context = load_scenario_context(preset.get("context_file"))
         session_title = preset.get("title")
         hidden_objective = preset.get("hidden_objective")
@@ -165,13 +177,14 @@ def start_wargame(
         builder = WorldStateBuilder(db, enable_external_enrichment=False)
         world_state = builder.build(scenario_config)
 
-    if body.trigger_id is not None:
+    if body.trigger_id is not None and not scenario_config_resolved:
         scenario_config["selected_trigger_id"] = body.trigger_id
-    try:
-        # Validate before quota consumption or session creation.
-        scenario_config, _ = resolve_scenario_config(db, scenario_config)
-    except ScenarioPackError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not scenario_config_resolved:
+        try:
+            # Validate before quota consumption or session creation.
+            scenario_config, _ = resolve_scenario_config(db, scenario_config)
+        except ScenarioPackError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
     if body.requested_capability and "scenario_pack_constraints" in scenario_config:
         permitted = scenario_config["scenario_pack_constraints"].get("permitted_domains", [])
         if body.requested_capability not in permitted:
@@ -220,6 +233,7 @@ def start_wargame(
             world_state=world_state,
             player_side=player_side,
             session=session,
+            scenario_config_resolved=scenario_config_resolved,
             scenario_context=scenario_context,
             hidden_objective=hidden_objective,
         )

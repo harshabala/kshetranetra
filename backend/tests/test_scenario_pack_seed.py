@@ -13,6 +13,7 @@ from app.models.knowledge import (
 )
 from app.seed.seed_loader import seed_scenario_pack_file, seed_scenario_packs
 from app.services.wargame_presets import get_wargame_preset, list_wargame_preset_summaries
+from app.services.wargame_telemetry import set_telemetry_file
 from tests.test_wargame import (
     MOCK_SCENE_TURN_1,
     _create_ready_scenario,
@@ -21,7 +22,7 @@ from tests.test_wargame import (
 
 
 def test_seed_scenario_packs_imports_ind_chn_idempotently_with_cited_artifacts(db):
-    assert seed_scenario_packs(db) == 1
+    assert seed_scenario_packs(db) == 2
     assert seed_scenario_packs(db) == 0
 
     pack = db.query(ScenarioPack).filter_by(slug="ind-chn", version=1).one()
@@ -39,6 +40,61 @@ def test_seed_scenario_packs_imports_ind_chn_idempotently_with_cited_artifacts(d
         for rung in pack.metadata_json["escalation_overlay"]["rungs"]
     }
     assert {state.rung: state.allowed_domains for state in ladder} == authored_domains
+
+
+def test_seeded_errant_missile_is_a_published_versioned_pack(db):
+    seed_scenario_packs(db)
+    pack = db.query(ScenarioPack).filter_by(slug="errant-missile", version=1).one()
+    assert pack.status == "published"
+    assert pack.metadata_json["launch"]["sides"] == ["IND", "PAK"]
+    assert pack.metadata_json["learning_check"]["correct_answer_id"] == "verify-and-communicate"
+
+
+def test_seeded_errant_missile_preset_prefers_authored_pack_launch(db):
+    seed_scenario_packs(db)
+    preset = get_wargame_preset("errant-missile", db)
+    assert preset["curation"]["pack_version"] == 1
+    assert preset["triggers"][0].id == "errant-brahmos-impact"
+    assert preset["scenario_config"]["scenario_pack"] == {"slug": "errant-missile", "version": 1}
+    assert preset["scenario_config"]["countries"][0]["iso_code"] == "IND"
+
+
+def test_errant_missile_preset_launches_through_its_published_pack(client_db, db, auth_user, tmp_path):
+    seed_scenario_packs(db)
+    set_telemetry_file(tmp_path / "telemetry.jsonl")
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as adapter, patch(
+        "app.routers.wargame.enqueue_scene_images", return_value="test-image-job"
+    ):
+        adapter.return_value.complete.return_value = MOCK_SCENE_TURN_1 | {"escalation_level": 4}
+        start = client_db.post(
+            "/api/wargame/start",
+            json={"preset_id": "errant-missile", "player_side": "IND"},
+            headers=auth_user["headers"],
+        )
+
+    assert start.status_code == 200, start.text
+    session = db.get(GameSession, start.json()["session_id"])
+    assert (session.scenario_pack_slug, session.scenario_pack_version) == ("errant-missile", 1)
+    assert start.json()["turn"]["scenario_pack"] == {"slug": "errant-missile", "version": 1}
+    assert start.json()["turn"]["trigger"]["id"] == "errant-brahmos-impact"
+    opening = db.query(GameTurn).filter_by(session_id=session.id, turn_number=1).one()
+    snapshot = opening.resolved_state
+    assert {country["iso_code"] for country in snapshot["scenario_config"]["countries"]} == {"IND", "PAK"}
+    assert snapshot["scenario_config"]["geographic_scope"]["primary_theaters"] == ["punjab_border", "loc"]
+    assert snapshot["world_state"]["geography"]
+
+
+def test_errant_missile_sources_use_authoritative_incident_references(db):
+    seed_scenario_packs(db)
+    pack = db.query(ScenarioPack).filter_by(slug="errant-missile", version=1).one()
+    sources = {source["id"]: source for source in pack.metadata_json["sources"]}
+    assert sources["pib-brahmos-2022"]["title"] == "Statement on accidental firing of missile"
+    assert sources["pib-brahmos-2022"]["url"].endswith("PRID=1805148")
+    assert sources["brahmos-official"]["title"] == "BrahMos Supersonic Cruise Missile"
+    assert sources["brahmos-official"]["url"] == "https://www.brahmos.com/"
+    assert sources["crs-kashmir-2024"]["title"] == "Kashmir: Background, Recent Developments, and U.S. Policy"
+    assert sources["crs-kashmir-2024"]["url"] == "https://www.congress.gov/crs_external_products/R/PDF/R45877/R45877.6.pdf"
 
 
 def test_imported_ind_chn_pack_starts_and_resolves_through_generic_runtime(client_db, db, auth_user):

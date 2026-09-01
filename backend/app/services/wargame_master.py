@@ -9,6 +9,7 @@ from collections.abc import Callable
 from sqlalchemy.orm import Session
 
 from app.models.game_session import GameSession, GameTurn
+from app.models.knowledge import ScenarioPack
 from app.prompts import load_prompt
 from app.schemas.wargame import (
     AdjudicationReveal, AnalystNote, Choice, GameStateSnapshot, MapHighlight,
@@ -23,6 +24,7 @@ from app.services.wargame_context import (
     resolve_highlight_coords,
     resolve_theater_center,
 )
+from app.services.world_state_builder import WorldStateBuilder
 from app.services.wargame_events import apply_turn_extras
 from app.services.nuclear_adjudicator import (
     freetext_implies_nuclear_release,
@@ -81,9 +83,25 @@ class WargameMaster:
         session: GameSession,
         scenario_context: str = "",
         hidden_objective: dict | None = None,
+        scenario_config_resolved: bool = False,
     ) -> Scene:
         """Open a new game session with turn 1."""
-        scenario_config, pack = resolve_scenario_config(db, scenario_config)
+        if not scenario_config_resolved:
+            scenario_config, _ = resolve_scenario_config(db, scenario_config)
+            if scenario_config.get("scenario_pack"):
+                world_state = WorldStateBuilder(db, enable_external_enrichment=False).build(scenario_config)
+        pack_ref = scenario_config.get("scenario_pack")
+        pack = None
+        if isinstance(pack_ref, dict):
+            pack = (
+                db.query(ScenarioPack)
+                .filter(
+                    ScenarioPack.slug == pack_ref.get("slug"),
+                    ScenarioPack.version == pack_ref.get("version"),
+                    ScenarioPack.status == "published",
+                )
+                .one_or_none()
+            )
         if pack is not None:
             session.scenario_pack_slug = pack.slug
             session.scenario_pack_version = pack.version
