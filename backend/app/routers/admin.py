@@ -24,10 +24,12 @@ from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
 from app.models.knowledge import ScenarioPack
+from app.schemas.wargame import WargameLearningAggregate
 from app.services.enrichment_scheduler import VALID_SOURCES, run_refresh
 from app.services.audit import record_audit
 from app.services.wargame_telemetry import list_recent_session_telemetry
 from app.services.wargame_presets import preview_scenario_pack, validate_pack_launch
+from app.services.wargame_learning import get_learning_aggregate
 from uuid import UUID
 
 logger = logging.getLogger(__name__)
@@ -442,3 +444,12 @@ def list_audit_logs(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/wargame-learning", response_model=list[WargameLearningAggregate])
+def get_wargame_learning_metrics(
+    db: Session = Depends(get_db),
+    _current_user: User = Depends(get_admin_user),
+):
+    return get_learning_aggregate(db)
+

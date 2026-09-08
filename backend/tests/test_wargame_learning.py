@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import uuid
 from copy import deepcopy
 
 import pytest
@@ -38,13 +39,14 @@ LEARNING_CHECK = {
 def _tutorial_session(
     db,
     *,
+    user_id: uuid.UUID | None = None,
     tutorial: bool = True,
     status: str = "complete",
     slug: str = "errant-missile",
     version: int = 1,
     learning_check: dict | None = LEARNING_CHECK,
 ) -> GameSession:
-    user_id = ensure_user(db)
+    owner_id = user_id or ensure_user(db)
     pack_metadata = {"learning_check": deepcopy(learning_check)} if learning_check else {}
     pack = (
         db.query(ScenarioPack)
@@ -64,7 +66,7 @@ def _tutorial_session(
         db.flush()
 
     session = GameSession(
-        user_id=user_id,
+        user_id=owner_id,
         player_side="IND",
         status=status,
         current_turn=3,
@@ -243,3 +245,254 @@ def test_learning_aggregate_counts_sessions_and_uses_zero_for_empty_denominators
     assert other.learning_check_completion_rate == 0.0
     assert other.comprehension_rate == 0.0
     assert other.reflection_rate == 0.0
+
+
+def test_wargame_start_persists_and_returns_tutorial_flag(client_db, db, auth_user):
+    from unittest.mock import patch
+    from tests.test_wargame import MOCK_SCENE_TURN_1, _create_ready_scenario
+
+    scenario = _create_ready_scenario(db, auth_user["user_id"])
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
+        MockAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
+
+        resp = client_db.post(
+            "/api/wargame/start",
+            json={
+                "scenario_id": str(scenario.id),
+                "player_side": "IND",
+                "tutorial": True,
+            },
+            headers=auth_user["headers"],
+        )
+        assert resp.status_code == 200, resp.text
+        data = resp.json()
+        assert data["session"]["is_tutorial"] is True
+
+        session_id = data["session_id"]
+        session = db.get(GameSession, uuid.UUID(session_id))
+        assert session.is_tutorial is True
+
+
+def test_learning_check_owner_get_and_post_flow(client_db, db, auth_user):
+    session = _tutorial_session(db, user_id=auth_user["user_id"])
+
+    # 1. GET prompt before submission
+    resp = client_db.get(
+        f"/api/wargame/{session.id}/learning-check",
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["available"] is True
+    assert data["question"] == LEARNING_CHECK["question"]
+    assert len(data["answers"]) == 2
+    assert "feedback" not in data["answers"][0]
+    assert data["submitted"] is False
+    assert data["selected_answer_id"] is None
+    assert data["takeaway"] is None
+
+    # 2. POST answer with reflection
+    resp = client_db.post(
+        f"/api/wargame/{session.id}/learning-check",
+        json={
+            "answer_id": "verify-and-communicate",
+            "reflection": "Verification reduced danger.",
+        },
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 200, resp.text
+    submitted_data = resp.json()
+    assert submitted_data["submitted"] is True
+    assert submitted_data["selected_answer_id"] == "verify-and-communicate"
+    assert submitted_data["correct"] is True
+    assert "Verification and communication reduce uncertainty" in submitted_data["feedback"]
+    assert submitted_data["takeaway"] == LEARNING_CHECK["takeaway"]
+    assert submitted_data["reflection"] == "Verification reduced danger."
+
+    # 3. Same-answer retry is idempotent
+    retry_resp = client_db.post(
+        f"/api/wargame/{session.id}/learning-check",
+        json={
+            "answer_id": "verify-and-communicate",
+            "reflection": "Ignored update.",
+        },
+        headers=auth_user["headers"],
+    )
+    assert retry_resp.status_code == 200, retry_resp.text
+    assert retry_resp.json()["selected_answer_id"] == "verify-and-communicate"
+    assert retry_resp.json()["reflection"] == "Verification reduced danger."
+
+    # 4. Conflicting second answer raises 409
+    conflict_resp = client_db.post(
+        f"/api/wargame/{session.id}/learning-check",
+        json={"answer_id": "public-threat"},
+        headers=auth_user["headers"],
+    )
+    assert conflict_resp.status_code == 409, conflict_resp.text
+
+
+    # 5. GET prompt after submission includes feedback, correctness, takeaway, reflection
+    resp_after = client_db.get(
+        f"/api/wargame/{session.id}/learning-check",
+        headers=auth_user["headers"],
+    )
+    assert resp_after.status_code == 200, resp_after.text
+    after_data = resp_after.json()
+    assert after_data["submitted"] is True
+    assert after_data["correct"] is True
+    assert after_data["selected_answer_id"] == "verify-and-communicate"
+    assert "Verification and communication reduce uncertainty" in after_data["feedback"]
+    assert after_data["takeaway"] == LEARNING_CHECK["takeaway"]
+    assert after_data["reflection"] == "Verification reduced danger."
+
+
+def test_learning_check_permissions_and_validations(client_db, db, auth_user):
+    from app.services.auth_service import AuthService
+    from app.models.user import User
+
+    client_db.cookies.clear()
+
+    # Other user for ownership check
+    other_user = User(
+        id=uuid.uuid4(),
+        email="other@test.local",
+        hashed_password=AuthService.hash_password("password123"),
+        display_name="Other User",
+        role="user",
+    )
+    db.add(other_user)
+    db.flush()
+    other_token = AuthService.create_access_token(str(other_user.id), other_user.email)
+    other_headers = {"Authorization": f"Bearer {other_token}"}
+
+    session = _tutorial_session(db, user_id=auth_user["user_id"])
+
+    # 1. Non-owner receives 403
+    resp = client_db.get(
+        f"/api/wargame/{session.id}/learning-check",
+        headers=other_headers,
+    )
+    assert resp.status_code == 403, resp.text
+
+
+    resp = client_db.post(
+        f"/api/wargame/{session.id}/learning-check",
+        json={"answer_id": "verify-and-communicate"},
+        headers=other_headers,
+    )
+    assert resp.status_code == 403, resp.text
+
+    # 2. Non-tutorial session receives 422
+    non_tutorial = _tutorial_session(db, user_id=auth_user["user_id"], tutorial=False)
+    resp = client_db.get(
+        f"/api/wargame/{non_tutorial.id}/learning-check",
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 422, resp.text
+
+    resp = client_db.post(
+        f"/api/wargame/{non_tutorial.id}/learning-check",
+        json={"answer_id": "verify-and-communicate"},
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 422, resp.text
+
+    # 3. Incomplete tutorial session receives 422
+    incomplete = _tutorial_session(db, user_id=auth_user["user_id"], status="active")
+    resp = client_db.get(
+        f"/api/wargame/{incomplete.id}/learning-check",
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 422, resp.text
+
+    resp = client_db.post(
+        f"/api/wargame/{incomplete.id}/learning-check",
+        json={"answer_id": "verify-and-communicate"},
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 422, resp.text
+
+    # 4. Missing authored learning check receives 404
+    missing_content = _tutorial_session(db, user_id=auth_user["user_id"], learning_check=None)
+    resp = client_db.get(
+        f"/api/wargame/{missing_content.id}/learning-check",
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 404, resp.text
+
+    resp = client_db.post(
+        f"/api/wargame/{missing_content.id}/learning-check",
+        json={"answer_id": "verify-and-communicate"},
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 404, resp.text
+
+    # 5. Unknown answer receives 422
+    resp = client_db.post(
+        f"/api/wargame/{session.id}/learning-check",
+        json={"answer_id": "unknown-option"},
+        headers=auth_user["headers"],
+    )
+    assert resp.status_code == 422, resp.text
+
+
+def test_admin_learning_aggregate_endpoint(client_db, db, auth_user, admin_headers):
+    # 1. Non-admin receives 403
+    client_db.cookies.clear()
+    forbidden = client_db.get(
+        "/api/admin/wargame-learning",
+        headers=auth_user["headers"],
+    )
+    assert forbidden.status_code == 403, forbidden.text
+
+    # 2. Seed tutorial data and submit a check
+    session = _tutorial_session(db, user_id=auth_user["user_id"], slug="errant-missile", version=1)
+    _tutorial_session(db, user_id=auth_user["user_id"], slug="errant-missile", version=1, status="active")
+    submit_learning_check(db, session, "verify-and-communicate", "Clear takeaway.")
+
+    # 3. Admin receives 200 with aggregate-only metrics
+    client_db.cookies.clear()
+    resp = client_db.get(
+        "/api/admin/wargame-learning",
+        headers=admin_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    items = resp.json()
+    assert isinstance(items, list)
+    assert len(items) >= 1
+
+    errant = next(
+        item for item in items
+        if item["scenario_pack_slug"] == "errant-missile" and item["scenario_pack_version"] == 1
+    )
+    expected_keys = {
+        "scenario_pack_slug",
+        "scenario_pack_version",
+        "tutorial_starts",
+        "completed_tutorials",
+        "submitted_checks",
+        "correct_checks",
+        "reflections",
+        "completion_rate",
+        "learning_check_completion_rate",
+        "comprehension_rate",
+        "reflection_rate",
+    }
+    assert set(errant.keys()) == expected_keys
+    assert errant["tutorial_starts"] == 2
+    assert errant["completed_tutorials"] == 1
+    assert errant["submitted_checks"] == 1
+    assert errant["correct_checks"] == 1
+    assert errant["reflections"] == 1
+    assert errant["completion_rate"] == 0.5
+    assert errant["learning_check_completion_rate"] == 1.0
+    assert errant["comprehension_rate"] == 1.0
+    assert errant["reflection_rate"] == 1.0
+
+    # Ensure no PII, reflections, answer IDs, user IDs, or session IDs are exposed
+    disallowed_keys = {"reflection", "user_id", "session_id", "answer_id", "answers", "feedback", "selected_answer_id"}
+    for item in items:
+        assert set(item.keys()).isdisjoint(disallowed_keys)
+
+
+

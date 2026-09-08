@@ -16,6 +16,9 @@ from app.schemas.wargame import (
     GameSessionResponse,
     GameStateSnapshot,
     GameTurnRecord,
+    LearningCheckPrompt,
+    LearningCheckResponse,
+    LearningCheckSubmitRequest,
     Scene,
     WargameBranchRequest,
     WargameBranchResponse,
@@ -32,6 +35,11 @@ from app.schemas.wargame import (
     WargameStartRequest,
     WargameStartResponse,
     WargameTurnsResponse,
+)
+from app.services.wargame_learning import (
+    LearningCheckConflictError,
+    get_learning_prompt,
+    submit_learning_check,
 )
 from app.services.wargame_decide_flow import DecideFlowError, execute_decide
 from app.services.wargame_progress import phase_payload, sse_event
@@ -221,6 +229,7 @@ def start_wargame(
         status="active",
         current_turn=0,
         title=session_title,
+        is_tutorial=body.tutorial,
     )
     db.add(session)
     db.flush()
@@ -654,3 +663,54 @@ def get_wargame_turns(
 
     records = [turn_to_record(turn) for turn in turns]
     return WargameTurnsResponse(session_id=session.id, turns=records)
+
+
+@router.get("/{session_id}/learning-check", response_model=LearningCheckPrompt)
+def get_session_learning_check(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    session = get_owned_game_session(session_id, current_user, db)
+    if not session.is_tutorial:
+        raise HTTPException(
+            status_code=422,
+            detail="Learning checks are only available for tutorial sessions",
+        )
+    if session.status not in ("complete", "completed"):
+        raise HTTPException(
+            status_code=422,
+            detail="Learning check is available after the tutorial is complete",
+        )
+    prompt = get_learning_prompt(session)
+    if prompt is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Authored learning check is unavailable",
+        )
+    return prompt
+
+
+@router.post("/{session_id}/learning-check", response_model=LearningCheckResponse)
+def submit_session_learning_check(
+    session_id: UUID,
+    body: LearningCheckSubmitRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    session = get_owned_game_session(session_id, current_user, db)
+    try:
+        return submit_learning_check(
+            db=db,
+            session=session,
+            answer_id=body.answer_id,
+            reflection=body.reflection,
+        )
+    except LearningCheckConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        msg = str(exc)
+        if "unavailable" in msg.lower():
+            raise HTTPException(status_code=404, detail=msg) from exc
+        raise HTTPException(status_code=422, detail=msg) from exc
+

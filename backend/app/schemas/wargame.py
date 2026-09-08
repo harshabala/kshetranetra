@@ -295,6 +295,7 @@ class WargameStartRequest(BaseModel):
     requested_capability: Optional[DomainType] = None
     prompt: Optional[str] = Field(default=None, min_length=1, max_length=10000)
     player_side: str = Field(..., min_length=2, max_length=3)
+    tutorial: bool = False
 
 
 class WargameDecideRequest(BaseModel):
