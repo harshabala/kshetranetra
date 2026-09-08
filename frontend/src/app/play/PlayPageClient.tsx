@@ -127,7 +127,9 @@ function PlayPageContent() {
           trigger_id: options.triggerId,
           prompt: options.presetId ? undefined : options.prompt,
           player_side: options.playerSide,
+          tutorial: options.tutorial,
         });
+
       } catch {
         // error handled in hook
       } finally {

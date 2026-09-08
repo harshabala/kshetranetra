@@ -8,6 +8,7 @@ import { tWargame } from '@/lib/i18n';
 import CommanderStats from '@/components/wargame/CommanderStats';
 import TurnLog from '@/components/wargame/TurnLog';
 import WargameRecap from '@/components/wargame/WargameRecap';
+import LearningCheck from '@/components/wargame/LearningCheck';
 import type { GameStateSnapshot, GameTurnRecord, OutcomeType, Scene } from '@/lib/wargame';
 import OutcomeCelebration from '@/components/wargame/OutcomeCelebration';
 import SimulationDisclaimer from '@/components/legal/SimulationDisclaimer';
@@ -24,6 +25,7 @@ interface AfterActionReportProps {
   scenarioTitle?: string;
   resolvedState?: GameStateSnapshot | null;
   onNewWar: () => void;
+  isTutorial?: boolean;
 }
 
 export default function AfterActionReport({
@@ -37,7 +39,9 @@ export default function AfterActionReport({
   scenarioTitle,
   resolvedState,
   onNewWar,
+  isTutorial = false,
 }: AfterActionReportProps) {
+
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const { addNotification } = useNotificationStore();
@@ -235,11 +239,14 @@ export default function AfterActionReport({
         </section>
       ) : null}
 
+      <LearningCheck sessionId={sessionId} isTutorial={isTutorial} />
+
       <WargameRecap
         sessionId={sessionId}
         turnCount={turnHistory.length || finalScene.turn}
         scenarioTitle={scenarioTitle}
       />
+
 
       <SimulationDisclaimer className="mt-6" />
 

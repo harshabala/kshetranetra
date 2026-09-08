@@ -62,6 +62,8 @@ export default function WargameShell({
   const searchParams = useSearchParams();
   const tutorialFromUrl = searchParams.get('tutorial') === '1';
   const tutorialMode = tutorialModeProp ?? tutorialFromUrl;
+  const isTutorialSession = Boolean(wargame.session?.is_tutorial ?? tutorialMode);
+
   const {
     phase,
     sessionId,
@@ -278,8 +280,15 @@ export default function WargameShell({
                   aria-live="polite"
                   aria-atomic="true"
                 >
-                  <span className="text-ink">Turn {scene!.turn}</span>
+                  {isTutorialSession ? (
+                    <span className="text-ink">
+                      Guided lesson · decision {Math.min(scene!.turn, 3)} of 3
+                    </span>
+                  ) : (
+                    <span className="text-ink">Turn {scene!.turn}</span>
+                  )}
                   <span className="hud-text-readable" aria-hidden>
+
                     ·
                   </span>
                   <span className="hud-text-readable">{scene!.sim_time}</span>
@@ -517,7 +526,9 @@ export default function WargameShell({
                   scenarioTitle={session?.title ?? resolvedState?.scenario_title}
                   resolvedState={resolvedState}
                   onNewWar={handleExit}
+                  isTutorial={isTutorialSession}
                 />
+
               </div>
             ) : null}
           </div>

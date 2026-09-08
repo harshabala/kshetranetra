@@ -514,11 +514,10 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
           </div>
           {!tutorialDone ? (
             <p className="mt-3 font-mono text-[10px] hud-text-readable">
-              New here?{' '}
-              <span className="text-accent-sunset">Start tutorial</span> walks you through turns
-              1–3 on Errant Missile.
+              Learn how miscalculation, signaling, and restraint shape escalation in three decisions.
             </p>
           ) : null}
+
         </div>
       </Card>
     </div>

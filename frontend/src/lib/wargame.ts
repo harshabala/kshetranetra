@@ -252,6 +252,7 @@ export interface WargameStartRequest {
   trigger_id?: string;
   prompt?: string;
   player_side: string;
+  tutorial?: boolean;
 }
 
 export interface WargameDecideRequest {
@@ -269,6 +270,7 @@ export interface GameSessionResponse {
   scenario_pack_version?: number | null;
   player_side: string;
   status: string;
+  is_tutorial?: boolean;
   current_turn: number;
   parent_session_id?: string | null;
   branch_from_turn_id?: string | null;
@@ -280,13 +282,60 @@ export interface GameSessionResponse {
   updated_at: string;
 }
 
+export interface LearningCheckAnswer {
+  id: string;
+  label: string;
+}
+
+export interface LearningCheckPrompt {
+  available: boolean;
+  question: string;
+  answers: LearningCheckAnswer[];
+  takeaway?: string | null;
+  submitted: boolean;
+  selected_answer_id?: string | null;
+  correct?: boolean | null;
+  feedback?: string | null;
+  reflection?: string | null;
+}
+
+export interface LearningCheckSubmitRequest {
+  answer_id: string;
+  reflection?: string | null;
+}
+
+export interface LearningCheckResponse {
+  submitted: boolean;
+  selected_answer_id: string;
+  correct: boolean;
+  feedback: string;
+  takeaway: string;
+  reflection?: string | null;
+}
+
+export interface WargameLearningAggregate {
+  scenario_pack_slug: string;
+  scenario_pack_version: number;
+  tutorial_starts: number;
+  completed_tutorials: number;
+  submitted_checks: number;
+  correct_checks: number;
+  reflections: number;
+  completion_rate: number;
+  learning_check_completion_rate: number;
+  comprehension_rate: number;
+  reflection_rate: number;
+}
+
 export interface WargameSessionSummary {
   id: string;
   title: string | null;
   scenario_title: string | null;
   player_side: string;
   status: string;
+  is_tutorial?: boolean;
   current_turn: number;
+
   parent_session_id: string | null;
   branch_from_turn_id: string | null;
   share_token: string | null;

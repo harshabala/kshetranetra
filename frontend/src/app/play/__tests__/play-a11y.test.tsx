@@ -47,4 +47,19 @@ describe('/play hub accessibility', () => {
     expect(getByRole('link', { name: /skip to start controls/i })).toBeInTheDocument();
     expect(SCENARIO_PRESETS.length).toBeGreaterThan(0);
   });
+
+  it('renders updated tutorial hub copy', () => {
+    const { getByText } = render(
+      <WargameHub
+        onStart={jest.fn()}
+        onRetryError={jest.fn()}
+        starting={false}
+        error={null}
+      />
+    );
+
+    expect(
+      getByText('Learn how miscalculation, signaling, and restraint shape escalation in three decisions.')
+    ).toBeInTheDocument();
+  });
 });

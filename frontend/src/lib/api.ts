@@ -39,7 +39,12 @@ import type {
   WargameStartRequest,
   WargameStartResponse,
   WargameTurnsResponse,
+  LearningCheckPrompt,
+  LearningCheckSubmitRequest,
+  LearningCheckResponse,
+  WargameLearningAggregate,
 } from './wargame';
+
 
 function resolveApiBase(): string {
   if (typeof window !== 'undefined') {
@@ -617,6 +622,22 @@ export async function fetchWargameRecapVideo(sessionId: string): Promise<Blob> {
   return res.blob();
 }
 
+export const getWargameLearningCheck = (sessionId: string) =>
+  fetchApi<LearningCheckPrompt>(`/api/wargame/${sessionId}/learning-check`);
+
+export const submitWargameLearningCheck = (
+  sessionId: string,
+  payload: LearningCheckSubmitRequest
+) =>
+  postApi<LearningCheckResponse>(
+    `/api/wargame/${sessionId}/learning-check`,
+    payload
+  );
+
+export const getWargameLearningAggregate = () =>
+  fetchApi<WargameLearningAggregate[]>('/api/admin/wargame-learning');
+
 // Backward Compatibility Aliases
+
 export const fetchScenarios = listScenarios;
 export const fetchPlayback = getScenarioPlayback;
