@@ -196,6 +196,7 @@ export default function LearningCheck({
 
       {isCompleted && submissionResult ? (
         <div
+          role="status"
           className="mt-4 rounded-sm border border-hairline bg-canvas p-4"
           aria-live="polite"
           aria-atomic="true"

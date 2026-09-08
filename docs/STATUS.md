@@ -1,7 +1,15 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-09-01 (curated Errant Missile learning pack)
+2026-09-08 (Private Beta Learning Loop)
+
+## Private Beta Learning Loop (2026-09-08)
+
+- [x] Curated Errant Missile 3-decision canonical lesson pack (`errant-missile@1`) with authored learning check and takeaway.
+- [x] Server-owned multiple-choice scoring and persistence (`WargameLearningCheck` model, answer validation, conflict detection, idempotency).
+- [x] Accessible learner UI in After-Action Report with native radios, optional reflection textarea (max 2,000 chars), `aria-live="polite"` feedback announcement, and retry support.
+- [x] Admin outcomes console at `/admin/wargame-learning` and API `GET /api/admin/wargame-learning` delivering zero-PII aggregate metrics (starts, completions, comprehension, reflection rates).
+- [x] Deterministic end-to-end golden path and comprehensive unit/a11y test suites verified green.
 
 ## Curated Errant Missile Learning Pack (2026-09-01)
 

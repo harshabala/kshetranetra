@@ -57,6 +57,12 @@ const ADMIN_LINKS = [
     badge: 'CFG',
   },
   {
+    href: '/admin/wargame-learning',
+    title: 'Learning outcomes',
+    description: 'Aggregate comprehension, completion, and reflection metrics for tutorial sessions.',
+    badge: 'LEARN',
+  },
+  {
     href: '/system/health',
     title: 'System Health',
     description: 'Health checks, ingestion status, and operational diagnostics.',
