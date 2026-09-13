@@ -174,9 +174,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  e2e:
+  release_verification:
+    name: Release entrypoint assertions
     runs-on: ubuntu-latest
     needs: [backend, frontend, security]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify guarded backup, restore, and staging-load-test entrypoints
+        run: bash scripts/tests/test-release-verification.sh
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, security, release_verification]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

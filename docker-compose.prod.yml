@@ -1,4 +1,26 @@
 # Production-oriented Compose (no hot reload). Copy .env from .env.example first.
+# The migrate service is intentionally a one-shot dependency of backend. It
+# upgrades the schema once, then the API starts with two workers without any
+# process-level migration race.
+
+x-backend-environment: &backend-environment
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  DB_NAME: ${DB_NAME:-kshetranetra}
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+  LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+  LLM_MODEL: ${LLM_MODEL:-llama3.1}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  ENVIRONMENT: production
+  LOG_LEVEL: INFO
+  CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
+  RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
+  RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379/0
+
 services:
   db:
     image: postgis/postgis:16-3.4
@@ -27,33 +49,32 @@ services:
       timeout: 3s
       retries: 10
 
-  backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: ${DB_NAME:-kshetranetra}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-llama3.1}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      ENVIRONMENT: production
-      LOG_LEVEL: INFO
-      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
-      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
-      RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
-      SENTRY_DSN: ${SENTRY_DSN:-}
-      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required}@redis:6379/0
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    environment: *backend-environment
     depends_on:
       db:
         condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    ports:
+      - "8000:8000"
+    environment: *backend-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/readyz').read()\""]
       interval: 15s

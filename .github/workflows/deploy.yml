@@ -1,15 +1,39 @@
 name: Deploy to Fly.io
 
 on:
-  push:
+  # Production is released only after the CI workflow has completed all of its
+  # required jobs (backend, frontend, security, release assertions, and E2E).
+  workflow_run:
+    workflows: [CI]
     branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
+    # A failed or cancelled CI run must never reach the deployment job.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Install pinned flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be
+        with:
+          version: 0.4.89
+      - name: Deploy release
+        run: flyctl deploy --remote-only --yes
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Verify deployed readiness
+        env:
+          BASE_URL: https://kshetranetra.fly.dev
+          CURL_RETRIES: 12
+          CURL_RETRY_DELAY: 5
+        run: ./scripts/smoke-deploy.sh

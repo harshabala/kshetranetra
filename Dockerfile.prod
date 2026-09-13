@@ -8,10 +8,11 @@ RUN groupadd -r appuser --gid 1000 \
 
 RUN pip install --no-cache-dir uv
 
-COPY backend/pyproject.toml backend/uv.lock* ./
-RUN uv pip install --system -e ".[prod]"
-
+# Copy the package before installing editable project metadata.  Setuptools
+# package discovery must see `app/` so both the API and release migration image
+# are built from the same source tree.
 COPY backend/ .
+RUN uv pip install --system -e ".[prod]"
 RUN chown -R appuser:appuser /app
 
 USER appuser
@@ -21,4 +22,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${PORT:-8000}/api/livez')" || exit 1
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2"]
+# Schema upgrades run once in the platform release phase (Fly's
+# `deploy.release_command`) or the dedicated Compose `migrate` service.  The
+# application process must remain safe to start on multiple workers/instances.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2"]

@@ -95,29 +95,43 @@ fly secrets list
 
 ## 6. Deploy
 
-### Manual deploy
+### Manual (break-glass) deploy
 
 ```bash
-fly deploy
+fly deploy --remote-only
 ```
+
+The Fly configuration runs `alembic upgrade head` once as its release command
+before replacing application machines. The image's two-worker application
+process only starts Uvicorn; it never races other instances for migrations.
+Use a manual deploy only with release-owner approval because it bypasses the
+normal CI gate.
 
 ### CI deploy (GitHub Actions)
 
-Pushes to `main` trigger `.github/workflows/deploy.yml` when `FLY_API_TOKEN` is configured:
+Production deployment is triggered by `.github/workflows/deploy.yml` only after
+the `CI` workflow completes successfully for a `main` push. The CI release
+gate includes backend tests and migrations, frontend lint/typecheck/Jest,
+dependency and image scans, release-entrypoint assertions, and the deterministic
+Playwright path. A failed or cancelled CI run cannot start a deploy.
 
 1. Generate a deploy token: `fly tokens create deploy -x 999999h`
 2. Add it as a GitHub repository secret: **Settings → Secrets → `FLY_API_TOKEN`**
-3. Push to `main` — the workflow runs `flyctl deploy --remote-only`
+3. Push to `main` and wait for CI; the deploy workflow checks out the tested SHA,
+   installs the pinned Fly CLI, deploys remotely, and verifies `/api/readyz`.
 
 ## 7. Verify deployment
 
 ```bash
 fly status
 fly logs
-curl https://kshetranetra.fly.dev/api/health
+curl --fail https://kshetranetra.fly.dev/api/readyz
+BASE_URL=https://kshetranetra.fly.dev ./scripts/smoke-deploy.sh
 ```
 
-Expected health response includes `status`, `database`, `version`, and `environment`.
+The smoke check must return HTTP 200 with `status: "ready"` and both the
+`database` and `migrations` checks set to `ok: true`. The LLM check is
+informational and does not block readiness.
 
 ## 8. Local production stack (Docker Compose)
 
@@ -135,8 +149,12 @@ cp .env.example .env
 # REDIS_PASSWORD=<long-random-secret>
 
 docker compose -f docker-compose.prod.yml up --build -d
-./scripts/docker-smoke.sh
+curl --fail http://localhost:8000/api/readyz
 ```
+
+The production Compose file starts a one-shot `migrate` service and only starts
+the two-worker `backend` after that service exits successfully. If migration
+fails, the backend remains stopped rather than serving an unknown schema.
 
 Generate a self-signed TLS cert for staging:
 
@@ -147,13 +165,47 @@ openssl req -x509 -newkey rsa:4096 \
   -days 365 -nodes -subj '/CN=localhost'
 ```
 
-## 9. Redis rate limiting
+## 9. Release verification checklist
+
+Run the complete local gate before requesting a release:
+
+```bash
+./scripts/verify-stack.sh
+```
+
+For an offline inner-loop check, the skips must be explicit:
+`./scripts/verify-stack.sh --skip-docker --skip-security`. The default command
+covers production Compose config, Alembic head/model checks, backend tests,
+frontend lint/typecheck/Jest/metadata/build, dependency audits, and the
+dependency-free release-entrypoint assertions.
+
+The backup, restore, and staging-load-test launchers are guarded by the same
+machine-verifiable assertions used in CI:
+
+```bash
+./scripts/tests/test-release-verification.sh
+
+# Recovery rehearsal against a scratch database (never DB_NAME):
+./scripts/backup-db.sh --label pre-release
+./scripts/verify-restore-drill.sh backups/<latest-backup>.sql.gz
+
+# Staging-only load test; refuses production, local, and non-staging hosts:
+LOAD_TEST_ENV=staging \
+  BASE_URL=https://api.staging.example.com \
+  ./scripts/staging-load-test.sh
+```
+
+Record `RESTORE_DRILL_ASSERTION=pass`, the `k6-summary.json` thresholds, and
+`DEPLOY_READINESS_ASSERTION=pass` in the release sign-off. The staging load
+test must remain opt-in and must never target production.
+
+## 10. Redis rate limiting
 
 Production startup requires an authenticated `REDIS_URL`. Use `rediss://` for a managed TLS Redis service, for example `rediss://:password@redis.example.com:6380/0`. Passwordless URLs are rejected before the API starts. The local Compose stack derives its private URL from the required `REDIS_PASSWORD`; do not set a plaintext URL there.
 
 For development only, the application can fall back to in-memory limits when Redis is unset. That mode is not valid for production.
 
-## 10. Production configuration checklist
+## 11. Production configuration checklist
 
 Set secrets with your deployment platform's secret store; never commit them or include them in images.
 
@@ -176,7 +228,7 @@ The production process fails closed when `JWT_SECRET`, authenticated Redis, vali
 docker compose -f docker-compose.prod.yml config --quiet
 ```
 
-## 11. Scaling
+## 12. Scaling
 
 ```bash
 fly scale count 2          # more instances
@@ -194,7 +246,7 @@ fly scale vm shared-cpu-2x # larger VM
 | WebSocket failures | Fly supports WebSockets on HTTP services — no extra config needed |
 | Deploy fails in CI | Confirm `FLY_API_TOKEN` secret and app name in `fly.toml` |
 
-## 12. Guest session retention (cron)
+## 13. Guest session retention (cron)
 
 Prune stale guest wargame sessions with `scripts/prune-guest-sessions.py`:
 
