@@ -77,7 +77,6 @@ from app.services.wargame_master import WargameMaster
 from app.services.usage_limits import (
     UsageKind,
     UsageLimitExceeded,
-    check_can_consume,
     consume,
     raise_usage_limit_http,
 )
@@ -223,7 +222,10 @@ def start_wargame(
             raise HTTPException(status_code=400, detail="player_side is not authorized by this curated scenario pack")
 
     try:
-        check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
+        # Reserve the paid action before invoking the provider. The reservation
+        # shares the transaction with the new session/turn, so provider failure
+        # rolls it back and a successful master commit includes the quota spend.
+        consume(db, current_user.id, UsageKind.LLM_TURN)
     except UsageLimitExceeded as exc:
         raise_usage_limit_http(exc)
 
@@ -261,8 +263,6 @@ def start_wargame(
             raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "3600"}) from exc
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    consume(db, current_user.id, UsageKind.LLM_TURN)
-    db.commit()
     db.refresh(session)
     record_wargame_turn("start")
     enqueue_scene_images(

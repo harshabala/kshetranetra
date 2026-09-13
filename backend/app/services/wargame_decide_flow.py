@@ -15,7 +15,6 @@ from app.schemas.wargame import Scene, WargameDecideRequest
 from app.services.usage_limits import (
     UsageKind,
     UsageLimitExceeded,
-    check_can_consume,
     consume,
 )
 from app.services.wargame_master import WargameMaster
@@ -92,7 +91,9 @@ def execute_decide(
         return cached
 
     try:
-        check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
+        # Reserve before provider work. WargameMaster commits the reservation
+        # together with the durable turn; all failure paths below roll it back.
+        consume(db, current_user.id, UsageKind.LLM_TURN)
     except UsageLimitExceeded as exc:
         raise DecideFlowError(429, exc.message) from exc
 
@@ -107,17 +108,17 @@ def execute_decide(
             on_progress=on_progress,
         )
     except ValueError as exc:
+        db.rollback()
         raise DecideFlowError(400, str(exc)) from exc
     except IntegrityError:
         db.rollback()
         return _scene_after_integrity_conflict(db, session.id)
     except Exception as exc:
+        db.rollback()
         is_429 = getattr(exc, "status_code", None) == 429 or (exc.__cause__ and getattr(exc.__cause__, "status_code", None) == 429)
         if is_429:
             raise DecideFlowError(503, str(exc)) from exc
         raise DecideFlowError(502, str(exc)) from exc
 
-    consume(db, current_user.id, UsageKind.LLM_TURN)
-    db.commit()
     record_wargame_turn("decide")
     return scene

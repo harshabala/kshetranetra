@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from collections.abc import Callable
 
@@ -60,6 +61,37 @@ from app.services.wargame_prompt_builder import (
     belligerents_summary,
     turn_history_summary,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def _persist_telemetry_best_effort(
+    session_id, event: str, *, turn: int | None = None
+) -> dict | None:
+    """Persist post-commit telemetry without changing the action outcome.
+
+    Game state is the source of truth and is committed before this hook runs.
+    A local volume or object-store outage must therefore not make a successful
+    start/decision look like a failed request. The structured retryable log is
+    the private-beta handoff signal until a durable telemetry outbox is wired.
+    """
+    try:
+        return append_session_telemetry(session_id, event, turn=turn)
+    except Exception:
+        logger.exception(
+            "Retryable wargame telemetry persistence failure after committed action "
+            "session=%s event=%s turn=%s",
+            session_id,
+            event,
+            turn,
+            extra={
+                "telemetry_retryable": True,
+                "telemetry_event": event,
+                "telemetry_session_id": str(session_id),
+                "telemetry_turn": turn,
+            },
+        )
+        return None
 
 
 class WargameMaster:
@@ -199,7 +231,7 @@ class WargameMaster:
             session.final_score = resolved_state.get("cumulative_score")
         db.commit()
         db.refresh(turn)
-        append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
+        _persist_telemetry_best_effort(session.id, "turn_resolve", turn=scene.turn)
         return scene
 
     def resolve_turn(
@@ -391,7 +423,7 @@ class WargameMaster:
             session.final_score = new_resolved_state.cumulative_score
         db.commit()
         db.refresh(turn)
-        append_session_telemetry(session.id, "turn_resolve", turn=scene.turn)
+        _persist_telemetry_best_effort(session.id, "turn_resolve", turn=scene.turn)
         return scene
 
     def _multicell_inputs(self, *, session_id: str, turn: int, scenario_config: dict,

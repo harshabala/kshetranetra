@@ -1,12 +1,16 @@
 """Tests for wargame token/cost telemetry."""
 
 import json
+import logging
 import uuid
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
+from app.models.game_session import GameTurn
+from app.models.user_daily_usage import UserDailyUsage
+from app.services import wargame_master
 from app.services.wargame_telemetry import (
     append_session_telemetry,
     get_hub_telemetry_summary,
@@ -16,6 +20,11 @@ from app.services.wargame_telemetry import (
     record_videos_generated,
     reset_telemetry_state,
     set_telemetry_file,
+)
+from tests.test_wargame import (
+    MOCK_SCENE_TURN_1,
+    _create_ready_scenario,
+    _mock_scene_turn_2,
 )
 
 
@@ -129,6 +138,95 @@ class TestWargameTelemetryService:
         by_session = {item["session_id"]: item for item in records}
         assert by_session[str(session_id)]["llm_calls"] == 2
         assert by_session[str(other_id)]["llm_calls"] == 3
+
+    def test_committed_action_telemetry_failure_is_retryable_and_non_fatal(
+        self, telemetry_file: Path, caplog
+    ):
+        """A post-commit telemetry failure is observable without failing the action."""
+        session_id = uuid.uuid4()
+        with (
+            patch(
+                "app.services.wargame_master.append_session_telemetry",
+                side_effect=OSError("telemetry volume unavailable"),
+            ),
+            caplog.at_level(logging.ERROR, logger="app.services.wargame_master"),
+        ):
+            result = wargame_master._persist_telemetry_best_effort(
+                session_id, "turn_resolve", turn=1
+            )
+
+        assert result is None
+        assert any(
+            "retryable" in record.getMessage().lower()
+            and getattr(record, "telemetry_retryable", False)
+            for record in caplog.records
+        )
+
+    def test_start_returns_success_when_telemetry_fails_after_commit(
+        self, client_db, db, auth_user, telemetry_file: Path
+    ):
+        scenario = _create_ready_scenario(db, auth_user["user_id"])
+        with (
+            patch(
+                "app.services.wargame_llm_client.create_llm_adapter"
+            ) as MockAdapter,
+            patch(
+                "app.services.wargame_master.append_session_telemetry",
+                side_effect=OSError("telemetry volume unavailable"),
+            ),
+            patch("app.routers.wargame.enqueue_scene_images"),
+        ):
+            MockAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
+            response = client_db.post(
+                "/api/wargame/start",
+                json={"scenario_id": str(scenario.id), "player_side": "IND"},
+                headers=auth_user["headers"],
+            )
+
+        assert response.status_code == 200, response.text
+        assert (
+            db.query(GameTurn)
+            .filter(GameTurn.session_id == response.json()["session_id"])
+            .count()
+            == 1
+        )
+        usage = (
+            db.query(UserDailyUsage)
+            .filter(UserDailyUsage.user_id == auth_user["user_id"])
+            .one()
+        )
+        assert usage.llm_turns == 1
+
+    def test_decide_returns_success_when_telemetry_fails_after_commit(
+        self, client_db, db, auth_user, telemetry_file: Path
+    ):
+        scenario = _create_ready_scenario(db, auth_user["user_id"])
+        with (
+            patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter,
+            patch(
+                "app.services.wargame_master.append_session_telemetry",
+                side_effect=[None, OSError("telemetry volume unavailable")],
+            ),
+            patch("app.routers.wargame.enqueue_scene_images"),
+        ):
+            MockAdapter.return_value.complete.side_effect = [
+                MOCK_SCENE_TURN_1,
+                _mock_scene_turn_2(),
+            ]
+            start_response = client_db.post(
+                "/api/wargame/start",
+                json={"scenario_id": str(scenario.id), "player_side": "IND"},
+                headers=auth_user["headers"],
+            )
+            assert start_response.status_code == 200, start_response.text
+            response = client_db.post(
+                f"/api/wargame/{start_response.json()['session_id']}/decide",
+                json={"choice_id": "c1", "acting_turn": 1},
+                headers=auth_user["headers"],
+            )
+
+        assert response.status_code == 200, response.text
+        assert response.json()["turn"] == 2
 
 
 class TestWargameTelemetryAdminEndpoint:

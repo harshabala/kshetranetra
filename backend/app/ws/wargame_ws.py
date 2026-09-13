@@ -13,7 +13,6 @@ from app.services.llm_health import format_llm_error_for_user
 from app.services.usage_limits import (
     UsageKind,
     UsageLimitExceeded,
-    check_can_consume,
     consume,
 )
 from app.services.wargame_master import WargameMaster
@@ -122,7 +121,9 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             return
 
         try:
-            check_can_consume(db, user.id, UsageKind.LLM_TURN)
+            # Reserve before provider work. WargameMaster commits this quota
+            # reservation with the durable turn, while failures roll it back.
+            consume(db, user.id, UsageKind.LLM_TURN)
         except UsageLimitExceeded as exc:
             await websocket.send_json(
                 {
@@ -156,6 +157,7 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
                 on_progress=on_progress,
             )
         except ValueError as exc:
+            db.rollback()
             await websocket.send_json(
                 {
                     "type": "error",
@@ -166,6 +168,7 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await websocket.close(code=4400)
             return
         except Exception as exc:
+            db.rollback()
             if _is_llm_failure(exc):
                 logger.error(
                     "Wargame WS LLM failure",
@@ -192,9 +195,6 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
                 )
             await websocket.close()
             return
-
-        consume(db, user.id, UsageKind.LLM_TURN)
-        db.commit()
 
         for phase in progress_phases:
             await websocket.send_json({"type": "resolving", "phase": phase})
