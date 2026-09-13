@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui';
 import { getWargameLearningCheck, submitWargameLearningCheck } from '@/lib/api';
 import type { LearningCheckPrompt, LearningCheckResponse } from '@/lib/wargame';
@@ -19,22 +19,38 @@ export default function LearningCheck({
   onCompleted,
 }: LearningCheckProps) {
   const [prompt, setPrompt] = useState<LearningCheckPrompt | null>(null);
+  const [promptLoading, setPromptLoading] = useState(false);
+  const [promptLoadError, setPromptLoadError] = useState<string | null>(null);
+  const [promptRetryKey, setPromptRetryKey] = useState(0);
   const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
   const [reflection, setReflection] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submissionResult, setSubmissionResult] = useState<LearningCheckResponse | null>(null);
+  const [skipReflectionOnRetry, setSkipReflectionOnRetry] = useState(false);
+  const resultHeadingRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    setPrompt(null);
+    setPromptLoadError(null);
+    setPromptLoading(false);
+    setSelectedAnswerId(null);
+    setReflection('');
+    setSubmitError(null);
+    setSubmissionResult(null);
+    setSkipReflectionOnRetry(false);
+
     if (!isTutorial || !sessionId) {
-      setPrompt(null);
       return;
     }
 
     let cancelled = false;
+    setPromptLoading(true);
     getWargameLearningCheck(sessionId)
       .then((data) => {
-        if (!cancelled && data && data.available) {
+        if (cancelled) return;
+
+        if (data && data.available) {
           setPrompt(data);
           if (data.submitted && data.selected_answer_id) {
             setSelectedAnswerId(data.selected_answer_id);
@@ -50,35 +66,124 @@ export default function LearningCheck({
           }
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
-          setPrompt(null);
+          setPromptLoadError(
+            err instanceof Error && err.message
+              ? err.message
+              : 'We could not load the learning check. Please try again.'
+          );
         }
+      })
+      .finally(() => {
+        if (!cancelled) setPromptLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [sessionId, isTutorial]);
+  }, [sessionId, isTutorial, promptRetryKey]);
 
-  if (!isTutorial || !prompt || !prompt.available) {
+  if (!isTutorial) {
     return null;
   }
 
-  const handleSubmit = async () => {
+  if (promptLoading) {
+    return (
+      <section
+        className={`mt-6 rounded-sm border border-accent-sunset/30 bg-canvas-soft p-4 sm:p-5 ${className}`}
+        aria-label="Tutorial learning check"
+        aria-busy="true"
+      >
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-3 font-mono text-xs uppercase tracking-caption-mono-sm text-body-mid"
+        >
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-accent-sunset loading-dot-pulse"
+          />
+          Loading your learning check…
+        </div>
+      </section>
+    );
+  }
+
+  if (promptLoadError) {
+    return (
+      <section
+        className={`mt-6 rounded-sm border border-hostile/40 bg-canvas-soft p-4 sm:p-5 ${className}`}
+        aria-label="Tutorial learning check"
+      >
+        <div role="alert" aria-live="assertive" className="space-y-3 text-hostile">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-caption-mono-sm">
+              Learning check unavailable
+            </p>
+            <p className="mt-1 text-sm leading-relaxed">{promptLoadError}</p>
+          </div>
+          <Button
+            variant="outline-sm"
+            type="button"
+            onClick={() => setPromptRetryKey((attempt) => attempt + 1)}
+            className="border-hostile/40 text-hostile hover:border-hostile"
+          >
+            Retry learning check
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  if (!prompt || !prompt.available) {
+    return null;
+  }
+
+  const handleSubmit = async (withoutReflection = false) => {
     if (!selectedAnswerId || submitting) return;
     setSubmitting(true);
     setSubmitError(null);
+    setSkipReflectionOnRetry(withoutReflection);
 
     try {
       const response = await submitWargameLearningCheck(sessionId, {
         answer_id: selectedAnswerId,
-        reflection: reflection.trim() || null,
+        reflection: withoutReflection ? null : reflection.trim() || null,
       });
       setSelectedAnswerId(response.selected_answer_id);
       setSubmissionResult(response);
       onCompleted?.(response);
+      setTimeout(() => resultHeadingRef.current?.focus(), 50);
     } catch (err) {
+      const isConflict =
+        (err as { status?: number })?.status === 409 ||
+        (err instanceof Error && err.message.toLowerCase().includes('already been submitted'));
+
+      if (isConflict) {
+        try {
+          const fresh = await getWargameLearningCheck(sessionId);
+          if (fresh && fresh.submitted && fresh.selected_answer_id) {
+            setSelectedAnswerId(fresh.selected_answer_id);
+            setReflection(fresh.reflection || '');
+            const recovered: LearningCheckResponse = {
+              submitted: true,
+              selected_answer_id: fresh.selected_answer_id,
+              correct: Boolean(fresh.correct),
+              feedback: fresh.feedback || '',
+              takeaway: fresh.takeaway || '',
+              reflection: fresh.reflection,
+            };
+            setSubmissionResult(recovered);
+            onCompleted?.(recovered);
+            setTimeout(() => resultHeadingRef.current?.focus(), 50);
+            return;
+          }
+        } catch {
+          // Fall through to error below if recovery fetch fails
+        }
+      }
+
       setSubmitError(
         err instanceof Error ? err.message : 'Submission failed. Please try again.'
       );
@@ -117,7 +222,7 @@ export default function LearningCheck({
                 className={`flex min-h-[44px] items-center gap-3 rounded-sm border p-3 cursor-pointer transition-colors ${
                   isSelected
                     ? 'border-accent-sunset bg-accent-sunset/10 text-ink'
-                    : 'border-hairline bg-canvas hover:border-hairline-strong text-body-mid'
+                    : 'border-hairline bg-canvas hover:border-body-mid/40 text-body-mid'
                 } ${isCompleted ? 'cursor-default' : ''}`}
               >
                 <input
@@ -154,8 +259,16 @@ export default function LearningCheck({
             >
               Reflection (optional, 2,000 characters max)
             </label>
+            <p
+              id="learning-check-reflection-hint"
+              className="mb-2 text-xs leading-relaxed text-body-mid"
+            >
+              Share what changed the crisis, or choose Skip reflection to continue without a
+              note.
+            </p>
             <textarea
               id="learning-check-reflection"
+              aria-describedby="learning-check-reflection-hint"
               maxLength={2000}
               value={reflection}
               onChange={(e) => setReflection(e.target.value)}
@@ -167,14 +280,18 @@ export default function LearningCheck({
           </div>
 
           {submitError ? (
-            <div className="mt-3 rounded-sm border border-accent-ember/40 bg-accent-ember/10 p-3 text-accent-ember">
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="mt-3 rounded-sm border border-hostile/40 bg-hostile/10 p-3 text-hostile"
+            >
               <p className="font-mono text-xs">{submitError}</p>
               <Button
                 variant="outline-sm"
                 type="button"
-                onClick={handleSubmit}
+                onClick={() => handleSubmit(skipReflectionOnRetry)}
                 disabled={submitting}
-                className="mt-2 border-accent-ember/40 text-accent-ember hover:border-accent-ember"
+                className="mt-2 border-hostile/40 text-hostile hover:border-hostile"
               >
                 {submitting ? 'Retrying…' : 'Retry learning check'}
               </Button>
@@ -185,10 +302,18 @@ export default function LearningCheck({
             <Button
               variant="primary"
               type="button"
-              onClick={handleSubmit}
+              onClick={() => handleSubmit()}
               disabled={!selectedAnswerId || submitting}
             >
               {submitting ? 'Checking…' : 'Check my understanding'}
+            </Button>
+            <Button
+              variant="outline-sm"
+              type="button"
+              onClick={() => handleSubmit(true)}
+              disabled={!selectedAnswerId || submitting}
+            >
+              {submitting && skipReflectionOnRetry ? 'Skipping…' : 'Skip reflection'}
             </Button>
           </div>
         </>
@@ -196,8 +321,10 @@ export default function LearningCheck({
 
       {isCompleted && submissionResult ? (
         <div
+          ref={resultHeadingRef}
+          tabIndex={-1}
           role="status"
-          className="mt-4 rounded-sm border border-hairline bg-canvas p-4"
+          className="mt-4 rounded-sm border border-hairline bg-canvas p-4 outline-none"
           aria-live="polite"
           aria-atomic="true"
         >

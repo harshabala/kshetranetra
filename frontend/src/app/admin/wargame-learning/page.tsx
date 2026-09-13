@@ -7,6 +7,8 @@ import { formatApiError } from '@/lib/api-errors';
 import { useApiData } from '@/hooks/useApiData';
 import type { WargameLearningAggregate } from '@/lib/wargame';
 
+const EMPTY_AGGREGATES: WargameLearningAggregate[] = [];
+
 function formatPercent(rate: number): string {
   return `${Math.round(rate * 100)}%`;
 }
@@ -14,7 +16,7 @@ function formatPercent(rate: number): string {
 export default function AdminWargameLearningPage() {
   const { data, loading, error, apiError, isDemoData } = useApiData<WargameLearningAggregate[]>(
     '/api/admin/wargame-learning',
-    [],
+    EMPTY_AGGREGATES,
   );
 
   const aggregates = data ?? [];
@@ -26,6 +28,8 @@ export default function AdminWargameLearningPage() {
   const totalReflections = aggregates.reduce((acc, curr) => acc + curr.reflections, 0);
 
   const overallCompletionRate = totalStarts > 0 ? totalCompleted / totalStarts : 0;
+  const overallLearningCheckCompletionRate =
+    totalCompleted > 0 ? totalSubmittedChecks / totalCompleted : 0;
   const overallComprehensionRate =
     totalSubmittedChecks > 0 ? totalCorrectChecks / totalSubmittedChecks : 0;
   const overallReflectionRate =
@@ -42,9 +46,14 @@ export default function AdminWargameLearningPage() {
         { label: 'Tutorial Starts', value: String(totalStarts), color: 'text-ink' },
         { label: 'Completed Tutorials', value: String(totalCompleted), color: 'text-accent-twilight' },
         {
+          label: 'Learning-check Completion Rate',
+          value: formatPercent(overallLearningCheckCompletionRate),
+          color: 'text-accent-breeze',
+        },
+        {
           label: 'Comprehension Rate',
           value: formatPercent(overallComprehensionRate),
-          color: 'text-accent-emerald',
+          color: 'text-accent-breeze',
         },
         {
           label: 'Reflection Rate',
@@ -86,6 +95,7 @@ export default function AdminWargameLearningPage() {
                     <th className="p-4 text-right">Starts</th>
                     <th className="p-4 text-right">Completed</th>
                     <th className="p-4 text-right">Completion Rate</th>
+                    <th className="p-4 text-right">Learning-check Rate</th>
                     <th className="p-4 text-right">Submitted Checks</th>
                     <th className="p-4 text-right">Correct Checks</th>
                     <th className="p-4 text-right">Comprehension</th>
@@ -100,7 +110,7 @@ export default function AdminWargameLearningPage() {
                       className="hover:bg-canvas-soft/30"
                     >
                       <td className="p-4 font-normal text-ink">
-                        <span className="text-body-bright">{agg.scenario_pack_slug}</span>
+                        <span className="text-ink">{agg.scenario_pack_slug}</span>
                         <span className="ml-2 text-[10px] text-body-mid">
                           v{agg.scenario_pack_version}
                         </span>
@@ -110,9 +120,12 @@ export default function AdminWargameLearningPage() {
                       <td className="p-4 text-right text-accent-twilight">
                         {formatPercent(agg.completion_rate)}
                       </td>
+                      <td className="p-4 text-right text-accent-breeze">
+                        {formatPercent(agg.learning_check_completion_rate)}
+                      </td>
                       <td className="p-4 text-right text-body">{agg.submitted_checks}</td>
                       <td className="p-4 text-right text-body">{agg.correct_checks}</td>
-                      <td className="p-4 text-right font-bold text-accent-emerald">
+                      <td className="p-4 text-right font-bold text-accent-breeze">
                         {formatPercent(agg.comprehension_rate)}
                       </td>
                       <td className="p-4 text-right text-body">{agg.reflections}</td>

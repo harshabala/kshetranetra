@@ -53,6 +53,11 @@ describe('AdminWargameLearningPage', () => {
     render(<AdminWargameLearningPage />);
 
     expect(screen.getByText('LEARNING OUTCOMES')).toBeInTheDocument();
+    expect(screen.getByText('Tutorial Starts')).toBeInTheDocument();
+    expect(screen.getByText('Completed Tutorials')).toBeInTheDocument();
+    expect(screen.getByText('Comprehension Rate')).toBeInTheDocument();
+    expect(screen.getAllByText('Reflection Rate').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Learning-check Completion Rate')).toBeInTheDocument();
     expect(screen.getByText(/AGGREGATE ONLY/i)).toBeInTheDocument();
     expect(
       screen.getByText(/Zero PII · No user IDs · No session IDs · No individual responses/i),
@@ -66,6 +71,11 @@ describe('AdminWargameLearningPage', () => {
     expect(withinTable.getByText('12')).toBeInTheDocument();
     expect(withinTable.getByText('9')).toBeInTheDocument();
     expect(withinTable.getByText('6')).toBeInTheDocument();
+    expect(screen.getByText('Learning-check Completion Rate')).toBeInTheDocument();
+    expect(withinTable.getByText('Learning-check Rate')).toBeInTheDocument();
+
+    const eightyPercents = screen.getAllByText('80%');
+    expect(eightyPercents.length).toBeGreaterThanOrEqual(2);
 
     const seventyFivePercents = screen.getAllByText('75%');
     expect(seventyFivePercents.length).toBeGreaterThanOrEqual(1);
