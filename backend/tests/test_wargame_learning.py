@@ -15,6 +15,7 @@ from app.services.wargame_learning import (
     submit_learning_check,
 )
 from tests.conftest import ensure_user
+from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
 LEARNING_CHECK = {
@@ -84,12 +85,18 @@ def _tutorial_session(
             "metadata": pack_metadata,
         },
     }
+    scene = dict(MOCK_SCENE_TURN_1)
+    scene["turn"] = 3
     db.add(
         GameTurn(
             session_id=session.id,
             turn_number=3,
-            scene={"turn": 3},
-            resolved_state={"scenario_config": scenario_config},
+            scene=scene,
+            resolved_state={
+                "scenario_config": scenario_config,
+                "world_state": {},
+                "player_side": "IND",
+            },
         )
     )
     db.commit()
@@ -374,7 +381,6 @@ def test_learning_check_permissions_and_validations(client_db, db, auth_user):
     )
     assert resp.status_code == 403, resp.text
 
-
     resp = client_db.post(
         f"/api/wargame/{session.id}/learning-check",
         json={"answer_id": "verify-and-communicate"},
@@ -413,13 +419,16 @@ def test_learning_check_permissions_and_validations(client_db, db, auth_user):
     assert resp.status_code == 422, resp.text
 
     # 4. Missing authored learning check receives 404
-    missing_content = _tutorial_session(db, user_id=auth_user["user_id"], learning_check=None)
+    missing_content = _tutorial_session(
+        db, user_id=auth_user["user_id"], learning_check=None
+    )
     resp = client_db.get(
         f"/api/wargame/{missing_content.id}/learning-check",
         headers=auth_user["headers"],
     )
     assert resp.status_code == 404, resp.text
 
+    # 5. Unknown answer receives 422
     resp = client_db.post(
         f"/api/wargame/{missing_content.id}/learning-check",
         json={"answer_id": "verify-and-communicate"},
@@ -427,13 +436,32 @@ def test_learning_check_permissions_and_validations(client_db, db, auth_user):
     )
     assert resp.status_code == 404, resp.text
 
-    # 5. Unknown answer receives 422
     resp = client_db.post(
         f"/api/wargame/{session.id}/learning-check",
         json={"answer_id": "unknown-option"},
         headers=auth_user["headers"],
     )
     assert resp.status_code == 422, resp.text
+
+
+def test_admin_cannot_read_or_submit_participant_learning_check(
+    client_db, db, auth_user, admin_headers
+):
+    session = _tutorial_session(db, user_id=auth_user["user_id"])
+
+    client_db.cookies.clear()
+    get_response = client_db.get(
+        f"/api/wargame/{session.id}/learning-check",
+        headers=admin_headers,
+    )
+    post_response = client_db.post(
+        f"/api/wargame/{session.id}/learning-check",
+        json={"answer_id": "verify-and-communicate"},
+        headers=admin_headers,
+    )
+
+    assert get_response.status_code == 403, get_response.text
+    assert post_response.status_code == 403, post_response.text
 
 
 def test_admin_learning_aggregate_endpoint(client_db, db, auth_user, admin_headers):
@@ -495,4 +523,30 @@ def test_admin_learning_aggregate_endpoint(client_db, db, auth_user, admin_heade
         assert set(item.keys()).isdisjoint(disallowed_keys)
 
 
+def test_turn_state_and_detail_do_not_leak_scenario_pack_metadata_snapshot(client_db, db, auth_user):
+    headers = auth_user["headers"]
+    session = _tutorial_session(db, user_id=auth_user["user_id"], slug="errant-missile", version=1, status="complete")
 
+    # 1. Verify GET /api/wargame/{session_id} does not contain _scenario_pack_metadata_snapshot in resolved_state
+    resp = client_db.get(f"/api/wargame/{session.id}", headers=headers)
+    assert resp.status_code == 200, resp.text
+    detail = resp.json()
+    resolved = detail.get("resolved_state")
+    assert resolved is not None
+    scenario_cfg = resolved.get("scenario_config", {})
+    assert "_scenario_pack_metadata_snapshot" not in scenario_cfg
+    for key in scenario_cfg:
+        assert not key.startswith("_")
+
+    # 2. Verify GET /api/wargame/{session_id}/turns does not leak it in turn records
+    resp_turns = client_db.get(f"/api/wargame/{session.id}/turns", headers=headers)
+    assert resp_turns.status_code == 200, resp_turns.text
+    turns_data = resp_turns.json().get("turns", [])
+    assert len(turns_data) >= 1
+    for turn in turns_data:
+        turn_resolved = turn.get("resolved_state")
+        if turn_resolved:
+            turn_cfg = turn_resolved.get("scenario_config", {})
+            assert "_scenario_pack_metadata_snapshot" not in turn_cfg
+            for key in turn_cfg:
+                assert not key.startswith("_")

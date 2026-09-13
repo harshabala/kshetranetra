@@ -86,3 +86,14 @@ def get_owned_game_session(session_id: UUID, user: User, db: Session) -> GameSes
         raise HTTPException(status_code=404, detail="Game session not found")
     check_game_session_ownership(session, user)
     return session
+
+
+def get_owner_only_game_session(session_id: UUID, user: User, db: Session) -> GameSession:
+    """Return a wargame session only to its participant, without an admin bypass."""
+    session = get_owned_game_session(session_id, user, db)
+    if str(session.user_id) != str(user.id):
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized to access this game session",
+        )
+    return session

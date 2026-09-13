@@ -9,7 +9,11 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionLocal, get_db
 from app.dependencies.auth import get_current_user
-from app.dependencies.ownership import get_owned_game_session, get_owned_scenario
+from app.dependencies.ownership import (
+    get_owned_game_session,
+    get_owned_scenario,
+    get_owner_only_game_session,
+)
 from app.models.game_session import GameSession, GameTurn
 from app.models.user import User
 from app.schemas.wargame import (
@@ -50,6 +54,7 @@ from app.services.wargame_presets import (
     load_scenario_context,
 )
 from app.services.wargame_serializers import (
+    resolved_state_to_snapshot,
     scenario_title_from_turn,
     session_to_summary,
     turn_to_record,
@@ -637,8 +642,7 @@ def get_wargame(
     resolved_state = None
     if latest_turn:
         current_scene = Scene.model_validate(latest_turn.scene)
-        if latest_turn.resolved_state:
-            resolved_state = GameStateSnapshot.model_validate(latest_turn.resolved_state)
+        resolved_state = resolved_state_to_snapshot(latest_turn.resolved_state)
 
     return WargameDetailResponse(
         session=GameSessionResponse.model_validate(session),
@@ -671,7 +675,7 @@ def get_session_learning_check(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    session = get_owned_game_session(session_id, current_user, db)
+    session = get_owner_only_game_session(session_id, current_user, db)
     if not session.is_tutorial:
         raise HTTPException(
             status_code=422,
@@ -698,7 +702,7 @@ def submit_session_learning_check(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    session = get_owned_game_session(session_id, current_user, db)
+    session = get_owner_only_game_session(session_id, current_user, db)
     try:
         return submit_learning_check(
             db=db,
@@ -713,4 +717,3 @@ def submit_session_learning_check(
         if "unavailable" in msg.lower():
             raise HTTPException(status_code=404, detail=msg) from exc
         raise HTTPException(status_code=422, detail=msg) from exc
-

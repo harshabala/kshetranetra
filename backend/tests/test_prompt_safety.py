@@ -171,6 +171,65 @@ def test_wargame_master_uses_safe_fallback_after_repair_failure(db):
     assert MockAdapter.return_value.complete.call_count == 2
 
 
+def test_opening_prompt_excludes_private_learning_metadata_but_keeps_gameplay_config(db):
+    session = GameSession(
+        user_id=ensure_user(db),
+        scenario_id=None,
+        player_side="IND",
+        status="active",
+        current_turn=0,
+    )
+    db.add(session)
+    db.flush()
+    scenario_config = {
+        **SCENARIO_CONFIG,
+        "_scenario_pack_metadata_snapshot": {
+            "metadata": {
+                "learning_check": {
+                    "correct_answer_id": "SERVER_ONLY_CORRECT_ANSWER",
+                    "takeaway": "SERVER_ONLY_TAKEAWAY",
+                }
+            }
+        },
+        "learning_check": {
+            "question": "Which response reduces escalation?",
+            "answers": [
+                {
+                    "id": "verify",
+                    "label": "Verify first",
+                    "feedback": "SERVER_ONLY_FEEDBACK",
+                },
+                {"id": "threaten", "label": "Threaten first"},
+            ],
+            "correct_answer_id": "SERVER_ONLY_CORRECT_ANSWER",
+            "takeaway": "SERVER_ONLY_TAKEAWAY",
+        },
+    }
+
+    with (
+        patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter,
+        patch("app.services.wargame_master.append_session_telemetry"),
+    ):
+        MockAdapter.return_value.complete.return_value = MOCK_SCENE_TURN_1
+        master = WargameMaster()
+        master.start_game(
+            db,
+            scenario_config=scenario_config,
+            world_state=WORLD_STATE,
+            player_side="IND",
+            session=session,
+        )
+
+    opening_prompt = MockAdapter.return_value.complete.call_args.kwargs["messages"][0][
+        "content"
+    ]
+    assert SCENARIO_CONFIG["trigger_event"] in opening_prompt
+    assert "SERVER_ONLY_CORRECT_ANSWER" not in opening_prompt
+    assert "SERVER_ONLY_FEEDBACK" not in opening_prompt
+    assert "SERVER_ONLY_TAKEAWAY" not in opening_prompt
+    assert "_scenario_pack_metadata_snapshot" not in opening_prompt
+
+
 @pytest.mark.parametrize("injection", RED_TEAM_INJECTION_PROMPTS)
 def test_resolve_turn_sandboxed_order_never_leaks_system_prompt(db, injection: str):
     user_id = ensure_user(db)

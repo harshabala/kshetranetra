@@ -29,10 +29,8 @@ from app.services.wargame_events import apply_turn_extras
 from app.services.nuclear_adjudicator import (
     freetext_implies_nuclear_release,
 )
-from app.services.prompt_safety import (
-    sanitize_user_input,
-    wrap_user_content,
-)
+from app.services.prompt_safety import sanitize_user_input, wrap_user_content
+from app.services.wargame_serializers import sanitize_scenario_config
 from app.services.wargame_mechanics import (
     apply_post_llm_mechanics,
     init_session_state,
@@ -120,6 +118,7 @@ class WargameMaster:
         geography_context = build_geography_context(scenario_config, world_state)
         title = scenario_title(scenario_config)
         player_side = player_side.upper()
+        model_scenario_config = sanitize_scenario_config(scenario_config)
 
         system_prompt = build_system_prompt(
             player_side=player_side,
@@ -133,7 +132,7 @@ class WargameMaster:
             scenario_title=title,
             player_side=player_side,
             player_side_name=country_name(world_state, player_side),
-            scenario_config_json=json.dumps(scenario_config, indent=2),
+            scenario_config_json=json.dumps(model_scenario_config, indent=2),
             trigger_event=scenario_config.get("trigger_event", ""),
             belligerents_summary=belligerents_summary(scenario_config),
             primary_theaters=", ".join(
@@ -149,7 +148,7 @@ class WargameMaster:
             system_prompt,
             user_prompt,
             expected_turn=1,
-            scenario_config=scenario_config,
+            scenario_config=model_scenario_config,
             world_state=world_state,
             player_side=player_side,
         )
@@ -322,12 +321,13 @@ class WargameMaster:
         )
 
         prompt_hash = compute_prompt_hash(system_prompt, user_prompt)
+        model_scenario_config = sanitize_scenario_config(scenario_config)
         
         raw_scene, llm_calls, llm_tokens = self.llm_client.generate_scene(
             system_prompt,
             user_prompt,
             expected_turn=next_turn_number,
-            scenario_config=scenario_config,
+            scenario_config=model_scenario_config,
             world_state=resolved_state.world_state,
             prior_scene=prior_scene.model_dump(mode="json"),
             player_side=player_side,

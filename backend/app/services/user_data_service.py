@@ -13,11 +13,12 @@ from app.models.batch_run import BatchRun
 from app.models.changelog import ScenarioChangeLog
 from app.models.chat import ChatMessage, UserNote
 from app.models.drawing import MapDrawing
-from app.models.game_session import GameSession, GameTurn
+from app.models.game_session import GameSession, GameTurn, WargameLearningCheck
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
+from app.services.wargame_serializers import sanitize_resolved_state
 
 
 def _iso(dt: datetime | None) -> str | None:
@@ -190,6 +191,14 @@ def build_user_export(db: Session, user: User) -> dict[str, Any]:
             .order_by(GameTurn.turn_number)
             .all()
         )
+    learning_checks: list[WargameLearningCheck] = []
+    if session_ids:
+        learning_checks = (
+            db.query(WargameLearningCheck)
+            .filter(WargameLearningCheck.session_id.in_(session_ids))
+            .order_by(WargameLearningCheck.submitted_at)
+            .all()
+        )
 
     batch_runs = (
         db.query(BatchRun)
@@ -299,10 +308,23 @@ def build_user_export(db: Session, user: User) -> dict[str, Any]:
                 "parent_turn_id": str(turn.parent_turn_id) if turn.parent_turn_id else None,
                 "scene": turn.scene,
                 "player_decision": turn.player_decision,
-                "resolved_state": turn.resolved_state,
+                "resolved_state": sanitize_resolved_state(turn.resolved_state),
                 "created_at": _iso(turn.created_at),
             }
             for turn in turns
+        ],
+        "wargame_learning_checks": [
+            {
+                "id": str(check.id),
+                "session_id": str(check.session_id),
+                "selected_answer_id": check.selected_answer_id,
+                "is_correct": check.is_correct,
+                "reflection": check.reflection,
+                "scenario_pack_slug": check.scenario_pack_slug,
+                "scenario_pack_version": check.scenario_pack_version,
+                "submitted_at": _iso(check.submitted_at),
+            }
+            for check in learning_checks
         ],
         "batch_runs": [
             {

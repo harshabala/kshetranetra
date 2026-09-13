@@ -6,7 +6,7 @@ from uuid import UUID
 from app.models.annotation import MapAnnotation
 from app.models.batch_run import BatchRun
 from app.models.chat import ChatMessage, UserNote
-from app.models.game_session import GameSession, GameTurn
+from app.models.game_session import GameSession, GameTurn, WargameLearningCheck
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
@@ -91,6 +91,16 @@ def _seed_user_data(db, user_id: UUID) -> dict:
             resolved_state={"scenario_title": "GDPR wargame"},
         )
     )
+    db.add(
+        WargameLearningCheck(
+            session_id=session.id,
+            selected_answer_id="verify-and-communicate",
+            is_correct=True,
+            reflection="I would verify before escalating.",
+            scenario_pack_slug="errant-missile",
+            scenario_pack_version=1,
+        )
+    )
 
     db.add(
         BatchRun(
@@ -141,7 +151,85 @@ def test_export_returns_user_data(client_db, db, auth_user):
     assert len(payload["game_sessions"]) == 1
     assert payload["game_sessions"][0]["share_token"] == "wargameshare1"
     assert len(payload["game_turns"]) == 1
+    assert len(payload["wargame_learning_checks"]) == 1
     assert len(payload["batch_runs"]) == 1
+
+
+def test_export_redacts_learning_answer_key_and_includes_learner_submission(
+    client_db, db, auth_user
+):
+    seeded = _seed_user_data(db, auth_user["user_id"])
+    session = db.get(GameSession, seeded["session_id"])
+    turn = (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session.id)
+        .one()
+    )
+    turn.resolved_state = {
+        "scenario_config": {
+            "scenario_pack": {"slug": "errant-missile", "version": 1},
+            "trigger_event": "An accidental cross-border missile launch",
+            "gameplay": {
+                "visible_rule": "Bounded escalation",
+                "_server_rule": "NESTED_SERVER_ONLY_METADATA",
+            },
+            "learning_check": {
+                "correct_answer_id": "TOP_LEVEL_SERVER_ONLY_ANSWER",
+                "answers": [{"feedback": "TOP_LEVEL_SERVER_ONLY_FEEDBACK"}],
+            },
+            "_scenario_pack_metadata_snapshot": {
+                "metadata": {
+                    "learning_check": {
+                        "correct_answer_id": "SERVER_ONLY_ANSWER",
+                        "takeaway": "SERVER_ONLY_TAKEAWAY",
+                    }
+                }
+            },
+        },
+        "world_state": {"phase": "opening"},
+        "player_side": "IND",
+    }
+    db.commit()
+
+    response = client_db.get("/api/auth/export", headers=auth_user["headers"])
+
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    exported_state = payload["game_turns"][0]["resolved_state"]
+    assert exported_state["world_state"] == {"phase": "opening"}
+    assert exported_state["scenario_config"]["trigger_event"] == (
+        "An accidental cross-border missile launch"
+    )
+    assert exported_state["scenario_config"]["gameplay"] == {
+        "visible_rule": "Bounded escalation"
+    }
+    assert "_scenario_pack_metadata_snapshot" not in exported_state["scenario_config"]
+    assert "learning_check" not in exported_state["scenario_config"]
+    assert "SERVER_ONLY_ANSWER" not in response.text
+    assert "SERVER_ONLY_TAKEAWAY" not in response.text
+    assert "TOP_LEVEL_SERVER_ONLY_ANSWER" not in response.text
+    assert "TOP_LEVEL_SERVER_ONLY_FEEDBACK" not in response.text
+    assert "NESTED_SERVER_ONLY_METADATA" not in response.text
+    assert len(payload["wargame_learning_checks"]) == 1
+    exported_check = payload["wargame_learning_checks"][0]
+    assert exported_check["id"]
+    assert exported_check["session_id"] == str(session.id)
+    assert exported_check["selected_answer_id"] == "verify-and-communicate"
+    assert exported_check["is_correct"] is True
+    assert exported_check["reflection"] == "I would verify before escalating."
+    assert exported_check["scenario_pack_slug"] == "errant-missile"
+    assert exported_check["scenario_pack_version"] == 1
+    assert exported_check["submitted_at"]
+    assert set(exported_check) == {
+        "id",
+        "session_id",
+        "selected_answer_id",
+        "is_correct",
+        "reflection",
+        "scenario_pack_slug",
+        "scenario_pack_version",
+        "submitted_at",
+    }
 
 
 def test_delete_account_requires_auth(client):
@@ -210,6 +298,12 @@ def test_delete_account_cascades_user_data(client_db, db, auth_user):
     )
     assert (
         db.query(GameTurn).filter(GameTurn.session_id == session_id).count() == 0
+    )
+    assert (
+        db.query(WargameLearningCheck)
+        .filter(WargameLearningCheck.session_id == session_id)
+        .count()
+        == 0
     )
     assert (
         db.query(BatchRun).filter(BatchRun.user_id == user_id).count() == 0
