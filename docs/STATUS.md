@@ -1,7 +1,14 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-09-08 (Private Beta Learning Loop)
+2026-09-13 (Production release gates)
+
+## Production Release Gates (2026-09-13)
+
+- [x] Deploy workflow accepts only successful `main` push runs from this repository, serializes releases, and skips stale tested SHAs.
+- [x] Post-deploy readiness smoke checks enforce an HTTPS origin and reject unvalidated redirects; a single known prior Fly image is restored automatically on smoke failure.
+- [x] `/api/readyz` fails closed when migration currency cannot be established; frontend CI includes a production build.
+- [ ] External staging smoke/load/restore rehearsal, alert routing, and release-owner sign-off remain required before calling the service production-ready.
 
 ## Private Beta Learning Loop (2026-09-08)
 

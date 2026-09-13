@@ -120,6 +120,34 @@ Playwright path. A failed or cancelled CI run cannot start a deploy.
 3. Push to `main` and wait for CI; the deploy workflow checks out the tested SHA,
    installs the pinned Fly CLI, deploys remotely, and verifies `/api/readyz`.
 
+The deploy workflow serializes production releases and re-checks the GitHub
+`main` head immediately before deploying. If a newer commit has reached `main`,
+the older completed CI run is skipped and the newer run owns the release. This
+prevents delayed `workflow_run` events from deploying an older commit over a
+newer one.
+
+If the post-deploy readiness smoke check fails, the workflow attempts a guarded
+rollback to the single image reported by the existing Fly machines. It then
+smoke-checks the restored image and still fails the workflow so the release
+owner is alerted. If the current app has no single identifiable prior image
+(for example, a first deploy or a mixed rollout), no automatic rollback is
+attempted; use the manual image rollback below after inspecting the release.
+
+### Manual image rollback (break-glass)
+
+Fly retains the image reference for previous releases. List them before
+choosing a known-good image:
+
+```bash
+fly releases --app kshetranetra --image
+fly deploy --app kshetranetra --image registry.fly.io/kshetranetra:<known-good-tag> --yes
+BASE_URL=https://kshetranetra.fly.dev ./scripts/smoke-deploy.sh
+```
+
+Do not roll back application code across a destructive database migration
+without an approved compatibility plan. Database migrations are forward-only
+in the normal release path.
+
 ## 7. Verify deployment
 
 ```bash
@@ -131,7 +159,9 @@ BASE_URL=https://kshetranetra.fly.dev ./scripts/smoke-deploy.sh
 
 The smoke check must return HTTP 200 with `status: "ready"` and both the
 `database` and `migrations` checks set to `ok: true`. The LLM check is
-informational and does not block readiness.
+informational and does not block readiness. The script accepts only an HTTPS
+origin and rejects credentials, paths, queries, fragments, and redirects so a
+release cannot accidentally validate a different host.
 
 ## 8. Local production stack (Docker Compose)
 

@@ -117,6 +117,10 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - name: Build the production frontend
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
       - run: npm test -- --runInBand --forceExit
 
   security:

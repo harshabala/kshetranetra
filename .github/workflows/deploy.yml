@@ -13,27 +13,121 @@ permissions:
 
 jobs:
   deploy:
-    # A failed or cancelled CI run must never reach the deployment job.
+    # A failed/cancelled CI run, a pull-request run, or a run produced by a
+    # fork must never reach the deployment job. workflow_run can receive CI
+    # completion events for more than just pushes to this repository.
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.repository.full_name == github.repository &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    concurrency:
+      # Serialize deploys. The current-head assertion below skips an older
+      # queued run after a newer commit reaches main, so releases cannot move
+      # backwards when workflow_run delivery order is delayed.
+      group: production-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FLY_APP: kshetranetra
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
+      - name: Confirm release is still current main
+        id: current_head
+        env:
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          current_sha="$(gh api \
+            --header 'Accept: application/vnd.github+json' \
+            "repos/${GITHUB_REPOSITORY}/commits/main" \
+            --jq '.sha')"
+          if [[ -z "$current_sha" ]]; then
+            echo "GitHub returned an empty main SHA" >&2
+            exit 1
+          fi
+          if [[ "$current_sha" != "$EXPECTED_SHA" ]]; then
+            echo "Skipping stale release: main is $current_sha, CI tested $EXPECTED_SHA"
+            {
+              echo "## Production deploy skipped"
+              echo "The CI run tested `$EXPECTED_SHA`, but `main` is now `$current_sha`."
+              echo "A newer successful CI run must deploy the current head."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Current main matches the verified SHA: $EXPECTED_SHA"
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
       - name: Install pinned flyctl
+        if: steps.current_head.outputs.deploy == 'true'
         uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be
         with:
           version: 0.4.89
+      - name: Capture current release image for guarded rollback
+        id: previous_release
+        if: steps.current_head.outputs.deploy == 'true'
+        continue-on-error: true
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="$(flyctl status --app "$FLY_APP" --json | jq -er '
+            [.Machines[]?.config.image // empty] | unique | select(length == 1) | .[0]
+          ')"
+          if [[ -z "$image" ]]; then
+            echo "Could not identify one current release image; rollback will be skipped." >&2
+            exit 1
+          fi
+          echo "Previous release image: $image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
       - name: Deploy release
+        if: steps.current_head.outputs.deploy == 'true'
         run: flyctl deploy --remote-only --yes
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - name: Verify deployed readiness
+        id: smoke
+        if: steps.current_head.outputs.deploy == 'true'
+        continue-on-error: true
         env:
           BASE_URL: https://kshetranetra.fly.dev
           CURL_RETRIES: 12
           CURL_RETRY_DELAY: 5
         run: ./scripts/smoke-deploy.sh
+      - name: Roll back to the previous image after failed smoke check
+        id: rollback
+        if: >-
+          steps.current_head.outputs.deploy == 'true' &&
+          steps.smoke.outcome == 'failure' &&
+          steps.previous_release.outputs.image != ''
+        continue-on-error: true
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          PREVIOUS_IMAGE: ${{ steps.previous_release.outputs.image }}
+        run: |
+          set -euo pipefail
+          echo "Smoke check failed; restoring the captured image: $PREVIOUS_IMAGE"
+          # Fly's image deploy is the documented rollback primitive. Re-run the
+          # release command from fly.toml so the restored image is health-gated.
+          flyctl deploy --app "$FLY_APP" --image "$PREVIOUS_IMAGE" --yes
+      - name: Verify rollback readiness
+        if: steps.rollback.outcome == 'success'
+        env:
+          BASE_URL: https://kshetranetra.fly.dev
+          CURL_RETRIES: 12
+          CURL_RETRY_DELAY: 5
+        run: ./scripts/smoke-deploy.sh
+      - name: Fail release after smoke failure
+        if: >-
+          always() &&
+          steps.current_head.outputs.deploy == 'true' &&
+          steps.smoke.outcome == 'failure'
+        run: |
+          echo "Production smoke check failed. Auto-rollback was attempted when a single prior image was available." >&2
+          exit 1

@@ -3,6 +3,8 @@ from unittest.mock import MagicMock, patch
 
 from sqlalchemy.exc import OperationalError
 
+from app.routers.health import _check_migrations
+
 
 # ---------------------------------------------------------------------------
 # Liveness
@@ -109,6 +111,30 @@ def test_readyz_503_when_migrations_behind(client):
     assert response.status_code == 503
     body = response.json()
     assert "migrations" in body["failed"]
+
+
+def test_readyz_503_when_migration_check_errors(client):
+    """An unexpected migration-check error must fail closed, not report ready."""
+    with patch(
+        "app.routers.health._check_migrations",
+        side_effect=RuntimeError("migration metadata unavailable"),
+    ):
+        response = client.get("/api/readyz")
+
+    assert response.status_code == 503
+    body = response.json()
+    assert body["checks"]["migrations"]["ok"] is False
+    assert "migrations" in body["failed"]
+
+
+def test_migration_check_missing_config_fails_closed(monkeypatch):
+    """A production process must not pass readiness without migration metadata."""
+    monkeypatch.delenv("TESTING", raising=False)
+    with patch("app.routers.health.os.path.exists", return_value=False):
+        ok, detail = _check_migrations(MagicMock())
+
+    assert ok is False
+    assert detail == "alembic.ini not found; migration state is unknown"
 
 
 # ---------------------------------------------------------------------------

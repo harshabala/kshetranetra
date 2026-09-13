@@ -8,6 +8,9 @@ KshetraNetra exposes Kubernetes-style health probes on the backend API.
 | `GET /api/readyz` | Readiness (DB + migrations) | **200** when ready, **503** when not |
 
 `readyz` never returns 503 solely because the LLM provider is unreachable — LLM status is informational only.
+If the migration check cannot determine schema currency, readiness fails closed
+with HTTP 503 and includes `"migrations"` in `failed`; inspect the application
+logs for the underlying error before routing traffic again.
 
 ## Response shape (`/api/readyz`)
 

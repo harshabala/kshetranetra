@@ -3,6 +3,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+DEPLOY_WORKFLOW="$ROOT/.github/workflows/deploy.yml"
+CI_WORKFLOW="$ROOT/.github/workflows/ci.yml"
+DOCKERIGNORE="$ROOT/.dockerignore"
 
 if [[ ! -x "$ROOT/scripts/verify-restore-drill.sh" ]]; then
   echo "verify-restore-drill.sh must be executable" >&2
@@ -24,10 +27,57 @@ if BASE_URL=https://example.com/api "$ROOT/scripts/smoke-deploy.sh" >/dev/null 2
   exit 1
 fi
 
+for invalid_url in \
+  "https://example.com?check=ready" \
+  "https://example.com#ready" \
+  "https://smoke@example.com" \
+  "https://example.com:invalid"; do
+  if BASE_URL="$invalid_url" "$ROOT/scripts/smoke-deploy.sh" >/dev/null 2>&1; then
+    echo "smoke-deploy.sh must reject a non-origin URL: $invalid_url" >&2
+    exit 1
+  fi
+done
+
 if ! rg -q "DEPLOY_READINESS_ASSERTION=pass" "$ROOT/scripts/smoke-deploy.sh"; then
   echo "smoke-deploy.sh must expose a machine-readable readiness assertion" >&2
   exit 1
 fi
+
+if rg -q -- "--location" "$ROOT/scripts/smoke-deploy.sh"; then
+  echo "smoke-deploy.sh must not follow unvalidated redirects" >&2
+  exit 1
+fi
+
+if ! rg -Fq -- "--proto '=https'" "$ROOT/scripts/smoke-deploy.sh" || \
+   ! rg -Fq -- "--max-redirs 0" "$ROOT/scripts/smoke-deploy.sh"; then
+  echo "smoke-deploy.sh must enforce HTTPS and reject redirects" >&2
+  exit 1
+fi
+
+for required_pattern in \
+  "github.event.workflow_run.event == 'push'" \
+  "github.event.workflow_run.head_repository.full_name == github.repository" \
+  "cancel-in-progress: false" \
+  "gh api" \
+  "steps.smoke.outcome == 'failure'" \
+  "flyctl deploy --app \"\$FLY_APP\" --image"; do
+  if ! rg -Fq -- "$required_pattern" "$DEPLOY_WORKFLOW"; then
+    echo "deploy workflow is missing release guard: $required_pattern" >&2
+    exit 1
+  fi
+done
+
+if ! rg -q "npm run build" "$CI_WORKFLOW"; then
+  echo "CI must validate the frontend production build" >&2
+  exit 1
+fi
+
+for ignored_pattern in '**/data/*_runtime_config.json' '**/backups/' '**/*.pem' '**/*.key'; do
+  if ! rg -Fq -- "$ignored_pattern" "$DOCKERIGNORE"; then
+    echo "Docker build context must ignore runtime secret/generated path: $ignored_pattern" >&2
+    exit 1
+  fi
+done
 
 if rg -q "alembic upgrade head.*uvicorn|uvicorn.*alembic upgrade head" \
   "$ROOT/Dockerfile.prod" "$ROOT/docker-compose.prod.yml"; then

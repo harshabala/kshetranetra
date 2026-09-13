@@ -13,8 +13,42 @@ if [[ -z "$BASE_URL" ]]; then
   exit 2
 fi
 
-if [[ ! "$BASE_URL" =~ ^https://[^/]+/?$ ]]; then
-  echo "BASE_URL must be an https origin without a path: $BASE_URL" >&2
+if ! BASE_URL="$BASE_URL" python3 - <<'PY'
+from __future__ import annotations
+
+import os
+import sys
+from urllib.parse import urlsplit
+
+raw = os.environ["BASE_URL"]
+parsed = urlsplit(raw)
+
+try:
+    port = parsed.port
+except ValueError:
+    port = None
+    print("BASE_URL has an invalid port", file=sys.stderr)
+    raise SystemExit(1)
+
+valid = (
+    parsed.scheme == "https"
+    and bool(parsed.hostname)
+    and not parsed.username
+    and not parsed.password
+    and parsed.path in {"", "/"}
+    and not parsed.query
+    and not parsed.fragment
+    and (port is None or 1 <= port <= 65535)
+)
+if not valid:
+    print(
+        "BASE_URL must be an https origin without credentials, query, fragment, or path: "
+        f"{raw}",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+PY
+then
   exit 2
 fi
 
@@ -27,7 +61,8 @@ set +e
 HTTP_CODE="$(curl \
   --silent \
   --show-error \
-  --location \
+  --proto '=https' \
+  --max-redirs 0 \
   --connect-timeout 5 \
   --max-time "$CURL_TIMEOUT" \
   --retry "$CURL_RETRIES" \

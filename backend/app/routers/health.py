@@ -48,7 +48,7 @@ def _check_migrations(db: Session) -> tuple[bool, str | None]:
     """Compare DB current revision to Alembic head.
 
     Returns (is_current, detail_message_or_None).
-    Never raises — defensive against SQLite/missing alembic_version table.
+    Never raises — migration-check failures are reported as not ready.
     """
     is_testing = os.getenv("TESTING") == "true"
     try:
@@ -60,10 +60,23 @@ def _check_migrations(db: Session) -> tuple[bool, str | None]:
         ini_path = os.path.join(os.path.dirname(__file__), "..", "..", "alembic.ini")
         ini_path = os.path.normpath(ini_path)
         if not os.path.exists(ini_path):
-            logger.warning("alembic.ini not found at %s — skipping migration check", ini_path)
-            return True, None  # soft pass
+            message = "alembic.ini not found; migration state is unknown"
+            if is_testing:
+                # The SQLite test harness intentionally does not copy the
+                # application migration config into its temporary database.
+                logger.debug("%s at %s", message, ini_path)
+                return True, None
+            logger.error("%s", message)
+            return False, message
 
         cfg = AlembicConfig(ini_path)
+        # `script_location` in the checked-in config is intentionally relative
+        # for the CLI. Resolve it here so the probe behaves the same whether
+        # the process starts from `/app`, `backend/`, or the repository root.
+        cfg.set_main_option(
+            "script_location",
+            os.path.join(os.path.dirname(ini_path), "alembic"),
+        )
         script = ScriptDirectory.from_config(cfg)
         heads = set(script.get_heads())
 
@@ -80,10 +93,11 @@ def _check_migrations(db: Session) -> tuple[bool, str | None]:
             return True, None
         return False, f"DB at {current or 'base'}, head is {heads}"
     except Exception as exc:
-        # Defensive: any failure in the migration check is a soft warning, not a
-        # hard fail, so we don't accidentally 503 healthy instances.
-        logger.warning("Migration check error (treating as soft-pass): %s", exc)
-        return True, None
+        # A migration check that cannot establish schema currency is unsafe to
+        # treat as healthy. Keep the detailed exception in logs while returning
+        # only its type to the probe response.
+        logger.exception("Migration check failed closed: %s", exc)
+        return False, f"migration check error: {type(exc).__name__}"
 
 
 # ---------------------------------------------------------------------------
@@ -135,7 +149,13 @@ def readyz(db: Session = Depends(get_db)) -> JSONResponse:
 
     # --- 2. Migrations (only if DB is up) ---
     if "database" not in failed:
-        ok, detail = _check_migrations(db)
+        try:
+            ok, detail = _check_migrations(db)
+        except Exception as exc:  # pragma: no cover - defensive boundary
+            # Keep readiness fail-closed even if a future helper change leaks
+            # an exception past its own defensive boundary.
+            logger.exception("Migration check raised unexpectedly: %s", exc)
+            ok, detail = False, f"migration check error: {type(exc).__name__}"
         checks["migrations"] = {"ok": ok, "detail": detail}
         if not ok:
             failed.append("migrations")

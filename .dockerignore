@@ -34,6 +34,25 @@
 .env.*
 !.env.example
 
+# Runtime state, generated media, and local credentials. These paths are
+# intentionally ignored even when they are untracked: Docker sends the full
+# build context before the Dockerfile's COPY rules are evaluated.
+**/data/generated/
+**/data/telemetry/
+**/data/*_runtime_config.json
+**/backups/
+**/artifacts/
+**/uploads/
+**/storage/
+**/secrets/
+**/ssl/
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*credentials*.json
+**/*secret*.json
+
 # System & OS Files
 **/.DS_Store
 Thumbs.db
