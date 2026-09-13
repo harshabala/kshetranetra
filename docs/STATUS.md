@@ -336,13 +336,20 @@ KshetraNetra v4.0 (wargame product): Consolidated baseline on `main`. Authentica
   - All pages use Dark HUD aesthetic (bg `#0a0a0a`, green `#00ff41`, amber `#ffbf00`, red `#ff0040`, cyan `#00e5ff`, monospace)
   - All components are `'use client'` TypeScript with interactive expandable cards, SVG visualizations, and filtering
 
-## Phase 12 Complete (2026-06-08)
-- [x] 337 backend pytest + 131 frontend Jest green
+## Phase 12 Baseline and current operational status
+
+The historical Phase 12 implementation remains in place. Its old test counts
+are retained as history; current release evidence must come from the CI run and
+the production-readiness plan, not from these June counts.
+
 - [x] Wargame cost telemetry — `/admin/wargame-telemetry`
 - [x] Async image/video jobs (turn loop never blocks on media generation)
-- [x] Errant Missile E2E smoke script — `docs/SMOKE_ERRANT_MISSILE.md` + `scripts/smoke-errant-missile.sh`
-- [ ] Full manual smoke pass on running stack (optional — requires Docker + LLM key or Composer)
-- [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`) — script ready, needs Docker + `.env`
+- [x] Errant Missile smoke documentation — `docs/SMOKE_ERRANT_MISSILE.md` +
+  `scripts/smoke-errant-missile.sh`
+- [ ] Full manual smoke pass on a running production-like stack (requires
+  Docker, credentials, and a selected provider)
+- [ ] End-to-end Docker Compose runtime smoke (`scripts/docker-smoke.sh`) — the
+  entrypoint exists, but no fresh runtime result is recorded here
 - [ ] User research (5 sessions) — `docs/USER_RESEARCH.md`
 
 ## API Issues Review (2026-06-08)
@@ -388,23 +395,41 @@ KshetraNetra v4.0 (wargame product): Consolidated baseline on `main`. Authentica
 - [x] Nginx TLS, Redis rate limits, Fly.io deploy workflow
 - [x] Design tokens rollout, help matrix (41 rows), War Room history, mobile nav
 
-## Known Issues
-- Docker/Compose runtime smoke test requires Docker Desktop (unavailable in current env) — config is validated statically
-- Globe-to-map handoff is improved, but it is still a zoom-plus-transition flow rather than a single renderer/camera pipeline
-- Tactical overlays now exist in dedicated backend tables, but some frontend event-derived overlay heuristics still coexist with the persisted layer rendering path
-- `npm run build` emits a non-fatal Google Fonts optimization warning when network access is restricted
-- ~~Scenario deletion bulk-admin UI~~ **Done 2026-06-06:** `/admin/scenarios` with `BulkScenarioManager`
-- ~~Background enrichment scheduler off by default~~ **Enabled in docker-compose 2026-06-06:** set `ENABLE_EXTERNAL_ENRICHMENT=true` (now default in compose)
-- ~~2026-04-15: localStorage tokens have XSS risk~~ **Mitigated 2026-06-06:** JWT stored in HttpOnly `kshetra_token` cookie; localStorage token retained only for WebSocket query-param auth
-- ~~2026-04-05 review: Alembic revisions had multiple heads~~ **Reconciled 2026-06-06:** single head `20260606_0002`; linear chain
-- Backend pytest uses **SQLite in-memory** by default (`TESTING=true`) — **337 tests in ~14s**. Frontend Jest: **131 tests**.
+## Known Issues and open release gates (2026-09-13)
 
-## Next Up
-- Run full Errant Missile manual smoke (`docs/SMOKE_ERRANT_MISSILE.md`) on Docker stack (optional validation)
-- Wire real Imagen/Veo/Sora providers when API keys available
-- User research sessions (5)
-- Real-time multiplayer (multiple users in same scenario)
-- SIPRI/IISS military data import adapters
+- No live staging deployment, manual golden-path run, load result, backup/restore
+  result, external alert route, or release-owner sign-off is recorded in this
+  worktree.
+- Production readiness intentionally does not require an LLM provider to answer
+  `/api/readyz`; provider outage must be exercised separately through the
+  wargame fallback/recovery path.
+- The frontend CSP still permits `style-src 'unsafe-inline'` for current Next.js
+  behavior; a hosted header scan and later nonce/hash hardening remain open.
+- Exact provider/model/seed reproducibility for replay is not yet a verified
+  production contract; label regenerated content honestly if needed.
+- Globe-to-map handoff is a zoom-plus-transition flow rather than a single
+  renderer/camera pipeline, and some event-derived overlay heuristics coexist
+  with persisted layer rendering.
+- Product analytics, broad preset balance/difficulty, multiplayer, public-scale
+  abuse controls, and additional provider integrations remain deferred product
+  work for this private beta.
+- The final external-source licensing/attribution review and age/content policy
+  sign-off remain owner/legal decisions; see `docs/DATA_SOURCES.md`.
+
+Resolved in the current branch include owner-only learning responses, safe
+model/export serialization, authenticated production configuration, migration
+fail-closed readiness, deployment gating/rollback, and private-beta learning
+recovery states. See `docs/LAUNCH_READINESS.md` for the gate-by-gate matrix.
+
+## Next Up (release order)
+
+1. Run the deterministic three-decision golden journey against a production-like
+   stack and archive the result.
+2. Complete staging smoke, backup/restore, and staging-only load-test evidence.
+3. Configure and exercise monitoring/alerting; fill on-call and release-owner
+   contacts; review the legal/data/provider gates.
+4. Decide which deferred public-scale features belong in a later product
+   release, rather than mixing them into the private-beta completion claim.
 
 ## Handoff Notes
 - Backend venv at `backend/.venv` (Python 3.12), run tests with `.venv/bin/python -m pytest tests/ -v`

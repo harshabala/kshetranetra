@@ -18,7 +18,7 @@ const SECTIONS = [
       'Gameplay data: we store wargame sessions and turns linked to your account, including scenario selections, player decisions, generated scene content, resolved game state, session titles, outcomes, scores, and optional share tokens for sessions you choose to share.',
       'Scenario and simulation prompts: text you provide to create or customize scenarios, plus prompts and context sent to our game engine and AI systems to generate turns, briefings, images, and video clips.',
       'Technical and security data: we process your IP address for rate limiting on authentication and API endpoints. Our servers also record request metadata (HTTP method, path, response status, timing, and a request identifier) in access logs. When configured by the operator, error reports may be sent to Sentry and can include stack traces and request context.',
-      'Provider configuration: if you or your platform administrator configure LLM, image, or video API keys in settings, those credentials are stored according to the deployment configuration (environment variables and, when enabled, encrypted local runtime config files on the server).',
+      'Provider configuration: if you or your platform administrator configure LLM, image, or video API keys in settings, those credentials are stored according to the deployment configuration. Hosted deployments are intended to use environment variables or a secret manager; local runtime-file persistence is disabled by default in production and is an explicit operator choice for development or a controlled single-tenant deployment.',
     ],
   },
   {
@@ -63,7 +63,7 @@ const SECTIONS = [
     body: [
       'You may stop using the platform at any time. You can sign out to clear the authentication cookie from your browser.',
       'Depending on your location, you may have rights to access, correct, export, or delete personal data we hold about you.',
-      'Self-service data export and account deletion are planned features. Until those are available in your account settings, contact us at support@kshetranetra.com to submit a privacy request.',
+      'Authenticated self-service endpoints are available for data export (GET /api/auth/export) and account deletion (DELETE /api/auth/account). Account deletion requires your password and confirmation and removes the account and associated personal records. If your deployment does not expose a settings control for these requests, contact us at support@kshetranetra.com.',
       'If you believe we have processed your information incorrectly, contact us and we will review your request within a reasonable timeframe.',
     ],
   },

@@ -2,6 +2,11 @@
 
 KshetraNetra exposes Kubernetes-style health probes on the backend API.
 
+> **Implementation versus sign-off:** The probes and application metrics route
+> are implemented and tested in the repository. An external uptime check,
+> alert destination, escalation policy, and a successful alert exercise still
+> have to be configured for the actual staging/production host.
+
 | Endpoint | Purpose | Expected |
 |----------|---------|----------|
 | `GET /api/livez` | Process liveness | Always **200** when uvicorn is up |
@@ -53,6 +58,20 @@ probe_success{job="kshetranetra-readyz"} == 0
 ```
 
 Use [blackbox_exporter](https://github.com/prometheus/blackbox_exporter) to probe `/api/readyz` externally.
+
+## Required production alert coverage
+
+Before promotion, record the monitor URL, alert destination, on-call owner,
+and test timestamp for each of these signals:
+
+- readiness/liveness failure or repeated timeout;
+- elevated HTTP 5xx and resolve latency;
+- Redis/queue backlog and provider failure rate;
+- estimated LLM/image/video spend crossing the approved threshold.
+
+The `/metrics` endpoint is disabled unless `METRICS_ENABLED=true`. In
+production it requires `Authorization: Bearer <METRICS_SCRAPE_TOKEN>`; never
+make the scrape token part of a browser request or a public dashboard URL.
 
 ## Runbook cross-links
 

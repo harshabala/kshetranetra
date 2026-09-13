@@ -2,6 +2,12 @@
 
 This guide covers deploying the KshetraNetra backend to [Fly.io](https://fly.io). The frontend can be deployed separately (e.g. Vercel) or served via the production Docker Compose stack with Nginx.
 
+> **Release status (2026-09-13):** The repository contains a health-gated,
+> migration-first deployment path and guarded verification scripts. This guide
+> does not certify a live deployment. Before promotion, attach the staged smoke,
+> restore, load, monitoring, provider, and owner-sign-off records described in
+> [`LAUNCH_READINESS.md`](./LAUNCH_READINESS.md).
+
 ## Prerequisites
 
 - [flyctl](https://fly.io/docs/hands-on/install-flyctl/) installed
@@ -228,6 +234,11 @@ LOAD_TEST_ENV=staging \
 Record `RESTORE_DRILL_ASSERTION=pass`, the `k6-summary.json` thresholds, and
 `DEPLOY_READINESS_ASSERTION=pass` in the release sign-off. The staging load
 test must remain opt-in and must never target production.
+
+The repository checks that these launchers are safe and well-formed; it does
+not create a backup, contact an uptime provider, page an operator, or prove a
+restore by itself. Keep the generated backup/load artifacts outside the Git
+history and attach them to the release ticket or private operations store.
 
 ## 10. Redis rate limiting
 

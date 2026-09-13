@@ -1,196 +1,397 @@
 # KshetraNetra — Launch Readiness ("100% Ready") Task List
 
-> The wargame is **built and the product fix-list is done.** This document is everything between "it works" and "it's a real, launchable, operable product." Grounded in an audit of the repo at `07efc98`.
->
-> Tags: `[FE]` frontend · `[BE]` backend · `[DATA]` data · `[INFRA]` infra/ops · `[LEGAL]` legal/compliance · `[AI]` AI-safety/quality · `[DOC]` docs. Each task has a **fix** and **done-when**. Priority: **B = launch blocker · H = high · M = medium · L = nice-to-have.**
+> **Audit snapshot:** 2026-09-13, branch `codex/private-beta-learning-loop`.
+> This is a release-gate matrix, not a claim that a live deployment has passed.
+> `[x]` means the repository has an implementation and automated evidence;
+> `[~]` means implementation exists but staging/provider/owner evidence is still
+> required; `[ ]` means work remains. Do not mark an item `[x]` from a code-only
+> inspection when its done-when requires a real service, credential, or operator.
 
-## What already exists (do NOT rebuild)
-✅ CI (`.github/workflows/ci.yml`) + deploy (`deploy.yml`) · prod Docker (`Dockerfile.prod`, `docker-compose.prod.yml`, `fly.toml`) · nginx + TLS (`nginx/nginx.conf`) · rate-limit / security-headers / request-context middleware · backend Sentry · `/api/health` (DB check) · 52 backend + 33 frontend test files + Playwright · 17 Alembic migrations · `.env.example` (root + backend) · provider-agnostic LLM (incl. free OpenRouter/Composer) · wargame engine, prompts tree, image/video subsystems.
+**Scope of this release:** private beta for casual strategy learners, using the
+curated `errant-missile@1` three-decision lesson. Free-text/custom scenarios,
+real-time multiplayer, broad content expansion, and public-scale economics are
+future product work, not prerequisites for this private-beta gate.
 
-## Confirmed gaps (the focus of this list)
-❌ No legal pages (terms/privacy/disclaimer) · ❌ no user-facing content disclaimer for a real-country nuclear-war game · ❌ no frontend error tracking · ❌ no external product analytics · ❌ no SEO (robots/sitemap/OG) · ❌ no documented backup/restore · ❌ image/video providers likely blocked by safety filters for nuclear/war content · ❌ no account lifecycle (email verify, password reset, account deletion) · ❌ no per-user cost caps / abuse controls.
+## Current readiness call
+
+The core private-beta loop is feature-complete and the highest-risk code paths
+now have explicit privacy, quota, migration, and deployment protections. The
+release is **not yet 100% production-ready** because no live staging smoke,
+backup/restore rehearsal, load result, external alert route, provider-policy
+check, or release-owner sign-off has been recorded in this worktree.
+
+### Verified in the repository
+
+- [x] Curated scenario pack, three guided decisions, nuclear gate, AAR, replay,
+  server-scored learning check, and aggregate-only admin reporting are implemented.
+- [x] Learning-check responses are owner-only; authored answer metadata is
+  removed from model-facing payloads and safe data exports.
+- [x] Production configuration fails closed for JWT, authenticated Redis,
+  HTTPS CORS origins, and enabled metrics credentials; API keys are env-only by
+  default in production.
+- [x] CI runs backend/frontend/security gates before the release assertions and
+  deterministic browser path; deploy is health-gated with a guarded rollback.
+- [x] `/api/livez` and `/api/readyz` are separate; readiness fails closed when
+  database migration currency cannot be established.
+- [x] Backup, restore-drill, and staging-load-test entrypoints are guarded and
+  documented, but their real environment runs are still open.
+
+### Evidence still required before calling the release production-ready
+
+- [ ] Run the deterministic three-decision journey against the local production
+  stack and archive the result.
+- [ ] Run a staging deployment smoke test, including login, one curated game,
+  AAR, learning check, share/replay, and authenticated metrics.
+- [ ] Run the scratch-database restore drill and retain
+  `RESTORE_DRILL_ASSERTION=pass`; verify scheduled backups and retention.
+- [ ] Run the staging-only load test and record p95 resolve latency, failure
+  rate, queue peak, and provider-cost budget.
+- [ ] Configure an external uptime monitor, error/latency/cost alerts, and a
+  named on-call/release owner; exercise at least one alert.
+- [ ] Confirm production provider credentials, image-policy fallback behavior,
+  data-source licensing/attribution, legal copy, secret rotation, and rollback
+  procedure with the owner.
+
+## Implementation status by area
+
+The detailed checklist below preserves the original roadmap, but the status
+labels are now interpreted through the evidence rules above. Historical “no
+such feature exists” notes have been corrected where the repository now has an
+implementation; unresolved external work remains explicitly open.
 
 ---
 
 ## 1. LEGAL & COMPLIANCE  ⚠️ LAUNCH BLOCKERS
 
-- [ ] **1.1 `[LEGAL][FE]` (B)** Terms of Service page (`/legal/terms`). Cover acceptable use, AI-generated-content disclaimer, no-warranty, liability limits, account termination.
-  - Done-when: linked in footer + signup; user must accept at registration (checkbox + timestamp stored).
-- [ ] **1.2 `[LEGAL][FE]` (B)** Privacy Policy page (`/legal/privacy`). What's collected (email, gameplay, IP, LLM prompts), why, retention, third parties (LLM/image providers), cookies.
-  - Done-when: published, linked, and accurate to actual data flows.
-- [ ] **1.3 `[LEGAL][FE]` (B)** **Content disclaimer / framing.** This simulates **real nations in nuclear war** — add a persistent "Fictional simulation for entertainment. Not a forecast, not military advice, not affiliated with any government" notice on first run + AAR + share pages.
-  - Done-when: disclaimer shown before first game and on every shared/public artifact.
-- [ ] **1.4 `[LEGAL][BE]` (B)** GDPR/CCPA basics: account **data export** + **account deletion** endpoints (right to erasure). Cascade-delete or anonymize games, sessions, shares.
-  - Done-when: a user can download their data and delete their account; deletion is verifiable.
-- [ ] **1.5 `[LEGAL][DATA]` (B)** **Data-source licensing audit.** Seed data references World Bank, ACLED, SIPRI, IISS, etc. Confirm each source's license permits redistribution; add `DATA_SOURCES.md` with attributions. ACLED/IISS especially have usage restrictions.
-  - Done-when: every external dataset has a documented license + attribution; non-compliant sources removed or replaced.
-- [ ] **1.6 `[LEGAL][FE]` (H)** Cookie/consent banner if analytics or non-essential cookies are added (see §4.2).
-- [ ] **1.7 `[LEGAL][FE]` (H)** Age-appropriateness statement (violent/political themes) + minimum-age in ToS.
-- [ ] **1.8 `[LEGAL][DOC]` (M)** Open-source license for the repo (`LICENSE`) + third-party license inventory (`pip-licenses`, `license-checker`).
+- [x] **1.1 `[LEGAL][FE]` (B)** Terms of Service page (`/legal/terms`) covers
+  acceptable use, AI-generated-content disclaimers, warranty limits, and
+  termination. It is linked from registration and acceptance is required; the
+  backend stores `tos_accepted_at`. Owner/legal review is still required.
+- [x] **1.2 `[LEGAL][FE]` (B)** Privacy Policy page (`/legal/privacy`) documents
+  account/gameplay/technical data, retention, providers, cookies, Sentry, and
+  the implemented export/deletion endpoints. Confirm final wording with the
+  service owner and counsel before public launch.
+- [x] **1.3 `[LEGAL][FE]` (B)** Content framing is implemented with a persistent
+  fictional-simulation disclaimer on first run, AAR, and shared briefing
+  surfaces. Verify the rendered copy on the deployed build.
+- [x] **1.4 `[LEGAL][BE]` (B)** Authenticated `GET /api/auth/export` and
+  `DELETE /api/auth/account` exist with password/confirmation checks, cascade
+  cleanup, audit records, and regression tests. A settings-page control and a
+  production deletion verification are still release evidence items.
+- [~] **1.5 `[LEGAL][DATA]` (B)** `DATA_SOURCES.md` inventories bundled and
+  runtime sources, licenses, attribution, and restricted ACLED/SIPRI/IISS
+  paths. Operator/legal confirmation and production attribution placement are
+  still required; no raw restricted exports may be enabled or shipped.
+- [x] **1.6 `[LEGAL][FE]` (H)** No product analytics or non-essential tracking
+  cookies are enabled in the private beta, so a consent banner is not required
+  for the current scope. Re-open this gate before adding analytics.
+- [x] **1.7 `[LEGAL][FE]` (H)** The Terms require users to be at least 18 and
+  describe the violent/political simulation context. Confirm the chosen age
+  policy with the owner/legal reviewer.
+- [ ] **1.8 `[LEGAL][DOC]` (M)** Add an open-source license and complete a
+  third-party dependency license inventory (`pip-licenses`, `license-checker`).
 
 ---
 
 ## 2. SECURITY HARDENING
 
-- [ ] **2.1 `[BE]` (B)** **Secrets off disk for hosted deploys.** `backend/data/llm_runtime_config.json` stores API keys plaintext. Add an env-only / secret-manager mode; disable on-disk persistence when `PERSIST_KEYS_TO_DISK=false`.
-  - Done-when: hosted mode never writes plaintext keys; documented in `LLM_SETUP.md`.
-- [ ] **2.2 `[BE]` (B)** **SSRF guard on the `base_url` field.** Users can set an arbitrary LLM/image base URL → server-side requests to internal hosts. Block private/loopback/link-local ranges + metadata IPs (169.254.169.254); allowlist schemes/hosts.
-  - Done-when: requests to internal/metadata addresses are refused; tested.
-- [ ] **2.3 `[AI][BE]` (B)** **Prompt-injection defense on free-text orders.** Player free-text + scenario text feed the game master. Sanitize/sandbox so a user can't exfiltrate the system prompt, break JSON output, or jailbreak content rules. Validate every LLM output against the Scene schema and reject/repair.
-  - Done-when: a red-team suite of injection prompts can't extract the system prompt or produce out-of-policy content.
-- [ ] **2.4 `[BE]` (H)** Account-lifecycle security: email verification, password reset (signed, expiring tokens), login throttling / lockout after N failures, breach-password check (HIBP optional).
-  - Done-when: all four exist with tests.
-- [ ] **2.5 `[INFRA]` (H)** Dependency & image scanning in CI: enable **Dependabot**/Renovate + `pip-audit` + `npm audit`/Snyk + Trivy on Docker images; fail CI on high/critical.
-  - Done-when: CI gates on known CVEs.
-- [ ] **2.6 `[BE]` (H)** CSP & security-header audit: tighten `SecurityHeadersMiddleware` (CSP, HSTS, Referrer-Policy, Permissions-Policy); verify no `unsafe-inline` beyond what Next requires.
-  - Done-when: securityheaders.com-style scan ≥ A.
-- [ ] **2.7 `[BE]` (H)** Rate-limit tuning per surface: wargame `start`/`decide`, image/video gen, auth — separate, sane limits; return `Retry-After`.
-  - Done-when: abusive request loops are throttled; limits documented.
-- [ ] **2.8 `[BE]` (M)** CSRF posture review for cookie-auth endpoints (SameSite, double-submit where needed); confirm WS token handling.
-- [ ] **2.9 `[INFRA]` (M)** Secret rotation runbook + rotate any keys exposed during development (the earlier `AQ.…` Gemini key must be rotated/revoked).
-- [ ] **2.10 `[BE]` (M)** Audit log for sensitive actions (login, key change, account deletion, admin ops).
+- [x] **2.1 `[BE]` (B)** Hosted configuration defaults to env/secret-manager
+  mode and disables key persistence in production. `.dockerignore` excludes
+  runtime config, generated data, backups, and credential files; `LLM_SETUP.md`
+  documents the operator choice. Verify the actual deployment secrets before
+  rollout.
+- [x] **2.2 `[BE]` (B)** LLM/media outbound URLs are validated against private,
+  loopback, link-local, and cloud-metadata addresses, with regression coverage.
+  Re-run the provider-specific checks when adding a new adapter.
+- [x] **2.3 `[AI][BE]` (B)** User input is sanitized at prompt boundaries and
+  structured output is schema-validated with safe fallback/repair paths;
+  prompt-injection red-team tests cover the current wargame path. Keep this
+  gate open for any future custom/free-text scenario surface.
+- [x] **2.4 `[BE]` (H)** Email verification, signed expiring password-reset and
+  change-email tokens, failed-login lockout, and audit coverage are implemented
+  and tested. Transactional-email deliverability remains a staging/provider
+  gate.
+- [~] **2.5 `[INFRA]` (H)** CI runs `pip-audit`, `npm audit`, and a Trivy image
+  scan that fail on high/critical findings. Dependency-update automation and
+  fresh scan artifacts still need owner review and should remain part of every
+  release record.
+- [~] **2.6 `[BE]` (H)** CSP, HSTS, referrer, frame, content-type, and
+  permissions headers are implemented and tested. The CSP still permits
+  `style-src 'unsafe-inline'` for current Next.js behavior; obtain a hosted
+  header scan and tighten this exception when nonce/hash support is available.
+- [~] **2.7 `[BE]` (H)** Auth/API and per-user LLM/image/video counters return
+  429/`Retry-After` and the private-beta caps are documented. Tune limits from
+  staging traffic and verify distributed Redis behavior before public scale.
+- [x] **2.8 `[BE]` (M)** Cookie-auth endpoints use the current SameSite/secure
+  posture and WebSocket endpoints validate their token/ownership boundary;
+  retain the security regression tests when auth changes.
+- [~] **2.9 `[INFRA]` (M)** Secret rotation procedures are documented in
+  `SECRET_ROTATION.md`, but rotation of real deployment credentials and any
+  previously exposed development key must be verified by the owner.
+- [x] **2.10 `[BE]` (M)** Sensitive auth, key, admin, and account-deletion
+  actions write safe audit records without passwords, raw keys, or tokens;
+  tests cover the no-secret logging boundary.
 
 ---
 
 ## 3. AI SAFETY, QUALITY & COST  (product-specific, high-risk)
 
-- [ ] **3.1 `[AI][BE]` (B)** **Image-gen content-policy reality check.** OpenAI Images / Imagen will **refuse** nuclear-strike, real-war, real-country-conflict imagery. Decide: (a) use providers/styles that allow stylized/diagrammatic art, (b) pre-sanitize image prompts to abstract/schematic framing, (c) fall back to designed placeholder art. Don't ship a feature that 80% errors.
-  - Done-when: image slots reliably return art (or a graceful "art unavailable" state) for the canonical scenarios, with no policy-violation crashes.
-- [ ] **3.2 `[AI][BE]` (B)** **Per-user cost caps + abuse controls.** Each turn = LLM call; images/video are expensive. Cap LLM/image/video spend per user/day; queue + backpressure; block runaway loops.
-  - Done-when: a single user cannot exceed a configured daily cost ceiling.
-- [ ] **3.3 `[AI][BE]` (H)** **Game-master eval suite.** Golden-set of scenarios + assertions: valid Scene JSON, plausible escalation, choices coherent, no contradictions, nuclear gate respected. Run in CI against a cheap model.
-  - Done-when: regressions in prompt/model changes are caught automatically.
-- [ ] **3.4 `[AI][BE]` (H)** **Output validation + repair** everywhere the LLM emits structured data (Scene, parse, AAR). Schema-validate; on failure, one repair retry, then a safe fallback turn (never a crash).
-  - Done-when: malformed LLM output never breaks a game.
-- [ ] **3.5 `[AI][BE]` (H)** Provider failover: primary→secondary key, then alternate provider, with user-visible degradation. Reuse existing key-failover; extend to provider-level.
-  - Done-when: a provider outage degrades gracefully mid-game.
-- [ ] **3.6 `[AI][DATA]` (M)** Content-sensitivity review of prompts/narration for real-country bias, slurs, or inflammatory framing; keep tone "strategy game," not propaganda.
-- [ ] **3.7 `[AI][BE]` (M)** Deterministic replay: store the exact model + seed/inputs per turn so replays/branches reproduce (or clearly mark as re-generated).
-- [ ] **3.8 `[AI][BE]` (M)** Token-budget guards: trim world-state/context to a hard token ceiling to avoid 400s on big scenarios.
+- [~] **3.1 `[AI][BE]` (B)** Image prompts are reframed to fictional schematic/diagrammatic
+  language and policy failures have a graceful fallback, with unit coverage.
+  Run the canonical pack against each production provider and retain refusal and
+  fallback evidence before enabling optional media generation.
+- [~] **3.2 `[AI][BE]` (B)** Per-user LLM/image/video counters and session image
+  caps bound estimated spend; the production gate also requires fresh
+  concurrency/failure-injection evidence and an approved unit-cost ceiling.
+  See [`UNIT_COST_MODEL.md`](./UNIT_COST_MODEL.md).
+- [~] **3.3 `[AI][BE]` (H)** A game-master eval suite exists and can run against
+  a cheap model by explicit workflow dispatch. Make it a required scheduled or
+  release check and archive its results before relying on model changes.
+- [x] **3.4 `[AI][BE]` (H)** Structured game-master output is schema-validated,
+  repaired where supported, and replaced by a safe fallback when malformed;
+  failure-injection tests cover the current path.
+- [~] **3.5 `[AI][BE]` (H)** Provider/key fallback and user-visible degradation
+  paths exist, but a live provider-outage exercise is still required for the
+  selected production provider and its configured fallback.
+- [ ] **3.6 `[AI][DATA]` (M)** Complete an editorial/content-sensitivity review
+  of authored prompts and narration for neutral framing, real-country bias,
+  slurs, and inflammatory language; record the review owner and date.
+- [~] **3.7 `[AI][BE]` (M)** Replays and branches persist resolved turn state and
+  prompt metadata, but exact provider/model/seed reproducibility must be
+  confirmed for the deployed adapter or clearly labelled as regenerated.
+- [x] **3.8 `[AI][BE]` (M)** Wargame context and prompt builders apply bounded
+  character/token budgets; add a regression when expanding scenario-pack data.
 
 ---
 
 ## 4. OBSERVABILITY & OPERATIONS
 
-- [ ] **4.1 `[FE]` (B)** **Frontend error tracking** (Sentry browser SDK) — currently backend-only. Capture JS errors, unhandled rejections, source maps.
-  - Done-when: a thrown FE error appears in Sentry with stack + release.
-- [ ] **4.2 `[FE]` (H)** Product analytics (PostHog/Plausible) for the funnel: landing → start → turn 1 → turn 5 → AAR; respect consent (§1.6).
-  - Done-when: funnel conversion is measurable.
-- [ ] **4.3 `[INFRA]` (H)** Uptime + alerting: external uptime monitor on `/api/health`; alert on downtime, error-rate spike, p95 latency, cost spike.
-  - Done-when: an outage pages someone within minutes.
-- [ ] **4.4 `[BE]` (H)** Split health into **liveness** vs **readiness** (DB, LLM provider reachable, migrations applied); wire to nginx/fly health checks.
-  - Done-when: a not-ready instance is pulled from rotation.
-- [ ] **4.5 `[INFRA]` (M)** Metrics (Prometheus/OpenTelemetry): request rate/latency/errors, turns/min, LLM+image+video cost, queue depth; a dashboard.
-- [ ] **4.6 `[BE]` (M)** Correlation/request IDs propagated through logs + LLM calls (extend `request_context` middleware) for tracing a single game.
-- [ ] **4.7 `[INFRA]` (M)** Log aggregation + retention policy (PII-scrubbed; don't log full prompts/keys).
-- [ ] **4.8 `[INFRA]` (M)** Public/internal **status page**.
+- [~] **4.1 `[FE]` (B)** The Next.js Sentry integration captures browser
+  request/runtime errors and is release-aware in code. Prove a test event with
+  stack and release in the production Sentry project before launch.
+- [ ] **4.2 `[FE]` (H)** Product analytics is intentionally disabled for this
+  private beta. Define a consented funnel only if the owner later decides it is
+  needed; do not add tracking as a hidden launch dependency.
+- [ ] **4.3 `[INFRA]` (H)** Configure an external monitor for `/api/readyz` and
+  alert routes for downtime, elevated 5xx, latency, queue depth, and spend. The
+  repository documents the probe, but no live monitor or paging exercise is
+  recorded yet.
+- [x] **4.4 `[BE]` (H)** `/api/livez` is process liveness and `/api/readyz`
+  checks database connectivity and migration currency; Fly/Compose checks use
+  readiness. LLM reachability is surfaced as informational and does not make a
+  healthy database instance look unavailable.
+- [~] **4.5 `[INFRA]` (M)** A token-protected Prometheus endpoint and wargame
+  cost telemetry exist. Configure a production scraper/dashboard and validate
+  queue/provider-cost signals before scaling.
+- [~] **4.6 `[BE]` (M)** Request-context middleware and structured logs provide
+  request identifiers; verify propagation through the selected provider and
+  log-drain implementation in staging.
+- [~] **4.7 `[INFRA]` (M)** Application logging avoids raw prompts, keys, and
+  passwords in covered paths, but hosted log aggregation, access controls, and
+  retention settings remain deployment work.
+- [ ] **4.8 `[INFRA]` (M)** Choose and publish an internal or public status page
+  with an owner, incident history, and maintenance communication process.
 
 ---
 
 ## 5. RELIABILITY & DATA
 
-- [ ] **5.1 `[INFRA]` (B)** **Automated DB backups + tested restore.** Scheduled `pg_dump`/managed snapshots; document and **actually run** a restore drill.
-  - Done-when: a restore from backup is verified in a scratch env.
-- [ ] **5.2 `[BE]` (H)** Migration safety: forward-only, reversible where possible; CI checks migrations apply cleanly on a fresh DB and that models match head (`alembic check`).
-  - Done-when: CI fails on model/migration drift.
-- [ ] **5.3 `[BE]` (H)** Graceful degradation: if LLM/image/video down, the game shows a clear state and can resume — never a hard 500 that loses progress.
-  - Done-when: provider outages don't lose a game session.
-- [ ] **5.4 `[BE]` (M)** DB connection pooling sized for prod; statement timeouts; index audit on hot paths (`game_sessions`, `game_turns`, `simulation_events`, ownership filters).
-- [ ] **5.5 `[BE]` (M)** Idempotency on `decide` (avoid double-resolve on retry/double-click) + optimistic-concurrency on turn writes.
-- [ ] **5.6 `[BE]` (M)** Data-retention job: prune abandoned anonymous/guest sessions; configurable TTL.
-- [ ] **5.7 `[INFRA]` (M)** Generated media storage: move images/video off local disk to object storage (S3/R2) + CDN; lifecycle/expiry rules.
+- [~] **5.1 `[INFRA]` (B)** Backup, restore, and verification scripts plus a
+  scratch-database runbook exist. A scheduled production backup, completed
+  restore drill, retention proof, and recorded
+  `RESTORE_DRILL_ASSERTION=pass` are still required.
+- [x] **5.2 `[BE]` (H)** CI checks one Alembic head, applies/downgrades/reapplies
+  migrations, and runs `alembic check` against the CI database. Keep a fresh
+  disposable-Postgres result in each release record.
+- [~] **5.3 `[BE]` (H)** Provider errors have explicit fallback/retry/degradation
+  handling and the wargame action path is being hardened so telemetry or quota
+  failures cannot lose a committed turn. Exercise LLM/image/video outages on
+  staging and confirm a resumable client experience.
+- [~] **5.4 `[BE]` (M)** Production pool sizing, pre-ping, statement-timeout
+  settings, and hot-path indexes are configurable or present. Validate values
+  against the selected database and expected concurrency; no load result is
+  recorded yet.
+- [x] **5.5 `[BE]` (M)** `decide` has idempotency/conflict handling and turn
+  writes have regression coverage for duplicate/retry behavior.
+- [~] **5.6 `[BE]` (M)** A guest-session pruning script and configurable TTL exist;
+  schedule it in the production environment and record its retention outcome.
+- [~] **5.7 `[INFRA]` (M)** S3-compatible generated-media configuration and
+  storage helpers exist, while local generated media remains available for
+  development. Configure bucket lifecycle/CDN policy and verify a production
+  write/read/failure path before enabling it.
 
 ---
 
 ## 6. PERFORMANCE & SCALE
 
-- [ ] **6.1 `[BE]` (H)** Real async job queue (Celery/RQ/Arq) for image/video gen so turns never block; the current inline/async approach won't survive load.
-  - Done-when: image/video run on workers; the turn API returns fast.
-- [ ] **6.2 `[FE/BE]` (H)** Turn-latency budget + streaming (ties to product P1.1): situation streams first; p95 resolve target defined and monitored.
-- [ ] **6.3 `[FE]` (M)** Bundle/code-split audit: the 138 Codex routes shouldn't bloat the `/play` entry; lazy-load heavy map/3D/charts (some already dynamic).
-  - Done-when: `/play` Lighthouse perf ≥ 80 on mid-tier mobile.
-- [ ] **6.4 `[BE]` (M)** Caching: cache seed/world-state assembly per scenario; cache catalog/model scans (already partly done); HTTP cache headers on static Codex data.
-- [ ] **6.5 `[INFRA]` (M)** Load test the full loop (k6/Locust): N concurrent games × M turns; find the breaking point; set autoscaling.
-- [ ] **6.6 `[FE]` (L)** Image CDN + responsive sizes for generated art.
+- [~] **6.1 `[BE]` (H)** Image/video generation is dispatched through the existing
+  job path and Redis-backed production configuration; prove worker durability,
+  queue recovery, and turn latency under staging load.
+- [ ] **6.2 `[FE/BE]` (H)** Define and monitor a turn-latency SLO (including
+  first-situation and resolve p95) for the selected production provider.
+- [~] **6.3 `[FE]` (M)** Heavy map/3D/report surfaces are partly code-split.
+  Run a mid-tier mobile Lighthouse/browser matrix and record the `/play` budget
+  before public scale.
+- [~] **6.4 `[BE]` (M)** Context and catalog paths have bounded retrieval and
+  caching opportunities; complete cache headers and measure hit/miss behavior
+  under realistic scenarios.
+- [ ] **6.5 `[INFRA]` (M)** Run the guarded staging load test for concurrent
+  games/turns, record the breaking point, and set scaling thresholds.
+- [ ] **6.6 `[FE]` (L)** Configure responsive object-storage/CDN delivery for
+  generated art if media is enabled beyond the private beta.
 
 ---
 
 ## 7. TESTING & QA
 
-- [ ] **7.1 `[FE]` (H)** E2E critical-path Playwright suite: register → wizard → Errant Missile → 5 turns → nuclear gate → AAR → share. Run in CI.
-  - Done-when: the golden journey is covered and green in CI.
-- [ ] **7.2 `[FE/BE]` (H)** **Scene-schema contract test** keeping `schemas/wargame.py` ↔ `lib/wargame.ts` in sync (generate one from the other, or assert parity).
-  - Done-when: a backend schema change that breaks the FE fails CI.
-- [ ] **7.3 `[BE]` (H)** Nuclear-adjudication + outcome-engine unit tests (deterministic given inputs) — this is the part users will scrutinize.
-- [ ] **7.4 `[FE]` (M)** Automated a11y tests (axe) on `/play` + key Codex pages; visual-regression (Playwright snapshots) on the wargame shell.
-- [ ] **7.5 `[BE]` (M)** Coverage targets (e.g. ≥80% on wargame/services/auth) enforced in CI.
-- [ ] **7.6 `[FE/BE]` (M)** Failure-injection tests: LLM timeout, invalid JSON, provider 429, image 403 — assert graceful UX each time.
-- [ ] **7.7 `[INFRA]` (M)** Smoke test that runs against a deployed env post-deploy (synthetic monitor).
+- [~] **7.1 `[FE]` (H)** Deterministic Playwright coverage exists for the
+  curated path and the three-decision golden journey is authored. Fresh green
+  execution against the local production stack and CI wiring for the complete
+  learning journey remain open.
+- [x] **7.2 `[FE/BE]` (H)** A Scene-schema contract test guards the Python and
+  TypeScript representations.
+- [x] **7.3 `[BE]` (H)** Nuclear adjudication and outcome-engine behavior have
+  deterministic unit coverage.
+- [~] **7.4 `[FE]` (M)** Component-level accessibility coverage exists for the
+  curated learning flow; add axe coverage and visual regression snapshots for
+  `/play` before broad public release.
+- [ ] **7.5 `[BE]` (M)** Set and enforce coverage thresholds for wargame,
+  services, and authentication code.
+- [x] **7.6 `[FE/BE]` (M)** Failure-injection coverage exercises LLM timeout,
+  malformed JSON, provider rate limiting, and image-policy fallback paths.
+- [~] **7.7 `[INFRA]` (M)** The post-deploy readiness smoke script exists and
+  is wired into deploy; run it against a real staged/deployed environment and
+  retain the artifact.
 
 ---
 
 ## 8. CI/CD & RELEASE
 
-- [ ] **8.1 `[INFRA]` (H)** Harden `ci.yml`: gate on lint + `tsc --noEmit` + pytest + jest + e2e + migration check + security scan; block merge on failure.
-- [ ] **8.2 `[INFRA]` (H)** Rollback plan + health-gated deploy (deploy waits for readiness; auto-rollback on failed health).
-- [ ] **8.3 `[INFRA]` (M)** Preview environments per PR (fly/vercel) for QA.
-- [ ] **8.4 `[INFRA]` (M)** Release versioning + changelog automation; surface `app_version` (already in health) in the UI footer.
-- [ ] **8.5 `[INFRA]` (M)** Secret management in CI/CD (no secrets in repo/logs); environment promotion (dev→staging→prod).
-- [ ] **8.6 `[INFRA]` (L)** Container image hardening: non-root user, pinned base images, multi-stage minimal images (verify `Dockerfile.prod`).
+- [x] **8.1 `[INFRA]` (H)** CI gates backend tests/migrations, frontend lint/typecheck/
+  build/Jest, dependency/image scans, release assertions, and deterministic E2E
+  before the production workflow can run.
+- [x] **8.2 `[INFRA]` (H)** Production deploy is triggered only after successful
+  CI for a repository-owned `main` push, checks readiness, serializes releases,
+  skips stale SHAs, and attempts a guarded single-image rollback on smoke
+  failure. A real rollback exercise remains external evidence.
+- [ ] **8.3 `[INFRA]` (M)** Add preview environments per PR if the product team
+  needs isolated visual/acceptance testing.
+- [~] **8.4 `[INFRA]` (M)** `app_version` is exposed by health and release
+  metadata, but automated release versioning/changelog publication is not yet
+  established.
+- [~] **8.5 `[INFRA]` (M)** Runtime secrets are injected through env/platform
+  secret stores and CI does not commit them. Configure environment promotion,
+  approvals, and a real secret-rotation record for production.
+- [~] **8.6 `[INFRA]` (L)** The production image runs as a non-root user and
+  excludes runtime secrets/generated files. The base image is tag-pinned only
+  (`python:3.12-slim`), not digest-pinned; harden further before public scale.
 
 ---
 
 ## 9. FRONTEND PRODUCT POLISH & SEO
 
-- [ ] **9.1 `[FE]` (H)** SEO: `app/robots.ts`, `app/sitemap.ts`, per-route `generateMetadata`, OpenGraph/Twitter cards (esp. shared-AAR pages → rich link previews drive virality).
-  - Done-when: a shared war link unfurls with title/description/image on social.
-- [ ] **9.2 `[FE]` (H)** Favicon, app icons, `manifest.json`, theme-color, apple-touch-icons; optional installable PWA.
-- [ ] **9.3 `[FE]` (M)** Global empty/loading/error-state audit across `/play`, My Wars, Codex, Settings (consistent skeletons + recovery CTAs).
-- [ ] **9.4 `[FE]` (M)** Responsive/browser matrix QA (Safari/Chrome/Firefox; iOS/Android; 390px→1440px) on the wargame loop.
-- [ ] **9.5 `[FE]` (M)** i18n scaffolding (even if English-only at launch) so strings aren't hardcoded — large existing surface; at least wrap the wargame UI.
-- [ ] **9.6 `[FE]` (L)** Reduced-motion + dark/light parity audit; print stylesheet for AAR/PDF.
+- [~] **9.1 `[FE]` (H)** Robots, sitemap, manifest, shared-page metadata, and
+  route-level metadata foundations exist. Verify canonical shared-AAR title,
+  description, image, and unfurl behavior on a deployed host.
+- [x] **9.2 `[FE]` (H)** Favicon/app icons, manifest, theme color, and related
+  metadata are present. Confirm the final asset set in the release build.
+- [~] **9.3 `[FE]` (M)** Core wargame and learning surfaces have explicit loading,
+  empty, error, and retry states; complete the same audit for the remaining
+  Codex/Settings routes.
+- [ ] **9.4 `[FE]` (M)** Run a documented Safari/Chrome/Firefox and mobile-width
+  matrix on the private-beta golden path.
+- [ ] **9.5 `[FE]` (M)** Add i18n scaffolding if localization becomes a launch
+  requirement; English-only copy is the current private-beta assumption.
+- [~] **9.6 `[FE]` (L)** Dark-theme and reduced-motion foundations exist; complete
+  a rendered accessibility/print audit for the AAR and shared pages.
 
 ---
 
 ## 10. ACCOUNTS, ONBOARDING & GROWTH
 
-- [ ] **10.1 `[BE/FE]` (H)** Full account lifecycle (pairs with §2.4): verify email, reset password, change email, delete account, profile/commander identity.
-- [ ] **10.2 `[FE]` (H)** First-run wizard finalize (from product fix-list): Account → Engine (Composer default) → Errant Missile, with the disclaimer (§1.3) inline.
-- [ ] **10.3 `[BE]` (M)** Transactional email (verification, reset, "turn ready" for async): provider + templates + deliverability (SPF/DKIM).
-- [ ] **10.4 `[FE]` (M)** Feedback/support channel (in-app feedback widget or support email) + bug-report capture (with Sentry event id).
-- [ ] **10.5 `[FE]` (L)** Social/retention: public shared AAR, simple leaderboard, "replay this war" deep links.
+- [~] **10.1 `[BE/FE]` (H)** Email verification, password reset/change, login
+  lockout, and account export/deletion APIs exist and are tested. A complete
+  settings UI, production email delivery, and profile/commander identity remain
+  outside the verified private-beta gate.
+- [x] **10.2 `[FE]` (H)** The first-run flow guides account/engine readiness into
+  the curated Errant Missile lesson and includes the simulation disclaimer.
+- [~] **10.3 `[BE]` (M)** Transactional email templates and token endpoints exist;
+  configure SMTP plus SPF/DKIM/DMARC and test delivery in staging.
+- [ ] **10.4 `[FE]` (M)** Add a support/feedback path and bug-report capture
+  linked to a safe Sentry event identifier.
+- [~] **10.5 `[FE]` (L)** Shareable AAR/replay links exist. Leaderboards and
+  retention loops are deliberately deferred beyond the private beta.
 
 ---
 
 ## 11. CONTENT & GAME COMPLETENESS
 
-- [ ] **11.1 `[DATA]` (H)** Ship 5–8 **balanced, tested** presets (beyond Errant Missile) with defined victory conditions and side balance; one-line hooks on hub cards.
-- [ ] **11.2 `[DATA]` (M)** Difficulty levels (enemy AI aggressiveness, resource asymmetry) + a "commander rating" curve.
-- [ ] **11.3 `[DATA]` (M)** Data-accuracy/sourcing pass on the canonical scenarios' force/nuclear numbers (cite sources in `DATA_SOURCES.md`).
-- [ ] **11.4 `[FE]` (M)** Tutorial completeness: covers decisions, escalation, nuclear gate, outcome, replay/branch.
-- [ ] **11.5 `[DATA]` (L)** Random-event + hidden-objective libraries for replayability.
+- [~] **11.1 `[DATA]` (H)** Multiple curated presets exist in the catalog, but
+  only the Errant Missile pack is the verified private-beta lesson. Balance and
+  release-test additional packs before expanding the audience.
+- [ ] **11.2 `[DATA]` (M)** Add difficulty levels and a commander-rating curve
+  when the product scope moves beyond the current curated lesson.
+- [~] **11.3 `[DATA]` (M)** The canonical pack includes citations and the source
+  registry; complete a subject-matter/data-accuracy review and owner sign-off.
+- [x] **11.4 `[FE]` (M)** The private-beta tutorial covers guided decisions,
+  escalation, nuclear-gate behavior, outcome/AAR, replay/share, and the learning
+  check. Broader tutorial content remains future work.
+- [~] **11.5 `[DATA]` (L)** Random events and hidden objectives exist in parts of
+  the broader game surface; a reviewed replayability library is not a private-
+  beta release gate.
 
 ---
 
 ## 12. DOCS & RUNBOOKS
 
-- [ ] **12.1 `[DOC]` (H)** Ops runbook: deploy, rollback, restore-from-backup, rotate secrets, scale, common incidents.
-- [ ] **12.2 `[DOC]` (H)** Complete env-var reference (every `LLM_*`, `IMAGE_*`, `VIDEO_*`, DB, JWT, rate-limit, Sentry, feature flags) with safe defaults.
-- [ ] **12.3 `[DOC]` (M)** Architecture diagram + data-flow (game loop, LLM/image/video, WS) for new contributors.
-- [ ] **12.4 `[DOC]` (M)** Incident-response + on-call + SLA/SLO doc; reconcile/retire `REMAINING_ROADMAP.md` into this plan.
-- [ ] **12.5 `[DOC]` (M)** User-facing help: how to play, how to add a free API key, FAQ, troubleshooting.
+- [~] **12.1 `[DOC]` (H)** Deploy, rollback, backup/restore, secret-rotation,
+  monitoring, and incident runbooks exist. Fill deployment contacts and attach
+  the first real staging/restore exercise before launch.
+- [~] **12.2 `[DOC]` (H)** `DEPLOY.md`, `.env.example`, `LLM_SETUP.md`, and media
+  setup docs cover the main settings. Generate a final env-var inventory and
+  verify safe production defaults during release review.
+- [~] **12.3 `[DOC]` (M)** `ARCHITECTURE.md` and the implementation plan document
+  the game/data/provider flow; add a maintained diagram if onboarding requires
+  it.
+- [~] **12.4 `[DOC]` (M)** Incident and monitoring guidance is present, but named
+  on-call/SLO targets, alert routes, and roadmap reconciliation still need an
+  owner decision.
+- [x] **12.5 `[DOC]` (M)** `USER_GUIDE.md`, help routes, setup guides, and
+  troubleshooting content cover the private-beta loop and provider setup.
 
 ---
 
 ## 13. BUSINESS / ECONOMICS (pre-launch reality check)
 
-- [ ] **13.1 `[INFRA]` (B)** **Unit-cost model.** Compute $ per game (LLM turns + images + video) and set caps so a viral spike can't bankrupt the bill. Decide free-tier limits vs. BYO-key.
-  - Done-when: max cost per user/day is bounded and known.
-- [ ] **13.2 `[LEGAL]` (M)** AI-content terms (who owns generated art/AAR; provider TOS pass-through).
-- [ ] **13.3 `[INFRA]` (M)** Abuse/fraud prevention on free tier (sign-up bots, key sharing).
+- [~] **13.1 `[INFRA]` (B)** `UNIT_COST_MODEL.md` estimates per-turn/per-media spend
+  and documents per-user/day caps. Approve provider-specific prices, free-tier
+  policy, and an alert threshold using staging evidence before public exposure.
+- [~] **13.2 `[LEGAL]` (M)** Terms include AI-generated-content and acceptable-use
+  framing. Confirm ownership, provider pass-through terms, and jurisdictional
+  language with the owner/legal reviewer.
+- [~] **13.3 `[INFRA]` (M)** Auth throttling, Redis rate limits, and per-user caps
+  reduce abuse risk; add bot/fraud controls if the product opens beyond an
+  invite-only beta.
 
 ---
 
-## Launch-Blocker Summary (the must-do-before-public)
-**§1.1–1.5** legal + data licensing · **§2.1–2.3** secrets/SSRF/prompt-injection · **§3.1–3.2** image-policy reality + cost caps · **§4.1** FE error tracking · **§5.1** backups+restore · **§13.1** unit-cost ceiling.
-Everything else is high→nice-to-have hardening. **Recommended order:** legal & cost ceiling first (cheap, unblock launch) → security/SSRF/injection → backups/observability → image-policy reality → then performance/scale and growth.
+## Launch-blocker summary (must be closed before public production)
+
+The current private-beta code gates are substantially implemented. The remaining
+blockers are evidence and ownership gates, not a reason to rebuild the curated
+lesson:
+
+1. Complete the staged three-decision journey, including AAR, learning check,
+   share/replay, and the documented recovery paths.
+2. Run and archive the staging smoke, authenticated metrics check, guarded load
+   test, and scratch restore drill; prove scheduled backups and retention.
+3. Configure and exercise uptime/error/latency/cost alerts with a named on-call
+   owner and fill the incident contacts.
+4. Verify production secrets, SMTP/provider credentials, media policy fallback,
+   source licensing/attribution, legal copy, and the guarded rollback path.
+5. Decide which deferred features (analytics, additional packs, public-scale
+   abuse controls, multiplayer, and public economics) are actually in scope for
+   the next release; do not silently treat them as complete.
+
+Until those records exist, report the product as **private-beta ready pending
+operational sign-off**, not as 100% production-ready.

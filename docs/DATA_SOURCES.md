@@ -1,7 +1,12 @@
 # Data Sources & Licensing Audit
 
-**Audit date:** 2026-06-09  
+**Audit date:** 2026-09-13
 **Scope:** External datasets referenced or ingested by KshetraNetra (seed bundles, runtime enrichment, map layers).
+
+> This is an engineering inventory, not a legal opinion. The repository contains
+> curated simulation approximations and runtime adapters; production operators
+> still need to verify provider terms, attribution placement, and any commercial
+> licensing before enabling an external source.
 
 This document distinguishes what is **shipped in the repository** vs what is **fetched at runtime** into the operator's database. Redistribution rights apply only to bundled artifacts; runtime API data is stored per-deployment under each provider's terms.
 
