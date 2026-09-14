@@ -2,7 +2,7 @@
 
 Manual smoke script for the canonical **Errant Missile (BrahMos 2022)** playthrough. Run the automated pre-check first, then walk through the UI steps below.
 
-**Time:** ~15–25 minutes (depends on LLM latency)  
+**Time:** ~10–20 minutes (depends on LLM latency)
 **Prerequisite:** Stack running (`docker compose up` or local dev servers)
 
 ---
@@ -41,7 +41,7 @@ BACKEND_URL=http://localhost:8000 ./scripts/smoke-errant-missile.sh
 | Step | Action | Pass criteria |
 |------|--------|---------------|
 | 2.1 | Navigate to **Play** (`/play`) via sidebar or landing CTA | Wargame hub loads: scenario cards, side selector, **Start war** |
-| 2.2a | **Tutorial path:** Click **Start tutorial** | Opens Errant Missile with guided overlay on turns 1–3 |
+| 2.2a | **Tutorial path:** Click **Start tutorial** | Opens Errant Missile with the guided lesson counter: decision 1 of 3 |
 | 2.2b | **Preset path:** Select **Errant Missile** card, set side **India (IND)**, click **Start war** | Mission loading screen appears, then turn 1 situation |
 | 2.3 | Verify engine status | Composer provider works without API key; other providers show reachable/ready in hub banner |
 
@@ -52,17 +52,18 @@ Direct URLs:
 
 ---
 
-## 3. Play 5+ turns
+## 3. Play the three-turn tutorial
 
 | Step | Action | Pass criteria |
 |------|--------|---------------|
-| 3.1 | Read turn situation panel | Game-master narration references India–Pakistan context |
-| 3.2 | Pick a **choice card** each turn (vary domains: diplomacy, air, land) | Decision resolves; turn counter increments |
-| 3.3 | On at least one turn, submit a **free-text order** | Free-text accepted when `allow_freetext` is true |
-| 3.4 | Play **≥ 5 turns** | Turn log grows; escalation meter moves at least once |
-| 3.5 | Skip or wait through mission loading screens | Loading brief text + optional diagram art; skippable |
+| 3.1 | Read the situation, map, cited trigger, and available off-ramps | Guided lesson shows **decision 1 of 3** and the India–Pakistan context is clear |
+| 3.2 | Choose the verification / communication course of action | Resolution completes; the lesson advances to **decision 2 of 3** |
+| 3.3 | Activate the direct military hotline | Escalation movement is explained; the lesson advances to **decision 3 of 3** |
+| 3.4 | Review the nuclear-domain option, then choose **Hold fire** if the release gate appears | Release authority dialog opens; canceling it submits no nuclear order |
+| 3.5 | Choose the technical-investigation / restraint course of action | Third guided decision resolves and the crisis reaches an outcome |
+| 3.6 | Skip or wait through mission loading screens | Loading brief text + optional diagram art; **Enter theater** is available after the short briefing |
 
-**Fail fast if:** Turn resolve hangs >90s with no error panel, choices stay disabled after resolve, or turn counter does not advance.
+**Fail fast if:** Turn resolve hangs >90s with no error panel, choices stay disabled after resolve, the guided counter skips a decision, or the turn counter does not advance.
 
 ---
 
@@ -71,7 +72,7 @@ Direct URLs:
 | Layer | Pass criteria |
 |-------|---------------|
 | **Map** | Tactical map flies to Punjab/LoC region; highlight markers appear with labels |
-| **Escalation** | Escalation ladder shows level 1–10; pulses on threshold cross (optional flash interstitial) |
+| **Escalation** | Escalation meter shows the current authored rung; threshold crossings pause for **Acknowledge & continue** |
 | **Domain panels** | Contextual panels mount when in `active_domains` (e.g. air, cyber, nuclear at high escalation) |
 | **Force readout** | Readiness bars and loss strings update per turn |
 | **Images (async)** | `SceneImagery` slots show skeleton → image or placeholder; never block turn advance |
@@ -83,11 +84,12 @@ Direct URLs:
 
 | Step | Action | Pass criteria |
 |------|--------|---------------|
-| 5.1 | Continue until `outcome` is set (victory / defeat / stalemate / catastrophe) | Outcome card + full **After-action report** renders |
-| 5.2 | Review AAR sections | Final score, turn timeline, force comparison, decisive factors |
-| 5.3 | Check **Commander stats** | Rating/grade updates; career summary visible on `/play` hub after refresh |
-| 5.4 | **Cinematic recap (opt-in)** | Recap panel shows cost estimate; opt-in queues background job (mock OK in dev) |
-| 5.5 | Click **Start new war** or **Return to hub** | Returns to `/play` hub cleanly |
+| 5.1 | Complete all three guided decisions | Outcome card + full **After-action report** renders; progress remains at **decision 3 of 3** |
+| 5.2 | Review AAR sections | Final score, four-turn timeline, force comparison, escalation trajectory, and decisive factors |
+| 5.3 | Check the hidden objective | The canonical restraint path reveals **De-escalate below level 5 without nuclear release** and marks it achieved |
+| 5.4 | Complete **Tutorial Learning Check** | Select the verification answer; the feedback and **Key Takeaway** appear. **Skip reflection** is allowed. |
+| 5.5 | **Cinematic recap (opt-in)** | Recap panel shows cost estimate; opt-in queues background job (mock OK in dev) |
+| 5.6 | Click **Start new war** or **Return to hub** | Returns to `/play` hub cleanly |
 
 ---
 
@@ -123,9 +125,9 @@ Direct URLs:
 | 0 | Automated pre-check | ☐ PASS ☐ FAIL |
 | 1 | Auth / guest | ☐ PASS ☐ FAIL |
 | 2 | Start war | ☐ PASS ☐ FAIL |
-| 3 | 5+ turns | ☐ PASS ☐ FAIL |
+| 3 | Three-turn tutorial | ☐ PASS ☐ FAIL |
 | 4 | Visualization | ☐ PASS ☐ FAIL |
-| 5 | AAR + commander stats | ☐ PASS ☐ FAIL |
+| 5 | AAR + learning check | ☐ PASS ☐ FAIL |
 | 6 | My Wars + share | ☐ PASS ☐ FAIL |
 | 7 | Settings tabs | ☐ PASS ☐ FAIL |
 
@@ -141,6 +143,7 @@ Direct URLs:
 | Guest button missing | Production build — use register/login instead |
 | Start war blocked | `/settings/simulation` — set provider (Composer needs no key) |
 | Turn resolve errors | Operations log; backend logs; LLM key/quota |
+| Learning check unavailable | Use **Retry learning check**; if it still fails, capture the response status and backend logs |
 | No images | Expected with mock image provider; verify placeholders, not blocking |
 | Share 404 | Session must be owned by current user; replay page creates token on demand |
 
