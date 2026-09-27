@@ -149,10 +149,10 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
             await websocket.close(code=4004)
             return
 
-        if (
-            scenario.user_id
-            and str(scenario.user_id) != str(user.id)
-            and user.role != "admin"
+        # Same rule as the REST ownership check: an ownerless scenario is not
+        # public, it is admin-only.
+        if user.role != "admin" and (
+            scenario.user_id is None or str(scenario.user_id) != str(user.id)
         ):
             await websocket.send_json({"type": "error", "message": "Not authorized"})
             await websocket.close(code=4003)

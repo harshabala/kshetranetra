@@ -16,6 +16,7 @@ from app.models.drawing import MapDrawing
 from app.models.game_session import GameSession, GameTurn
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
 from app.models.scenario import Scenario
+from app.models.template import ScenarioTemplate
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
 
@@ -113,6 +114,9 @@ def delete_user_and_data(db: Session, user: User) -> None:
 
     _delete_game_sessions_for_user(db, user_id)
     db.query(BatchRun).filter(BatchRun.user_id == user_id).delete(synchronize_session=False)
+    db.query(ScenarioTemplate).filter(ScenarioTemplate.user_id == user_id).delete(
+        synchronize_session=False
+    )
     _delete_scenarios_cascade(db, scenario_ids)
 
     db.delete(user)

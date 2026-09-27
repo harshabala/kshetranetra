@@ -54,13 +54,10 @@ def _check_run_ownership_for_websocket(
     scenario = db.get(Scenario, run.scenario_id)
     if not scenario:
         return False
-    if (
-        scenario.user_id
-        and str(scenario.user_id) != str(user.id)
-        and user.role != "admin"
-    ):
-        return False
-    return True
+    if user.role == "admin":
+        return True
+    # Ownerless scenarios are admin-only, matching check_scenario_ownership.
+    return scenario.user_id is not None and str(scenario.user_id) == str(user.id)
 
 
 class AnnotationConnectionManager:

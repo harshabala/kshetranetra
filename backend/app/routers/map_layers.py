@@ -1,12 +1,14 @@
 from collections import defaultdict
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import get_owned_run
 from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
-from app.models.simulation import SimulationRun
+from app.models.user import User
 from app.schemas.map_layer import (
     AirDefenseZoneOut,
     ForcePositionOut,
@@ -51,11 +53,13 @@ def _build_layer_responses(
 
 
 @router.get("/runs/{run_id}/layers", response_model=list[MapLayerResponse])
-def get_run_layers(run_id: UUID, db: Session = Depends(get_db)):
+def get_run_layers(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Return all map layers for a simulation run, grouped by step number."""
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+    get_owned_run(run_id, current_user, db)
 
     force_positions = (
         db.query(ForcePosition)
@@ -80,11 +84,14 @@ def get_run_layers(run_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.get("/runs/{run_id}/layers/{step_number}", response_model=MapLayerResponse)
-def get_run_layers_by_step(run_id: UUID, step_number: int, db: Session = Depends(get_db)):
+def get_run_layers_by_step(
+    run_id: UUID,
+    step_number: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Return map layers for a specific step of a simulation run."""
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+    get_owned_run(run_id, current_user, db)
 
     force_positions = (
         db.query(ForcePosition)

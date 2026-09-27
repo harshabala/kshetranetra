@@ -1,12 +1,14 @@
 from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models.scenario import Scenario
+from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import get_owned_scenario
+from app.models.user import User
 from app.services.changelog import get_scenario_history
 
 router = APIRouter(tags=["changelog"])
@@ -42,11 +44,10 @@ def get_history(
     scenario_id: UUID,
     limit: int = Query(50, ge=1, le=500),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Return the change history for a scenario, newest first."""
-    scenario = db.get(Scenario, scenario_id)
-    if not scenario:
-        raise HTTPException(status_code=404, detail="Scenario not found")
+    get_owned_scenario(scenario_id, current_user, db)
 
     entries = get_scenario_history(db, scenario_id, limit=limit)
     return [ChangeLogEntryResponse.from_orm_entry(e) for e in entries]
