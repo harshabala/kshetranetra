@@ -8,6 +8,7 @@ import {
   startWargame,
 } from '@/lib/api';
 import {
+  DecideServerError,
   decideViaSse,
   decideViaWs,
   type WargameResolvePhase,
@@ -282,17 +283,22 @@ export function useWargame() {
           setResolvePhaseLabel(label);
           setStatusMessage(WS_PROGRESS_MESSAGES[phase] ?? label);
         };
+        // Fall back to another transport only when the previous one could not
+        // deliver the order. A definitive server answer (validation, quota,
+        // LLM failure) is surfaced as-is rather than replayed.
         try {
           scene = await decideViaSse(sessionId, requestWithActingTurn, {
             onProgress: onStreamProgress,
           });
-        } catch {
+        } catch (sseError) {
+          if (sseError instanceof DecideServerError) throw sseError;
           if (typeof WebSocket !== 'undefined') {
             try {
               scene = await decideViaWs(sessionId, requestWithActingTurn, {
                 onProgress: (phase) => onStreamProgress(phase, WS_PROGRESS_MESSAGES[phase]),
               });
-            } catch {
+            } catch (wsError) {
+              if (wsError instanceof DecideServerError) throw wsError;
               scene = await decideWargame(sessionId, requestWithActingTurn);
             }
           } else {

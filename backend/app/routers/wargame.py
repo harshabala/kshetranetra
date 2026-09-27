@@ -520,12 +520,17 @@ def decide_wargame_stream(
                         )
                         return
                     elif kind == "queue_error":
-                        yield sse_event("error", {"detail": str(payload)})
+                        yield sse_event(
+                            "error", {"detail": str(payload), "status_code": 503}
+                        )
                         return
                     elif kind == "error":
                         err = payload
                         assert isinstance(err, DecideFlowError)
-                        yield sse_event("error", {"detail": err.detail})
+                        yield sse_event(
+                            "error",
+                            {"detail": err.detail, "status_code": err.status_code},
+                        )
                         return
                 if task.done() and progress_queue.empty():
                     return
