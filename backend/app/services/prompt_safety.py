@@ -56,6 +56,12 @@ _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
 )
 
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+# Players must not be able to close the untrusted-content envelope early and
+# continue "outside" it, so any delimiter-looking run of angle brackets or the
+# delimiter keywords themselves are neutralised.
+_DELIMITER_SPOOF_RE = re.compile(
+    r"<{3,}|>{3,}|(?:END_)?UNTRUSTED_USER_CONTENT", re.IGNORECASE
+)
 _CODE_FENCE_RE = re.compile(r"```(?:json)?\s*", re.IGNORECASE)
 
 
@@ -71,6 +77,7 @@ def sanitize_user_input(
     cleaned = unicodedata.normalize("NFKC", text)
     cleaned = _CONTROL_CHAR_RE.sub("", cleaned)
     cleaned = _CODE_FENCE_RE.sub("[code-fence-removed] ", cleaned)
+    cleaned = _DELIMITER_SPOOF_RE.sub("[delimiter-removed]", cleaned)
 
     for pattern in _INJECTION_PATTERNS:
         cleaned = pattern.sub("[filtered-instruction-override]", cleaned)
@@ -89,9 +96,14 @@ def sanitize_user_input(
     return cleaned
 
 
-def wrap_user_content(text: str, *, label: str = "PLAYER_ORDER") -> str:
+def wrap_user_content(
+    text: str,
+    *,
+    label: str = "PLAYER_ORDER",
+    max_length: int = MAX_FREETEXT_LENGTH,
+) -> str:
     """Wrap untrusted user text in explicit delimiters for the game master prompt."""
-    sanitized = sanitize_user_input(text)
+    sanitized = sanitize_user_input(text, max_length=max_length)
     if not sanitized:
         return ""
     return (

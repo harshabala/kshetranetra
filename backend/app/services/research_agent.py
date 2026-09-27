@@ -142,5 +142,8 @@ class ResearchAgent:
         self.adapter = create_llm_adapter()
 
     def answer(self, question: str, simulation_state: dict, recent_events: list[dict]) -> dict:
-        context = f"CURRENT SIMULATION STATE:\n{simulation_state}\n\nRECENT EVENTS:\n{recent_events[-5:]}\n\nUSER QUESTION: {question}"
+        from app.services.prompt_safety import wrap_user_content
+
+        wrapped_question = wrap_user_content(question, label="USER_QUESTION")
+        context = f"CURRENT SIMULATION STATE:\n{simulation_state}\n\nRECENT EVENTS:\n{recent_events[-5:]}\n\nUSER QUESTION:\n{wrapped_question}"
         return self.adapter.complete(messages=[{"role": "user", "content": context}], system_prompt=load_prompt("research/chat"))
