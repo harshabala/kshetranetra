@@ -16,6 +16,7 @@ import pytest
 
 from app.database import SessionLocal
 from app.models.audit_log import AuditLog
+from app.models.user import User
 
 
 # ---------------------------------------------------------------------------
@@ -36,6 +37,16 @@ def _register_and_get_token(client) -> tuple[str, str]:
     assert resp.status_code == 200, resp.text
     token = resp.json()["access_token"]
     return email, token
+
+
+def _promote_to_admin(email: str) -> None:
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.email == email).one()
+        user.role = "admin"
+        db.commit()
+    finally:
+        db.close()
 
 
 def _auth_headers(token: str) -> dict:
@@ -183,7 +194,8 @@ class TestRegisterAudit:
 
 class TestLLMKeyChangeAudit:
     def test_llm_key_change_writes_row_without_key_material(self, client):
-        _, token = _register_and_get_token(client)
+        email, token = _register_and_get_token(client)
+        _promote_to_admin(email)
         headers = _auth_headers(token)
 
         secret_key = "sk-super-secret-anthropic-key-12345"

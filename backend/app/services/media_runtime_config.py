@@ -76,11 +76,16 @@ def _validate_media_base_url(base_url: str | None) -> str | None:
 
 
 def _mask_key(key: str) -> str | None:
+    """Reveal only that a key is set plus its last 4 characters.
+
+    Settings status is publicly readable, so never expose a key prefix
+    (prefixes identify the provider account type and shrink the search space).
+    """
     if not key:
         return None
-    if len(key) <= 8:
+    if len(key) <= 12:
         return "••••••••"
-    return f"{key[:4]}••••{key[-4:]}"
+    return f"••••{key[-4:]}"
 
 
 def clear_memory_overlay() -> None:

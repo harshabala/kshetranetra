@@ -249,3 +249,12 @@ def _register_test_user(client):
         "user_id": uuid.UUID(data["user_id"]),
         "token": token,
     }
+
+@pytest.fixture(autouse=True)
+def _clear_settings_reachability_cache():
+    """Public settings status caches provider pings; keep tests independent."""
+    from app.routers.settings import clear_reachability_cache
+
+    clear_reachability_cache()
+    yield
+    clear_reachability_cache()

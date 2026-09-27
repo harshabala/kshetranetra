@@ -86,7 +86,7 @@ def test_llm_ignores_disk_keys_when_persist_disabled(disable_disk_persist, tmp_p
 
 
 def test_llm_update_provider_in_memory_without_disk_write(
-    disable_disk_persist, client, auth_headers, tmp_path, monkeypatch
+    disable_disk_persist, client, admin_headers, tmp_path, monkeypatch
 ):
     from app.services import llm_runtime_config
 
@@ -97,7 +97,7 @@ def test_llm_update_provider_in_memory_without_disk_write(
         with patch("app.routers.settings.check_provider_reachable", return_value=(True, None)):
             resp = client.put(
                 "/api/settings/llm",
-                headers=auth_headers,
+                headers=admin_headers,
                 json={"provider": "openrouter", "model": "meta-llama/llama-3.1-8b-instruct:free"},
             )
 
@@ -111,7 +111,7 @@ def test_llm_update_provider_in_memory_without_disk_write(
 
 
 def test_llm_put_rejects_api_keys_when_persist_disabled(
-    disable_disk_persist, client, auth_headers, tmp_path, monkeypatch
+    disable_disk_persist, client, admin_headers, tmp_path, monkeypatch
 ):
     from app.services import llm_runtime_config
 
@@ -120,7 +120,7 @@ def test_llm_put_rejects_api_keys_when_persist_disabled(
 
     resp = client.put(
         "/api/settings/llm",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "gemini",
             "model": "gemini-2.0-flash",
@@ -152,7 +152,7 @@ def test_media_ignores_disk_keys_when_persist_disabled(disable_disk_persist, tmp
 
 
 def test_media_update_provider_in_memory_without_disk_write(
-    disable_disk_persist, client, auth_headers, tmp_path, monkeypatch
+    disable_disk_persist, client, admin_headers, tmp_path, monkeypatch
 ):
     from app.services import media_runtime_config
 
@@ -161,7 +161,7 @@ def test_media_update_provider_in_memory_without_disk_write(
 
     resp = client.put(
         "/api/settings/image",
-        headers=auth_headers,
+        headers=admin_headers,
         json={"provider": "mock"},
     )
     assert resp.status_code == 200
@@ -174,7 +174,7 @@ def test_media_update_provider_in_memory_without_disk_write(
 
 
 def test_media_put_rejects_api_keys_when_persist_disabled(
-    disable_disk_persist, client, auth_headers, tmp_path, monkeypatch
+    disable_disk_persist, client, admin_headers, tmp_path, monkeypatch
 ):
     from app.services import media_runtime_config
 
@@ -183,7 +183,7 @@ def test_media_put_rejects_api_keys_when_persist_disabled(
 
     resp = client.put(
         "/api/settings/image",
-        headers=auth_headers,
+        headers=admin_headers,
         json={"provider": "openai", "api_key": "should-not-persist"},
     )
     assert resp.status_code == 503

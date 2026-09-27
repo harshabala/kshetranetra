@@ -110,7 +110,7 @@ def test_effective_api_key_reads_gemini_env(monkeypatch):
 
 @patch("app.routers.settings.probe_llm_generation", return_value=(True, None))
 @patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
-def test_put_llm_settings_persists_keys(mock_ping, mock_gen, client, auth_headers, tmp_path, monkeypatch):
+def test_put_llm_settings_persists_keys(mock_ping, mock_gen, client, admin_headers, tmp_path, monkeypatch):
     from app.services import llm_runtime_config
 
     config_file = tmp_path / "llm_runtime_config.json"
@@ -118,7 +118,7 @@ def test_put_llm_settings_persists_keys(mock_ping, mock_gen, client, auth_header
 
     resp = client.put(
         "/api/settings/llm",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "gemini",
             "model": "gemini-2.0-flash",
@@ -136,7 +136,7 @@ def test_put_llm_settings_persists_keys(mock_ping, mock_gen, client, auth_header
     mock_ping.assert_called()
 
 
-def test_put_llm_settings_rejects_internal_base_url(client, auth_headers, tmp_path, monkeypatch):
+def test_put_llm_settings_rejects_internal_base_url(client, admin_headers, tmp_path, monkeypatch):
     from app.services import llm_runtime_config
 
     config_file = tmp_path / "llm_runtime_config.json"
@@ -144,7 +144,7 @@ def test_put_llm_settings_rejects_internal_base_url(client, auth_headers, tmp_pa
 
     resp = client.put(
         "/api/settings/llm",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "groq",
             "model": "llama-3.1-8b-instant",
@@ -155,7 +155,7 @@ def test_put_llm_settings_rejects_internal_base_url(client, auth_headers, tmp_pa
     assert "Invalid base_url" in resp.json()["detail"]
 
 
-def test_put_llm_settings_rejects_private_ip_base_url(client, auth_headers, tmp_path, monkeypatch):
+def test_put_llm_settings_rejects_private_ip_base_url(client, admin_headers, tmp_path, monkeypatch):
     from app.services import llm_runtime_config
 
     config_file = tmp_path / "llm_runtime_config.json"
@@ -163,7 +163,7 @@ def test_put_llm_settings_rejects_private_ip_base_url(client, auth_headers, tmp_
 
     resp = client.put(
         "/api/settings/llm",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "openrouter",
             "model": "meta-llama/llama-3.1-8b-instruct",
@@ -190,3 +190,48 @@ def test_check_provider_reachable_recognises_gemini():
 
     assert reachable is True
     assert error is None
+
+def test_non_admin_cannot_change_global_provider_settings(client, auth_headers):
+    """Provider config is global: an ordinary player must not swap keys or endpoints."""
+    for path, payload in (
+        ("/api/settings/llm", {"provider": "openai", "model": "gpt-4o-mini", "api_key_primary": "sk-attacker"}),
+        ("/api/settings/image", {"provider": "mock"}),
+        ("/api/settings/video", {"provider": "mock"}),
+    ):
+        resp = client.put(path, json=payload, headers=auth_headers)
+        assert resp.status_code == 403, (path, resp.text)
+
+    for path in (
+        "/api/settings/llm/test",
+        "/api/settings/llm/models/scan",
+        "/api/settings/llm/models/apply-recommended",
+    ):
+        resp = client.post(path, json={}, headers=auth_headers)
+        assert resp.status_code == 403, (path, resp.text)
+
+
+def test_public_model_catalog_scan_requires_admin(client, auth_headers):
+    assert client.get("/api/settings/llm/models?scan=true").status_code == 403
+    assert (
+        client.get("/api/settings/llm/models?scan=true", headers=auth_headers).status_code
+        == 403
+    )
+
+
+def test_masked_keys_never_reveal_a_prefix():
+    from app.services.llm_runtime_config import _mask_key as mask_llm
+    from app.services.media_runtime_config import _mask_key as mask_media
+
+    for mask in (mask_llm, mask_media):
+        masked = mask("sk-proj-abcdefghijklmnop1234")
+        assert masked is not None
+        assert "sk-" not in masked
+        assert masked.endswith("1234")
+        assert mask("short-key") == "••••••••"
+
+
+@patch("app.routers.settings.check_provider_reachable", return_value=(True, None))
+def test_public_status_reuses_recent_reachability_ping(mock_ping, client):
+    client.get("/api/settings/llm")
+    client.get("/api/settings/llm")
+    assert mock_ping.call_count == 1
