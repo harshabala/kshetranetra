@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
+from app.middleware.csrf import CookieOriginCheckMiddleware
 
 from app.config import get_cors_origins, get_redis_url, settings as app_settings
 from app.database import get_db
@@ -265,11 +266,19 @@ async def lifespan(app_instance):
     stop_recap_recovery_supervisor(recovery_handle)
 
 
+_is_production = app_settings.environment.strip().lower() == "production"
+_expose_api_docs = not _is_production or app_settings.expose_api_docs
+
 app = FastAPI(
     title="KshetraNetra API",
     version=app_settings.app_version,
     lifespan=lifespan,
     debug=app_settings.debug,
+    # Interactive docs and the schema map every endpoint; keep them off in
+    # production unless explicitly requested.
+    docs_url="/docs" if _expose_api_docs else None,
+    redoc_url="/redoc" if _expose_api_docs else None,
+    openapi_url="/openapi.json" if _expose_api_docs else None,
 )
 
 if os.getenv("TESTING") != "true":
@@ -279,6 +288,7 @@ if os.getenv("TESTING") != "true":
         api_limit_per_minute=app_settings.rate_limit_api_per_minute,
         llm_limit_per_minute=app_settings.rate_limit_llm_per_minute,
     )
+app.add_middleware(CookieOriginCheckMiddleware, allowed_origins=get_cors_origins())
 app.add_middleware(RequestContextMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(

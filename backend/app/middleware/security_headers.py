@@ -29,6 +29,12 @@ _CSP = (
 _PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=()"
 
 
+def _is_production() -> bool:
+    from app.config import settings
+
+    return settings.environment.strip().lower() == "production"
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Appends security headers to every outgoing response.
 
@@ -45,7 +51,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-XSS-Protection"] = "0"
         response.headers["Content-Security-Policy"] = _CSP
         response.headers["Permissions-Policy"] = _PERMISSIONS_POLICY
-        if request.url.scheme == "https":
+        # Behind a TLS-terminating proxy the app sees plain http, so production
+        # always emits HSTS rather than trusting the request scheme.
+        if request.url.scheme == "https" or _is_production():
             response.headers["Strict-Transport-Security"] = (
                 "max-age=31536000; includeSubDomains"
             )

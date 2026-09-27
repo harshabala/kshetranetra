@@ -188,3 +188,42 @@ def test_hsts_absent_on_http(client):
     response = _get(client)
     # TestClient communicates over plain HTTP, so HSTS must not be injected.
     assert "Strict-Transport-Security" not in response.headers
+
+
+def test_cookie_authenticated_write_from_foreign_origin_is_rejected(client, auth_user):
+    token = auth_user["token"]
+    client.cookies.set("kshetra_token", token)
+    try:
+        foreign = client.post(
+            "/api/scenarios",
+            json={"prompt": "India-China border escalation"},
+            headers={"Origin": "https://evil.example"},
+        )
+        assert foreign.status_code == 403
+
+        allowed = client.post(
+            "/api/scenarios",
+            json={"prompt": "India-China border escalation"},
+            headers={"Origin": "http://localhost:3000"},
+        )
+        assert allowed.status_code == 200
+    finally:
+        client.cookies.clear()
+
+
+def test_bearer_authenticated_write_is_not_origin_checked(client, auth_user):
+    resp = client.post(
+        "/api/scenarios",
+        json={"prompt": "India-China border escalation"},
+        headers={
+            "Authorization": auth_user["headers"]["Authorization"],
+            "Origin": "https://tool.example",
+        },
+    )
+    assert resp.status_code == 200
+
+
+def test_production_always_sends_hsts(client, monkeypatch):
+    monkeypatch.setattr("app.config.settings.environment", "production")
+    resp = client.get("/api/livez")
+    assert "max-age=31536000" in resp.headers.get("strict-transport-security", "")

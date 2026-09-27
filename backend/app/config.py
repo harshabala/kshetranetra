@@ -110,6 +110,7 @@ class Settings(BaseSettings):
     persist_keys_to_disk: bool = True
     dev_guest_mode: bool | None = None
     debug: bool = False
+    expose_api_docs: bool = False
     log_level: str = "INFO"
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
     rate_limit_auth_per_minute: int = 20
