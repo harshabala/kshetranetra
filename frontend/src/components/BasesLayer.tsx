@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MilitaryBase } from "@/lib/types";
 import { getBases } from "@/lib/api";
+import { escapeHtml } from "@/lib/html";
 
 interface Props {
   mapInstance: L.Map | null;
@@ -79,9 +80,9 @@ export default function BasesLayer({ mapInstance, showNaval, showAir, countryFil
 
       marker.bindPopup(
         `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;border-radius:8px;font-family:'Space Mono',monospace;font-size:10px;">
-          <strong style="color:${color};display:block;margin-bottom:4px;">${base.name}</strong>
-          <span style="color:#888;">${base.base_type.toUpperCase()} BASE | ${base.country}</span><br/>
-          <span style="color:#666;">Capacity: ${base.capacity}</span>
+          <strong style="color:${color};display:block;margin-bottom:4px;">${escapeHtml(base.name)}</strong>
+          <span style="color:#888;">${escapeHtml(base.base_type.toUpperCase())} BASE | ${escapeHtml(base.country)}</span><br/>
+          <span style="color:#666;">Capacity: ${escapeHtml(base.capacity)}</span>
         </div>`,
         { className: "hud-popup" },
       );

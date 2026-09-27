@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { MapDrawing } from "@/lib/types";
+import { escapeHtml, safeCssColor } from "@/lib/html";
 
 interface Props {
   drawings: MapDrawing[];
@@ -68,12 +69,12 @@ export default function DrawingLayer({ drawings, currentStep, mapInstance, onDel
           // Create popup with label and delete button
           const popupContent = document.createElement("div");
           popupContent.innerHTML = `
-            <div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:10px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:11px;min-width:160px;border:1px solid ${drawing.color}33;">
+            <div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:10px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:11px;min-width:160px;border:1px solid ${safeCssColor(drawing.color)}33;">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                <strong style="color:${drawing.color};font-size:12px;">${drawing.label || drawing.drawing_type.toUpperCase()}</strong>
-                <span style="background:${drawing.color}22;color:${drawing.color};padding:2px 6px;border-radius:4px;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;">${drawing.drawing_type}</span>
+                <strong style="color:${safeCssColor(drawing.color)};font-size:12px;">${escapeHtml(drawing.label || drawing.drawing_type.toUpperCase())}</strong>
+                <span style="background:${safeCssColor(drawing.color)}22;color:${safeCssColor(drawing.color)};padding:2px 6px;border-radius:4px;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;">${escapeHtml(drawing.drawing_type)}</span>
               </div>
-              ${drawing.step_number !== null && drawing.step_number !== undefined ? `<p style="color:#555;font-size:9px;margin:0 0 8px 0;">STEP ${drawing.step_number}</p>` : ""}
+              ${drawing.step_number !== null && drawing.step_number !== undefined ? `<p style="color:#555;font-size:9px;margin:0 0 8px 0;">STEP ${escapeHtml(drawing.step_number)}</p>` : ""}
             </div>
           `;
 
