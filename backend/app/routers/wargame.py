@@ -1,3 +1,4 @@
+import logging
 import asyncio
 import secrets
 from queue import SimpleQueue
@@ -58,6 +59,7 @@ from app.services.image_gen import (
     resolve_image_path,
 )
 from app.services.object_storage import ensure_local_media
+from app.services.llm_health import public_llm_error
 from app.services.recap_dispatch_ledger import (
     claim_recap_dispatch_lease,
     mark_recap_dispatch_enqueued,
@@ -87,6 +89,7 @@ from app.services.wargame_telemetry import get_hub_telemetry_summary
 from app.services.world_state_builder import WorldStateBuilder
 from app.services.scenario_pack_runtime import ScenarioPackError, resolve_scenario_config
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/wargame", tags=["wargame"])
 
 
@@ -278,7 +281,8 @@ def start_wargame(
         try:
             scenario_config = parser.parse(body.prompt)
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            logger.exception("Scenario prompt parsing failed")
+            raise HTTPException(status_code=502, detail=public_llm_error(exc)) from exc
 
         if not scenario_config.get("valid", True):
             raise HTTPException(
@@ -348,10 +352,11 @@ def start_wargame(
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:
         db.rollback()
+        logger.exception("Wargame start failed")
         is_429 = getattr(exc, "status_code", None) == 429 or (exc.__cause__ and getattr(exc.__cause__, "status_code", None) == 429)
         if is_429:
-            raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "3600"}) from exc
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+            raise HTTPException(status_code=503, detail=public_llm_error(exc), headers={"Retry-After": "3600"}) from exc
+        raise HTTPException(status_code=502, detail=public_llm_error(exc)) from exc
 
     dispatch_mode = None
     try:
@@ -500,7 +505,8 @@ def decide_wargame_stream(
             progress_queue.put(("error", exc))
         except Exception as exc:
             worker_db.rollback()
-            progress_queue.put(("error", DecideFlowError(502, str(exc))))
+            logger.exception("Wargame decide stream failed session=%s", session.id)
+            progress_queue.put(("error", DecideFlowError(502, public_llm_error(exc))))
         finally:
             worker_db.close()
 

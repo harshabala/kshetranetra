@@ -8,6 +8,8 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+import logging
+
 from app.config import settings
 from app.metrics import record_wargame_turn
 from app.models.game_session import GameSession, GameTurn
@@ -19,7 +21,10 @@ from app.services.usage_limits import (
     check_can_consume,
     consume,
 )
+from app.services.llm_health import public_llm_error
 from app.services.wargame_master import WargameMaster
+
+logger = logging.getLogger(__name__)
 
 
 class DecideFlowError(Exception):
@@ -122,10 +127,12 @@ def execute_decide(
         db.rollback()
         return _scene_after_integrity_conflict(db, session.id)
     except Exception as exc:
+        db.rollback()
+        logger.exception("Wargame turn resolution failed session=%s", session.id)
         is_429 = getattr(exc, "status_code", None) == 429 or (exc.__cause__ and getattr(exc.__cause__, "status_code", None) == 429)
         if is_429:
-            raise DecideFlowError(503, str(exc)) from exc
-        raise DecideFlowError(502, str(exc)) from exc
+            raise DecideFlowError(503, public_llm_error(exc)) from exc
+        raise DecideFlowError(502, public_llm_error(exc)) from exc
 
     try:
         consume(db, current_user.id, UsageKind.LLM_TURN)

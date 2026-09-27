@@ -69,3 +69,21 @@ def test_decide_refused_once_turn_ceiling_reached(client_db, db, auth_user, monk
     assert "turn limit" in resp.json()["detail"]
     MockAdapter.return_value.complete.assert_not_called()
     assert db.get(GameSession, session.id).current_turn == 1
+
+
+def test_provider_error_details_are_not_returned_to_the_client(client_db, db, auth_user):
+    session = _seed_active_session(db, auth_user["user_id"])
+    raw = "upstream 500 at https://internal-llm.corp:8443/v1?key=sk-live-SECRET"
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
+        MockAdapter.return_value.complete.side_effect = RuntimeError(raw)
+        resp = client_db.post(
+            f"/api/wargame/{session.id}/decide",
+            json={"choice_id": "c1", "acting_turn": 1},
+            headers=auth_user["headers"],
+        )
+
+    assert resp.status_code == 502
+    assert "SECRET" not in resp.text
+    assert "internal-llm" not in resp.text
+    assert db.get(GameSession, session.id).current_turn == 1
