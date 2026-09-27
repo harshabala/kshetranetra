@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import re
 import time
 from collections import defaultdict
 from threading import Lock
@@ -26,6 +27,41 @@ AUTH_PATHS = (
     "/api/auth/resend-verification",
 )
 CLIENT_LOGS_PATH = "/api/client-logs"
+# POST routes that spend LLM / media provider budget. They get a tight
+# per-user burst limit on top of the per-IP API limit and the daily caps.
+LLM_COST_PATHS = (
+    re.compile(r"^/api/wargame/start$"),
+    re.compile(r"^/api/wargame/[^/]+/decide(?:/stream)?$"),
+    re.compile(r"^/api/wargame/[^/]+/recap$"),
+    re.compile(r"^/api/runs/[^/]+/chat$"),
+    re.compile(r"^/api/batch-runs$"),
+)
+
+
+def is_llm_cost_path(path: str) -> bool:
+    return any(pattern.match(path) for pattern in LLM_COST_PATHS)
+
+
+def _token_subject(request: Request) -> str | None:
+    """Best-effort JWT subject for per-user keys (signature verified, no DB)."""
+    token = request.cookies.get("kshetra_token")
+    if not token:
+        authorization = request.headers.get("Authorization", "")
+        scheme, _, credentials = authorization.partition(" ")
+        if scheme.lower() == "bearer" and credentials:
+            token = credentials.strip()
+    if not token:
+        return None
+    from app.services.auth_service import AuthService
+
+    payload = AuthService.decode_access_token(token)
+    subject = payload.get("sub") if payload else None
+    return str(subject) if subject else None
+
+
+async def allow_llm_action(subject_key: str, limit_per_minute: int) -> bool:
+    """Shared per-user LLM burst limiter for HTTP middleware and WebSockets."""
+    return await _limiter.allow(f"llm:{subject_key}", limit_per_minute)
 DEFAULT_WINDOW_SEC = 60
 
 try:
@@ -138,10 +174,17 @@ _limiter = RateLimiter()
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, auth_limit_per_minute: int = 20, api_limit_per_minute: int = 300):
+    def __init__(
+        self,
+        app,
+        auth_limit_per_minute: int = 20,
+        api_limit_per_minute: int = 300,
+        llm_limit_per_minute: int = 12,
+    ):
         super().__init__(app)
         self.auth_limit = auth_limit_per_minute
         self.api_limit = api_limit_per_minute
+        self.llm_limit = llm_limit_per_minute
 
     def _client_key(self, request: Request) -> str:
         client_host = request.client.host if request.client else "unknown"
@@ -172,6 +215,18 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     return JSONResponse(
                         status_code=429,
                         content={"detail": "Rate limit exceeded."},
+                        headers={"Retry-After": "60"},
+                    )
+
+            if request.method == "POST" and is_llm_cost_path(path):
+                subject = _token_subject(request)
+                llm_key = f"user:{subject}" if subject else f"ip:{key_base}"
+                if not await allow_llm_action(llm_key, self.llm_limit):
+                    return JSONResponse(
+                        status_code=429,
+                        content={
+                            "detail": "Too many AI actions in a short time. Wait a minute and retry."
+                        },
                         headers={"Retry-After": "60"},
                     )
 

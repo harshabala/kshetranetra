@@ -238,6 +238,13 @@ def start_wargame(
             status_code=400,
             detail="Provide exactly one of: scenario_id, preset_id, or prompt",
         )
+    # A free-form prompt costs an extra LLM call (scenario parsing) before the
+    # opening turn; check the whole budget before spending any of it.
+    llm_calls = 2 if body.prompt else 1
+    try:
+        check_can_consume(db, current_user.id, UsageKind.LLM_TURN, amount=llm_calls)
+    except UsageLimitExceeded as exc:
+        raise_usage_limit_http(exc)
 
     scenario_id: UUID | None = None
     scenario_config: dict
@@ -313,11 +320,6 @@ def start_wargame(
         if isinstance(launch_sides, list) and launch_sides and player_side not in launch_sides:
             raise HTTPException(status_code=400, detail="player_side is not authorized by this curated scenario pack")
 
-    try:
-        check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
-    except UsageLimitExceeded as exc:
-        raise_usage_limit_http(exc)
-
     session = GameSession(
         user_id=current_user.id,
         scenario_id=scenario_id,
@@ -365,7 +367,7 @@ def start_wargame(
         raise
 
     try:
-        consume(db, current_user.id, UsageKind.LLM_TURN)
+        consume(db, current_user.id, UsageKind.LLM_TURN, amount=llm_calls)
         db.commit()
     except UsageLimitExceeded as exc:
         db.rollback()

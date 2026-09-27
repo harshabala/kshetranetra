@@ -61,6 +61,17 @@ class Settings(BaseSettings):
     daily_image_gens_per_user: int = 20
     # Video recap cap reuses video_max_per_user_per_day (DAILY_VIDEO_GENS_PER_USER alias)
     daily_estimated_usd_cap: float | None = None
+    # Service-wide daily circuit breakers across *all* users (0 disables). They
+    # bound spend even if someone farms accounts to multiply per-user caps.
+    global_daily_llm_calls_cap: int = Field(default=3000, ge=0)
+    global_daily_image_gens_cap: int = Field(default=500, ge=0)
+    global_daily_video_gens_cap: int = Field(default=50, ge=0)
+    # Burst limit for LLM-backed HTTP/WebSocket actions, per user (or per IP
+    # when unauthenticated), per minute.
+    rate_limit_llm_per_minute: int = Field(default=12, ge=1)
+    # Upper bound on War Room simulation steps per run (each step is one LLM
+    # call); the parsed scenario's time horizon is clamped to this.
+    max_simulation_steps: int = Field(default=40, ge=5, le=365)
 
     # Security (read directly in auth_service for early failure; declared here for validation/docs)
     jwt_secret: str | None = None

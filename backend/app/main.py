@@ -277,6 +277,7 @@ if os.getenv("TESTING") != "true":
         RateLimitMiddleware,
         auth_limit_per_minute=app_settings.rate_limit_auth_per_minute,
         api_limit_per_minute=app_settings.rate_limit_api_per_minute,
+        llm_limit_per_minute=app_settings.rate_limit_llm_per_minute,
     )
 app.add_middleware(RequestContextMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)

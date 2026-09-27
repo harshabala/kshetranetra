@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import uuid
@@ -22,6 +23,8 @@ from app.services.llm_health import format_llm_error_for_user
 from app.services.simulation_runner import SimulationRunner
 from app.services.changelog import record_change
 from app.services.world_state_builder import WorldStateBuilder
+from app.middleware.rate_limit import allow_llm_action
+from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +117,46 @@ async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | N
     return user
 
 
+async def _charge_llm_call(websocket: WebSocket, db: Session, user: User) -> bool:
+    """Charge one War Room LLM call against the user's (and global) daily cap.
+
+    Returns False after telling the client when the budget is exhausted.
+    """
+    try:
+        consume(db, user.id, UsageKind.LLM_TURN)
+        db.commit()
+        return True
+    except UsageLimitExceeded as exc:
+        db.rollback()
+        await websocket.send_json(
+            {
+                "type": "error",
+                "message": exc.message,
+                "error_kind": "rate_limited",
+                "retry_after": exc.retry_after_seconds(),
+                "recoverable": True,
+            }
+        )
+        await websocket.close(code=4429)
+        return False
+
+
+async def _within_llm_burst_limit(websocket: WebSocket, user: User) -> bool:
+    if await allow_llm_action(f"user:{user.id}", settings.rate_limit_llm_per_minute):
+        return True
+    await websocket.send_json(
+        {
+            "type": "error",
+            "message": "Too many AI actions in a short time. Wait a minute and retry.",
+            "error_kind": "rate_limited",
+            "retry_after": 60,
+            "recoverable": True,
+        }
+    )
+    await websocket.close(code=4429)
+    return False
+
+
 async def simulation_websocket(websocket: WebSocket, scenario_id: str):
     await websocket.accept()
     db = SessionLocal()
@@ -187,8 +230,13 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
                     "detail": "Parsing scenario prompt...",
                 }
             )
+            if not await _within_llm_burst_limit(websocket, user):
+                return
+            if not await _charge_llm_call(websocket, db, user):
+                return
             try:
-                config = parser.parse(scenario.prompt_text)
+                # Blocking LLM call: keep it off the event loop.
+                config = await asyncio.to_thread(parser.parse, scenario.prompt_text)
             except Exception as exc:
                 if _is_llm_failure(exc):
                     logger.error(
@@ -270,6 +318,9 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
                     run_profile = {"tempo": "balanced", "intensity": "balanced"}
                 break
 
+        if not await _within_llm_burst_limit(websocket, user):
+            return
+
         # Phase 4: Run simulation
         scenario.status = "running"
         record_change(db, scenario.id, "simulation_started", "Simulation started")
@@ -305,9 +356,11 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
             total_steps = start_step + 5
 
         for step in range(start_step, total_steps + 1):
+            if not await _charge_llm_call(websocket, db, user):
+                return
             try:
-                step_result = runner.run_step(
-                    world_state, step, previous_events, run_profile
+                step_result = await asyncio.to_thread(
+                    runner.run_step, world_state, step, previous_events, run_profile
                 )
             except Exception as exc:
                 if _is_llm_failure(exc):
@@ -469,4 +522,6 @@ def _scaled_time_horizon(base_steps: int, tempo: str) -> int:
         "balanced": 1.0,
         "deliberate": 1.25,
     }.get(tempo, 1.0)
-    return max(5, int(round(base_steps * multiplier)))
+    # The horizon comes from LLM-parsed user input; every step is an LLM call,
+    # so clamp it to the operator's configured ceiling.
+    return min(settings.max_simulation_steps, max(5, int(round(base_steps * multiplier))))

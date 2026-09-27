@@ -9,7 +9,13 @@ from app.dependencies.ownership import get_owned_batch_run, get_owned_scenario
 from app.models.batch_run import BatchRun
 from app.models.user import User
 from app.schemas.batch_run import BatchRunCreate, BatchRunResponse, BatchRunSummary
-from app.services.batch_runner import execute_batch_run
+from app.services.batch_runner import execute_batch_run, planned_llm_calls
+from app.services.usage_limits import (
+    UsageKind,
+    UsageLimitExceeded,
+    consume,
+    raise_usage_limit_http,
+)
 
 router = APIRouter(tags=["batch-runs"])
 
@@ -41,6 +47,19 @@ def create_batch_run(
             status_code=400,
             detail="Scenario must have a prepared world state before batch simulation",
         )
+
+    # Every simulation step is an LLM call; charge the whole batch up front so
+    # a batch can never run past the caller's daily (or the global) budget.
+    try:
+        consume(
+            db,
+            current_user.id,
+            UsageKind.LLM_TURN,
+            amount=planned_llm_calls(body.run_count, scenario),
+        )
+    except UsageLimitExceeded as exc:
+        db.rollback()
+        raise_usage_limit_http(exc)
 
     batch_run = BatchRun(
         scenario_id=scenario.id,

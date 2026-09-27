@@ -18,6 +18,24 @@ from app.services.simulation_runner import SimulationRunner, normalize_run_profi
 OUTCOME_LABELS = ("attacker_wins", "defender_wins", "stalemate")
 
 
+def planned_llm_calls(run_count: int, scenario: Scenario) -> int:
+    """Number of simulation-step LLM calls a batch will make (for quota charging)."""
+    snapshot = dict(scenario.world_state_snapshot or {})
+    config = snapshot.get("_scenario_config") or {"time_horizon_days": 5}
+    total_steps = _scaled_time_horizon(
+        int(config.get("time_horizon_days", 5)), normalize_run_profile(None)["tempo"]
+    )
+    branch_context = snapshot.get("_branch") or {}
+    start_step = (
+        int(branch_context.get("branch_from_step", 0)) + 1
+        if branch_context.get("previous_steps")
+        else 1
+    )
+    if total_steps < start_step:
+        total_steps = start_step + 2
+    return max(0, run_count * (total_steps - start_step + 1))
+
+
 def execute_batch_run(batch_run: BatchRun, scenario: Scenario, db: Session) -> None:
     """Run N simulations synchronously and aggregate outcomes into batch_run.summary."""
     batch_run.status = "running"

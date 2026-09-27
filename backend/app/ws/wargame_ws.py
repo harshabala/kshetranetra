@@ -5,7 +5,9 @@ import uuid
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
+from app.config import settings as app_settings
 from app.database import SessionLocal
+from app.middleware.rate_limit import allow_llm_action
 from app.dependencies.ownership import check_game_session_ownership
 from app.metrics import record_wargame_turn
 from app.models.game_session import GameSession, GameTurn
@@ -137,6 +139,21 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
                 }
             )
             await websocket.close(code=4400)
+            return
+
+        if not await allow_llm_action(
+            f"user:{user.id}", app_settings.rate_limit_llm_per_minute
+        ):
+            await websocket.send_json(
+                {
+                    "type": "error",
+                    "message": "Too many AI actions in a short time. Wait a minute and retry.",
+                    "error_kind": "rate_limited",
+                    "retry_after": 60,
+                    "recoverable": True,
+                }
+            )
+            await websocket.close(code=4429)
             return
 
         await websocket.send_json({"type": "resolving", "phase": "adjudicating"})
