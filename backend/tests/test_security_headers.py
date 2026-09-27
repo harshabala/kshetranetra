@@ -227,3 +227,12 @@ def test_production_always_sends_hsts(client, monkeypatch):
     monkeypatch.setattr("app.config.settings.environment", "production")
     resp = client.get("/api/livez")
     assert "max-age=31536000" in resp.headers.get("strict-transport-security", "")
+
+
+def test_oversized_request_body_is_rejected(client):
+    resp = client.post(
+        "/api/auth/login",
+        content=b"{" + b" " * (1024 * 1024 + 10) + b"}",
+        headers={"Content-Type": "application/json"},
+    )
+    assert resp.status_code == 413

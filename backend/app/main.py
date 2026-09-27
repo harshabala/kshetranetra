@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
+from app.middleware.body_limit import BodySizeLimitMiddleware
 from app.middleware.csrf import CookieOriginCheckMiddleware
 
 from app.config import get_cors_origins, get_redis_url, settings as app_settings
@@ -289,6 +290,7 @@ if os.getenv("TESTING") != "true":
         llm_limit_per_minute=app_settings.rate_limit_llm_per_minute,
     )
 app.add_middleware(CookieOriginCheckMiddleware, allowed_origins=get_cors_origins())
+app.add_middleware(BodySizeLimitMiddleware, max_body_bytes=app_settings.max_request_body_bytes)
 app.add_middleware(RequestContextMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(

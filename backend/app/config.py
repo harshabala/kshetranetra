@@ -111,6 +111,7 @@ class Settings(BaseSettings):
     dev_guest_mode: bool | None = None
     debug: bool = False
     expose_api_docs: bool = False
+    max_request_body_bytes: int = Field(default=1024 * 1024, ge=16 * 1024)
     log_level: str = "INFO"
     cors_origins: str = "http://localhost:3000,http://localhost:3001"
     rate_limit_auth_per_minute: int = 20
