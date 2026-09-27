@@ -147,3 +147,70 @@ def test_wargame_ws_start_via_api_then_decide(db, auth_user, client_db):
                 else:
                     assert msg["type"] == "resolving"
             assert turn_ready["scene"]["turn"] == 2
+
+
+def _receive_until_terminal(ws) -> dict:
+    msg = ws.receive_json()
+    while msg["type"] == "resolving":
+        msg = ws.receive_json()
+    return msg
+
+
+def test_wargame_ws_honours_acting_turn_idempotency(db, auth_user, client_db):
+    """A WS retry for an already-resolved turn must not advance the war again."""
+    session = _seed_active_session(db, auth_user["user_id"])
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
+        MockAdapter.return_value.complete.return_value = _mock_scene_turn_2()
+        with client_db.websocket_connect(_ws_url(str(session.id), auth_user)) as ws:
+            ws.send_json({"action": "decide", "choice_id": "c1", "acting_turn": 1})
+            first = _receive_until_terminal(ws)
+        assert first["type"] == "turn_ready"
+        assert first["scene"]["turn"] == 2
+        calls_after_first = MockAdapter.return_value.complete.call_count
+
+        with client_db.websocket_connect(_ws_url(str(session.id), auth_user)) as ws:
+            ws.send_json({"action": "decide", "choice_id": "c1", "acting_turn": 1})
+            retry = _receive_until_terminal(ws)
+
+    assert retry["type"] == "turn_ready"
+    assert retry["scene"]["turn"] == 2
+    assert MockAdapter.return_value.complete.call_count == calls_after_first
+    turns = db.query(GameTurn).filter(GameTurn.session_id == session.id).count()
+    assert turns == 2
+
+
+def test_wargame_ws_rejects_oversized_freetext(db, auth_user, client_db):
+    session = _seed_active_session(db, auth_user["user_id"])
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
+        with client_db.websocket_connect(_ws_url(str(session.id), auth_user)) as ws:
+            ws.send_json({"action": "decide", "freetext": "x" * 5000})
+            error = ws.receive_json()
+
+    assert error["type"] == "error"
+    assert error["message"] == "Invalid decide payload"
+    MockAdapter.return_value.complete.assert_not_called()
+
+
+def test_wargame_ws_llm_failure_leaves_no_turn_or_charge(db, auth_user, client_db):
+    from app.services.usage_limits import UsageKind, current_count
+
+    session = _seed_active_session(db, auth_user["user_id"])
+    before = current_count(db, auth_user["user_id"], UsageKind.LLM_TURN)
+
+    with patch("app.services.wargame_llm_client.create_llm_adapter") as MockAdapter:
+        MockAdapter.return_value.complete.side_effect = RuntimeError("LLM provider exploded")
+        with client_db.websocket_connect(_ws_url(str(session.id), auth_user)) as ws:
+            ws.send_json({"action": "decide", "choice_id": "c1", "acting_turn": 1})
+            error = _receive_until_terminal(ws)
+
+    assert error["type"] == "error"
+    assert error["recoverable"] is True
+    assert (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session.id, GameTurn.turn_number == 2)
+        .count()
+        == 0
+    )
+    assert current_count(db, auth_user["user_id"], UsageKind.LLM_TURN) == before
