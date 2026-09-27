@@ -50,9 +50,9 @@ Landing (`/`) hero → **Start a War** → `/play`. Sidebar nav: **Play · Codex
 
 ## Auth & Guest Mode
 
-- All `/api/*` requires JWT except `POST/GET /api/auth/*` and public `GET /api/shared/*`, `GET /api/wargame/presets`, `GET /api/settings/*`, `GET /api/health`
+- All `/api/*` requires JWT except `POST/GET /api/auth/*` and public `GET /api/shared/*`, `GET /api/wargame/presets`, `GET /api/settings/*` (read-only status; mutations and model scans are admin-only), `GET /api/health`
 - Dev guest: `POST /api/auth/dev-guest` (frontend `AuthManager.ensureGuestBackendSession()`)
-- Enabled when `NODE_ENV=development` or `NEXT_PUBLIC_DEV_GUEST_MODE=true`
+- Enabled when `NODE_ENV=development` or `NEXT_PUBLIC_DEV_GUEST_MODE=true`; never in production (backend refuses to boot with `DEV_GUEST_MODE=true`). Each guest is an isolated user.
 
 ## Scene Schema (the contract)
 
@@ -74,7 +74,7 @@ Phases **0–11 complete**. Phase **12** (hardening) in progress.
 ## Verification Checklist
 
 ```bash
-# Backend (330 tests)
+# Backend (866 tests; needs `uv sync --extra dev --extra prod`)
 cd backend && .venv/bin/python -m pytest tests/ -q
 
 # Frontend typecheck

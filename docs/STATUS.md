@@ -1,7 +1,44 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-07-16 (curated E2E fixture hardening)
+2026-09-28 (production hardening pass, branch `harden/production`)
+
+## Production Hardening Pass (2026-09-28)
+
+- [x] Test suite made green: 30 backend failures on the stacked
+  `codex/fix-review-findings` branch were test-harness isolation (shared
+  SQLite connection) plus stale fixtures; CI also lacked the `prod` extra (rq).
+  Now 866 backend / 191 frontend passing.
+- [x] AuthZ: provider settings admin-only; ownership on annotations, drawings,
+  map layers, scenario history, templates; ownerless scenarios no longer open
+  over sockets; isolated per-guest identities; guest mode impossible in prod.
+- [x] Auth: token revocation (`users.token_version`), guest password backdoor
+  removed, constant-work login, cookie Origin check, prod HSTS.
+- [x] Cost: War Room metered, global daily breakers, per-user LLM burst limit,
+  turn/step ceilings, prompt starts pre-checked.
+- [x] Robustness: WebSocket decide shares the idempotent decide flow (no
+  commit before image dispatch, no event-loop blocking); frontend no longer
+  replays orders across transports after server errors; body size cap;
+  secret redaction in logs; raw provider errors hidden.
+- [x] XSS: LLM/user text escaped in all Leaflet HTML sinks.
+- [ ] Flagged (not done): see "Open hardening items" below.
+
+### Open hardening items
+
+- In-memory runtime provider overrides (`PERSIST_KEYS_TO_DISK=false`) are
+  per-process; with `--workers 2` an admin change only reaches one worker.
+  Proposal: persist non-secret overrides in Postgres/Redis, or drop the UI
+  override in production and configure via env only.
+- `alembic upgrade head` runs in every web container's CMD; with several
+  machines this races. Proposal: Fly `release_command` / a one-shot migrate job.
+- Outbound provider URL checks resolve DNS at save time only (rebinding).
+  Proposal: pin the resolved IP per request or use an egress allow-list proxy.
+- JWT also lives in localStorage for WebSocket auth. Proposal: short-lived
+  single-use WS tickets issued over the cookie-authenticated API.
+- Share tokens are 72-bit (String(12)); acceptable, widen to 128-bit with a
+  column-length migration if desired.
+- Migrations 20260927_0001/0002 were verified offline (`--sql`) only; no
+  PostGIS was available locally. CI's upgrade/downgrade/check job covers them.
 
 ## Curated E2E Fixture Hardening (2026-07-16)
 
