@@ -107,7 +107,7 @@ async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | N
         return None
 
     user = db.query(User).filter(User.id == user_id).first()
-    if not user or not user.is_active:
+    if not user or not user.is_active or not AuthService.token_is_current(payload, user):
         await websocket.send_json(
             {"type": "error", "message": "User not found or inactive"}
         )

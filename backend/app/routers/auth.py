@@ -30,7 +30,7 @@ from app.services.email import (
     send_verification_email,
 )
 from app.services.user_data_service import build_user_export, delete_user_and_data
-from app.dependencies.auth import get_current_user
+from app.dependencies.auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -192,7 +192,9 @@ async def register(user_data: UserCreate, response: Response, request: Request, 
     db.refresh(new_user)
     
     # Generate JWT token
-    access_token = AuthService.create_access_token(str(new_user.id), new_user.email)
+    access_token = AuthService.create_access_token(
+        str(new_user.id), new_user.email, token_version=new_user.token_version or 0
+    )
     _set_auth_cookie(response, access_token)
 
     record_audit(
@@ -240,7 +242,9 @@ async def dev_guest_login(response: Response, db: Session = Depends(get_db)):
         )
 
     user = _create_dev_guest_user(db)
-    access_token = AuthService.create_access_token(str(user.id), user.email)
+    access_token = AuthService.create_access_token(
+        str(user.id), user.email, token_version=user.token_version or 0
+    )
     _set_auth_cookie(response, access_token)
 
     return _token_response(user, access_token)
@@ -298,7 +302,9 @@ async def login(credentials: UserLogin, response: Response, request: Request, db
 
     _reset_login_failures(db, user)
 
-    access_token = AuthService.create_access_token(str(user.id), user.email)
+    access_token = AuthService.create_access_token(
+        str(user.id), user.email, token_version=user.token_version or 0
+    )
     _set_auth_cookie(response, access_token)
 
     record_audit(
@@ -313,8 +319,20 @@ async def login(credentials: UserLogin, response: Response, request: Request, db
 
 
 @router.post("/logout")
-async def logout(response: Response):
-    """Clear the HttpOnly auth cookie."""
+async def logout(
+    response: Response,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+):
+    """Clear the auth cookie and revoke outstanding access tokens.
+
+    JWTs are otherwise valid until expiry, and the frontend also keeps one in
+    localStorage for WebSocket auth; bumping token_version makes logout
+    effective server-side (it signs the account out on every device).
+    """
+    if current_user is not None:
+        current_user.token_version = (current_user.token_version or 0) + 1
+        db.commit()
     response.delete_cookie(AUTH_COOKIE_NAME, path="/")
     return {"message": "Logged out successfully"}
 
@@ -484,6 +502,8 @@ async def reset_password(
     user.hashed_password = AuthService.hash_password(body.new_password)
     user.failed_login_count = 0
     user.locked_until = None
+    # Revoke every access token issued before the reset.
+    user.token_version = (user.token_version or 0) + 1
     db.commit()
 
     record_audit(
@@ -544,6 +564,7 @@ async def change_email(
 async def change_password(
     password_data: ChangePasswordRequest,
     request: Request,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -556,7 +577,15 @@ async def change_password(
 
     new_hashed_password = AuthService.hash_password(password_data.new_password)
     current_user.hashed_password = new_hashed_password
+    # Revoke tokens held by other devices; re-issue one for this session.
+    current_user.token_version = (current_user.token_version or 0) + 1
     db.commit()
+    access_token = AuthService.create_access_token(
+        str(current_user.id),
+        current_user.email,
+        token_version=current_user.token_version,
+    )
+    _set_auth_cookie(response, access_token)
 
     record_audit(
         db,
@@ -566,7 +595,7 @@ async def change_password(
         request=request,
     )
 
-    return {"message": "Password changed successfully"}
+    return {"message": "Password changed successfully", "access_token": access_token}
 
 
 @router.get("/export")

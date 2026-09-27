@@ -30,6 +30,15 @@ class AuthService:
         return pwd_context.hash(password)
 
     @staticmethod
+    def token_is_current(payload: dict, user) -> bool:
+        """False once the user's token_version has moved past the token's."""
+        try:
+            token_version = int(payload.get("tv", 0) or 0)
+        except (TypeError, ValueError):
+            return False
+        return token_version == int(getattr(user, "token_version", 0) or 0)
+
+    @staticmethod
     def hash_identifies(hashed_password: str) -> bool:
         """Return True when the active password context can verify this hash."""
         return pwd_context.identify(hashed_password) is not None
@@ -41,9 +50,12 @@ class AuthService:
 
     @staticmethod
     def create_access_token(
-        user_id: str, email: str, expires_delta: Optional[timedelta] = None
+        user_id: str,
+        email: str,
+        expires_delta: Optional[timedelta] = None,
+        token_version: int = 0,
     ) -> str:
-        """Create a JWT access token."""
+        """Create a JWT access token bound to the user's current token_version."""
         if expires_delta is None:
             expires_delta = timedelta(hours=AuthService.EXPIRATION_HOURS)
 
@@ -52,6 +64,8 @@ class AuthService:
             "sub": str(user_id),
             "email": email,
             "exp": expire,
+            "iat": datetime.now(timezone.utc),
+            "tv": int(token_version or 0),
         }
         encoded_jwt = jwt.encode(
             to_encode, AuthService.SECRET_KEY, algorithm=AuthService.ALGORITHM

@@ -41,6 +41,15 @@ def _verify_token_and_get_user(token: str, db: Session, raise_errors: bool = Tru
             )
         return None
     
+    if not AuthService.token_is_current(payload, user):
+        if raise_errors:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session has been revoked; sign in again",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return None
+
     if not user.is_active:
         if raise_errors:
             raise HTTPException(

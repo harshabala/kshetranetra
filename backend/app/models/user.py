@@ -21,6 +21,9 @@ class User(Base):
     pending_email = Column(String(255), nullable=True)
     failed_login_count = Column(Integer, default=0, nullable=False)
     locked_until = Column(DateTime, nullable=True)
+    # Bumped on password change/reset and logout; access tokens carry it as
+    # "tv" and are rejected once it moves on (server-side JWT revocation).
+    token_version = Column(Integer, default=0, server_default="0", nullable=False)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
