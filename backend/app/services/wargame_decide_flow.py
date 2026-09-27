@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.metrics import record_wargame_turn
 from app.models.game_session import GameSession, GameTurn
 from app.models.user import User
@@ -91,6 +92,13 @@ def execute_decide(
     cached = _existing_next_scene(db, session, body.acting_turn)
     if cached is not None:
         return cached
+
+    if (session.current_turn or 0) >= settings.max_turns_per_war:
+        raise DecideFlowError(
+            400,
+            f"This war has reached the {settings.max_turns_per_war}-turn limit. "
+            "Branch from an earlier turn to keep playing.",
+        )
 
     try:
         check_can_consume(db, current_user.id, UsageKind.LLM_TURN)

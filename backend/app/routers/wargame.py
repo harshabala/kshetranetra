@@ -639,6 +639,19 @@ def share_wargame(
     return WargameShareResponse(share_url=f"/shared/wargame/{token}")
 
 
+@router.delete("/{session_id}/share", status_code=204)
+def revoke_wargame_share(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Revoke the public read-only link; a later share issues a fresh token."""
+    session = get_owned_game_session(session_id, current_user, db)
+    if session.share_token is not None:
+        session.share_token = None
+        db.commit()
+
+
 @router.get("/{session_id}/image/{turn}/{slot}")
 def get_wargame_image(
     session_id: UUID,

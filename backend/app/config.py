@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     # Upper bound on War Room simulation steps per run (each step is one LLM
     # call); the parsed scenario's time horizon is clamped to this.
     max_simulation_steps: int = Field(default=40, ge=5, le=365)
+    # Hard ceiling on resolved turns per war (the outcome engine normally ends
+    # a war at turn 20; this is the backstop against runaway sessions).
+    max_turns_per_war: int = Field(default=30, ge=2, le=200)
 
     # Security (read directly in auth_service for early failure; declared here for validation/docs)
     jwt_secret: str | None = None

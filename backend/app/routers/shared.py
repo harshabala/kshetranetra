@@ -14,7 +14,8 @@ from app.models.user import User
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.schemas.simulation import ShareResponse, SharedBriefingResponse
 from app.schemas.wargame import SharedWargameResponse
-from app.services.image_gen import resolve_image_path
+from app.services.image_gen import get_turn_image_status, resolve_image_path
+from app.services.object_storage import ensure_local_media
 from app.services.playback import serialize_simulation_event
 from app.services.wargame_serializers import scenario_title_from_turn, turn_to_record
 
@@ -100,6 +101,13 @@ def get_shared_wargame_image(token: str, turn: int, slot: str, db: Session = Dep
         image_path = resolve_image_path(session.id, turn, slot)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    # Same readiness rules as the owner endpoint: never serve an artifact whose
+    # durable upload is pending/failed, and fetch it from object storage when
+    # this instance has no local copy.
+    image_status = get_turn_image_status(session.id, turn).get(slot)
+    if image_status in {"pending", "failed"}:
+        raise HTTPException(status_code=409, detail="Image not ready")
+    image_path = ensure_local_media(image_path)
     if not image_path.is_file():
         raise HTTPException(status_code=404, detail="Image not ready")
     return FileResponse(image_path, media_type="image/png")
