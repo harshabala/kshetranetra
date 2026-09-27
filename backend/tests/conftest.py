@@ -122,10 +122,33 @@ def _isolate_client_cookies(client):
 
 
 @pytest.fixture
-def client_db(client, db):
-    """Session-scoped TestClient with per-test DB override (avoids per-test app spin-up)."""
+def client_db(client, db, monkeypatch):
+    """Session-scoped TestClient with per-test DB override (avoids per-test app spin-up).
+
+    Background jobs and services open their own ``SessionLocal()`` sessions.
+    The in-memory SQLite engine uses a single shared DBAPI connection, so a
+    pool reset from one of those sessions would issue ROLLBACK on the very
+    connection that holds this test's outer transaction and silently wipe the
+    rows the test created. Bind those sessions to the test connection inside a
+    savepoint instead, which mirrors production (separate sessions that see
+    committed data) without breaking per-test isolation.
+    """
+    import sys
+
+    import app.database as database_module
     from app.main import app
     from app.database import get_db
+
+    original_session_local = database_module.SessionLocal
+    scoped_session_local = sessionmaker(
+        bind=db.get_bind(), join_transaction_mode="create_savepoint"
+    )
+    for module in list(sys.modules.values()):
+        name = getattr(module, "__name__", "") or ""
+        if not (name == "app" or name.startswith("app.")):
+            continue
+        if getattr(module, "SessionLocal", None) is original_session_local:
+            monkeypatch.setattr(module, "SessionLocal", scoped_session_local)
 
     app.dependency_overrides[get_db] = lambda: db
     yield client

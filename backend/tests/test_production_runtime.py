@@ -114,7 +114,9 @@ def test_production_media_volume_is_initialized_for_appuser():
     assert "media_init:\n        condition: service_completed_successfully" in worker
     assert "RUN mkdir -p /app/data/generated" in dockerfile
     assert "chown -R appuser:appuser /app" in dockerfile
-    assert "gosu appuser" in dockerfile
+    assert "gosu" in dockerfile
+    entrypoint = (REPO_ROOT / "backend" / "docker-entrypoint.sh").read_text()
+    assert 'exec gosu appuser "$@"' in entrypoint
     assert 'ENTRYPOINT ["/app/docker-entrypoint.sh"]' in dockerfile
 
 

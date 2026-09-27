@@ -25,10 +25,20 @@ def disable_disk_persist(monkeypatch):
     monkeypatch.setattr(settings, "persist_keys_to_disk", False)
 
 
+def _set_minimum_production_env(monkeypatch):
+    """Satisfy the fail-closed production validator for unrelated controls."""
+    monkeypatch.setenv("JWT_SECRET", "a-production-jwt-secret-that-is-not-a-placeholder")
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("S3_BUCKET", "kn-media")
+    monkeypatch.setenv("S3_ACCESS_KEY_ID", "access-key")
+    monkeypatch.setenv("S3_SECRET_ACCESS_KEY", "secret-key")
+
+
 def test_production_defaults_persist_keys_false(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("REDIS_URL", "redis://:redis-password@redis:6379/0")
     monkeypatch.setenv("CORS_ORIGINS", "https://app.example.com")
+    _set_minimum_production_env(monkeypatch)
     monkeypatch.delenv("PERSIST_KEYS_TO_DISK", raising=False)
 
     from app.config import Settings
@@ -40,6 +50,7 @@ def test_persist_keys_env_override(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("REDIS_URL", "redis://:redis-password@redis:6379/0")
     monkeypatch.setenv("CORS_ORIGINS", "https://app.example.com")
+    _set_minimum_production_env(monkeypatch)
     monkeypatch.setenv("PERSIST_KEYS_TO_DISK", "true")
 
     from app.config import Settings

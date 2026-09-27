@@ -91,6 +91,8 @@ def test_wargame_ws_queue_failure_rolls_back_turn_and_usage(db, auth_user, clien
             ws.send_json({"action": "decide", "choice_id": "c1"})
             assert ws.receive_json()["type"] == "resolving"
             error = ws.receive_json()
+            while error["type"] == "resolving":
+                error = ws.receive_json()
 
     assert error["type"] == "error"
     assert error["error_kind"] == "queue_unavailable"
