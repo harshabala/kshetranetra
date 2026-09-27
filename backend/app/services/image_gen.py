@@ -577,6 +577,34 @@ def generate_scene_images(
 
         prompt = expand_image_prompt(request, scene)
         cached = _lookup_cached_image(prompt)
+        # Check the per-user daily cap *before* recording any durable-write
+        # intent. A pending upload marker left behind by a skipped slot would
+        # otherwise mask ``budget_exceeded`` forever and clients would keep
+        # polling an image that will never exist.
+        quota_allowed = True
+        if cached is None:
+            try:
+                quota_allowed = _consume_image_gen_quota(user_id)
+            except Exception:
+                logger.exception(
+                    "Image quota check failed session=%s turn=%s slot=%s",
+                    session_id,
+                    scene.turn,
+                    slot,
+                )
+                _set_image_status(session_id, scene.turn, slot, "failed")
+                failed_slots.append(slot)
+                continue
+        if not quota_allowed:
+            _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
+            logger.info(
+                "Daily image cap exceeded for user=%s session=%s turn=%s slot=%s",
+                user_id,
+                session_id,
+                scene.turn,
+                slot,
+            )
+            continue
         try:
             art_unavailable = False
             # Record the durable-write intent before *any* local artifact is
@@ -587,16 +615,6 @@ def generate_scene_images(
                 _write_image_artifact_atomically(dest, cached.read_bytes())
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
             else:
-                if not _consume_image_gen_quota(user_id):
-                    _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
-                    logger.info(
-                        "Daily image cap exceeded for user=%s session=%s turn=%s slot=%s",
-                        user_id,
-                        session_id,
-                        scene.turn,
-                        slot,
-                    )
-                    continue
                 outcome = _generate_with_policy_fallback(
                     adapter,
                     prompt,
