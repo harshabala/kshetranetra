@@ -114,3 +114,29 @@ def test_production_compose_requires_durable_object_storage_for_backend_and_work
         "S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY required}",
     ):
         assert compose.count(variable) == 2
+
+
+def test_production_refuses_dev_guest_mode():
+    with pytest.raises(ValidationError, match="DEV_GUEST_MODE"):
+        production_settings(dev_guest_mode=True)
+
+
+def test_production_refuses_dev_guest_mode_env(monkeypatch):
+    monkeypatch.setenv("DEV_GUEST_MODE", "true")
+    with pytest.raises(ValidationError, match="DEV_GUEST_MODE"):
+        production_settings()
+
+
+def test_production_refuses_debug():
+    with pytest.raises(ValidationError, match="DEBUG"):
+        production_settings(debug=True)
+
+
+def test_production_requires_long_jwt_secret():
+    with pytest.raises(ValidationError, match="at least 32"):
+        production_settings(jwt_secret="short-but-not-placeholder")
+
+
+def test_production_rejects_unexpected_jwt_algorithm():
+    with pytest.raises(ValidationError, match="JWT_ALGORITHM"):
+        production_settings(jwt_algorithm="none")

@@ -163,11 +163,22 @@ class Settings(BaseSettings):
         if self.environment.lower() != "production" and not self.media_storage_required:
             return self
 
+        guest_env = os.getenv("DEV_GUEST_MODE", "").strip().lower()
+        if self.dev_guest_mode or guest_env in {"true", "1", "yes"}:
+            raise ValueError("DEV_GUEST_MODE must not be enabled in production")
+
+        if self.debug:
+            raise ValueError("DEBUG must be false in production")
+
         if not self.jwt_secret or self.jwt_secret in {
             "dev-only-change-this-in-real-environments",
             "your-secure-jwt-secret-here",
         }:
             raise ValueError("JWT_SECRET must be a non-placeholder secret in production")
+        if len(self.jwt_secret) < 32:
+            raise ValueError("JWT_SECRET must be at least 32 characters in production")
+        if self.jwt_algorithm not in {"HS256", "HS384", "HS512"}:
+            raise ValueError("JWT_ALGORITHM must be one of HS256, HS384, HS512 in production")
 
         if not self.redis_url:
             raise ValueError("REDIS_URL is required in production")
@@ -230,7 +241,14 @@ def get_cors_origins_from_value(origins: str) -> list[str]:
 
 
 def is_dev_guest_mode_enabled() -> bool:
-    """Allow local guest JWT sessions for War Room without full account signup."""
+    """Allow local guest JWT sessions for War Room without full account signup.
+
+    Guest mode is never available in production, whatever the flags say: the
+    settings validator already refuses to boot with it enabled, and this guard
+    keeps a runtime override from re-opening anonymous account creation.
+    """
+    if settings.environment.strip().lower() == "production":
+        return False
     env_flag = os.getenv("DEV_GUEST_MODE")
     if env_flag == "false":
         return False

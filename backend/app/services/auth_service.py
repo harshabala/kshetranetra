@@ -30,6 +30,11 @@ class AuthService:
         return pwd_context.hash(password)
 
     @staticmethod
+    def hash_identifies(hashed_password: str) -> bool:
+        """Return True when the active password context can verify this hash."""
+        return pwd_context.identify(hashed_password) is not None
+
+    @staticmethod
     def verify_password(plain_password: str, hashed_password: str) -> bool:
         """Verify a plain password against a hashed password."""
         return pwd_context.verify(plain_password, hashed_password)
