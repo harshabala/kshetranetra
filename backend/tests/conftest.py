@@ -150,7 +150,17 @@ def client_db(client, db, monkeypatch):
         if getattr(module, "SessionLocal", None) is original_session_local:
             monkeypatch.setattr(module, "SessionLocal", scoped_session_local)
 
-    app.dependency_overrides[get_db] = lambda: db
+    def _request_session():
+        # Each request gets its own session, like production, joined to the
+        # test transaction through a savepoint so a route's rollback() only
+        # undoes that request's work.
+        session = scoped_session_local()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = _request_session
     yield client
     app.dependency_overrides.clear()
 

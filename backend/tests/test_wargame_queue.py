@@ -139,7 +139,12 @@ def test_start_commit_failure_cancels_precommit_job_and_rolls_back(
 ):
     scenario = _create_ready_scenario(db, auth_user["user_id"])
     scene = Scene.model_validate(MOCK_SCENE_TURN_1)
-    monkeypatch.setattr(db, "commit", lambda: (_ for _ in ()).throw(RuntimeError("commit failed")))
+    from sqlalchemy.orm import Session as OrmSession
+
+    # Request handlers get their own session; fail every commit from here on.
+    monkeypatch.setattr(
+        OrmSession, "commit", lambda self: (_ for _ in ()).throw(RuntimeError("commit failed"))
+    )
 
     with (
         patch("app.routers.wargame.WargameMaster") as master_cls,
