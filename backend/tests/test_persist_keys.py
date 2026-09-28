@@ -128,7 +128,7 @@ def test_llm_put_rejects_api_keys_when_persist_disabled(
         },
     )
     assert resp.status_code == 503
-    assert "cannot be persisted" in resp.json()["detail"].lower()
+    assert "cannot be stored" in resp.json()["detail"].lower()
     assert not config_file.exists()
 
 
@@ -187,5 +187,5 @@ def test_media_put_rejects_api_keys_when_persist_disabled(
         json={"provider": "openai", "api_key": "should-not-persist"},
     )
     assert resp.status_code == 503
-    assert "cannot be persisted" in resp.json()["detail"].lower()
+    assert "cannot be stored" in resp.json()["detail"].lower()
     assert not config_file.exists()
