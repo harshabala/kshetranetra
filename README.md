@@ -4,7 +4,7 @@
 
 **Turn-based geopolitical wargame** — command a nation, make decisions each turn, watch crises escalate on a tactical map, and finish with an after-action report. Powered by an LLM game master grounded in real-world military data.
 
-![Stack](https://img.shields.io/badge/Next.js_14-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-894_backend_%2B_193_frontend-brightgreen)
+![Stack](https://img.shields.io/badge/Next.js_15-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-894_backend_%2B_193_frontend-brightgreen)
 
 ---
 
@@ -149,10 +149,10 @@ The **Codex** (`/codex`) holds 100+ reference pages (forces, treaties, chokepoin
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 14, TypeScript, Tailwind CSS, Leaflet, globe.gl |
+| Frontend | Next.js 15, TypeScript, Tailwind CSS, Leaflet, globe.gl |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2.0, litellm, reportlab |
 | Database | PostgreSQL 16 + PostGIS, Alembic migrations |
-| Infrastructure | Docker Compose, healthchecks, migration-first startup |
+| Infrastructure | Docker Compose locally, Fly.io in production; healthchecks; migrations as a separate release step |
 | LLM | Provider-agnostic — Composer, Claude, Gemini, OpenRouter, Ollama |
 | Media | Image gen (OpenAI/Imagen/Flux/mock), video recap (Veo/mock) |
 
