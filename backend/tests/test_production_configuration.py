@@ -90,18 +90,20 @@ def test_production_compose_passes_redis_credentials_as_config_parts():
     compose = (Path(__file__).resolve().parents[2] / "docker-compose.prod.yml").read_text()
 
     assert "REDIS_URL: redis://" not in compose
-    assert compose.count("REDIS_HOST: redis") == 2
-    assert compose.count("REDIS_PORT: 6379") == 2
-    assert compose.count("REDIS_DB: 0") == 2
-    assert compose.count("REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}") >= 3
+    # backend, worker and migrate share the single x-backend-env anchor.
+    assert compose.count("environment: *backend-env") == 3
+    assert compose.count("REDIS_HOST: redis") == 1
+    assert compose.count("REDIS_PORT: 6379") == 1
+    assert compose.count("REDIS_DB: 0") == 1
+    assert compose.count("REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}") >= 2
 
 
 def test_production_compose_requires_explicit_llm_configuration():
     compose = (Path(__file__).resolve().parents[2] / "docker-compose.prod.yml").read_text()
 
-    assert compose.count("LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}") == 2
-    assert compose.count("LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}") == 2
-    assert compose.count("LLM_BASE_URL: ${LLM_BASE_URL:-}") == 2
+    assert compose.count("LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}") == 1
+    assert compose.count("LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}") == 1
+    assert compose.count("LLM_BASE_URL: ${LLM_BASE_URL:-}") == 1
     assert "LLM_PROVIDER: ${LLM_PROVIDER:-ollama}" not in compose
 
 
@@ -113,7 +115,8 @@ def test_production_compose_requires_durable_object_storage_for_backend_and_work
         "S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID required}",
         "S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY required}",
     ):
-        assert compose.count(variable) == 2
+        assert compose.count(variable) == 1  # shared anchor used by backend and worker
+    assert compose.count("environment: *backend-env") == 3
 
 
 def test_production_refuses_dev_guest_mode():
