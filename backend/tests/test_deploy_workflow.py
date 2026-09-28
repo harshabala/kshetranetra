@@ -13,8 +13,8 @@ def test_deploy_workflow_polls_readiness_smokes_and_rolls_back():
     assert "flyctl status" in workflow
     assert "curl --fail" in workflow
     assert "/api/health" in workflow
-    assert "FLY_SMOKE_TOKEN" in workflow
-    assert "Authorization: Bearer $FLY_SMOKE_TOKEN" in workflow
+    assert "FLY_SMOKE_TOKEN" not in workflow
+    assert "Authorization: Bearer $smoke_token" in workflow
     assert "/api/auth/me" in workflow
     assert "/api/wargame/smoke/recap-dispatch" in workflow
     assert "/recap/status" in workflow
@@ -52,3 +52,23 @@ def test_deploy_skips_cleanly_without_fly_token_and_checks_required_secrets():
         assert f'"{secret}"' in workflow
     # First deploy has no previous release to roll back to.
     assert "No previous Fly release" in workflow
+
+
+
+def test_deploy_smoke_logs_in_fresh_without_leaking_credentials():
+    workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy.yml").read_text()
+
+    assert "secrets.FLY_SMOKE_EMAIL" in workflow
+    assert "secrets.FLY_SMOKE_PASSWORD" in workflow
+    assert "/api/auth/login" in workflow
+    assert 'echo "::add-mask::$smoke_token"' in workflow
+    # The mask is registered before the token is first used.
+    assert workflow.index("::add-mask::$smoke_token") < workflow.index("Bearer $smoke_token")
+    # Credentials travel via jq/stdin (--data @-), never on a command line.
+    assert "--data @-" in workflow
+    assert "--arg password \"$FLY_SMOKE_PASSWORD\"" in workflow
+    for line in workflow.splitlines():
+        if "curl" in line:
+            assert "FLY_SMOKE_PASSWORD" not in line
+        if line.strip().startswith("echo"):
+            assert "FLY_SMOKE_PASSWORD" not in line.replace("FLY_SMOKE_PASSWORD (see", "")
