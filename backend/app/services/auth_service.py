@@ -1,5 +1,6 @@
+import jwt
+from jwt import PyJWTError
 from passlib.context import CryptContext
-from jose import JWTError, jwt
 from datetime import datetime, timedelta, timezone
 import os
 from typing import Literal, Optional
@@ -19,9 +20,24 @@ def _get_jwt_secret() -> str:
     return secret
 
 
+# Only symmetric HMAC algorithms are accepted. Decoding always passes this
+# explicit single-algorithm list, so "alg: none" and algorithm-confusion
+# tokens (e.g. RS256 headers, or another HMAC size) are rejected.
+ALLOWED_JWT_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
+
+
+def _get_jwt_algorithm() -> str:
+    algorithm = os.getenv("JWT_ALGORITHM", "HS256").strip().upper()
+    if algorithm not in ALLOWED_JWT_ALGORITHMS:
+        raise RuntimeError(
+            f"JWT_ALGORITHM must be one of {', '.join(sorted(ALLOWED_JWT_ALGORITHMS))}"
+        )
+    return algorithm
+
+
 class AuthService:
     SECRET_KEY = _get_jwt_secret()
-    ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+    ALGORITHM = _get_jwt_algorithm()
     EXPIRATION_HOURS = int(os.getenv("JWT_EXPIRATION_HOURS", "24"))
 
     @staticmethod
@@ -77,12 +93,15 @@ class AuthService:
         """Decode a JWT access token."""
         try:
             payload = jwt.decode(
-                token, AuthService.SECRET_KEY, algorithms=[AuthService.ALGORITHM]
+                token,
+                AuthService.SECRET_KEY,
+                algorithms=[AuthService.ALGORITHM],
+                options={"require": ["exp", "sub"]},
             )
             if payload.get("purpose"):
                 return None
             return payload
-        except JWTError:
+        except PyJWTError:
             return None
 
     @staticmethod
@@ -122,14 +141,17 @@ class AuthService:
         """Decode and validate a purpose-scoped action token."""
         try:
             payload = jwt.decode(
-                token, AuthService.SECRET_KEY, algorithms=[AuthService.ALGORITHM]
+                token,
+                AuthService.SECRET_KEY,
+                algorithms=[AuthService.ALGORITHM],
+                options={"require": ["exp", "sub"]},
             )
             if payload.get("purpose") != expected_purpose:
                 return None
             if not payload.get("sub") or not payload.get("email"):
                 return None
             return payload
-        except JWTError:
+        except PyJWTError:
             return None
 
     @staticmethod

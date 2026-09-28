@@ -9,7 +9,7 @@ from sqlalchemy import JSON, String, Text, TypeDecorator, event, text
 from sqlalchemy.orm import sessionmaker
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
-os.environ["JWT_SECRET"] = "test_secret_for_pytest"
+os.environ["JWT_SECRET"] = "test-secret-for-pytest-" + "x" * 48  # >= 64 bytes (HS512-safe)
 os.environ["PASSLIB_BUILTIN_BCRYPT"] = "enabled"
 os.environ["TESTING"] = "true"
 

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import pytest
-from jose import jwt
+import jwt
 
 from app.models.user import User
 from app.routers import auth as auth_router
