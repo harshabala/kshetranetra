@@ -60,6 +60,7 @@ from app.services.image_gen import (
 )
 from app.services.object_storage import ensure_local_media
 from app.services.llm_health import public_llm_error
+from app.services.deploy_smoke import SMOKE_PLAYER_SIDE, SMOKE_ROLE
 from app.services.recap_dispatch_ledger import (
     claim_recap_dispatch_lease,
     mark_recap_dispatch_enqueued,
@@ -196,9 +197,17 @@ def smoke_recap_dispatch(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Exercise the real recap route with a deterministic persisted fixture."""
+    """Exercise the real recap route with a deterministic persisted fixture.
+
+    Restricted to the dedicated smoke-role account. No LLM is called (the
+    fixture scene is static) and the recap is rendered by the mock video
+    provider, so a deploy smoke never spends provider budget. The session id
+    is derived from the user id, so repeated deploys reuse one fixture.
+    """
     if not app_settings.deploy_smoke_enabled:
         raise HTTPException(status_code=404, detail="Not found")
+    if current_user.role != SMOKE_ROLE:
+        raise HTTPException(status_code=403, detail="Deploy smoke account required")
 
     session_id = uuid5(NAMESPACE_URL, f"kshetranetra-deploy-smoke:{current_user.id}")
     session = db.get(GameSession, session_id)
@@ -206,7 +215,7 @@ def smoke_recap_dispatch(
         session = GameSession(
             id=session_id,
             user_id=current_user.id,
-            player_side="SMK",
+            player_side=SMOKE_PLAYER_SIDE,
             status="complete",
             current_turn=1,
             title="Deployment smoke fixture",

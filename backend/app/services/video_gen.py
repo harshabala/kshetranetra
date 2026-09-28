@@ -860,8 +860,13 @@ def generate_session_recap(
         )
         return
 
+    from app.services.deploy_smoke import is_deploy_smoke_session
+
+    # The deploy smoke fixture must be deterministic and free: always render
+    # it with the mock provider, whatever VIDEO_PROVIDER is configured.
+    smoke_run = is_deploy_smoke_session(session_id)
     capped = scenes[: get_resolved_video_config().max_clips]
-    estimate = estimate_recap_cost(len(scenes))
+    estimate = estimate_recap_cost(len(scenes), provider="mock" if smoke_run else None)
     status = get_recap_status(session_id)
     status.update(
         {
@@ -879,7 +884,7 @@ def generate_session_recap(
 
     clips_dir = session_dir(session_id) / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
-    adapter = create_video_adapter()
+    adapter = MockVideoProvider() if smoke_run else create_video_adapter()
     clip_paths: list[Path] = []
     active_artifact: Path | None = None
     from app.services.job_queue import start_recap_dispatch_heartbeat

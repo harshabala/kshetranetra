@@ -82,16 +82,33 @@ def _global_cap_for_kind(kind: UsageKind) -> int:
     return settings.global_daily_video_gens_cap
 
 
-def _check_global_cap(db: Session, kind: UsageKind, amount: int, day: date) -> None:
+def _is_smoke_user(db: Session, user_id: UUID) -> bool:
+    from app.models.user import User
+
+    return db.execute(select(User.role).where(User.id == user_id)).scalar_one_or_none() == "smoke"
+
+
+def _check_global_cap(
+    db: Session, kind: UsageKind, amount: int, day: date, user_id: UUID | None = None
+) -> None:
     """Service-wide circuit breaker; 0 disables it for that kind."""
     cap = _global_cap_for_kind(kind)
     if cap <= 0:
         return
+    if user_id is not None and _is_smoke_user(db, user_id):
+        return
+    from app.models.user import User
+
     counter = getattr(UserDailyUsage, _counter_attr(kind))
+    # The deploy smoke account only runs zero-cost mock work; keep it out of
+    # the service-wide budget so deploys neither consume nor get blocked by it.
+    # (It remains bounded by its own per-user daily caps.)
+    smoke_users = select(User.id).where(User.role == "smoke")
     total = int(
         db.execute(
             select(func.coalesce(func.sum(counter), 0)).where(
-                UserDailyUsage.usage_date == day
+                UserDailyUsage.usage_date == day,
+                UserDailyUsage.user_id.not_in(smoke_users),
             )
         ).scalar_one()
     )
@@ -160,7 +177,7 @@ def check_can_consume(
     """Raise UsageLimitExceeded if consuming `amount` would exceed the daily cap."""
     if amount <= 0:
         return
-    _check_global_cap(db, kind, amount, utc_today())
+    _check_global_cap(db, kind, amount, utc_today(), user_id)
     limit = _limit_for_kind(kind)
     current = current_count(db, user_id, kind)
     if current + amount > limit:
@@ -188,7 +205,7 @@ def consume(
         return get_or_create_usage(db, user_id)
 
     day = utc_today()
-    _check_global_cap(db, kind, amount, day)
+    _check_global_cap(db, kind, amount, day, user_id)
     # Ensure the unique (user, day) row exists before the conditional update.
     # The increment itself is a single SQL statement, so concurrent callers
     # cannot both pass a Python-side read/check and exceed the cap.
