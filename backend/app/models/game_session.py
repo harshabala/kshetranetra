@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Integer, String, Text, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -21,6 +21,7 @@ class GameSession(Base):
             "(scenario_pack_slug IS NOT NULL AND scenario_pack_version IS NOT NULL)",
             name="ck_game_sessions_scenario_pack_ref_complete",
         ),
+        Index("ix_game_sessions_scenario_pack", "scenario_pack_slug", "scenario_pack_version"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(

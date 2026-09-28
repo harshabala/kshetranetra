@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import DateTime, Integer, String, Text
+from sqlalchemy import BigInteger, DateTime, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID, JSONB, ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
@@ -17,7 +17,8 @@ class IntelligenceAgency(Base):
     agency_type: Mapped[str] = mapped_column(String(100))  # signals, human, military, domestic, foreign
     focus_areas: Mapped[list | None] = mapped_column(ARRAY(String), nullable=True)
     personnel_est: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    budget_usd: Mapped[int | None] = mapped_column(nullable=True)
+    # BIGINT in the migrated schema: agency budgets exceed 2^31 USD.
+    budget_usd: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     founded_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     capabilities: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
