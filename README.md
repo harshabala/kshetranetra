@@ -4,7 +4,7 @@
 
 **Turn-based geopolitical wargame** — command a nation, make decisions each turn, watch crises escalate on a tactical map, and finish with an after-action report. Powered by an LLM game master grounded in real-world military data.
 
-![Stack](https://img.shields.io/badge/Next.js_14-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-884_backend_%2B_193_frontend-brightgreen)
+![Stack](https://img.shields.io/badge/Next.js_14-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-894_backend_%2B_193_frontend-brightgreen)
 
 ---
 
@@ -219,7 +219,7 @@ See [`docs/LLM_SETUP.md`](docs/LLM_SETUP.md), [`docs/IMAGE_SETUP.md`](docs/IMAGE
 cd backend
 python3.12 -m venv .venv
 uv sync --frozen --extra dev --extra prod   # tests import rq/redis/boto3
-.venv/bin/python -m pytest tests/ -q        # 884 passed, 1 skipped (2026-09-28)
+.venv/bin/python -m pytest tests/ -q        # 894 passed, 1 skipped (2026-09-28)
 ```
 
 Backend tests set `TESTING=true` before importing the application and deliberately
@@ -255,7 +255,7 @@ npm run build                            # production build
 │   │   ├── routers/         # wargame, settings, shared, …
 │   │   ├── services/        # wargame_master, image_gen, outcome_engine, …
 │   │   └── seed/            # wargame_presets.json + 87 datasets
-│   └── tests/               # 884 pytest tests
+│   └── tests/               # 894 pytest tests
 ├── frontend/
 │   └── src/
 │       ├── app/play/        # Wargame hub + shell

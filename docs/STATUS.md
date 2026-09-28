@@ -40,10 +40,11 @@
 - Request-time URL checks leave a milliseconds-wide window between our DNS
   lookup and the HTTP client's own. Closing it fully needs IP-pinned
   transports or an egress proxy.
-- `FLY_SMOKE_TOKEN` is a normal JWT: it expires after `JWT_EXPIRATION_HOURS`
-  (24h) and is revoked by logout/password change of the smoke user, so the
-  deploy smoke will start failing. Needs a decision: a dedicated long-lived
-  smoke credential, or mint a fresh token per deploy.
+- Deploy smoke (resolved): a least-privilege `smoke`-role account logs in
+  fresh on every deploy (`FLY_SMOKE_EMAIL` / `FLY_SMOKE_PASSWORD`); it can
+  only call `/api/auth/me` and the mock-only recap-dispatch smoke flow. An
+  attacker who knows its email can still trigger the 15-minute login lockout
+  and delay a deploy smoke (the job retries on 429); they cannot use it.
 - The frontend is not part of `fly.toml`; its hosting (and its
   `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL`, `BACKEND_URL`) is undecided.
 - Share tokens are 72-bit (String(12)); acceptable, widen to 128-bit with a
@@ -76,6 +77,7 @@ Fails to boot (clear `FATAL` message) if missing or invalid:
 | `METRICS_SCRAPE_TOKEN` | required only when `METRICS_ENABLED=true` |
 | `DEBUG`, `DEV_GUEST_MODE` | must not be `true` |
 | `MEDIA_STORAGE_REQUIRED` | `true` (set in `fly.toml [env]`) |
+| `DEPLOY_SMOKE_ENABLED`, `TRUST_FLY_CLIENT_IP` | `true` (set in `fly.toml [env]`) |
 
 Optional, with private-beta defaults: `DAILY_LLM_TURNS_PER_USER` (200),
 `DAILY_IMAGE_GENS_PER_USER` (20), `VIDEO_MAX_PER_USER_PER_DAY` (3),
@@ -89,7 +91,8 @@ Optional, with private-beta defaults: `DAILY_LLM_TURNS_PER_USER` (200),
 
 ### GitHub repository
 
-- Secrets: `FLY_API_TOKEN`, `FLY_SMOKE_TOKEN`
+- Secrets: `FLY_API_TOKEN`, `FLY_SMOKE_EMAIL`, `FLY_SMOKE_PASSWORD`
+  (use the lowercase email; password at least 20 random characters)
 - Variable: `FLY_APP_NAME` (`kshetranetra`)
 
 ### One-time owner steps for the first deploy
@@ -112,8 +115,14 @@ Optional, with private-beta defaults: `DAILY_LLM_TURNS_PER_USER` (200),
    once before machines start). Check `/api/readyz`.
 9. Register your account on the site, then make it admin (needed to change
    provider settings): `fly postgres connect` and update `users.role`.
-10. Smoke credential: create the smoke user's token and
-    `gh secret set FLY_SMOKE_TOKEN` (see the expiry caveat above).
+10. Smoke account (once; re-run to rotate the password):
+    `fly ssh console`, then run
+    `python -m app.cli create-smoke-user --email <smoke email>` and type the
+    password at the hidden prompt (or pipe it on stdin / set
+    `SMOKE_USER_PASSWORD`; never pass it as an argument). Then
+    `gh secret set FLY_SMOKE_EMAIL` and `gh secret set FLY_SMOKE_PASSWORD`
+    with the same values. The account has role `smoke` and cannot do
+    anything except the deploy smoke checks.
 
 ## Curated E2E Fixture Hardening (2026-07-16)
 
