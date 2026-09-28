@@ -100,8 +100,13 @@ class TestWargameTelemetryService:
         assert all(call.kwargs["object_key"].startswith("telemetry/events/") for call in upload.call_args_list)
 
     def test_configured_telemetry_uses_unique_durable_event_objects(self, telemetry_file: Path):
+        # This test covers the synchronous fanout on append. Keep the
+        # background outbox worker (and any worker left over from an earlier
+        # test, which scans the same patched TELEMETRY_DIR) out of the count.
         with (
             patch("app.services.wargame_telemetry.is_object_storage_enabled", return_value=True),
+            patch("app.services.wargame_telemetry._schedule_pending_telemetry_retry"),
+            patch("app.services.wargame_telemetry.retry_pending_telemetry_uploads", return_value=0),
             patch(
                 "app.services.wargame_telemetry.upload_file",
                 return_value=True,
