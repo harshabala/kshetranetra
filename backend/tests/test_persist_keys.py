@@ -32,6 +32,7 @@ def _set_minimum_production_env(monkeypatch):
     monkeypatch.setenv("S3_BUCKET", "kn-media")
     monkeypatch.setenv("S3_ACCESS_KEY_ID", "access-key")
     monkeypatch.setenv("S3_SECRET_ACCESS_KEY", "secret-key")
+    monkeypatch.setenv("SETTINGS_ENCRYPTION_KEY", "L0fz0n7xGxN2c0pZ7YzH1q3m4Yl1bqVvX0j8H9yq3Zk=")
 
 
 def test_production_defaults_persist_keys_false(monkeypatch):

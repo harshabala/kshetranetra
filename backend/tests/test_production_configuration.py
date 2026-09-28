@@ -19,6 +19,7 @@ def production_settings(**overrides) -> Settings:
         "s3_bucket": "kn-media",
         "s3_access_key_id": "access-key",
         "s3_secret_access_key": "secret-key",
+        "settings_encryption_key": "L0fz0n7xGxN2c0pZ7YzH1q3m4Yl1bqVvX0j8H9yq3Zk=",
     }
     values.update(overrides)
     return Settings(**values)
@@ -143,3 +144,40 @@ def test_production_requires_long_jwt_secret():
 def test_production_rejects_unexpected_jwt_algorithm():
     with pytest.raises(ValidationError, match="JWT_ALGORITHM"):
         production_settings(jwt_algorithm="none")
+
+
+def test_production_requires_settings_encryption_key():
+    with pytest.raises(ValidationError, match="SETTINGS_ENCRYPTION_KEY"):
+        production_settings(settings_encryption_key="")
+
+
+def test_malformed_settings_encryption_key_is_rejected_everywhere():
+    with pytest.raises(ValidationError, match="Fernet"):
+        Settings(database_url="sqlite://", settings_encryption_key="not-a-key")
+
+
+def test_invalid_configuration_exits_with_a_readable_message():
+    import os
+    import subprocess
+    import sys
+
+    backend = Path(__file__).resolve().parents[1]
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "TESTING": "true",
+        "ENVIRONMENT": "production",
+        "DATABASE_URL": "postgresql://kn:pw@db:5432/kn",
+        "JWT_SECRET": "short",
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", "import app.config"],
+        cwd=backend,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 1
+    assert "FATAL: KshetraNetra configuration is invalid" in result.stderr
+    assert "JWT_SECRET" in result.stderr
+    assert "Traceback" not in result.stderr

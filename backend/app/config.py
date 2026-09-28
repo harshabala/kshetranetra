@@ -1,6 +1,7 @@
 import os
+import sys
 from urllib.parse import quote, urlparse
-from pydantic import ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings
 
 
@@ -63,9 +64,10 @@ class Settings(BaseSettings):
     daily_estimated_usd_cap: float | None = None
     # Service-wide daily circuit breakers across *all* users (0 disables). They
     # bound spend even if someone farms accounts to multiply per-user caps.
-    global_daily_llm_calls_cap: int = Field(default=3000, ge=0)
-    global_daily_image_gens_cap: int = Field(default=500, ge=0)
-    global_daily_video_gens_cap: int = Field(default=50, ge=0)
+    # Defaults sized for a single-operator private beta; raise them via env.
+    global_daily_llm_calls_cap: int = Field(default=400, ge=0)
+    global_daily_image_gens_cap: int = Field(default=60, ge=0)
+    global_daily_video_gens_cap: int = Field(default=5, ge=0)
     # Burst limit for LLM-backed HTTP/WebSocket actions, per user (or per IP
     # when unauthenticated), per minute.
     rate_limit_llm_per_minute: int = Field(default=12, ge=1)
@@ -75,6 +77,19 @@ class Settings(BaseSettings):
     # Hard ceiling on resolved turns per war (the outcome engine normally ends
     # a war at turn 20; this is the backstop against runaway sessions).
     max_turns_per_war: int = Field(default=30, ge=2, le=200)
+
+    # Fernet key used to encrypt provider API keys stored in the database.
+    settings_encryption_key: str = ""
+
+    @field_validator("settings_encryption_key", mode="after")
+    @classmethod
+    def validate_settings_encryption_key(cls, v: str) -> str:
+        v = (v or "").strip()
+        if v:
+            from app.services.secret_box import validate_key
+
+            validate_key(v)
+        return v
 
     # Security (read directly in auth_service for early failure; declared here for validation/docs)
     jwt_secret: str | None = None
@@ -196,8 +211,16 @@ class Settings(BaseSettings):
         if self.jwt_algorithm not in {"HS256", "HS384", "HS512"}:
             raise ValueError("JWT_ALGORITHM must be one of HS256, HS384, HS512 in production")
 
+        if not self.settings_encryption_key:
+            raise ValueError(
+                "SETTINGS_ENCRYPTION_KEY is required in production (Fernet key for "
+                "provider API keys stored in the database)"
+            )
+
         if not self.redis_url:
-            raise ValueError("REDIS_URL is required in production")
+            raise ValueError(
+                "REDIS_URL (or REDIS_PASSWORD + REDIS_HOST) is required in production"
+            )
 
         redis = urlparse(self.redis_url)
         if redis.scheme not in {"redis", "rediss"} or not redis.hostname or not redis.password:
@@ -240,7 +263,26 @@ class Settings(BaseSettings):
         return self
 
 
-settings = Settings()
+def _load_settings() -> Settings:
+    """Build settings, or exit with a readable reason instead of a traceback."""
+    try:
+        return Settings()
+    except ValidationError as exc:
+        problems = []
+        for error in exc.errors():
+            field = ".".join(str(part) for part in error.get("loc", ()) if part != "__root__")
+            message = str(error.get("msg", "invalid value")).removeprefix("Value error, ")
+            problems.append(f"  - {field.upper() + ': ' if field else ''}{message}")
+        sys.stderr.write(
+            "FATAL: KshetraNetra configuration is invalid; refusing to start.\n"
+            + "\n".join(problems)
+            + "\nSee the Deploy checklist in docs/STATUS.md.\n"
+        )
+        sys.stderr.flush()
+        raise SystemExit(1) from None
+
+
+settings = _load_settings()
 
 
 def get_redis_url() -> str:

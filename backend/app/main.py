@@ -204,6 +204,25 @@ def _run_intelligence_refresh_cycle() -> None:
 
 @asynccontextmanager
 async def lifespan(app_instance):
+    # One non-secret line so operators can confirm the effective limits.
+    logger.info(
+        "Startup config env=%s llm=%s/%s caps(user/day llm=%d img=%d vid=%d; "
+        "global/day llm=%d img=%d vid=%d) llm_burst=%d/min max_turns=%d "
+        "encrypted_provider_keys=%s redis=%s",
+        app_settings.environment,
+        app_settings.llm_provider,
+        app_settings.llm_model,
+        app_settings.daily_llm_turns_per_user,
+        app_settings.daily_image_gens_per_user,
+        app_settings.video_max_per_user_per_day,
+        app_settings.global_daily_llm_calls_cap,
+        app_settings.global_daily_image_gens_cap,
+        app_settings.global_daily_video_gens_cap,
+        app_settings.rate_limit_llm_per_minute,
+        app_settings.max_turns_per_war,
+        bool(app_settings.settings_encryption_key),
+        bool(get_redis_url()),
+    )
     db = SessionLocal()
     try:
         import os

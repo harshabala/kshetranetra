@@ -278,3 +278,13 @@ def ws_ticket_for(client, auth: dict) -> str:
     )
     assert response.status_code == 200, response.text
     return response.json()["ticket"]
+
+
+@pytest.fixture(autouse=True)
+def _disable_global_spend_breakers(monkeypatch):
+    """Service-wide daily caps sum usage across the whole (shared) test DB,
+    which would make unrelated tests order-dependent. Tests that exercise the
+    breakers set the caps explicitly."""
+    monkeypatch.setattr("app.config.settings.global_daily_llm_calls_cap", 0)
+    monkeypatch.setattr("app.config.settings.global_daily_image_gens_cap", 0)
+    monkeypatch.setattr("app.config.settings.global_daily_video_gens_cap", 0)

@@ -29,6 +29,7 @@ def _production_settings(**overrides) -> Settings:
         "s3_bucket": "kn-media",
         "s3_access_key_id": "access",
         "s3_secret_access_key": "secret",
+        "settings_encryption_key": "L0fz0n7xGxN2c0pZ7YzH1q3m4Yl1bqVvX0j8H9yq3Zk=",
     }
     values.update(overrides)
     return Settings(**values)
