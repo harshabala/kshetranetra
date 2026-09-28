@@ -157,3 +157,24 @@ async def test_rate_limit_script_sets_ttl_and_deletes_key_when_expiry_fails(monk
         await rate_limit._limiter.allow("api:127.0.0.2", 10, 60)
 
     assert await failed_redis.ttl("api:127.0.0.2") == -2
+
+
+def test_fly_client_ip_keys_rate_limits_when_trusted(monkeypatch):
+    from starlette.requests import Request
+
+    from app.middleware.rate_limit import RateLimitMiddleware
+
+    request = Request(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/auth/login",
+            "headers": [(b"fly-client-ip", b"203.0.113.9")],
+            "client": ("172.16.0.2", 1234),
+            "query_string": b"",
+        }
+    )
+    middleware = RateLimitMiddleware(object())
+    assert middleware._client_key(request) == "172.16.0.2"
+    monkeypatch.setenv("TRUST_FLY_CLIENT_IP", "true")
+    assert middleware._client_key(request) == "203.0.113.9"

@@ -9,6 +9,8 @@ primary_region = "sin"
   ENVIRONMENT = "production"
   MEDIA_STORAGE_REQUIRED = "true"
   DEPLOY_SMOKE_ENABLED = "true"
+  # Rate limits key on the real client IP set by the Fly proxy.
+  TRUST_FLY_CLIENT_IP = "true"
 
 # Schema migrations run exactly once per deploy, in a temporary machine, before
 # any new app/worker machine starts. A failing migration aborts the deploy and

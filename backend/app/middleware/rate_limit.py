@@ -188,6 +188,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     def _client_key(self, request: Request) -> str:
         client_host = request.client.host if request.client else "unknown"
+        # On Fly.io every request arrives from the Fly proxy, which sets
+        # Fly-Client-IP to the real client address. Without this all clients
+        # would share one bucket, so a single brute-forcer could exhaust the
+        # auth limit for everyone (including the deploy smoke login).
+        if os.getenv("TRUST_FLY_CLIENT_IP", "").lower() == "true":
+            fly_client_ip = request.headers.get("Fly-Client-IP", "").strip()
+            if fly_client_ip:
+                return fly_client_ip
         forwarded = request.headers.get("X-Forwarded-For")
         
         if forwarded:
