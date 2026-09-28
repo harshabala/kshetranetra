@@ -110,8 +110,15 @@ class TestWargameTelemetryService:
             append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
             append_session_telemetry(uuid.uuid4(), "turn_resolve", turn=1)
 
-        assert upload.call_count == 4
-        uploaded_paths = [call.args[0] for call in upload.call_args_list]
+        # Retry threads left running by earlier tests can call the patched
+        # upload_file for *their* telemetry dirs; count only this test's files.
+        root = telemetry_file.parent.resolve()
+        uploaded_paths = [
+            call.args[0]
+            for call in upload.call_args_list
+            if Path(call.args[0]).resolve().is_relative_to(root)
+        ]
+        assert len(uploaded_paths) == 4
         assert len({path.name for path in uploaded_paths}) == 2
         assert sum(path.parent.name == "recent" for path in uploaded_paths) == 2
         assert sum(path.parent.parent.name == "sessions" for path in uploaded_paths) == 2
