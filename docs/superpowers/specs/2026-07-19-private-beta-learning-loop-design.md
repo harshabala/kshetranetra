@@ -6,7 +6,7 @@ Make the first KshetraNetra session teach a casual strategy learner one clear ca
 
 ## Scope
 
-This design applies only to the curated Errant Missile tutorial and its after-action report. It does not add free-text scenario launch, a general analytics platform, new scenario packs, or public social sharing changes.
+This design applies only to the Errant Missile tutorial and its after-action report. It includes migrating Errant Missile from its current legacy preset into the first curated scenario pack so its tutorial, citations, learning content, and replay contract are versioned together. It does not add free-text scenario launch, a general analytics platform, additional scenario packs, or public social sharing changes.
 
 ## First-session experience
 
@@ -14,7 +14,7 @@ The Play hub will present the tutorial as a bounded lesson rather than an open-e
 
 > Learn how miscalculation, signaling, and restraint shape escalation in three decisions.
 
-The existing Errant Missile tutorial remains the selected scenario. A compact progress indicator states that the learner will make three decisions and receive a debrief. Existing tutorial overlays continue to introduce the situation, map, decisions, escalation meter, and turn log.
+The existing Errant Missile tutorial remains the selected scenario, now backed by a published `errant-missile` scenario pack. A compact progress indicator states that the learner will make three decisions and receive a debrief. Existing tutorial overlays continue to introduce the situation, map, decisions, escalation meter, and turn log.
 
 ## Learning check
 
@@ -37,7 +37,7 @@ The submit endpoint validates that the session belongs to the caller, is a tutor
 
 ## Authored content boundary
 
-Learning-check content belongs with the curated scenario pack rather than an LLM prompt. A pack declares the question, answer IDs and labels, correct answer ID, supportive feedback per answer, and takeaway. Pack validation requires unique answer IDs, at least two answers, a valid correct answer, non-empty feedback, and a non-empty takeaway.
+Learning-check content belongs with the curated scenario pack rather than an LLM prompt. The new Errant Missile pack declares the cited trigger, bounded escalation overlay, launch sides, question, answer IDs and labels, correct answer ID, supportive feedback per answer, and takeaway. Pack validation requires unique answer IDs, at least two answers, a valid correct answer, non-empty feedback, and a non-empty takeaway.
 
 Legacy or uncurated sessions have no learning-check contract and retain the current AAR unchanged.
 
