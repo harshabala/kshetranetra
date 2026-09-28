@@ -279,6 +279,8 @@ jobs:
           exit-code: '1'
           severity: HIGH,CRITICAL
           vuln-type: os,library
+          # Documented, expiring exceptions for findings with no upstream fix.
+          trivyignores: .trivyignore
 
       - name: Archive security scan reports
         if: always()
