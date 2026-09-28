@@ -74,7 +74,7 @@ Phases **0–11 complete**. Phase **12** (hardening) in progress.
 ## Verification Checklist
 
 ```bash
-# Backend (866 tests; needs `uv sync --extra dev --extra prod`)
+# Backend (884 tests; needs `uv sync --extra dev --extra prod`)
 cd backend && .venv/bin/python -m pytest tests/ -q
 
 # Frontend typecheck

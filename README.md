@@ -4,7 +4,7 @@
 
 **Turn-based geopolitical wargame** — command a nation, make decisions each turn, watch crises escalate on a tactical map, and finish with an after-action report. Powered by an LLM game master grounded in real-world military data.
 
-![Stack](https://img.shields.io/badge/Next.js_14-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-866_backend_%2B_191_frontend-brightgreen)
+![Stack](https://img.shields.io/badge/Next.js_14-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-884_backend_%2B_193_frontend-brightgreen)
 
 ---
 
@@ -181,8 +181,8 @@ read-only status.
 |----------|---------|--------|
 | `DAILY_LLM_TURNS_PER_USER` | 200 | Per-user daily LLM calls (turns, War Room parse/steps/chat, batch runs) |
 | `DAILY_IMAGE_GENS_PER_USER` / `VIDEO_MAX_PER_USER_PER_DAY` | 20 / 3 | Per-user daily media caps |
-| `GLOBAL_DAILY_LLM_CALLS_CAP` | 3000 | Service-wide daily breaker (0 disables) |
-| `GLOBAL_DAILY_IMAGE_GENS_CAP` / `GLOBAL_DAILY_VIDEO_GENS_CAP` | 500 / 50 | Service-wide media breakers |
+| `GLOBAL_DAILY_LLM_CALLS_CAP` | 400 | Service-wide daily breaker (0 disables) |
+| `GLOBAL_DAILY_IMAGE_GENS_CAP` / `GLOBAL_DAILY_VIDEO_GENS_CAP` | 60 / 5 | Service-wide media breakers |
 | `RATE_LIMIT_LLM_PER_MINUTE` | 12 | Per-user burst limit on LLM-spending routes and sockets |
 | `MAX_TURNS_PER_WAR` | 30 | Hard ceiling on resolved turns in one war |
 | `MAX_SIMULATION_STEPS` | 40 | Ceiling on War Room steps per run |
@@ -196,6 +196,17 @@ read-only status.
 - Logout, password change and password reset revoke previously issued tokens.
 - Share links are read-only and revocable (`DELETE /api/wargame/{id}/share`).
 - Cookie-authenticated writes from origins outside `CORS_ORIGINS` are rejected.
+- WebSockets authenticate with single-use 30-second tickets
+  (`POST /api/auth/ws-ticket`); JWTs are never put in socket URLs.
+- Admin-set provider settings are stored in Postgres (keys encrypted with
+  `SETTINGS_ENCRYPTION_KEY`) and shared by all workers.
+- Provider base URLs are re-checked against private/metadata addresses before
+  every call; trust local providers explicitly with `OUTBOUND_URL_ALLOWLIST`.
+- Migrations run once per deploy (Fly `release_command`; compose `migrate`
+  service), never on web-container start.
+
+Production env vars and first-deploy steps: see **Deploy checklist** in
+[`docs/STATUS.md`](docs/STATUS.md).
 
 See [`docs/LLM_SETUP.md`](docs/LLM_SETUP.md), [`docs/IMAGE_SETUP.md`](docs/IMAGE_SETUP.md), [`docs/VIDEO_SETUP.md`](docs/VIDEO_SETUP.md).
 
@@ -208,7 +219,7 @@ See [`docs/LLM_SETUP.md`](docs/LLM_SETUP.md), [`docs/IMAGE_SETUP.md`](docs/IMAGE
 cd backend
 python3.12 -m venv .venv
 uv sync --frozen --extra dev --extra prod   # tests import rq/redis/boto3
-.venv/bin/python -m pytest tests/ -q        # 866 passed, 1 skipped (2026-09-28)
+.venv/bin/python -m pytest tests/ -q        # 884 passed, 1 skipped (2026-09-28)
 ```
 
 Backend tests set `TESTING=true` before importing the application and deliberately
@@ -221,7 +232,7 @@ cd frontend
 npm install
 npm run dev                              # dev server on :3000
 npm run typecheck && npm run lint        # type check + lint
-npm test                                 # 191 Jest tests
+npm test                                 # 193 Jest tests
 npm run build                            # production build
 ```
 
@@ -244,7 +255,7 @@ npm run build                            # production build
 │   │   ├── routers/         # wargame, settings, shared, …
 │   │   ├── services/        # wargame_master, image_gen, outcome_engine, …
 │   │   └── seed/            # wargame_presets.json + 87 datasets
-│   └── tests/               # 866 pytest tests
+│   └── tests/               # 884 pytest tests
 ├── frontend/
 │   └── src/
 │       ├── app/play/        # Wargame hub + shell

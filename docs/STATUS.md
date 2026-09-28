@@ -21,24 +21,99 @@
   replays orders across transports after server errors; body size cap;
   secret redaction in logs; raw provider errors hidden.
 - [x] XSS: LLM/user text escaped in all Leaflet HTML sinks.
-- [ ] Flagged (not done): see "Open hardening items" below.
+- [x] Provider settings shared across workers via Postgres
+  (`provider_settings`, Fernet-encrypted keys, 30s version-checked cache).
+- [x] Migrations run once per deploy (Fly `release_command`, compose
+  `migrate` service); never in web containers.
+- [x] Provider base URLs re-validated before every outbound call (DNS
+  rebinding); `OUTBOUND_URL_ALLOWLIST` for trusted local providers.
+- [x] WebSockets use single-use 30s tickets; no JWT in socket URLs.
+- [x] Invalid config exits with `FATAL: ... configuration is invalid` and a
+  list of problems instead of a traceback.
 
 ### Open hardening items
 
-- In-memory runtime provider overrides (`PERSIST_KEYS_TO_DISK=false`) are
-  per-process; with `--workers 2` an admin change only reaches one worker.
-  Proposal: persist non-secret overrides in Postgres/Redis, or drop the UI
-  override in production and configure via env only.
-- `alembic upgrade head` runs in every web container's CMD; with several
-  machines this races. Proposal: Fly `release_command` / a one-shot migrate job.
-- Outbound provider URL checks resolve DNS at save time only (rebinding).
-  Proposal: pin the resolved IP per request or use an egress allow-list proxy.
-- JWT also lives in localStorage for WebSocket auth. Proposal: short-lived
-  single-use WS tickets issued over the cookie-authenticated API.
+- REST calls still send the JWT from localStorage as a Bearer header next to
+  the HttpOnly cookie, and the frontend uses its presence for auth state.
+  Removing it (cookie-only REST + a `/api/auth/me` session probe) touches
+  every API helper and the auth hook; left as a follow-up.
+- Request-time URL checks leave a milliseconds-wide window between our DNS
+  lookup and the HTTP client's own. Closing it fully needs IP-pinned
+  transports or an egress proxy.
+- `FLY_SMOKE_TOKEN` is a normal JWT: it expires after `JWT_EXPIRATION_HOURS`
+  (24h) and is revoked by logout/password change of the smoke user, so the
+  deploy smoke will start failing. Needs a decision: a dedicated long-lived
+  smoke credential, or mint a fresh token per deploy.
+- The frontend is not part of `fly.toml`; its hosting (and its
+  `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL`, `BACKEND_URL`) is undecided.
 - Share tokens are 72-bit (String(12)); acceptable, widen to 128-bit with a
   column-length migration if desired.
-- Migrations 20260927_0001/0002 were verified offline (`--sql`) only; no
-  PostGIS was available locally. CI's upgrade/downgrade/check job covers them.
+- Migrations 20260927_0001/0002 and 20260928_0001 were verified offline
+  (`alembic upgrade head --sql`) only; no PostGIS was available locally.
+  CI's upgrade/downgrade/check job runs them against PostGIS.
+
+## Deploy checklist
+
+The app has never been deployed (no `FLY_API_TOKEN`; the deploy workflow now
+skips with a notice until it exists). Names only; never commit values.
+
+### Production environment (backend `app` + `worker` + release command)
+
+Fails to boot (clear `FATAL` message) if missing or invalid:
+
+| Name | Rule |
+|------|------|
+| `ENVIRONMENT` | `production` (set in `fly.toml [env]`) |
+| `DATABASE_URL` | Postgres with PostGIS (or `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`) |
+| `JWT_SECRET` | not a placeholder, at least 32 characters |
+| `JWT_ALGORITHM` | optional; only `HS256`/`HS384`/`HS512` |
+| `SETTINGS_ENCRYPTION_KEY` | Fernet key (encrypts provider keys saved in the DB) |
+| `REDIS_URL` | authenticated `redis://` or `rediss://` (or `REDIS_PASSWORD` + `REDIS_HOST`) |
+| `CORS_ORIGINS` | explicit `https://` origins only |
+| `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | durable media/telemetry storage (`S3_ENDPOINT_URL`, `S3_REGION`, `S3_PUBLIC_BASE_URL` for R2 etc.) |
+| `LLM_PROVIDER`, `LLM_MODEL` | defaults to `ollama`, which then requires a non-localhost `LLM_BASE_URL` |
+| provider key | e.g. `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `LLM_API_KEY` (or save it in Settings as admin) |
+| `METRICS_SCRAPE_TOKEN` | required only when `METRICS_ENABLED=true` |
+| `DEBUG`, `DEV_GUEST_MODE` | must not be `true` |
+| `MEDIA_STORAGE_REQUIRED` | `true` (set in `fly.toml [env]`) |
+
+Optional, with private-beta defaults: `DAILY_LLM_TURNS_PER_USER` (200),
+`DAILY_IMAGE_GENS_PER_USER` (20), `VIDEO_MAX_PER_USER_PER_DAY` (3),
+`GLOBAL_DAILY_LLM_CALLS_CAP` (400), `GLOBAL_DAILY_IMAGE_GENS_CAP` (60),
+`GLOBAL_DAILY_VIDEO_GENS_CAP` (5), `RATE_LIMIT_LLM_PER_MINUTE` (12),
+`RATE_LIMIT_API_PER_MINUTE` (300), `RATE_LIMIT_AUTH_PER_MINUTE` (20),
+`MAX_TURNS_PER_WAR` (30), `MAX_SIMULATION_STEPS` (40),
+`MAX_REQUEST_BODY_BYTES` (1 MiB), `OUTBOUND_URL_ALLOWLIST`,
+`EXPOSE_API_DOCS` (false), `TRUSTED_PROXIES`, `SENTRY_DSN`,
+`IMAGE_PROVIDER`/`VIDEO_PROVIDER` and their keys, `LOG_LEVEL`.
+
+### GitHub repository
+
+- Secrets: `FLY_API_TOKEN`, `FLY_SMOKE_TOKEN`
+- Variable: `FLY_APP_NAME` (`kshetranetra`)
+
+### One-time owner steps for the first deploy
+
+1. `fly auth login`
+2. `fly apps create kshetranetra`
+3. Postgres with PostGIS: `fly postgres create`, then `fly postgres attach`
+   (sets `DATABASE_URL`). Confirm `CREATE EXTENSION postgis` is permitted
+   (the first migration runs it); otherwise use a managed Postgres with PostGIS.
+4. Redis: `fly redis create` (Upstash), then use its URL for `REDIS_URL`.
+5. Volumes for the mounts in `fly.toml`: `fly volumes create generated_media`
+   and `fly volumes create telemetry_data`.
+6. Secrets: `fly secrets set` for `JWT_SECRET`, `SETTINGS_ENCRYPTION_KEY`,
+   `REDIS_URL`, `CORS_ORIGINS`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`,
+   `S3_SECRET_ACCESS_KEY`, `LLM_PROVIDER`, `LLM_MODEL` and the provider key
+   (plus `S3_ENDPOINT_URL`/`S3_REGION` if not AWS).
+7. Deploy token: `fly tokens create deploy`, then `gh secret set FLY_API_TOKEN`
+   and `gh variable set FLY_APP_NAME`.
+8. First deploy: `fly deploy` (the release command runs `alembic upgrade head`
+   once before machines start). Check `/api/readyz`.
+9. Register your account on the site, then make it admin (needed to change
+   provider settings): `fly postgres connect` and update `users.role`.
+10. Smoke credential: create the smoke user's token and
+    `gh secret set FLY_SMOKE_TOKEN` (see the expiry caveat above).
 
 ## Curated E2E Fixture Hardening (2026-07-16)
 
