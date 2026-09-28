@@ -6,6 +6,8 @@ from dataclasses import asdict, dataclass
 
 import litellm
 
+from app.services.url_safety import assert_safe_outbound_url
+
 logger = logging.getLogger(__name__)
 
 LLM_USAGE_KEY = "_llm_usage"
@@ -282,6 +284,7 @@ class LLMAdapter:
         if self.provider == "composer":
             return self._complete_via_composer(full_messages, log_extra, started)
 
+        assert_safe_outbound_url(self.base_url)
         response = litellm.completion(
             model=self.model,
             messages=full_messages,
@@ -537,6 +540,7 @@ class LLMAdapter:
         log_extra: dict,
         started: float,
     ):
+        assert_safe_outbound_url(self.base_url)
         response = await litellm.acompletion(
             model=self.model,
             messages=full_messages,

@@ -107,3 +107,57 @@ def test_validate_outbound_url_rejects_empty_url():
 def test_validate_outbound_url_rejects_missing_host():
     with pytest.raises(UnsafeURLError, match="scheme and host"):
         validate_outbound_url("https:///v1")
+
+def test_request_time_check_catches_dns_rebinding(monkeypatch):
+    """A host that resolved publicly at save time must be re-checked per call."""
+    import socket
+
+    import pytest
+
+    from app.services import url_safety
+
+    answers = iter(["93.184.216.34", "169.254.169.254"])
+
+    def fake_getaddrinfo(host, *args, **kwargs):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (next(answers), 0))]
+
+    monkeypatch.setattr(url_safety.socket, "getaddrinfo", fake_getaddrinfo)
+    url_safety.validate_outbound_url("https://rebind.example")  # save time: public
+    with pytest.raises(url_safety.UnsafeURLError, match="metadata"):
+        url_safety.assert_safe_outbound_url("https://rebind.example")  # call time
+
+
+def test_llm_adapter_refuses_to_call_a_rebound_base_url(monkeypatch):
+    import socket
+    from unittest.mock import patch
+
+    import pytest
+
+    from app.services import url_safety
+    from app.services.llm_adapter import LLMAdapter
+
+    monkeypatch.setattr(
+        url_safety.socket,
+        "getaddrinfo",
+        lambda *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.5", 0))],
+    )
+    adapter = LLMAdapter(provider="openrouter", model="m", base_url="https://evil.example/v1")
+    with patch("app.services.llm_adapter.litellm.completion") as completion:
+        with pytest.raises(Exception):
+            adapter.complete(messages=[{"role": "user", "content": "hi"}], system_prompt="s")
+    completion.assert_not_called()
+
+
+def test_allowlist_permits_explicit_local_provider(monkeypatch):
+    import pytest
+
+    from app.services import url_safety
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    with pytest.raises(url_safety.UnsafeURLError):
+        url_safety.validate_outbound_url("http://ollama.internal:11434")
+    monkeypatch.setenv("OUTBOUND_URL_ALLOWLIST", "ollama.internal:11434")
+    assert url_safety.validate_outbound_url("http://ollama.internal:11434") == "http://ollama.internal:11434"
+    # Allowlisting is exact: a different port stays blocked.
+    with pytest.raises(url_safety.UnsafeURLError):
+        url_safety.validate_outbound_url("http://ollama.internal:8080")

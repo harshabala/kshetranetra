@@ -11,6 +11,7 @@ from app.config import settings
 from app.dependencies.auth import get_admin_user, get_optional_user
 from app.models.user import User
 from app.services.audit import record_audit
+from app.services.url_safety import UnsafeURLError, assert_safe_outbound_url
 from app.services.llm_catalog import catalog_payload, invalidate_catalog_cache, pick_best_available_model
 from app.services.llm_runtime_config import normalize_model_id
 from app.services.llm_health import invalidate_generation_cache, probe_llm_generation
@@ -93,6 +94,7 @@ def check_provider_reachable(
     try:
         if provider == "ollama":
             root = (base_url or "http://localhost:11434").rstrip("/")
+            assert_safe_outbound_url(root)
             response = httpx.get(f"{root}/api/tags", timeout=_PING_TIMEOUT)
             response.raise_for_status()
             return True, None
@@ -143,6 +145,7 @@ def check_provider_reachable(
 
         if provider in _OPENAI_COMPAT_BASE_URLS:
             base = (base_url or _OPENAI_COMPAT_BASE_URLS[provider]).rstrip("/")
+            assert_safe_outbound_url(base)
             response = httpx.get(
                 f"{base}/models",
                 headers={"Authorization": f"Bearer {api_key}"},
@@ -152,6 +155,8 @@ def check_provider_reachable(
             return True, None
 
         return False, f"Unrecognised provider: {provider}"
+    except UnsafeURLError as exc:
+        return False, f"Provider URL blocked: {exc}"
     except httpx.HTTPStatusError as exc:
         detail = exc.response.text[:200] if exc.response is not None else str(exc)
         return False, f"Provider returned HTTP {exc.response.status_code}: {detail}"

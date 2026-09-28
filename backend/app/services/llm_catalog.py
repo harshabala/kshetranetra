@@ -8,6 +8,8 @@ import time
 from dataclasses import dataclass
 
 import httpx
+
+from app.services.url_safety import assert_safe_outbound_url
 import litellm
 
 from app.services.llm_runtime_config import (
@@ -259,6 +261,7 @@ def list_provider_models(
             )
     elif provider == "ollama":
         root = (base_url or "http://localhost:11434").rstrip("/")
+        assert_safe_outbound_url(root)
         response = httpx.get(f"{root}/api/tags", timeout=_LIST_TIMEOUT)
         response.raise_for_status()
         for entry in response.json().get("models", []):
@@ -272,6 +275,7 @@ def list_provider_models(
             )
     elif provider in _OPENAI_COMPAT_BASE_URLS:
         base = (base_url or _OPENAI_COMPAT_BASE_URLS[provider]).rstrip("/")
+        assert_safe_outbound_url(base)
         # Fall back to curated list immediately if no key provided.
         if not api_key:
             models = [
@@ -378,6 +382,7 @@ def _probe_litellm_model(provider: str, model_id: str, api_key: str, base_url: s
     if provider == "gemini" and not model_id.startswith("gemini/"):
         litellm_model = f"gemini/{model_id}"
     try:
+        assert_safe_outbound_url(base_url)
         response = litellm.completion(
             model=litellm_model,
             messages=[{"role": "user", "content": "ok"}],
