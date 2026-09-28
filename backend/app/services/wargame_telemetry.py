@@ -450,7 +450,30 @@ def prune_completed_telemetry_outbox(
     return removed
 
 
+_inflight_ledgers: set[str] = set()
+_inflight_ledgers_lock = threading.Lock()
+
+
 def _reconcile_event_ledger(ledger_path: Path) -> bool:
+    """Reconcile one ledger, unless another thread is already doing so.
+
+    The request thread and the background outbox worker can both reach a
+    freshly written pending ledger; without this single-flight guard they
+    upload the same objects twice. Returns False when skipped.
+    """
+    key = str(Path(ledger_path).resolve())
+    with _inflight_ledgers_lock:
+        if key in _inflight_ledgers:
+            return False
+        _inflight_ledgers.add(key)
+    try:
+        return _reconcile_event_ledger_once(ledger_path)
+    finally:
+        with _inflight_ledgers_lock:
+            _inflight_ledgers.discard(key)
+
+
+def _reconcile_event_ledger_once(ledger_path: Path) -> bool:
     """Reconcile both immutable destinations from one atomic event ledger."""
     state = _read_upload_state(ledger_path)
     payload = state.get("payload")

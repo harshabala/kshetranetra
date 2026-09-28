@@ -1022,3 +1022,39 @@ class TestWargameTelemetryAdminEndpoint:
         assert len(matching) == 1
         assert matching[0]["llm_calls"] == 1
         assert matching[0]["estimated_llm_tokens"] == 500
+
+
+def test_concurrent_reconciliation_of_one_ledger_uploads_once(tmp_path, monkeypatch):
+    """Request thread + outbox worker must not upload the same event twice."""
+    import threading
+
+    from app.services import wargame_telemetry
+
+    monkeypatch.setattr(wargame_telemetry, "TELEMETRY_DIR", tmp_path)
+    ledger = tmp_path / "events" / "recent" / "evt.json"
+    started = threading.Event()
+    release = threading.Event()
+    calls = []
+
+    def slow_reconcile(path):
+        calls.append(path)
+        started.set()
+        release.wait(timeout=5)
+        return True
+
+    monkeypatch.setattr(wargame_telemetry, "_reconcile_event_ledger_once", slow_reconcile)
+    results = []
+    worker = threading.Thread(
+        target=lambda: results.append(wargame_telemetry._reconcile_event_ledger(ledger))
+    )
+    worker.start()
+    assert started.wait(timeout=5)
+    # Second caller while the first is in flight is skipped, not duplicated.
+    assert wargame_telemetry._reconcile_event_ledger(ledger) is False
+    release.set()
+    worker.join(timeout=5)
+    assert results == [True]
+    assert len(calls) == 1
+    # Once finished, the ledger can be reconciled again.
+    release.set()
+    assert wargame_telemetry._reconcile_event_ledger(ledger) is True
