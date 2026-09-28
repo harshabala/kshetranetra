@@ -13,8 +13,12 @@ from app.services.job_queue import JobQueueUnavailable
 
 
 def _ws_url(session_id: str, auth_user: dict) -> str:
-    token = auth_user["headers"]["Authorization"].replace("Bearer ", "")
-    return f"/ws/wargame/{session_id}?token={token}"
+    import asyncio
+
+    from app.services import ws_tickets
+
+    ticket = asyncio.run(ws_tickets.issue(str(auth_user["user_id"]), 0))
+    return f"/ws/wargame/{session_id}?ticket={ticket}"
 
 
 def _seed_active_session(db, user_id):

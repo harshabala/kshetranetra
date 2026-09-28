@@ -257,11 +257,14 @@ def test_logout_revokes_the_bearer_token_too(client):
 def test_revoked_token_cannot_open_a_websocket(client):
     from tests.conftest import _register_test_user
 
+    from tests.conftest import ws_ticket_for
+
     user = _register_test_user(client)
     headers = {"Authorization": user["headers"]["Authorization"]}
     client.cookies.clear()
+    ticket = ws_ticket_for(client, user)  # issued before logout
     client.post("/api/auth/logout", headers=headers)
 
-    with client.websocket_connect(f"/ws/simulation/{uuid.uuid4()}?token={user['token']}") as ws:
+    with client.websocket_connect(f"/ws/simulation/{uuid.uuid4()}?ticket={ticket}") as ws:
         message = ws.receive_json()
     assert message["message"] == "User not found or inactive"

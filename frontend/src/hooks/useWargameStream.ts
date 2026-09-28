@@ -1,4 +1,4 @@
-import { AuthManager, getWebSocketUrl } from '@/lib/auth';
+import { AuthManager, getWebSocketTicketUrl } from '@/lib/auth';
 import type { Scene, WargameDecideRequest } from '@/lib/wargame';
 
 export type WargameResolvePhase = 'adjudicating' | 'validating' | 'preparing';
@@ -140,18 +140,15 @@ export async function decideViaSse(
   return scene;
 }
 
-export function decideViaWs(
+export async function decideViaWs(
   sessionId: string,
   request: WargameDecideRequest,
   options?: DecideViaWsOptions,
 ): Promise<Scene> {
+  // A ticket failure is a transport problem (plain Error), so the caller may
+  // still fall back to REST.
+  const url = await getWebSocketTicketUrl(`/ws/wargame/${sessionId}`);
   return new Promise((resolve, reject) => {
-    const token = AuthManager.getToken();
-    if (!token) {
-      reject(new Error('Authentication required for WebSocket'));
-      return;
-    }
-
     let settled = false;
     const finish = (handler: () => void) => {
       if (settled) return;
@@ -159,7 +156,7 @@ export function decideViaWs(
       handler();
     };
 
-    const ws = new WebSocket(getWebSocketUrl(`/ws/wargame/${sessionId}`, token));
+    const ws = new WebSocket(url);
 
     ws.onopen = () => {
       ws.send(

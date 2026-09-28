@@ -22,6 +22,7 @@ from app.schemas.auth import (
     ResetPasswordRequest,
     ChangeEmailRequest,
 )
+from app.services import ws_tickets
 from app.services.auth_service import AuthService
 from app.services.audit import record_audit
 from app.services.email import (
@@ -335,6 +336,20 @@ async def logout(
         db.commit()
     response.delete_cookie(AUTH_COOKIE_NAME, path="/")
     return {"message": "Logged out successfully"}
+
+
+@router.post("/ws-ticket")
+async def issue_websocket_ticket(current_user: User = Depends(get_current_user)):
+    """Single-use, 30-second ticket for opening one authenticated WebSocket."""
+    try:
+        ticket = await ws_tickets.issue(str(current_user.id), current_user.token_version or 0)
+    except ws_tickets.TicketStoreUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="WebSocket tickets are temporarily unavailable",
+            headers={"Retry-After": "5"},
+        ) from exc
+    return {"ticket": ticket, "expires_in": ws_tickets.TICKET_TTL_SECONDS}
 
 
 @router.get("/me", response_model=CurrentUserResponse)

@@ -4,7 +4,7 @@ import { AuthManager } from '@/lib/auth';
 
 jest.mock('@/lib/auth', () => ({
   AuthManager: { getToken: jest.fn() },
-  getWebSocketUrl: jest.fn(),
+  getWebSocketTicketUrl: jest.fn(),
 }));
 
 Object.assign(globalThis, { TextDecoder, TextEncoder });

@@ -40,11 +40,23 @@ export interface AuthUser {
 
 const WS_BASE = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000';
 
-export function getWebSocketUrl(path: string, token: string | null = null): string {
-  if (!token) {
-    return `${WS_BASE}${path}`;
-  }
-  return `${WS_BASE}${path}?token=${encodeURIComponent(token)}`;
+interface WebSocketTicketResponse {
+  ticket: string;
+  expires_in: number;
+}
+
+/**
+ * Build an authenticated WebSocket URL.
+ *
+ * Sockets never carry the JWT: the server issues a single-use ticket that
+ * expires in ~30 seconds (POST /api/auth/ws-ticket, authenticated by the
+ * HttpOnly cookie), and the socket redeems it on connect.
+ */
+export async function getWebSocketTicketUrl(path: string): Promise<string> {
+  const { ticket } = await fetchApi<WebSocketTicketResponse>('/api/auth/ws-ticket', {
+    method: 'POST',
+  });
+  return `${WS_BASE}${path}?ticket=${encodeURIComponent(ticket)}`;
 }
 
 export class AuthManager {

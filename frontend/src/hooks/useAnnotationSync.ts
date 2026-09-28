@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CreateAnnotation, MapAnnotation } from "@/lib/types";
-import { AuthManager } from "@/lib/auth";
+import { AuthManager, getWebSocketTicketUrl } from "@/lib/auth";
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
 const RECONNECT_DELAY_MS = 3000;
 
 interface AnnotationSyncMessage {
@@ -23,16 +22,23 @@ export function useAnnotationSync(runId: string | null) {
   const onAnnotationDeleted = useRef<((id: string) => void) | null>(null);
   const mountedRef = useRef(true);
 
-  const connect = useCallback((rid: string) => {
+  const connect = useCallback(async (rid: string) => {
     if (!mountedRef.current) return;
 
-    const token = AuthManager.getToken();
-    if (!token) {
-      console.error("No auth token for WebSocket connection");
+    if (!AuthManager.isAuthenticated()) {
+      console.error("Not signed in; cannot open annotation WebSocket");
       return;
     }
 
-    const socket = new WebSocket(`${WS_URL}/ws/annotations/${rid}?token=${encodeURIComponent(token)}`);
+    let url: string;
+    try {
+      url = await getWebSocketTicketUrl(`/ws/annotations/${rid}`);
+    } catch (error) {
+      console.error("Could not obtain WebSocket ticket", error);
+      return;
+    }
+    if (!mountedRef.current) return;
+    const socket = new WebSocket(url);
     ws.current = socket;
 
     socket.onopen = () => {

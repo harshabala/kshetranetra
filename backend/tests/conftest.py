@@ -268,3 +268,13 @@ def _clear_settings_reachability_cache():
     clear_reachability_cache()
     yield
     clear_reachability_cache()
+
+
+def ws_ticket_for(client, auth: dict) -> str:
+    """Issue a single-use WebSocket ticket for a registered test user."""
+    response = client.post(
+        "/api/auth/ws-ticket",
+        headers={"Authorization": auth["headers"]["Authorization"]},
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["ticket"]

@@ -150,9 +150,11 @@ def test_simulation_socket_rejects_ownerless_scenario(client_db, db, owner_and_i
     orphan = Scenario(prompt_text="ownerless", status="ready", user_id=None)
     db.add(orphan)
     db.commit()
-    token = owner_and_intruder["intruder"]["token"]
+    from tests.conftest import ws_ticket_for
 
-    with client_db.websocket_connect(f"/ws/simulation/{orphan.id}?token={token}") as ws:
+    ticket = ws_ticket_for(client_db, owner_and_intruder["intruder"])
+
+    with client_db.websocket_connect(f"/ws/simulation/{orphan.id}?ticket={ticket}") as ws:
         message = ws.receive_json()
 
     assert message == {"type": "error", "message": "Not authorized"}
