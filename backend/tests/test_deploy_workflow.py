@@ -38,3 +38,17 @@ def test_ci_pins_every_github_action_to_an_immutable_sha():
     assert "astral-sh/setup-uv@v5" not in workflow
     assert "actions/setup-node@v4" not in workflow
     assert "actions/upload-artifact@v4" not in workflow
+
+
+def test_deploy_skips_cleanly_without_fly_token_and_checks_required_secrets():
+    workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/deploy.yml").read_text()
+
+    assert 'if [[ -z "${FLY_API_TOKEN}" ]]' in workflow
+    assert "::notice title=Deploy skipped::" in workflow
+    # Every step after the gate is conditional on it.
+    after_gate = workflow.split("id: gate", 1)[1].split("\n      - ")[1:]
+    assert after_gate and all("steps.gate.outputs.enabled == 'true'" in step for step in after_gate)
+    for secret in ("JWT_SECRET", "SETTINGS_ENCRYPTION_KEY", "REDIS_URL", "DATABASE_URL"):
+        assert f'"{secret}"' in workflow
+    # First deploy has no previous release to roll back to.
+    assert "No previous Fly release" in workflow
