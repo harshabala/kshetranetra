@@ -2,9 +2,13 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+# Pull in every Debian security update published since the base image was
+# built, and keep pip itself current (the image never uses pip at runtime).
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends gosu \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --upgrade pip
 
 # Non-root runtime user (D12)
 RUN groupadd -r appuser --gid 1000 \
