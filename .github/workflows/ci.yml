@@ -241,9 +241,14 @@ jobs:
         run: |
           mkdir -p ../artifacts/security
           uv lock --check
-          uv sync --frozen --extra dev
-          uv pip install pip-audit
-          uv run pip-audit -l -f json -o ../artifacts/security/pip-audit.json || true
+          # Audit exactly what production installs (the locked dev+prod set),
+          # independent of whichever virtualenv happens to be active.
+          uv export --frozen --extra dev --extra prod --no-hashes --no-emit-project \
+            --format requirements-txt > ../artifacts/security/requirements-audit.txt
+          uvx pip-audit --no-deps --disable-pip \
+            -r ../artifacts/security/requirements-audit.txt \
+            -f json -o ../artifacts/security/pip-audit.json || true
+          test -s ../artifacts/security/pip-audit.json
           python3 ../scripts/pip_audit_high_critical.py ../artifacts/security/pip-audit.json
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
