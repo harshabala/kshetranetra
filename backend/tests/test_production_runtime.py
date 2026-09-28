@@ -30,6 +30,10 @@ def test_production_backend_uses_prod_dockerfile_and_worker_uses_same_image():
     assert "generated_media:/app/data/generated" in worker
     assert "REDIS_URL:" not in backend
     assert "REDIS_URL:" not in worker
+    # backend, worker and the one-off migrate job share one env anchor.
+    assert "environment: *backend-env" in backend
+    assert "environment: *backend-env" in worker
+    worker = compose.split("services:", 1)[0]  # the x-backend-env anchor body
     for required in (
         "DB_HOST: db",
         "DB_PORT: 5432",
@@ -140,3 +144,24 @@ def test_worker_recovers_without_redis_and_runs_rq_scheduler():
     assert "start_recap_recovery_supervisor()" in worker
     assert "API runtime owns the local recap recovery supervisor" in worker
     assert ".work(with_scheduler=True)" in worker
+
+
+
+def test_migrations_run_once_per_deploy_not_per_web_container():
+    compose = (REPO_ROOT / "docker-compose.prod.yml").read_text()
+    backend = _service_block(compose, "backend")
+    migrate = _service_block(compose, "migrate")
+    dockerfile = (REPO_ROOT / "Dockerfile.prod").read_text()
+    fly = (REPO_ROOT / "fly.toml").read_text()
+    entrypoint = (REPO_ROOT / "backend" / "docker-entrypoint.sh").read_text()
+
+    assert 'command: ["alembic", "upgrade", "head"]' in migrate
+    assert "environment: *backend-env" in migrate
+    assert "migrate:\n        condition: service_completed_successfully" in backend
+    assert "alembic" not in backend
+    cmd_line = [line for line in dockerfile.splitlines() if line.startswith("CMD")][0]
+    assert "alembic" not in cmd_line
+    assert 'release_command = "alembic upgrade head"' in fly
+    processes = fly.split("[processes]", 1)[1].split("\n\n", 1)[0]
+    assert "alembic" not in processes
+    assert 'RUN_MIGRATIONS:-false' in entrypoint

@@ -1,4 +1,32 @@
 # Production-oriented Compose (no hot reload). Copy .env from .env.example first.
+x-backend-env: &backend-env
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  DB_NAME: ${DB_NAME:-kshetranetra}
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
+  LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}
+  LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_BASE_URL: ${LLM_BASE_URL:-}
+  ENVIRONMENT: production
+  LOG_LEVEL: INFO
+  CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
+  RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
+  RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_DB: 0
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
+  S3_BUCKET: ${S3_BUCKET:?S3_BUCKET required}
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID required}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY required}
+  S3_REGION: ${S3_REGION:-auto}
+  S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-}
+
 services:
   db:
     image: postgis/postgis:16-3.4
@@ -37,6 +65,19 @@ services:
       - telemetry_data:/app/data/telemetry
     command: ["sh", "-c", "install -d -o 1000 -g 1000 /app/data/generated /app/data/telemetry && chown -R 1000:1000 /app/data/generated /app/data/telemetry"]
 
+  # One-off schema migration. Web containers no longer migrate on start, so
+  # several replicas can never race each other on `alembic upgrade`.
+  migrate:
+    image: kshetranetra-backend:prod
+    restart: "no"
+    environment: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+
   backend:
     image: kshetranetra-backend:prod
     build:
@@ -47,33 +88,7 @@ services:
     volumes:
       - generated_media:/app/data/generated
       - telemetry_data:/app/data/telemetry
-    environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: ${DB_NAME:-kshetranetra}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
-      LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}
-      LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-}
-      ENVIRONMENT: production
-      LOG_LEVEL: INFO
-      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
-      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
-      RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
-      SENTRY_DSN: ${SENTRY_DSN:-}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_DB: 0
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
-      S3_BUCKET: ${S3_BUCKET:?S3_BUCKET required}
-      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID required}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY required}
-      S3_REGION: ${S3_REGION:-auto}
-      S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-}
+    environment: *backend-env
     depends_on:
       db:
         condition: service_healthy
@@ -81,7 +96,9 @@ services:
         condition: service_healthy
       media_init:
         condition: service_completed_successfully
-    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+      migrate:
+        condition: service_completed_successfully
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/readyz').read()\""]
       interval: 15s
@@ -95,33 +112,7 @@ services:
     volumes:
       - generated_media:/app/data/generated
       - telemetry_data:/app/data/telemetry
-    environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: ${DB_NAME:-kshetranetra}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET required}
-      LLM_PROVIDER: ${LLM_PROVIDER:?LLM_PROVIDER required}
-      LLM_MODEL: ${LLM_MODEL:?LLM_MODEL required}
-      LLM_API_KEY: ${LLM_API_KEY:-}
-      LLM_BASE_URL: ${LLM_BASE_URL:-}
-      ENVIRONMENT: production
-      LOG_LEVEL: INFO
-      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS required}
-      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
-      RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-300}
-      SENTRY_DSN: ${SENTRY_DSN:-}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_DB: 0
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
-      S3_BUCKET: ${S3_BUCKET:?S3_BUCKET required}
-      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
-      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?S3_ACCESS_KEY_ID required}
-      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY required}
-      S3_REGION: ${S3_REGION:-auto}
-      S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-}
+    environment: *backend-env
     depends_on:
       db:
         condition: service_healthy

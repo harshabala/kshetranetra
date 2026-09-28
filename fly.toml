@@ -10,8 +10,15 @@ primary_region = "sin"
   MEDIA_STORAGE_REQUIRED = "true"
   DEPLOY_SMOKE_ENABLED = "true"
 
+# Schema migrations run exactly once per deploy, in a temporary machine, before
+# any new app/worker machine starts. A failing migration aborts the deploy and
+# leaves the running release untouched.
+[deploy]
+  release_command = "alembic upgrade head"
+  strategy = "rolling"
+
 [processes]
-  app = "sh -c 'alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2'"
+  app = "sh -c 'exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2'"
   worker = "python -m app.worker"
 
 # Fly volumes are machine-local caches only. S3_BUCKET, S3_ACCESS_KEY_ID, and
