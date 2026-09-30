@@ -122,6 +122,8 @@ async function installDeterministicCuratedApi(page: Page) {
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ access_token: 'test-token', user_id: 'test-user', email: 'release@example.test', role: 'user', email_verified: false }) });
   });
   await page.route('**/api/client-logs', (route) => route.fulfill({ status: 204 }));
+  // Sockets authenticate with single-use tickets issued over the API.
+  await page.route('**/api/auth/ws-ticket', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ticket: 'e2e-ticket', expires_in: 30 }) }));
   await page.route('**/api/settings/llm', async (route) => {
     const configured = { provider: 'composer', model: 'composer', api_key_set: false, engine_ready: engineConfigured, reachable: engineConfigured, generation_ok: engineConfigured };
     if (route.request().method() === 'PUT') {
