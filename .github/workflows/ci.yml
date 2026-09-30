@@ -281,6 +281,10 @@ jobs:
           vuln-type: os,library
           # Documented, expiring exceptions for findings with no upstream fix.
           trivyignores: .trivyignore
+          # For SARIF output trivy-action otherwise reports ALL severities and
+          # applies exit-code to them, so LOW/MEDIUM/UNKNOWN findings failed a
+          # job whose stated gate is HIGH,CRITICAL. Limit SARIF to `severity`.
+          limit-severities-for-sarif: true
 
       - name: Archive security scan reports
         if: always()
