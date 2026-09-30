@@ -182,9 +182,17 @@ async function enterTheater(page: Page) {
     enter.waitFor({ state: 'visible', timeout: 8_000 }).then(() => 'enter'),
   ]);
   if (nextStep === 'acknowledge') await acknowledge.click();
-  await expect(enter).toBeEnabled({ timeout: 8_000 });
-  await enter.click();
-  await expect(page.getByText('Selected crisis trigger', { exact: true })).toBeVisible();
+  // The briefing overlay also auto-advances after ~4.2s (MissionLoadingScreen).
+  // On a slow runner it can leave the DOM between the enabled check and the
+  // click, and Playwright would then wait for a button that never returns.
+  // Clicking is only a shortcut, so tolerate the overlay having gone already.
+  try {
+    await expect(enter).toBeEnabled({ timeout: 8_000 });
+    await enter.click({ timeout: 5_000 });
+  } catch {
+    // Auto-advanced (or detached mid-click): the assertion below decides.
+  }
+  await expect(page.getByText('Selected crisis trigger', { exact: true })).toBeVisible({ timeout: 10_000 });
 }
 
 test.describe('Curated India-China deterministic path', () => {
