@@ -37,3 +37,10 @@ CVE-2026-16742 exp:2026-10-28
 # perl-base: Archive::Tar DoS on crafted tar headers. No trixie fix; Perl is
 # a base-image dependency of dpkg and is never run by the application.
 CVE-2026-9538 exp:2026-10-28
+
+# openssl (libssl3t64, openssl, openssl-provider-legacy): DTLS retransmission
+# handling can read past a message buffer. No fixed trixie package (latest
+# 3.5.7-1~deb13u3 is already installed by apt-get upgrade). The app only uses
+# TCP TLS (HTTPS to providers/S3/Redis); it never speaks DTLS (UDP), so the
+# vulnerable code path is unreachable.
+CVE-2026-84782 exp:2026-10-28
