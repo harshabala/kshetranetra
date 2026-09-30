@@ -21,6 +21,15 @@ RUN uv sync --frozen --no-install-project --extra prod
 
 COPY backend/ .
 RUN uv sync --frozen --extra prod
+# Build-only tooling is not needed at runtime. Remove pip/setuptools/wheel from
+# the base interpreter and the wheels bundled for ensurepip: they ship pinned
+# copies of setuptools 70.3.0 and a vendored msgpack that Trivy flags
+# (CVE-2025-47273, GHSA-6v7p-g79w-8964) and that the app never imports.
+RUN python -m pip uninstall -y pip setuptools wheel \
+    && rm -rf /usr/local/lib/python3.12/ensurepip/_bundled \
+    && find /usr/local/lib/python3.12/site-packages -maxdepth 1 \
+         \( -iname 'pip*' -o -iname 'setuptools*' -o -iname 'wheel*' -o -iname '_distutils_hack' -o -iname 'pkg_resources' \) \
+         -exec rm -rf {} +
 RUN chmod 0755 /app/docker-entrypoint.sh
 RUN mkdir -p /app/data/generated \
     && chown -R appuser:appuser /app
