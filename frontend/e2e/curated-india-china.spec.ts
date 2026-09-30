@@ -196,7 +196,10 @@ async function enterTheater(page: Page) {
 }
 
 test.describe('Curated India-China deterministic path', () => {
-  test.setTimeout(60_000);
+  // Six briefing overlays (each auto-advances after ~4.2s) plus registration and
+  // replay: 60s left no headroom on shared CI runners (passed and timed out on
+  // identical commits). Assertions are unchanged.
+  test.setTimeout(150_000);
 
   test('registers, configures, then preserves cited provenance through five resolutions, nuclear gate, AAR, share, and replay', async ({ page }) => {
     const assertNoUnexpectedApiCalls = await installDeterministicCuratedApi(page);
