@@ -13,6 +13,15 @@ os.environ["JWT_SECRET"] = "test-secret-for-pytest-" + "x" * 48  # >= 64 bytes (
 os.environ["PASSLIB_BUILTIN_BCRYPT"] = "enabled"
 os.environ["TESTING"] = "true"
 
+# The autonomous recap-outbox supervisor polls the database from its own
+# thread every 15s. The in-memory SQLite engine shares ONE connection, so a
+# poll landing in the middle of a test interleaves savepoints with the test's
+# own ("no such savepoint" flakes on slow CI runners). Recovery is exercised
+# explicitly by tests; keep the background poll from firing during them.
+from app.services import recap_recovery as _recap_recovery  # noqa: E402
+
+_recap_recovery.RECAP_RECOVERY_INTERVAL_SECONDS = 3600
+
 # Register uuid.UUID adapter so SQLite can bind UUID values as strings.
 sqlite3.register_adapter(uuid.UUID, lambda u: str(u))
 sqlite3.register_converter("UUID", lambda b: uuid.UUID(b.decode()))
