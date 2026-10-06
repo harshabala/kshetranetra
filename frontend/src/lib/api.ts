@@ -62,36 +62,50 @@ async function parseErrorResponse(res: Response): Promise<ApiError> {
   return classifyHttpError(res.status, detail);
 }
 
-export async function fetchApi<T>(
+async function requestApi<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit,
+  label: string,
+  { contentType, allowEmpty }: { contentType: boolean; allowEmpty: boolean }
 ): Promise<T> {
-  const token = AuthManager.getToken();
   try {
+    const token = AuthManager.getToken();
     const res = await fetch(`${API_BASE}${endpoint}`, {
       headers: {
-        'Content-Type': 'application/json',
+        ...(contentType ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...options.headers,
+        ...(options.headers || {}),
       },
       cache: 'no-store',
       credentials: 'include',
       ...options,
     });
     if (!res.ok) {
-      log.warn('api', `fetchApi ${endpoint} ${res.status}`, { status: res.status });
+      log.warn('api', `${label} ${endpoint} ${res.status}`, { status: res.status });
       throw await parseErrorResponse(res);
     }
-    return res.json();
+    if (!allowEmpty) {
+      return res.json();
+    }
+    if (res.status === 204) return undefined as T;
+    const text = await res.text();
+    if (!text) return undefined as T;
+    return JSON.parse(text) as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    log.error('api', `fetchApi ${endpoint} failed`, { error: String(error) });
-    throw new ApiError(
-      'Network error — check backend is running.',
-      'NETWORK',
-      0
-    );
+    log.error('api', `${label} ${endpoint} failed`, { error: String(error) });
+    throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
   }
+}
+
+export async function fetchApi<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  return requestApi<T>(endpoint, options, 'fetchApi', {
+    contentType: true,
+    allowEmpty: false,
+  });
 }
 
 export type PublicStats = {
@@ -114,91 +128,28 @@ export type AnalyticsLive = {
 export const getAnalyticsLive = () => fetchApi<AnalyticsLive>('/api/analytics/live');
 
 export async function putApi<T>(endpoint: string, body: unknown, options: RequestInit = {}): Promise<T> {
-  try {
-    const token = AuthManager.getToken();
-    const res = await fetch(`${API_BASE}${endpoint}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(options.headers || {}),
-      },
-      body: JSON.stringify(body ?? {}),
-      cache: 'no-store',
-      credentials: 'include',
-      ...options,
-    });
-    if (!res.ok) {
-      log.warn('api', `putApi ${endpoint} ${res.status}`, { status: res.status });
-      throw await parseErrorResponse(res);
-    }
-    if (res.status === 204) return undefined as T;
-    const text = await res.text();
-    if (!text) return undefined as T;
-    return JSON.parse(text) as T;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    log.error('api', `putApi ${endpoint} failed`, { error: String(error) });
-    throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
-  }
+  return requestApi<T>(
+    endpoint,
+    { method: 'PUT', body: JSON.stringify(body ?? {}), ...options },
+    'putApi',
+    { contentType: true, allowEmpty: true }
+  );
 }
 
 export async function postApi<T>(endpoint: string, body: any, options: RequestInit = {}): Promise<T> {
-  try {
-    const token = AuthManager.getToken();
-    const res = await fetch(`${API_BASE}${endpoint}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        ...(options.headers || {}),
-      },
-      body: JSON.stringify(body || {}),
-      cache: 'no-store',
-      credentials: 'include',
-      ...options,
-    });
-    if (!res.ok) {
-      log.warn('api', `postApi ${endpoint} ${res.status}`, { status: res.status });
-      throw await parseErrorResponse(res);
-    }
-    if (res.status === 204) return undefined as T;
-    const text = await res.text();
-    if (!text) return undefined as T;
-    return JSON.parse(text) as T;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    log.error('api', `postApi ${endpoint} failed`, { error: String(error) });
-    throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
-  }
+  return requestApi<T>(
+    endpoint,
+    { method: 'POST', body: JSON.stringify(body || {}), ...options },
+    'postApi',
+    { contentType: true, allowEmpty: true }
+  );
 }
 
 export async function deleteApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  try {
-    const token = AuthManager.getToken();
-    const res = await fetch(`${API_BASE}${endpoint}`, {
-      method: 'DELETE',
-      headers: {
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        ...(options.headers || {}),
-      },
-      cache: 'no-store',
-      credentials: 'include',
-      ...options,
-    });
-    if (!res.ok) {
-      log.warn('api', `deleteApi ${endpoint} ${res.status}`, { status: res.status });
-      throw await parseErrorResponse(res);
-    }
-    if (res.status === 204) return undefined as T;
-    const text = await res.text();
-    if (!text) return undefined as T;
-    return JSON.parse(text) as T;
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
-    log.error('api', `deleteApi ${endpoint} failed`, { error: String(error) });
-    throw new ApiError('Network error — check backend is running.', 'NETWORK', 0);
-  }
+  return requestApi<T>(endpoint, { method: 'DELETE', ...options }, 'deleteApi', {
+    contentType: false,
+    allowEmpty: true,
+  });
 }
 
 // Map Layers & Annotations
