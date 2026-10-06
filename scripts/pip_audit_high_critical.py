@@ -7,7 +7,22 @@ import json
 import sys
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Iterable
 from pathlib import Path
+from typing import Any
+
+# HIGH/CRITICAL IDs with no upgrade that preserves JWT behavior.
+# python-jose 3.5.0 is the latest release; ecdsa (its extra) has no planned
+# Minerva fix. Replacing python-jose would change auth crypto. New IDs still fail.
+ALLOWED_VULN_IDS = frozenset(
+    {
+        "PYSEC-2026-1325",  # ecdsa Minerva timing (CVE-2024-23342); no upstream patch
+        "CVE-2024-23342",
+        "GHSA-wj6h-64fc-37mp",
+        "CVE-2026-85394",  # python-jose HMAC confusion through 3.5.0; no later release
+        "GHSA-3qf3-8w2g-rqmx",
+    }
+)
 
 
 def severity_from_osv(vuln_id: str) -> str | None:
@@ -32,23 +47,68 @@ def severity_from_osv(vuln_id: str) -> str | None:
     return None
 
 
-def main() -> int:
-    report_path = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/pip-audit.json")
-    report = json.loads(report_path.read_text())
+def iter_dependencies(report: Any) -> list[dict[str, Any]]:
+    """Normalize pip-audit JSON (object schema or legacy list) to dep dicts."""
+    if isinstance(report, list):
+        return [dep for dep in report if isinstance(dep, dict)]
+    if isinstance(report, dict):
+        deps = report.get("dependencies")
+        if deps is None:
+            deps = report.get("packages")
+        if isinstance(deps, list):
+            return [dep for dep in deps if isinstance(dep, dict)]
+        if "name" in report and "vulns" in report:
+            return [report]
+        raise ValueError(
+            "pip-audit JSON object has no 'dependencies' list "
+            f"(keys: {sorted(report.keys())})"
+        )
+    raise ValueError(f"Unrecognized pip-audit JSON shape: {type(report).__name__}")
 
+
+def _vuln_ids(vuln: dict[str, Any]) -> set[str]:
+    ids: set[str] = set()
+    vuln_id = vuln.get("id")
+    if isinstance(vuln_id, str) and vuln_id:
+        ids.add(vuln_id)
+    aliases = vuln.get("aliases") or []
+    if isinstance(aliases, list):
+        for alias in aliases:
+            if isinstance(alias, str) and alias:
+                ids.add(alias)
+    return ids
+
+
+def collect_blocking(
+    report: Any,
+    *,
+    severity_lookup: Callable[[str], str | None] = severity_from_osv,
+    allowed_ids: Iterable[str] = ALLOWED_VULN_IDS,
+) -> list[str]:
+    allowed = frozenset(allowed_ids)
     blocking: list[str] = []
-    for dep in report:
+    seen: set[tuple[str, str, str]] = set()
+
+    for dep in iter_dependencies(report):
         name = dep.get("name", "unknown")
         version = dep.get("version", "unknown")
-        for vuln in dep.get("vulns", []):
-            vuln_id = vuln.get("id")
-            if not vuln_id:
+        for vuln in dep.get("vulns") or []:
+            if not isinstance(vuln, dict):
                 continue
+            ids = _vuln_ids(vuln)
+            if not ids:
+                continue
+            if ids & allowed:
+                continue
+            vuln_id = vuln.get("id") or next(iter(ids))
+            key = (str(name), str(version), str(vuln_id))
+            if key in seen:
+                continue
+            seen.add(key)
             try:
-                severity = severity_from_osv(vuln_id)
+                severity = severity_lookup(str(vuln_id))
             except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError):
                 # Fail closed: unknown severity blocks CI until triaged.
-                severity = "UNKNOWN"
                 blocking.append(
                     f"{name}=={version}: {vuln_id} (severity lookup failed — triage required)"
                 )
@@ -60,6 +120,14 @@ def main() -> int:
                 blocking.append(
                     f"{name}=={version}: {vuln_id} (no CVSS score — triage required)"
                 )
+
+    return blocking
+
+
+def main() -> int:
+    report_path = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/pip-audit.json")
+    report = json.loads(report_path.read_text())
+    blocking = collect_blocking(report)
 
     if blocking:
         print("High/critical Python vulnerabilities found:")
