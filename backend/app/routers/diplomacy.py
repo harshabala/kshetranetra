@@ -1,20 +1,16 @@
-import json
-import os
 from fastapi import APIRouter, HTTPException
 from typing import List, Optional
+
+from app.routers.seed_json import load_package_seed
 
 router = APIRouter(
     prefix="/diplomacy",
     tags=["diplomacy"]
 )
 
-SEED_FILE = os.path.join(os.path.dirname(__file__), "..", "seed", "strategic_relationships.json")
 
 def load_relations():
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r") as f:
-        return json.load(f)
+    return load_package_seed("strategic_relationships.json", missing="empty")
 
 @router.get("/")
 async def get_all_relations():

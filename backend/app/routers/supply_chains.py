@@ -1,15 +1,16 @@
 from fastapi import APIRouter, HTTPException
-import json
 from pathlib import Path
+
+from app.routers.seed_json import load_seed_or_empty
 
 router = APIRouter(prefix="/supply-chains", tags=["supply_chains"])
 
+
 def load_data():
-    seed_path = Path(__file__).parent.parent / "seed" / "supply_chains.json"
-    if not seed_path.exists():
-        return []
-    with open(seed_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return load_seed_or_empty(
+        Path(__file__).parent.parent / "seed" / "supply_chains.json",
+        encoding="utf-8",
+    )
 
 @router.get("/")
 async def get_all_supply_chains():

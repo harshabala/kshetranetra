@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from app.config import get_cors_origins, settings as app_settings
-from app.database import get_db
+from app.database import SessionLocal, get_db
 from app.logging_setup import configure_logging
 from app.middleware import (
     RateLimitMiddleware,
@@ -17,7 +17,6 @@ from app.middleware import (
     SecurityHeadersMiddleware,
 )
 from app.dependencies.auth import get_current_user
-from app.database import SessionLocal
 from app.routers import (
     health as health_router,
     metrics as metrics_router,
@@ -28,15 +27,12 @@ from app.routers import (
     academies,
     air_defense,
     air_ops,
-    airfields,
     alerts,
     alliances_data,
-    alliances_deep,
     alliances_detailed,
     analytics,
     annotations,
     arms_deals,
-    asymmetric,
     auth,
     bases,
     batch_runs,
@@ -45,28 +41,19 @@ from app.routers import (
     changelog,
     chat,
     client_logs,
-    chokepoints,
-    command_control,
     countries,
     cyber,
-    decision_game,
-    defense_budget,
     defense_companies,
-    dew,
     diplomacy,
     doctrines,
     drawings,
-    ew,
     exercises,
     flashpoints,
     forces,
     global_response,
     head_to_head,
     history,
-    hypersonic,
-    infrastructure,
     intel,
-    intel_agencies,
     inventory,
     logistics,
     nc2,
@@ -75,42 +62,30 @@ from app.routers import (
     missiles,
     nuclear,
     peacekeeping,
-    recon,
     proliferation,
     proxy_wars,
     reserves,
     runs,
     sanctions,
-    satellites,
     scenarios,
     settings,
     shared,
     shipping,
     spec_ops,
-    units,
     special_forces,
     submarines,
     supply_chain,
     supply_chains,
     osint,
-    paramilitary,
     templates,
     terrain,
     theaters,
-    training,
     treaties,
     uavs,
     wargame,
     wargames,
-    arctic_infra,
-    undersea_cables,
-    pipelines,
-    power_grids,
-    sat_comms,
-    pnt,
-    rare_earth,
-    semiconductors,
 )
+from app.routers.seed_json import SEED_ROUTERS
 from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
 from app.seed.seed_loader import seed_all
@@ -301,13 +276,17 @@ def _api(router):
     app.include_router(router, prefix="/api", dependencies=API_AUTH)
 
 
+def _seed(prefix: str):
+    _api(SEED_ROUTERS[prefix])
+
+
 _api(aar.router)
 _api(academies.router)
 _api(air_defense.router)
 _api(air_ops.router)
-_api(airfields.router)
-_api(alliances_deep.router)
-_api(asymmetric.router)
+_seed("/airfields")
+_seed("/alliances-deep")
+_seed("/asymmetric")
 _api(active_conflicts.router)
 _api(admin.router)
 _api(alerts.router)
@@ -324,28 +303,28 @@ _api(bases_global.router)
 _api(calculator.router)
 _api(changelog.router)
 _api(chat.router)
-_api(chokepoints.router)
-_api(command_control.router)
-_api(decision_game.router)
-_api(defense_budget.router)
+_seed("/chokepoints")
+_seed("/command-control")
+_seed("/decision-game")
+_seed("/defense-budget")
 _api(countries.router)
 _api(cyber.router)
 _api(defense_companies.router)
-_api(dew.router)
+_seed("/dew")
 _api(diplomacy.router)
 _api(doctrines.router)
 _api(drawings.router)
-_api(ew.router)
+_seed("/ew")
 _api(exercises.router)
 _api(flashpoints.router)
 _api(global_response.router)
 _api(forces.router)
 _api(head_to_head.router)
 _api(history.router)
-_api(hypersonic.router)
-_api(infrastructure.router)
+_seed("/hypersonic")
+_seed("/infrastructure")
 _api(intel.router)
-_api(intel_agencies.router)
+_seed("/intel-agencies")
 _api(inventory.router)
 _api(nc2.router)
 _api(logistics.router)
@@ -355,12 +334,12 @@ _api(missiles.router)
 _api(nuclear.router)
 _api(osint.router)
 _api(peacekeeping.router)
-_api(recon.router)
+_seed("/recon")
 _api(proliferation.router)
 _api(proxy_wars.router)
 _api(reserves.router)
 _api(runs.router)
-_api(satellites.router)
+_seed("/satellites")
 _api(sanctions.router)
 _api(scenarios.router)
 app.include_router(settings.router, prefix="/api")  # Public read-only LLM status (no secrets exposed)
@@ -375,17 +354,17 @@ def list_wargame_presets_public(db=Depends(get_db)):
     """Public catalog of curated wargame presets (no auth required)."""
     return WargamePresetsListResponse(presets=list_wargame_preset_summaries(db))
 _api(shipping.router)
-_api(arctic_infra.router)
-_api(undersea_cables.router)
-_api(pipelines.router)
-_api(power_grids.router)
-_api(sat_comms.router)
-_api(pnt.router)
-_api(rare_earth.router)
-_api(semiconductors.router)
-_api(paramilitary.router)
+_seed("/arctic-infra")
+_seed("/undersea-cables")
+_seed("/pipelines")
+_seed("/power-grids")
+_seed("/sat-comms")
+_seed("/pnt")
+_seed("/rare-earth")
+_seed("/semiconductors")
+_seed("/paramilitary")
 _api(spec_ops.router)
-_api(units.router)
+_seed("/units")
 _api(special_forces.router)
 _api(submarines.router)
 _api(supply_chain.router)
@@ -393,7 +372,7 @@ _api(supply_chains.router)
 _api(templates.router)
 _api(terrain.router)
 _api(theaters.router)
-_api(training.router)
+_seed("/training")
 _api(treaties.router)
 _api(uavs.router)
 _api(wargame.router)

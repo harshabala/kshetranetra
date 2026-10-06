@@ -1,21 +1,16 @@
-import json
-import os
 from fastapi import APIRouter, HTTPException
 from typing import List, Optional
+
+from app.routers.seed_json import load_package_seed
 
 router = APIRouter(
     prefix="/history",
     tags=["history"]
 )
 
-# Load data from seed file
-SEED_FILE = os.path.join(os.path.dirname(__file__), "..", "seed", "historical_conflicts.json")
 
 def load_history():
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r") as f:
-        return json.load(f)
+    return load_package_seed("historical_conflicts.json", missing="empty")
 
 @router.get("/")
 async def get_all_conflicts():

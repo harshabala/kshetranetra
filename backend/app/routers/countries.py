@@ -1,7 +1,7 @@
-import json
-import os
 from fastapi import APIRouter, HTTPException
 from typing import List, Optional, Dict
+
+from app.routers.seed_json import load_package_seed
 
 router = APIRouter(
     prefix="/api/countries",
@@ -26,14 +26,8 @@ COUNTRY_INFO = {
     "DEU": {"name": "Germany", "region": "Europe"}
 }
 
-SEED_DIR = os.path.join(os.path.dirname(__file__), "..", "seed")
-
 def load_json(filename: str):
-    path = os.path.join(SEED_DIR, filename)
-    if not os.path.exists(path):
-        return []
-    with open(path, "r") as f:
-        return json.load(f)
+    return load_package_seed(filename, missing="empty")
 
 @router.get("/")
 async def get_all_countries():

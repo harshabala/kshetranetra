@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-import os
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,6 +9,7 @@ from app.database import get_db
 from app.dependencies.auth import get_admin_user
 from app.models.treaty import Treaty
 from app.models.user import User
+from app.routers.seed_json import load_cwd_seed
 from app.schemas.treaties import TreatyCreate, TreatyUpdate
 from app.services.domain_serializers import treaty_dict
 
@@ -20,10 +19,7 @@ SEED_FILE = "app/seed/global_treaties.json"
 
 
 def load_treaties_json() -> list[dict]:
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return load_cwd_seed(SEED_FILE, encoding="utf-8")
 
 
 def get_treaties(db: Session) -> list[dict]:

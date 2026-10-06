@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import json
 import math
-import os
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -12,6 +10,7 @@ from app.database import get_db
 from app.dependencies.auth import get_admin_user
 from app.models.base_model import MilitaryBase
 from app.models.user import User
+from app.routers.seed_json import load_cwd_seed
 from app.schemas.bases import MilitaryBaseCreate, MilitaryBaseUpdate
 from app.services.domain_serializers import base_dict
 
@@ -21,10 +20,7 @@ SEED_FILE = "app/seed/military_bases_global.json"
 
 
 def load_bases_json() -> list[dict]:
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return load_cwd_seed(SEED_FILE, encoding="utf-8")
 
 
 def get_bases(db: Session) -> list[dict]:

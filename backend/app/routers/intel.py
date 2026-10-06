@@ -1,12 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
-import json
-import os
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies.auth import get_admin_user
 from app.models.knowledge import IntelReport
 from app.models.user import User
 from app.services.research_agent import _canonical_dyad, intel_freshness, refresh_dyad_intelligence
+from app.routers.seed_json import load_cwd_seed
 
 router = APIRouter(prefix="/intel", tags=["Intelligence Services"])
 
@@ -65,10 +64,7 @@ def intelligence_reports(
     ]}
 
 def load_agencies():
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r") as f:
-        return json.load(f)
+    return load_cwd_seed(SEED_FILE)
 
 @router.get("/")
 async def get_all_intel():
