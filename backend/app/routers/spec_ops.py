@@ -1,17 +1,15 @@
-from fastapi import APIRouter, HTTPException
-import json
-import os
+from fastapi import APIRouter
+
+from app.routers.seed_json import load_cwd_seed
 
 router = APIRouter(prefix="/spec-ops", tags=["Special Operations & Paramilitary"])
 
 GROUPS_FILE = "app/seed/special_operations_groups.json"
 PARAMILITARY_FILE = "app/seed/paramilitary_forces.json"
 
+
 def load_json(path):
-    if not os.path.exists(path):
-        return []
-    with open(path, "r") as f:
-        return json.load(f)
+    return load_cwd_seed(path)
 
 @router.get("/groups")
 async def get_all_groups():

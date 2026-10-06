@@ -1,17 +1,15 @@
 from fastapi import APIRouter, HTTPException
-import json
-import os
+
+from app.routers.seed_json import load_cwd_seed
 
 router = APIRouter(prefix="/api/logistics", tags=["Logistics & Supply Chain"])
 
 BASES_FILE = "app/seed/supply_bases.json"
 HUBS_FILE = "app/seed/logistics_hubs.json"
 
+
 def load_data(file_path):
-    if not os.path.exists(file_path):
-        return []
-    with open(file_path, "r") as f:
-        return json.load(f)
+    return load_cwd_seed(file_path)
 
 @router.get("/bases")
 async def get_all_bases():

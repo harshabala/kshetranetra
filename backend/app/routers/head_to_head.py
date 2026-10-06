@@ -1,15 +1,16 @@
 from fastapi import APIRouter, HTTPException
-import json
 from pathlib import Path
+
+from app.routers.seed_json import load_seed_or_empty
 
 router = APIRouter(prefix="/head-to-head", tags=["head_to_head"])
 
+
 def load_data():
-    seed_path = Path(__file__).parent.parent / "seed" / "equipment_head_to_head.json"
-    if not seed_path.exists():
-        return []
-    with open(seed_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return load_seed_or_empty(
+        Path(__file__).parent.parent / "seed" / "equipment_head_to_head.json",
+        encoding="utf-8",
+    )
 
 @router.get("/")
 async def get_all_matchups():

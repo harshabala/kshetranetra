@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-import os
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,19 +9,14 @@ from app.database import get_db
 from app.dependencies.auth import get_admin_user
 from app.models.sanction import Sanction
 from app.models.user import User
+from app.routers.seed_json import load_package_seed
 from app.schemas.sanctions import SanctionRegimeCreate, SanctionRegimeUpdate
 from app.services.domain_serializers import sanction_regime_dict
 
 router = APIRouter(prefix="/sanctions", tags=["sanctions"])
 
-SEED_FILE = os.path.join(os.path.dirname(__file__), "..", "seed", "sanctions_regimes.json")
-
-
 def load_sanctions_json() -> list[dict]:
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return load_package_seed("sanctions_regimes.json", missing="empty", encoding="utf-8")
 
 
 def get_sanction_regimes(db: Session) -> list[dict]:

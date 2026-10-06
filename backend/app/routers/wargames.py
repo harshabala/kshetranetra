@@ -1,17 +1,12 @@
-import json
-import os
 from fastapi import APIRouter, HTTPException
+
+from app.routers.seed_json import load_package_seed
 
 router = APIRouter(prefix="/wargames", tags=["Wargames"])
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), '..', 'seed', 'wargame_scenarios.json')
 
 def load_data():
-    try:
-        with open(DATA_PATH) as f:
-            return json.load(f)
-    except Exception:
-        return []
+    return load_package_seed("wargame_scenarios.json", missing="swallow")
 
 @router.get("/")
 def get_all_scenarios():

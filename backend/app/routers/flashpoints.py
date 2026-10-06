@@ -1,18 +1,16 @@
 from fastapi import APIRouter, HTTPException
-import json
-import os
 from pathlib import Path
+
+from app.routers.seed_json import load_seed_or_empty
 
 router = APIRouter(prefix="/flashpoints", tags=["flashpoints"])
 
-# Helper to load data from seed JSON
+
 def load_data():
-    curr_dir = Path(__file__).parent
-    seed_path = curr_dir.parent / "seed" / "flashpoint_briefings.json"
-    if not seed_path.exists():
-        return []
-    with open(seed_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return load_seed_or_empty(
+        Path(__file__).parent.parent / "seed" / "flashpoint_briefings.json",
+        encoding="utf-8",
+    )
 
 @router.get("/")
 async def get_all_flashpoints():
