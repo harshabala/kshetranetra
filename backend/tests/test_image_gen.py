@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.schemas.wargame import ImageRequest, Scene, SceneVisuals
+from app.services import object_storage
 from app.services.image_gen import (
     GENERATED_ROOT,
     FluxImageProvider,
@@ -21,6 +22,12 @@ from app.services.image_gen import (
     validate_image_slot,
 )
 from app.services.media_runtime_config import ResolvedImageConfig
+from app.services.object_storage import (
+    ObjectStorageUnavailable,
+    _read_upload_state,
+    _write_upload_state,
+    upload_state_path,
+)
 from tests.test_wargame import MOCK_SCENE_TURN_1
 
 
@@ -77,6 +84,51 @@ def test_generate_scene_images_writes_file_and_status(isolated_generated_root):
     assert output.is_file()
     status = get_turn_image_status(session_id, scene.turn)
     assert status["hero"] == "ready"
+
+
+def test_image_upload_pending_state_precedes_original_bytes(isolated_generated_root):
+    session_id = uuid.uuid4()
+    scene = _scene_from_mock()
+
+    with patch.object(Path, "write_bytes", side_effect=SystemExit("simulated image crash")):
+        with pytest.raises(SystemExit, match="simulated image crash"):
+            generate_scene_images(session_id, scene)
+
+    artifact = image_output_path(session_id, scene.turn, "hero")
+    state = _read_upload_state(artifact)
+    assert state["status"] == "pending"
+    assert state["event_key"] == f"generated/{session_id}/{scene.turn}_hero.png"
+    assert not artifact.exists()
+    assert get_turn_image_status(session_id, scene.turn)["hero"] == "pending"
+
+
+def test_incomplete_image_final_is_not_retried_or_marked_ready(
+    isolated_generated_root, monkeypatch
+):
+    """A crash before promotion must not upload or expose partial final bytes."""
+    monkeypatch.setattr(object_storage, "GENERATED_ROOT", isolated_generated_root)
+    session_id = uuid.uuid4()
+    artifact = image_output_path(session_id, 1, "hero")
+    artifact.parent.mkdir(parents=True)
+    artifact.write_bytes(b"partial-png")
+    artifact.with_name(f".{artifact.name}.interrupted.tmp").write_bytes(b"partial-temp")
+    _write_upload_state(
+        artifact,
+        status="pending",
+        attempts=0,
+        content_type="image/png",
+        metadata={"artifact_complete": False},
+    )
+
+    with (
+        patch("app.services.object_storage.is_object_storage_enabled", return_value=True),
+        patch("app.services.object_storage.upload_file") as upload,
+        patch("app.services.image_gen.is_object_storage_enabled", return_value=True),
+    ):
+        assert object_storage.retry_pending_uploads() == 0
+        assert get_turn_image_status(session_id, 1)["hero"] == "pending"
+
+    upload.assert_not_called()
 
 
 def test_prompt_cache_reuses_identical_prompt(isolated_generated_root):
@@ -164,7 +216,75 @@ def test_wargame_image_endpoints(client_db: TestClient, db, auth_user):
     )
     assert missing.status_code == 404
 
-    generate_scene_images(session_id, scene)
+    # The persisted pending marker alone must keep an incomplete artifact out
+    # of the public endpoint after a crash before its bytes were written.
+    pending_artifact = image_output_path(session_id, scene.turn, "hero")
+    _write_upload_state(
+        pending_artifact,
+        status="pending",
+        attempts=0,
+        content_type="image/png",
+        metadata={"event_key": f"generated/{session_id}/{scene.turn}_hero.png"},
+    )
+    pending_without_file = client_db.get(
+        f"/api/wargame/{session_id}/image/1/hero",
+        headers=headers,
+    )
+    assert pending_without_file.status_code == 409
+    upload_state_path(pending_artifact).unlink()
+
+    # A crash between storage's failed marker and image-status persistence must
+    # not expose the locally retained original bytes.
+    seam_artifact = image_output_path(session_id, scene.turn, "hero")
+    seam_artifact.parent.mkdir(parents=True, exist_ok=True)
+    seam_artifact.write_bytes(MockImageProvider().generate_image("hero"))
+    _write_upload_state(
+        seam_artifact,
+        status="failed",
+        attempts=1,
+        error="storage unavailable",
+        content_type="image/png",
+    )
+    seam_response = client_db.get(
+        f"/api/wargame/{session_id}/image/1/hero",
+        headers=headers,
+    )
+    assert seam_response.status_code == 409
+    seam_artifact.unlink()
+    upload_state_path(seam_artifact).unlink()
+
+    # When durable storage is configured, a local artifact with no confirmed
+    # upload marker is also private. This covers a crash after bytes are
+    # written but before the first upload attempt begins.
+    untracked_artifact = image_output_path(session_id, scene.turn, "hero")
+    untracked_artifact.write_bytes(MockImageProvider().generate_image("hero"))
+    with patch("app.services.image_gen.is_object_storage_enabled", return_value=True):
+        untracked_response = client_db.get(
+            f"/api/wargame/{session_id}/image/1/hero",
+            headers=headers,
+        )
+    assert untracked_response.status_code == 409
+    untracked_artifact.unlink()
+
+    # A failed durable upload leaves the original bytes available for retry,
+    # but the public endpoint must not expose them before that retry succeeds.
+    with patch(
+        "app.services.image_gen.maybe_upload_generated_file",
+        side_effect=ObjectStorageUnavailable("storage unavailable"),
+    ):
+        with pytest.raises(RuntimeError, match="Image generation failed"):
+            generate_scene_images(session_id, scene)
+
+    pending = client_db.get(
+        f"/api/wargame/{session_id}/image/1/hero",
+        headers=headers,
+    )
+    assert pending.status_code == 409
+
+    with patch(
+        "app.services.image_gen.maybe_upload_generated_file", return_value=True
+    ):
+        generate_scene_images(session_id, scene)
 
     ready = client_db.get(
         f"/api/wargame/{session_id}/image/1/hero",

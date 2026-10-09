@@ -9,9 +9,18 @@ from sqlalchemy import JSON, String, Text, TypeDecorator, event, text
 from sqlalchemy.orm import sessionmaker
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
-os.environ["JWT_SECRET"] = "test_secret_for_pytest"
+os.environ["JWT_SECRET"] = "test-secret-for-pytest-" + "x" * 48  # >= 64 bytes (HS512-safe)
 os.environ["PASSLIB_BUILTIN_BCRYPT"] = "enabled"
 os.environ["TESTING"] = "true"
+
+# The autonomous recap-outbox supervisor polls the database from its own
+# thread every 15s. The in-memory SQLite engine shares ONE connection, so a
+# poll landing in the middle of a test interleaves savepoints with the test's
+# own ("no such savepoint" flakes on slow CI runners). Recovery is exercised
+# explicitly by tests; keep the background poll from firing during them.
+from app.services import recap_recovery as _recap_recovery  # noqa: E402
+
+_recap_recovery.RECAP_RECOVERY_INTERVAL_SECONDS = 3600
 
 # Register uuid.UUID adapter so SQLite can bind UUID values as strings.
 sqlite3.register_adapter(uuid.UUID, lambda u: str(u))
@@ -122,12 +131,45 @@ def _isolate_client_cookies(client):
 
 
 @pytest.fixture
-def client_db(client, db):
-    """Session-scoped TestClient with per-test DB override (avoids per-test app spin-up)."""
+def client_db(client, db, monkeypatch):
+    """Session-scoped TestClient with per-test DB override (avoids per-test app spin-up).
+
+    Background jobs and services open their own ``SessionLocal()`` sessions.
+    The in-memory SQLite engine uses a single shared DBAPI connection, so a
+    pool reset from one of those sessions would issue ROLLBACK on the very
+    connection that holds this test's outer transaction and silently wipe the
+    rows the test created. Bind those sessions to the test connection inside a
+    savepoint instead, which mirrors production (separate sessions that see
+    committed data) without breaking per-test isolation.
+    """
+    import sys
+
+    import app.database as database_module
     from app.main import app
     from app.database import get_db
 
-    app.dependency_overrides[get_db] = lambda: db
+    original_session_local = database_module.SessionLocal
+    scoped_session_local = sessionmaker(
+        bind=db.get_bind(), join_transaction_mode="create_savepoint"
+    )
+    for module in list(sys.modules.values()):
+        name = getattr(module, "__name__", "") or ""
+        if not (name == "app" or name.startswith("app.")):
+            continue
+        if getattr(module, "SessionLocal", None) is original_session_local:
+            monkeypatch.setattr(module, "SessionLocal", scoped_session_local)
+
+    def _request_session():
+        # Each request gets its own session, like production, joined to the
+        # test transaction through a savepoint so a route's rollback() only
+        # undoes that request's work.
+        session = scoped_session_local()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = _request_session
     yield client
     app.dependency_overrides.clear()
 
@@ -226,3 +268,32 @@ def _register_test_user(client):
         "user_id": uuid.UUID(data["user_id"]),
         "token": token,
     }
+
+@pytest.fixture(autouse=True)
+def _clear_settings_reachability_cache():
+    """Public settings status caches provider pings; keep tests independent."""
+    from app.routers.settings import clear_reachability_cache
+
+    clear_reachability_cache()
+    yield
+    clear_reachability_cache()
+
+
+def ws_ticket_for(client, auth: dict) -> str:
+    """Issue a single-use WebSocket ticket for a registered test user."""
+    response = client.post(
+        "/api/auth/ws-ticket",
+        headers={"Authorization": auth["headers"]["Authorization"]},
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["ticket"]
+
+
+@pytest.fixture(autouse=True)
+def _disable_global_spend_breakers(monkeypatch):
+    """Service-wide daily caps sum usage across the whole (shared) test DB,
+    which would make unrelated tests order-dependent. Tests that exercise the
+    breakers set the caps explicitly."""
+    monkeypatch.setattr("app.config.settings.global_daily_llm_calls_cap", 0)
+    monkeypatch.setattr("app.config.settings.global_daily_image_gens_cap", 0)
+    monkeypatch.setattr("app.config.settings.global_daily_video_gens_cap", 0)

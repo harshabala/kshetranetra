@@ -21,6 +21,7 @@ import { useMapAnnotations } from "@/hooks/useMapAnnotations";
 import { useMapDrawing } from "@/hooks/useMapDrawing";
 import { useMapLayers, apiLayerLabels, ApiLayerToggle } from "@/hooks/useMapLayers";
 import { useOsintEvents, osintLayerLabels, OsintLayerToggle } from "@/hooks/useOsintEvents";
+import { escapeHtml } from "@/lib/html";
 
 const SIGNIFICANCE_OPTIONS = ["low", "medium", "high", "critical"] as const;
 const DEFAULT_EVENT_TYPES = ["combat", "movement", "diplomatic", "supply", "cyber", "escalation", "naval"] as const;
@@ -530,8 +531,8 @@ export default function TacticalMap({
 
         marker.bindPopup(
           `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;font-family:'Space Mono',monospace;font-size:11px;">
-            <strong style="color:${color};display:block;margin-bottom:6px;">${event.event_type.toUpperCase()}</strong>
-            ${event.description}
+            <strong style="color:${color};display:block;margin-bottom:6px;">${escapeHtml(event.event_type.toUpperCase())}</strong>
+            ${escapeHtml(event.description)}
           </div>`,
           { className: "hud-popup" },
         );
@@ -608,9 +609,9 @@ export default function TacticalMap({
 
         marker.bindTooltip(
           `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;font-family:'Space Mono',monospace;font-size:10px;max-width:220px;">
-            <strong style="color:${color};display:block;margin-bottom:4px;">${highlight.label || highlight.region}</strong>
-            <span style="color:#94a3b8;font-size:9px;text-transform:uppercase;">${highlight.region} · ${intensity}</span>
-            <p style="margin:6px 0 0;color:#cbd5e1;font-size:9px;line-height:1.4;">${highlight.why}</p>
+            <strong style="color:${color};display:block;margin-bottom:4px;">${escapeHtml(highlight.label || highlight.region)}</strong>
+            <span style="color:#94a3b8;font-size:9px;text-transform:uppercase;">${escapeHtml(highlight.region)} · ${escapeHtml(intensity)}</span>
+            <p style="margin:6px 0 0;color:#cbd5e1;font-size:9px;line-height:1.4;">${escapeHtml(highlight.why)}</p>
           </div>`,
           { className: "hud-tooltip", direction: "top", sticky: true },
         );
@@ -667,8 +668,8 @@ export default function TacticalMap({
 
           marker.bindTooltip(
             `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
-              <strong style="color:${color};">${fp.label}</strong><br/>
-              <span style="color:#888;">${fp.unit_type.toUpperCase()} | STR: ${Math.round(fp.strength * 100)}% | ${fp.status.toUpperCase()}</span>
+              <strong style="color:${color};">${escapeHtml(fp.label)}</strong><br/>
+              <span style="color:#888;">${escapeHtml(fp.unit_type.toUpperCase())} | STR: ${Math.round(fp.strength * 100)}% | ${escapeHtml(fp.status.toUpperCase())}</span>
             </div>`,
             { className: "hud-tooltip", direction: "top", offset: [0, -size / 2] },
           );
@@ -697,8 +698,8 @@ export default function TacticalMap({
 
           polyline.bindTooltip(
             `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
-              <strong style="color:${color};">${sl.label}</strong><br/>
-              <span style="color:#888;">${sl.route_type.toUpperCase()} | ${sl.status.toUpperCase()}</span>
+              <strong style="color:${color};">${escapeHtml(sl.label)}</strong><br/>
+              <span style="color:#888;">${escapeHtml(sl.route_type.toUpperCase())} | ${escapeHtml(sl.status.toUpperCase())}</span>
             </div>`,
             { className: "hud-tooltip", sticky: true },
           );
@@ -723,8 +724,8 @@ export default function TacticalMap({
 
           circle.bindTooltip(
             `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
-              <strong style="color:${color};">${adz.system_name}</strong><br/>
-              <span style="color:#888;">RADIUS: ${adz.radius_km}km | ${adz.status.toUpperCase()}</span>
+              <strong style="color:${color};">${escapeHtml(adz.system_name)}</strong><br/>
+              <span style="color:#888;">RADIUS: ${escapeHtml(adz.radius_km)}km | ${escapeHtml(adz.status.toUpperCase())}</span>
             </div>`,
             { className: "hud-tooltip", sticky: true },
           );
@@ -742,15 +743,6 @@ export default function TacticalMap({
       if (!layerGroup) return;
 
       layerGroup.clearLayers();
-
-      const escapeHtml = (unsafe: string) => {
-        return unsafe
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
-      };
 
       osintEvents.forEach((ev) => {
         if (!ev.latitude || !ev.longitude) return;
@@ -853,7 +845,7 @@ export default function TacticalMap({
         polyline.bindTooltip(
           `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
             <strong style="color:${color};">FORCE MOVEMENT</strong><br/>
-            <span style="color:#888;">${movement.description || "Unit repositioning"}</span>
+            <span style="color:#888;">${escapeHtml(movement.description || "Unit repositioning")}</span>
           </div>`,
           { className: "hud-tooltip", sticky: true },
         );

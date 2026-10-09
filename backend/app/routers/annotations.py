@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import get_owned_run
 from app.models.annotation import MapAnnotation
-from app.models.simulation import SimulationRun
+from app.models.user import User
 from app.schemas.annotation import AnnotationCreate, AnnotationResponse
 from app.services.changelog import record_change
 
@@ -13,8 +15,13 @@ router = APIRouter(tags=["annotations"])
 
 
 @router.get("/runs/{run_id}/annotations", response_model=list[AnnotationResponse])
-def list_annotations(run_id: UUID, db: Session = Depends(get_db)):
+def list_annotations(
+    run_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """List all annotations for a simulation run."""
+    get_owned_run(run_id, current_user, db)
     annotations = (
         db.query(MapAnnotation)
         .filter(MapAnnotation.run_id == run_id)
@@ -29,11 +36,14 @@ def list_annotations(run_id: UUID, db: Session = Depends(get_db)):
     response_model=AnnotationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def create_annotation(run_id: UUID, body: AnnotationCreate, db: Session = Depends(get_db)):
+def create_annotation(
+    run_id: UUID,
+    body: AnnotationCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Create a new map annotation tied to a simulation run."""
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+    run = get_owned_run(run_id, current_user, db)
 
     annotation = MapAnnotation(
         run_id=run_id,
@@ -55,11 +65,16 @@ def create_annotation(run_id: UUID, body: AnnotationCreate, db: Session = Depend
 
 
 @router.delete("/annotations/{annotation_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_annotation(annotation_id: UUID, db: Session = Depends(get_db)):
+def delete_annotation(
+    annotation_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Delete a map annotation."""
     annotation = db.get(MapAnnotation, annotation_id)
     if not annotation:
         raise HTTPException(status_code=404, detail="Annotation not found")
+    get_owned_run(annotation.run_id, current_user, db)
 
     db.delete(annotation)
     db.commit()

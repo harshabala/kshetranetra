@@ -19,6 +19,7 @@ from app.models.map_layer import AirDefenseZone, ForcePosition, SupplyLine
 from app.models.military import MilitaryInventory
 from app.models.news import NewsArticle
 from app.models.nuclear_arsenal import NuclearArsenal
+from app.models.provider_settings import ProviderSettings
 from app.models.relationship import CountryRelationship
 from app.models.sanction import Sanction
 from app.models.scenario import Scenario
@@ -34,9 +35,11 @@ from app.models.template import ScenarioTemplate
 from app.models.treaty import Treaty
 from app.models.user import User
 from app.models.user_daily_usage import UserDailyUsage
+from app.models.recap_dispatch_ledger import RecapDispatchLedger
 from app.models.weapon import Weapon
 
 __all__ = [
+    "ProviderSettings",
     "ActiveConflict",
     "AuditLog",
     "AirDefenseZone",
@@ -85,6 +88,7 @@ __all__ = [
     "Treaty",
     "User",
     "UserDailyUsage",
+    "RecapDispatchLedger",
     "UserNote",
     "Weapon",
 ]

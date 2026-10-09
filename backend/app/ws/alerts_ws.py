@@ -13,7 +13,7 @@ async def alerts_websocket(websocket: WebSocket):
         user = await _authenticate_websocket(websocket, db)
         if not user:
             return
-        await alert_broadcaster.register(websocket)
+        await alert_broadcaster.register(websocket, str(user.id))
         try:
             while True:
                 await websocket.receive_text()

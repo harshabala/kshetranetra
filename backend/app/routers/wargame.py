@@ -1,13 +1,15 @@
+import logging
 import asyncio
 import secrets
 from queue import SimpleQueue
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal, get_db
+from app.config import settings as app_settings
 from app.dependencies.auth import get_current_user
 from app.dependencies.ownership import get_owned_game_session, get_owned_scenario
 from app.models.game_session import GameSession, GameTurn
@@ -15,7 +17,6 @@ from app.models.user import User
 from app.schemas.wargame import (
     GameSessionResponse,
     GameStateSnapshot,
-    GameTurnRecord,
     Scene,
     WargameBranchRequest,
     WargameBranchResponse,
@@ -46,15 +47,32 @@ from app.services.wargame_serializers import (
     session_to_summary,
     turn_to_record,
 )
-from app.services.job_queue import enqueue_scene_images, enqueue_session_recap
+from app.services.job_queue import (
+    JobQueueUnavailable,
+    cancel_job,
+    ensure_queue_available,
+    enqueue_scene_images,
+    enqueue_session_recap,
+)
 from app.services.image_gen import (
     get_turn_image_status,
     resolve_image_path,
 )
 from app.services.object_storage import ensure_local_media
+from app.services.llm_health import public_llm_error
+from app.services.deploy_smoke import SMOKE_PLAYER_SIDE, SMOKE_ROLE
+from app.services.recap_dispatch_ledger import (
+    claim_recap_dispatch_lease,
+    mark_recap_dispatch_enqueued,
+    mark_recap_dispatch_retryable,
+    persist_recap_status,
+    release_recap_dispatch_quota,
+    reserve_recap_dispatch,
+)
 from app.services.video_gen import (
     estimate_recap_cost,
     get_recap_status,
+    mark_recap_dispatch_failed,
     queue_session_recap,
     recap_output_path,
 )
@@ -72,6 +90,7 @@ from app.services.wargame_telemetry import get_hub_telemetry_summary
 from app.services.world_state_builder import WorldStateBuilder
 from app.services.scenario_pack_runtime import ScenarioPackError, resolve_scenario_config
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/wargame", tags=["wargame"])
 
 
@@ -91,6 +110,7 @@ def _recap_status_response(session_id: UUID) -> WargameRecapStatusResponse:
         estimated_seconds=raw.get("estimated_seconds", 0),
         provider=raw.get("provider", "mock"),
         error=raw.get("error"),
+        retry=raw.get("retry"),
         requested_at=raw.get("requested_at"),
         started_at=raw.get("started_at"),
         completed_at=raw.get("completed_at"),
@@ -108,6 +128,115 @@ def _load_session_scenes(db: Session, session: GameSession) -> list[Scene]:
     return [Scene.model_validate(turn.scene) for turn in turns]
 
 
+def _dispatch_background_job(dispatcher, *args, **kwargs):
+    try:
+        return dispatcher(*args, **kwargs)
+    except JobQueueUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Background job queue unavailable; job was not scheduled",
+            headers={"Retry-After": "5"},
+        ) from exc
+
+
+def _ensure_background_queue_available() -> None:
+    try:
+        ensure_queue_available()
+    except JobQueueUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Background job queue unavailable; job was not scheduled",
+            headers={"Retry-After": "5"},
+        ) from exc
+
+
+def _smoke_scene() -> Scene:
+    """Deterministic no-LLM scene used only by the authenticated deploy smoke."""
+    return Scene.model_validate(
+        {
+            "turn": 1,
+            "sim_time": "Smoke fixture",
+            "situation": "Deterministic deployment smoke fixture",
+            "map": {
+                "focus_region": "Smoke Theater",
+                "highlights": [
+                    {
+                        "region": "Smoke sector",
+                        "coords": [0, 0],
+                        "intensity": "low",
+                        "label": "Smoke",
+                        "why": "Deployment validation",
+                    }
+                ],
+            },
+            "active_domains": ["land"],
+            "escalation_level": 1,
+            "forces_status": {
+                "SMK": {"readiness": 1.0, "losses": [], "notable": "Ready"}
+            },
+            "choices": [],
+            "allow_freetext": False,
+            "outcome": "stalemate",
+            "score_delta": 0,
+            "visuals": {
+                "loading_brief": {
+                    "text": "Smoke fixture",
+                    "image_prompt_hint": "No image generation",
+                },
+                "image_requests": [],
+                "image_status": {},
+            },
+            "video_prompt": "Deterministic deployment smoke recap",
+        }
+    )
+
+
+@router.post("/smoke/recap-dispatch", response_model=WargameRecapRequestResponse)
+def smoke_recap_dispatch(
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Exercise the real recap route with a deterministic persisted fixture.
+
+    Restricted to the dedicated smoke-role account. No LLM is called (the
+    fixture scene is static) and the recap is rendered by the mock video
+    provider, so a deploy smoke never spends provider budget. The session id
+    is derived from the user id, so repeated deploys reuse one fixture.
+    """
+    if not app_settings.deploy_smoke_enabled:
+        raise HTTPException(status_code=404, detail="Not found")
+    if current_user.role != SMOKE_ROLE:
+        raise HTTPException(status_code=403, detail="Deploy smoke account required")
+
+    session_id = uuid5(NAMESPACE_URL, f"kshetranetra-deploy-smoke:{current_user.id}")
+    session = db.get(GameSession, session_id)
+    if session is None:
+        session = GameSession(
+            id=session_id,
+            user_id=current_user.id,
+            player_side=SMOKE_PLAYER_SIDE,
+            status="complete",
+            current_turn=1,
+            title="Deployment smoke fixture",
+            outcome="stalemate",
+        )
+        db.add(session)
+        db.add(
+            GameTurn(
+                session_id=session_id,
+                turn_number=1,
+                scene=_smoke_scene().model_dump(mode="json"),
+                resolved_state={},
+            )
+        )
+        db.commit()
+    elif session.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+
+    return request_wargame_recap(session_id, background_tasks, db, current_user)
+
+
 @router.post("/start", response_model=WargameStartResponse)
 def start_wargame(
     body: WargameStartRequest,
@@ -121,6 +250,13 @@ def start_wargame(
             status_code=400,
             detail="Provide exactly one of: scenario_id, preset_id, or prompt",
         )
+    # A free-form prompt costs an extra LLM call (scenario parsing) before the
+    # opening turn; check the whole budget before spending any of it.
+    llm_calls = 2 if body.prompt else 1
+    try:
+        check_can_consume(db, current_user.id, UsageKind.LLM_TURN, amount=llm_calls)
+    except UsageLimitExceeded as exc:
+        raise_usage_limit_http(exc)
 
     scenario_id: UUID | None = None
     scenario_config: dict
@@ -154,7 +290,8 @@ def start_wargame(
         try:
             scenario_config = parser.parse(body.prompt)
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            logger.exception("Scenario prompt parsing failed")
+            raise HTTPException(status_code=502, detail=public_llm_error(exc)) from exc
 
         if not scenario_config.get("valid", True):
             raise HTTPException(
@@ -196,11 +333,6 @@ def start_wargame(
         if isinstance(launch_sides, list) and launch_sides and player_side not in launch_sides:
             raise HTTPException(status_code=400, detail="player_side is not authorized by this curated scenario pack")
 
-    try:
-        check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
-    except UsageLimitExceeded as exc:
-        raise_usage_limit_http(exc)
-
     session = GameSession(
         user_id=current_user.id,
         scenario_id=scenario_id,
@@ -222,27 +354,45 @@ def start_wargame(
             session=session,
             scenario_context=scenario_context,
             hidden_objective=hidden_objective,
+            commit=False,
         )
     except ValueError as exc:
         db.rollback()
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:
         db.rollback()
+        logger.exception("Wargame start failed")
         is_429 = getattr(exc, "status_code", None) == 429 or (exc.__cause__ and getattr(exc.__cause__, "status_code", None) == 429)
         if is_429:
-            raise HTTPException(status_code=503, detail=str(exc), headers={"Retry-After": "3600"}) from exc
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+            raise HTTPException(status_code=503, detail=public_llm_error(exc), headers={"Retry-After": "3600"}) from exc
+        raise HTTPException(status_code=502, detail=public_llm_error(exc)) from exc
 
-    consume(db, current_user.id, UsageKind.LLM_TURN)
-    db.commit()
+    dispatch_mode = None
+    try:
+        dispatch_mode = _dispatch_background_job(
+            enqueue_scene_images,
+            session.id,
+            scene,
+            current_user.id,
+            background_tasks=background_tasks,
+        )
+    except HTTPException:
+        db.rollback()
+        raise
+
+    try:
+        consume(db, current_user.id, UsageKind.LLM_TURN, amount=llm_calls)
+        db.commit()
+    except UsageLimitExceeded as exc:
+        db.rollback()
+        cancel_job(dispatch_mode)
+        raise_usage_limit_http(exc)
+    except Exception:
+        db.rollback()
+        cancel_job(dispatch_mode)
+        raise
     db.refresh(session)
     record_wargame_turn("start")
-    enqueue_scene_images(
-        session.id,
-        scene,
-        current_user.id,
-        background_tasks=background_tasks,
-    )
     return WargameStartResponse(
         session_id=session.id,
         session=GameSessionResponse.model_validate(session),
@@ -265,6 +415,7 @@ def decide_wargame(
             session=session,
             body=body,
             current_user=current_user,
+            commit=False,
         )
     except DecideFlowError as exc:
         if exc.status_code == 429:
@@ -281,12 +432,26 @@ def decide_wargame(
             ) from exc
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
-    enqueue_scene_images(
-        session.id,
-        scene,
-        current_user.id,
-        background_tasks=background_tasks,
-    )
+    dispatch_mode = None
+    try:
+        dispatch_mode = _dispatch_background_job(
+            enqueue_scene_images,
+            session.id,
+            scene,
+            current_user.id,
+            background_tasks=background_tasks,
+        )
+    except HTTPException:
+        db.rollback()
+        raise
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        cancel_job(dispatch_mode)
+        raise
+    record_wargame_turn("decide")
     return scene
 
 
@@ -300,6 +465,7 @@ def decide_wargame_stream(
 ):
     """SSE stream of turn-resolution phases, then the resolved scene."""
     session = get_owned_game_session(session_id, current_user, db)
+    _ensure_background_queue_available()
     progress_queue: SimpleQueue[tuple[str, object]] = SimpleQueue()
     seen_phases: set[str] = set()
 
@@ -311,6 +477,7 @@ def decide_wargame_stream(
 
     def run_decide() -> None:
         worker_db = SessionLocal()
+        dispatch_mode = None
         try:
             worker_session = worker_db.get(GameSession, session.id)
             if worker_session is None:
@@ -322,12 +489,33 @@ def decide_wargame_stream(
                 body=body,
                 current_user=current_user,
                 on_progress=on_progress,
+                commit=False,
             )
+            dispatch_mode = _dispatch_background_job(
+                enqueue_scene_images,
+                session.id,
+                scene,
+                current_user.id,
+                background_tasks=background_tasks,
+            )
+            try:
+                worker_db.commit()
+            except Exception:
+                worker_db.rollback()
+                cancel_job(dispatch_mode)
+                raise
+            record_wargame_turn("decide")
             progress_queue.put(("complete", scene))
+        except HTTPException as exc:
+            worker_db.rollback()
+            progress_queue.put(("queue_error", exc.detail))
         except DecideFlowError as exc:
+            worker_db.rollback()
             progress_queue.put(("error", exc))
         except Exception as exc:
-            progress_queue.put(("error", DecideFlowError(502, str(exc))))
+            worker_db.rollback()
+            logger.exception("Wargame decide stream failed session=%s", session.id)
+            progress_queue.put(("error", DecideFlowError(502, public_llm_error(exc))))
         finally:
             worker_db.close()
 
@@ -343,21 +531,23 @@ def decide_wargame_stream(
                         yield sse_event("phase", phase_payload(str(payload)))
                     elif kind == "complete":
                         scene = payload
-                        enqueue_scene_images(
-                            session.id,
-                            scene,
-                            current_user.id,
-                            background_tasks=background_tasks,
-                        )
                         yield sse_event(
                             "complete",
                             {"scene": scene.model_dump(mode="json")},
                         )
                         return
+                    elif kind == "queue_error":
+                        yield sse_event(
+                            "error", {"detail": str(payload), "status_code": 503}
+                        )
+                        return
                     elif kind == "error":
                         err = payload
                         assert isinstance(err, DecideFlowError)
-                        yield sse_event("error", {"detail": err.detail})
+                        yield sse_event(
+                            "error",
+                            {"detail": err.detail, "status_code": err.status_code},
+                        )
                         return
                 if task.done() and progress_queue.empty():
                     return
@@ -464,6 +654,19 @@ def share_wargame(
     return WargameShareResponse(share_url=f"/shared/wargame/{token}")
 
 
+@router.delete("/{session_id}/share", status_code=204)
+def revoke_wargame_share(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Revoke the public read-only link; a later share issues a fresh token."""
+    session = get_owned_game_session(session_id, current_user, db)
+    if session.share_token is not None:
+        session.share_token = None
+        db.commit()
+
+
 @router.get("/{session_id}/image/{turn}/{slot}")
 def get_wargame_image(
     session_id: UUID,
@@ -477,6 +680,9 @@ def get_wargame_image(
         image_path = resolve_image_path(session_id, turn, slot)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    image_status = get_turn_image_status(session_id, turn).get(slot)
+    if image_status in {"pending", "failed"}:
+        raise HTTPException(status_code=409, detail="Image not ready")
     image_path = ensure_local_media(image_path)
     if not image_path.is_file():
         raise HTTPException(status_code=404, detail="Image not ready")
@@ -572,8 +778,71 @@ def request_wargame_recap(
             headers={"Retry-After": str(status.get("retry_after", 3600))},
         )
 
-    if status.get("status") == "queued":
-        enqueue_session_recap(session_id, scenes, background_tasks=background_tasks)
+    if status.get("_should_dispatch") is True:
+        dispatch_mode = None
+        reservation_committed = False
+        dispatch_succeeded = False
+        dispatch_owner_token = None
+        try:
+            reserve_recap_dispatch(db, session_id, current_user.id)
+            persist_recap_status(db, session_id, status)
+            db.commit()
+            reservation_committed = True
+            dispatch_owner_token = claim_recap_dispatch_lease(db, session_id)
+            db.commit()
+            if dispatch_owner_token:
+                dispatch_mode = _dispatch_background_job(
+                    enqueue_session_recap,
+                    session_id,
+                    scenes,
+                    claim_token=status.get("_dispatch_claim_token"),
+                    background_tasks=background_tasks,
+                )
+                dispatch_succeeded = True
+                mark_recap_dispatch_enqueued(
+                    db,
+                    session_id,
+                    dispatch_mode,
+                    owner_token=dispatch_owner_token,
+                )
+                db.commit()
+            else:
+                dispatch_succeeded = True
+        except UsageLimitExceeded as exc:
+            db.rollback()
+            mark_recap_dispatch_failed(session_id)
+            raise_usage_limit_http(exc)
+        except HTTPException:
+            db.rollback()
+            if reservation_committed and not dispatch_succeeded:
+                release_recap_dispatch_quota(
+                    db,
+                    session_id,
+                    error_code="queue_unavailable",
+                    owner_token=dispatch_owner_token,
+                )
+            if not dispatch_succeeded:
+                mark_recap_dispatch_failed(session_id)
+            raise
+        except Exception:
+            db.rollback()
+            if reservation_committed and dispatch_succeeded and dispatch_owner_token:
+                mark_recap_dispatch_retryable(
+                    db,
+                    session_id,
+                    error_code="enqueue_record_failed",
+                    owner_token=dispatch_owner_token,
+                )
+            if reservation_committed and not dispatch_succeeded:
+                release_recap_dispatch_quota(
+                    db,
+                    session_id,
+                    error_code="dispatch_failed",
+                    owner_token=dispatch_owner_token,
+                )
+            if not dispatch_succeeded:
+                mark_recap_dispatch_failed(session_id)
+            raise
 
     return WargameRecapRequestResponse(
         session_id=session_id,

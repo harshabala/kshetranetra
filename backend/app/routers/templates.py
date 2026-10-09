@@ -1,11 +1,15 @@
+import json
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_current_user
 from app.models.scenario import Scenario
 from app.models.template import ScenarioTemplate
+from app.models.user import User
 from app.schemas.scenario import ScenarioResponse
 from app.schemas.template import TemplateCreate, TemplateResponse
 
@@ -68,31 +72,66 @@ def seed_builtin_templates(db: Session) -> None:
 # ── Endpoints ──────────────────────────────────────────────────────────
 
 
-@router.get("/templates", response_model=list[TemplateResponse])
-def list_templates(tag: str | None = None, db: Session = Depends(get_db)):
-    query = db.query(ScenarioTemplate)
-    if tag:
-        # JSONB contains for PostgreSQL; for SQLite tests we fall back to cast/like
-        query = query.filter(ScenarioTemplate.tags.op("@>")(f'["{tag}"]'))
-    return query.order_by(ScenarioTemplate.use_count.desc(), ScenarioTemplate.created_at.desc()).all()
+def _visible_templates_filter(user: User):
+    """Builtins, legacy shared rows, and the caller's own templates."""
+    return or_(
+        ScenarioTemplate.is_builtin.is_(True),
+        ScenarioTemplate.user_id.is_(None),
+        ScenarioTemplate.user_id == user.id,
+    )
 
 
-@router.get("/templates/{template_id}", response_model=TemplateResponse)
-def get_template(template_id: UUID, db: Session = Depends(get_db)):
+def _get_visible_template(db: Session, template_id: UUID, user: User) -> ScenarioTemplate:
     tmpl = db.get(ScenarioTemplate, template_id)
-    if not tmpl:
+    visible = tmpl is not None and (
+        tmpl.is_builtin
+        or tmpl.user_id is None
+        or tmpl.user_id == user.id
+        or user.role == "admin"
+    )
+    if not visible:
+        # 404 rather than 403 so template ids of other users are not probeable.
         raise HTTPException(status_code=404, detail="Template not found")
     return tmpl
 
 
+@router.get("/templates", response_model=list[TemplateResponse])
+def list_templates(
+    tag: str | None = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    query = db.query(ScenarioTemplate)
+    if current_user.role != "admin":
+        query = query.filter(_visible_templates_filter(current_user))
+    if tag:
+        # JSONB contains for PostgreSQL; for SQLite tests we fall back to cast/like
+        query = query.filter(ScenarioTemplate.tags.op("@>")(json.dumps([tag])))
+    return query.order_by(ScenarioTemplate.use_count.desc(), ScenarioTemplate.created_at.desc()).all()
+
+
+@router.get("/templates/{template_id}", response_model=TemplateResponse)
+def get_template(
+    template_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return _get_visible_template(db, template_id, current_user)
+
+
 @router.post("/templates", response_model=TemplateResponse, status_code=201)
-def create_template(body: TemplateCreate, db: Session = Depends(get_db)):
+def create_template(
+    body: TemplateCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     tmpl = ScenarioTemplate(
         name=body.name,
         description=body.description,
         prompt_text=body.prompt_text,
         time_resolution=body.time_resolution,
         tags=body.tags,
+        user_id=current_user.id,
     )
     db.add(tmpl)
     db.commit()
@@ -101,19 +140,24 @@ def create_template(body: TemplateCreate, db: Session = Depends(get_db)):
 
 
 @router.post("/templates/{template_id}/use", response_model=ScenarioResponse)
-def use_template(template_id: UUID, db: Session = Depends(get_db)):
-    tmpl = db.get(ScenarioTemplate, template_id)
-    if not tmpl:
-        raise HTTPException(status_code=404, detail="Template not found")
+def use_template(
+    template_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tmpl = _get_visible_template(db, template_id, current_user)
 
     # Increment use count
     tmpl.use_count = (tmpl.use_count or 0) + 1
 
-    # Create a new scenario from the template
+    # Create a new scenario from the template, owned by the caller. (It was
+    # previously ownerless, which made it unreachable through the owned
+    # scenario endpoints and reachable by anyone over the simulation socket.)
     scenario = Scenario(
         prompt_text=tmpl.prompt_text,
         time_resolution=tmpl.time_resolution,
         status="enriching",
+        user_id=current_user.id,
     )
     db.add(scenario)
     db.commit()
@@ -122,11 +166,15 @@ def use_template(template_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.delete("/templates/{template_id}", status_code=204)
-def delete_template(template_id: UUID, db: Session = Depends(get_db)):
-    tmpl = db.get(ScenarioTemplate, template_id)
-    if not tmpl:
-        raise HTTPException(status_code=404, detail="Template not found")
+def delete_template(
+    template_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tmpl = _get_visible_template(db, template_id, current_user)
     if tmpl.is_builtin:
         raise HTTPException(status_code=403, detail="Cannot delete builtin template")
+    if current_user.role != "admin" and tmpl.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this template")
     db.delete(tmpl)
     db.commit()

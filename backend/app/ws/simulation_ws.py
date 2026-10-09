@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import uuid
@@ -11,9 +12,9 @@ from app.database import SessionLocal
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationEvent, SimulationRun
 from app.models.user import User
+from app.ws.auth import authenticate_websocket
 from app.schemas.simulation import SimulationStartControl
 from app.services.alert_broadcaster import alert_broadcaster
-from app.services.auth_service import AuthService
 from app.services.map_layer_extractor import extract_map_layers
 from app.services.simulation_runner import normalize_run_profile
 from app.services.playback import normalize_step_payload
@@ -22,6 +23,8 @@ from app.services.llm_health import format_llm_error_for_user
 from app.services.simulation_runner import SimulationRunner
 from app.services.changelog import record_change
 from app.services.world_state_builder import WorldStateBuilder
+from app.middleware.rate_limit import allow_llm_action
+from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 
 logger = logging.getLogger(__name__)
 
@@ -83,35 +86,47 @@ def _is_llm_failure(exc: Exception) -> bool:
 
 
 async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | None:
-    token = websocket.query_params.get("token")
-    if not token:
+    return await authenticate_websocket(websocket, db)
+
+
+async def _charge_llm_call(websocket: WebSocket, db: Session, user: User) -> bool:
+    """Charge one War Room LLM call against the user's (and global) daily cap.
+
+    Returns False after telling the client when the budget is exhausted.
+    """
+    try:
+        consume(db, user.id, UsageKind.LLM_TURN)
+        db.commit()
+        return True
+    except UsageLimitExceeded as exc:
+        db.rollback()
         await websocket.send_json(
-            {"type": "error", "message": "Authentication required"}
+            {
+                "type": "error",
+                "message": exc.message,
+                "error_kind": "rate_limited",
+                "retry_after": exc.retry_after_seconds(),
+                "recoverable": True,
+            }
         )
-        await websocket.close(code=4001)
-        return None
+        await websocket.close(code=4429)
+        return False
 
-    payload = AuthService.decode_access_token(token)
-    if not payload:
-        await websocket.send_json({"type": "error", "message": "Invalid token"})
-        await websocket.close(code=4001)
-        return None
 
-    user_id = payload.get("sub")
-    if not user_id:
-        await websocket.send_json({"type": "error", "message": "Invalid token payload"})
-        await websocket.close(code=4001)
-        return None
-
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user or not user.is_active:
-        await websocket.send_json(
-            {"type": "error", "message": "User not found or inactive"}
-        )
-        await websocket.close(code=4001)
-        return None
-
-    return user
+async def _within_llm_burst_limit(websocket: WebSocket, user: User) -> bool:
+    if await allow_llm_action(f"user:{user.id}", settings.rate_limit_llm_per_minute):
+        return True
+    await websocket.send_json(
+        {
+            "type": "error",
+            "message": "Too many AI actions in a short time. Wait a minute and retry.",
+            "error_kind": "rate_limited",
+            "retry_after": 60,
+            "recoverable": True,
+        }
+    )
+    await websocket.close(code=4429)
+    return False
 
 
 async def simulation_websocket(websocket: WebSocket, scenario_id: str):
@@ -149,10 +164,10 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
             await websocket.close(code=4004)
             return
 
-        if (
-            scenario.user_id
-            and str(scenario.user_id) != str(user.id)
-            and user.role != "admin"
+        # Same rule as the REST ownership check: an ownerless scenario is not
+        # public, it is admin-only.
+        if user.role != "admin" and (
+            scenario.user_id is None or str(scenario.user_id) != str(user.id)
         ):
             await websocket.send_json({"type": "error", "message": "Not authorized"})
             await websocket.close(code=4003)
@@ -187,8 +202,13 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
                     "detail": "Parsing scenario prompt...",
                 }
             )
+            if not await _within_llm_burst_limit(websocket, user):
+                return
+            if not await _charge_llm_call(websocket, db, user):
+                return
             try:
-                config = parser.parse(scenario.prompt_text)
+                # Blocking LLM call: keep it off the event loop.
+                config = await asyncio.to_thread(parser.parse, scenario.prompt_text)
             except Exception as exc:
                 if _is_llm_failure(exc):
                     logger.error(
@@ -270,6 +290,9 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
                     run_profile = {"tempo": "balanced", "intensity": "balanced"}
                 break
 
+        if not await _within_llm_burst_limit(websocket, user):
+            return
+
         # Phase 4: Run simulation
         scenario.status = "running"
         record_change(db, scenario.id, "simulation_started", "Simulation started")
@@ -305,9 +328,11 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
             total_steps = start_step + 5
 
         for step in range(start_step, total_steps + 1):
+            if not await _charge_llm_call(websocket, db, user):
+                return
             try:
-                step_result = runner.run_step(
-                    world_state, step, previous_events, run_profile
+                step_result = await asyncio.to_thread(
+                    runner.run_step, world_state, step, previous_events, run_profile
                 )
             except Exception as exc:
                 if _is_llm_failure(exc):
@@ -369,6 +394,7 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
         await websocket.send_json(
             {
                 "type": "simulation_complete",
+                "user_id": connected_user_id,
                 "outcome_summary": run.outcome_summary,
                 "run_id": str(run.id),
             }
@@ -377,6 +403,7 @@ async def simulation_websocket(websocket: WebSocket, scenario_id: str):
         await alert_broadcaster.broadcast(
             {
                 "type": "simulation_complete",
+                "user_id": connected_user_id,
                 "scenario": _scenario_display_name(scenario, config),
                 "outcome": _format_simulation_outcome(run.outcome_summary),
                 "severity": "info",
@@ -467,4 +494,6 @@ def _scaled_time_horizon(base_steps: int, tempo: str) -> int:
         "balanced": 1.0,
         "deliberate": 1.25,
     }.get(tempo, 1.0)
-    return max(5, int(round(base_steps * multiplier)))
+    # The horizon comes from LLM-parsed user input; every step is an LLM call,
+    # so clamp it to the operator's configured ceiling.
+    return min(settings.max_simulation_steps, max(5, int(round(base_steps * multiplier))))

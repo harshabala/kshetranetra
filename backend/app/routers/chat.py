@@ -14,6 +14,12 @@ from app.models.user import User
 from app.schemas.chat import ChatMessageCreate, ChatMessageResponse, ChatReply
 from app.services.playback import build_step_payloads
 from app.services.research_agent import ResearchAgent
+from app.services.usage_limits import (
+    UsageKind,
+    UsageLimitExceeded,
+    consume,
+    raise_usage_limit_http,
+)
 
 router = APIRouter(tags=["chat"])
 
@@ -40,6 +46,12 @@ def chat_with_simulation(
         .all()
     )
     recent_events = [e.data for e in events[-5:] if e.data]
+
+    try:
+        consume(db, current_user.id, UsageKind.LLM_TURN)
+    except UsageLimitExceeded as exc:
+        db.rollback()
+        raise_usage_limit_http(exc)
 
     user_msg = ChatMessage(run_id=run_id, role="user", content=body.message)
     db.add(user_msg)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AuthManager, AUTH_CHANGE_EVENT, getWebSocketUrl } from "@/lib/auth";
+import { AuthManager, AUTH_CHANGE_EVENT, getWebSocketTicketUrl } from "@/lib/auth";
 import { log } from "@/lib/logger";
 
 export type AlertSeverity = "info" | "warning" | "critical";
@@ -23,13 +23,20 @@ export function useGlobalAlerts() {
     let ws: WebSocket | null = null;
     let cancelled = false;
 
-    const connect = () => {
-      const token = AuthManager.getToken();
-      if (!token) {
+    const connect = async () => {
+      if (!AuthManager.isAuthenticated()) {
         return;
       }
 
-      ws = new WebSocket(getWebSocketUrl("/ws/alerts", token));
+      let url: string;
+      try {
+        url = await getWebSocketTicketUrl("/ws/alerts");
+      } catch (error) {
+        log.warn("alerts-ws", "could not obtain socket ticket", { error: String(error) });
+        return;
+      }
+      if (cancelled) return;
+      ws = new WebSocket(url);
 
       ws.onopen = () => log.info("alerts-ws", "connected");
       ws.onclose = () => log.info("alerts-ws", "disconnected");
@@ -45,14 +52,14 @@ export function useGlobalAlerts() {
       };
     };
 
-    connect();
+    void connect();
 
     const onAuthChange = () => {
       if (cancelled) return;
       ws?.close();
       ws = null;
       setAlerts([]);
-      connect();
+      void connect();
     };
 
     window.addEventListener(AUTH_CHANGE_EVENT, onAuthChange);

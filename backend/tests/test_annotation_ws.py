@@ -5,8 +5,12 @@ from app.models.simulation import SimulationRun
 
 
 def _ws_url(run_id: str, auth_user: dict) -> str:
-    token = auth_user["headers"]["Authorization"].replace("Bearer ", "")
-    return f"/ws/annotations/{run_id}?token={token}"
+    import asyncio
+
+    from app.services import ws_tickets
+
+    ticket = asyncio.run(ws_tickets.issue(str(auth_user["user_id"]), 0))
+    return f"/ws/annotations/{run_id}?ticket={ticket}"
 
 
 def _seed_run(db, user_id):

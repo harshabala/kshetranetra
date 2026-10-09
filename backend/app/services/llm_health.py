@@ -42,6 +42,29 @@ def format_llm_error_for_user(exc: Exception) -> str:
     return message or "LLM request failed"
 
 
+GENERIC_LLM_FAILURE_MESSAGE = (
+    "The game master could not resolve this turn. Nothing was saved; please retry."
+)
+
+
+def public_llm_error(exc: Exception) -> str:
+    """Client-safe message for a provider failure.
+
+    Known categories get actionable text; anything else is replaced by a
+    generic message so raw provider errors (URLs, request ids, echoed
+    payloads) never reach the browser. Callers should log the exception.
+    """
+    lower = str(exc).lower()
+    known = (
+        "quota", "rate limit", "ratelimit", "429", "resource exhausted",
+        "invalid api key", "authentication", "unauthorized", "401", "403",
+        "no api key", "timed out", "timeout",
+    )
+    if any(token in lower for token in known):
+        return format_llm_error_for_user(exc)
+    return GENERIC_LLM_FAILURE_MESSAGE
+
+
 def probe_llm_generation(*, bypass_cache: bool = False) -> tuple[bool, str | None]:
     """Run a tiny completion to verify the engine can actually generate."""
     cfg = get_resolved_config()

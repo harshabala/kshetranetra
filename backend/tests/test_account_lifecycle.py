@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import pytest
-from jose import jwt
+import jwt
 
 from app.models.user import User
 from app.routers import auth as auth_router
@@ -221,3 +221,50 @@ def test_login_lockout_after_failed_attempts(client_db, db, monkeypatch):
 def test_register_includes_email_verified_flag(client):
     _, _, data = _register_user(client)
     assert data["email_verified"] is False
+
+def test_password_change_revokes_previously_issued_tokens(client):
+    from tests.conftest import _register_test_user, auth_headers_for_token
+
+    user = _register_test_user(client)
+    old_headers = {"Authorization": user["headers"]["Authorization"]}
+    client.cookies.clear()
+
+    changed = client.post(
+        "/api/auth/change-password",
+        json={"current_password": "testpassword123", "new_password": "a-new-password-456"},
+        headers=old_headers,
+    )
+    assert changed.status_code == 200, changed.text
+    new_token = changed.json()["access_token"]
+    client.cookies.clear()
+
+    assert client.get("/api/auth/me", headers=old_headers).status_code == 401
+    assert client.get("/api/auth/me", headers=auth_headers_for_token(new_token)).status_code == 200
+
+
+def test_logout_revokes_the_bearer_token_too(client):
+    from tests.conftest import _register_test_user
+
+    user = _register_test_user(client)
+    headers = {"Authorization": user["headers"]["Authorization"]}
+    client.cookies.clear()
+    assert client.get("/api/auth/me", headers=headers).status_code == 200
+
+    assert client.post("/api/auth/logout", headers=headers).status_code == 200
+    assert client.get("/api/auth/me", headers=headers).status_code == 401
+
+
+def test_revoked_token_cannot_open_a_websocket(client):
+    from tests.conftest import _register_test_user
+
+    from tests.conftest import ws_ticket_for
+
+    user = _register_test_user(client)
+    headers = {"Authorization": user["headers"]["Authorization"]}
+    client.cookies.clear()
+    ticket = ws_ticket_for(client, user)  # issued before logout
+    client.post("/api/auth/logout", headers=headers)
+
+    with client.websocket_connect(f"/ws/simulation/{uuid.uuid4()}?ticket={ticket}") as ws:
+        message = ws.receive_json()
+    assert message["message"] == "User not found or inactive"

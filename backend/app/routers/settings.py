@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import hashlib
+import time
+
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.config import settings
-from app.dependencies.auth import get_current_user
+from app.dependencies.auth import get_admin_user, get_optional_user
 from app.models.user import User
 from app.services.audit import record_audit
+from app.services.url_safety import UnsafeURLError, assert_safe_outbound_url
 from app.services.llm_catalog import catalog_payload, invalidate_catalog_cache, pick_best_available_model
 from app.services.llm_runtime_config import normalize_model_id
 from app.services.llm_health import invalidate_generation_cache, probe_llm_generation
@@ -90,6 +94,7 @@ def check_provider_reachable(
     try:
         if provider == "ollama":
             root = (base_url or "http://localhost:11434").rstrip("/")
+            assert_safe_outbound_url(root)
             response = httpx.get(f"{root}/api/tags", timeout=_PING_TIMEOUT)
             response.raise_for_status()
             return True, None
@@ -140,6 +145,7 @@ def check_provider_reachable(
 
         if provider in _OPENAI_COMPAT_BASE_URLS:
             base = (base_url or _OPENAI_COMPAT_BASE_URLS[provider]).rstrip("/")
+            assert_safe_outbound_url(base)
             response = httpx.get(
                 f"{base}/models",
                 headers={"Authorization": f"Bearer {api_key}"},
@@ -149,6 +155,8 @@ def check_provider_reachable(
             return True, None
 
         return False, f"Unrecognised provider: {provider}"
+    except UnsafeURLError as exc:
+        return False, f"Provider URL blocked: {exc}"
     except httpx.HTTPStatusError as exc:
         detail = exc.response.text[:200] if exc.response is not None else str(exc)
         return False, f"Provider returned HTTP {exc.response.status_code}: {detail}"
@@ -158,10 +166,35 @@ def check_provider_reachable(
         return False, f"Reachability check failed: {exc}"
 
 
-def _build_status(*, run_generation_probe: bool = False) -> dict:
+# Public status reads must not turn into an outbound request (made with the
+# server's provider key) for every anonymous page load.
+_REACHABILITY_TTL_SECONDS = 15.0
+_reachability_cache: dict[tuple[str, str, str, str], tuple[float, tuple[bool, str | None]]] = {}
+
+
+def clear_reachability_cache() -> None:
+    _reachability_cache.clear()
+
+
+def _cached_reachability(
+    provider: str, model: str, api_key: str, base_url: str | None
+) -> tuple[bool, str | None]:
+    key_digest = hashlib.sha256(api_key.encode("utf-8")).hexdigest() if api_key else ""
+    cache_key = (provider, model, key_digest, base_url or "")
+    now = time.monotonic()
+    cached = _reachability_cache.get(cache_key)
+    if cached is not None and now - cached[0] < _REACHABILITY_TTL_SECONDS:
+        return cached[1]
+    result = check_provider_reachable(provider, model, api_key, base_url)
+    _reachability_cache[cache_key] = (now, result)
+    return result
+
+
+def _build_status(*, run_generation_probe: bool = False, use_cache: bool = False) -> dict:
     cfg = get_resolved_config()
     primary, _secondary = get_api_keys_for_provider(cfg.provider)
-    reachable, reachable_error = check_provider_reachable(
+    reachability = _cached_reachability if use_cache else check_provider_reachable
+    reachable, reachable_error = reachability(
         cfg.provider,
         cfg.model,
         primary,
@@ -211,14 +244,14 @@ def _build_status(*, run_generation_probe: bool = False) -> dict:
 
 @router.get("/llm")
 def get_llm_settings():
-    return _build_status()
+    return _build_status(use_cache=True)
 
 
 @router.put("/llm")
 def put_llm_settings(
     body: LLMSettingsUpdate,
     request: Request,
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_admin_user),
 ):
     if body.provider not in _RECOGNISED_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported provider: {body.provider}")
@@ -289,7 +322,7 @@ def put_llm_settings(
 @router.post("/llm/test")
 def test_llm_settings(
     scan_all: bool = False,
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_admin_user),
 ):
     invalidate_generation_cache()
     if scan_all:
@@ -300,12 +333,18 @@ def test_llm_settings(
 
 
 @router.get("/llm/models")
-def get_llm_models(scan: bool = False):
+def get_llm_models(
+    scan: bool = False,
+    current_user: User | None = Depends(get_optional_user),
+):
+    # A scan issues generation probes with the server's key; keep it admin-only.
+    if scan and (current_user is None or current_user.role != "admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
     return catalog_payload(include_scan=scan)
 
 
 @router.post("/llm/models/scan")
-def scan_llm_models(_current_user: User = Depends(get_current_user)):
+def scan_llm_models(_current_user: User = Depends(get_admin_user)):
     invalidate_catalog_cache()
     return catalog_payload(include_scan=True, scan_all=True, bypass_cache=True)
 
@@ -318,7 +357,7 @@ def get_image_settings():
 @router.put("/image")
 def put_image_settings(
     body: ImageSettingsUpdate,
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_admin_user),
 ):
     if body.provider not in _RECOGNISED_IMAGE_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported image provider: {body.provider}")
@@ -345,7 +384,7 @@ def get_video_settings():
 @router.put("/video")
 def put_video_settings(
     body: VideoSettingsUpdate,
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(get_admin_user),
 ):
     if body.provider not in _RECOGNISED_VIDEO_PROVIDERS:
         raise HTTPException(status_code=400, detail=f"Unsupported video provider: {body.provider}")
@@ -365,7 +404,7 @@ def put_video_settings(
 
 
 @router.post("/llm/models/apply-recommended")
-def apply_recommended_llm_model(_current_user: User = Depends(get_current_user)):
+def apply_recommended_llm_model(_current_user: User = Depends(get_admin_user)):
     """Switch to the best available model for the configured provider/key."""
     cfg = get_resolved_config()
     primary, _secondary = get_api_keys_for_provider(cfg.provider)

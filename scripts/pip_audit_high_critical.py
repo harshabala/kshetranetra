@@ -35,9 +35,17 @@ def severity_from_osv(vuln_id: str) -> str | None:
 def main() -> int:
     report_path = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/pip-audit.json")
     report = json.loads(report_path.read_text())
+    # pip-audit >= 2.x emits {"dependencies": [...], "fixes": [...]}; older
+    # versions emitted a bare list.
+    dependencies = report.get("dependencies", []) if isinstance(report, dict) else report
+    if not isinstance(dependencies, list):
+        print(f"Unrecognised pip-audit report format in {report_path}")
+        return 1
 
     blocking: list[str] = []
-    for dep in report:
+    for dep in dependencies:
+        if not isinstance(dep, dict):
+            continue
         name = dep.get("name", "unknown")
         version = dep.get("version", "unknown")
         for vuln in dep.get("vulns", []):

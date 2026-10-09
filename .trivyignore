@@ -1,0 +1,46 @@
+# Trivy ignore list for the production image (Dockerfile.prod).
+#
+# Policy: only HIGH/CRITICAL OS findings with NO fixed package in Debian 13
+# (trixie) may be listed, each with its reason. Every entry expires on its
+# review date (exp:), after which CI fails again until it is re-triaged or
+# the base image picks up a fix. The image runs `apt-get upgrade`, so a
+# fixed Debian package is used automatically as soon as one exists.
+#
+# Triaged 2026-09-28. None of these components is invoked by the application:
+# the container runs uvicorn/python as an unprivileged user, never mounts
+# filesystems, never logs in, uses no systemd/homed, no ncurses terminal UI,
+# and no Perl.
+
+# util-linux (bsdutils, libblkid1, libmount1, libuuid1, libsmartcols1,
+# liblastlog2-2, mount, login): privileged mount/nsenter helper flaws. No
+# trixie fix; mount/nsenter are never executed and need CAP_SYS_ADMIN, which
+# the container does not have.
+CVE-2026-76642 exp:2026-10-28
+CVE-2026-78408 exp:2026-10-28
+CVE-2026-78409 exp:2026-10-28
+CVE-2026-78410 exp:2026-10-28
+
+# acl (libacl1): symlink traversal privilege escalation in setfacl-style
+# callers. No trixie fix; the app never manipulates ACLs.
+CVE-2026-54369 exp:2026-10-28
+
+# ncurses (libncursesw6, libtinfo6, ncurses-base, ncurses-bin): buffer
+# overflow when parsing crafted terminfo. No trixie fix; the app loads no
+# terminfo and has no interactive terminal.
+CVE-2025-69720 exp:2026-10-28
+
+# systemd (libsystemd0, libudev1): systemd-homed privilege escalation. No
+# trixie fix; systemd/homed is not running in the container (only the
+# libraries are present as base-image dependencies).
+CVE-2026-16742 exp:2026-10-28
+
+# perl-base: Archive::Tar DoS on crafted tar headers. No trixie fix; Perl is
+# a base-image dependency of dpkg and is never run by the application.
+CVE-2026-9538 exp:2026-10-28
+
+# openssl (libssl3t64, openssl, openssl-provider-legacy): DTLS retransmission
+# handling can read past a message buffer. No fixed trixie package (latest
+# 3.5.7-1~deb13u3 is already installed by apt-get upgrade). The app only uses
+# TCP TLS (HTTPS to providers/S3/Redis); it never speaks DTLS (UDP), so the
+# vulnerable code path is unreachable.
+CVE-2026-84782 exp:2026-10-28

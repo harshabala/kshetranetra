@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 import threading
 from collections import deque
@@ -47,6 +48,48 @@ class RequestContextLogFilter(logging.Filter):
         return True
 
 
+_SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    # Query-string / form secrets, e.g. WebSocket handshakes "?token=<jwt>".
+    (
+        re.compile(
+            r"(?i)\b(token|access_token|api_key|apikey|key|password|secret)=([^&\s\"']+)"
+        ),
+        r"\1=[REDACTED]",
+    ),
+    (re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]{8,}"), r"\1 [REDACTED]"),
+    # Bare JWTs and common provider key shapes.
+    (re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"), "[REDACTED_JWT]"),
+    (re.compile(r"\b(sk|rk|pk)-[A-Za-z0-9_-]{12,}"), "[REDACTED_KEY]"),
+    (re.compile(r"\bAIza[0-9A-Za-z_-]{20,}"), "[REDACTED_KEY]"),
+)
+
+
+def redact_secrets(text: str) -> str:
+    for pattern, replacement in _SECRET_PATTERNS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+class SecretRedactionFilter(logging.Filter):
+    """Scrub tokens and API keys from log records before any handler sees them.
+
+    WebSocket auth passes the JWT as ``?token=``, which uvicorn logs verbatim
+    on connect; provider errors can echo keys. Rendering the message once and
+    replacing it keeps formatting while guaranteeing redaction.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            rendered = record.getMessage()
+        except Exception:
+            return True
+        redacted = redact_secrets(rendered)
+        if redacted != rendered:
+            record.msg = redacted
+            record.args = ()
+        return True
+
+
 class RingBufferHandler(logging.Handler):
     """Keep the most recent formatted log lines in memory for admin inspection."""
 
@@ -87,15 +130,24 @@ def configure_logging(level: str = "INFO", environment: str = "development") -> 
         formatter = logging.Formatter(
             "%(asctime)s %(levelname)s [%(name)s] %(message)s"
         )
+    redaction = SecretRedactionFilter()
     handler.setFormatter(formatter)
+    handler.addFilter(redaction)
     handler.addFilter(RequestContextLogFilter())
     root.addHandler(handler)
 
     ring_handler = RingBufferHandler()
     ring_handler.setFormatter(formatter)
+    ring_handler.addFilter(redaction)
     ring_handler.addFilter(RequestContextLogFilter())
     root.addHandler(ring_handler)
     _ring_buffer_handler = ring_handler
 
     root.setLevel(getattr(logging, level.upper(), logging.INFO))
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
+    # uvicorn installs its own handlers; filter at the logger so its records
+    # (including WebSocket handshake lines with ?token=) are scrubbed too.
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        uvicorn_logger = logging.getLogger(name)
+        if not any(isinstance(f, SecretRedactionFilter) for f in uvicorn_logger.filters):
+            uvicorn_logger.addFilter(redaction)

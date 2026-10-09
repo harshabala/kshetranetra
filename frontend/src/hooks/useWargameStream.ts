@@ -1,4 +1,4 @@
-import { AuthManager, getWebSocketUrl } from '@/lib/auth';
+import { AuthManager, getWebSocketTicketUrl } from '@/lib/auth';
 import type { Scene, WargameDecideRequest } from '@/lib/wargame';
 
 export type WargameResolvePhase = 'adjudicating' | 'validating' | 'preparing';
@@ -19,6 +19,26 @@ export interface DecideViaWsOptions {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
+/**
+ * The server received the order and answered with a definitive failure
+ * (validation, quota, LLM error, queue outage). Callers must surface it
+ * instead of replaying the same order over another transport: a blind replay
+ * multiplies LLM spend and, without an idempotency key, can advance the war
+ * twice.
+ */
+export class DecideServerError extends Error {
+  readonly status: number | null;
+
+  constructor(message: string, status: number | null = null) {
+    super(message);
+    this.name = 'DecideServerError';
+    this.status = status;
+  }
+}
+
+/** HTTP statuses meaning "this transport is not available here", not "the order failed". */
+const TRANSPORT_UNAVAILABLE_STATUSES = new Set([404, 405, 501]);
+
 function parseSseChunk(
   buffer: string,
   onEvent: (event: string, data: Record<string, unknown>) => void,
@@ -37,11 +57,16 @@ function parseSseChunk(
       }
     }
     if (dataLine) {
+      let data: Record<string, unknown>;
       try {
-        onEvent(event, JSON.parse(dataLine) as Record<string, unknown>);
+        data = JSON.parse(dataLine) as Record<string, unknown>;
       } catch {
         // ignore malformed frames
+        continue;
       }
+      // Outside the parse guard: handlers throw to report server errors, and
+      // those must not be swallowed as "malformed frames".
+      onEvent(event, data);
     }
   }
   return remainder;
@@ -70,7 +95,11 @@ export async function decideViaSse(
 
   if (!res.ok || !res.body) {
     const detail = await res.text();
-    throw new Error(detail || `Decide stream failed (${res.status})`);
+    const message = detail || `Decide stream failed (${res.status})`;
+    if (!res.ok && !TRANSPORT_UNAVAILABLE_STATUSES.has(res.status)) {
+      throw new DecideServerError(message, res.status);
+    }
+    throw new Error(message);
   }
 
   const reader = res.body.getReader();
@@ -97,8 +126,9 @@ export async function decideViaSse(
         return;
       }
       if (event === 'error') {
-        throw new Error(
+        throw new DecideServerError(
           typeof data.detail === 'string' ? data.detail : 'Turn resolution failed',
+          typeof data.status_code === 'number' ? data.status_code : null,
         );
       }
     });
@@ -110,18 +140,15 @@ export async function decideViaSse(
   return scene;
 }
 
-export function decideViaWs(
+export async function decideViaWs(
   sessionId: string,
   request: WargameDecideRequest,
   options?: DecideViaWsOptions,
 ): Promise<Scene> {
+  // A ticket failure is a transport problem (plain Error), so the caller may
+  // still fall back to REST.
+  const url = await getWebSocketTicketUrl(`/ws/wargame/${sessionId}`);
   return new Promise((resolve, reject) => {
-    const token = AuthManager.getToken();
-    if (!token) {
-      reject(new Error('Authentication required for WebSocket'));
-      return;
-    }
-
     let settled = false;
     const finish = (handler: () => void) => {
       if (settled) return;
@@ -129,7 +156,7 @@ export function decideViaWs(
       handler();
     };
 
-    const ws = new WebSocket(getWebSocketUrl(`/ws/wargame/${sessionId}`, token));
+    const ws = new WebSocket(url);
 
     ws.onopen = () => {
       ws.send(
@@ -138,6 +165,7 @@ export function decideViaWs(
           choice_id: request.choice_id ?? undefined,
           freetext: request.freetext ?? undefined,
           nuclear_release_confirmed: request.nuclear_release_confirmed ?? false,
+          acting_turn: request.acting_turn ?? undefined,
         }),
       );
     };
@@ -167,7 +195,7 @@ export function decideViaWs(
       if (msg.type === 'error') {
         finish(() => {
           ws.close();
-          reject(new Error(msg.message || 'Wargame WebSocket error'));
+          reject(new DecideServerError(msg.message || 'Wargame WebSocket error'));
         });
       }
     };

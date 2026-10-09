@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import DateTime, Float, ForeignKey, Index, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,6 +10,7 @@ from app.database import Base
 
 class ForcePosition(Base):
     __tablename__ = "force_positions"
+    __table_args__ = (Index("ix_force_positions_run_step", "run_id", "step_number"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("simulation_runs.id"))
@@ -27,6 +28,7 @@ class ForcePosition(Base):
 
 class SupplyLine(Base):
     __tablename__ = "supply_lines"
+    __table_args__ = (Index("ix_supply_lines_run_step", "run_id", "step_number"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("simulation_runs.id"))
@@ -45,6 +47,7 @@ class SupplyLine(Base):
 
 class AirDefenseZone(Base):
     __tablename__ = "air_defense_zones"
+    __table_args__ = (Index("ix_air_defense_zones_run_step", "run_id", "step_number"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("simulation_runs.id"))

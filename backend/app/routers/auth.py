@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -21,6 +22,7 @@ from app.schemas.auth import (
     ResetPasswordRequest,
     ChangeEmailRequest,
 )
+from app.services import ws_tickets
 from app.services.auth_service import AuthService
 from app.services.audit import record_audit
 from app.services.email import (
@@ -29,11 +31,12 @@ from app.services.email import (
     send_verification_email,
 )
 from app.services.user_data_service import build_user_export, delete_user_and_data
-from app.dependencies.auth import get_current_user
+from app.dependencies.auth import get_current_user, get_optional_user
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-DEV_GUEST_EMAIL = "guest@local.dev"
+DEV_GUEST_EMAIL_PREFIX = "guest-"
+DEV_GUEST_EMAIL_DOMAIN = "local.dev"
 
 AUTH_COOKIE_NAME = "kshetra_token"
 AUTH_COOKIE_MAX_AGE = 86400 * 7
@@ -44,6 +47,16 @@ LOGIN_LOCKOUT_MINUTES = int(os.getenv("LOGIN_LOCKOUT_MINUTES", "15"))
 
 # Policy: unverified users MAY log in; the frontend prompts them to verify (launch-friendly).
 # To block unverified logins, raise 403 before issuing a token in the login handler.
+
+
+_DUMMY_PASSWORD_HASH: str | None = None
+
+
+def _dummy_password_hash() -> str:
+    global _DUMMY_PASSWORD_HASH
+    if _DUMMY_PASSWORD_HASH is None or not AuthService.hash_identifies(_DUMMY_PASSWORD_HASH):
+        _DUMMY_PASSWORD_HASH = AuthService.hash_password(secrets.token_urlsafe(16))
+    return _DUMMY_PASSWORD_HASH
 
 
 def _utcnow() -> datetime:
@@ -180,7 +193,9 @@ async def register(user_data: UserCreate, response: Response, request: Request, 
     db.refresh(new_user)
     
     # Generate JWT token
-    access_token = AuthService.create_access_token(str(new_user.id), new_user.email)
+    access_token = AuthService.create_access_token(
+        str(new_user.id), new_user.email, token_version=new_user.token_version or 0
+    )
     _set_auth_cookie(response, access_token)
 
     record_audit(
@@ -195,15 +210,19 @@ async def register(user_data: UserCreate, response: Response, request: Request, 
 
     return _token_response(new_user, access_token)
 
-def _get_or_create_dev_guest_user(db: Session) -> User:
-    user = db.query(User).filter(User.email == DEV_GUEST_EMAIL).first()
-    if user:
-        return user
+def _create_dev_guest_user(db: Session) -> User:
+    """Create an isolated, password-less guest identity for one browser.
 
+    Every guest gets its own user row so guests can never read or modify each
+    other's wars through the normal ownership checks. The stored hash is for a
+    random secret that is never disclosed, and ``/login`` refuses guest
+    accounts outright, so a guest identity can only be used via its JWT.
+    """
+    unusable_secret = secrets.token_urlsafe(32).encode("ascii")
     # Guest accounts are JWT-only; use bcrypt directly (passlib+bcrypt 4.x can fail in Docker).
-    guest_hash = bcrypt.hashpw(b"guest-dev-local", bcrypt.gensalt()).decode("utf-8")
+    guest_hash = bcrypt.hashpw(unusable_secret, bcrypt.gensalt()).decode("utf-8")
     user = User(
-        email=DEV_GUEST_EMAIL,
+        email=f"{DEV_GUEST_EMAIL_PREFIX}{secrets.token_hex(8)}@{DEV_GUEST_EMAIL_DOMAIN}",
         hashed_password=guest_hash,
         display_name="Guest Analyst",
         role="guest",
@@ -223,8 +242,10 @@ async def dev_guest_login(response: Response, db: Session = Depends(get_db)):
             detail="Dev guest mode is disabled",
         )
 
-    user = _get_or_create_dev_guest_user(db)
-    access_token = AuthService.create_access_token(str(user.id), user.email)
+    user = _create_dev_guest_user(db)
+    access_token = AuthService.create_access_token(
+        str(user.id), user.email, token_version=user.token_version or 0
+    )
     _set_auth_cookie(response, access_token)
 
     return _token_response(user, access_token)
@@ -234,6 +255,14 @@ async def dev_guest_login(response: Response, db: Session = Depends(get_db)):
 async def login(credentials: UserLogin, response: Response, request: Request, db: Session = Depends(get_db)):
     """Login user with email and password."""
     user = db.query(User).filter(User.email == credentials.email).first()
+
+    if user and user.role == "guest":
+        # Guest identities are JWT-only and never accept password logins.
+        _record_failed_login(db, None, credentials.email, request)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password"
+        )
 
     if user and _is_account_locked(user):
         record_audit(
@@ -248,6 +277,10 @@ async def login(credentials: UserLogin, response: Response, request: Request, db
             detail=_lockout_message(user),
         )
 
+    if user is None:
+        # Spend the same hashing work as a real check so response timing does
+        # not reveal whether an email is registered.
+        AuthService.verify_password(credentials.password, _dummy_password_hash())
     if not user or not AuthService.verify_password(credentials.password, user.hashed_password):
         _record_failed_login(db, user, credentials.email, request)
         raise HTTPException(
@@ -270,7 +303,9 @@ async def login(credentials: UserLogin, response: Response, request: Request, db
 
     _reset_login_failures(db, user)
 
-    access_token = AuthService.create_access_token(str(user.id), user.email)
+    access_token = AuthService.create_access_token(
+        str(user.id), user.email, token_version=user.token_version or 0
+    )
     _set_auth_cookie(response, access_token)
 
     record_audit(
@@ -285,10 +320,36 @@ async def login(credentials: UserLogin, response: Response, request: Request, db
 
 
 @router.post("/logout")
-async def logout(response: Response):
-    """Clear the HttpOnly auth cookie."""
+async def logout(
+    response: Response,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+):
+    """Clear the auth cookie and revoke outstanding access tokens.
+
+    JWTs are otherwise valid until expiry, and the frontend also keeps one in
+    localStorage for WebSocket auth; bumping token_version makes logout
+    effective server-side (it signs the account out on every device).
+    """
+    if current_user is not None:
+        current_user.token_version = (current_user.token_version or 0) + 1
+        db.commit()
     response.delete_cookie(AUTH_COOKIE_NAME, path="/")
     return {"message": "Logged out successfully"}
+
+
+@router.post("/ws-ticket")
+async def issue_websocket_ticket(current_user: User = Depends(get_current_user)):
+    """Single-use, 30-second ticket for opening one authenticated WebSocket."""
+    try:
+        ticket = await ws_tickets.issue(str(current_user.id), current_user.token_version or 0)
+    except ws_tickets.TicketStoreUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="WebSocket tickets are temporarily unavailable",
+            headers={"Retry-After": "5"},
+        ) from exc
+    return {"ticket": ticket, "expires_in": ws_tickets.TICKET_TTL_SECONDS}
 
 
 @router.get("/me", response_model=CurrentUserResponse)
@@ -456,6 +517,8 @@ async def reset_password(
     user.hashed_password = AuthService.hash_password(body.new_password)
     user.failed_login_count = 0
     user.locked_until = None
+    # Revoke every access token issued before the reset.
+    user.token_version = (user.token_version or 0) + 1
     db.commit()
 
     record_audit(
@@ -516,6 +579,7 @@ async def change_email(
 async def change_password(
     password_data: ChangePasswordRequest,
     request: Request,
+    response: Response,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -528,7 +592,15 @@ async def change_password(
 
     new_hashed_password = AuthService.hash_password(password_data.new_password)
     current_user.hashed_password = new_hashed_password
+    # Revoke tokens held by other devices; re-issue one for this session.
+    current_user.token_version = (current_user.token_version or 0) + 1
     db.commit()
+    access_token = AuthService.create_access_token(
+        str(current_user.id),
+        current_user.email,
+        token_version=current_user.token_version,
+    )
+    _set_auth_cookie(response, access_token)
 
     record_audit(
         db,
@@ -538,7 +610,7 @@ async def change_password(
         request=request,
     )
 
-    return {"message": "Password changed successfully"}
+    return {"message": "Password changed successfully", "access_token": access_token}
 
 
 @router.get("/export")

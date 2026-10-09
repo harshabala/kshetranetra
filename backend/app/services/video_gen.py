@@ -3,18 +3,23 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager
+import hashlib
 import json
 import logging
+import os
 import shutil
 import subprocess
+import tempfile
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
+import fcntl
 import httpx
 
 from app.config import settings
@@ -33,13 +38,18 @@ from app.services.usage_limits import (
 )
 from app.schemas.wargame import Scene
 from app.services.alert_broadcaster import alert_broadcaster
-from app.services.object_storage import maybe_upload_generated_file
+from app.services.object_storage import (
+    _read_upload_state,
+    _write_upload_state,
+    maybe_upload_generated_file,
+)
 from app.services.wargame_telemetry import append_session_telemetry, record_videos_generated
 
 logger = logging.getLogger(__name__)
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
 USER_RECAP_LOG = GENERATED_ROOT / "_recap_user_log.json"  # legacy; caps use user_daily_usage
+RECAP_STALE_AFTER_SECONDS = 15 * 60
 
 VideoStatus = Literal[
     "idle",
@@ -47,6 +57,7 @@ VideoStatus = Literal[
     "generating_clips",
     "stitching",
     "ready",
+    "retry_pending",
     "failed",
     "rate_limited",
 ]
@@ -416,6 +427,12 @@ def estimate_recap_cost(turn_count: int, *, provider: str | None = None) -> Reca
 
 def get_recap_status(session_id: UUID) -> dict:
     """Return persisted recap job status for a session."""
+    from app.services.recap_dispatch_ledger import read_recap_status
+
+    durable_status = read_recap_status(session_id)
+    if durable_status is not None:
+        return durable_status
+
     path = recap_status_path(session_id)
     if not path.exists():
         return {"status": "idle", "clip_count": 0, "clips_ready": 0}
@@ -429,7 +446,56 @@ def get_recap_status(session_id: UUID) -> dict:
 def _save_recap_status(session_id: UUID, data: dict) -> None:
     path = recap_status_path(session_id)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    payload = json.dumps(data, indent=2)
+    fd, temp_path = tempfile.mkstemp(
+        prefix=".recap_status.",
+        suffix=".tmp",
+        dir=path.parent,
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as temp_file:
+            temp_file.write(payload)
+            temp_file.flush()
+            os.fsync(temp_file.fileno())
+        os.replace(temp_path, path)
+    except Exception:
+        try:
+            os.unlink(temp_path)
+        except FileNotFoundError:
+            pass
+        raise
+
+    from app.services.recap_dispatch_ledger import persist_recap_status
+
+    db = SessionLocal()
+    try:
+        if persist_recap_status(db, session_id, data):
+            db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("Unable to persist durable recap status session=%s", session_id)
+        raise
+    finally:
+        db.close()
+
+
+def _save_recap_progress(session_id: UUID, data: dict) -> None:
+    """Persist progress and renew the lease used for stale-state recovery."""
+    data["heartbeat_at"] = datetime.now(timezone.utc).isoformat()
+    _save_recap_status(session_id, data)
+
+
+@contextmanager
+def _recap_state_lock(session_id: UUID):
+    """Serialize recap state transitions across API processes on shared media."""
+    lock_path = session_dir(session_id) / ".recap-state.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
 
 def _load_user_recap_log() -> dict[str, list[str]]:
@@ -520,7 +586,141 @@ def _broadcast_recap_ready(
         asyncio.run(_send())
 
 
-def queue_session_recap(
+def _existing_recap_should_dispatch(session_id: UUID) -> str | bool:
+    from app.services.job_queue import (
+        RQ_ACTIVE_STATUSES,
+        claim_recap_dispatch,
+        get_recap_job_status,
+        recap_dispatch_claimed,
+        recap_result_is_valid,
+    )
+
+    try:
+        claimed = recap_dispatch_claimed(session_id)
+        # The live distributed/local claim belongs to the caller that is
+        # completing the state-to-enqueue handoff. Do not delete and recreate
+        # it while that caller may still be enqueueing the deterministic job.
+        # Redis/local claim expiry or worker release makes recovery retryable.
+        if claimed:
+            return False
+        status = get_recap_job_status(session_id)
+        if status in RQ_ACTIVE_STATUSES:
+            return False
+        if status == "finished" and recap_result_is_valid(session_id):
+            return False
+        return claim_recap_dispatch(session_id)
+    except Exception:
+        # Let the router's dispatch boundary surface Redis failure as HTTP 503.
+        logger.warning("Unable to inspect recap dispatch claim", exc_info=True)
+        return True
+
+
+def _recap_is_stale(status: dict) -> bool:
+    """Return whether a non-terminal worker state has lost its progress lease."""
+    timestamp = status.get("heartbeat_at") or status.get("started_at")
+    if not timestamp:
+        return True
+    try:
+        started = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
+        if started.tzinfo is None:
+            started = started.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return True
+    return datetime.now(timezone.utc) - started > timedelta(seconds=RECAP_STALE_AFTER_SECONDS)
+
+
+def _claim_stale_recap_dispatch(
+    session_id: UUID,
+    owner_token: str | None = None,
+) -> str | None:
+    """Reclaim only when no active local or deterministic RQ job can finish."""
+    from app.services.job_queue import (
+        RQ_ACTIVE_STATUSES,
+        claim_recap_dispatch,
+        get_recap_job_status,
+        is_queue_enabled,
+        recap_dispatch_claimed,
+        recap_result_is_valid,
+        release_recap_dispatch,
+    )
+
+    if not is_queue_enabled():
+        if recap_dispatch_claimed(session_id):
+            return False
+        return claim_recap_dispatch(session_id)
+    job_status = get_recap_job_status(session_id)
+    if job_status in RQ_ACTIVE_STATUSES:
+        return False
+    if job_status == "finished" and recap_result_is_valid(session_id):
+        return False
+    # A missing/failed/cancelled deterministic job is safe to reclaim. The
+    # Redis claim is released before acquiring a new lease so a crashed API
+    # handoff cannot block recovery until the old lease expires.
+    release_recap_dispatch(session_id, owner_token)
+    return claim_recap_dispatch(session_id)
+
+
+def _requeue_recap(session_id: UUID, current: dict) -> dict:
+    try:
+        should_dispatch = _claim_stale_recap_dispatch(
+            session_id,
+            current.get("_dispatch_claim_token"),
+        )
+    except Exception:
+        # Keep the state queued so the router can expose queue failure as 503
+        # and mark this handoff retryable rather than leaving it stale.
+        logger.warning("Unable to reclaim stale recap dispatch", exc_info=True)
+        should_dispatch = True
+    if not should_dispatch:
+        return {**current, "_should_dispatch": False}
+
+    status = dict(current)
+    if isinstance(should_dispatch, str):
+        status["_dispatch_claim_token"] = should_dispatch
+    now = datetime.now(timezone.utc).isoformat()
+    status.update(
+        {
+            "status": "queued",
+            "requested_at": now,
+            "attempt": int(status.get("attempt", 1)) + 1,
+            "recovered_at": now,
+        }
+    )
+    status.pop("started_at", None)
+    status.pop("heartbeat_at", None)
+    status.pop("error", None)
+    _save_recap_status(session_id, status)
+    return {**status, "_should_dispatch": True}
+
+
+def _active_recap_needs_recovery(session_id: UUID) -> bool:
+    """Check the associated local/RQ job before relying on a stale timestamp."""
+    from app.services.job_queue import (
+        RQ_ACTIVE_STATUSES,
+        get_recap_job_status,
+        is_queue_enabled,
+        recap_dispatch_claimed,
+        recap_result_is_valid,
+    )
+
+    try:
+        if not is_queue_enabled():
+            return not recap_dispatch_claimed(session_id)
+
+        job_status = get_recap_job_status(session_id)
+        if job_status in RQ_ACTIVE_STATUSES:
+            return False
+        if job_status == "finished" and recap_result_is_valid(session_id):
+            return False
+        # Missing, failed, canceled, and finished-without-artifact jobs are
+        # retryable immediately; the lease timestamp is only a last resort.
+        return True
+    except Exception:
+        logger.warning("Unable to inspect active recap job", exc_info=True)
+        return True
+
+
+def _queue_session_recap(
     session_id: UUID,
     *,
     user_id: UUID,
@@ -529,20 +729,52 @@ def queue_session_recap(
     db=None,
 ) -> dict:
     """Mark a recap job as queued (caller schedules background work)."""
-    allowed, reason = can_request_recap(user_id, db=db)
-    if not allowed:
-        status = {
-            "status": "rate_limited",
-            "error": reason,
-            "retry_after": seconds_until_utc_midnight(),
-            "requested_at": datetime.now(timezone.utc).isoformat(),
-        }
-        _save_recap_status(session_id, status)
-        return status
-
     current = get_recap_status(session_id)
-    if current.get("status") in {"queued", "generating_clips", "stitching", "ready"}:
-        return current
+    if current.get("status") in {"generating_clips", "stitching"}:
+        if _active_recap_needs_recovery(session_id) or _recap_is_stale(current):
+            return _requeue_recap(session_id, current)
+        return {**current, "_should_dispatch": False}
+
+    if current.get("status") in {"queued", "ready"}:
+        existing = dict(current)
+        if current.get("status") == "queued":
+            dispatch_claim = _existing_recap_should_dispatch(session_id)
+            existing["_should_dispatch"] = bool(dispatch_claim)
+            if isinstance(dispatch_claim, str):
+                existing["_dispatch_claim_token"] = dispatch_claim
+        else:
+            existing["_should_dispatch"] = False
+        return existing
+
+    from app.services.job_queue import claim_recap_dispatch
+    from app.services.job_queue import (
+        RQ_ACTIVE_STATUSES,
+        get_recap_job_status,
+        is_queue_enabled,
+        recap_dispatch_claimed,
+        release_recap_dispatch,
+    )
+
+    if current.get("status") in {"failed", "retry_pending"} and is_queue_enabled():
+        try:
+            if get_recap_job_status(session_id) in RQ_ACTIVE_STATUSES:
+                return {**current, "_should_dispatch": False}
+            if recap_dispatch_claimed(session_id):
+                release_recap_dispatch(
+                    session_id,
+                    current.get("_dispatch_claim_token"),
+                )
+        except Exception:
+            logger.warning("Unable to inspect failed recap dispatch claim", exc_info=True)
+
+    try:
+        claimed = claim_recap_dispatch(session_id)
+    except Exception:
+        # Preserve HTTP-level queue failure visibility at the dispatch boundary.
+        logger.warning("Unable to claim recap dispatch", exc_info=True)
+        claimed = True
+    if not claimed:
+        return {**get_recap_status(session_id), "_should_dispatch": False}
 
     estimate = estimate_recap_cost(len(scenes))
     status = {
@@ -554,14 +786,68 @@ def queue_session_recap(
         "estimated_seconds": estimate.estimated_seconds,
         "provider": estimate.provider,
         "requested_at": datetime.now(timezone.utc).isoformat(),
+        "attempt": 1,
         "user_id": str(user_id),
         "title": title,
+        "_dispatch_claim_token": claimed if isinstance(claimed, str) else None,
     }
     _save_recap_status(session_id, status)
-    return status
+    status_to_dispatch = dict(status)
+    status_to_dispatch["_should_dispatch"] = True
+    return status_to_dispatch
 
 
-def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
+def queue_session_recap(
+    session_id: UUID,
+    *,
+    user_id: UUID,
+    title: str | None = None,
+    scenes: list[Scene],
+    db=None,
+) -> dict:
+    """Atomically transition recap state and return one dispatch decision."""
+    with _recap_state_lock(session_id):
+        return _queue_session_recap(
+            session_id,
+            user_id=user_id,
+            title=title,
+            scenes=scenes,
+            db=db,
+        )
+
+
+def mark_recap_dispatch_failed(session_id: UUID) -> None:
+    """Make a failed queue handoff retryable without rerunning video work."""
+    with _recap_state_lock(session_id):
+        status = get_recap_status(session_id)
+        if status.get("status") != "queued":
+            return
+        from app.services.job_queue import release_recap_dispatch
+
+        # Release first. If the process dies before the state write, the
+        # queued state is still claimable and the next request can retry.
+        try:
+            release_recap_dispatch(
+                session_id,
+                status.get("_dispatch_claim_token"),
+            )
+        except Exception:
+            logger.warning("Unable to release failed recap dispatch claim", exc_info=True)
+        status.update(
+            {
+                "status": "failed",
+                "error": "queue_unavailable",
+                "failed_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        _save_recap_status(session_id, status)
+
+
+def generate_session_recap(
+    session_id: UUID,
+    scenes: list[Scene],
+    claim_token: str | None = None,
+) -> None:
     """Generate per-turn clips and stitch into a recap reel (sync — background task)."""
     if not scenes:
         _save_recap_status(
@@ -574,8 +860,13 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
         )
         return
 
+    from app.services.deploy_smoke import is_deploy_smoke_session
+
+    # The deploy smoke fixture must be deterministic and free: always render
+    # it with the mock provider, whatever VIDEO_PROVIDER is configured.
+    smoke_run = is_deploy_smoke_session(session_id)
     capped = scenes[: get_resolved_video_config().max_clips]
-    estimate = estimate_recap_cost(len(scenes))
+    estimate = estimate_recap_cost(len(scenes), provider="mock" if smoke_run else None)
     status = get_recap_status(session_id)
     status.update(
         {
@@ -589,29 +880,43 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             "started_at": datetime.now(timezone.utc).isoformat(),
         }
     )
-    _save_recap_status(session_id, status)
+    _save_recap_progress(session_id, status)
 
     clips_dir = session_dir(session_id) / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
-    adapter = create_video_adapter()
+    adapter = MockVideoProvider() if smoke_run else create_video_adapter()
     clip_paths: list[Path] = []
+    active_artifact: Path | None = None
+    from app.services.job_queue import start_recap_dispatch_heartbeat
+
+    stop_heartbeat = start_recap_dispatch_heartbeat(session_id, claim_token)
 
     try:
         for scene in capped:
             dest = clip_output_path(session_id, scene.turn)
-            if dest.exists():
+            active_artifact = dest
+            existing_state = _read_upload_state(dest)
+            if dest.exists() and _video_artifact_is_complete(dest, existing_state):
+                _mark_video_upload_pending(dest)
+                maybe_upload_generated_file(dest, content_type="video/mp4")
+                _mark_video_upload_completed(dest)
                 clip_paths.append(dest)
                 status["clips_ready"] = len(clip_paths)
-                _save_recap_status(session_id, status)
+                _save_recap_progress(session_id, status)
                 continue
+            if dest.exists():
+                logger.warning("Discarding incomplete recap clip before retry: %s", dest)
+                dest.unlink(missing_ok=True)
 
             prompt = expand_video_prompt(scene)
             mp4_bytes = adapter.generate_clip(prompt)
-            dest.write_bytes(mp4_bytes)
+            _mark_video_upload_pending(dest)
+            _write_video_artifact_atomically(dest, mp4_bytes)
             maybe_upload_generated_file(dest, content_type="video/mp4")
+            _mark_video_upload_completed(dest)
             clip_paths.append(dest)
             status["clips_ready"] = len(clip_paths)
-            _save_recap_status(session_id, status)
+            _save_recap_progress(session_id, status)
             logger.info(
                 "Generated recap clip session=%s turn=%s path=%s",
                 session_id,
@@ -620,11 +925,20 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             )
 
         status["status"] = "stitching"
-        _save_recap_status(session_id, status)
+        _save_recap_progress(session_id, status)
         recap_path = recap_output_path(session_id)
+        active_artifact = recap_path
+        _mark_video_upload_pending(recap_path)
         _stitch_clips(clip_paths, recap_path)
         maybe_upload_generated_file(recap_path, content_type="video/mp4")
+        _mark_video_upload_completed(recap_path)
 
+        record_videos_generated(
+            session_id,
+            clip_count=len(clip_paths),
+            estimated_usd=estimate.estimated_usd,
+        )
+        append_session_telemetry(session_id, "recap_complete")
         status.update(
             {
                 "status": "ready",
@@ -634,15 +948,6 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
             }
         )
         _save_recap_status(session_id, status)
-        user_ref = status.get("user_id")
-        if user_ref:
-            _record_user_recap_usage(UUID(user_ref))
-        record_videos_generated(
-            session_id,
-            clip_count=len(clip_paths),
-            estimated_usd=estimate.estimated_usd,
-        )
-        append_session_telemetry(session_id, "recap_complete")
         _broadcast_recap_ready(
             session_id=session_id,
             title=status.get("title"),
@@ -651,14 +956,24 @@ def generate_session_recap(session_id: UUID, scenes: list[Scene]) -> None:
         logger.info("Recap reel ready session=%s path=%s", session_id, recap_path)
     except Exception as exc:
         logger.exception("Recap generation failed session=%s", session_id)
+        if active_artifact is not None:
+            _mark_video_upload_failed(active_artifact)
+        from app.services.job_queue import current_rq_retry_metadata
+
+        retry = current_rq_retry_metadata()
         status.update(
             {
-                "status": "failed",
+                "status": "retry_pending" if retry and retry.get("retry_pending") else "failed",
                 "error": str(exc),
                 "failed_at": datetime.now(timezone.utc).isoformat(),
             }
         )
+        if retry:
+            status["retry"] = retry
         _save_recap_status(session_id, status)
+        raise
+    finally:
+        stop_heartbeat()
 
 
 def _stitch_clips(clip_paths: list[Path], output_path: Path) -> None:
@@ -667,37 +982,140 @@ def _stitch_clips(clip_paths: list[Path], output_path: Path) -> None:
         raise ValueError("No clips to stitch")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_output = output_path.with_name(
+        f".{output_path.stem}.{uuid4().hex}{output_path.suffix}"
+    )
     ffmpeg = shutil.which("ffmpeg")
-    if ffmpeg and len(clip_paths) > 1:
-        list_file = output_path.parent / "clips_concat.txt"
-        list_file.write_text(
-            "\n".join(f"file '{path.resolve()}'" for path in clip_paths),
-            encoding="utf-8",
-        )
-        try:
-            subprocess.run(
-                [
-                    ffmpeg,
-                    "-y",
-                    "-f",
-                    "concat",
-                    "-safe",
-                    "0",
-                    "-i",
-                    str(list_file),
-                    "-c",
-                    "copy",
-                    str(output_path),
-                ],
-                check=True,
-                capture_output=True,
-                timeout=120,
+    try:
+        if ffmpeg and len(clip_paths) > 1:
+            list_file = output_path.parent / "clips_concat.txt"
+            list_file.write_text(
+                "\n".join(f"file '{path.resolve()}'" for path in clip_paths),
+                encoding="utf-8",
             )
-            return
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
-            logger.warning("ffmpeg stitch failed, falling back to single clip: %s", exc)
+            try:
+                subprocess.run(
+                    [
+                        ffmpeg,
+                        "-y",
+                        "-f",
+                        "concat",
+                        "-safe",
+                        "0",
+                        "-i",
+                        str(list_file),
+                        "-c",
+                        "copy",
+                        str(temporary_output),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=120,
+                )
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                logger.warning("ffmpeg stitch failed, falling back to single clip: %s", exc)
+                temporary_output.unlink(missing_ok=True)
+                shutil.copy2(clip_paths[0], temporary_output)
+        else:
+            shutil.copy2(clip_paths[0], temporary_output)
+        _promote_video_artifact(temporary_output, output_path)
+    finally:
+        temporary_output.unlink(missing_ok=True)
 
-    shutil.copy2(clip_paths[0], output_path)
+
+def _mark_video_upload_pending(path: Path) -> None:
+    state = _read_upload_state(path)
+    if state.get("status") == "uploaded":
+        return
+    relative = path.relative_to(GENERATED_ROOT)
+    metadata: dict[str, object] = {
+        "event_key": f"generated/{relative.as_posix()}",
+        "artifact_path": relative.as_posix(),
+        "artifact_complete": state.get("artifact_complete") is True,
+    }
+    if (
+        state.get("artifact_complete") is True
+        and isinstance(state.get("artifact_size"), int)
+        and isinstance(state.get("artifact_sha256"), str)
+    ):
+        metadata["artifact_size"] = state["artifact_size"]
+        metadata["artifact_sha256"] = state["artifact_sha256"]
+    _write_upload_state(
+        path,
+        status="pending",
+        attempts=int(state.get("attempts", 0)),
+        content_type="video/mp4",
+        metadata=metadata,
+    )
+
+
+def _write_video_artifact_atomically(path: Path, payload: bytes) -> None:
+    """Stage direct-provider bytes before atomically promoting the final clip."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_bytes(payload)
+        _promote_video_artifact(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _promote_video_artifact(temporary: Path, path: Path) -> None:
+    """Verify staged MP4 bytes, then atomically publish their durable intent."""
+    size = temporary.stat().st_size
+    if size <= 0:
+        raise OSError(f"Empty recap video staging file: {temporary}")
+    digest = hashlib.sha256(temporary.read_bytes()).hexdigest()
+    os.replace(temporary, path)
+    _write_upload_state(
+        path,
+        status="pending",
+        attempts=int(_read_upload_state(path).get("attempts", 0)),
+        content_type="video/mp4",
+        metadata={
+            "artifact_complete": True,
+            "artifact_size": size,
+            "artifact_sha256": digest,
+        },
+    )
+
+
+def _video_artifact_is_complete(path: Path, state: dict) -> bool:
+    """Accept only a verified, promoted clip for a resume/retry path."""
+    if state.get("artifact_complete") is not True:
+        return False
+    size = state.get("artifact_size")
+    digest = state.get("artifact_sha256")
+    if not isinstance(size, int) or not isinstance(digest, str):
+        return False
+    try:
+        return (
+            path.stat().st_size == size
+            and hashlib.sha256(path.read_bytes()).hexdigest() == digest
+        )
+    except OSError:
+        return False
+
+
+def _mark_video_upload_completed(path: Path) -> None:
+    state = _read_upload_state(path)
+    _write_upload_state(
+        path,
+        status="uploaded",
+        attempts=max(int(state.get("attempts", 0)), 1),
+        content_type="video/mp4",
+    )
+
+
+def _mark_video_upload_failed(path: Path) -> None:
+    state = _read_upload_state(path)
+    _write_upload_state(
+        path,
+        status="failed",
+        attempts=int(state.get("attempts", 0)) + 1,
+        error="durable_upload_failed",
+        content_type="video/mp4",
+    )
 
 
 def download_remote_clip(url: str) -> bytes:

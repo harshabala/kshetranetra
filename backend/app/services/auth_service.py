@@ -1,5 +1,6 @@
+import jwt
+from jwt import PyJWTError
 from passlib.context import CryptContext
-from jose import JWTError, jwt
 from datetime import datetime, timedelta, timezone
 import os
 from typing import Literal, Optional
@@ -19,9 +20,24 @@ def _get_jwt_secret() -> str:
     return secret
 
 
+# Only symmetric HMAC algorithms are accepted. Decoding always passes this
+# explicit single-algorithm list, so "alg: none" and algorithm-confusion
+# tokens (e.g. RS256 headers, or another HMAC size) are rejected.
+ALLOWED_JWT_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
+
+
+def _get_jwt_algorithm() -> str:
+    algorithm = os.getenv("JWT_ALGORITHM", "HS256").strip().upper()
+    if algorithm not in ALLOWED_JWT_ALGORITHMS:
+        raise RuntimeError(
+            f"JWT_ALGORITHM must be one of {', '.join(sorted(ALLOWED_JWT_ALGORITHMS))}"
+        )
+    return algorithm
+
+
 class AuthService:
     SECRET_KEY = _get_jwt_secret()
-    ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+    ALGORITHM = _get_jwt_algorithm()
     EXPIRATION_HOURS = int(os.getenv("JWT_EXPIRATION_HOURS", "24"))
 
     @staticmethod
@@ -30,15 +46,32 @@ class AuthService:
         return pwd_context.hash(password)
 
     @staticmethod
+    def token_is_current(payload: dict, user) -> bool:
+        """False once the user's token_version has moved past the token's."""
+        try:
+            token_version = int(payload.get("tv", 0) or 0)
+        except (TypeError, ValueError):
+            return False
+        return token_version == int(getattr(user, "token_version", 0) or 0)
+
+    @staticmethod
+    def hash_identifies(hashed_password: str) -> bool:
+        """Return True when the active password context can verify this hash."""
+        return pwd_context.identify(hashed_password) is not None
+
+    @staticmethod
     def verify_password(plain_password: str, hashed_password: str) -> bool:
         """Verify a plain password against a hashed password."""
         return pwd_context.verify(plain_password, hashed_password)
 
     @staticmethod
     def create_access_token(
-        user_id: str, email: str, expires_delta: Optional[timedelta] = None
+        user_id: str,
+        email: str,
+        expires_delta: Optional[timedelta] = None,
+        token_version: int = 0,
     ) -> str:
-        """Create a JWT access token."""
+        """Create a JWT access token bound to the user's current token_version."""
         if expires_delta is None:
             expires_delta = timedelta(hours=AuthService.EXPIRATION_HOURS)
 
@@ -47,6 +80,8 @@ class AuthService:
             "sub": str(user_id),
             "email": email,
             "exp": expire,
+            "iat": datetime.now(timezone.utc),
+            "tv": int(token_version or 0),
         }
         encoded_jwt = jwt.encode(
             to_encode, AuthService.SECRET_KEY, algorithm=AuthService.ALGORITHM
@@ -58,12 +93,15 @@ class AuthService:
         """Decode a JWT access token."""
         try:
             payload = jwt.decode(
-                token, AuthService.SECRET_KEY, algorithms=[AuthService.ALGORITHM]
+                token,
+                AuthService.SECRET_KEY,
+                algorithms=[AuthService.ALGORITHM],
+                options={"require": ["exp", "sub"]},
             )
             if payload.get("purpose"):
                 return None
             return payload
-        except JWTError:
+        except PyJWTError:
             return None
 
     @staticmethod
@@ -103,14 +141,17 @@ class AuthService:
         """Decode and validate a purpose-scoped action token."""
         try:
             payload = jwt.decode(
-                token, AuthService.SECRET_KEY, algorithms=[AuthService.ALGORITHM]
+                token,
+                AuthService.SECRET_KEY,
+                algorithms=[AuthService.ALGORITHM],
+                options={"require": ["exp", "sub"]},
             )
             if payload.get("purpose") != expected_purpose:
                 return None
             if not payload.get("sub") or not payload.get("email"):
                 return None
             return payload
-        except JWTError:
+        except PyJWTError:
             return None
 
     @staticmethod

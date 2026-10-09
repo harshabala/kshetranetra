@@ -1,4 +1,9 @@
-"""User-editable LLM settings persisted on disk (overrides env defaults)."""
+"""Admin-editable LLM settings (override env defaults).
+
+Storage: a local JSON file when PERSIST_KEYS_TO_DISK=true (single-process dev),
+otherwise the shared ``provider_settings`` table so every worker sees the same
+config; API keys stored there are Fernet-encrypted (SETTINGS_ENCRYPTION_KEY).
+"""
 
 from __future__ import annotations
 
@@ -10,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from app.config import settings as env_settings
+from app.services import provider_settings_store, secret_box
 from app.services.url_safety import UnsafeURLError, validate_outbound_url
 
 logger = logging.getLogger(__name__)
@@ -86,14 +92,13 @@ def resolve_base_url(provider: str, base_url: str | None) -> str | None:
 
 _CONFIG_PATH = Path(__file__).resolve().parents[2] / "data" / "llm_runtime_config.json"
 
-# In-process overlay when disk persistence is disabled (hosted / production).
-_memory_overlay: dict | None = None
+_STORE_KIND = "llm"
+_SECRET_PATHS = (("api_key_primary",), ("api_key_secondary",))
 
 
 def clear_memory_overlay() -> None:
-    """Reset in-memory runtime config (used by tests)."""
-    global _memory_overlay
-    _memory_overlay = None
+    """Reset the shared runtime config back to env defaults (used by tests)."""
+    provider_settings_store.delete(_STORE_KIND)
 
 
 def _strip_secrets_from_raw(data: dict) -> dict:
@@ -155,11 +160,16 @@ def resolve_fallback_model(
 
 
 def _mask_key(key: str) -> str | None:
+    """Reveal only that a key is set plus its last 4 characters.
+
+    Settings status is publicly readable, so never expose a key prefix
+    (prefixes identify the provider account type and shrink the search space).
+    """
     if not key:
         return None
-    if len(key) <= 8:
+    if len(key) <= 12:
         return "••••••••"
-    return f"{key[:4]}••••{key[-4:]}"
+    return f"••••{key[-4:]}"
 
 
 def _load_disk_raw() -> dict:
@@ -175,18 +185,13 @@ def _load_disk_raw() -> dict:
 
 def _load_raw() -> dict:
     if not _persist_keys_to_disk():
-        return dict(_memory_overlay) if _memory_overlay is not None else {}
+        return provider_settings_store.load(_STORE_KIND)
     return _load_disk_raw()
 
 
 def _save_raw(data: dict) -> None:
-    global _memory_overlay
     if not _persist_keys_to_disk():
-        _memory_overlay = _strip_secrets_from_raw(data)
-        logger.info(
-            "Skipping LLM runtime config disk write (persist_keys_to_disk=false); "
-            "use environment variables in hosted deploys."
-        )
+        provider_settings_store.save(_STORE_KIND, data, _SECRET_PATHS)
         return
     _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = _CONFIG_PATH.with_suffix(".tmp")
@@ -211,7 +216,7 @@ def _effective_env_api_key(provider: str) -> str:
 
 def get_resolved_config() -> ResolvedLLMConfig:
     if not _persist_keys_to_disk():
-        raw = _memory_overlay
+        raw = provider_settings_store.load(_STORE_KIND)
         if raw:
             provider = str(raw.get("provider") or env_settings.llm_provider)
             model = normalize_model_id(provider, str(raw.get("model") or env_settings.llm_model))
@@ -219,8 +224,9 @@ def get_resolved_config() -> ResolvedLLMConfig:
             return ResolvedLLMConfig(
                 provider=provider,
                 model=model,
-                api_key_primary=_effective_env_api_key(provider),
-                api_key_secondary="",
+                api_key_primary=str(raw.get("api_key_primary") or "")
+                or _effective_env_api_key(provider),
+                api_key_secondary=str(raw.get("api_key_secondary") or ""),
                 base_url=resolve_base_url(provider, raw.get("base_url") or env_settings.llm_base_url),
                 source="runtime",
                 fallback_provider=fallback_provider,
@@ -334,7 +340,8 @@ def update_runtime_config(
                 str(fallback_model),
             )
 
-    if _persist_keys_to_disk():
+    keys_storable = _persist_keys_to_disk() or secret_box.is_available()
+    if keys_storable:
         if clear_primary:
             raw["api_key_primary"] = ""
         elif api_key_primary is not None and api_key_primary.strip():
@@ -353,12 +360,12 @@ def update_runtime_config(
         ]
     ):
         raise RuntimeConfigPersistDisabledError(
-            "API keys cannot be persisted to disk in this environment. "
-            "Set LLM keys via environment variables (e.g. OPENROUTER_API_KEY) "
-            "or enable PERSIST_KEYS_TO_DISK=true."
+            "API keys cannot be stored in this environment: set "
+            "SETTINGS_ENCRYPTION_KEY to store them encrypted in the database, "
+            "or set LLM keys via environment variables (e.g. OPENROUTER_API_KEY)."
         )
 
-    _save_raw(_strip_secrets_from_raw(raw) if not _persist_keys_to_disk() else raw)
+    _save_raw(raw if keys_storable else _strip_secrets_from_raw(raw))
     return get_resolved_config()
 
 

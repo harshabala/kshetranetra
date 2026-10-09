@@ -11,41 +11,13 @@ from app.models.drawing import MapDrawing
 from app.models.scenario import Scenario
 from app.models.simulation import SimulationRun
 from app.models.user import User
+from app.ws.auth import authenticate_websocket
 from app.schemas.annotation import AnnotationResponse
 from app.schemas.drawing import DrawingResponse
-from app.services.auth_service import AuthService
 
 
 async def _authenticate_websocket(websocket: WebSocket, db: Session) -> User | None:
-    token = websocket.query_params.get("token")
-    if not token:
-        await websocket.send_json(
-            {"type": "error", "message": "Authentication required"}
-        )
-        await websocket.close(code=4001)
-        return None
-
-    payload = AuthService.decode_access_token(token)
-    if not payload:
-        await websocket.send_json({"type": "error", "message": "Invalid token"})
-        await websocket.close(code=4001)
-        return None
-
-    user_id = payload.get("sub")
-    if not user_id:
-        await websocket.send_json({"type": "error", "message": "Invalid token payload"})
-        await websocket.close(code=4001)
-        return None
-
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user or not user.is_active:
-        await websocket.send_json(
-            {"type": "error", "message": "User not found or inactive"}
-        )
-        await websocket.close(code=4001)
-        return None
-
-    return user
+    return await authenticate_websocket(websocket, db)
 
 
 def _check_run_ownership_for_websocket(
@@ -54,13 +26,10 @@ def _check_run_ownership_for_websocket(
     scenario = db.get(Scenario, run.scenario_id)
     if not scenario:
         return False
-    if (
-        scenario.user_id
-        and str(scenario.user_id) != str(user.id)
-        and user.role != "admin"
-    ):
-        return False
-    return True
+    if user.role == "admin":
+        return True
+    # Ownerless scenarios are admin-only, matching check_scenario_ownership.
+    return scenario.user_id is not None and str(scenario.user_id) == str(user.id)
 
 
 class AnnotationConnectionManager:

@@ -7,7 +7,6 @@ import hashlib
 import json
 import logging
 import re
-import shutil
 import struct
 import time
 import zlib
@@ -15,7 +14,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 
@@ -25,7 +24,12 @@ from app.prompts import load_prompt
 from app.services.media_runtime_config import get_resolved_image_config
 from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 from app.schemas.wargame import ImageRequest, Scene
-from app.services.object_storage import maybe_upload_generated_file
+from app.services.object_storage import (
+    _read_upload_state,
+    _write_upload_state,
+    is_object_storage_enabled,
+    maybe_upload_generated_file,
+)
 from app.services.wargame_telemetry import record_images_generated
 
 logger = logging.getLogger(__name__)
@@ -530,14 +534,36 @@ def generate_scene_images(
     adapter = create_image_adapter()
     generated_count = _count_billed_images(session_id)
     newly_generated = 0
+    failed_slots: list[str] = []
 
     for request in scene.visuals.image_requests:
         slot = request.slot
         dest = image_output_path(session_id, scene.turn, slot)
 
-        if dest.exists():
+        existing_state = _read_upload_state(dest)
+        if dest.exists() and _image_artifact_is_complete(dest, existing_state):
+            _mark_image_upload_pending(dest)
+            try:
+                maybe_upload_generated_file(dest, content_type="image/png")
+            except Exception:
+                logger.exception(
+                    "Image durable upload retry failed session=%s turn=%s slot=%s",
+                    session_id,
+                    scene.turn,
+                    slot,
+                )
+                _mark_image_upload_failed(dest)
+                _set_image_status(session_id, scene.turn, slot, "failed")
+                failed_slots.append(slot)
+                continue
+            _mark_image_upload_completed(dest)
             _set_image_status(session_id, scene.turn, slot, "ready")
             continue
+        if dest.exists():
+            # A final-looking file without a completed promotion record may
+            # have been interrupted mid-write. Never retry or serve it.
+            logger.warning("Discarding incomplete image artifact before retry: %s", dest)
+            dest.unlink(missing_ok=True)
 
         if generated_count >= get_resolved_image_config().max_per_session:
             _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
@@ -551,50 +577,52 @@ def generate_scene_images(
 
         prompt = expand_image_prompt(request, scene)
         cached = _lookup_cached_image(prompt)
+        # Check the per-user daily cap *before* recording any durable-write
+        # intent. A pending upload marker left behind by a skipped slot would
+        # otherwise mask ``budget_exceeded`` forever and clients would keep
+        # polling an image that will never exist.
+        quota_allowed = True
+        if cached is None:
+            try:
+                quota_allowed = _consume_image_gen_quota(user_id)
+            except Exception:
+                logger.exception(
+                    "Image quota check failed session=%s turn=%s slot=%s",
+                    session_id,
+                    scene.turn,
+                    slot,
+                )
+                _set_image_status(session_id, scene.turn, slot, "failed")
+                failed_slots.append(slot)
+                continue
+        if not quota_allowed:
+            _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
+            logger.info(
+                "Daily image cap exceeded for user=%s session=%s turn=%s slot=%s",
+                user_id,
+                session_id,
+                scene.turn,
+                slot,
+            )
+            continue
         try:
             art_unavailable = False
+            # Record the durable-write intent before *any* local artifact is
+            # created. This covers cache copies as well as provider output, so
+            # a process crash can never make an untracked local image public.
+            _mark_image_upload_pending(dest)
             if cached is not None:
-                shutil.copy2(cached, dest)
-                maybe_upload_generated_file(dest, content_type="image/png")
+                _write_image_artifact_atomically(dest, cached.read_bytes())
                 source: Literal["generated", "cache", "mock", "placeholder"] = "cache"
             else:
-                if not _consume_image_gen_quota(user_id):
-                    _set_image_status(session_id, scene.turn, slot, "budget_exceeded")
-                    logger.info(
-                        "Daily image cap exceeded for user=%s session=%s turn=%s slot=%s",
-                        user_id,
-                        session_id,
-                        scene.turn,
-                        slot,
-                    )
-                    continue
                 outcome = _generate_with_policy_fallback(
                     adapter,
                     prompt,
                     image_type=request.type,
                 )
-                dest.write_bytes(outcome.png_bytes)
-                maybe_upload_generated_file(dest, content_type="image/png")
+                _write_image_artifact_atomically(dest, outcome.png_bytes)
                 source = outcome.source
                 art_unavailable = outcome.art_unavailable
-                if not art_unavailable:
-                    _register_cache(prompt, dest)
-                    generated_count += 1
-                    _increment_billed_images(session_id)
-                    if source == "generated":
-                        newly_generated += 1
-
-            slot_status: ImageStatus = "art_unavailable" if art_unavailable else "ready"
-            _set_image_status(session_id, scene.turn, slot, slot_status)
-            logger.info(
-                "Generated wargame image session=%s turn=%s slot=%s source=%s status=%s path=%s",
-                session_id,
-                scene.turn,
-                slot,
-                source,
-                slot_status,
-                dest,
-            )
         except Exception:
             logger.exception(
                 "Image generation failed session=%s turn=%s slot=%s",
@@ -602,11 +630,59 @@ def generate_scene_images(
                 scene.turn,
                 slot,
             )
-            _write_placeholder(dest, image_type=request.type)
             _set_image_status(session_id, scene.turn, slot, "failed")
+            try:
+                _write_placeholder(dest, image_type=request.type)
+            except Exception:
+                logger.exception(
+                    "Image placeholder upload failed session=%s turn=%s slot=%s",
+                    session_id,
+                    scene.turn,
+                    slot,
+                )
+            failed_slots.append(slot)
+            continue
+
+        try:
+            maybe_upload_generated_file(dest, content_type="image/png")
+        except Exception:
+            logger.exception(
+                "Image durable upload failed session=%s turn=%s slot=%s",
+                session_id,
+                scene.turn,
+                slot,
+            )
+            _mark_image_upload_failed(dest)
+            _set_image_status(session_id, scene.turn, slot, "failed")
+            failed_slots.append(slot)
+            continue
+        _mark_image_upload_completed(dest)
+
+        if cached is None and not art_unavailable:
+            _register_cache(prompt, dest)
+            generated_count += 1
+            _increment_billed_images(session_id)
+            if source == "generated":
+                newly_generated += 1
+
+        slot_status: ImageStatus = "art_unavailable" if art_unavailable else "ready"
+        _set_image_status(session_id, scene.turn, slot, slot_status)
+        logger.info(
+            "Generated wargame image session=%s turn=%s slot=%s source=%s status=%s path=%s",
+            session_id,
+            scene.turn,
+            slot,
+            source,
+            slot_status,
+            dest,
+        )
 
     if newly_generated:
         record_images_generated(session_id, count=newly_generated)
+    if failed_slots:
+        raise RuntimeError(
+            "Image generation failed for slots: " + ", ".join(sorted(failed_slots))
+        )
 
 
 def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:
@@ -615,11 +691,120 @@ def get_turn_image_status(session_id: UUID, turn: int) -> dict[str, str]:
     status = dict(data.get(str(turn), {}))
     session_dir = GENERATED_ROOT / str(session_id)
     if session_dir.is_dir():
+        for state_path in session_dir.glob(f"{turn}_*.png.upload.json"):
+            path = Path(str(state_path).removesuffix(".upload.json"))
+            slot = path.stem.removeprefix(f"{turn}_")
+            durable_status = _read_upload_state(path).get("status")
+            if durable_status in {"pending", "failed"}:
+                status[slot] = durable_status
         for path in session_dir.glob(f"{turn}_*.png"):
             slot = path.stem.removeprefix(f"{turn}_")
+            durable_status = _read_upload_state(path).get("status")
+            if durable_status in {"pending", "failed"}:
+                status[slot] = durable_status
+                continue
+            if durable_status != "uploaded" and is_object_storage_enabled():
+                status[slot] = "pending"
+                continue
             if path.is_file() and status.get(slot) not in _TERMINAL_IMAGE_STATUSES:
                 status[slot] = "ready"
     return status
+
+
+def _mark_image_upload_pending(dest: Path) -> None:
+    state = _read_upload_state(dest)
+    if state.get("status") == "uploaded":
+        return
+    relative = dest.relative_to(GENERATED_ROOT)
+    _write_upload_state(
+        dest,
+        status="pending",
+        attempts=int(state.get("attempts", 0)),
+        content_type="image/png",
+        metadata={
+            "event_key": f"generated/{relative.as_posix()}",
+            "artifact_path": relative.as_posix(),
+            "artifact_complete": state.get("artifact_complete") is True,
+            **(
+                {
+                    "artifact_size": state["artifact_size"],
+                    "artifact_sha256": state["artifact_sha256"],
+                }
+                if state.get("artifact_complete") is True
+                and isinstance(state.get("artifact_size"), int)
+                and isinstance(state.get("artifact_sha256"), str)
+                else {}
+            ),
+        },
+    )
+
+
+def _write_image_artifact_atomically(dest: Path, payload: bytes) -> None:
+    """Atomically promote verified bytes so recovery never uploads a partial file."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(payload).hexdigest()
+    temporary = dest.with_name(f".{dest.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_bytes(payload)
+        if temporary.stat().st_size != len(payload):
+            raise OSError(f"Incomplete image staging write: {temporary}")
+        if hashlib.sha256(temporary.read_bytes()).hexdigest() != digest:
+            raise OSError(f"Image staging digest mismatch: {temporary}")
+        temporary.replace(dest)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+    _write_upload_state(
+        dest,
+        status="pending",
+        attempts=int(_read_upload_state(dest).get("attempts", 0)),
+        content_type="image/png",
+        metadata={
+            "artifact_complete": True,
+            "artifact_size": len(payload),
+            "artifact_sha256": digest,
+        },
+    )
+
+
+def _image_artifact_is_complete(dest: Path, state: dict) -> bool:
+    """Return whether a local image is safe to retry after a crash."""
+    if state.get("status") == "uploaded":
+        return True
+    if state.get("artifact_complete") is not True:
+        return False
+    size = state.get("artifact_size")
+    digest = state.get("artifact_sha256")
+    if not isinstance(size, int) or not isinstance(digest, str):
+        return False
+    try:
+        return (
+            dest.stat().st_size == size
+            and hashlib.sha256(dest.read_bytes()).hexdigest() == digest
+        )
+    except OSError:
+        return False
+
+
+def _mark_image_upload_completed(dest: Path) -> None:
+    state = _read_upload_state(dest)
+    _write_upload_state(
+        dest,
+        status="uploaded",
+        attempts=max(int(state.get("attempts", 0)), 1),
+        content_type="image/png",
+    )
+
+
+def _mark_image_upload_failed(dest: Path) -> None:
+    state = _read_upload_state(dest)
+    _write_upload_state(
+        dest,
+        status="failed",
+        attempts=int(state.get("attempts", 0)) + 1,
+        error="durable_upload_failed",
+        content_type="image/png",
+    )
 
 
 def get_session_image_status(session_id: UUID) -> dict[str, dict[str, str]]:
@@ -729,8 +914,8 @@ def _placeholder_png_for_type(
 
 
 def _write_placeholder(path: Path, *, image_type: str = "map_brief") -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(_placeholder_png_for_type(image_type))
+    _mark_image_upload_pending(path)
+    _write_image_artifact_atomically(path, _placeholder_png_for_type(image_type))
     maybe_upload_generated_file(path, content_type="image/png")
 
 

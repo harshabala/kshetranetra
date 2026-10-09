@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies.auth import get_current_user
+from app.dependencies.ownership import get_owned_run
 from app.models.drawing import MapDrawing
-from app.models.simulation import SimulationRun
+from app.models.user import User
 from app.schemas.drawing import DrawingCreate, DrawingResponse
 
 router = APIRouter(tags=["drawings"])
@@ -19,8 +21,10 @@ def list_drawings(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=500),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """List all drawings for a simulation run."""
+    get_owned_run(run_id, current_user, db)
     drawings = (
         db.query(MapDrawing)
         .filter(MapDrawing.run_id == run_id)
@@ -37,11 +41,14 @@ def list_drawings(
     response_model=DrawingResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def create_drawing(run_id: UUID, body: DrawingCreate, db: Session = Depends(get_db)):
+def create_drawing(
+    run_id: UUID,
+    body: DrawingCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Create a new map drawing tied to a simulation run."""
-    run = db.get(SimulationRun, run_id)
-    if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+    get_owned_run(run_id, current_user, db)
 
     if body.drawing_type not in VALID_DRAWING_TYPES:
         raise HTTPException(
@@ -66,11 +73,16 @@ def create_drawing(run_id: UUID, body: DrawingCreate, db: Session = Depends(get_
 
 
 @router.delete("/drawings/{drawing_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_drawing(drawing_id: UUID, db: Session = Depends(get_db)):
+def delete_drawing(
+    drawing_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Delete a map drawing."""
     drawing = db.get(MapDrawing, drawing_id)
     if not drawing:
         raise HTTPException(status_code=404, detail="Drawing not found")
+    get_owned_run(drawing.run_id, current_user, db)
 
     db.delete(drawing)
     db.commit()

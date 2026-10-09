@@ -9,6 +9,8 @@ from enum import Enum
 from uuid import UUID
 
 from fastapi import HTTPException
+from sqlalchemy import func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -72,6 +74,59 @@ def _counter_attr(kind: UsageKind) -> str:
     }[kind]
 
 
+def _global_cap_for_kind(kind: UsageKind) -> int:
+    if kind == UsageKind.LLM_TURN:
+        return settings.global_daily_llm_calls_cap
+    if kind == UsageKind.IMAGE_GEN:
+        return settings.global_daily_image_gens_cap
+    return settings.global_daily_video_gens_cap
+
+
+def _is_smoke_user(db: Session, user_id: UUID) -> bool:
+    from app.models.user import User
+
+    return db.execute(select(User.role).where(User.id == user_id)).scalar_one_or_none() == "smoke"
+
+
+def _check_global_cap(
+    db: Session, kind: UsageKind, amount: int, day: date, user_id: UUID | None = None
+) -> None:
+    """Service-wide circuit breaker; 0 disables it for that kind."""
+    cap = _global_cap_for_kind(kind)
+    if cap <= 0:
+        return
+    if user_id is not None and _is_smoke_user(db, user_id):
+        return
+    from app.models.user import User
+
+    counter = getattr(UserDailyUsage, _counter_attr(kind))
+    # The deploy smoke account only runs zero-cost mock work; keep it out of
+    # the service-wide budget so deploys neither consume nor get blocked by it.
+    # (It remains bounded by its own per-user daily caps.)
+    smoke_users = select(User.id).where(User.role == "smoke")
+    total = int(
+        db.execute(
+            select(func.coalesce(func.sum(counter), 0)).where(
+                UserDailyUsage.usage_date == day,
+                UserDailyUsage.user_id.not_in(smoke_users),
+            )
+        ).scalar_one()
+    )
+    if total + amount > cap:
+        logger.warning(
+            "Global daily %s cap reached (%d/%d); refusing new work", kind.value, total, cap
+        )
+        raise UsageLimitExceeded(
+            kind=kind,
+            limit=cap,
+            current=total,
+            message=(
+                "The service has reached its daily AI capacity. Try again after "
+                "midnight UTC."
+            ),
+        )
+
+
 def get_or_create_usage(db: Session, user_id: UUID, *, usage_date: date | None = None) -> UserDailyUsage:
     """Return today's usage row, creating it if missing."""
     day = usage_date or utc_today()
@@ -84,9 +139,23 @@ def get_or_create_usage(db: Session, user_id: UUID, *, usage_date: date | None =
         return row
 
     row = UserDailyUsage(user_id=user_id, usage_date=day)
-    db.add(row)
-    db.flush()
-    return row
+    try:
+        # The unique key makes creation safe across API processes. A savepoint
+        # lets a losing concurrent insert recover without rolling back the
+        # caller's surrounding transaction.
+        with db.begin_nested():
+            db.add(row)
+            db.flush()
+    except IntegrityError:
+        row = None
+
+    if row is not None and row in db:
+        return row
+    return (
+        db.query(UserDailyUsage)
+        .filter(UserDailyUsage.user_id == user_id, UserDailyUsage.usage_date == day)
+        .one()
+    )
 
 
 def current_count(db: Session, user_id: UUID, kind: UsageKind) -> int:
@@ -108,6 +177,7 @@ def check_can_consume(
     """Raise UsageLimitExceeded if consuming `amount` would exceed the daily cap."""
     if amount <= 0:
         return
+    _check_global_cap(db, kind, amount, utc_today(), user_id)
     limit = _limit_for_kind(kind)
     current = current_count(db, user_id, kind)
     if current + amount > limit:
@@ -134,11 +204,50 @@ def consume(
     if amount <= 0:
         return get_or_create_usage(db, user_id)
 
-    check_can_consume(db, user_id, kind, amount=amount)
-    row = get_or_create_usage(db, user_id)
+    day = utc_today()
+    _check_global_cap(db, kind, amount, day, user_id)
+    # Ensure the unique (user, day) row exists before the conditional update.
+    # The increment itself is a single SQL statement, so concurrent callers
+    # cannot both pass a Python-side read/check and exceed the cap.
+    get_or_create_usage(db, user_id, usage_date=day)
     attr = _counter_attr(kind)
-    setattr(row, attr, int(getattr(row, attr) or 0) + amount)
-    db.flush()
+    counter = getattr(UserDailyUsage, attr)
+    result = db.execute(
+        update(UserDailyUsage)
+        .where(
+            UserDailyUsage.user_id == user_id,
+            UserDailyUsage.usage_date == day,
+            counter + amount <= _limit_for_kind(kind),
+        )
+        .values({attr: counter + amount})
+    )
+    if result.rowcount != 1:
+        row = db.execute(
+            select(UserDailyUsage)
+            .where(
+                UserDailyUsage.user_id == user_id,
+                UserDailyUsage.usage_date == day,
+            )
+        ).scalar_one()
+        current = int(getattr(row, attr) or 0)
+        kind_label = kind.value.replace("_", " ")
+        raise UsageLimitExceeded(
+            kind=kind,
+            limit=_limit_for_kind(kind),
+            current=current,
+            message=(
+                f"Daily {kind_label} limit reached ({_limit_for_kind(kind)} per day). "
+                "Try again tomorrow."
+            ),
+        )
+
+    row = db.execute(
+        select(UserDailyUsage)
+        .where(
+            UserDailyUsage.user_id == user_id,
+            UserDailyUsage.usage_date == day,
+        )
+    ).scalar_one()
     _maybe_log_estimated_spend(row)
     return row
 

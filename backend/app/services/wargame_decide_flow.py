@@ -8,6 +8,9 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+import logging
+
+from app.config import settings
 from app.metrics import record_wargame_turn
 from app.models.game_session import GameSession, GameTurn
 from app.models.user import User
@@ -18,7 +21,10 @@ from app.services.usage_limits import (
     check_can_consume,
     consume,
 )
+from app.services.llm_health import public_llm_error
 from app.services.wargame_master import WargameMaster
+
+logger = logging.getLogger(__name__)
 
 
 class DecideFlowError(Exception):
@@ -78,6 +84,7 @@ def execute_decide(
     body: WargameDecideRequest,
     current_user: User,
     on_progress: Callable[[str], None] | None = None,
+    commit: bool = True,
 ) -> Scene:
     """Resolve a wargame turn. Raises DecideFlowError on client/server failures."""
     if not body.choice_id and not body.freetext:
@@ -90,6 +97,13 @@ def execute_decide(
     cached = _existing_next_scene(db, session, body.acting_turn)
     if cached is not None:
         return cached
+
+    if (session.current_turn or 0) >= settings.max_turns_per_war:
+        raise DecideFlowError(
+            400,
+            f"This war has reached the {settings.max_turns_per_war}-turn limit. "
+            "Branch from an earlier turn to keep playing.",
+        )
 
     try:
         check_can_consume(db, current_user.id, UsageKind.LLM_TURN)
@@ -105,6 +119,7 @@ def execute_decide(
             freetext=body.freetext,
             nuclear_release_confirmed=body.nuclear_release_confirmed,
             on_progress=on_progress,
+            commit=commit,
         )
     except ValueError as exc:
         raise DecideFlowError(400, str(exc)) from exc
@@ -112,12 +127,19 @@ def execute_decide(
         db.rollback()
         return _scene_after_integrity_conflict(db, session.id)
     except Exception as exc:
+        db.rollback()
+        logger.exception("Wargame turn resolution failed session=%s", session.id)
         is_429 = getattr(exc, "status_code", None) == 429 or (exc.__cause__ and getattr(exc.__cause__, "status_code", None) == 429)
         if is_429:
-            raise DecideFlowError(503, str(exc)) from exc
-        raise DecideFlowError(502, str(exc)) from exc
+            raise DecideFlowError(503, public_llm_error(exc)) from exc
+        raise DecideFlowError(502, public_llm_error(exc)) from exc
 
-    consume(db, current_user.id, UsageKind.LLM_TURN)
-    db.commit()
-    record_wargame_turn("decide")
+    try:
+        consume(db, current_user.id, UsageKind.LLM_TURN)
+    except UsageLimitExceeded as exc:
+        db.rollback()
+        raise DecideFlowError(429, exc.message) from exc
+    if commit:
+        db.commit()
+        record_wargame_turn("decide")
     return scene

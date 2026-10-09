@@ -191,7 +191,7 @@ def test_put_llm_settings_accepts_fallback_provider(
     mock_ping,
     mock_gen,
     client,
-    auth_headers,
+    admin_headers,
     tmp_path,
     monkeypatch,
 ):
@@ -203,7 +203,7 @@ def test_put_llm_settings_accepts_fallback_provider(
 
     resp = client.put(
         "/api/settings/llm",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "gemini",
             "model": "gemini-2.5-flash",

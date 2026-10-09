@@ -382,6 +382,7 @@ class WargameRecapStatusResponse(BaseModel):
     started_at: Optional[str] = None
     completed_at: Optional[str] = None
     duration_target_seconds: Optional[int] = None
+    retry: Optional[dict] = None
 
 
 class WargameRecapRequestResponse(BaseModel):

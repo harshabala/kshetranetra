@@ -91,6 +91,26 @@ def _resolve_host_ips(host: str) -> list[ipaddress.IPv4Address | ipaddress.IPv6A
     return ips
 
 
+def outbound_allowlist() -> frozenset[str]:
+    """Hosts the operator explicitly trusts despite resolving privately.
+
+    OUTBOUND_URL_ALLOWLIST is a comma-separated list of hostnames or
+    host:port pairs (e.g. ``localhost:11434,ollama.internal``) for
+    legitimately local providers such as a self-hosted Ollama. Entries skip
+    the private/loopback/metadata checks and may use plain http.
+    """
+    raw = os.getenv("OUTBOUND_URL_ALLOWLIST", "")
+    return frozenset(item.strip().lower() for item in raw.split(",") if item.strip())
+
+
+def _is_allowlisted(host: str, port: int | None) -> bool:
+    allow = outbound_allowlist()
+    if not allow:
+        return False
+    host = _normalize_host(host)
+    return host in allow or (port is not None and f"{host}:{port}" in allow)
+
+
 def _allow_http_localhost(override: bool | None) -> bool:
     if override is not None:
         return override
@@ -117,6 +137,13 @@ def validate_outbound_url(
         raise UnsafeURLError("URL must include hostname")
 
     allow_local_http = _allow_http_localhost(allow_http_localhost)
+
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise UnsafeURLError("invalid port") from exc
+    if scheme in {"http", "https"} and _is_allowlisted(host, port):
+        return cleaned.rstrip("/")
 
     if scheme not in {"https", "http"}:
         raise UnsafeURLError(f"unsupported URL scheme: {scheme}")
@@ -147,3 +174,15 @@ def validate_outbound_url(
             raise UnsafeURLError(f"{reason} ({ip})")
 
     return cleaned.rstrip("/")
+
+def assert_safe_outbound_url(url: str | None) -> None:
+    """Re-validate a configured endpoint immediately before connecting to it.
+
+    Saved URLs are validated when stored, but a hostname can later be
+    re-pointed (DNS rebinding) at a private, loopback, link-local or metadata
+    address. Resolving again right before each outbound call closes that gap
+    for everything except the few milliseconds between this check and the
+    HTTP client's own lookup.
+    """
+    if url and str(url).strip():
+        validate_outbound_url(str(url).strip())

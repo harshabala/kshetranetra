@@ -7,7 +7,6 @@ from app.prompts import load_prompt
 from app.services.wargame_context import format_escalation_reference
 from app.services.prompt_safety import (
     MAX_SCENARIO_TEXT_LENGTH,
-    sanitize_user_input,
     wrap_user_content,
 )
 
@@ -30,11 +29,9 @@ def build_system_prompt(
     scenario_block = ""
     if scenario_context and scenario_context.strip():
         wrapped_context = wrap_user_content(
-            sanitize_user_input(
-                scenario_context,
-                max_length=MAX_SCENARIO_TEXT_LENGTH,
-            ),
+            scenario_context,
             label="SCENARIO_CONTEXT",
+            max_length=MAX_SCENARIO_TEXT_LENGTH,
         )
         scenario_block = f"---\n\n{wrapped_context}\n\n"
         

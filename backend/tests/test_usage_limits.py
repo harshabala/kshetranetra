@@ -1,7 +1,11 @@
 import uuid
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 from app.models.user_daily_usage import UserDailyUsage
 from app.services.usage_limits import (
@@ -36,6 +40,68 @@ def test_consume_increments_counters(db, auth_user):
     assert row.llm_turns == 1
     assert row.image_gens == 2
     assert row.video_gens == 1
+
+
+@pytest.mark.parametrize(
+    ("kind", "setting_name", "counter_name"),
+    [
+        (UsageKind.LLM_TURN, "daily_llm_turns_per_user", "llm_turns"),
+        (UsageKind.VIDEO_GEN, "video_max_per_user_per_day", "video_gens"),
+    ],
+)
+def test_concurrent_consumers_cannot_oversubscribe_daily_cap(
+    db, auth_user, monkeypatch, tmp_path, kind, setting_name, counter_name
+):
+    """Concurrent transactions may consume the final unit only once."""
+    from app.models.user import User
+
+    monkeypatch.setattr(f"app.config.settings.{setting_name}", 1)
+    sqlite_engine = create_engine(
+        f"sqlite:///{tmp_path / 'usage-concurrency.db'}",
+        connect_args={"check_same_thread": False, "timeout": 5},
+    )
+    User.__table__.create(sqlite_engine)
+    UserDailyUsage.__table__.create(sqlite_engine)
+    Session = sessionmaker(bind=sqlite_engine)
+    user_id = auth_user["user_id"]
+    seed = Session()
+    seed.add(
+        User(
+            id=user_id,
+            email=f"concurrency-{user_id.hex}@test.local",
+            hashed_password="test",
+            display_name="Concurrency Test",
+        )
+    )
+    seed.add(UserDailyUsage(user_id=user_id, usage_date=utc_today()))
+    seed.commit()
+    seed.close()
+
+    barrier = Barrier(2)
+
+    def attempt() -> str:
+        session = Session()
+        try:
+            barrier.wait()
+            consume(session, user_id, kind)
+            session.commit()
+            return "consumed"
+        except UsageLimitExceeded:
+            session.rollback()
+            return "limited"
+        finally:
+            session.close()
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            outcomes = list(executor.map(lambda _: attempt(), range(2)))
+
+        assert sorted(outcomes) == ["consumed", "limited"]
+        verify = Session()
+        assert getattr(verify.query(UserDailyUsage).one(), counter_name) == 1
+        verify.close()
+    finally:
+        sqlite_engine.dispose()
 
 
 def test_check_raises_when_limit_exceeded(db, auth_user, monkeypatch):

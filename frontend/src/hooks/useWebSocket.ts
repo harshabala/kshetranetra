@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WSMessage } from "@/lib/types";
-import { AuthManager } from "@/lib/auth";
+import { AuthManager, getWebSocketTicketUrl } from "@/lib/auth";
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
 const MAX_RECONNECT_ATTEMPTS = 8;
 const BASE_RECONNECT_MS = 1000;
 
@@ -16,12 +15,11 @@ export function useWebSocket(scenarioId: string | null) {
   const [isConnected, setIsConnected] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
 
-  const connect = useCallback(() => {
+  const connect = useCallback(async () => {
     if (!scenarioId) return;
 
-    const token = AuthManager.getToken();
-    if (!token) {
-      console.error("No auth token for WebSocket connection");
+    if (!AuthManager.isAuthenticated()) {
+      console.error("Not signed in; cannot open simulation WebSocket");
       return;
     }
 
@@ -29,9 +27,17 @@ export function useWebSocket(scenarioId: string | null) {
       return;
     }
 
-    const socket = new WebSocket(
-      `${WS_URL}/ws/simulation/${scenarioId}?token=${encodeURIComponent(token)}`
-    );
+    let url: string;
+    try {
+      url = await getWebSocketTicketUrl(`/ws/simulation/${scenarioId}`);
+    } catch (error) {
+      console.error("Could not obtain WebSocket ticket", error);
+      return;
+    }
+    if (ws.current?.readyState === WebSocket.OPEN || ws.current?.readyState === WebSocket.CONNECTING) {
+      return;
+    }
+    const socket = new WebSocket(url);
     ws.current = socket;
 
     socket.onopen = () => {

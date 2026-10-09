@@ -1,4 +1,8 @@
-"""User-editable image and video settings persisted on disk (overrides env defaults)."""
+"""Admin-editable image and video settings (override env defaults).
+
+Stored in a local JSON file when PERSIST_KEYS_TO_DISK=true, otherwise in the
+shared ``provider_settings`` table (kind "media") with Fernet-encrypted keys.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.config import settings as env_settings
+from app.services import provider_settings_store, secret_box
 from app.services.url_safety import UnsafeURLError, validate_outbound_url
 
 logger = logging.getLogger(__name__)
@@ -23,8 +28,8 @@ def _persist_keys_to_disk() -> bool:
 
 _CONFIG_PATH = Path(__file__).resolve().parents[2] / "data" / "media_runtime_config.json"
 
-# In-process overlay when disk persistence is disabled (hosted / production).
-_memory_overlay: dict | None = None
+_STORE_KIND = "media"
+_SECRET_PATHS = (("image", "api_key"), ("video", "api_key"))
 
 _RECOGNISED_IMAGE_PROVIDERS = frozenset({"mock", "openai", "imagen", "flux", "replicate"})
 _RECOGNISED_VIDEO_PROVIDERS = frozenset({"mock", "veo", "sora", "fal"})
@@ -76,17 +81,25 @@ def _validate_media_base_url(base_url: str | None) -> str | None:
 
 
 def _mask_key(key: str) -> str | None:
+    """Reveal only that a key is set plus its last 4 characters.
+
+    Settings status is publicly readable, so never expose a key prefix
+    (prefixes identify the provider account type and shrink the search space).
+    """
     if not key:
         return None
-    if len(key) <= 8:
+    if len(key) <= 12:
         return "••••••••"
-    return f"{key[:4]}••••{key[-4:]}"
+    return f"••••{key[-4:]}"
 
 
 def clear_memory_overlay() -> None:
-    """Reset in-memory runtime config (used by tests)."""
-    global _memory_overlay
-    _memory_overlay = None
+    """Reset the shared media config back to env defaults (used by tests)."""
+    provider_settings_store.delete(_STORE_KIND)
+
+
+def _keys_storable() -> bool:
+    return _persist_keys_to_disk() or secret_box.is_available()
 
 
 def _strip_secrets_from_raw(data: dict) -> dict:
@@ -117,18 +130,13 @@ def _load_disk_raw() -> dict:
 
 def _load_raw() -> dict:
     if not _persist_keys_to_disk():
-        return dict(_memory_overlay) if _memory_overlay is not None else {}
+        return provider_settings_store.load(_STORE_KIND)
     return _load_disk_raw()
 
 
 def _save_raw(data: dict) -> None:
-    global _memory_overlay
     if not _persist_keys_to_disk():
-        _memory_overlay = _strip_secrets_from_raw(data)
-        logger.info(
-            "Skipping media runtime config disk write (persist_keys_to_disk=false); "
-            "use environment variables in hosted deploys."
-        )
+        provider_settings_store.save(_STORE_KIND, data, _SECRET_PATHS)
         return
     _CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = _CONFIG_PATH.with_suffix(".tmp")
@@ -161,13 +169,14 @@ def _effective_video_env_api_key(provider: str) -> str:
 
 def get_resolved_image_config() -> ResolvedImageConfig:
     if not _persist_keys_to_disk():
-        raw = _memory_overlay or {}
+        raw = provider_settings_store.load(_STORE_KIND)
         image_raw = raw.get("image") if isinstance(raw.get("image"), dict) else {}
         if image_raw:
             provider = str(image_raw.get("provider") or env_settings.image_provider).lower()
             return ResolvedImageConfig(
                 provider=provider,
-                api_key=_effective_image_env_api_key(provider),
+                api_key=str(image_raw.get("api_key") or "")
+                or _effective_image_env_api_key(provider),
                 max_per_session=env_settings.image_max_per_session,
                 base_url=image_raw.get("base_url"),
                 source="runtime",
@@ -205,13 +214,14 @@ def get_resolved_image_config() -> ResolvedImageConfig:
 
 def get_resolved_video_config() -> ResolvedVideoConfig:
     if not _persist_keys_to_disk():
-        raw = _memory_overlay or {}
+        raw = provider_settings_store.load(_STORE_KIND)
         video_raw = raw.get("video") if isinstance(raw.get("video"), dict) else {}
         if video_raw:
             provider = str(video_raw.get("provider") or env_settings.video_provider).lower()
             return ResolvedVideoConfig(
                 provider=provider,
-                api_key=_effective_video_env_api_key(provider),
+                api_key=str(video_raw.get("api_key") or "")
+                or _effective_video_env_api_key(provider),
                 max_clips=env_settings.video_max_clips,
                 max_per_user_per_day=env_settings.video_max_per_user_per_day,
                 base_url=video_raw.get("base_url"),
@@ -267,7 +277,7 @@ def update_image_runtime_config(
             image_raw["api_key"] = _effective_image_env_api_key(provider_env)
 
     image_raw["provider"] = provider.lower()
-    if _persist_keys_to_disk():
+    if _keys_storable():
         if clear_key:
             image_raw["api_key"] = ""
         elif api_key is not None and api_key.strip():
@@ -281,13 +291,14 @@ def update_image_runtime_config(
             image_raw.pop("base_url", None)
 
     raw["image"] = image_raw
-    if not _persist_keys_to_disk() and ((api_key is not None and api_key.strip()) or clear_key):
+    if not _keys_storable() and ((api_key is not None and api_key.strip()) or clear_key):
         raise RuntimeConfigPersistDisabledError(
-            "Image API keys cannot be persisted to disk in this environment. "
-            "Set keys via environment variables or enable PERSIST_KEYS_TO_DISK=true."
+            "Image API keys cannot be stored in this environment: set "
+            "SETTINGS_ENCRYPTION_KEY to store them encrypted in the database, "
+            "or set keys via environment variables."
         )
 
-    _save_raw(_strip_secrets_from_raw(raw) if not _persist_keys_to_disk() else raw)
+    _save_raw(raw if _keys_storable() else _strip_secrets_from_raw(raw))
     return get_resolved_image_config()
 
 
@@ -307,7 +318,7 @@ def update_video_runtime_config(
             video_raw["api_key"] = _effective_video_env_api_key(provider_env)
 
     video_raw["provider"] = provider.lower()
-    if _persist_keys_to_disk():
+    if _keys_storable():
         if clear_key:
             video_raw["api_key"] = ""
         elif api_key is not None and api_key.strip():
@@ -321,13 +332,14 @@ def update_video_runtime_config(
             video_raw.pop("base_url", None)
 
     raw["video"] = video_raw
-    if not _persist_keys_to_disk() and ((api_key is not None and api_key.strip()) or clear_key):
+    if not _keys_storable() and ((api_key is not None and api_key.strip()) or clear_key):
         raise RuntimeConfigPersistDisabledError(
-            "Video API keys cannot be persisted to disk in this environment. "
-            "Set keys via environment variables or enable PERSIST_KEYS_TO_DISK=true."
+            "Video API keys cannot be stored in this environment: set "
+            "SETTINGS_ENCRYPTION_KEY to store them encrypted in the database, "
+            "or set keys via environment variables."
         )
 
-    _save_raw(_strip_secrets_from_raw(raw) if not _persist_keys_to_disk() else raw)
+    _save_raw(raw if _keys_storable() else _strip_secrets_from_raw(raw))
     return get_resolved_video_config()
 
 

@@ -50,7 +50,7 @@ def test_get_video_settings_public_without_auth(client):
     assert body["provider_wired"] is True
 
 
-def test_put_image_settings_persists_key(client, auth_headers, tmp_path, monkeypatch):
+def test_put_image_settings_persists_key(client, admin_headers, tmp_path, monkeypatch):
     from app.services import media_runtime_config
 
     config_file = tmp_path / "media_runtime_config.json"
@@ -58,7 +58,7 @@ def test_put_image_settings_persists_key(client, auth_headers, tmp_path, monkeyp
 
     resp = client.put(
         "/api/settings/image",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "openai",
             "api_key": "sk-image-secret-key",
@@ -79,7 +79,7 @@ def test_put_image_settings_persists_key(client, auth_headers, tmp_path, monkeyp
     assert cfg.source == "runtime"
 
 
-def test_put_video_settings_persists_key(client, auth_headers, tmp_path, monkeypatch):
+def test_put_video_settings_persists_key(client, admin_headers, tmp_path, monkeypatch):
     from app.services import media_runtime_config
 
     config_file = tmp_path / "media_runtime_config.json"
@@ -87,7 +87,7 @@ def test_put_video_settings_persists_key(client, auth_headers, tmp_path, monkeyp
 
     resp = client.put(
         "/api/settings/video",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "sora",
             "api_key": "sk-video-secret-key",
@@ -106,7 +106,7 @@ def test_put_video_settings_persists_key(client, auth_headers, tmp_path, monkeyp
     assert cfg.source == "runtime"
 
 
-def test_put_image_settings_rejects_internal_base_url(client, auth_headers, tmp_path, monkeypatch):
+def test_put_image_settings_rejects_internal_base_url(client, admin_headers, tmp_path, monkeypatch):
     from app.services import media_runtime_config
 
     config_file = tmp_path / "media_runtime_config.json"
@@ -114,7 +114,7 @@ def test_put_image_settings_rejects_internal_base_url(client, auth_headers, tmp_
 
     resp = client.put(
         "/api/settings/image",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "openai",
             "api_key": "sk-image-secret-key",
@@ -125,7 +125,7 @@ def test_put_image_settings_rejects_internal_base_url(client, auth_headers, tmp_
     assert "Invalid base_url" in resp.json()["detail"]
 
 
-def test_put_video_settings_rejects_internal_base_url(client, auth_headers, tmp_path, monkeypatch):
+def test_put_video_settings_rejects_internal_base_url(client, admin_headers, tmp_path, monkeypatch):
     from app.services import media_runtime_config
 
     config_file = tmp_path / "media_runtime_config.json"
@@ -133,7 +133,7 @@ def test_put_video_settings_rejects_internal_base_url(client, auth_headers, tmp_
 
     resp = client.put(
         "/api/settings/video",
-        headers=auth_headers,
+        headers=admin_headers,
         json={
             "provider": "sora",
             "api_key": "sk-video-secret-key",
@@ -144,19 +144,19 @@ def test_put_video_settings_rejects_internal_base_url(client, auth_headers, tmp_
     assert "Invalid base_url" in resp.json()["detail"]
 
 
-def test_put_image_settings_rejects_unknown_provider(client, auth_headers):
+def test_put_image_settings_rejects_unknown_provider(client, admin_headers):
     resp = client.put(
         "/api/settings/image",
-        headers=auth_headers,
+        headers=admin_headers,
         json={"provider": "unknown-provider"},
     )
     assert resp.status_code == 400
 
 
-def test_put_video_settings_rejects_unknown_provider(client, auth_headers):
+def test_put_video_settings_rejects_unknown_provider(client, admin_headers):
     resp = client.put(
         "/api/settings/video",
-        headers=auth_headers,
+        headers=admin_headers,
         json={"provider": "unknown-provider"},
     )
     assert resp.status_code == 400

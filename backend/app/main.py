@@ -7,8 +7,10 @@ from fastapi import Depends, FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
+from app.middleware.body_limit import BodySizeLimitMiddleware
+from app.middleware.csrf import CookieOriginCheckMiddleware
 
-from app.config import get_cors_origins, settings as app_settings
+from app.config import get_cors_origins, get_redis_url, settings as app_settings
 from app.database import get_db
 from app.logging_setup import configure_logging
 from app.middleware import (
@@ -115,7 +117,13 @@ from app.routers.templates import seed_builtin_templates
 from app.seed.seed_countries import seed_countries
 from app.seed.seed_loader import seed_all
 from app.services.enrichment_scheduler import run_refresh
+from app.services.object_storage import validate_object_storage_configuration
+from app.services.recap_recovery import (
+    start_recap_recovery_supervisor,
+    stop_recap_recovery_supervisor,
+)
 from app.services.research_agent import refresh_dyad_intelligence
+from app.services.wargame_telemetry import start_telemetry_outbox_recovery
 from app.ws.alerts_ws import alerts_websocket
 from app.ws.annotation_ws import annotation_websocket
 from app.ws.simulation_ws import simulation_websocket
@@ -196,6 +204,25 @@ def _run_intelligence_refresh_cycle() -> None:
 
 @asynccontextmanager
 async def lifespan(app_instance):
+    # One non-secret line so operators can confirm the effective limits.
+    logger.info(
+        "Startup config env=%s llm=%s/%s caps(user/day llm=%d img=%d vid=%d; "
+        "global/day llm=%d img=%d vid=%d) llm_burst=%d/min max_turns=%d "
+        "encrypted_provider_keys=%s redis=%s",
+        app_settings.environment,
+        app_settings.llm_provider,
+        app_settings.llm_model,
+        app_settings.daily_llm_turns_per_user,
+        app_settings.daily_image_gens_per_user,
+        app_settings.video_max_per_user_per_day,
+        app_settings.global_daily_llm_calls_cap,
+        app_settings.global_daily_image_gens_cap,
+        app_settings.global_daily_video_gens_cap,
+        app_settings.rate_limit_llm_per_minute,
+        app_settings.max_turns_per_war,
+        bool(app_settings.settings_encryption_key),
+        bool(get_redis_url()),
+    )
     db = SessionLocal()
     try:
         import os
@@ -217,6 +244,16 @@ async def lifespan(app_instance):
             logger.info("Seed loader results: %s", seed_results)
     finally:
         db.close()
+
+    if app_settings.environment.lower() == "production":
+        validate_object_storage_configuration()
+    start_telemetry_outbox_recovery()
+
+    # The API owns the no-Redis supervisor. Production with Redis delegates to
+    # the dedicated worker, avoiding two periodic consumers in one deployment.
+    recovery_handle = None
+    if not get_redis_url():
+        recovery_handle = start_recap_recovery_supervisor()
 
     # Start background enrichment scheduler if external enrichment is enabled
     enrichment_task = None
@@ -246,13 +283,22 @@ async def lifespan(app_instance):
             await intelligence_task
         except asyncio.CancelledError:
             pass
+    stop_recap_recovery_supervisor(recovery_handle)
 
+
+_is_production = app_settings.environment.strip().lower() == "production"
+_expose_api_docs = not _is_production or app_settings.expose_api_docs
 
 app = FastAPI(
     title="KshetraNetra API",
     version=app_settings.app_version,
     lifespan=lifespan,
     debug=app_settings.debug,
+    # Interactive docs and the schema map every endpoint; keep them off in
+    # production unless explicitly requested.
+    docs_url="/docs" if _expose_api_docs else None,
+    redoc_url="/redoc" if _expose_api_docs else None,
+    openapi_url="/openapi.json" if _expose_api_docs else None,
 )
 
 if os.getenv("TESTING") != "true":
@@ -260,7 +306,10 @@ if os.getenv("TESTING") != "true":
         RateLimitMiddleware,
         auth_limit_per_minute=app_settings.rate_limit_auth_per_minute,
         api_limit_per_minute=app_settings.rate_limit_api_per_minute,
+        llm_limit_per_minute=app_settings.rate_limit_llm_per_minute,
     )
+app.add_middleware(CookieOriginCheckMiddleware, allowed_origins=get_cors_origins())
+app.add_middleware(BodySizeLimitMiddleware, max_body_bytes=app_settings.max_request_body_bytes)
 app.add_middleware(RequestContextMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(

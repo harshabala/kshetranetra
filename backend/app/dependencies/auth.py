@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.user import User
 from app.services.auth_service import AuthService
 from app.database import get_db
+from app.services.deploy_smoke import SMOKE_ROLE, smoke_role_may_call
 
 security = HTTPBearer(auto_error=False)
 
@@ -41,6 +42,15 @@ def _verify_token_and_get_user(token: str, db: Session, raise_errors: bool = Tru
             )
         return None
     
+    if not AuthService.token_is_current(payload, user):
+        if raise_errors:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session has been revoked; sign in again",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return None
+
     if not user.is_active:
         if raise_errors:
             raise HTTPException(
@@ -74,7 +84,14 @@ async def get_current_user(
             detail="Not authenticated",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return _verify_token_and_get_user(token, db, raise_errors=True)
+    user = _verify_token_and_get_user(token, db, raise_errors=True)
+    if user.role == SMOKE_ROLE and not smoke_role_may_call(request.method, request.url.path):
+        # The deploy smoke account is least-privilege: only the smoke checks.
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This account may only run deployment smoke checks",
+        )
+    return user
 
 async def get_optional_user(
     request: Request,

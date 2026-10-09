@@ -48,6 +48,11 @@ def test_metrics_production_requires_scrape_token(monkeypatch):
         jwt_secret="a-production-jwt-secret-that-is-not-a-placeholder",
         cors_origins="https://app.example.com",
         redis_url="redis://:redis-password@redis:6379/0",
+        llm_provider="openai",
+        s3_bucket="kn-media",
+        s3_access_key_id="access-key",
+        s3_secret_access_key="secret-key",
+        settings_encryption_key="L0fz0n7xGxN2c0pZ7YzH1q3m4Yl1bqVvX0j8H9yq3Zk=",
     )
     monkeypatch.setattr("app.config.settings", prod_settings)
     monkeypatch.setattr("app.routers.metrics.settings", prod_settings)

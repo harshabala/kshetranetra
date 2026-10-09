@@ -15,10 +15,10 @@ class BatchRun(Base):
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
     scenario_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("scenarios.id"), nullable=False
+        UUID(as_uuid=True), ForeignKey("scenarios.id"), nullable=False, index=True
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True
     )
     run_count: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
     status: Mapped[str] = mapped_column(String(20), default="pending")

@@ -7,9 +7,139 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      FLY_APP_NAME: ${{ vars.FLY_APP_NAME }}
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_SMOKE_EMAIL: ${{ secrets.FLY_SMOKE_EMAIL }}
+      FLY_SMOKE_PASSWORD: ${{ secrets.FLY_SMOKE_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      # Until the owner has created the Fly app and added FLY_API_TOKEN (see
+      # the Deploy checklist in docs/STATUS.md), skip cleanly instead of
+      # failing every push to main.
+      - name: Check deploy credentials
+        id: gate
+        run: |
+          if [[ -z "${FLY_API_TOKEN}" ]]; then
+            echo "::notice title=Deploy skipped::FLY_API_TOKEN is not configured for this repository; skipping Fly deploy. See the Deploy checklist in docs/STATUS.md."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.gate.outputs.enabled == 'true'
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1
+        if: steps.gate.outputs.enabled == 'true'
+      - name: Validate durable production storage configuration
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          secrets_json="$(flyctl secrets list --app "$FLY_APP_NAME" --json)"
+          # Required production secrets (names only; values are never read).
+          missing="$(echo "$secrets_json" | jq -r '
+            (map(.Name)) as $have
+            | ["DATABASE_URL", "JWT_SECRET", "SETTINGS_ENCRYPTION_KEY", "REDIS_URL",
+               "CORS_ORIGINS", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"]
+            | map(select(. as $n | $have | index($n) | not)) | join(" ")')"
+          if [[ -n "$missing" ]]; then
+            echo "::error title=Missing Fly secrets::$missing"
+            exit 1
+          fi
+          if [[ -z "${FLY_SMOKE_EMAIL}" || -z "${FLY_SMOKE_PASSWORD}" ]]; then
+            echo "::error title=Missing smoke credentials::Set GitHub secrets FLY_SMOKE_EMAIL and FLY_SMOKE_PASSWORD (see Deploy checklist)."
+            exit 1
+          fi
+      - name: Capture deployed release for rollback
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          test -n "$FLY_APP_NAME"
+          previous_version="$(flyctl releases --app "$FLY_APP_NAME" --json | jq -r '.[0].Version // empty')"
+          # The very first deploy has no previous release to roll back to.
+          if [[ -z "$previous_version" ]]; then
+            echo "::notice::No previous Fly release; rollback disabled for this first deploy."
+          fi
+          echo "PREVIOUS_VERSION=$previous_version" >> "$GITHUB_ENV"
+      - name: Deploy and validate readiness
+        if: steps.gate.outputs.enabled == 'true'
+        run: |
+          set -Eeuo pipefail
+          rollback() {
+            if [[ -n "${PREVIOUS_VERSION:-}" ]]; then
+              flyctl releases rollback "$PREVIOUS_VERSION" --app "$FLY_APP_NAME" || true
+            fi
+          }
+          trap rollback ERR
+          flyctl deploy --remote-only --app "$FLY_APP_NAME"
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if flyctl status --app "$FLY_APP_NAME" >/dev/null 2>&1 && \
+              curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/readyz" >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 10
+          done
+          test "$ready" -eq 1
+
+          curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/livez" >/dev/null
+          curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/readyz" >/dev/null
+          curl --fail --silent --show-error "https://${FLY_APP_NAME}.fly.dev/api/health" \
+            | jq --exit-status '(.status == "online") and (.database == "connected")'
+          # Mint a fresh token for the least-privilege smoke account on every
+          # deploy (nothing long-lived to expire). Credentials go via stdin,
+          # never argv, and the token is masked before any later step can log.
+          smoke_token=""
+          for attempt in 1 2 3; do
+            login_status="$(jq -n --arg email "$FLY_SMOKE_EMAIL" --arg password "$FLY_SMOKE_PASSWORD" \
+                '{email: $email, password: $password}' \
+              | curl --silent --show-error --output "$RUNNER_TEMP/smoke-login.json" \
+                  --write-out '%{http_code}' \
+                  -H 'Content-Type: application/json' --data @- \
+                  "https://${FLY_APP_NAME}.fly.dev/api/auth/login")"
+            if [[ "$login_status" == "200" ]]; then
+              smoke_token="$(jq -r '.access_token // empty' "$RUNNER_TEMP/smoke-login.json")"
+              break
+            fi
+            # 429 = rate limit or temporary lockout (e.g. someone else probing
+            # the account); wait it out rather than rolling back a good deploy.
+            echo "Smoke login attempt $attempt returned HTTP $login_status" >&2
+            if [[ "$login_status" != "429" ]]; then break; fi
+            sleep 60
+          done
+          rm -f "$RUNNER_TEMP/smoke-login.json"
+          test -n "$smoke_token"
+          echo "::add-mask::$smoke_token"
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $smoke_token" \
+            "https://${FLY_APP_NAME}.fly.dev/api/auth/me" \
+            | jq --exit-status '(.id != null) and (.email != null)'
+          smoke_response="$(curl --fail --silent --show-error \
+            -X POST \
+            -H "Authorization: Bearer $smoke_token" \
+            "https://${FLY_APP_NAME}.fly.dev/api/wargame/smoke/recap-dispatch")"
+          smoke_session_id="$(jq --raw-output '.session_id // empty' <<<"$smoke_response")"
+          test -n "$smoke_session_id"
+
+          smoke_ready=0
+          for attempt in $(seq 1 30); do
+            recap_status="$(curl --fail --silent --show-error \
+              -H "Authorization: Bearer $smoke_token" \
+              "https://${FLY_APP_NAME}.fly.dev/api/wargame/${smoke_session_id}/recap/status")"
+            if jq -e '.status == "ready"' >/dev/null <<<"$recap_status"; then
+              smoke_ready=1
+              break
+            fi
+            if jq -e '.status == "failed"' >/dev/null <<<"$recap_status"; then
+              echo "Deterministic recap smoke failed: $recap_status" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          test "$smoke_ready" -eq 1
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $smoke_token" \
+            "https://${FLY_APP_NAME}.fly.dev/api/wargame/${smoke_session_id}/recap/video" \
+            -o "$RUNNER_TEMP/recap-smoke.mp4"
+          test -s "$RUNNER_TEMP/recap-smoke.mp4"
+          trap - ERR

@@ -3,20 +3,20 @@ import logging
 import uuid
 
 from fastapi import WebSocket, WebSocketDisconnect
+from pydantic import ValidationError
 
+from app.config import settings as app_settings
 from app.database import SessionLocal
+from app.middleware.rate_limit import allow_llm_action
 from app.dependencies.ownership import check_game_session_ownership
+from app.metrics import record_wargame_turn
 from app.models.game_session import GameSession, GameTurn
+from app.schemas.wargame import WargameDecideRequest
 from app.services.alert_broadcaster import alert_broadcaster
-from app.services.job_queue import enqueue_scene_images
+from app.services.job_queue import JobQueueUnavailable, cancel_job, enqueue_scene_images
 from app.services.llm_health import format_llm_error_for_user
-from app.services.usage_limits import (
-    UsageKind,
-    UsageLimitExceeded,
-    check_can_consume,
-    consume,
-)
-from app.services.wargame_master import WargameMaster
+from app.services.usage_limits import UsageLimitExceeded
+from app.services.wargame_decide_flow import DecideFlowError, execute_decide
 from app.services.wargame_serializers import scenario_title_from_turn
 from app.ws.simulation_ws import _authenticate_websocket, _friendly_error, _is_llm_failure
 
@@ -96,11 +96,31 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await websocket.close(code=4400)
             return
 
-        choice_id = msg.get("choice_id")
-        freetext = msg.get("freetext")
-        nuclear_release_confirmed = bool(msg.get("nuclear_release_confirmed", False))
+        try:
+            body = WargameDecideRequest.model_validate(
+                {
+                    key: msg.get(key)
+                    for key in (
+                        "choice_id",
+                        "freetext",
+                        "nuclear_release_confirmed",
+                        "acting_turn",
+                    )
+                    if msg.get(key) is not None
+                }
+            )
+        except ValidationError:
+            await websocket.send_json(
+                {
+                    "type": "error",
+                    "message": "Invalid decide payload",
+                    "recoverable": False,
+                }
+            )
+            await websocket.close(code=4400)
+            return
 
-        if not choice_id and not freetext:
+        if not body.choice_id and not body.freetext:
             await websocket.send_json(
                 {
                     "type": "error",
@@ -110,7 +130,7 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             )
             await websocket.close(code=4400)
             return
-        if choice_id and freetext:
+        if body.choice_id and body.freetext:
             await websocket.send_json(
                 {
                     "type": "error",
@@ -121,15 +141,15 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await websocket.close(code=4400)
             return
 
-        try:
-            check_can_consume(db, user.id, UsageKind.LLM_TURN)
-        except UsageLimitExceeded as exc:
+        if not await allow_llm_action(
+            f"user:{user.id}", app_settings.rate_limit_llm_per_minute
+        ):
             await websocket.send_json(
                 {
                     "type": "error",
-                    "message": exc.message,
+                    "message": "Too many AI actions in a short time. Wait a minute and retry.",
                     "error_kind": "rate_limited",
-                    "retry_after": exc.retry_after_seconds(),
+                    "retry_after": 60,
                     "recoverable": True,
                 }
             )
@@ -145,61 +165,95 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
                 return
             progress_phases.append(phase)
 
-        master = WargameMaster()
+        # Share the REST/SSE decide flow so the socket honours the same
+        # idempotency key (acting_turn), quota checks, and validation. The LLM
+        # call is blocking, so run it off the event loop; the turn is only
+        # committed after the image job has been scheduled below.
         try:
-            scene = master.resolve_turn(
+            scene = await asyncio.to_thread(
+                execute_decide,
                 db,
                 session=session,
-                choice_id=choice_id,
-                freetext=freetext,
-                nuclear_release_confirmed=nuclear_release_confirmed,
+                body=body,
+                current_user=user,
                 on_progress=on_progress,
+                commit=False,
             )
-        except ValueError as exc:
-            await websocket.send_json(
-                {
+        except DecideFlowError as exc:
+            db.rollback()
+            cause = exc.__cause__
+            if exc.status_code == 429:
+                payload = {
                     "type": "error",
-                    "message": str(exc),
+                    "message": exc.detail,
+                    "error_kind": "rate_limited",
                     "recoverable": True,
                 }
-            )
-            await websocket.close(code=4400)
-            return
-        except Exception as exc:
-            if _is_llm_failure(exc):
+                if isinstance(cause, UsageLimitExceeded):
+                    payload["retry_after"] = cause.retry_after_seconds()
+                await websocket.send_json(payload)
+                await websocket.close(code=4429)
+                return
+            if exc.status_code < 500:
+                await websocket.send_json(
+                    {"type": "error", "message": exc.detail, "recoverable": True}
+                )
+                await websocket.close(code=4400)
+                return
+            if isinstance(cause, Exception) and _is_llm_failure(cause):
                 logger.error(
                     "Wargame WS LLM failure",
                     extra={
                         "session_id": session_id,
                         "user_id": connected_user_id,
-                        "error_kind": _friendly_error(exc).get("error_kind"),
+                        "error_kind": _friendly_error(cause).get("error_kind"),
                     },
                     exc_info=True,
                 )
-                payload = _friendly_error(exc)
-                await websocket.send_json(payload)
+                await websocket.send_json(_friendly_error(cause))
             else:
                 logger.exception(
-                    "Wargame WS unhandled error",
+                    "Wargame WS turn resolution failed",
                     extra={"session_id": session_id, "user_id": connected_user_id},
                 )
                 await websocket.send_json(
                     {
                         "type": "error",
-                        "message": str(exc) or "An unexpected error occurred",
-                        "recoverable": False,
+                        "message": "Turn resolution failed. Please retry.",
+                        "recoverable": True,
                     }
                 )
             await websocket.close()
             return
 
-        consume(db, user.id, UsageKind.LLM_TURN)
-        db.commit()
-
         for phase in progress_phases:
             await websocket.send_json({"type": "resolving", "phase": phase})
 
-        enqueue_scene_images(session.id, scene, user.id)
+        dispatch_mode = None
+        try:
+            # Enqueue before committing the turn. Workers wait for the source
+            # row to become visible, while a queue outage leaves no durable
+            # turn or quota charge behind.
+            dispatch_mode = enqueue_scene_images(session.id, scene, user.id)
+            db.commit()
+        except JobQueueUnavailable:
+            db.rollback()
+            cancel_job(dispatch_mode)
+            await websocket.send_json(
+                {
+                    "type": "error",
+                    "message": "Background job queue unavailable; job was not scheduled",
+                    "error_kind": "queue_unavailable",
+                    "recoverable": True,
+                }
+            )
+            await websocket.close(code=4503)
+            return
+        except Exception:
+            db.rollback()
+            cancel_job(dispatch_mode)
+            raise
+        record_wargame_turn("decide")
 
         await websocket.send_json(
             {
@@ -219,6 +273,7 @@ async def wargame_websocket(websocket: WebSocket, session_id: str):
             await alert_broadcaster.broadcast(
                 {
                     "type": "wargame_complete",
+                    "user_id": connected_user_id,
                     "session_id": str(session.id),
                     "title": _session_title(session, latest_turn),
                     "outcome": scene.outcome,

@@ -2,23 +2,51 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+# Pull in every Debian security update published since the base image was
+# built, and keep pip itself current (the image never uses pip at runtime).
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends gosu \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --upgrade pip
+
 # Non-root runtime user (D12)
 RUN groupadd -r appuser --gid 1000 \
     && useradd -r -g appuser --uid 1000 --home-dir /app --shell /usr/sbin/nologin appuser
 
 RUN pip install --no-cache-dir uv
 
-COPY backend/pyproject.toml backend/uv.lock* ./
-RUN uv pip install --system -e ".[prod]"
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --frozen --no-install-project --extra prod
 
 COPY backend/ .
-RUN chown -R appuser:appuser /app
+RUN uv sync --frozen --extra prod
+# Build-only tooling is not needed at runtime. Remove pip/setuptools/wheel from
+# the base interpreter and the wheels bundled for ensurepip: they ship pinned
+# copies of setuptools 70.3.0 and a vendored msgpack that Trivy flags
+# (CVE-2025-47273, GHSA-6v7p-g79w-8964) and that the app never imports.
+RUN python -m pip uninstall -y pip setuptools wheel \
+    && rm -rf /usr/local/lib/python3.12/ensurepip/_bundled \
+    && find /usr/local/lib/python3.12/site-packages -maxdepth 1 \
+         \( -iname 'pip*' -o -iname 'setuptools*' -o -iname 'wheel*' -o -iname '_distutils_hack' -o -iname 'pkg_resources' \) \
+         -exec rm -rf {} +
+RUN chmod 0755 /app/docker-entrypoint.sh
+RUN mkdir -p /app/data/generated \
+    && chown -R appuser:appuser /app
 
-USER appuser
+ENV PATH="/app/.venv/bin:$PATH"
+
+USER root
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${PORT:-8000}/api/livez')" || exit 1
 
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2"]
+# Migrations are NOT run here: Fly runs them once per deploy via
+# [deploy] release_command, and docker-compose.prod.yml has a one-off
+# `migrate` service. Set RUN_MIGRATIONS=true to migrate on start (single
+# local container only).
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2"]

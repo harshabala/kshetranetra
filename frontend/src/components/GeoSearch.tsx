@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EventDetail } from "@/lib/types";
 import { getEventCoordinates, haversineDistance } from "@/lib/geoUtils";
+import { escapeHtml } from "@/lib/html";
 
 interface GeoSearchResult {
   event: EventDetail;
@@ -149,9 +150,9 @@ export default function GeoSearch({
 
         marker.bindPopup(
           `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;border-radius:8px;font-family:'Space Mono',monospace;font-size:11px;">
-            <strong style="color:#00ff41;display:block;margin-bottom:4px;">${r.event.event_type.toUpperCase()}</strong>
+            <strong style="color:#00ff41;display:block;margin-bottom:4px;">${escapeHtml(r.event.event_type.toUpperCase())}</strong>
             <span style="color:#888;font-size:9px;">${Math.round(r.distance)}km away</span><br/>
-            ${r.event.description.length > 120 ? r.event.description.slice(0, 120) + "..." : r.event.description}
+            ${escapeHtml(r.event.description.length > 120 ? r.event.description.slice(0, 120) + "..." : r.event.description)}
           </div>`,
           { className: "hud-popup" },
         );
