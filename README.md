@@ -70,7 +70,7 @@ The **Codex** (`/codex`) holds 100+ reference pages (forces, treaties, chokepoin
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  Frontend (Next.js 14 + TypeScript + Tailwind)          │
+│  Frontend (Next.js 15 + TypeScript + Tailwind)          │
 │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐  │
 │  │ /play    │ │ Tactical │ │ Domain   │ │ /my-wars  │  │
 │  │ Wargame  │ │ Map      │ │ Panels   │ │ Replay    │  │
@@ -274,4 +274,4 @@ npm run build                            # production build
 
 ## License
 
-Private — all rights reserved.
+Private — all rights reserved. No open-source license file is included in this repository.
