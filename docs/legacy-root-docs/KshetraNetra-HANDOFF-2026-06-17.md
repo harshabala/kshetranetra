@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Repo** | `/Users/harshabalakrishnan/Documents/Projects/KshetraNetra` |
+| **Repo** | `<local-path>` |
 | **Branch** | `main` |
 | **HEAD** | `12223a9` |
 | **GitHub** | `https://github.com/harshabala/KshetraNetra.git` |
@@ -284,7 +284,7 @@ git push origin main   # triggers CI + deploy workflow
 ## 11. Recommended commands for the next agent
 
 ```bash
-cd /Users/harshabalakrishnan/Documents/Projects/KshetraNetra
+cd <local-path>
 
 # Quick health
 git status && git log -1 --oneline

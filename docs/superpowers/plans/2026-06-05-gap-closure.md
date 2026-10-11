@@ -1,7 +1,7 @@
 # Gap Closure Plan (SDD) — 2026-06-05
 
 **Branch:** `feature/sdd-gap-closure`  
-**Repo:** `/Users/harshabalakrishnan/Documents/Projects/KshetraNetra`  
+**Repo:** `<local-path>`  
 **Goal:** Close P0–P1 gaps from scope review without scope creep.
 
 ---

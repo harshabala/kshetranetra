@@ -54,3 +54,9 @@ backend/data/telemetry/
 backend/data/llm_runtime_config.json
 backend/data/media_runtime_config.json
 .worktrees.nosync/
+xcuserdata/
+*.xcuserstate
+.claude/launch.json
+data/app-state.json
+data/app-state.json.lock
+storage/logs/

@@ -1,7 +1,7 @@
 # KshetraNetra — API Issues Review Report
 
 **Prepared for:** Review agent handoff  
-**Project path:** `/Users/harshabalakrishnan/Documents/Projects/KshetraNetra`  
+**Project path:** `<local-path>`  
 **Report date:** 2026-06-08  
 **Environment:** macOS darwin 25.5.0, Docker Compose dev stack  
 **Containers:** `kshetranetra-db-1`, `kshetranetra-backend-1`, `kshetranetra-frontend-1`  
@@ -482,7 +482,7 @@ cd frontend && npx tsc --noEmit
 
 ## Operator recovery checklist
 
-1. `cd /Users/harshabalakrishnan/Documents/Projects/KshetraNetra`
+1. `cd <local-path>`
 2. `docker compose up -d` (ensures `BACKEND_URL` is set)
 3. Open `http://localhost:3000/settings/llm`
 4. Hard refresh (Cmd+Shift+R)

@@ -2,7 +2,7 @@
 
 > **For the next agent finishing the launch-readiness backlog.** Read this top-to-bottom before touching anything. It captures the prior state, what was completed in the most recent session, what's half-done, repo gotchas, and the prioritized remaining work with exact instructions.
 
-**Repo:** `/Users/harshabalakrishnan/Documents/Projects/KshetraNetra` · **Branch:** `main` · **HEAD:** see `git log -1` (full backlog executed Jun 16 2026 session)
+**Repo:** `<local-path>` · **Branch:** `main` · **HEAD:** see `git log -1` (full backlog executed Jun 16 2026 session)
 **✅ SYNCED:** local `main` == GitHub `origin/main` — subagent-driven development completed all §5 backlog batches + §E verification + CSO audit/fixes.
 **Stack:** Next.js 14 (App Router, TS, Tailwind) frontend + FastAPI (Python 3.12, SQLAlchemy, Alembic, litellm) backend + Postgres/PostGIS. Tests: backend pytest (SQLite in-memory via `DB_USER=x DB_PASSWORD=x JWT_SECRET=x TESTING=true .venv/bin/python -m pytest ...`); frontend Jest + Playwright + `npx tsc --noEmit`.
 
