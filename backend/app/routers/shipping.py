@@ -1,16 +1,13 @@
 from fastapi import APIRouter, HTTPException
-import json
-import os
+
+from app.routers.seed_json import load_cwd_seed
 
 router = APIRouter(prefix="/shipping", tags=["Global Shipping Lanes"])
 
 SEED_FILE = "app/seed/global_shipping_lanes.json"
 
 def load_lanes():
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r") as f:
-        return json.load(f)
+    return load_cwd_seed(SEED_FILE)
 
 @router.get("/")
 async def get_all_lanes():

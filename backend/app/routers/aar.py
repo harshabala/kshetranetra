@@ -1,16 +1,13 @@
 from fastapi import APIRouter, HTTPException
-import json
-import os
+
+from app.routers.seed_json import load_cwd_seed
 
 router = APIRouter(prefix="/aar", tags=["AAR"])
 
 SEED_FILE = "app/seed/historical_war_analysis.json"
 
 def load_aar_data():
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r") as f:
-        return json.load(f)
+    return load_cwd_seed(SEED_FILE)
 
 @router.get("/")
 async def get_all_aars():

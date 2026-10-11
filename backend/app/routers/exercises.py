@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-import os
 import uuid
 from datetime import datetime, timezone
 
@@ -12,6 +10,7 @@ from app.database import get_db
 from app.dependencies.auth import get_admin_user
 from app.models.exercise import MilitaryExercise
 from app.models.user import User
+from app.routers.seed_json import load_cwd_seed
 from app.schemas.exercises import MilitaryExerciseCreate, MilitaryExerciseUpdate
 from app.services.domain_serializers import exercise_dict
 
@@ -21,10 +20,7 @@ SEED_FILE = "app/seed/military_exercises.json"
 
 
 def load_exercises_json() -> list[dict]:
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    return load_cwd_seed(SEED_FILE, encoding="utf-8")
 
 
 def get_exercises(db: Session) -> list[dict]:

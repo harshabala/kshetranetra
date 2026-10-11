@@ -1,23 +1,19 @@
 from fastapi import APIRouter, HTTPException
-import json
-import os
+
+from app.routers.seed_json import load_cwd_seed
 
 router = APIRouter(prefix="/cyber", tags=["Cyber Warfare"])
 
 SEED_FILE = "app/seed/cyber_capabilities.json"
 INCIDENTS_FILE = "app/seed/cyber_incidents.json"
 
+
 def load_capabilities():
-    if not os.path.exists(SEED_FILE):
-        return []
-    with open(SEED_FILE, "r") as f:
-        return json.load(f)
+    return load_cwd_seed(SEED_FILE)
+
 
 def load_incidents():
-    if not os.path.exists(INCIDENTS_FILE):
-        return []
-    with open(INCIDENTS_FILE, "r") as f:
-        return json.load(f)
+    return load_cwd_seed(INCIDENTS_FILE)
 
 @router.get("/")
 async def get_all_cyber_capabilities():
