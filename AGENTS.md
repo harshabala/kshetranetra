@@ -14,7 +14,7 @@ docker compose up
 
 ## Stack
 
-- **Frontend:** Next.js 14, TypeScript, Tailwind CSS, globe.gl, Leaflet
+- **Frontend:** Next.js 15, TypeScript, Tailwind CSS, globe.gl, Leaflet
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy, litellm
 - **Database:** PostgreSQL 16 + PostGIS
 - **LLM:** Provider-agnostic (Codex, OpenAI, Ollama) via litellm
