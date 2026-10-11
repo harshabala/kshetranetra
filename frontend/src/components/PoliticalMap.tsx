@@ -79,7 +79,7 @@ export const PoliticalMap: React.FC<Props> = ({ countries }) => {
         {Object.entries(allianceGroups).map(([alliance, members]) => {
           if (alliance === 'Non-Aligned') return null;
           const color = ALLIANCE_COLORS[alliance] || '#6b7280';
-          const lines: JSX.Element[] = [];
+          const lines: React.JSX.Element[] = [];
           for (let i = 0; i < members.length; i++) {
             for (let j = i + 1; j < members.length; j++) {
               const p1 = POSITIONS[members[i].code];
