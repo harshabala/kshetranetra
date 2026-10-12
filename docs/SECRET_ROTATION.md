@@ -13,14 +13,23 @@ Rotate credentials on a schedule and immediately after suspected exposure.
 | Redis | `REDIS_URL` (password in URL) / `REDIS_PASSWORD` (Compose) | 90 days | Production rejects unauthenticated Redis URLs |
 | Sentry DSN | `SENTRY_DSN` | On leak | |
 
-## JWT secret rotation (zero-downtime pattern)
+## JWT secret rotation (zero-downtime)
 
-1. Generate new secret `JWT_SECRET_NEW`.
-2. Deploy backend accepting **both** old and new for verification (requires code change — not yet shipped).
-3. Issue new tokens with new secret; wait for `jwt_expiration_hours` TTL.
-4. Remove old secret.
+The backend signs with `JWT_SECRET` and verifies against `JWT_SECRET` first,
+then any retired secrets listed in `JWT_SECRET_PREVIOUS` (comma-separated,
+verification only, each at least 32 characters in production).
 
-**Current MVP:** single `JWT_SECRET` — rotation logs everyone out. Announce maintenance.
+1. Generate a new secret: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+2. Set `JWT_SECRET_PREVIOUS=<old JWT_SECRET>` and `JWT_SECRET=<new secret>`, then
+   deploy. Existing sessions keep working; new logins get tokens signed with the new key.
+3. Wait at least `JWT_EXPIRATION_HOURS` (default 24h). Action tokens (password
+   reset, email verify) expire sooner.
+4. Remove `JWT_SECRET_PREVIOUS` and redeploy. Anything still signed with the old
+   key is now rejected.
+
+**Suspected leak:** skip the grace window. Set only the new `JWT_SECRET` (leave
+`JWT_SECRET_PREVIOUS` unset); everyone is logged out immediately. Individual
+accounts can also be invalidated by bumping their `token_version`.
 
 ## LLM / media API keys
 

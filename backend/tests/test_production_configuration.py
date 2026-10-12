@@ -181,3 +181,19 @@ def test_invalid_configuration_exits_with_a_readable_message():
     assert "FATAL: KshetraNetra configuration is invalid" in result.stderr
     assert "JWT_SECRET" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_production_rejects_short_previous_jwt_secret():
+    with pytest.raises(ValidationError, match="JWT_SECRET_PREVIOUS"):
+        production_settings(jwt_secret_previous="too-short")
+
+
+def test_production_rejects_previous_secret_equal_to_current():
+    current = "a-production-jwt-secret-that-is-not-a-placeholder"
+    with pytest.raises(ValidationError, match="JWT_SECRET_PREVIOUS"):
+        production_settings(jwt_secret_previous=current)
+
+
+def test_production_accepts_valid_previous_jwt_secret():
+    settings = production_settings(jwt_secret_previous="x" * 40)
+    assert settings.jwt_secret_previous == "x" * 40

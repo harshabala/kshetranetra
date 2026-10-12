@@ -93,6 +93,9 @@ class Settings(BaseSettings):
 
     # Security (read directly in auth_service for early failure; declared here for validation/docs)
     jwt_secret: str | None = None
+    # Comma-separated retired secrets accepted for verification only during a
+    # rotation window (see docs/SECRET_ROTATION.md).
+    jwt_secret_previous: str = ""
     jwt_algorithm: str = "HS256"
     jwt_expiration_hours: int = 24
     enable_external_enrichment: bool = False
@@ -208,6 +211,11 @@ class Settings(BaseSettings):
             raise ValueError("JWT_SECRET must be a non-placeholder secret in production")
         if len(self.jwt_secret) < 32:
             raise ValueError("JWT_SECRET must be at least 32 characters in production")
+        previous = [p.strip() for p in self.jwt_secret_previous.split(",") if p.strip()]
+        if any(len(p) < 32 for p in previous):
+            raise ValueError("JWT_SECRET_PREVIOUS entries must be at least 32 characters")
+        if self.jwt_secret in previous:
+            raise ValueError("JWT_SECRET_PREVIOUS must not repeat the current JWT_SECRET")
         if self.jwt_algorithm not in {"HS256", "HS384", "HS512"}:
             raise ValueError("JWT_ALGORITHM must be one of HS256, HS384, HS512 in production")
 

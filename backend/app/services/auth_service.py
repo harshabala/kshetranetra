@@ -1,5 +1,5 @@
 import jwt
-from jwt import PyJWTError
+from jwt import InvalidSignatureError, PyJWTError
 from passlib.context import CryptContext
 from datetime import datetime, timedelta, timezone
 import os
@@ -20,6 +20,18 @@ def _get_jwt_secret() -> str:
     return secret
 
 
+def _get_previous_jwt_secrets() -> tuple[str, ...]:
+    """Retired signing secrets that are still accepted for *verification only*.
+
+    Set ``JWT_SECRET_PREVIOUS`` (comma-separated) while rotating ``JWT_SECRET``
+    so sessions signed with the old key stay valid until they expire. New
+    tokens are always signed with ``JWT_SECRET``. Remove the variable once
+    ``JWT_EXPIRATION_HOURS`` has elapsed. See docs/SECRET_ROTATION.md.
+    """
+    raw = os.getenv("JWT_SECRET_PREVIOUS", "")
+    return tuple(part.strip() for part in raw.split(",") if part.strip())
+
+
 # Only symmetric HMAC algorithms are accepted. Decoding always passes this
 # explicit single-algorithm list, so "alg: none" and algorithm-confusion
 # tokens (e.g. RS256 headers, or another HMAC size) are rejected.
@@ -38,7 +50,26 @@ def _get_jwt_algorithm() -> str:
 class AuthService:
     SECRET_KEY = _get_jwt_secret()
     ALGORITHM = _get_jwt_algorithm()
+    PREVIOUS_SECRET_KEYS = _get_previous_jwt_secrets()
     EXPIRATION_HOURS = int(os.getenv("JWT_EXPIRATION_HOURS", "24"))
+
+    @staticmethod
+    def _decode_signed(token: str) -> dict:
+        """Verify a token against the current secret, then any retired secrets."""
+        last_error: PyJWTError | None = None
+        for key in (AuthService.SECRET_KEY, *AuthService.PREVIOUS_SECRET_KEYS):
+            try:
+                return jwt.decode(
+                    token,
+                    key,
+                    algorithms=[AuthService.ALGORITHM],
+                    options={"require": ["exp", "sub"]},
+                )
+            except InvalidSignatureError as exc:
+                last_error = exc
+                continue
+        assert last_error is not None
+        raise last_error
 
     @staticmethod
     def hash_password(password: str) -> str:
@@ -92,12 +123,7 @@ class AuthService:
     def decode_access_token(token: str) -> Optional[dict]:
         """Decode a JWT access token."""
         try:
-            payload = jwt.decode(
-                token,
-                AuthService.SECRET_KEY,
-                algorithms=[AuthService.ALGORITHM],
-                options={"require": ["exp", "sub"]},
-            )
+            payload = AuthService._decode_signed(token)
             if payload.get("purpose"):
                 return None
             return payload
@@ -140,12 +166,7 @@ class AuthService:
     ) -> Optional[dict]:
         """Decode and validate a purpose-scoped action token."""
         try:
-            payload = jwt.decode(
-                token,
-                AuthService.SECRET_KEY,
-                algorithms=[AuthService.ALGORITHM],
-                options={"require": ["exp", "sub"]},
-            )
+            payload = AuthService._decode_signed(token)
             if payload.get("purpose") != expected_purpose:
                 return None
             if not payload.get("sub") or not payload.get("email"):
