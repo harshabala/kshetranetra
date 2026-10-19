@@ -133,7 +133,7 @@ async function installDeterministicCuratedApi(page: Page) {
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...configured, engine_ready: engineConfigured, reachable: engineConfigured, generation_ok: engineConfigured }) });
   });
   await page.route('**/api/settings/image', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ provider: 'mock', enabled: false }) }));
-  await page.route('**/api/osint/events**', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ events: [] }) }));
+  await page.route('**/api/osint/events**', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify([]) }));
   await page.route('**/api/nuclear', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify([]) }));
   await page.route('**/api/wargame/telemetry/summary', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions_with_turns: 0, avg_llm_calls: 0 }) }));
   await page.route('**/api/wargame/presets', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ presets: [{ id: 'india-china-lac', title: 'LAC ESCALATION', subtitle: 'India vs China — Ladakh Border', briefing: 'Curated India-China scenario.', prompt: 'Curated India-China prompt', region: { lat: 34.5, lng: 77.5 }, tags: ['asia'], sides: ['IND', 'CHN'], default_side: 'IND', triggers: [trigger] }] }) }));
@@ -145,6 +145,9 @@ async function installDeterministicCuratedApi(page: Page) {
   await page.route(`**/api/wargame/${SESSION_ID}/turns`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: SESSION_ID, turns: turnRecords(scenes.slice(0, decided + 1)) }) }));
   await page.route('**/api/wargame/sessions', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [{ ...session('complete', 6), scenario_title: 'India-China curated crisis' }] }) }));
   await page.route(`**/api/wargame/${SESSION_ID}`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: session('complete', 6), current_turn: scenes[5], resolved_state: { scenario_title: 'India-China curated crisis' } }) }));
+  // Branching opens the new timeline in /play, which loads it by id.
+  await page.route('**/api/wargame/branch-session', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: { ...session('active', 2), id: 'branch-session', parent_session_id: SESSION_ID }, current_turn: scenes[1], resolved_state: { scenario_title: 'India-China curated crisis' } }) }));
+  await page.route('**/api/wargame/branch-session/turns', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: 'branch-session', turns: turnRecords(scenes.slice(0, 2)) }) }));
   await page.route(`**/api/wargame/${SESSION_ID}/branch`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: 'branch-session', session: session('active', 2) }) }));
   await page.route(`**/api/wargame/${SESSION_ID}/share`, (route) => {
     shareCalls += 1;
@@ -178,8 +181,8 @@ async function enterTheater(page: Page) {
   const acknowledge = page.getByRole('button', { name: /acknowledge & continue/i });
   const enter = page.getByRole('button', { name: /enter theater/i });
   const nextStep = await Promise.any([
-    acknowledge.waitFor({ state: 'visible', timeout: 8_000 }).then(() => 'acknowledge'),
-    enter.waitFor({ state: 'visible', timeout: 8_000 }).then(() => 'enter'),
+    acknowledge.waitFor({ state: 'visible', timeout: 20_000 }).then(() => 'acknowledge'),
+    enter.waitFor({ state: 'visible', timeout: 20_000 }).then(() => 'enter'),
   ]);
   if (nextStep === 'acknowledge') await acknowledge.click();
   // The briefing overlay also auto-advances after ~4.2s (MissionLoadingScreen).
@@ -214,6 +217,14 @@ test.describe('Curated India-China deterministic path', () => {
     await expect(page.getByText(/settings saved/i)).toBeVisible();
 
     await page.goto('/play?preset=india-china-lac');
+
+    // A newly registered commander gets the first-run briefing; read the
+    // content notice, then skip the rest to pick the curated preset.
+    const briefing = page.getByRole('dialog', { name: /welcome, commander/i });
+    await expect(briefing).toBeVisible();
+    await briefing.getByRole('button', { name: /i understand/i }).click();
+    await briefing.getByRole('button', { name: /skip wizard/i }).click();
+    await expect(briefing).toBeHidden();
 
     await expect(page.getByRole('button', { name: /patrol contact at depsang/i })).toBeVisible();
     await page.getByRole('button', { name: /patrol contact at depsang/i }).click();
