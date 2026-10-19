@@ -57,13 +57,14 @@ export function WargameImagePollProvider({ children }: { children: ReactNode }) 
   );
 }
 
+// Without a provider polls are unthrottled. The fallback must be a stable
+// object: consumers list these functions as effect dependencies, and fresh
+// ones on every render re-run the effect in an endless render/fetch loop.
+const UNTHROTTLED: WargameImagePollContextValue = {
+  acquirePoll: async () => undefined,
+  releasePoll: () => undefined,
+};
+
 export function useWargameImagePollSlot(): WargameImagePollContextValue {
-  const context = useContext(WargameImagePollContext);
-  if (!context) {
-    return {
-      acquirePoll: async () => undefined,
-      releasePoll: () => undefined,
-    };
-  }
-  return context;
+  return useContext(WargameImagePollContext) ?? UNTHROTTLED;
 }
