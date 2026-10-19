@@ -3,8 +3,6 @@
 import { HUD } from '@/lib/design-tokens';
 
 import React, { useState, useMemo } from 'react';
-import { formatApiError } from '@/lib/api-errors';
-import { useApiData } from '@/hooks/useApiData';
 
 interface RefugeeCrisis { name: string; origin_country: string; refugees_m: number; idps_m: number; main_destinations: string[]; cause: string; start_year: number; status: 'active' | 'protracted' | 'stabilizing'; humanitarian_needs: string[]; }
 
@@ -24,19 +22,19 @@ const FALLBACK_CRISES: RefugeeCrisis[] = [
 ];
 
 export default function RefugeePage() {
-  const { data: crises, loading, error, apiError, isDemoData } = useApiData<RefugeeCrisis[]>('/api/infrastructure', FALLBACK_CRISES);
+  // No backend seed covers displacement yet; the page used to fetch
+  // /api/infrastructure, whose rows are pipelines and ports, not crises.
+  const crisesData = FALLBACK_CRISES;
   const [selectedCrisis, setSelectedCrisis] = useState<RefugeeCrisis | null>(null);
-  const crisesData = crises || [];
   const totalRefugees = useMemo(() => crisesData.reduce((s, c) => s + c.refugees_m, 0), [crisesData]);
   const totalIDPs = useMemo(() => crisesData.reduce((s, c) => s + c.idps_m, 0), [crisesData]);
   const maxPop = useMemo(() => Math.max(...crisesData.map((c) => c.refugees_m + c.idps_m)), [crisesData]);
 
   return (
     <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
-      {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <h1 style={{ color: HUD.amber, fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>DISPLACEMENT & REFUGEE TRACKER</h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>Global forced displacement crises and humanitarian needs</p>
+      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 4 }}>Global forced displacement crises and humanitarian needs</p>
+      <p style={{ color: '#555', textAlign: 'center', fontSize: 10, marginBottom: 24 }}>Curated reference figures; no live feed.</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
