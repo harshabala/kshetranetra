@@ -185,7 +185,7 @@ async def register(user_data: UserCreate, response: Response, request: Request, 
         hashed_password=hashed_password,
         display_name=user_data.display_name,
         role="user",
-        tos_accepted_at=datetime.utcnow(),
+        tos_accepted_at=_utcnow(),
     )
     db.add(new_user)
     db.commit()

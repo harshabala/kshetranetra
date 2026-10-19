@@ -14,7 +14,7 @@ import argparse
 import getpass
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 from pydantic import EmailStr, TypeAdapter, ValidationError
 
@@ -69,7 +69,7 @@ def create_smoke_user(email: str, password: str, db=None) -> tuple[str, bool]:
             )
         user.hashed_password = AuthService.hash_password(password)
         user.is_active = True
-        user.email_verified_at = user.email_verified_at or datetime.utcnow()
+        user.email_verified_at = user.email_verified_at or datetime.now(timezone.utc).replace(tzinfo=None)
         user.failed_login_count = 0
         user.locked_until = None
         # Rotation revokes any token minted with the previous password.

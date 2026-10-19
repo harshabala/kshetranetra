@@ -1,6 +1,6 @@
 """Account lifecycle: email verify, password reset, login lockout, transactional email."""
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import jwt
@@ -52,7 +52,7 @@ def test_action_token_rejects_expired():
                 "sub": user_id,
                 "email": "user@example.com",
                 "purpose": "email_verify",
-                "exp": datetime.utcnow() - timedelta(hours=1),
+                "exp": datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=1),
             },
             AuthService.SECRET_KEY,
             algorithm=AuthService.ALGORITHM,
@@ -140,7 +140,7 @@ def test_reset_password_updates_hash_and_clears_lockout(client_db, db):
     email, old_password, _ = _register_user(client_db)
     user = db.query(User).filter(User.email == email).one()
     user.failed_login_count = 5
-    user.locked_until = datetime.utcnow() + timedelta(minutes=15)
+    user.locked_until = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=15)
     db.commit()
 
     token = AuthService.create_action_token(str(user.id), user.email, "password_reset")

@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import random
 import os
 
@@ -62,7 +62,7 @@ def generate_scenarios():
         }
     ]
 
-    base_time = datetime.utcnow()
+    base_time = datetime.now(timezone.utc).replace(tzinfo=None)
     output_scenarios = []
 
     for conf in configs:
