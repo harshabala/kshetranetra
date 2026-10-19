@@ -4,7 +4,7 @@ from typing import List, Optional, Dict
 from app.routers.seed_json import load_package_seed
 
 router = APIRouter(
-    prefix="/api/countries",
+    prefix="/countries",
     tags=["countries"]
 )
 

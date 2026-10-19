@@ -13,14 +13,6 @@ def load_lanes():
 async def get_all_lanes():
     return load_lanes()
 
-@router.get("/{lane_id}")
-async def get_lane(lane_id: str):
-    lanes = load_lanes()
-    for l in lanes:
-        if l.get("id") == lane_id:
-            return l
-    raise HTTPException(status_code=404, detail="Shipping lane not found")
-
 @router.get("/by-security/{level}")
 async def get_lanes_by_security(level: str):
     lanes = load_lanes()
@@ -30,3 +22,13 @@ async def get_lanes_by_security(level: str):
 async def get_choke_points():
     lanes = load_lanes()
     return [l for l in lanes if l.get("choke_point") is True]
+
+
+# Declared last so literal paths above are not captured as an id.
+@router.get("/{lane_id}")
+async def get_lane(lane_id: str):
+    lanes = load_lanes()
+    for l in lanes:
+        if l.get("id") == lane_id:
+            return l
+    raise HTTPException(status_code=404, detail="Shipping lane not found")

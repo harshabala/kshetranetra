@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.routers.seed_json import load_cwd_seed
 
-router = APIRouter(prefix="/api/logistics", tags=["Logistics & Supply Chain"])
+router = APIRouter(prefix="/logistics", tags=["Logistics & Supply Chain"])
 
 BASES_FILE = "app/seed/supply_bases.json"
 HUBS_FILE = "app/seed/logistics_hubs.json"

@@ -13,14 +13,6 @@ def load_conflicts():
 async def get_all_conflicts():
     return load_conflicts()
 
-@router.get("/{conflict_id}")
-async def get_conflict(conflict_id: str):
-    conflicts = load_conflicts()
-    for c in conflicts:
-        if c.get("id") == conflict_id:
-            return c
-    raise HTTPException(status_code=404, detail="Conflict not found")
-
 @router.get("/by-intensity/{level}")
 async def get_conflicts_by_intensity(level: str):
     conflicts = load_conflicts()
@@ -39,3 +31,13 @@ async def get_stats():
         "total_civilian_casualties": total_civilian,
         "total_displaced": total_displaced
     }
+
+
+# Declared last so literal paths above are not captured as an id.
+@router.get("/{conflict_id}")
+async def get_conflict(conflict_id: str):
+    conflicts = load_conflicts()
+    for c in conflicts:
+        if c.get("id") == conflict_id:
+            return c
+    raise HTTPException(status_code=404, detail="Conflict not found")

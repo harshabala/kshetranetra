@@ -13,14 +13,6 @@ def load_missiles():
 async def get_all_missiles():
     return load_missiles()
 
-@router.get("/{missile_name}")
-async def get_missile(missile_name: str):
-    missiles = load_missiles()
-    for missile in missiles:
-        if missile.get("name").lower() == missile_name.lower():
-            return missile
-    raise HTTPException(status_code=404, detail="Missile not found")
-
 @router.get("/by-country/{country_code}")
 async def get_missiles_by_country(country_code: str):
     missiles = load_missiles()
@@ -35,3 +27,13 @@ async def get_missiles_by_type(missile_type: str):
 async def get_nuclear_capable_missiles():
     missiles = load_missiles()
     return [m for m in missiles if m.get("nuclear_capable") is True]
+
+
+# Declared last so literal paths above are not captured as an id.
+@router.get("/{missile_name}")
+async def get_missile(missile_name: str):
+    missiles = load_missiles()
+    for missile in missiles:
+        if missile.get("name").lower() == missile_name.lower():
+            return missile
+    raise HTTPException(status_code=404, detail="Missile not found")

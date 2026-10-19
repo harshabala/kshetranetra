@@ -13,14 +13,6 @@ def load_deals():
 async def get_all_deals():
     return load_deals()
 
-@router.get("/{deal_id}")
-async def get_deal(deal_id: str):
-    deals = load_deals()
-    for deal in deals:
-        if deal.get("id") == deal_id:
-            return deal
-    raise HTTPException(status_code=404, detail="Deal not found")
-
 @router.get("/by-seller/{country_code}")
 async def get_deals_by_seller(country_code: str):
     deals = load_deals()
@@ -57,3 +49,13 @@ async def get_stats():
         "top_buyer": top_buyer,
         "deal_count": len(deals)
     }
+
+
+# Declared last so literal paths above are not captured as an id.
+@router.get("/{deal_id}")
+async def get_deal(deal_id: str):
+    deals = load_deals()
+    for deal in deals:
+        if deal.get("id") == deal_id:
+            return deal
+    raise HTTPException(status_code=404, detail="Deal not found")

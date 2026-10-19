@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.routers.seed_json import load_cwd_seed
 
-router = APIRouter(prefix="/api/alliances-detailed", tags=["Military Alliances Detailed"])
+router = APIRouter(prefix="/alliances-detailed", tags=["Military Alliances Detailed"])
 
 SEED_FILE = "app/seed/military_alliances_detailed.json"
 
