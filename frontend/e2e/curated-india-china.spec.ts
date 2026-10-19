@@ -146,6 +146,10 @@ async function installDeterministicCuratedApi(page: Page) {
   await page.route('**/api/wargame/sessions', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [{ ...session('complete', 6), scenario_title: 'India-China curated crisis' }] }) }));
   await page.route(`**/api/wargame/${SESSION_ID}`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: session('complete', 6), current_turn: scenes[5], resolved_state: { scenario_title: 'India-China curated crisis' } }) }));
   await page.route(`**/api/wargame/${SESSION_ID}/branch`, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: 'branch-session', session: session('active', 2) }) }));
+  // Branching opens the new timeline in /play, which loads it like any session.
+  const branched = { ...session('active', 2), id: 'branch-session', parent_session_id: SESSION_ID };
+  await page.route('**/api/wargame/branch-session', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session: branched, current_turn: scenes[1], resolved_state: null }) }));
+  await page.route('**/api/wargame/branch-session/turns', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ session_id: 'branch-session', turns: turnRecords(scenes.slice(0, 2)) }) }));
   await page.route(`**/api/wargame/${SESSION_ID}/share`, (route) => {
     shareCalls += 1;
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ share_url: '/shared/wargame/curated-share' }) });
@@ -173,26 +177,36 @@ async function installDeterministicCuratedApi(page: Page) {
 }
 
 async function enterTheater(page: Page) {
-  // The UI intentionally pauses after escalation changes. A golden path must
-  // acknowledge that safety gate when it appears before entering the theater.
+  // After a decision the UI may show, in any order and after a variable
+  // delay: the resolve/briefing overlay (auto-advances after ~4.2s, with an
+  // "Enter theater" shortcut) and the escalation safety gate ("Acknowledge &
+  // continue"). Later turns can also return straight to the theater. Poll
+  // until the theater is visible with no overlay left, handling whichever
+  // gate is showing; clicks are best-effort because overlays can detach.
   const acknowledge = page.getByRole('button', { name: /acknowledge & continue/i });
   const enter = page.getByRole('button', { name: /enter theater/i });
-  const nextStep = await Promise.any([
-    acknowledge.waitFor({ state: 'visible', timeout: 8_000 }).then(() => 'acknowledge'),
-    enter.waitFor({ state: 'visible', timeout: 8_000 }).then(() => 'enter'),
-  ]);
-  if (nextStep === 'acknowledge') await acknowledge.click();
-  // The briefing overlay also auto-advances after ~4.2s (MissionLoadingScreen).
-  // On a slow runner it can leave the DOM between the enabled check and the
-  // click, and Playwright would then wait for a button that never returns.
-  // Clicking is only a shortcut, so tolerate the overlay having gone already.
-  try {
-    await expect(enter).toBeEnabled({ timeout: 8_000 });
-    await enter.click({ timeout: 5_000 });
-  } catch {
-    // Auto-advanced (or detached mid-click): the assertion below decides.
+  const theater = page.getByText('Selected crisis trigger', { exact: true });
+  const deadline = Date.now() + 45_000;
+  let settledChecks = 0;
+  while (Date.now() < deadline) {
+    if (await acknowledge.isVisible()) {
+      await acknowledge.click({ timeout: 2_000 }).catch(() => undefined);
+      settledChecks = 0;
+    } else if (await enter.isEnabled({ timeout: 250 }).catch(() => false)) {
+      await enter.click({ timeout: 2_000 }).catch(() => undefined);
+      settledChecks = 0;
+    } else if (await theater.isVisible()) {
+      // Require the theater to stay overlay-free briefly, since a gate can
+      // open just after the theater first renders.
+      settledChecks += 1;
+      if (settledChecks >= 3) break;
+    } else {
+      settledChecks = 0;
+    }
+    await page.waitForTimeout(500);
   }
-  await expect(page.getByText('Selected crisis trigger', { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(acknowledge).toBeHidden();
+  await expect(theater).toBeVisible();
 }
 
 test.describe('Curated India-China deterministic path', () => {
@@ -214,6 +228,12 @@ test.describe('Curated India-China deterministic path', () => {
     await expect(page.getByText(/settings saved/i)).toBeVisible();
 
     await page.goto('/play?preset=india-china-lac');
+    // A first-time player sees the content notice before the hub.
+    const briefing = page.getByRole('dialog', { name: /welcome, commander/i });
+    await expect(briefing).toBeVisible();
+    await briefing.getByRole('button', { name: /i understand/i }).click();
+    await briefing.getByRole('button', { name: /skip wizard/i }).click();
+    await expect(briefing).toBeHidden();
 
     await expect(page.getByRole('button', { name: /patrol contact at depsang/i })).toBeVisible();
     await page.getByRole('button', { name: /patrol contact at depsang/i }).click();
@@ -249,6 +269,7 @@ test.describe('Curated India-China deterministic path', () => {
     await expect(page.getByRole('heading', { name: 'India-China curated crisis' })).toBeVisible();
     await page.getByRole('button', { name: /branch from here/i }).click();
     await expect(page.getByRole('heading', { name: 'Timeline branched' })).toBeVisible();
+    await expect(page).toHaveURL(/\/play\?session=branch-session/);
     assertNoUnexpectedApiCalls();
   });
 });
