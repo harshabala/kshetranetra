@@ -419,7 +419,7 @@ const FALLBACK_OVERVIEW: CountryInventoryOverview[] = [];
 
 export default function OrbatPage() {
   const router = useRouter();
-  const { data: overviewData, loading: overviewLoading, error: overviewError } = useApiData<CountryInventoryOverview[]>('/api/forces', FALLBACK_OVERVIEW);
+  const { data: overviewData, loading: overviewLoading, error: overviewError } = useApiData<CountryInventoryOverview[]>('/api/inventory', FALLBACK_OVERVIEW);
   const overview = overviewData || FALLBACK_OVERVIEW;
   const [selected, setSelected] = useState<string[]>([]);
   const [comparison, setComparison] = useState<ForceComparisonResponse | null>(

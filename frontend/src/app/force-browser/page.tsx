@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import { ForceInventoryBrowser } from '@/components/ForceInventoryBrowser';
 import { useApiData } from '@/hooks/useApiData';
@@ -14,11 +14,31 @@ const FLAGS: Record<string, string> = {
   ISR: '🇮🇱', GBR: '🇬🇧', FRA: '🇫🇷', JPN: '🇯🇵', KOR: '🇰🇷'
 };
 
+// One row per country from GET /api/forces/summary; a branch is null when
+// that country has no profile for it.
+interface ForceSummaryRow {
+  country_code: string;
+  air: any | null;
+  naval: any | null;
+  army: any | null;
+}
+
 export default function ForceBrowserPage() {
-  const { data: forcesData, loading, error, apiError, isDemoData } = useApiData<{ air: any[]; naval: any[]; army: any[] }>('/api/forces', { air: FALLBACK_AIR_FORCES, naval: FALLBACK_NAVAL_FORCES, army: FALLBACK_ARMY_FORCES });
-  const airForcesData = forcesData?.air || FALLBACK_AIR_FORCES;
-  const navalForcesData = forcesData?.naval || FALLBACK_NAVAL_FORCES;
-  const armyForcesData = forcesData?.army || FALLBACK_ARMY_FORCES;
+  const { data: summary, loading, error } = useApiData<ForceSummaryRow[]>('/api/forces/summary', []);
+  const forcesData = useMemo(() => {
+    const rows = summary ?? [];
+    if (rows.length === 0) {
+      return { air: FALLBACK_AIR_FORCES, naval: FALLBACK_NAVAL_FORCES, army: FALLBACK_ARMY_FORCES };
+    }
+    return {
+      air: rows.map((row) => row.air).filter(Boolean),
+      naval: rows.map((row) => row.naval).filter(Boolean),
+      army: rows.map((row) => row.army).filter(Boolean),
+    };
+  }, [summary]);
+  const airForcesData = forcesData.air;
+  const navalForcesData = forcesData.naval;
+  const armyForcesData = forcesData.army;
 
   const totalAircraft = airForcesData.reduce((a: number, c: any) => a + c.total_aircraft, 0);
   const totalVessels = navalForcesData.reduce((a: number, c: any) => a + c.total_vessels, 0);
