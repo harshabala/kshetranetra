@@ -14,10 +14,8 @@ from app.schemas.wargame import Scene
 from tests.conftest import ensure_user
 from app.services import object_storage
 from app.services.video_gen import (
-    GENERATED_ROOT,
     FalVideoProvider,
     MockVideoProvider,
-    USER_RECAP_LOG,
     _MINIMAL_MP4,
     create_video_adapter,
     estimate_recap_cost,

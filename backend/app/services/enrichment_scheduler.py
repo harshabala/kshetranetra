@@ -342,8 +342,8 @@ def _refresh_conflict() -> int:
     finally:
         adapter.close()
 
-import asyncio
-from app.models.intelligence import OSINTEvent
+import asyncio  # noqa: E402
+from app.models.intelligence import OSINTEvent  # noqa: E402
 
 def _persist_osint(db: Session, result, source: str) -> int:
     count = 0

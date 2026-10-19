@@ -178,6 +178,7 @@ class IntelReport(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
-from app.services.scenario_pack_provenance import register_provenance_validation
+# Imported after the models it validates are defined (avoids a circular import).
+from app.services.scenario_pack_provenance import register_provenance_validation  # noqa: E402
 
 register_provenance_validation()

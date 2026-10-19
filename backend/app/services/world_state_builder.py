@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime, timezone
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -82,7 +82,7 @@ class WorldStateBuilder:
     def _load_country_map(self, iso_codes: list[str]) -> dict[str, Country]:
         countries = (
             self.db.query(Country)
-            .filter(Country.iso_code.in_(iso_codes), Country.is_current == True)
+            .filter(Country.iso_code.in_(iso_codes), Country.is_current.is_(True))
             .all()
         )
         return {country.iso_code: country for country in countries}
@@ -162,7 +162,7 @@ class WorldStateBuilder:
         for record in records:
             existing = (
                 self.db.query(Country)
-                .filter(Country.iso_code == record.country_iso_code, Country.is_current == True)
+                .filter(Country.iso_code == record.country_iso_code, Country.is_current.is_(True))
                 .first()
             )
             if existing is None:
@@ -331,7 +331,7 @@ class WorldStateBuilder:
     def _get_military_for_country(self, country_id) -> list[dict]:
         items = (
             self.db.query(MilitaryInventory)
-            .filter(MilitaryInventory.country_id == country_id, MilitaryInventory.is_current == True)
+            .filter(MilitaryInventory.country_id == country_id, MilitaryInventory.is_current.is_(True))
             .all()
         )
         return [
@@ -348,7 +348,7 @@ class WorldStateBuilder:
     def _get_relationships(self, iso_codes: list[str]) -> list[dict]:
         countries = (
             self.db.query(Country)
-            .filter(Country.iso_code.in_(iso_codes), Country.is_current == True)
+            .filter(Country.iso_code.in_(iso_codes), Country.is_current.is_(True))
             .all()
         )
         country_ids = [c.id for c in countries]
@@ -359,7 +359,7 @@ class WorldStateBuilder:
             .filter(
                 CountryRelationship.country_a_id.in_(country_ids),
                 CountryRelationship.country_b_id.in_(country_ids),
-                CountryRelationship.is_current == True,
+                CountryRelationship.is_current.is_(True),
             )
             .all()
         )

@@ -13,7 +13,7 @@ from app.dependencies.ownership import get_owned_run
 from app.models.chat import ChatMessage
 from app.models.user import User
 from app.models.scenario import Scenario
-from app.models.simulation import SimulationEvent, SimulationRun
+from app.models.simulation import SimulationEvent
 from app.schemas.simulation import (
     BranchComparisonResponse,
     ComparisonDiffSummary,

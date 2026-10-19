@@ -395,8 +395,8 @@ _api(scenarios.router)
 app.include_router(settings.router, prefix="/api")  # Public read-only LLM status (no secrets exposed)
 app.include_router(shared.router, prefix="/api")
 
-from app.schemas.wargame import WargamePresetsListResponse
-from app.services.wargame_presets import list_wargame_preset_summaries
+from app.schemas.wargame import WargamePresetsListResponse  # noqa: E402
+from app.services.wargame_presets import list_wargame_preset_summaries  # noqa: E402
 
 
 @app.get("/api/wargame/presets", response_model=WargamePresetsListResponse)

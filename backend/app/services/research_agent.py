@@ -9,7 +9,6 @@ from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.models.knowledge import IntelReport
 from app.services.ingestion.base import NewsContextBundle, NewsContextQuery
 from app.services.ingestion.news import NewsContextRetriever

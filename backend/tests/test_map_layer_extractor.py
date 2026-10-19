@@ -1,6 +1,5 @@
 """Tests for the map_layer_extractor service."""
 
-import uuid
 
 import pytest
 

@@ -1,6 +1,5 @@
 import logging
 import httpx
-from datetime import datetime, timezone
 
 from app.services.ingestion.base import IngestionResult, SourceRecord
 

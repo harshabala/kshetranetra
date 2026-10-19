@@ -7,7 +7,6 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.config import settings
 from app.dependencies.auth import get_admin_user, get_optional_user
 from app.models.user import User
 from app.services.audit import record_audit

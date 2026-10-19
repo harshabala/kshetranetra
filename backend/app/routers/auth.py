@@ -13,7 +13,6 @@ from app.schemas.auth import (
     UserCreate,
     UserLogin,
     TokenResponse,
-    UserResponse,
     ChangePasswordRequest,
     CurrentUserResponse,
     DeleteAccountRequest,

@@ -388,7 +388,6 @@ def public_settings_payload(
         "ollama", "anthropic", "openai", "gemini", "composer",
         "openrouter", "groq", "nvidia", "together", "mistral",
     }
-    needs_key = cfg.provider not in {"ollama", "composer"}
     api_key_set = bool(primary)
     secondary_set = bool(secondary)
 

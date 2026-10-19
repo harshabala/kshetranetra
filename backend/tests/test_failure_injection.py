@@ -5,10 +5,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.models.game_session import GameSession
-from app.schemas.wargame import Scene
-from tests.conftest import ensure_user
-from tests.test_wargame import SCENARIO_CONFIG, WORLD_STATE, _create_ready_scenario
+from tests.test_wargame import _create_ready_scenario
 
 client = TestClient(app)
 

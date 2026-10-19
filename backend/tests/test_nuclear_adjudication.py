@@ -1,4 +1,3 @@
-import pytest
 from unittest.mock import MagicMock
 
 from app.services.nuclear_adjudicator import (
@@ -6,7 +5,6 @@ from app.services.nuclear_adjudicator import (
     freetext_implies_nuclear_release,
     load_warhead_total,
     adjudicate_strike,
-    NuclearAdjudicationResult,
 )
 
 

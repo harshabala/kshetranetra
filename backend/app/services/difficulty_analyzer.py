@@ -1,4 +1,3 @@
-import builtins
 
 def analyze_scenario_difficulty(world_state: dict) -> dict:
     factors = []

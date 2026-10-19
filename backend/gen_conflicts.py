@@ -25,7 +25,7 @@ conflicts = [
 ]
 
 # Quick completion loop for the remaining 30 conflicts based on real lists
-import random
+import random  # noqa: E402
 regions = ["Africa", "Asia", "South America", "Middle East", "Europe"]
 for i in range(35):
     reg = random.choice(regions)

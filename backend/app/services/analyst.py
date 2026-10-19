@@ -19,5 +19,6 @@ def build_analyst_debrief(*, persisted_turns: list[dict]) -> AnalystDebrief:
         for citation in (scene.get("trigger") or {}).get("citations", []):
             parsed = Citation.model_validate(citation)
             if parsed.key not in seen:
-                citations.append(parsed); seen.add(parsed.key)
+                citations.append(parsed)
+                seen.add(parsed.key)
     return AnalystDebrief(summary="\n".join(summaries) or "No persisted turns are available.", citations=citations)

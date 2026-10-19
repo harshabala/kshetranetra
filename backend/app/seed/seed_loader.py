@@ -1,6 +1,5 @@
 """Load seed JSON files into database tables on first boot."""
 import json
-import os
 import re
 import uuid
 import logging

@@ -405,25 +405,6 @@ EQUIPMENT_DATABASE: dict[str, dict] = {
         },
         "description": "Heavy-lift tandem-rotor helicopter providing critical vertical lift capability for Indian forces operating in high-altitude Himalayan terrain. Capable of operating at altitudes above 15,000 feet, essential for sustaining forward positions along the LAC and in Siachen. Used for artillery repositioning, troop insertion, and humanitarian operations. The F-model features digital CAAS cockpit, improved cargo handling, and enhanced high-altitude performance.",
     },
-    "S-400 Triumf (Air Defense)": {
-        "category": "Air Defense System",
-        "branch": "air_force",
-        "origin_country": "RUS",
-        "year_inducted": 2021,
-        "status": "Active",
-        "icon": "air_defense",
-        "specs": {
-            "type": "Long-range SAM system",
-            "max_range_km": 400,
-            "max_altitude_km": 30,
-            "missiles_per_battalion": 112,
-            "target_tracking": "Up to 300 targets simultaneously",
-            "engagement_capacity": "36 targets, 72 missiles simultaneously",
-            "radar": "91N6E Big Bird acquisition, 92N6E Gravestone engagement",
-            "missile_types": "48N6E3, 40N6E, 9M96E2, 9M96E",
-        },
-        "description": "Russia's most advanced long-range surface-to-air missile system, acquired by India in a landmark $5.43 billion deal for five regiment sets despite US CAATSA sanctions pressure. Provides layered air defence with four different interceptor missiles covering engagement envelopes from 5 km to 400 km range and up to 30 km altitude. The 91N6E acquisition radar can track up to 300 targets at 600 km range. Deployed to protect strategic assets and provide an area-denial umbrella against aircraft, cruise missiles, and ballistic missiles.",
-    },
 
     # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     #  CHINA (CHN)

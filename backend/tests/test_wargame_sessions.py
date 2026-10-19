@@ -48,7 +48,7 @@ def _seed_session_with_turns(db, user_id, *, turn_count: int = 2) -> tuple[GameS
             turn_number=number,
             parent_turn_id=turns[-1].id if turns else None,
             scene=scene,
-            player_decision=f"choice:c1" if number > 1 else None,
+            player_decision="choice:c1" if number > 1 else None,
             resolved_state=_resolved_state(),
         )
         db.add(turn)

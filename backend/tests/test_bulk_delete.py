@@ -189,7 +189,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
             r = _make_run(db, s.id)
             m = _make_chat_message(db, r.id)
             db.commit()
-            sid, rid, mid = s.id, r.id, m.id
+            sid, mid = s.id, m.id
 
             resp = client.post(BULK_DELETE_URL, headers=admin_headers, json={"scenario_ids": [str(sid)]})
             assert resp.status_code == 204

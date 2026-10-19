@@ -1,8 +1,6 @@
 import pytest
 import httpx
 from unittest.mock import patch, AsyncMock
-from datetime import datetime, timezone
-import json
 
 from app.services.ingestion.opensky import fetch_opensky_flights
 from app.services.ingestion.weather import fetch_weather_impacts

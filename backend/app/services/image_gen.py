@@ -18,7 +18,6 @@ from uuid import UUID, uuid4
 
 import httpx
 
-from app.config import settings
 from app.database import SessionLocal
 from app.prompts import load_prompt
 from app.services.media_runtime_config import get_resolved_image_config

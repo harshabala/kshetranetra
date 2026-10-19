@@ -1,4 +1,3 @@
-import uuid
 
 from app.models.template import ScenarioTemplate
 from app.models.scenario import Scenario
