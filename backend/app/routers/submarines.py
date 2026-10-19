@@ -13,14 +13,6 @@ def load_subs():
 async def get_all_subs():
     return load_subs()
 
-@router.get("/{name}")
-async def get_sub(name: str):
-    subs = load_subs()
-    for sub in subs:
-        if sub.get("name").lower() == name.lower() or sub.get("hull_number", "").lower() == name.lower():
-            return sub
-    raise HTTPException(status_code=404, detail="Submarine not found")
-
 @router.get("/by-country/{country_code}")
 async def get_subs_by_country(country_code: str):
     subs = load_subs()
@@ -35,3 +27,12 @@ async def get_subs_by_type(sub_type: str):
 async def get_subs_on_patrol():
     subs = load_subs()
     return [s for s in subs if s.get("status") == "on_patrol"]
+
+# Parameterised routes last so they cannot shadow the static paths above.
+@router.get("/{name}")
+async def get_sub(name: str):
+    subs = load_subs()
+    for sub in subs:
+        if sub.get("name").lower() == name.lower() or sub.get("hull_number", "").lower() == name.lower():
+            return sub
+    raise HTTPException(status_code=404, detail="Submarine not found")

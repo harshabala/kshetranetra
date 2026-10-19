@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException
-from typing import List, Optional
 
 from app.routers.seed_json import load_package_seed
 
@@ -16,19 +15,6 @@ def load_relations():
 async def get_all_relations():
     """Retrieve all tracked bilateral strategic relationships."""
     return load_relations()
-
-@router.get("/{country_a}/{country_b}")
-async def get_bilateral_relation(country_a: str, country_b: str):
-    """Retrieve specific bilateral relationship between two countries."""
-    code_a = country_a.upper()
-    code_b = country_b.upper()
-    
-    relations = load_relations()
-    result = next((r for r in relations if (r["country_a"] == code_a and r["country_b"] == code_b) or (r["country_a"] == code_b and r["country_b"] == code_a)), None)
-    
-    if not result:
-        raise HTTPException(status_code=404, detail=f"No diplomatic relationship data found for {country_a} and {country_b}")
-    return result
 
 @router.get("/allies/{country_code}")
 async def get_allies(country_code: str):
@@ -57,3 +43,17 @@ async def get_hostiles(country_code: str):
             elif r["country_b"] == code:
                 hostiles.append(r["country_a"])
     return hostiles
+
+# Parameterised routes last so they cannot shadow the static paths above.
+@router.get("/{country_a}/{country_b}")
+async def get_bilateral_relation(country_a: str, country_b: str):
+    """Retrieve specific bilateral relationship between two countries."""
+    code_a = country_a.upper()
+    code_b = country_b.upper()
+    
+    relations = load_relations()
+    result = next((r for r in relations if (r["country_a"] == code_a and r["country_b"] == code_b) or (r["country_a"] == code_b and r["country_b"] == code_a)), None)
+    
+    if not result:
+        raise HTTPException(status_code=404, detail=f"No diplomatic relationship data found for {country_a} and {country_b}")
+    return result
