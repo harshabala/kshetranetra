@@ -65,6 +65,8 @@ export default function CommanderStats({
     resolvedState,
   ]);
 
+  // Re-read the stored lifetime totals once this war's record has been saved.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const lifetime = useMemo(() => getLifetimeSummary(), [record]);
   const style = GRADE_STYLES[rating.grade];
 

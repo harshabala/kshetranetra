@@ -26,7 +26,7 @@ const FALLBACK_CRISES: RefugeeCrisis[] = [
 export default function RefugeePage() {
   const { data: crises, loading, error, apiError, isDemoData } = useApiData<RefugeeCrisis[]>('/api/infrastructure', FALLBACK_CRISES);
   const [selectedCrisis, setSelectedCrisis] = useState<RefugeeCrisis | null>(null);
-  const crisesData = crises || [];
+  const crisesData = useMemo(() => crises || [], [crises]);
   const totalRefugees = useMemo(() => crisesData.reduce((s, c) => s + c.refugees_m, 0), [crisesData]);
   const totalIDPs = useMemo(() => crisesData.reduce((s, c) => s + c.idps_m, 0), [crisesData]);
   const maxPop = useMemo(() => Math.max(...crisesData.map((c) => c.refugees_m + c.idps_m)), [crisesData]);

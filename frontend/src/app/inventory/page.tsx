@@ -208,7 +208,7 @@ export default function InventoryPage() {
 
   // Load overview
   const { data: overviewData, loading: overviewLoading, error: overviewError } = useApiData<CountryInventoryOverview[]>('/api/inventory', []);
-  const overview = overviewData || [];
+  const overview = useMemo(() => overviewData || [], [overviewData]);
   const loading = overviewLoading;
 
   // Load detail when country is selected
