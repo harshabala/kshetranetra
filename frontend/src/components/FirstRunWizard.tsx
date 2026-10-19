@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Button, Card, Eyebrow, Input } from '@/components/ui';
-import { getLLMSettings, updateLLMSettings } from '@/lib/api';
+import { Button, Card, Eyebrow } from '@/components/ui';
+import { getLLMSettings } from '@/lib/api';
+import { isEngineReady } from '@/lib/llm-engine';
 import { useAuth } from '@/hooks/useAuth';
 
 const DISMISS_KEY = 'kn-first-run-wizard-dismissed';
+// Pages where a blocking modal would get in the way (or that it links to).
+const QUIET_PATH_PREFIXES = ['/settings', '/login', '/register', '/legal', '/shared', '/onboarding'];
 
 export function isFirstRunWizardDismissed(): boolean {
   if (typeof window === 'undefined') return true;
@@ -21,33 +24,31 @@ export function dismissFirstRunWizard(): void {
 export default function FirstRunWizard() {
   const router = useRouter();
   const pathname = usePathname();
-  const { devGuestMode, isAuthenticated } = useAuth();
+  const { devGuestMode, isAuthenticated, user } = useAuth();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
-  const [apiKey, setApiKey] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [checking, setChecking] = useState(true);
+  const isAdmin = user?.role === 'admin';
+  const quietPath = QUIET_PATH_PREFIXES.some((prefix) => pathname?.startsWith(prefix));
 
   useEffect(() => {
-    if (devGuestMode || !isAuthenticated || isFirstRunWizardDismissed()) {
-      setChecking(false);
+    // Only admins can change provider settings, so only they are asked.
+    if (devGuestMode || !isAuthenticated || !isAdmin || quietPath || isFirstRunWizardDismissed()) {
+      setOpen(false);
       return;
     }
 
+    let cancelled = false;
     getLLMSettings()
       .then((settings) => {
-        if (!settings.api_key_set) {
-          setOpen(true);
-        }
+        if (!cancelled) setOpen(!isEngineReady(settings));
       })
       .catch(() => {
-        // Fallback or ignore
-      })
-      .finally(() => {
-        setChecking(false);
+        // Settings unavailable: say nothing rather than nag.
       });
-  }, [devGuestMode, isAuthenticated]);
+    return () => {
+      cancelled = true;
+    };
+  }, [devGuestMode, isAuthenticated, isAdmin, quietPath]);
 
   const handleDismiss = useCallback(() => {
     dismissFirstRunWizard();
@@ -57,29 +58,13 @@ export default function FirstRunWizard() {
     }
   }, [router, pathname]);
 
-  const handleSubmitKey = useCallback(async () => {
-    if (!apiKey.trim()) {
-      setError('Enter a valid API key');
-      return;
-    }
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      await updateLLMSettings({
-        provider: 'anthropic',
-        model: 'claude-3-5-sonnet-latest',
-        api_key_primary: apiKey.trim(),
-      });
-      setStep(2); // Success step
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to save API key';
-      setError(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [apiKey]);
+  const handleConfigure = useCallback(() => {
+    dismissFirstRunWizard();
+    setOpen(false);
+    router.push('/settings/simulation');
+  }, [router]);
 
-  if (checking || !open) return null;
+  if (!open) return null;
 
   return (
     <div
@@ -115,46 +100,20 @@ export default function FirstRunWizard() {
               Configure Engine
             </h2>
             <p className="mt-2 text-body-sm text-body-mid">
-              Drop your Anthropic API key here to power the simulation. We promise not to lose it.
+              Pick a provider and model and add its API key in Simulation Engine settings. Keys are stored encrypted on the server.
             </p>
-            <div className="mt-4">
-              <Input
-                type="password"
-                placeholder="sk-..."
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                disabled={isSubmitting}
-              />
-              {error && <p className="mt-2 text-sm text-accent-sunset">{error}</p>}
-            </div>
             <div className="mt-6 flex justify-between gap-3">
-              <Button variant="outline-sm" onClick={() => setStep(0)} disabled={isSubmitting} type="button">
+              <Button variant="outline-sm" onClick={() => setStep(0)} type="button">
                 Back
               </Button>
               <div className="flex gap-2">
-                <Button variant="outline-sm" onClick={handleDismiss} disabled={isSubmitting} type="button">
+                <Button variant="outline-sm" onClick={handleDismiss} type="button">
                   Skip
                 </Button>
-                <Button variant="primary" onClick={handleSubmitKey} disabled={isSubmitting || !apiKey.trim()} type="button">
-                  {isSubmitting ? 'Saving...' : 'Save key'}
+                <Button variant="primary" onClick={handleConfigure} type="button">
+                  Open engine settings
                 </Button>
               </div>
-            </div>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <h2 className="mt-2 font-sans text-display-xs text-ink">
-              All Set
-            </h2>
-            <p className="mt-2 text-body-sm text-body-mid">
-              Your engine is configured. Time to start the simulation before the world ends.
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <Button variant="primary" onClick={handleDismiss} type="button">
-                Proceed to play
-              </Button>
             </div>
           </>
         )}

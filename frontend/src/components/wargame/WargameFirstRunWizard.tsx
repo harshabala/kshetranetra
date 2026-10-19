@@ -5,6 +5,7 @@ import Link from 'next/link';
 import SimulationDisclaimer from '@/components/legal/SimulationDisclaimer';
 import { Button, Card, Eyebrow } from '@/components/ui';
 import { getLLMSettings } from '@/lib/api';
+import { isEngineReady } from '@/lib/llm-engine';
 import { useAuth } from '@/hooks/useAuth';
 
 const DISMISS_KEY = 'kn-first-run-wizard-done';
@@ -12,19 +13,6 @@ const DISMISS_KEY = 'kn-first-run-wizard-done';
 interface WargameFirstRunWizardProps {
   onStartErrantMissile: () => void;
   starting: boolean;
-}
-
-function isEngineReady(settings: {
-  engine_ready?: boolean;
-  api_key_set?: boolean;
-  provider?: string;
-  reachable?: boolean;
-}): boolean {
-  const provider = settings.provider || '';
-  if (provider === 'composer') return true;
-  if (settings.engine_ready) return true;
-  if (provider === 'ollama' && settings.reachable) return true;
-  return Boolean(settings.api_key_set && settings.reachable);
 }
 
 export function isFirstRunWizardDismissed(): boolean {
