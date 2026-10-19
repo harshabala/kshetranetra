@@ -6,6 +6,7 @@
  */
 
 import { opsLog } from './ops-log';
+import { apiBase } from './api-base';
 
 type Level = 'debug' | 'info' | 'warn' | 'error';
 
@@ -18,7 +19,7 @@ interface LogEntry {
 }
 
 const isDev = process.env.NODE_ENV === 'development';
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE = apiBase();
 
 function emit(level: Level, module: string, message: string, data?: unknown): void {
   try {

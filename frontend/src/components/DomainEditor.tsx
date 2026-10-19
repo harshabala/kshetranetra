@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { authFetchApi, AuthManager } from '@/lib/auth';
 import { classifyHttpError } from '@/lib/api-errors';
 import { useToasts } from '@/hooks/useToasts';
+import { apiBase } from '@/lib/api-base';
 
 export interface DomainColumn {
   key: string;
@@ -21,7 +22,7 @@ interface DomainEditorProps {
 
 type DomainRow = Record<string, unknown>;
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE = apiBase();
 
 function formatCellValue(value: unknown): string {
   if (value == null) return '—';

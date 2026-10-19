@@ -1,5 +1,6 @@
 import { AuthManager, getWebSocketTicketUrl } from '@/lib/auth';
 import type { Scene, WargameDecideRequest } from '@/lib/wargame';
+import { apiBase } from '@/lib/api-base';
 
 export type WargameResolvePhase = 'adjudicating' | 'validating' | 'preparing';
 
@@ -17,7 +18,7 @@ export interface DecideViaWsOptions {
   onProgress?: (phase: WargameResolvePhase) => void;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const API_BASE = apiBase();
 
 /**
  * The server received the order and answered with a definitive failure

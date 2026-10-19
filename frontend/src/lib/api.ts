@@ -1,4 +1,5 @@
 'use client';
+import { apiBase } from './api-base';
 import { 
   ApiMapLayerData, 
   MapAnnotation, 
@@ -40,14 +41,7 @@ import type {
   WargameTurnsResponse,
 } from './wargame';
 
-function resolveApiBase(): string {
-  if (typeof window !== 'undefined') {
-    return '';
-  }
-  return process.env.NEXT_PUBLIC_API_URL || process.env.BACKEND_URL || 'http://localhost:8000';
-}
-
-const API_BASE = resolveApiBase();
+const API_BASE = apiBase();
 
 async function parseErrorResponse(res: Response): Promise<ApiError> {
   let detail: string | undefined;

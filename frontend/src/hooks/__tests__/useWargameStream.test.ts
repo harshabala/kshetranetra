@@ -84,3 +84,18 @@ describe('decideViaSse error classification', () => {
     expect(JSON.parse(init.body)).toMatchObject({ acting_turn: 1 });
   });
 });
+
+describe('decideViaSse transport', () => {
+  beforeEach(() => {
+    mockHasSession.mockReturnValue(true);
+  });
+
+  it('posts same-origin with the session cookie so a separate API host never drops auth', async () => {
+    const fetchMock = mockFetch({ ok: false, status: 404, body: null, text: async () => 'Not Found' });
+    await decideViaSse('session-1', { choice_id: 'c1' }).catch(() => undefined);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/wargame/session-1/decide/stream');
+    expect(init.credentials).toBe('include');
+    expect(JSON.stringify(init.headers)).not.toMatch(/authorization/i);
+  });
+});
