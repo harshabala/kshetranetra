@@ -1,6 +1,5 @@
 """Prompt building utilities for the wargame master."""
 
-import json
 from sqlalchemy.orm import Session
 from app.models.game_session import GameTurn
 from app.prompts import load_prompt

@@ -1,4 +1,3 @@
-import uuid
 
 from app.models.changelog import ScenarioChangeLog
 from app.models.scenario import Scenario

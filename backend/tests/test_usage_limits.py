@@ -180,7 +180,6 @@ def test_wargame_decide_returns_429_when_llm_cap_hit(
 
 def test_image_gen_skips_when_daily_cap_hit(db, auth_user, monkeypatch, tmp_path):
     from app.services.image_gen import (
-        GENERATED_ROOT,
         generate_scene_images,
         get_turn_image_status,
     )

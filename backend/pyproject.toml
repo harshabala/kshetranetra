@@ -34,6 +34,7 @@ dev = [
     "pytest-asyncio>=1.4.0",
     "httpx>=0.27.0",
     "testcontainers[postgres]>=4.0.0",
+    "ruff>=0.14.0",
 ]
 prod = [
     "boto3==1.43.74",
@@ -48,3 +49,12 @@ required_plugins = ["pytest-asyncio>=1.4.0"]
 markers = [
     "gm_eval: live game-master eval against a cheap LLM (requires GM_EVAL_LIVE=true)",
 ]
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# pyflakes + pycodestyle errors; line length is left to review.
+select = ["E", "F"]
+ignore = ["E501"]

@@ -13,7 +13,7 @@ def seed_countries(db: Session):
     countries = json.loads(data_path.read_text())
 
     for c in countries:
-        existing = db.query(Country).filter(Country.iso_code == c["iso_code"], Country.is_current == True).first()
+        existing = db.query(Country).filter(Country.iso_code == c["iso_code"], Country.is_current.is_(True)).first()
         if existing:
             continue
 

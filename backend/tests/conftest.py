@@ -5,7 +5,7 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import JSON, String, Text, TypeDecorator, event, text
+from sqlalchemy import JSON, String, Text, TypeDecorator, text
 from sqlalchemy.orm import sessionmaker
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"

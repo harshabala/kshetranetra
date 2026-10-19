@@ -22,7 +22,6 @@ from uuid import UUID, uuid4
 import fcntl
 import httpx
 
-from app.config import settings
 from app.database import SessionLocal
 from app.prompts import load_prompt
 from app.services.media_runtime_config import (
@@ -34,7 +33,6 @@ from app.services.usage_limits import (
     UsageLimitExceeded,
     check_can_consume,
     consume,
-    seconds_until_utc_midnight,
 )
 from app.schemas.wargame import Scene
 from app.services.alert_broadcaster import alert_broadcaster
@@ -545,7 +543,6 @@ def _record_user_recap_usage(user_id: UUID) -> None:
 
 def can_request_recap(user_id: UUID, db=None) -> tuple[bool, str | None]:
     """Check per-user daily video recap limit (DB-backed)."""
-    limit = get_resolved_video_config().max_per_user_per_day
     if db is not None:
         try:
             check_can_consume(db, user_id, UsageKind.VIDEO_GEN)

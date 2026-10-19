@@ -9,7 +9,6 @@ import copy
 import uuid
 from unittest.mock import MagicMock, patch
 
-import pytest
 from sqlalchemy.exc import IntegrityError
 
 from app.models.game_session import GameSession, GameTurn

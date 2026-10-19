@@ -6,10 +6,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from app.schemas.wargame import ImageRequest, Scene, SceneVisuals
+from app.schemas.wargame import ImageRequest, Scene
 from app.services import object_storage
 from app.services.image_gen import (
-    GENERATED_ROOT,
     FluxImageProvider,
     ImagenImageProvider,
     MockImageProvider,

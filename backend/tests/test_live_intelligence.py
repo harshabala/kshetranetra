@@ -101,7 +101,7 @@ def test_public_freshness_never_exposes_report_content_and_admin_report_is_prote
 
 
 def test_intelligence_refresh_rejects_invalid_dyad_before_collecting(client_db, admin_headers, monkeypatch):
-    collect = monkeypatch.setattr("app.services.research_agent._collect_news", lambda _dyad: (_ for _ in ()).throw(AssertionError("must not collect")))
+    monkeypatch.setattr("app.services.research_agent._collect_news", lambda _dyad: (_ for _ in ()).throw(AssertionError("must not collect")))
     response = client_db.post("/api/intel/refresh?dyad=INVALID", headers=admin_headers)
     assert response.status_code == 422
 

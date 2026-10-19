@@ -3,7 +3,6 @@ import uuid
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
-import pytest
 import jwt
 
 from app.models.user import User

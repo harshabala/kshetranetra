@@ -13,6 +13,8 @@ from app.middleware.csrf import CookieOriginCheckMiddleware
 from app.config import get_cors_origins, get_redis_url, settings as app_settings
 from app.database import get_db
 from app.logging_setup import configure_logging
+from app.schemas.wargame import WargamePresetsListResponse
+from app.services.wargame_presets import list_wargame_preset_summaries
 from app.middleware import (
     RateLimitMiddleware,
     RequestContextMiddleware,
@@ -395,8 +397,6 @@ _api(scenarios.router)
 app.include_router(settings.router, prefix="/api")  # Public read-only LLM status (no secrets exposed)
 app.include_router(shared.router, prefix="/api")
 
-from app.schemas.wargame import WargamePresetsListResponse
-from app.services.wargame_presets import list_wargame_preset_summaries
 
 
 @app.get("/api/wargame/presets", response_model=WargamePresetsListResponse)

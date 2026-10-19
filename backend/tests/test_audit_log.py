@@ -12,7 +12,6 @@ from __future__ import annotations
 import uuid
 from unittest.mock import MagicMock, patch
 
-import pytest
 
 from app.database import SessionLocal
 from app.models.audit_log import AuditLog
@@ -63,18 +62,6 @@ def _auth_headers(token: str) -> dict:
 class TestLoginAudit:
     def test_successful_login_writes_auth_login_row(self, client):
         email, _ = _register_and_get_token(client)
-
-        db = SessionLocal()
-        try:
-            # Clear existing rows so our assertion is clean
-            before = db.query(AuditLog).filter(
-                AuditLog.action == "auth.login",
-                AuditLog.detail.op("->>")("email") == email,  # JSONB op in PG; falls back in SQLite
-            ).count()
-        except Exception:
-            before = 0
-        finally:
-            db.close()
 
         resp = client.post(
             "/api/auth/login",
@@ -290,7 +277,6 @@ class TestAccountDeletionAudit:
         assert resp.status_code == 200, resp.text
         data = resp.json()
         token = data["access_token"]
-        user_id = data["user_id"]
         headers = _auth_headers(token)
 
         del_resp = client.request(

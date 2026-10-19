@@ -6,12 +6,14 @@ recording results in the data_ingestion_log table.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.models.intelligence import OSINTEvent
 from app.services.ingestion.logging import record_pull
 
 logger = logging.getLogger(__name__)
@@ -342,8 +344,6 @@ def _refresh_conflict() -> int:
     finally:
         adapter.close()
 
-import asyncio
-from app.models.intelligence import OSINTEvent
 
 def _persist_osint(db: Session, result, source: str) -> int:
     count = 0

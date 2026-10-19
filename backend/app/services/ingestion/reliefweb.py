@@ -1,6 +1,5 @@
 import logging
 import httpx
-from datetime import datetime, timezone
 
 from app.services.ingestion.base import IngestionResult, SourceRecord
 
@@ -36,7 +35,6 @@ async def fetch_reliefweb_reports(limit: int = 20) -> IngestionResult:
                 country_name = primary_country.get("name", "") if primary_country else None
                 
                 title = fields.get("title", "")
-                body = fields.get("body-html", "") or fields.get("body", "")
                 
                 record = SourceRecord(
                     source="reliefweb",

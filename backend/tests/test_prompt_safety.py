@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import uuid
 from unittest.mock import patch
 
 import pytest
 
 from app.models.game_session import GameSession, GameTurn
 from tests.conftest import ensure_user
-from app.schemas.wargame import Scene
 from app.services.prompt_safety import (
     _SYSTEM_PROMPT_MARKERS,
     _USER_DELIMITER_END,

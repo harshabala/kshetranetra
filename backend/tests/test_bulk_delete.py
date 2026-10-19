@@ -195,6 +195,7 @@ class TestBulkDeleteCascadeRunsEventsChat:
             assert resp.status_code == 204
 
             assert db.query(ChatMessage).filter(ChatMessage.id == mid).count() == 0
+            assert db.query(SimulationRun).filter(SimulationRun.id == rid).count() == 0
         finally:
             db.close()
 

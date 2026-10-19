@@ -1,4 +1,5 @@
 import json
+import random
 
 conflicts = [
     {"name": "Korean War", "start_year": 1950, "end_year": 1953, "belligerents": ["KOR", "USA", "PRK", "CHN", "SUN"], "outcome": "Armistice, division at 38th parallel", "casualties": 3000000},
@@ -25,7 +26,6 @@ conflicts = [
 ]
 
 # Quick completion loop for the remaining 30 conflicts based on real lists
-import random
 regions = ["Africa", "Asia", "South America", "Middle East", "Europe"]
 for i in range(35):
     reg = random.choice(regions)

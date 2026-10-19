@@ -1,5 +1,4 @@
-import json
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from app.services.simulation_runner import SimulationRunner
 

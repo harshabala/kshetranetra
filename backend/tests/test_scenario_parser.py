@@ -1,4 +1,3 @@
-import json
 from unittest.mock import patch
 
 from app.services.scenario_parser import ScenarioParser

@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException
-from typing import List, Optional
 
 from app.routers.seed_json import load_package_seed
 

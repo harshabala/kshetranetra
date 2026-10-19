@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 from app.config import get_redis_url
 from app.services.recap_recovery import (
-    RECAP_RECOVERY_INTERVAL_SECONDS,
     start_recap_recovery_supervisor,
     stop_recap_recovery_supervisor,
 )

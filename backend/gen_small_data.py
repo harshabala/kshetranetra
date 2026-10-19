@@ -1,5 +1,4 @@
 import json
-import random
 
 # Generate Alliances
 alliances = {

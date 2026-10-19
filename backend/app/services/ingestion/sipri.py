@@ -11,7 +11,7 @@ Disabled by default (``enable_sipri_refresh=false``). See ``docs/DATA_SOURCES.md
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session

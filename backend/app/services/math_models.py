@@ -3,7 +3,6 @@ Plug-in math models for simulation hardening.
 All functions are pure — no DB access, no side effects.
 """
 from dataclasses import dataclass
-from typing import Optional
 import math
 
 @dataclass
