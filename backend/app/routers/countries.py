@@ -29,10 +29,25 @@ COUNTRY_INFO = {
 def load_json(filename: str):
     return load_package_seed(filename, missing="empty")
 
+def _by_code(rows: list[dict], key: str, code: str) -> dict | None:
+    return next((row for row in rows if row.get(key) == code), None)
+
+
+def _format_budget(usd_bn: float | None) -> str | None:
+    return None if usd_bn is None else f"${usd_bn:,.1f}B"
+
+
 @router.get("/")
 async def get_all_countries():
     """Retrieve basic info for all supported countries."""
-    return [{"code": k, **v} for k, v in COUNTRY_INFO.items()]
+    supply_data = load_json("supply_chains.json")
+    countries = []
+    for code, info in COUNTRY_INFO.items():
+        supply = _by_code(supply_data, "country_code", code) or {}
+        countries.append(
+            {"code": code, **info, "budget": _format_budget(supply.get("defense_budget_usd_billions"))}
+        )
+    return countries
 
 @router.get("/{country_code}")
 async def get_country_profile(country_code: str):
@@ -50,32 +65,32 @@ async def get_country_profile(country_code: str):
 
     # Pull Supply Chain Data
     supply_data = load_json("supply_chains.json")
-    country_supply = next((s for s in supply_data if s["country"] == code), None)
+    country_supply = _by_code(supply_data, "country_code", code)
     if country_supply:
         profile["intelligence"]["economic"] = {
-            "defense_budget_usd_bn": country_supply.get("defense_budget_usd_bn"),
-            "primary_suppliers": country_supply.get("primary_suppliers"),
-            "critical_dependencies": country_supply.get("critical_dependencies")
+            "defense_budget_usd_bn": country_supply.get("defense_budget_usd_billions"),
+            "primary_suppliers": country_supply.get("key_suppliers"),
+            "critical_dependencies": country_supply.get("vulnerabilities")
         }
 
     # Pull Nuclear Forces Data
     nuke_data = load_json("nuclear_forces.json")
-    country_nukes = next((n for n in nuke_data if n["country"] == code), None)
+    country_nukes = _by_code(nuke_data, "country_code", code)
     if country_nukes:
         profile["intelligence"]["nuclear"] = {
-            "total_warheads": country_nukes.get("total_warheads"),
+            "total_warheads": country_nukes.get("estimated_warheads_total"),
             "delivery_systems": country_nukes.get("delivery_systems"),
-            "alert_status": country_nukes.get("alert_status")
+            "doctrine": country_nukes.get("nuclear_doctrine")
         }
 
     # Pull Cyber Capabilities
     cyber_data = load_json("cyber_capabilities.json")
-    country_cyber = next((c for c in cyber_data if c["country"] == code), None)
+    country_cyber = _by_code(cyber_data, "country", code)
     if country_cyber:
         profile["intelligence"]["cyber"] = {
-            "offensive_tier": country_cyber.get("offensive_tier"),
-            "defensive_tier": country_cyber.get("defensive_tier"),
-            "focus_areas": country_cyber.get("focus_areas")
+            "offensive_tier": country_cyber.get("offensive_capability"),
+            "defensive_tier": country_cyber.get("defensive_capability"),
+            "focus_areas": country_cyber.get("specializations")
         }
 
     return profile
@@ -86,13 +101,13 @@ async def get_country_equipment(country_code: str):
     code = country_code.upper()
     equipment_data = load_json("equipment_head_to_head.json")
     
-    # Simple filtering: check if the country code matches Side A or Side B in any comparison
+    # Simple filtering: collect either system of a matchup that belongs to this country
     # In a real scenario, we'd have a separate equipment.json, but for now we filter comparisons
     results = []
     for entry in equipment_data:
-        if entry["side_a"]["country"] == code:
-            results.append(entry["side_a"])
-        elif entry["side_b"]["country"] == code:
-            results.append(entry["side_b"])
-            
+        for side in ("system_a", "system_b"):
+            system = entry.get(side) or {}
+            if system.get("country") == code:
+                results.append(system)
+
     return results

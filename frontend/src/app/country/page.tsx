@@ -6,7 +6,17 @@ import Link from 'next/link';
 import { CountryFlag } from '@/components/CountryFlag';
 import { useApiData } from '@/hooks/useApiData';
 
-const FALLBACK_COUNTRIES = [
+interface CountrySummary {
+  code: string;
+  name: string;
+  region?: string;
+  /** Formatted defense budget; null when the seed has no figure. */
+  budget?: string | null;
+  /** Capability tier; only demo data carries one. */
+  tier?: number;
+}
+
+const FALLBACK_COUNTRIES: CountrySummary[] = [
   { code: 'USA', name: 'United States', budget: '$886.0B', tier: 1 },
   { code: 'CHN', name: 'China', budget: '$296.0B', tier: 1 },
   { code: 'RUS', name: 'Russian Federation', budget: '$109.0B', tier: 1 },
@@ -20,7 +30,7 @@ const FALLBACK_COUNTRIES = [
 ];
 
 export default function CountryIndexPage() {
-  const { data: countries, loading, error, apiError, isDemoData } = useApiData('/api/countries', FALLBACK_COUNTRIES);
+  const { data: countries, loading, error, apiError, isDemoData } = useApiData<CountrySummary[]>('/api/countries', FALLBACK_COUNTRIES);
 
   return (
     <div className="min-h-screen bg-canvas text-cyan-50 p-6 md:p-12 font-sans selection:bg-canvas-soft selection:text-cyan-50">
@@ -65,20 +75,22 @@ export default function CountryIndexPage() {
               <div className="mt-auto pt-4 space-y-3 border-t border-hairline/50">
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-body-mid uppercase tracking-wider text-xs font-normal">Defense Budget</span>
-                  <span className="font-mono text-accent-breeze">{country.budget}</span>
+                  <span className="font-mono text-accent-breeze">{country.budget ?? '—'}</span>
                 </div>
                 
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-body-mid uppercase tracking-wider text-xs font-normal">Capability Tier</span>
-                  <div className="flex gap-1">
-                    {[1, 2, 3].map((t) => (
-                      <div 
-                        key={t}
-                        className={`w-3 h-3 rounded-sm ${ t >= country.tier ? (country.tier === 1 ? 'bg-accent-breeze' : country.tier === 2 ? 'bg-amber-500' : 'bg-rose-500') : 'bg-zinc-800' }`}
-                      />
-                    ))}
+                {typeof country.tier === 'number' && (
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-body-mid uppercase tracking-wider text-xs font-normal">Capability Tier</span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3].map((t) => (
+                        <div
+                          key={t}
+                          className={`w-3 h-3 rounded-sm ${ t >= country.tier! ? (country.tier === 1 ? 'bg-accent-breeze' : country.tier === 2 ? 'bg-amber-500' : 'bg-rose-500') : 'bg-zinc-800' }`}
+                        />
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </Link>
           ))}
