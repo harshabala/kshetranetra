@@ -60,25 +60,25 @@ Every turn is a `Scene` JSON object. Key fields: `situation`, `map.highlights[]`
 
 **Rule:** Backend validates every LLM output against this schema; frontend renders only what Scene provides.
 
-## Phase Status (2026-06-08)
+## Phase Status (2026-10-19)
 
-Phases **0–11 complete**. Phase **12** (hardening) in progress.
-
-| Done | Pending (Phase 12) |
-|------|---------------------|
-| Turn engine, game shell, presets, nav restructure | Full manual E2E smoke on live stack |
-| Image/video pipelines + settings tabs | 10-turn latency audit |
-| My Wars replay/share, AAR, commander stats | Token/cost telemetry in admin |
-| Tutorial, a11y, polish | |
+Phases **0–12 complete** (hardening included; admin cost telemetry at
+`/admin/wargame-telemetry`). The app has never been deployed. Still open:
+a live-stack manual smoke and a 10-turn latency audit, which both need an LLM
+key and Docker. See `docs/plans/2026-10-19-path-to-10.md` and `docs/STATUS.md`.
 
 ## Verification Checklist
 
 ```bash
-# Backend (894 tests; needs `uv sync --extra dev --extra prod`)
-cd backend && .venv/bin/python -m pytest tests/ -q
+# Everything CI checks except PostGIS migrations (add --e2e for Playwright)
+scripts/verify-local.sh
 
-# Frontend typecheck
-cd frontend && npm run typecheck
+# Backend (914 tests; Python 3.12 via backend/.python-version)
+cd backend && uv sync --frozen --extra dev --extra prod
+uvx ruff@0.15.22 check . && TESTING=true uv run pytest tests/ -q
+
+# Frontend: lint fails on warnings
+cd frontend && npm run lint && npm run typecheck && npm test
 
 # API smoke pre-check (stack must be running)
 ./scripts/smoke-errant-missile.sh
@@ -100,7 +100,7 @@ docker compose up
 - **Wargame-first:** New features should serve `/play` or contextual Codex panels — avoid adding top-level encyclopedia nav
 - Update `docs/STATUS.md` after finishing work
 - All DB changes need Alembic migrations
-- Run `pytest` before committing
+- Run `scripts/verify-local.sh` (or at least `ruff` + `pytest`) before committing
 - Ground stats in seed data; frame as a **game**, not a forecast
 - Image/video generation is **async** — never block turn resolution
 
@@ -110,7 +110,7 @@ docker compose up
 
 ## Stack
 
-- **Frontend:** Next.js 14, TypeScript, Tailwind, Leaflet
+- **Frontend:** Next.js 15, TypeScript, Tailwind, Leaflet
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy, litellm
 - **Database:** PostgreSQL 16 + PostGIS
 - **LLM:** Provider-agnostic via litellm + Composer agent path

@@ -1,7 +1,34 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-09-28 (production hardening pass, branch `harden/production`)
+2026-10-19 (path-to-10 pass, branch `harsha/path-to-10-a44134`; plan and
+scores in [`plans/2026-10-19-path-to-10.md`](./plans/2026-10-19-path-to-10.md))
+
+## Path-to-10 Pass (2026-10-19)
+
+- [x] Auth: the JWT is no longer kept in `localStorage`. REST, the SSE decide
+  stream, client logs and domain deletes all go same-origin through the
+  `/api` rewrite and authenticate with the HttpOnly cookie, and stale stored
+  tokens are purged. This closes the first open hardening item below.
+- [x] API: 10 endpoints that were unreachable because an earlier `/{param}`
+  route matched them first (e.g. `/missiles/nuclear-capable`,
+  `/history/lessons`, `/shipping/choke-points`, `/diplomacy/allies/{code}`).
+  An app-wide test now guards route order.
+- [x] Wargame: an endless image-poll render/fetch loop in
+  `MissionLoadingScreen` (rendered outside the poll provider), and a
+  TacticalMap crash on a non-list OSINT response.
+- [x] UI: the global engine-setup wizard blocked `/settings/simulation`,
+  prompted non-admins and saved a hard-coded retired model. It is now
+  admin-only, stays quiet on settings/auth pages and links to the settings page.
+- [x] Deps: `next` 15.5.28 and `handlebars` 4.7.10. `npm audit --omit=dev` is
+  clean; the remaining dev-only findings are Tailwind 3 / Jest 29.
+- [x] Quality gates: ruff (0 findings, also in CI), ESLint
+  `--max-warnings 0`, Playwright E2E fixed (it would not even load) and added
+  to CI, and `scripts/verify-local.sh` for every non-Docker check. Python is
+  pinned to 3.12.
+- Results: 914 backend passed / 1 skipped; 208 Jest; 10 Playwright passed / 1
+  live-only skipped; build, typecheck and lint clean.
+
 
 ## Production Hardening Pass (2026-09-28)
 
@@ -33,10 +60,9 @@
 
 ### Open hardening items
 
-- REST calls still send the JWT from localStorage as a Bearer header next to
-  the HttpOnly cookie, and the frontend uses its presence for auth state.
-  Removing it (cookie-only REST + a `/api/auth/me` session probe) touches
-  every API helper and the auth hook; left as a follow-up.
+- ~~REST calls still send the JWT from localStorage~~ (resolved
+  2026-10-19: cookie-only, see above). Login/register still return
+  `access_token` in JSON for API clients; the browser ignores it.
 - Request-time URL checks leave a milliseconds-wide window between our DNS
   lookup and the HTTP client's own. Closing it fully needs IP-pinned
   transports or an egress proxy.

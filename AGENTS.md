@@ -30,5 +30,5 @@ docker compose up
 - Before starting work, read `docs/STATUS.md`
 - After finishing work, update `docs/STATUS.md`
 - Follow patterns in `docs/CONVENTIONS.md`
-- Run `pytest` in `backend/` before committing
+- Run `scripts/verify-local.sh` before committing (ruff, pytest, lint, typecheck, jest, build, audits)
 - All database changes need Alembic migrations
