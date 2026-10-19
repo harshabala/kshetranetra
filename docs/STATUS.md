@@ -1,7 +1,33 @@
 # KshetraNetra — Status
 
 ## Last Updated
-2026-09-28 (production hardening pass, branch `harden/production`)
+2026-10-19 (path-to-10 pass, branch `harsha/path-to-10-4cf882`; plan and
+rating in [`plans/2026-10-19-path-to-10.md`](./plans/2026-10-19-path-to-10.md))
+
+## Path-to-10 Pass (2026-10-19)
+
+- [x] Playwright suite loads again (a syntax error in `golden-path.spec.ts`
+  stopped every spec); `e2e/` is typechecked; the curated India–China path
+  passes end to end; the live golden path is opt-in (`E2E_LIVE_STACK=1`).
+- [x] Global first-run modal no longer covers `/settings/simulation`, only
+  shows to admins, closes on Escape, and links to the engine settings
+  instead of saving a hardcoded retired model.
+- [x] API fixes found by new route-table tests: eight literal routes
+  (e.g. `/api/shipping/choke-points`, `/api/missiles/nuclear-capable`) were
+  answered by `/{id}` handlers; countries/alliances-detailed/logistics-bases
+  were served at `/api/api/...`; `/api/countries/{code}` raised KeyError.
+- [x] Frontend pages pointed at missing or wrong endpoints (`/refugees`,
+  `/force-browser`, `/orbat`) fixed; a backend test now checks every
+  `useApiData('/api/...')` path against the route table.
+- [x] next 15.5.28 (npm audit clean); ruff added (0 findings); Python 3.12
+  pinned; lint at 0 warnings and enforced; deprecation warnings 302 → 6.
+- [x] CI gains ruff and a deterministic Playwright job (not run: Actions
+  minutes exhausted; all checks run locally).
+- Checks: backend 922 passed / 1 skipped; frontend 213 Jest, typecheck,
+  lint, build clean; Playwright 10 passed / 1 skipped (live-only).
+- Admin console pages (`/admin`, `/admin/dashboard`, `/admin/logs`,
+  `/admin/users`, `/admin/settings`) still render placeholder data; their
+  endpoints were never built (listed in `tests/test_frontend_api_contract.py`).
 
 ## Production Hardening Pass (2026-09-28)
 

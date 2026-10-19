@@ -4,7 +4,7 @@
 
 **Turn-based geopolitical wargame** — command a nation, make decisions each turn, watch crises escalate on a tactical map, and finish with an after-action report. Powered by an LLM game master grounded in real-world military data.
 
-![Stack](https://img.shields.io/badge/Next.js_15-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-894_backend_%2B_193_frontend-brightgreen)
+![Stack](https://img.shields.io/badge/Next.js_15-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-922_backend_%2B_213_frontend-brightgreen)
 
 ---
 
@@ -217,9 +217,9 @@ See [`docs/LLM_SETUP.md`](docs/LLM_SETUP.md), [`docs/IMAGE_SETUP.md`](docs/IMAGE
 ### Backend
 ```bash
 cd backend
-python3.12 -m venv .venv
-uv sync --frozen --extra dev --extra prod   # tests import rq/redis/boto3
-.venv/bin/python -m pytest tests/ -q        # 894 passed, 1 skipped (2026-09-28)
+uv sync --frozen --extra dev --extra prod   # Python 3.12 (.python-version); tests import rq/redis/boto3
+.venv/bin/ruff check .                      # lint
+.venv/bin/python -m pytest tests/ -q        # 922 passed, 1 skipped (2026-10-19)
 ```
 
 Backend tests set `TESTING=true` before importing the application and deliberately
@@ -231,8 +231,9 @@ ignored dotenv contains stale or frontend-only variables.
 cd frontend
 npm install
 npm run dev                              # dev server on :3000
-npm run typecheck && npm run lint        # type check + lint
-npm test                                 # 193 Jest tests
+npm run typecheck && npm run lint        # type check (app + e2e) + lint (0 warnings allowed)
+npm test                                 # 213 Jest tests
+npm run test:e2e                         # Playwright; see docs/E2E_TEST_PLAN.md
 npm run build                            # production build
 ```
 
@@ -255,7 +256,7 @@ npm run build                            # production build
 │   │   ├── routers/         # wargame, settings, shared, …
 │   │   ├── services/        # wargame_master, image_gen, outcome_engine, …
 │   │   └── seed/            # wargame_presets.json + 87 datasets
-│   └── tests/               # 894 pytest tests
+│   └── tests/               # 922 pytest tests
 ├── frontend/
 │   └── src/
 │       ├── app/play/        # Wargame hub + shell

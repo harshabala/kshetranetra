@@ -74,11 +74,12 @@ Phases **0–11 complete**. Phase **12** (hardening) in progress.
 ## Verification Checklist
 
 ```bash
-# Backend (894 tests; needs `uv sync --extra dev --extra prod`)
-cd backend && .venv/bin/python -m pytest tests/ -q
+# Backend (922 tests; needs `uv sync --extra dev --extra prod`, Python 3.12)
+cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q
 
-# Frontend typecheck
-cd frontend && npm run typecheck
+# Frontend typecheck (app + e2e), lint, unit and E2E tests
+cd frontend && npm run typecheck && npm run lint && npm test
+cd frontend && npm run test:e2e   # see docs/E2E_TEST_PLAN.md
 
 # API smoke pre-check (stack must be running)
 ./scripts/smoke-errant-missile.sh
@@ -110,7 +111,7 @@ docker compose up
 
 ## Stack
 
-- **Frontend:** Next.js 14, TypeScript, Tailwind, Leaflet
+- **Frontend:** Next.js 15, TypeScript, Tailwind, Leaflet
 - **Backend:** Python 3.12, FastAPI, SQLAlchemy, litellm
 - **Database:** PostgreSQL 16 + PostGIS
 - **LLM:** Provider-agnostic via litellm + Composer agent path

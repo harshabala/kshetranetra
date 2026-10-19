@@ -17,7 +17,18 @@ Playwright does not download browser binaries during `npm install`. If a local
 run reports that Chromium is missing, run `npx playwright install chromium`
 from `frontend/` before rerunning the suite.
 
-Smoke specs live in `frontend/e2e/smoke.spec.ts`. Full journeys below are the expansion backlog.
+Useful overrides (all optional):
+
+| Variable | Effect |
+|----------|--------|
+| `PLAYWRIGHT_PORT` | Port for the dev server Playwright starts (default 3000). Start `npx next start -p <port>` yourself after `npm run build` for faster, steadier runs; Playwright reuses it. |
+| `PLAYWRIGHT_CHROMIUM_PATH` | Use an already-installed Chromium instead of downloading the build this Playwright version expects. Point it at a full Chromium/Chrome binary: `chrome-headless-shell` renders the nuclear escalation overlay too slowly for the curated spec. |
+| `E2E_LIVE_STACK=1` + `E2E_EMAIL` / `E2E_PASSWORD` | Enables `golden-path.spec.ts`, which needs a running backend, database and LLM provider. Skipped otherwise. |
+
+Specs: `smoke.spec.ts` and `auth.spec.ts` (public pages), `curated-india-china.spec.ts`
+(full deterministic game with every `/api` call mocked; fails on any unexpected call),
+`golden-path.spec.ts` (live stack, opt-in). `e2e/` is typechecked by `npm run typecheck`.
+Full journeys below are the expansion backlog.
 
 ## 1. Authentication & Onboarding
 *   **Spec 1: First-time boot flow:** 
