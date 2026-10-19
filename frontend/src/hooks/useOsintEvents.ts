@@ -24,8 +24,9 @@ export function useOsintEvents() {
     const fetchEvents = () => {
       fetchOsintEvents(undefined, 500)
         .then((data) => {
+          // A malformed body must not crash the map's layer loop.
           if (!cancelled) {
-            setOsintEvents(data);
+            setOsintEvents(Array.isArray(data) ? data : []);
           }
         })
         .catch((e) => {
