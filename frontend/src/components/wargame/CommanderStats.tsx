@@ -29,7 +29,8 @@ export default function CommanderStats({
   finalScene,
   resolvedState,
 }: CommanderStatsProps) {
-  const [record, setRecord] = useState<CommanderWarRecord | null>(null);
+  // Re-read after this war is recorded so the career totals include it.
+  const [lifetime, setLifetime] = useState(() => getLifetimeSummary());
 
   const rating = useMemo(
     () =>
@@ -44,7 +45,7 @@ export default function CommanderStats({
   );
 
   useEffect(() => {
-    const saved = recordCommanderWar(sessionId, {
+    recordCommanderWar(sessionId, {
       outcome,
       turnHistory,
       cumulativeScore,
@@ -53,7 +54,7 @@ export default function CommanderStats({
       playerSide,
       scenarioTitle,
     });
-    setRecord(saved);
+    setLifetime(getLifetimeSummary());
   }, [
     sessionId,
     playerSide,
@@ -65,7 +66,6 @@ export default function CommanderStats({
     resolvedState,
   ]);
 
-  const lifetime = useMemo(() => getLifetimeSummary(), [record]);
   const style = GRADE_STYLES[rating.grade];
 
   return (

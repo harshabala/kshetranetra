@@ -293,6 +293,7 @@ export default function TacticalMap({
   // Initialize map
   useEffect(() => {
     let disposed = false;
+    const movementLayers = movementLayersRef.current;
 
     import("leaflet").then((L) => {
       if (!mapRef.current || mapInstance.current || disposed) {
@@ -473,11 +474,14 @@ export default function TacticalMap({
       osintLayerGroupRef.current = null;
       wargameLayerGroupRef.current = null;
       movementLayerGroupRef.current = null;
-      movementLayersRef.current.clear();
+      movementLayers.clear();
       baseMapLayerRef.current = null;
       setMapReady(null);
     };
-  }, [center]); // Only re-init if center changes drastically (or unmounts).
+    // Map init runs once per center; drawing state is read through refs and
+    // the setters are stable, so listing them would only rebuild the map.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [center]);
 
   // Toggle base map layer dynamically
   useEffect(() => {
@@ -878,7 +882,7 @@ export default function TacticalMap({
       }
       return next;
     });
-  }, []);
+  }, [setVisibleApiLayers]);
 
   const hasApiData = apiLayerData && (
     apiLayerData.force_positions.length > 0 ||
