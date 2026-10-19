@@ -8,7 +8,7 @@ test.describe('Public smoke', () => {
 
   test('login page renders', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByText(/INTELLIGENCE LOGIN/i)).toBeVisible();
+    await expect(page.getByText('Sign in to your account')).toBeVisible();
   });
 
   test('register page renders', async ({ page }) => {
