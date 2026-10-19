@@ -3,14 +3,14 @@ import { test, expect } from '@playwright/test';
 test.describe('Auth flow', () => {
   test('register page renders correctly', async ({ page }) => {
     await page.goto('/register');
-    await expect(page.getByText(/ACCESS REQUEST FORM/i)).toBeVisible();
+    await expect(page.getByText(/create your account/i)).toBeVisible();
     await expect(page.getByPlaceholder('agent@defense.gov')).toBeVisible();
     await expect(page.locator('input[type="password"]').first()).toBeVisible();
   });
 
   test('login page renders correctly', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByText(/INTELLIGENCE LOGIN/i)).toBeVisible();
+    await expect(page.getByText(/sign in to your account/i)).toBeVisible();
   });
 
   test('war-room redirects to login when unauthenticated', async ({ page }) => {
