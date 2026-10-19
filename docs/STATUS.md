@@ -26,6 +26,13 @@ scores in [`plans/2026-10-19-path-to-10.md`](./plans/2026-10-19-path-to-10.md))
   `--max-warnings 0`, Playwright E2E fixed (it would not even load) and added
   to CI, and `scripts/verify-local.sh` for every non-Docker check. Python is
   pinned to 3.12.
+- Live stack (2026-10-19, local Docker PostGIS 16-3.4): `alembic upgrade head`
+  → `downgrade base` → `upgrade head` → `alembic check` all pass (no drift).
+  The backend booted on PostGIS with the keyless `composer` engine;
+  `scripts/smoke-errant-missile.sh` passed, and an API playthrough (dev guest
+  cookie → start → 3 decisions → victory on turn 4, 0.3–0.5 s/turn → turns →
+  share → public shared link → sessions) succeeded. A real-LLM game master
+  run is still open.
 - Results: 914 backend passed / 1 skipped; 208 Jest; 10 Playwright passed / 1
   live-only skipped; build, typecheck and lint clean.
 
