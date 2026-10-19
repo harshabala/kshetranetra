@@ -19,7 +19,6 @@ import {
   ChatReply,
   OsintEvent
 } from './types';
-import { AuthManager } from './auth';
 import { ApiError, classifyHttpError } from './api-errors';
 import { log } from './logger';
 import type {
@@ -69,11 +68,10 @@ async function requestApi<T>(
   { contentType, allowEmpty }: { contentType: boolean; allowEmpty: boolean }
 ): Promise<T> {
   try {
-    const token = AuthManager.getToken();
+    // Auth rides on the HttpOnly `kshetra_token` cookie (credentials: 'include').
     const res = await fetch(`${API_BASE}${endpoint}`, {
       headers: {
         ...(contentType ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
       },
       cache: 'no-store',
@@ -446,12 +444,10 @@ export const sendChatToRun = (runId: string, message: string) =>
 
 // Exports: PDF report (HUD-styled) and self-contained HTML replay
 export async function downloadReport(runId: string, kind: 'pdf' | 'replay' = 'pdf'): Promise<void> {
-  const token = AuthManager.getToken();
   const url = kind === 'pdf'
     ? `${API_BASE}/api/runs/${runId}/report/pdf`
     : `${API_BASE}/api/runs/${runId}/replay`;
   const res = await fetch(url, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     credentials: 'include',
   });
   if (!res.ok) {
@@ -533,9 +529,7 @@ export async function fetchWargameImage(
   turn: number,
   slot: string
 ): Promise<Blob> {
-  const token = AuthManager.getToken();
   const res = await fetch(`${API_BASE}${wargameImagePath(sessionId, turn, slot)}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     credentials: 'include',
   });
   if (!res.ok) {
@@ -557,9 +551,7 @@ export const wargameRecapVideoPath = (sessionId: string) =>
   `/api/wargame/${sessionId}/recap/video`;
 
 export async function fetchWargameRecapVideo(sessionId: string): Promise<Blob> {
-  const token = AuthManager.getToken();
   const res = await fetch(`${API_BASE}${wargameRecapVideoPath(sessionId)}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     credentials: 'include',
   });
   if (!res.ok) {

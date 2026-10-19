@@ -77,8 +77,7 @@ export async function decideViaSse(
   request: WargameDecideRequest,
   options?: DecideStreamOptions,
 ): Promise<Scene> {
-  const token = AuthManager.getToken();
-  if (!token) {
+  if (!AuthManager.hasSession()) {
     throw new Error('Authentication required for decide stream');
   }
 
@@ -86,7 +85,6 @@ export async function decideViaSse(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(request),
     cache: 'no-store',

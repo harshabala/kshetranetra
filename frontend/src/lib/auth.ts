@@ -4,13 +4,13 @@ import { log } from './logger';
 import { opsLog } from './ops-log';
 
 interface GuestTokenResponse {
-  access_token: string;
   user_id: string;
   email: string;
   role?: string;
 }
 
-const TOKEN_KEY = 'kshetra_token';
+/** Pre-cookie builds stored the JWT here; only ever removed now. */
+const LEGACY_TOKEN_KEY = 'kshetra_token';
 const USER_KEY = 'kshetra_user';
 const GUEST_KEY = 'kshetra_guest';
 export const AUTH_CHANGE_EVENT = 'kshetra-auth-change';
@@ -23,7 +23,7 @@ function notifyAuthChange(): void {
 function hadStoredSession(): boolean {
   if (typeof window === 'undefined') return false;
   return (
-    localStorage.getItem(TOKEN_KEY) !== null ||
+    localStorage.getItem(LEGACY_TOKEN_KEY) !== null ||
     localStorage.getItem(USER_KEY) !== null ||
     localStorage.getItem(GUEST_KEY) === '1'
   );
@@ -62,31 +62,34 @@ export async function getWebSocketTicketUrl(path: string): Promise<string> {
 export class AuthManager {
   static readonly AUTH_CHANGE_EVENT = AUTH_CHANGE_EVENT;
 
-  /** WebSocket-only: JWT kept in localStorage for WS query-param auth (cookies are not sent over WS). */
-  static getToken(): string | null {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem(TOKEN_KEY);
+  /**
+   * The JWT lives only in the HttpOnly `kshetra_token` cookie, so page scripts
+   * (and any XSS) cannot read it. Older builds kept a copy in localStorage;
+   * drop it on sight.
+   */
+  static purgeLegacyToken(): void {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
   }
 
-  /** Store token for WebSocket use when login/register JSON still returns access_token. */
-  static setToken(token: string, meta?: { email?: string }): void {
-    if (typeof window === 'undefined') return;
-    localStorage.setItem(TOKEN_KEY, token);
-    if (meta?.email) {
-      log.info('auth', 'login success', { email: meta.email });
-    }
-    notifyAuthChange();
+  /**
+   * True when this browser believes it has a session (a signed-in user or a
+   * dev guest). The server cookie is the authority: a 401 clears this.
+   */
+  static hasSession(): boolean {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(USER_KEY) !== null || localStorage.getItem(GUEST_KEY) === '1';
   }
 
   static removeToken(reason: 'logout' | 'expired' = 'logout'): void {
     if (typeof window === 'undefined') return;
     const hadSession = hadStoredSession();
     if (reason === 'expired') {
-      log.warn('auth', 'token expired or invalid — redirecting to login');
+      log.warn('auth', 'session expired or invalid — redirecting to login');
     } else {
       log.info('auth', 'logout');
     }
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(GUEST_KEY);
     if (hadSession) notifyAuthChange();
@@ -97,20 +100,21 @@ export class AuthManager {
     return localStorage.getItem(GUEST_KEY) === '1';
   }
 
-  static setGuestSession(user: AuthUser = DEV_GUEST_USER, token?: string): void {
+  static setGuestSession(user: AuthUser = DEV_GUEST_USER): void {
     if (typeof window === 'undefined') return;
     localStorage.setItem(GUEST_KEY, '1');
-    if (token) {
-      localStorage.setItem(TOKEN_KEY, token);
-    }
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     log.info('auth', 'dev guest session started');
     notifyAuthChange();
   }
 
-  static async ensureGuestBackendSession(): Promise<boolean> {
+  /**
+   * Make sure a dev guest has a backend session. `force` mints a new guest
+   * (a new, empty user) and is only for when the cookie is known to be gone.
+   */
+  static async ensureGuestBackendSession({ force = false }: { force?: boolean } = {}): Promise<boolean> {
     if (!isDevGuestModeEnabled()) return false;
-    if (this.getToken() && this.isGuestSession()) return true;
+    if (!force && this.isGuestSession() && this.getUser() !== null) return true;
 
     try {
       const response = await fetchApi<GuestTokenResponse>('/api/auth/dev-guest', {
@@ -124,7 +128,7 @@ export class AuthManager {
         display_name: 'Guest Analyst',
         role: response.role ?? 'guest',
       };
-      this.setGuestSession(user, response.access_token);
+      this.setGuestSession(user);
       opsLog.record({
         category: 'auth',
         level: 'success',
@@ -153,8 +157,7 @@ export class AuthManager {
   }
 
   static isAuthenticated(): boolean {
-    if (typeof window === 'undefined') return false;
-    return this.isGuestSession() || this.getUser() !== null || this.getToken() !== null;
+    return this.hasSession();
   }
 
   static getUser(): AuthUser | null {

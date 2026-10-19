@@ -33,7 +33,6 @@ interface AuthState {
 }
 
 interface TokenResponse {
-  access_token: string;
   user_id: string;
   email: string;
   role?: string;
@@ -61,9 +60,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const syncFromStorage = useCallback(async () => {
+    AuthManager.purgeLegacyToken();
     if (AuthManager.isGuestSession()) {
-      if (!AuthManager.getToken()) {
-        await AuthManager.ensureGuestBackendSession();
+      // The HttpOnly cookie is the session; only mint a new guest when the
+      // server no longer recognises it (minting discards the guest's wars).
+      try {
+        const me = await fetchApi<AuthUser>('/api/auth/me');
+        AuthManager.setGuestSession(me);
+      } catch {
+        await AuthManager.ensureGuestBackendSession({ force: true });
       }
       const user = AuthManager.getUser() ?? DEV_GUEST_USER;
       setState({
@@ -103,11 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void syncFromStorage();
 
     const onStorage = (ev: StorageEvent) => {
-      if (
-        ev.key === 'kshetra_token' ||
-        ev.key === 'kshetra_user' ||
-        ev.key === 'kshetra_guest'
-      ) {
+      if (ev.key === 'kshetra_user' || ev.key === 'kshetra_guest') {
         void syncFromStorage();
       }
     };
@@ -127,9 +128,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       AuthManager.clearGuestSession();
-      if (response.access_token) {
-        AuthManager.setToken(response.access_token, { email: response.email });
-      }
       const user: AuthUser = {
         id: response.user_id,
         email: response.email,
@@ -186,9 +184,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       AuthManager.clearGuestSession();
-      if (response.access_token) {
-        AuthManager.setToken(response.access_token, { email: response.email });
-      }
       const user: AuthUser = {
         id: response.user_id,
         email: response.email,
@@ -229,13 +224,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    const wasGuest = AuthManager.isGuestSession();
-    if (!wasGuest) {
-      try {
-        await fetchApi('/api/auth/logout', { method: 'POST' });
-      } catch {
-        // Clear local session even if logout request fails
-      }
+    try {
+      // Clears the HttpOnly cookie (guests have one too).
+      await fetchApi('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session even if logout request fails
     }
     AuthManager.removeToken();
     setState({

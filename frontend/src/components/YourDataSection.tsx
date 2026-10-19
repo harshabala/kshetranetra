@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AccountDeleteDialog from "@/components/AccountDeleteDialog";
-import { AuthManager } from "@/lib/auth";
 import { fetchApi } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -24,10 +23,8 @@ export default function YourDataSection() {
     setExporting(true);
     setExportError(null);
     try {
-      const token = AuthManager.getToken();
       const response = await fetch("/api/auth/export", {
         credentials: "include",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!response.ok) {
         let detail = "Export failed";

@@ -265,7 +265,7 @@ export function useWargame() {
         },
       });
       try {
-        if (!AuthManager.getToken()) {
+        if (!AuthManager.hasSession()) {
           const authed = await AuthManager.ensureGuestBackendSession();
           if (!authed) {
             throw new Error('Sign in required to submit orders.');

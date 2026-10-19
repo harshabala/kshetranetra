@@ -57,17 +57,14 @@ function emptyForm(columns: DomainColumn[]): Record<string, string> {
 }
 
 async function authDeleteApi(endpoint: string): Promise<void> {
-  const token = AuthManager.getToken();
-  if (!token) {
-    throw new Error('No authentication token found');
+  if (!AuthManager.hasSession()) {
+    throw new Error('Sign in required');
   }
 
   const res = await fetch(`${API_BASE}${endpoint}`, {
     method: 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     cache: 'no-store',
+    credentials: 'include',
   });
 
   if (!res.ok) {

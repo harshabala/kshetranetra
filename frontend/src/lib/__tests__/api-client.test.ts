@@ -49,3 +49,18 @@ test('fetchApi maps HTTP errors', async () => {
   });
   await expect(fetchApi('/api/missing')).rejects.toBeInstanceOf(ApiError);
 });
+
+test('REST calls authenticate with the HttpOnly cookie, never a Bearer header', async () => {
+  localStorage.setItem('kshetra_token', 'legacy-jwt');
+  mockFetch.mockResolvedValue(jsonResponse({ ok: true }));
+  try {
+    await fetchApi('/api/wargame/sessions');
+    await postApi('/api/wargame/start', { preset_id: 'errant-missile' });
+  } finally {
+    localStorage.clear();
+  }
+  for (const [, init] of mockFetch.mock.calls) {
+    expect(init.credentials).toBe('include');
+    expect(JSON.stringify(init.headers ?? {})).not.toMatch(/authorization/i);
+  }
+});

@@ -3,13 +3,13 @@ import { DecideServerError, decideViaSse } from '@/hooks/useWargameStream';
 import { AuthManager } from '@/lib/auth';
 
 jest.mock('@/lib/auth', () => ({
-  AuthManager: { getToken: jest.fn() },
+  AuthManager: { hasSession: jest.fn() },
   getWebSocketTicketUrl: jest.fn(),
 }));
 
 Object.assign(globalThis, { TextDecoder, TextEncoder });
 
-const mockGetToken = AuthManager.getToken as jest.MockedFunction<typeof AuthManager.getToken>;
+const mockHasSession = AuthManager.hasSession as jest.MockedFunction<typeof AuthManager.hasSession>;
 
 function streamBody(text: string) {
   const bytes = new TextEncoder().encode(text);
@@ -33,7 +33,7 @@ function mockFetch(response: Record<string, unknown>) {
 
 describe('decideViaSse error classification', () => {
   beforeEach(() => {
-    mockGetToken.mockReturnValue('token');
+    mockHasSession.mockReturnValue(true);
   });
 
   it('treats a server rejection as definitive so callers do not replay the order', async () => {

@@ -1,11 +1,17 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Golden Path E2E', () => {
+// Needs the full stack (backend, database, LLM game master) and a seeded
+// account. Run with: E2E_LIVE_STACK=1 E2E_EMAIL=... E2E_PASSWORD=... npm run test:e2e
+const LIVE = process.env.E2E_LIVE_STACK === '1';
+
+test.describe('Golden Path E2E (live stack)', () => {
+  test.skip(!LIVE, 'Set E2E_LIVE_STACK=1 to run against a live backend and LLM.');
+
   test('User can login, play a scenario, make a decision, and share the session', async ({ page }) => {
     // 1. Login to the application
     await page.goto('/login');
-    await page.fill('input[type="email"]', 'agent@defense.gov');
-    await page.fill('input[type="password"]', 'password');
+    await page.fill('input[type="email"]', process.env.E2E_EMAIL ?? '');
+    await page.fill('input[type="password"]', process.env.E2E_PASSWORD ?? '');
     await page.click('button:has-text("Sign in")');
 
     // Wait for redirect to finish
@@ -22,8 +28,13 @@ test.describe('Golden Path E2E', () => {
     // We can explicitly select "Errant Missile" or let the default selection work.
     // The default is usually selected if available.
     
-    // 3. Start the game/simulation
+    // 3. Start the game/simulation (capture the new session id for step 6)
+    const startResponse = page.waitForResponse(
+      (res) => res.url().includes('/api/wargame/start') && res.request().method() === 'POST',
+    );
     await startWarButton.click();
+    const { session_id: sessionId } = (await (await startResponse).json()) as { session_id: string };
+    expect(sessionId).toBeTruthy();
 
     // The theater should open. Wait for situation panel or tactical map.
     const situationPanel = page.locator('[data-tutorial="situation"]');
@@ -47,38 +58,10 @@ test.describe('Golden Path E2E', () => {
     const escalationMeter = page.locator('[data-tutorial="escalation"]');
     await expect(escalationMeter).toBeVisible();
 
-    // 6. Execute the share flow
-    // To ensure we can test the share flow without mocking the backend LLM,
-    // we will navigate to the Replay view for this session and share it from there.
-    
-    // Get the current session ID from the URL
-    const currentUrl = page.url();
-    const sessionIdMatch = currentUrl.match(/wargame\\/([a-zA-Z0-9-]+)/);
-    
-    // Fallback if URL matching fails, though it shouldn't in the golden path
-    if (sessionIdMatch && sessionIdMatch[1]) {
-      const sessionId = sessionIdMatch[1];
-      
-      // Navigate to Replay View
-      await page.goto(`/play/replay/${sessionId}`);
-      
-      // We'll grant clipboard permissions just in case
-      await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-      
-      // Now execute the share flow
-      const shareButton = page.getByRole('button', { name: /Share replay/i });
-      
-      if (await shareButton.isVisible()) {
-        await shareButton.click();
-      } else {
-        const copyLinkBtn = page.getByRole('button', { name: /Copy share link/i });
-        if (await copyLinkBtn.isVisible()) {
-          await copyLinkBtn.click();
-        }
-      }
-
-      // Verify the toast/notification appeared
-      await expect(page.getByText(/Share link copied/i)).toBeVisible({ timeout: 5000 });
-    }
+    // 6. Share the session from its My Wars replay view
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto(`/my-wars/replay/${sessionId}`);
+    await page.getByRole('button', { name: /Share replay|Copy share link/i }).click();
+    await expect(page.getByText(/Share link copied/i)).toBeVisible({ timeout: 5000 });
   });
 });

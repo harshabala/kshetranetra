@@ -52,7 +52,7 @@ describe('useAuth', () => {
     expect(result.current.user?.email).toBe('agent@test.mil');
   });
 
-  it('login stores WS token fallback and sets user', async () => {
+  it('login keeps the JWT out of localStorage and sets user', async () => {
     mockFetchApi
       .mockRejectedValueOnce(new Error('unauthenticated'))
       .mockResolvedValueOnce({
@@ -71,7 +71,9 @@ describe('useAuth', () => {
 
     expect(ok).toBe(true);
     expect(result.current.isAuthenticated).toBe(true);
-    expect(AuthManager.getToken()).toBe('tok-abc');
+    expect(localStorage.getItem('kshetra_token')).toBeNull();
+    expect(JSON.stringify({ ...localStorage })).not.toContain('tok-abc');
+    expect(AuthManager.hasSession()).toBe(true);
     expect(result.current.user?.email).toBe('agent@test.mil');
   });
 
@@ -98,13 +100,37 @@ describe('useAuth', () => {
     expect(result.current.isGuest).toBe(true);
     expect(result.current.user?.email).toBe('guest@local.dev');
     expect(AuthManager.isGuestSession()).toBe(true);
-    expect(AuthManager.getToken()).toBe('guest-tok');
+    expect(JSON.stringify({ ...localStorage })).not.toContain('guest-tok');
     expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/dev-guest', expect.objectContaining({ method: 'POST' }));
   });
 
-  it('restores guest session on mount and refreshes missing token', async () => {
-    AuthManager.setGuestSession();
+  it('restores a guest session from the cookie without minting a new guest', async () => {
+    AuthManager.setGuestSession({
+      id: 'guest-uuid',
+      email: 'guest@local.dev',
+      role: 'guest',
+    });
     mockFetchApi.mockResolvedValueOnce({
+      id: 'guest-uuid',
+      email: 'guest@local.dev',
+      role: 'guest',
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(result.current.isGuest).toBe(true);
+    expect(result.current.user?.id).toBe('guest-uuid');
+    expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/me');
+    expect(mockFetchApi).not.toHaveBeenCalledWith('/api/auth/dev-guest', expect.anything());
+  });
+
+  it('re-establishes an expired guest session on mount', async () => {
+    AuthManager.setGuestSession();
+    mockFetchApi
+      .mockRejectedValueOnce(new Error('unauthenticated'))
+      .mockResolvedValueOnce({
       access_token: 'guest-tok',
       user_id: 'guest-uuid',
       email: 'guest@local.dev',
@@ -116,8 +142,17 @@ describe('useAuth', () => {
 
     expect(result.current.isAuthenticated).toBe(true);
     expect(result.current.isGuest).toBe(true);
-    expect(AuthManager.getToken()).toBe('guest-tok');
+    expect(result.current.user?.id).toBe('guest-uuid');
     expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/dev-guest', expect.objectContaining({ method: 'POST' }));
+  });
+
+  it('purges a JWT left in localStorage by older builds', async () => {
+    localStorage.setItem('kshetra_token', 'legacy-jwt');
+
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(localStorage.getItem('kshetra_token')).toBeNull();
   });
 
   it('logout clears session and calls logout endpoint', async () => {
@@ -129,7 +164,6 @@ describe('useAuth', () => {
       })
       .mockResolvedValueOnce({ message: 'Logged out successfully' });
 
-    AuthManager.setToken('tok');
     AuthManager.setUser({ id: '1', email: 'a@b.c', role: 'user' });
 
     const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
@@ -141,6 +175,23 @@ describe('useAuth', () => {
 
     expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
     expect(result.current.isAuthenticated).toBe(false);
-    expect(AuthManager.getToken()).toBeNull();
+    expect(AuthManager.hasSession()).toBe(false);
+  });
+
+  it('guest logout also clears the server cookie', async () => {
+    AuthManager.setGuestSession();
+    mockFetchApi
+      .mockResolvedValueOnce({ id: 'g', email: 'guest@local.dev', role: 'guest' })
+      .mockResolvedValueOnce({ message: 'Logged out successfully' });
+
+    const { result } = renderHook(() => useAuth(), { wrapper: authWrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(mockFetchApi).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
+    expect(AuthManager.isGuestSession()).toBe(false);
   });
 });

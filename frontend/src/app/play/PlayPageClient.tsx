@@ -35,7 +35,7 @@ function PlayPageContent() {
   useEffect(() => {
     let cancelled = false;
     async function ensureAuth() {
-      if (AuthManager.getToken()) {
+      if (AuthManager.hasSession()) {
         if (!cancelled) setAuthReady(true);
         return;
       }
@@ -57,7 +57,7 @@ function PlayPageContent() {
       if (!resumeSessionId) return;
       setResumeAttempted(true);
       try {
-        if (!AuthManager.getToken()) {
+        if (!AuthManager.hasSession()) {
           if (devGuestMode) {
             await continueAsGuest();
           }
@@ -102,7 +102,7 @@ function PlayPageContent() {
       lastStartRef.current = options;
       setLocalStarting(true);
       try {
-        if (!AuthManager.getToken()) {
+        if (!AuthManager.hasSession()) {
           if (devGuestMode) {
             const ok = await continueAsGuest();
             if (!ok) throw new Error('Could not start guest session. Try signing in.');

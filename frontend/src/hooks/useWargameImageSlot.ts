@@ -27,7 +27,7 @@ export function useWargameImageSlot({
   const [status, setStatus] = useState<ImageGenerationStatus | 'loading'>('loading');
 
   const tryLoad = useCallback(async () => {
-    if (!AuthManager.getToken()) {
+    if (!AuthManager.hasSession()) {
       await AuthManager.ensureGuestBackendSession();
     }
     const blob = await fetchWargameImage(sessionId, turn, slot);
@@ -59,7 +59,7 @@ export function useWargameImageSlot({
             return;
           } catch {
             try {
-              if (!AuthManager.getToken()) {
+              if (!AuthManager.hasSession()) {
                 await AuthManager.ensureGuestBackendSession();
               }
               const response = await getWargameImageStatus(sessionId, turn);
