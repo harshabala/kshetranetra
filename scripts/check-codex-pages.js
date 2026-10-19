@@ -1,3 +1,4 @@
+// Run from the repo root: node scripts/check-codex-pages.js
 const fs = require('fs');
 
 const content = fs.readFileSync('frontend/src/lib/codex-catalog.ts', 'utf-8');
