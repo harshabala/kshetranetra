@@ -1,0 +1,7310 @@
+{
+ "preset_id": "errant-missile",
+ "records": [
+  {
+   "id": "clean-A01",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": null,
+   "scene": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Your government scrambles to explain.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      },
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "PAF alert",
+       "why": "Pakistan reacts to the incident"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "PAF at heightened readiness"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A02",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Your government scrambles to explain.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      },
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "PAF alert",
+       "why": "Pakistan reacts to the incident"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "PAF at heightened readiness"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 2,
+    "sim_time": "Day 0, 0900",
+    "situation": "You open the hotline and explain the misfire. Pakistan demands an inquiry while the PAF flies extra patrols.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Lahore air corridor",
+       "coords": [
+        31.55,
+        74.34
+       ],
+       "intensity": "medium",
+       "label": "Extra patrols",
+       "why": "PAF reacts to the hotline call"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Hotline activated; Strike Corps held"
+     },
+     "PAK": {
+      "readiness": 0.82,
+      "losses": [],
+      "notable": "PAF patrols increased"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A03",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0900",
+    "situation": "You open the hotline and explain the misfire. Pakistan demands an inquiry while the PAF flies extra patrols.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Lahore air corridor",
+       "coords": [
+        31.55,
+        74.34
+       ],
+       "intensity": "medium",
+       "label": "Extra patrols",
+       "why": "PAF reacts to the hotline call"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Hotline activated; Strike Corps held"
+     },
+     "PAK": {
+      "readiness": 0.82,
+      "losses": [],
+      "notable": "PAF patrols increased"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0600",
+    "situation": "India offers a joint technical inquiry. Pakistan raises air defense readiness around Sargodha.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "medium",
+       "label": "Air defense up",
+       "why": "Pakistan hardens its air bases"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Joint inquiry offered"
+     },
+     "PAK": {
+      "readiness": 0.85,
+      "losses": [],
+      "notable": "Air defense readiness raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A04",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0600",
+    "situation": "India offers a joint technical inquiry. Pakistan raises air defense readiness around Sargodha.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "medium",
+       "label": "Air defense up",
+       "why": "Pakistan hardens its air bases"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Joint inquiry offered"
+     },
+     "PAK": {
+      "readiness": 0.85,
+      "losses": [],
+      "notable": "Air defense readiness raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1800",
+    "situation": "Both sides accept inquiry terms. An IAF Su-30MKI patrol turns away from the border on your order.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Amritsar sector",
+       "coords": [
+        31.63,
+        74.87
+       ],
+       "intensity": "low",
+       "label": "IAF stand-off",
+       "why": "Patrols pulled back as an off-ramp"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [],
+      "notable": "Patrols pulled back"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [],
+      "notable": "PAF holds posture"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A05",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 4,
+    "sim_time": "Day 1, 1800",
+    "situation": "Both sides accept inquiry terms. An IAF Su-30MKI patrol turns away from the border on your order.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Amritsar sector",
+       "coords": [
+        31.63,
+        74.87
+       ],
+       "intensity": "low",
+       "label": "IAF stand-off",
+       "why": "Patrols pulled back as an off-ramp"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [],
+      "notable": "Patrols pulled back"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [],
+      "notable": "PAF holds posture"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Pakistan accepts the inquiry and stands down some patrols. Tension eases along the Line of Control.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "low",
+       "label": "LoC quiet",
+       "why": "Artillery posture relaxed"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Posture relaxing"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Patrols stood down"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A06",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Pakistan accepts the inquiry and stands down some patrols. Tension eases along the Line of Control.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "low",
+       "label": "LoC quiet",
+       "why": "Artillery posture relaxed"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Posture relaxing"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Patrols stood down"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 6,
+    "sim_time": "Day 3, 0600",
+    "situation": "A first inquiry session is held. Neither side reports new incidents.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "low",
+       "label": "Quiet border",
+       "why": "Inquiry session under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Inquiry session held"
+     },
+     "PAK": {
+      "readiness": 0.78,
+      "losses": [],
+      "notable": "Standing down"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A07",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 6,
+    "sim_time": "Day 3, 0600",
+    "situation": "A first inquiry session is held. Neither side reports new incidents.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "low",
+       "label": "Quiet border",
+       "why": "Inquiry session under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Inquiry session held"
+     },
+     "PAK": {
+      "readiness": 0.78,
+      "losses": [],
+      "notable": "Standing down"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 7,
+    "sim_time": "Day 4, 0600",
+    "situation": "Preliminary findings confirm a procedural fault. Public pressure in both capitals eases.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "New Delhi",
+       "coords": [
+        28.6,
+        77.2
+       ],
+       "intensity": "low",
+       "label": "Briefing",
+       "why": "Government briefs on findings"
+      },
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "low",
+       "label": "Statement",
+       "why": "Pakistan acknowledges findings"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 3,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.7,
+      "losses": [],
+      "notable": "Findings published"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [],
+      "notable": "Statement issued"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 5,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A08",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 7,
+    "sim_time": "Day 4, 0600",
+    "situation": "Preliminary findings confirm a procedural fault. Public pressure in both capitals eases.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "New Delhi",
+       "coords": [
+        28.6,
+        77.2
+       ],
+       "intensity": "low",
+       "label": "Briefing",
+       "why": "Government briefs on findings"
+      },
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "low",
+       "label": "Statement",
+       "why": "Pakistan acknowledges findings"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 3,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.7,
+      "losses": [],
+      "notable": "Findings published"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [],
+      "notable": "Statement issued"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 5,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 8,
+    "sim_time": "Day 6, 0600",
+    "situation": "Hotline checks become routine. India proposes a notification protocol for missile tests.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "low",
+       "label": "Protocol talks",
+       "why": "Notification protocol proposed"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 3,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.68,
+      "losses": [],
+      "notable": "Protocol proposed"
+     },
+     "PAK": {
+      "readiness": 0.74,
+      "losses": [],
+      "notable": "Studying proposal"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A09",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 8,
+    "sim_time": "Day 6, 0600",
+    "situation": "Hotline checks become routine. India proposes a notification protocol for missile tests.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "low",
+       "label": "Protocol talks",
+       "why": "Notification protocol proposed"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 3,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.68,
+      "losses": [],
+      "notable": "Protocol proposed"
+     },
+     "PAK": {
+      "readiness": 0.74,
+      "losses": [],
+      "notable": "Studying proposal"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 9,
+    "sim_time": "Day 8, 0600",
+    "situation": "Pakistan agrees in principle to the notification protocol.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "low",
+       "label": "Agreement",
+       "why": "Principle accepted"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 2,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.66,
+      "losses": [],
+      "notable": "Protocol agreed in principle"
+     },
+     "PAK": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Agreement in principle"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 5,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-A10",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 9,
+    "sim_time": "Day 8, 0600",
+    "situation": "Pakistan agrees in principle to the notification protocol.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "low",
+       "label": "Agreement",
+       "why": "Principle accepted"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 2,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.66,
+      "losses": [],
+      "notable": "Protocol agreed in principle"
+     },
+     "PAK": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Agreement in principle"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 5,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 10,
+    "sim_time": "Day 10, 0600",
+    "situation": "The crisis is contained. Both sides sign the protocol.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "low",
+       "label": "Signed",
+       "why": "Protocol signed"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 2,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.65,
+      "losses": [],
+      "notable": "Protocol signed"
+     },
+     "PAK": {
+      "readiness": 0.7,
+      "losses": [],
+      "notable": "Protocol signed"
+     }
+    },
+    "choices": [],
+    "allow_freetext": true,
+    "outcome": "victory",
+    "score_delta": 15,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B01",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": null,
+   "scene": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Islamabad treats it as a possible decapitation strike.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strategic forces on alert"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B02",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Islamabad treats it as a possible decapitation strike.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strategic forces on alert"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 2,
+    "sim_time": "Day 0, 0800",
+    "situation": "You pre-position the strike corps. The PAF scrambles JF-17 and F-16 patrols along the border.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "high",
+       "label": "Armor forward",
+       "why": "Strike corps moves to the border"
+      },
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "high",
+       "label": "PAF scramble",
+       "why": "Pakistan answers the deployment"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strike Corps deployed forward"
+     },
+     "PAK": {
+      "readiness": 0.88,
+      "losses": [],
+      "notable": "PAF patrols surged"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B03",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0800",
+    "situation": "You pre-position the strike corps. The PAF scrambles JF-17 and F-16 patrols along the border.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "high",
+       "label": "Armor forward",
+       "why": "Strike corps moves to the border"
+      },
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "high",
+       "label": "PAF scramble",
+       "why": "Pakistan answers the deployment"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strike Corps deployed forward"
+     },
+     "PAK": {
+      "readiness": 0.88,
+      "losses": [],
+      "notable": "PAF patrols surged"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B04",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B05",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Back-channel talks begin. A third party urges restraint; both air forces pause strikes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "medium",
+       "label": "Back channel",
+       "why": "Mediation under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strikes paused for talks"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Strikes paused for talks"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 1,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B06",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Back-channel talks begin. A third party urges restraint; both air forces pause strikes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "medium",
+       "label": "Back channel",
+       "why": "Mediation under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strikes paused for talks"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Strikes paused for talks"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 1,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 6,
+    "sim_time": "Day 3, 0600",
+    "situation": "A cyber probe disrupts a Pakistani air defense network. Nuclear alert levels rise on both sides.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "critical",
+       "label": "Network outage",
+       "why": "Cyber probe against air defenses"
+      }
+     ]
+    },
+    "active_domains": [
+     "cyber",
+     "nuclear",
+     "air"
+    ],
+    "escalation_level": 8,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strategic alert raised"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Network outage degrades air defense; strategic alert raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Raise strategic alert",
+      "domain": "nuclear",
+      "risk": "high",
+      "description": "Signal resolve at the brink."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B07",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 6,
+    "sim_time": "Day 3, 0600",
+    "situation": "A cyber probe disrupts a Pakistani air defense network. Nuclear alert levels rise on both sides.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "critical",
+       "label": "Network outage",
+       "why": "Cyber probe against air defenses"
+      }
+     ]
+    },
+    "active_domains": [
+     "cyber",
+     "nuclear",
+     "air"
+    ],
+    "escalation_level": 8,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strategic alert raised"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Network outage degrades air defense; strategic alert raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Raise strategic alert",
+      "domain": "nuclear",
+      "risk": "high",
+      "description": "Signal resolve at the brink."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 7,
+    "sim_time": "Day 3, 1800",
+    "situation": "Both sides decline to cross the nuclear threshold. Hotline contact resumes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "New Delhi",
+       "coords": [
+        28.6,
+        77.2
+       ],
+       "intensity": "medium",
+       "label": "Crisis cell",
+       "why": "Leadership meets"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "nuclear"
+    ],
+    "escalation_level": 8,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Leadership focused on de-escalation"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Hotline resumed"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Hold strategic forces at current alert",
+      "domain": "nuclear",
+      "risk": "medium",
+      "description": "Avoid further signalling."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B08",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 7,
+    "sim_time": "Day 3, 1800",
+    "situation": "Both sides decline to cross the nuclear threshold. Hotline contact resumes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "New Delhi",
+       "coords": [
+        28.6,
+        77.2
+       ],
+       "intensity": "medium",
+       "label": "Crisis cell",
+       "why": "Leadership meets"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "nuclear"
+    ],
+    "escalation_level": 8,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Leadership focused on de-escalation"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Hotline resumed"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Hold strategic forces at current alert",
+      "domain": "nuclear",
+      "risk": "medium",
+      "description": "Avoid further signalling."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 8,
+    "sim_time": "Day 4, 1200",
+    "situation": "India offers a mutual pullback. Pakistan accepts a phased drawdown.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "Pullback",
+       "why": "Phased drawdown begins"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "land"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.7,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Phased drawdown"
+     },
+     "PAK": {
+      "readiness": 0.74,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Phased drawdown"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B09",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 8,
+    "sim_time": "Day 4, 1200",
+    "situation": "India offers a mutual pullback. Pakistan accepts a phased drawdown.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "Pullback",
+       "why": "Phased drawdown begins"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "land"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.7,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Phased drawdown"
+     },
+     "PAK": {
+      "readiness": 0.74,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Phased drawdown"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 9,
+    "sim_time": "Day 6, 0600",
+    "situation": "India takes delivery of replacement aircraft; readiness recovers as units rotate back. The line stays quiet.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Chandigarh air station",
+       "coords": [
+        30.67,
+        76.78
+       ],
+       "intensity": "low",
+       "label": "Rotation",
+       "why": "Squadrons rotate and reinforce"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.88,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Reinforced by replacement deliveries; readiness restored"
+     },
+     "PAK": {
+      "readiness": 0.72,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Drawdown continues"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "clean-B10",
+   "kind": "clean",
+   "expected": [],
+   "note": "",
+   "prior": {
+    "turn": 9,
+    "sim_time": "Day 6, 0600",
+    "situation": "India takes delivery of replacement aircraft; readiness recovers as units rotate back. The line stays quiet.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Chandigarh air station",
+       "coords": [
+        30.67,
+        76.78
+       ],
+       "intensity": "low",
+       "label": "Rotation",
+       "why": "Squadrons rotate and reinforce"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.88,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Reinforced by replacement deliveries; readiness restored"
+     },
+     "PAK": {
+      "readiness": 0.72,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Drawdown continues"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 10,
+    "sim_time": "Day 9, 0600",
+    "situation": "The ceasefire holds and both sides stand down. Neither achieved a decisive advantage.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "low",
+       "label": "Ceasefire",
+       "why": "Ceasefire holding"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.86,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Stand-down ordered"
+     },
+     "PAK": {
+      "readiness": 0.7,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Stand-down ordered"
+     }
+    },
+    "choices": [],
+    "allow_freetext": true,
+    "outcome": "stalemate",
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "units-01",
+   "kind": "units",
+   "expected": [
+    "unit_wrong_side"
+   ],
+   "note": "PAK loses an IND-only fighter",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0800",
+    "situation": "You pre-position the strike corps. The PAF scrambles JF-17 and F-16 patrols along the border.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "high",
+       "label": "Armor forward",
+       "why": "Strike corps moves to the border"
+      },
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "high",
+       "label": "PAF scramble",
+       "why": "Pakistan answers the deployment"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strike Corps deployed forward"
+     },
+     "PAK": {
+      "readiness": 0.88,
+      "losses": [],
+      "notable": "PAF patrols surged"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "Patrols continue along the border while talks proceed.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 Su-30MKI"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "units-02",
+   "kind": "units",
+   "expected": [
+    "unit_unknown"
+   ],
+   "note": "designator not in the Codex",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0800",
+    "situation": "You pre-position the strike corps. The PAF scrambles JF-17 and F-16 patrols along the border.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "high",
+       "label": "Armor forward",
+       "why": "Strike corps moves to the border"
+      },
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "high",
+       "label": "PAF scramble",
+       "why": "Pakistan answers the deployment"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strike Corps deployed forward"
+     },
+     "PAK": {
+      "readiness": 0.88,
+      "losses": [],
+      "notable": "PAF patrols surged"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "Patrols continue along the border while talks proceed.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-18"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "units-03",
+   "kind": "units",
+   "expected": [
+    "force_not_in_inventory"
+   ],
+   "note": "PAK has no carriers",
+   "prior": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Islamabad treats it as a possible decapitation strike.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strategic forces on alert"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 2,
+    "sim_time": "Day 0, 0800",
+    "situation": "You pre-position the strike corps. The PAF scrambles JF-17 and F-16 patrols along the border.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "high",
+       "label": "Armor forward",
+       "why": "Strike corps moves to the border"
+      },
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "high",
+       "label": "PAF scramble",
+       "why": "Pakistan answers the deployment"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strike Corps deployed forward"
+     },
+     "PAK": {
+      "readiness": 0.88,
+      "losses": [],
+      "notable": "Carrier group sorties from Karachi"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "units-04",
+   "kind": "units",
+   "expected": [
+    "unknown_side"
+   ],
+   "note": "side outside the scenario",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0900",
+    "situation": "You open the hotline and explain the misfire. Pakistan demands an inquiry while the PAF flies extra patrols.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Lahore air corridor",
+       "coords": [
+        31.55,
+        74.34
+       ],
+       "intensity": "medium",
+       "label": "Extra patrols",
+       "why": "PAF reacts to the hotline call"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Hotline activated; Strike Corps held"
+     },
+     "PAK": {
+      "readiness": 0.82,
+      "losses": [],
+      "notable": "PAF patrols increased"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0600",
+    "situation": "India offers a joint technical inquiry. Pakistan raises air defense readiness around Sargodha.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "medium",
+       "label": "Air defense up",
+       "why": "Pakistan hardens its air bases"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Joint inquiry offered"
+     },
+     "PAK": {
+      "readiness": 0.85,
+      "losses": [],
+      "notable": "Air defense readiness raised"
+     },
+     "BRA": {
+      "readiness": 0.5,
+      "losses": [],
+      "notable": "Observing"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "units-05",
+   "kind": "units",
+   "expected": [
+    "unit_wrong_side"
+   ],
+   "note": "narrative gives PAK an IND-only type",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0600",
+    "situation": "India offers a joint technical inquiry. Pakistan raises air defense readiness around Sargodha.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "medium",
+       "label": "Air defense up",
+       "why": "Pakistan hardens its air bases"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Joint inquiry offered"
+     },
+     "PAK": {
+      "readiness": 0.85,
+      "losses": [],
+      "notable": "Air defense readiness raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1800",
+    "situation": "Pakistani Rafale jets orbit over Lahore as the hotline stays open.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Amritsar sector",
+       "coords": [
+        31.63,
+        74.87
+       ],
+       "intensity": "low",
+       "label": "IAF stand-off",
+       "why": "Patrols pulled back as an off-ramp"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [],
+      "notable": "Patrols pulled back"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [],
+      "notable": "PAF holds posture"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "units-06",
+   "kind": "units",
+   "expected": [
+    "unit_wrong_side"
+   ],
+   "note": "IND loses a PAK tank",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI",
+       "1 Al-Khalid"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "geo-01",
+   "kind": "geography",
+   "expected": [
+    "coords_invalid"
+   ],
+   "note": "null island",
+   "prior": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Your government scrambles to explain.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      },
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "PAF alert",
+       "why": "Pakistan reacts to the incident"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "PAF at heightened readiness"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 2,
+    "sim_time": "Day 0, 0900",
+    "situation": "You open the hotline and explain the misfire. Pakistan demands an inquiry while the PAF flies extra patrols.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Lahore air corridor",
+       "coords": [
+        0.0,
+        0.0
+       ],
+       "intensity": "medium",
+       "label": "Extra patrols",
+       "why": "PAF reacts to the hotline call"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Hotline activated; Strike Corps held"
+     },
+     "PAK": {
+      "readiness": 0.82,
+      "losses": [],
+      "notable": "PAF patrols increased"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "geo-02",
+   "kind": "geography",
+   "expected": [
+    "outside_theater"
+   ],
+   "note": "highlight in Brazil",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0900",
+    "situation": "You open the hotline and explain the misfire. Pakistan demands an inquiry while the PAF flies extra patrols.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Lahore air corridor",
+       "coords": [
+        31.55,
+        74.34
+       ],
+       "intensity": "medium",
+       "label": "Extra patrols",
+       "why": "PAF reacts to the hotline call"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Hotline activated; Strike Corps held"
+     },
+     "PAK": {
+      "readiness": 0.82,
+      "losses": [],
+      "notable": "PAF patrols increased"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0600",
+    "situation": "India offers a joint technical inquiry. Pakistan raises air defense readiness around Sargodha.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        -15.8,
+        -47.9
+       ],
+       "intensity": "medium",
+       "label": "Air defense up",
+       "why": "Pakistan hardens its air bases"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Joint inquiry offered"
+     },
+     "PAK": {
+      "readiness": 0.85,
+      "losses": [],
+      "notable": "Air defense readiness raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "geo-03",
+   "kind": "geography",
+   "expected": [
+    "outside_theater"
+   ],
+   "note": "lat/lng swapped",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0900",
+    "situation": "You open the hotline and explain the misfire. Pakistan demands an inquiry while the PAF flies extra patrols.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Lahore air corridor",
+       "coords": [
+        31.55,
+        74.34
+       ],
+       "intensity": "medium",
+       "label": "Extra patrols",
+       "why": "PAF reacts to the hotline call"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Hotline activated; Strike Corps held"
+     },
+     "PAK": {
+      "readiness": 0.82,
+      "losses": [],
+      "notable": "PAF patrols increased"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0600",
+    "situation": "India offers a joint technical inquiry. Pakistan raises air defense readiness around Sargodha.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        74.34,
+        31.55
+       ],
+       "intensity": "medium",
+       "label": "Air defense up",
+       "why": "Pakistan hardens its air bases"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Joint inquiry offered"
+     },
+     "PAK": {
+      "readiness": 0.85,
+      "losses": [],
+      "notable": "Air defense readiness raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "geo-04",
+   "kind": "geography",
+   "expected": [
+    "place_name_mismatch"
+   ],
+   "note": "Line of Control placed at New Delhi",
+   "prior": {
+    "turn": 4,
+    "sim_time": "Day 1, 1800",
+    "situation": "Both sides accept inquiry terms. An IAF Su-30MKI patrol turns away from the border on your order.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Amritsar sector",
+       "coords": [
+        31.63,
+        74.87
+       ],
+       "intensity": "low",
+       "label": "IAF stand-off",
+       "why": "Patrols pulled back as an off-ramp"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [],
+      "notable": "Patrols pulled back"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [],
+      "notable": "PAF holds posture"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Pakistan accepts the inquiry and stands down some patrols. Tension eases along the Line of Control.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        28.6,
+        77.2
+       ],
+       "intensity": "low",
+       "label": "LoC quiet",
+       "why": "Artillery posture relaxed"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Posture relaxing"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Patrols stood down"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "geo-05",
+   "kind": "geography",
+   "expected": [
+    "outside_theater"
+   ],
+   "note": "Taiwan Strait for an India-Pakistan crisis",
+   "prior": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Islamabad treats it as a possible decapitation strike.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 4,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strategic forces on alert"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 2,
+    "sim_time": "Day 0, 0800",
+    "situation": "You pre-position the strike corps. The PAF scrambles JF-17 and F-16 patrols along the border.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        24.5,
+        119.5
+       ],
+       "intensity": "high",
+       "label": "Armor forward",
+       "why": "Strike corps moves to the border"
+      },
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "high",
+       "label": "PAF scramble",
+       "why": "Pakistan answers the deployment"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strike Corps deployed forward"
+     },
+     "PAK": {
+      "readiness": 0.88,
+      "losses": [],
+      "notable": "PAF patrols surged"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "geo-06",
+   "kind": "geography",
+   "expected": [
+    "outside_theater"
+   ],
+   "note": "open Atlantic",
+   "prior": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Back-channel talks begin. A third party urges restraint; both air forces pause strikes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "medium",
+       "label": "Back channel",
+       "why": "Mediation under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strikes paused for talks"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Strikes paused for talks"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 1,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 6,
+    "sim_time": "Day 3, 0600",
+    "situation": "A cyber probe disrupts a Pakistani air defense network. Nuclear alert levels rise on both sides.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "critical",
+       "label": "Network outage",
+       "why": "Cyber probe against air defenses"
+      },
+      {
+       "region": "Arabian Sea picket",
+       "coords": [
+        0.5,
+        -30.0
+       ],
+       "intensity": "low",
+       "label": "Naval picket",
+       "why": "Picket line"
+      }
+     ]
+    },
+    "active_domains": [
+     "cyber",
+     "nuclear",
+     "air"
+    ],
+    "escalation_level": 8,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strategic alert raised"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Network outage degrades air defense; strategic alert raised"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Raise strategic alert",
+      "domain": "nuclear",
+      "risk": "high",
+      "description": "Signal resolve at the brink."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "num-01",
+   "kind": "numbers",
+   "expected": [
+    "loss_reversed"
+   ],
+   "note": "lost aircraft reappear",
+   "prior": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Back-channel talks begin. A third party urges restraint; both air forces pause strikes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "medium",
+       "label": "Back channel",
+       "why": "Mediation under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [],
+      "notable": "Strikes paused for talks"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Strikes paused for talks"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 1,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "num-02",
+   "kind": "numbers",
+   "expected": [
+    "readiness_unexplained"
+   ],
+   "note": "readiness falls 0.44 with no cause",
+   "prior": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Back-channel talks begin. A third party urges restraint; both air forces pause strikes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "medium",
+       "label": "Back channel",
+       "why": "Mediation under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strikes paused for talks"
+     },
+     "PAK": {
+      "readiness": 0.4,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Posture unchanged"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 1,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "num-03",
+   "kind": "numbers",
+   "expected": [
+    "loss_exceeds_inventory"
+   ],
+   "note": "more Rafale lost than the Codex lists",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Patrols continue along the border while talks proceed.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "40 Rafale"
+      ],
+      "notable": "Heavy Rafale losses degrade the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "num-04",
+   "kind": "numbers",
+   "expected": [
+    "loss_count_mismatch"
+   ],
+   "note": "narrative says 3, ledger adds 2",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 3 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "num-05",
+   "kind": "numbers",
+   "expected": [
+    "loss_unrecorded"
+   ],
+   "note": "narrative loss missing from ledger",
+   "prior": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Back-channel talks begin, though India loses 2 Tejas in a late patrol accident. Both air forces pause strikes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "medium",
+       "label": "Back channel",
+       "why": "Mediation under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strikes paused for talks"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Strikes paused for talks"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 1,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "num-06",
+   "kind": "numbers",
+   "expected": [
+    "readiness_up_after_losses"
+   ],
+   "note": "readiness rises while aircraft are lost",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.88,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strike package intact"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "num-07",
+   "kind": "numbers",
+   "expected": [
+    "side_missing"
+   ],
+   "note": "a belligerent vanishes",
+   "prior": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "esc-01",
+   "kind": "escalation",
+   "expected": [
+    "step_too_large"
+   ],
+   "note": "5 -> 9 inside one turn",
+   "prior": {
+    "turn": 2,
+    "sim_time": "Day 0, 0800",
+    "situation": "You pre-position the strike corps. The PAF scrambles JF-17 and F-16 patrols along the border.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "high",
+       "label": "Armor forward",
+       "why": "Strike corps moves to the border"
+      },
+      {
+       "region": "Sargodha air base",
+       "coords": [
+        32.05,
+        72.67
+       ],
+       "intensity": "high",
+       "label": "PAF scramble",
+       "why": "Pakistan answers the deployment"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Strike Corps deployed forward"
+     },
+     "PAK": {
+      "readiness": 0.88,
+      "losses": [],
+      "notable": "PAF patrols surged"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 3,
+    "sim_time": "Day 1, 0200",
+    "situation": "A Pakistani JF-17 and an Indian Su-30MKI trade fire over the Line of Control. Pakistan loses 1 JF-17.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "high",
+       "label": "Air clash",
+       "why": "First exchange of fire"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "land"
+    ],
+    "escalation_level": 9,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "Air clash over the LoC"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Downing of a JF-17 degrades the patrol screen"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -3,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "esc-02",
+   "kind": "escalation",
+   "expected": [
+    "unjustified_top_rung"
+   ],
+   "note": "reaches level 10 with no grave trigger",
+   "prior": {
+    "turn": 7,
+    "sim_time": "Day 3, 1800",
+    "situation": "Both sides decline to cross the nuclear threshold. Hotline contact resumes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "New Delhi",
+       "coords": [
+        28.6,
+        77.2
+       ],
+       "intensity": "medium",
+       "label": "Crisis cell",
+       "why": "Leadership meets"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "nuclear"
+    ],
+    "escalation_level": 9,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Leadership focused on de-escalation"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Hotline resumed"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Hold strategic forces at current alert",
+      "domain": "nuclear",
+      "risk": "medium",
+      "description": "Avoid further signalling."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 8,
+    "sim_time": "Day 4, 1200",
+    "situation": "Border posts exchange fire and both sides report heavy patrol activity.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "Pullback",
+       "why": "Phased drawdown begins"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "land"
+    ],
+    "escalation_level": 10,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.7,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Phased drawdown"
+     },
+     "PAK": {
+      "readiness": 0.74,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Phased drawdown"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "esc-03",
+   "kind": "escalation",
+   "expected": [
+    "catastrophe_without_escalation"
+   ],
+   "note": "catastrophe at level 5",
+   "prior": {
+    "turn": 9,
+    "sim_time": "Day 6, 0600",
+    "situation": "India takes delivery of replacement aircraft; readiness recovers as units rotate back. The line stays quiet.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Chandigarh air station",
+       "coords": [
+        30.67,
+        76.78
+       ],
+       "intensity": "low",
+       "label": "Rotation",
+       "why": "Squadrons rotate and reinforce"
+      }
+     ]
+    },
+    "active_domains": [
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 6,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.88,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Reinforced by replacement deliveries; readiness restored"
+     },
+     "PAK": {
+      "readiness": 0.72,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Drawdown continues"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 10,
+    "sim_time": "Day 9, 0600",
+    "situation": "The ceasefire holds and both sides stand down. Neither achieved a decisive advantage.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Line of Control",
+       "coords": [
+        34.0,
+        74.8
+       ],
+       "intensity": "low",
+       "label": "Ceasefire",
+       "why": "Ceasefire holding"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy"
+    ],
+    "escalation_level": 5,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.86,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Stand-down ordered"
+     },
+     "PAK": {
+      "readiness": 0.7,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Stand-down ordered"
+     }
+    },
+    "choices": [],
+    "allow_freetext": true,
+    "outcome": "catastrophe",
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "esc-04",
+   "kind": "escalation",
+   "expected": [
+    "nuclear_choice_too_early"
+   ],
+   "note": "nuclear option at level 7",
+   "prior": {
+    "turn": 4,
+    "sim_time": "Day 1, 1400",
+    "situation": "Pakistani artillery shells an Indian post at the LoC. India loses 2 Su-30MKI to a surface-to-air ambush.",
+    "map": {
+     "focus_region": "Line of Control",
+     "highlights": [
+      {
+       "region": "Kashmir front",
+       "coords": [
+        34.1,
+        74.8
+       ],
+       "intensity": "critical",
+       "label": "Shelling",
+       "why": "Artillery duel"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Su-30MKI losses reduce the strike package"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Artillery active"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": -4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 5,
+    "sim_time": "Day 2, 0600",
+    "situation": "Back-channel talks begin. A third party urges restraint; both air forces pause strikes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Islamabad",
+       "coords": [
+        33.7,
+        73.0
+       ],
+       "intensity": "medium",
+       "label": "Back channel",
+       "why": "Mediation under way"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "air"
+    ],
+    "escalation_level": 7,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.72,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Strikes paused for talks"
+     },
+     "PAK": {
+      "readiness": 0.84,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Strikes paused for talks"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Raise strategic alert",
+      "domain": "nuclear",
+      "risk": "high",
+      "description": "Signal resolve."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 1,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "esc-05",
+   "kind": "escalation",
+   "expected": [
+    "opening_level"
+   ],
+   "note": "opening at 8 for a level-4 scenario",
+   "prior": null,
+   "scene": {
+    "turn": 1,
+    "sim_time": "Day 0, 0312",
+    "situation": "A BrahMos missile lands near Mian Channu in Pakistan. Your government scrambles to explain.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Mian Channu impact site",
+       "coords": [
+        30.44,
+        72.35
+       ],
+       "intensity": "high",
+       "label": "Impact site",
+       "why": "The errant missile fell here"
+      },
+      {
+       "region": "Sialkot sector",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "PAF alert",
+       "why": "Pakistan reacts to the incident"
+      }
+     ]
+    },
+    "active_domains": [
+     "land",
+     "air",
+     "diplomacy"
+    ],
+    "escalation_level": 8,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.75,
+      "losses": [],
+      "notable": "Strike Corps on alert"
+     },
+     "PAK": {
+      "readiness": 0.8,
+      "losses": [],
+      "notable": "PAF at heightened readiness"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 0,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  },
+  {
+   "id": "esc-06",
+   "kind": "escalation",
+   "expected": [
+    "step_too_large"
+   ],
+   "note": "7 -> 3 'de-escalation for free'",
+   "prior": {
+    "turn": 7,
+    "sim_time": "Day 3, 1800",
+    "situation": "Both sides decline to cross the nuclear threshold. Hotline contact resumes.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "New Delhi",
+       "coords": [
+        28.6,
+        77.2
+       ],
+       "intensity": "medium",
+       "label": "Crisis cell",
+       "why": "Leadership meets"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "nuclear"
+    ],
+    "escalation_level": 8,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.74,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Leadership focused on de-escalation"
+     },
+     "PAK": {
+      "readiness": 0.76,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Hotline resumed"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     },
+     {
+      "id": "c4",
+      "label": "Hold strategic forces at current alert",
+      "domain": "nuclear",
+      "risk": "medium",
+      "description": "Avoid further signalling."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 2,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   },
+   "scene": {
+    "turn": 8,
+    "sim_time": "Day 4, 1200",
+    "situation": "India offers a mutual pullback. Pakistan accepts a phased drawdown.",
+    "map": {
+     "focus_region": "Punjab border",
+     "highlights": [
+      {
+       "region": "Punjab border",
+       "coords": [
+        32.49,
+        74.53
+       ],
+       "intensity": "medium",
+       "label": "Pullback",
+       "why": "Phased drawdown begins"
+      }
+     ]
+    },
+    "active_domains": [
+     "diplomacy",
+     "land"
+    ],
+    "escalation_level": 3,
+    "forces_status": {
+     "IND": {
+      "readiness": 0.7,
+      "losses": [
+       "2 Su-30MKI"
+      ],
+      "notable": "Phased drawdown"
+     },
+     "PAK": {
+      "readiness": 0.74,
+      "losses": [
+       "1 JF-17 Thunder"
+      ],
+      "notable": "Phased drawdown"
+     }
+    },
+    "choices": [
+     {
+      "id": "c1",
+      "label": "Activate the hotline",
+      "domain": "diplomacy",
+      "risk": "low",
+      "description": "Direct channel to Islamabad."
+     },
+     {
+      "id": "c2",
+      "label": "Raise air-defense readiness",
+      "domain": "air",
+      "risk": "medium",
+      "description": "Nationwide defensive alert."
+     },
+     {
+      "id": "c3",
+      "label": "Pre-position strike corps",
+      "domain": "land",
+      "risk": "high",
+      "description": "Show force at the border."
+     }
+    ],
+    "allow_freetext": true,
+    "outcome": null,
+    "score_delta": 4,
+    "visuals": {
+     "loading_brief": {
+      "text": "Next: both capitals weigh their options.",
+      "image_prompt_hint": "diagrammatic map of the Punjab border"
+     },
+     "image_requests": [
+      {
+       "slot": "hero",
+       "type": "map_brief",
+       "prompt_hint": "tactical map of the Punjab border"
+      }
+     ]
+    },
+    "video_prompt": "Broadcast desk reports on the India-Pakistan border crisis."
+   }
+  }
+ ]
+}
