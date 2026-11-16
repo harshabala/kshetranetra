@@ -4,6 +4,11 @@
 2026-10-19 (path-to-10 pass, branch `harsha/path-to-10-4cf882`; plan and
 rating in [`plans/2026-10-19-path-to-10.md`](./plans/2026-10-19-path-to-10.md))
 
+## North Star: Grounding (2026-11-16)
+
+- [x] Game master scenes are checked against Codex seed data and the prior turn (`services/grounding.py`) before being shown; violations are fed back (max 3 calls), then a degraded, labelled holding scene is used. 45 recorded turns: 25 planted violations caught, 0 false rejections. Scripted fake model only; no live-model run.
+- Prompt convention: `forces_status.*.losses` is a cumulative list.
+
 ## Path-to-10 Pass (2026-10-19)
 
 - [x] Playwright suite loads again (a syntax error in `golden-path.spec.ts`

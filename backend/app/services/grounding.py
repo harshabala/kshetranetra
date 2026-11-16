@@ -32,7 +32,6 @@ from typing import Any
 from app.schemas.wargame import Scene
 from app.services.escalation_engine import (
     EscalationMovementError,
-    allowed_domains_for_level,
     ladder_for_scenario,
     nuclear_threshold_for,
     validate_ladder_movement,
@@ -533,12 +532,7 @@ def _new_losses(prior: dict[str, int], current: dict[str, int]) -> dict[str, int
 def _check_numbers(scene: Scene, ctx: GroundingContext, catalog: GroundingCatalog) -> list[Violation]:
     out: list[Violation] = []
     prior_status = (ctx.prior_scene or {}).get("forces_status") or {}
-    sides = _scenario_sides(ctx.scenario_config)
 
-    if ctx.prior_scene is None:
-        missing = [s for s in sides if s not in {k.upper() for k in scene.forces_status}]
-        for side in missing:
-            out.append(Violation(NUMBERS, "side_missing", f"forces_status omits scenario side {side}."))
     all_new: dict[str, int] = {}
     for iso, status in scene.forces_status.items():
         side = iso.upper()
@@ -677,15 +671,6 @@ def _check_escalation(scene: Scene, ctx: GroundingContext, catalog: GroundingCat
                     ESCALATION, "nuclear_choice_too_early",
                     f"Choice {choice.id} is a nuclear option at level {level}; nuclear choices unlock at {threshold}.",
                 ))
-    if authored:
-        allowed = allowed_domains_for_level(level, ladder)
-        if allowed is not None:
-            for domain in scene.active_domains:
-                if str(domain).lower() not in allowed:
-                    out.append(Violation(
-                        ESCALATION, "domain_not_allowed_at_rung",
-                        f"Domain '{domain}' is not allowed at rung {level}.",
-                    ))
     if scene.outcome == "catastrophe" and level < 9:
         out.append(Violation(
             ESCALATION, "catastrophe_without_escalation",

@@ -78,6 +78,10 @@ class Settings(BaseSettings):
     # a war at turn 20; this is the backstop against runaway sessions).
     max_turns_per_war: int = Field(default=30, ge=2, le=200)
 
+    # Wall-clock budget for one turn's model calls. Once spent, no further
+    # feedback retries are made; a degraded holding scene is returned.
+    turn_time_budget_seconds: float = Field(default=90.0, ge=1.0, le=600.0)
+
     # Fernet key used to encrypt provider API keys stored in the database.
     settings_encryption_key: str = ""
 

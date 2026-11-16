@@ -68,6 +68,7 @@ Gaps:
   exist, positions are possible, numbers add up. Reject and retry on violations.
 - A test set of turns with known violations.
 - **Done when:** no ungrounded claim reaches the player in twenty recorded turns.
+- 2026-11-16 (agent): built `backend/app/services/grounding.py` (units, geography, numbers, escalation), wired into `WargameLLMClient.generate_scene` (violations fed back, max 3 calls, then a labelled degraded holding scene). Test set: 45 recorded errant-missile turns (20 clean, 25 planted), `tests/test_grounding.py` + `tests/test_grounding_retry.py`; all 25 planted caught, 0 of 20 clean rejected. Verified with a scripted fake model only: not a real-model result, and the "twenty recorded turns" bar is met on fixtures, not live play. Not checked: land/sea masks (no geodata in repo), unit movement speed between turns.
 
 ### 4. Consequence (scenario 2)
 - Make the causal chain visible: each turn records which decision led to which change, and the

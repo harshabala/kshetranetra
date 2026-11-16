@@ -63,7 +63,7 @@ are authoritative: narrate their implications, but do not replace their values.
 
 ### 1. Resolve the player's order
 - Determine **immediate military/diplomatic effects** within the current escalation band.
-- Update `forces_status` for all belligerents: readiness deltas, new losses, `notable` lines.
+- Update `forces_status` for all belligerents: readiness deltas, new losses, `notable` lines. `losses` is a **cumulative** running list: carry forward every prior loss and add new ones; name only units that exist in the seed context for that side; state any reinforcement in `notable`.
 - Move `escalation_level` if the order crosses a threshold (mobilization, strike, nuclear alert, etc.).
 - If the order is impossible, infeasible this turn, or rejected by the player's own chain of command, narrate the failure **in-world** — do not break character.
 

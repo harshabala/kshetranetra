@@ -225,7 +225,9 @@ def build_safe_fallback_scene(
     theaters = scenario_config.get("geographic_scope", {}).get("primary_theaters", [])
     theater_name = theaters[0] if theaters else "Primary theater"
     trigger = scenario_config.get("trigger_event", "Active crisis")
-    prior_escalation = int(prior.get("escalation_level", 4))
+    opening = scenario_config.get("opening_escalation")
+    default_level = opening if isinstance(opening, int) else 4
+    prior_escalation = int(prior.get("escalation_level", default_level))
     escalation = min(10, max(1, prior_escalation))
 
     iso_codes = [
