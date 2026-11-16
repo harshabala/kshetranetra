@@ -62,6 +62,7 @@ Gaps:
 - Set a time budget per turn and meet it: stream the game master's response, show progress, and
   recover cleanly from a failed or slow model call without losing the game.
 - **Done when:** ten turns in a row meet the budget, and a forced model failure mid-turn recovers.
+- 2026-11-16 (agent): the part testable without a real model. Per-turn model time budget (`turn_time_budget_seconds`, default 90) stops feedback retries and returns a labelled degraded turn; one automatic retry on a transport failure, then a clean 502 with nothing saved; client keeps the failed order and offers retry, and adopts the server's saved turn if the reply was lost. Tests: `backend/tests/test_turn_resilience.py` (9: provider error, timeout, transient, malformed, persistently malformed, post-model failure, SSE error, budget, images queued not awaited) and `frontend/src/hooks/__tests__/useWargame.test.tsx` (5). NOT done: the real-model parts (ten turns inside the budget, streaming the model's output); the default 90 s budget is a guess until a real game is timed.
 
 ### 3. Grounding (scenario 3)
 - Check the game master's output against the Codex and the game state before it is shown: units

@@ -82,6 +82,8 @@ export default function WargameShell({
     dismissEscalationFlash,
     reset,
     clearError,
+    failedOrder,
+    retryFailedOrder,
   } = wargame;
 
   const [sideTab, setSideTab] = useState<SidePanelTab>('forces');
@@ -309,7 +311,10 @@ export default function WargameShell({
                 visible
                 className="rounded-sm border border-hostile/30 bg-canvas-soft p-3"
               >
-                <WargameErrorBanner error={error} onRetry={clearError} />
+                <WargameErrorBanner
+                  error={error}
+                  onRetry={failedOrder ? () => void retryFailedOrder() : clearError}
+                />
               </WargameAnimatedBanner>
             ) : null}
 

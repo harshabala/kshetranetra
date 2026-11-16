@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   decideWargame,
   getWargame,
@@ -112,6 +112,9 @@ export function useWargame() {
   const [lastResolvedTurn, setLastResolvedTurn] = useState<number | null>(null);
   const [mapPulseKey, setMapPulseKey] = useState(0);
   const [resolvedState, setResolvedState] = useState<GameStateSnapshot | null>(null);
+  // The order that failed to resolve, kept so the player can retry it as-is.
+  const [failedOrder, setFailedOrder] = useState<WargameDecideRequest | null>(null);
+  const failedOrderRef = useRef<WargameDecideRequest | null>(null);
 
   const reset = useCallback(() => {
     setPhase('idle');
@@ -128,6 +131,8 @@ export function useWargame() {
     setLastResolvedTurn(null);
     setMapPulseKey(0);
     setResolvedState(null);
+    failedOrderRef.current = null;
+    setFailedOrder(null);
   }, []);
 
   const refreshTurns = useCallback(async (id: string) => {
@@ -313,6 +318,8 @@ export function useWargame() {
         await refreshTurns(sessionId);
         setStatusMessage(null);
     setResolvePhaseLabel(null);
+        failedOrderRef.current = null;
+        setFailedOrder(null);
 
         if (scene.outcome) {
           setSession((prev) =>
@@ -348,11 +355,37 @@ export function useWargame() {
         });
         return scene;
       } catch (err) {
+        // The reply may have been lost after the server saved the turn. Ask the
+        // server before showing a failure; acting_turn also makes a resend safe.
+        const actingTurn = currentScene?.turn ?? 0;
+        try {
+          const detail = await getWargame(sessionId);
+          const saved = detail.current_turn;
+          if (saved && saved.turn > actingTurn) {
+            await refreshTurns(sessionId);
+            setStatusMessage(null);
+            setResolvePhaseLabel(null);
+            failedOrderRef.current = null;
+            setFailedOrder(null);
+            setSession(detail.session);
+            beginBriefingSequence(saved, priorEsc, {
+              setBriefingScene,
+              setPriorEscalation,
+              setEscalationFlashLevel,
+              setPhase,
+            });
+            return saved;
+          }
+        } catch {
+          // Server unreachable: fall through to the retryable error state.
+        }
         const stored = toStoredError(err);
         setError(stored);
         setStatusMessage(null);
-    setResolvePhaseLabel(null);
+        setResolvePhaseLabel(null);
         setPhase('awaiting_decision');
+        failedOrderRef.current = request;
+        setFailedOrder(request);
         opsLog.record({
           category: 'wargame',
           level: 'error',
@@ -365,6 +398,20 @@ export function useWargame() {
     },
     [currentScene, priorEscalation, refreshTurns, sessionId]
   );
+
+  const retryFailedOrder = useCallback(async () => {
+    const order = failedOrderRef.current;
+    if (!order) {
+      setError(null);
+      return undefined;
+    }
+    try {
+      return await decide(order);
+    } catch {
+      // error surfaced via hook; failedOrder stays set for another retry
+      return undefined;
+    }
+  }, [decide]);
 
   const acknowledgeTurn = useCallback(() => {
     setPhase((current) =>
@@ -408,6 +455,8 @@ export function useWargame() {
     lastResolvedTurn,
     mapPulseKey,
     resolvedState,
+    failedOrder,
+    retryFailedOrder,
     start,
     decide,
     acknowledgeTurn,
