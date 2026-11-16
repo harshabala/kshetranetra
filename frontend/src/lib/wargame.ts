@@ -210,6 +210,28 @@ export interface HiddenObjective {
   reveal_at_turn: number;
 }
 
+export interface CausalEffect {
+  kind: 'escalation' | 'readiness' | 'losses' | 'score' | 'flashpoint' | 'outcome';
+  side?: string | null;
+  before?: number | null;
+  after?: number | null;
+  text: string;
+}
+
+export interface CausalEntry {
+  turn: number;
+  decision: {
+    kind: 'choice' | 'freetext';
+    text: string;
+    choice_id?: string | null;
+    domain?: string | null;
+    risk?: string | null;
+  };
+  effects: CausalEffect[];
+  stated_reasons: string[];
+  weight: number;
+}
+
 export interface GameStateSnapshot {
   scenario_config: Record<string, unknown>;
   world_state: Record<string, unknown>;
@@ -222,6 +244,7 @@ export interface GameStateSnapshot {
   random_event?: string | null;
   hidden_objective?: HiddenObjective | null;
   hidden_objective_met?: boolean | null;
+  causal_record?: CausalEntry[];
 }
 
 export interface WargamePresetSummary {

@@ -529,6 +529,13 @@ def _new_losses(prior: dict[str, int], current: dict[str, int]) -> dict[str, int
     return {k: v - prior.get(k, 0) for k, v in current.items() if v - prior.get(k, 0) > 0}
 
 
+def new_losses_between(prior: list[str], current: list[str]) -> list[str]:
+    """Human-readable new losses between two cumulative loss lists."""
+    catalog = get_catalog()
+    delta = _new_losses(_ledger(list(prior), catalog), _ledger(list(current), catalog))
+    return [f"{count} {key}" for key, count in delta.items()]
+
+
 def _check_numbers(scene: Scene, ctx: GroundingContext, catalog: GroundingCatalog) -> list[Violation]:
     out: list[Violation] = []
     prior_status = (ctx.prior_scene or {}).get("forces_status") or {}

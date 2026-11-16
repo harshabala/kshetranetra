@@ -6,6 +6,7 @@ import { useNotificationStore } from '@/hooks/useNotifications';
 import { shareWargame } from '@/lib/api';
 import { tWargame } from '@/lib/i18n';
 import CommanderStats from '@/components/wargame/CommanderStats';
+import CausalChain from '@/components/wargame/CausalChain';
 import TurnLog from '@/components/wargame/TurnLog';
 import WargameRecap from '@/components/wargame/WargameRecap';
 import type { GameStateSnapshot, GameTurnRecord, OutcomeType, Scene } from '@/lib/wargame';
@@ -217,6 +218,7 @@ export default function AfterActionReport({
           Turn timeline
         </div>
         <div className="max-h-[320px] overflow-y-auto p-3">
+          <CausalChain record={resolvedState?.causal_record ?? []} />
           <TurnLog turns={turnHistory} playerSide={playerSide} />
         </div>
       </div>

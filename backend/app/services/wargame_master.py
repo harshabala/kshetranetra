@@ -50,6 +50,7 @@ from app.services.adjudication import apply_binding_adjudication, compute_bindin
 from app.services.red_cell import RedCell
 from app.services.llm_adapter import create_llm_adapter
 from app.services.analyst import build_analyst_debrief
+from app.services.causal_record import append_causal_entry, build_causal_entry
 
 # New extracted dependencies
 from app.services.wargame_llm_client import WargameLLMClient, adapter_llm_model
@@ -357,6 +358,16 @@ class WargameMaster:
             scene,
             new_resolved_state,
             inject_random_event=True,
+        )
+
+        new_resolved_state = append_causal_entry(
+            new_resolved_state,
+            build_causal_entry(
+                prior_scene=prior_scene,
+                scene=scene,
+                choice=matching,
+                freetext=sanitized_freetext,
+            ),
         )
 
         turn = GameTurn(

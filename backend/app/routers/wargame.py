@@ -14,6 +14,7 @@ from app.dependencies.auth import get_current_user
 from app.dependencies.ownership import get_owned_game_session, get_owned_scenario
 from app.models.game_session import GameSession, GameTurn
 from app.models.user import User
+from app.services.causal_record import build_report_from_record
 from app.schemas.wargame import (
     GameSessionResponse,
     GameStateSnapshot,
@@ -863,6 +864,28 @@ def get_wargame_recap_video(
     if status.get("status") != "ready" or not recap_path.is_file():
         raise HTTPException(status_code=404, detail="Recap video not ready")
     return FileResponse(recap_path, media_type="video/mp4", filename="recap.mp4")
+
+
+@router.get("/{session_id}/report")
+def get_wargame_report(
+    session_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """After-action report built from the per-turn causal record."""
+    session = get_owned_game_session(session_id, current_user, db)
+    latest = (
+        db.query(GameTurn)
+        .filter(GameTurn.session_id == session.id)
+        .order_by(GameTurn.turn_number.desc())
+        .first()
+    )
+    if latest is None:
+        raise HTTPException(status_code=404, detail="No turns found")
+    state = GameStateSnapshot.model_validate(latest.resolved_state or {})
+    return build_report_from_record(
+        state, outcome=session.outcome or "stalemate", turn_count=latest.turn_number
+    )
 
 
 @router.get("/{session_id}", response_model=WargameDetailResponse)

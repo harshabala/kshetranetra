@@ -76,6 +76,7 @@ Gaps:
   after-action report is built from that record, not from a fresh summary.
 - **Done when:** two different playthroughs of one scenario produce reports that differ for
   stated reasons.
+- 2026-11-16 (agent): each resolved turn now appends a causal entry (decision, escalation/readiness/loss/score/flashpoint effects, model-stated reasons) to `GameStateSnapshot.causal_record` (JSON column, additive, defaulted: no migration). `GET /api/wargame/{id}/report` builds the report from that record; the after-action screen shows it (`CausalChain`). Verified by `backend/tests/test_causal_report.py` (two scripted playthroughs, fake model: reports differ and cite the differing decisions; report changes when the record is edited) and a front-end render test. Not shown: this is scripted, not two real playthroughs; the report text is rule-built (no model narrative), and the opening turn has no entry.
 
 ### 5. First five minutes
 - A new player reaches their first decision in under two minutes, with the map and stakes clear.

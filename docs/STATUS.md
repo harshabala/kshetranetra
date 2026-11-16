@@ -9,6 +9,10 @@ rating in [`plans/2026-10-19-path-to-10.md`](./plans/2026-10-19-path-to-10.md))
 - [x] Game master scenes are checked against Codex seed data and the prior turn (`services/grounding.py`) before being shown; violations are fed back (max 3 calls), then a degraded, labelled holding scene is used. 45 recorded turns: 25 planted violations caught, 0 false rejections. Scripted fake model only; no live-model run.
 - Prompt convention: `forces_status.*.losses` is a cumulative list.
 
+## North Star: Consequence (2026-11-16)
+
+- [x] Causal record per turn in `resolved_state.causal_record`; `/api/wargame/{id}/report` and the AAR `CausalChain` section are built from it. Fake-model tests only. Checks: backend 984 passed / 1 skipped; frontend 220 Jest, typecheck, lint clean.
+
 ## North Star: Turn resilience (2026-11-16)
 
 - [x] Model failure, timeout or malformed reply mid-turn: session unchanged and uncharged, retry works; per-turn time budget; client retry of the failed order and recovery of a turn saved server-side. Fake-model tests only (backend 9, frontend 5). Checks: backend 982 passed / 1 skipped; frontend 218 Jest, typecheck, lint clean.

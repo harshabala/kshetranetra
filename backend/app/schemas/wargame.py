@@ -199,6 +199,36 @@ class HiddenObjective(BaseModel):
     reveal_at_turn: int = 3
 
 
+class CausalDecision(BaseModel):
+    """The player order that opened a turn's causal entry."""
+
+    kind: Literal["choice", "freetext"]
+    text: str
+    choice_id: str | None = None
+    domain: str | None = None
+    risk: str | None = None
+
+
+class CausalEffect(BaseModel):
+    """One state change attributed to the turn's decision."""
+
+    kind: Literal["escalation", "readiness", "losses", "score", "flashpoint", "outcome"]
+    side: str | None = None
+    before: float | int | None = None
+    after: float | int | None = None
+    text: str
+
+
+class CausalEntry(BaseModel):
+    """Per-turn record: which decision led to which state changes."""
+
+    turn: int = Field(..., ge=2)
+    decision: CausalDecision
+    effects: list[CausalEffect] = Field(default_factory=list)
+    stated_reasons: list[str] = Field(default_factory=list)
+    weight: int = 0
+
+
 class GameStateSnapshot(BaseModel):
     """Persisted adjudication state between turns."""
 
@@ -213,6 +243,8 @@ class GameStateSnapshot(BaseModel):
     random_event: Optional[str] = None
     hidden_objective: Optional[HiddenObjective] = None
     hidden_objective_met: Optional[bool] = None
+    # Additive and defaulted: persisted v1 snapshots parse unchanged.
+    causal_record: list[CausalEntry] = Field(default_factory=list)
 
 
 class WargamePresetSummary(BaseModel):
