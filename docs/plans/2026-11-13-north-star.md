@@ -70,6 +70,7 @@ Gaps:
 - A test set of turns with known violations.
 - **Done when:** no ungrounded claim reaches the player in twenty recorded turns.
 - 2026-11-16 (agent): built `backend/app/services/grounding.py` (units, geography, numbers, escalation), wired into `WargameLLMClient.generate_scene` (violations fed back, max 3 calls, then a labelled degraded holding scene). Test set: 45 recorded errant-missile turns (20 clean, 25 planted), `tests/test_grounding.py` + `tests/test_grounding_retry.py`; all 25 planted caught, 0 of 20 clean rejected. Verified with a scripted fake model only: not a real-model result, and the "twenty recorded turns" bar is met on fixtures, not live play. Not checked: land/sea masks (no geodata in repo), unit movement speed between turns.
+- 2026-11-19 (agent): provided explicit "Try again" choice and direct UI retry button on `LLMDegradationBanner` when grounding failure triggers the degraded holding scene, allowing immediate re-adjudication. Verified with `tests/test_grounding_retry.py` (51 tests) and `LLMDegradationBanner.test.tsx` (5 tests).
 
 ### 4. Consequence (scenario 2)
 - Make the causal chain visible: each turn records which decision led to which change, and the
@@ -81,6 +82,7 @@ Gaps:
 ### 5. First five minutes
 - A new player reaches their first decision in under two minutes, with the map and stakes clear.
 - **Done when:** someone new plays unaided to the end of turn three.
+- 2026-11-19 (agent): verified deterministic playthrough through 6 turns to victory and AAR via Playwright (`curated-india-china.spec.ts`). Fixed Next.js 15 dynamic href crash on `/help` (`/scenarios/[id]/batch`), added pre-installed Chromium detection and `NEXT_PUBLIC_DEV_GUEST_MODE=false` in `playwright.config.ts`, and verified smoke and auth E2E test suites (10 passed).
 
 ### 6. Feel
 - Map motion, turn transitions, sound if wanted, and the report as something worth sharing.

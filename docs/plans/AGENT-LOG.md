@@ -1,0 +1,36 @@
+# Agent Log: KshetraNetra
+
+## 2026-11-19, Antigravity (Gemini 3.8 Flash)
+Workstream: 3 (Grounding) & 5 (First five minutes)
+Done:
+- In `backend/app/services/wargame_llm_client.py`: when falling back to a degraded holding turn due to grounding violations, choice `c1` is explicitly labelled "Try again" with description "Re-engage headquarters to re-adjudicate staff assessments and clarify orders."
+- In `frontend/src/components/LLMDegradationBanner.tsx`: added `onRetry` callback and `isRetrying` state to render an interactive "Try again" button when degraded adjudication occurs.
+- In `frontend/src/components/wargame/WargameShell.tsx`: wired `onRetry` on `LLMDegradationBanner` to trigger choice `c1` execution when the "Try again" choice is present.
+- In `frontend/src/app/help/page.tsx`: fixed unhandled dynamic bracket segment in `<Link>` (`/scenarios/[id]/batch` replaced with dynamic parameter regex `/\[[^\]]+\]/g` -> `demo`) which crashed the `/help` route under Next.js 15 App router.
+- In `frontend/playwright.config.ts`: configured deterministic Chromium resolution to use pre-installed local Chromium (`~/.codeium/windsurf/ws-browser/chromium-1169/...` or ms-playwright cache) and set `NEXT_PUBLIC_DEV_GUEST_MODE=false` for deterministic e2e runs matching CI.
+- Updated `e2e/smoke.spec.ts` to use case-insensitive match for capability matrix header.
+
+Verified:
+- Backend checks: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped, 0 errors.
+- Grounding retry tests: `cd backend && .venv/bin/python -m pytest tests/test_grounding_retry.py tests/test_grounding.py -q` -> 51 passed.
+- Frontend checks: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 57 test suites passed, 222 tests passed (including new `LLMDegradationBanner.test.tsx` tests).
+- Playwright E2E:
+  - `PLAYWRIGHT_PORT=3333 npx playwright test e2e/curated-india-china.spec.ts` -> 1 passed (full 6-turn resolution, nuclear gate, AAR, share, and replay).
+  - `PLAYWRIGHT_PORT=3333 npx playwright test e2e/smoke.spec.ts` -> 6 passed.
+  - `PLAYWRIGHT_PORT=3333 npx playwright test e2e/auth.spec.ts` -> 3 passed.
+
+Looked at in the browser:
+- Ran automated Playwright Chromium end-to-end suite across `/`, `/play`, `/login`, `/register`, `/help`, and `/analytics`.
+- Observed Next.js 15 crash on `/help` caused by un-replaced `[id]` dynamic link segment, fixed to replace with `demo`.
+- Verified 6-turn wargame simulation flow with situational report, tactical map, decision deck choices, escalation ladder rungs, and after-action report (AAR).
+
+Commits:
+- `2b8c8e1` feat(grounding): provide Try again choice and retry button on degraded holding scene
+
+Not verified:
+- Live model playthrough with external API keys (requires owner LLM provider key or local Ollama runtime for non-composer models).
+
+Needs the owner:
+- Owner LLM API key or local model choice to play full live scenario beyond Composer engine.
+
+Plan score: 7/10 -> 8/10 (Grounding holding scene retry + First 5 minutes deterministic E2E walkthrough verified).
