@@ -1,4 +1,4 @@
-import { render, screen } from '@/test/test-utils';
+import { fireEvent, render, screen } from '@/test/test-utils';
 import LLMDegradationBanner from '@/components/LLMDegradationBanner';
 
 describe('LLMDegradationBanner', () => {
@@ -47,5 +47,39 @@ describe('LLMDegradationBanner', () => {
 
     expect(screen.getByText('gemini')).toBeInTheDocument();
     expect(screen.getByText('groq')).toBeInTheDocument();
+  });
+
+  it('renders a retry button when onRetry is provided and triggers callback', () => {
+    const handleRetry = jest.fn();
+    render(
+      <LLMDegradationBanner
+        degradation={{
+          degraded: true,
+          message: 'Adjudication failed grounding checks.',
+        }}
+        onRetry={handleRetry}
+      />
+    );
+
+    const retryBtn = screen.getByRole('button', { name: /try again/i });
+    expect(retryBtn).toBeInTheDocument();
+    fireEvent.click(retryBtn);
+    expect(handleRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables the retry button when isRetrying is true', () => {
+    render(
+      <LLMDegradationBanner
+        degradation={{
+          degraded: true,
+          message: 'Adjudication failed grounding checks.',
+        }}
+        onRetry={jest.fn()}
+        isRetrying
+      />
+    );
+
+    const retryingBtn = screen.getByRole('button', { name: /retrying/i });
+    expect(retryingBtn).toBeDisabled();
   });
 });

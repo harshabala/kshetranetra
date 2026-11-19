@@ -327,7 +327,15 @@ export default function WargameShell({
 
             {scene!.llm_degradation?.degraded ? (
               <WargameAnimatedBanner visible className="p-0">
-                <LLMDegradationBanner degradation={scene!.llm_degradation} />
+                <LLMDegradationBanner
+                  degradation={scene!.llm_degradation}
+                  onRetry={
+                    scene!.choices.some((c) => c.id === 'c1' && c.label === 'Try again')
+                      ? () => void handleChoice('c1')
+                      : undefined
+                  }
+                  isRetrying={isResolving}
+                />
               </WargameAnimatedBanner>
             ) : null}
 

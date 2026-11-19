@@ -116,7 +116,7 @@ export default function HelpPage() {
                   <tr key={`${section.title}-${row.area}`} className="border-b border-hairline text-body/80">
                     <td className="py-3 pr-4 text-accent-sunset-soft">{row.area}</td>
                     <td className="py-3 pr-4">
-                      <Link href={row.path.replace('[token]', 'demo')} className="text-accent-sunset hover:underline">
+                      <Link href={row.path.replace(/\[[^\]]+\]/g, 'demo')} className="text-accent-sunset hover:underline">
                         {row.path}
                       </Link>
                     </td>

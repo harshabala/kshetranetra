@@ -78,6 +78,7 @@ class WargameLLMClient:
         llm_tokens: int | None = None
         transport_failures = 0
         schema_failures = 0
+        violations = []
         deadline = time.monotonic() + settings.turn_time_budget_seconds
         grounding_ctx = GroundingContext(
             scenario_config=scenario_config,
@@ -149,6 +150,15 @@ class WargameLLMClient:
             world_state=world_state,
             player_side=player_side,
         )
+        if violations:
+            fallback_choices = list(fallback.choices)
+            if fallback_choices:
+                fallback_choices[0] = fallback_choices[0].model_copy(update={
+                    "label": "Try again",
+                    "description": "Re-engage headquarters to re-adjudicate staff assessments and clarify orders.",
+                })
+                fallback = fallback.model_copy(update={"choices": fallback_choices})
+
         fallback = fallback.model_copy(update={
             "llm_degradation": LLMDegradationInfo(
                 degraded=True,

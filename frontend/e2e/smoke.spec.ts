@@ -18,7 +18,7 @@ test.describe('Public smoke', () => {
 
   test('help page shows capability matrix', async ({ page }) => {
     await page.goto('/help');
-    await expect(page.getByText('CAPABILITY MATRIX')).toBeVisible();
+    await expect(page.getByText(/capability matrix/i)).toBeVisible();
   });
 
   test('analytics page loads', async ({ page }) => {

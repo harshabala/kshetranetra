@@ -1,18 +1,22 @@
 'use client';
 
-import { Eyebrow } from '@/components/ui';
+import { Button, Eyebrow } from '@/components/ui';
 import type { LLMDegradationInfo } from '@/lib/wargame';
 
 interface LLMDegradationBannerProps {
   degradation: LLMDegradationInfo | null | undefined;
   /** Configured provider when API omits configured_provider (settings status). */
   configuredProvider?: string | null;
+  onRetry?: () => void;
+  isRetrying?: boolean;
   className?: string;
 }
 
 export default function LLMDegradationBanner({
   degradation,
   configuredProvider,
+  onRetry,
+  isRetrying = false,
   className = '',
 }: LLMDegradationBannerProps) {
   if (!degradation?.degraded) return null;
@@ -42,6 +46,18 @@ export default function LLMDegradationBanner({
           {' · '}
           Configured provider: <span className="text-ink/80">{configured}</span>
         </p>
+      ) : null}
+      {onRetry ? (
+        <div className="mt-3">
+          <Button
+            variant="outline-sm"
+            type="button"
+            onClick={onRetry}
+            disabled={isRetrying}
+          >
+            {isRetrying ? 'Retrying…' : 'Try again'}
+          </Button>
+        </div>
       ) : null}
     </section>
   );

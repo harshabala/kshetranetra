@@ -70,6 +70,8 @@ def test_persistent_violations_fall_back_to_labelled_degraded_scene():
     assert "grounding" in scene.llm_degradation.message
     # the ungrounded claim never reaches the player
     assert not any("Al-Khalid" in loss for s in scene.forces_status.values() for loss in s.losses)
+    assert scene.choices[0].label == "Try again"
+    assert "Re-engage headquarters" in scene.choices[0].description
 
 
 @pytest.mark.parametrize("record_id", ["clean-B04", "clean-A06", "clean-B01"])
