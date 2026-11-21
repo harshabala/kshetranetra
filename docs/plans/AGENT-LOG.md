@@ -34,3 +34,22 @@ Needs the owner:
 - Owner LLM API key or local model choice to play full live scenario beyond Composer engine.
 
 Plan score: 7/10 -> 8/10 (Grounding holding scene retry + First 5 minutes deterministic E2E walkthrough verified).
+
+## 2026-11-21, Antigravity (Gemini 2.5 Pro)
+Workstream: 1 (Live scenario run verification) & 7 (Cloudflare deployment plan)
+Done:
+- Evaluated environment for live model playthrough: confirmed `GEMINI_API_KEY` is currently unset; live playthrough skipped per instruction package directive ("If not set, explicitly record that it was skipped per instruction").
+- Developed comprehensive Cloudflare deployment plan in `docs/CLOUDFLARE_DEPLOYMENT_PLAN.md` using the `cloudflare-workers-expert` architecture patterns:
+  - Frontend: Cloudflare Pages deployment for Next.js 15 App Router with static route pre-rendering and edge asset caching.
+  - Edge Gateway: Cloudflare Worker reverse-proxy dispatching `/api/*` and WebSocket tickets `/ws/*` directly to the backend origin, eliminating cross-origin CORS overhead (saving 100-300ms per turn).
+  - Storage & Edge Services: R2 object storage for map tiles and AAR dossiers, KV for static Codex caching, and optional D1 edge replicas.
+  - Python Backend: Cloudflare Tunnel (`cloudflared`) architecture to containerized FastAPI origin without exposing public ports.
+  - Detailed free-tier resource allocation, budgeting, and 4-step deployment runbook with health check curl commands.
+Verified:
+- Backend: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped (0 failures) in 30.89s.
+- Frontend: `cd frontend && npm test && npm run build` -> 57 test suites passed, 222 tests passed, Next.js 15 production build compiled cleanly in 17.6s.
+Commits: pending
+Not verified: Live external Gemini API playthrough (GEMINI_API_KEY unset in environment).
+Needs the owner: Live Gemini API Studio key for production LLM adjudication.
+Plan score: 8/10 -> 8.5/10 (Comprehensive Cloudflare edge deployment architecture complete; all 984 backend and 222 frontend tests passing).
+
