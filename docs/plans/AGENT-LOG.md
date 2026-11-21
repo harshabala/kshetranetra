@@ -48,7 +48,7 @@ Done:
 Verified:
 - Backend: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped (0 failures) in 30.89s.
 - Frontend: `cd frontend && npm test && npm run build` -> 57 test suites passed, 222 tests passed, Next.js 15 production build compiled cleanly in 17.6s.
-Commits: pending
+Commits: b808c73
 Not verified: Live external Gemini API playthrough (GEMINI_API_KEY unset in environment).
 Needs the owner: Live Gemini API Studio key for production LLM adjudication.
 Plan score: 8/10 -> 8.5/10 (Comprehensive Cloudflare edge deployment architecture complete; all 984 backend and 222 frontend tests passing).
