@@ -53,3 +53,17 @@ Not verified: Live external Gemini API playthrough (GEMINI_API_KEY unset in envi
 Needs the owner: Live Gemini API Studio key for production LLM adjudication.
 Plan score: 8/10 -> 8.5/10 (Comprehensive Cloudflare edge deployment architecture complete; all 984 backend and 222 frontend tests passing).
 
+## 2026-11-22, Antigravity (Gemini 2.5 Pro)
+Workstream: Motion Design Principles Audit (/design-motion-principles)
+Done:
+- Evaluated KshetraNetra against the three motion designers (Jakub Krehel primary tactical polish, Jhey Tompkins secondary radar/vignette pulses, Emil Kowalski selective instant hotkeys).
+- Fixed asymmetric CSS active state bug on `.wargame-choice-btn` and `.wargame-pressable` by adding `transform 0.12s cubic-bezier(0.22, 1, 0.36, 1)` to base rules so buttons ease smoothly in and out without snapping on release.
+- Added smooth tactile active scaling (`active:scale-[0.99]`) and 200ms duration easing on scenario overview cards in `/wargames`.
+- Added tactile `:active` state on scenario initialize simulation buttons.
+- Fully guarded with `motion-reduce:transform-none`, `motion-reduce:animate-none`, and `@media (prefers-reduced-motion: reduce)`.
+Verified:
+- Backend: `ruff check .` clean, 984 pytest tests passed (1 skipped, 0 failures).
+- Frontend: `npm run typecheck`, `npm run lint`, 57 test suites passed, 222 tests passed (0 failures).
+Commits: fa5c71c
+Plan score: 8.5/10.
+
