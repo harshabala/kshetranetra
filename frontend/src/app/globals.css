@@ -601,16 +601,23 @@ textarea {
   transition:
     opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .wargame-choice-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
+}
+
+.wargame-pressable {
+  transition:
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .wargame-pressable:active:not(:disabled) {
-  transform: scale(0.97);
-  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.98);
 }
 
 @property --escalation-meter-color {

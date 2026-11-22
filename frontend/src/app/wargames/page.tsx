@@ -29,7 +29,7 @@ export default function WargamesPage() {
           {(scenarios || []).map((scenario: any) => (
             <div 
               key={scenario.id}
-              className={`bg-canvas-card border border-hairline rounded-sm p-6 hover:border-accent-twilight/30 transition-all cursor-pointer group ${expandedId === scenario.id ? 'ring-1 ring-accent-twilight/50 bg-canvas-card' : ''}`}
+              className={`bg-canvas-card border border-hairline rounded-sm p-6 hover:border-accent-twilight/30 transition-all duration-200 cursor-pointer group active:scale-[0.99] motion-reduce:transform-none ${expandedId === scenario.id ? 'ring-1 ring-accent-twilight/50 bg-canvas-card' : ''}`}
               onClick={() => setExpandedId(expandedId === scenario.id ? null : scenario.id)}
             >
               <div className="flex justify-between items-start mb-4">
@@ -66,7 +66,7 @@ export default function WargamesPage() {
               </div>
 
               {expandedId === scenario.id && (
-                <div className="mt-6 pt-6 border-t border-hairline animate-in fade-in slide-in-from-top-2 duration-300 space-y-4">
+                <div className="mt-6 pt-6 border-t border-hairline animate-in fade-in slide-in-from-top-2 duration-200 space-y-4 motion-reduce:animate-none">
                   <div>
                     <h3 className="text-[10px] font-normal text-accent-twilight mb-2 tracking-caption-mono-sm uppercase font-mono">OBJECTIVES</h3>
                     <ul className="text-[11px] text-body font-mono space-y-1">
@@ -81,7 +81,7 @@ export default function WargamesPage() {
                       {scenario.victory_conditions?.decisive}
                     </p>
                   </div>
-                  <button className="mt-4 px-4 py-3 bg-accent-twilight/10 hover:bg-accent-twilight/20 text-accent-twilight text-[10px] rounded-sm transition-all w-full border border-accent-twilight/30 font-normal tracking-caption-mono-sm uppercase font-mono">
+                  <button className="mt-4 px-4 py-3 bg-accent-twilight/10 hover:bg-accent-twilight/20 active:scale-[0.98] text-accent-twilight text-[10px] rounded-sm transition-all duration-150 w-full border border-accent-twilight/30 font-normal tracking-caption-mono-sm uppercase font-mono motion-reduce:transform-none">
                     INITIALIZE_SIMULATION_ENGINE
                   </button>
                 </div>
