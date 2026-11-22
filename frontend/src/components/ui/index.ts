@@ -21,3 +21,7 @@ export type { PageSkeletonProps } from './PageSkeleton';
 
 export { FluidOrb } from './fluid-orb';
 export type { FluidOrbProps } from './fluid-orb';
+
+export { BlurFade } from './blur-fade';
+export type { BlurFadeProps } from './blur-fade';
+

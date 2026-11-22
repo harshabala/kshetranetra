@@ -100,5 +100,20 @@ Verified:
 Commits: a67d9c1
 Plan score: 9/10 (License-compliant, accessible WebGL escalation components with full credit and reduced-motion guarantees).
 
+## 2026-11-22 (Follow-up 2), Antigravity (Gemini 2.5 Pro)
+Workstream: Vetted Component Integration (Magic UI `blur-fade` & `THIRD_PARTY.md`)
+Done:
+- Created `THIRD_PARTY.md` documenting third-party libraries, licenses, and obligations per `ui-component-sources` (Rare UI attribution, Magic UI MIT).
+- Installed `motion` dependency and implemented `frontend/src/components/ui/blur-fade.tsx` following Magic UI patterns.
+- Enhanced `BlurFade` with dynamic reduced-motion handling that renders content immediately without blur or opacity lag under `prefers-reduced-motion: reduce`.
+- Integrated `BlurFade` into `src/components/wargame/AdjudicationReveal.tsx` to provide cinematic, declassified intelligence reveals for white-cell referee rulings.
+- Added comprehensive unit tests in `src/components/ui/__tests__/blur-fade.test.tsx` verifying DOM rendering and reduced motion bypass.
+Verified:
+- Backend: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped in 29.66s.
+- Frontend: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 59 test suites passed, 227 tests passed in 5.50s.
+Commits: (pending commit)
+Plan score: 9.5/10 (Polished, vetted war-room intelligence reveal animation with zero readable text disruption and full third-party compliance).
+
+
 
 
