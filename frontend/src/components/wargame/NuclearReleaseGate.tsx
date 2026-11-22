@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Eyebrow } from '@/components/ui';
+import { Button, Eyebrow, FluidOrb } from '@/components/ui';
 import WargameMotionOverlay from '@/components/wargame/WargameMotionOverlay';
 import type { Choice } from '@/lib/wargame';
 import { countryLabel } from '@/lib/wargame-ui';
@@ -31,10 +31,17 @@ export default function NuclearReleaseGate({
       aria-label="Nuclear order confirmation"
     >
       <div className="hud-panel wargame-modal-panel w-full border border-hostile/50 p-6">
-        <Eyebrow className="text-hostile">Release authority required</Eyebrow>
-        <h2 className="mt-2 font-mono text-[13px] uppercase tracking-caption-mono-sm text-ink">
-          Nuclear order confirmation
-        </h2>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <Eyebrow className="text-hostile">Release authority required</Eyebrow>
+            <h2 className="mt-2 font-mono text-[13px] uppercase tracking-caption-mono-sm text-ink">
+              Nuclear order confirmation
+            </h2>
+          </div>
+          <div className="relative flex shrink-0 items-center justify-center" aria-hidden="true">
+            <FluidOrb size={48} color="#FF0000" className="opacity-90 shadow-[0_0_20px_rgba(255,0,0,0.5)]" />
+          </div>
+        </div>
         <p className="mt-4 font-sans text-body-sm leading-relaxed text-body">
           You are about to issue a <span className="text-hostile">nuclear-domain</span> order
           as {playerSide} ({countryLabel(playerSide)}) at escalation {escalationLevel}/10.

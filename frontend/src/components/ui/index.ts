@@ -18,3 +18,6 @@ export type { EmptyStateProps } from './EmptyState';
 
 export { PageSkeleton } from './PageSkeleton';
 export type { PageSkeletonProps } from './PageSkeleton';
+
+export { FluidOrb } from './fluid-orb';
+export type { FluidOrbProps } from './fluid-orb';

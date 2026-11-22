@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { FluidOrb } from '@/components/ui';
 import { ESCALATION_LEVEL_COLORS } from '@/lib/wargame-ui';
 
 interface EscalationMeterProps {
@@ -87,9 +88,14 @@ export default function EscalationMeter({ level, compact = false, maxLevel = 10 
       aria-valuenow={clamped}
       aria-valuetext={`Level ${clamped} active`}
     >
-      <p className="text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
-        Escalation ladder
-      </p>
+      <div className="flex items-center justify-between">
+        <p className="text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+          Escalation ladder
+        </p>
+        <div aria-hidden="true">
+          <FluidOrb size={22} color={color} className="opacity-80 transition-opacity hover:opacity-100" />
+        </div>
+      </div>
       <div className="mt-3 flex items-end gap-1" aria-hidden>
         {Array.from({ length: safeMaxLevel }).map((_, i) => {
           const rung = i + 1;

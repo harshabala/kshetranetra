@@ -18,6 +18,7 @@
   "dependencies": {
     "@google/model-viewer": "^4.3.1",
     "@sentry/nextjs": "^10.56.0",
+    "clsx": "^2.1.1",
     "es-iterator-helpers": "^1.4.0",
     "globe.gl": "^2.46.2",
     "leaflet": "^1.9.0",
@@ -26,6 +27,7 @@
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-leaflet": "^4.2.0",
+    "tailwind-merge": "^3.7.1",
     "topojson-client": "^3.1.0"
   },
   "overrides": {
