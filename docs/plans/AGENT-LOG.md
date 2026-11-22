@@ -97,7 +97,7 @@ Done:
 Verified:
 - Backend: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped in 31.09s.
 - Frontend: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 58 test suites passed, 225 tests passed in 11.86s.
-Commits: (pending commit)
+Commits: a67d9c1
 Plan score: 9/10 (License-compliant, accessible WebGL escalation components with full credit and reduced-motion guarantees).
 
 
