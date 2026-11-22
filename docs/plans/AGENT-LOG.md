@@ -80,7 +80,7 @@ Done:
 Verified:
 - Backend: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped in 30.82s.
 - Frontend: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 58 test suites passed, 224 tests passed in 5.98s.
-Commits: (pending commit)
+Commits: 8cea7cd
 Plan score: 8.5/10 -> 9/10 (Polished atmospheric WebGL status components integrated into nuclear and escalation gates).
 
 
