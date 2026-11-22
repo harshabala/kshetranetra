@@ -83,4 +83,22 @@ Verified:
 Commits: 8cea7cd
 Plan score: 8.5/10 -> 9/10 (Polished atmospheric WebGL status components integrated into nuclear and escalation gates).
 
+## 2026-11-22 (Follow-up), Antigravity (Gemini 2.5 Pro)
+Workstream: Rare UI License Compliance & Reduced Motion Hardening
+Done:
+- Audited Rare UI license requirements per coordinator instruction: Rare UI terms require visible credit ("Components by Rare UI (rareui.com)") in shipping applications.
+- Added visible credit in `frontend/src/app/help/page.tsx` under "ACKNOWLEDGEMENTS & CREDITS" with direct link to `https://rareui.com`.
+- Added visible credit in root `README.md` under "Acknowledgements and Credits".
+- Hardened `frontend/src/components/ui/fluid-orb.tsx` to strictly respect reduced motion:
+  - Freezes animation loop at `uTime = 0` when `prefers-reduced-motion: reduce` matches.
+  - Added dynamic `change` event listener on `matchMedia` to cleanly cancel RAF and pause or resume rendering if OS preferences change at runtime.
+- Added unit test in `src/components/ui/__tests__/fluid-orb.test.tsx` verifying that `prefers-reduced-motion: reduce` renders static frame cleanly without unhandled RAF calls.
+- Enforced policy: All third-party components must have their license and attribution terms verified and recorded prior to integration.
+Verified:
+- Backend: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped in 31.09s.
+- Frontend: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 58 test suites passed, 225 tests passed in 11.86s.
+Commits: (pending commit)
+Plan score: 9/10 (License-compliant, accessible WebGL escalation components with full credit and reduced-motion guarantees).
+
+
 

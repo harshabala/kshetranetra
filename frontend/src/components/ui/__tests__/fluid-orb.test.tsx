@@ -15,4 +15,21 @@ describe('FluidOrb', () => {
     const orb = container.querySelector('[data-slot="fluid-orb"]');
     expect(orb).toBeInTheDocument();
   });
+
+  it('respects prefers-reduced-motion media query without crashing', () => {
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion: reduce'),
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+
+    const { container } = render(<FluidOrb size={48} />);
+    const orb = container.querySelector('[data-slot="fluid-orb"]');
+    expect(orb).toBeInTheDocument();
+  });
 });

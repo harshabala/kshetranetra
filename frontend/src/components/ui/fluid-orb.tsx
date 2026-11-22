@@ -160,7 +160,8 @@ export const FluidOrb = ({
     gl.viewport(0, 0, px, px)
     gl.uniform2f(uResolution, px, px)
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let reduce = mql.matches
     const start = performance.now()
     let raf = 0
 
@@ -171,7 +172,21 @@ export const FluidOrb = ({
     }
     render(start)
 
+    const handleMediaChange = (e: MediaQueryListEvent) => {
+      reduce = e.matches
+      if (!reduce) {
+        cancelAnimationFrame(raf)
+        raf = requestAnimationFrame(render)
+      } else {
+        cancelAnimationFrame(raf)
+        gl.uniform1f(uTime, 0)
+        gl.drawArrays(gl.TRIANGLES, 0, 6)
+      }
+    }
+    mql.addEventListener?.('change', handleMediaChange)
+
     return () => {
+      mql.removeEventListener?.('change', handleMediaChange)
       cancelAnimationFrame(raf)
       gl.deleteProgram(program)
       gl.deleteShader(vert)

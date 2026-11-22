@@ -273,6 +273,12 @@ npm run build                            # production build
 
 ---
 
+## Acknowledgements and Credits
+
+- **Components by [Rare UI](https://rareui.com)**: Tactical WebGL fluid orb escalation and nuclear release gate visualization components (`fluid-orb`).
+
+---
+
 ## License
 
 Private — all rights reserved. No open-source license file is included in this repository.

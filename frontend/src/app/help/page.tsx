@@ -148,6 +148,22 @@ export default function HelpPage() {
             </li>
           </ul>
         </section>
+
+        <section className="hud-panel p-6 rounded-sm" aria-label="Acknowledgements and credits">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-4">ACKNOWLEDGEMENTS & CREDITS</h2>
+          <p className="text-xs font-mono text-body/80 leading-relaxed">
+            Components by{' '}
+            <a
+              href="https://rareui.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-sunset underline hover:text-accent-sunset/80"
+            >
+              Rare UI (rareui.com)
+            </a>
+            : Tactical WebGL fluid orb visualization used for strategic escalation and nuclear release gate telemetry.
+          </p>
+        </section>
       </div>
     </PageWrapper>
   );
