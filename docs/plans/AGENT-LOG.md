@@ -111,7 +111,7 @@ Done:
 Verified:
 - Backend: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 984 passed, 1 skipped in 29.66s.
 - Frontend: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 59 test suites passed, 227 tests passed in 5.50s.
-Commits: (pending commit)
+Commits: 64cfd0a
 Plan score: 9.5/10 (Polished, vetted war-room intelligence reveal animation with zero readable text disruption and full third-party compliance).
 
 
