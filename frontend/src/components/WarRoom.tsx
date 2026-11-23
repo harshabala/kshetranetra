@@ -107,7 +107,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
               <div className="text-ink/20 italic text-center mt-10 text-sm">Awaiting intel...</div>
             ) : (
               currentEvents.map((ev: any, idx: number) => (
-                <div key={idx} className={`p-3 border border-hairline bg-canvas-soft/40 rounded-sm border-l-2 ${ ev.type === 'ENGAGEMENT' ? 'border-l-hostile' : ev.type === 'MOVEMENT' ? 'border-l-blue-500' : ev.type === 'INTELLIGENCE' ? 'border-l-cyan-500' : 'border-l-amber-500' }`}>
+                <div key={idx} className={`p-3 border rounded-sm ${ ev.type === 'ENGAGEMENT' ? 'bg-hostile/10 border-hostile/40' : ev.type === 'MOVEMENT' ? 'bg-accent-breeze/10 border-accent-breeze/40' : ev.type === 'INTELLIGENCE' ? 'bg-accent-twilight/10 border-accent-twilight/40' : 'bg-accent-sunset/10 border-accent-sunset/40' }`}>
                   <div className="flex items-center justify-between mb-1">
                     <span className={`text-[11px] tracking-caption-mono-sm font-normal uppercase ${ ev.type === 'ENGAGEMENT' ? 'text-hostile' : ev.type === 'MOVEMENT' ? 'text-accent-breeze' : ev.type === 'INTELLIGENCE' ? 'text-accent-breeze' : 'text-accent-sunset' }`}>
                       {ev.type}

@@ -67,8 +67,7 @@ export default function WMDPage() {
             return (
               <div key={prog.country} 
                    onClick={() => setSelectedProgram(isSelected ? null : prog)} 
-                   className="bg-canvas-card border border-hairline rounded-sm p-5 cursor-pointer hover:border-white/20 transition-all"
-                   style={{ borderLeft: `4px solid ${color}` }}>
+                   className="bg-canvas-card border border-hairline rounded-sm p-5 cursor-pointer hover:border-white/20 transition-all">
                 <div className="flex justify-between items-center mb-3">
                   <span className="text-ink font-normal text-lg">{FLAG[prog.country]} {prog.country}</span>
                   <span className="text-[11px] px-2 py-1 bg-canvas-soft/40 border rounded font-normal tracking-tighter" style={{ color, borderColor: color + '44' }}>

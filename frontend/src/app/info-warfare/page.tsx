@@ -53,7 +53,7 @@ export default function InfoWarPage() {
           const isSelected = selectedOp?.name === op.name;
           const color = TYPE_COLORS[op.type];
           return (
-            <div key={op.name} onClick={() => setSelectedOp(isSelected ? null : op)} style={{ background: '#111', border: `1px solid ${color}33`, borderRadius: 8, padding: 16, cursor: 'pointer', borderLeft: `4px solid ${color}` }}>
+            <div key={op.name} onClick={() => setSelectedOp(isSelected ? null : op)} style={{ background: '#111', border: `1px solid ${color}33`, borderRadius: 8, padding: 16, cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ color: '#e0e0e0', fontSize: 14, fontWeight: 'bold' }}>{op.name}</span>

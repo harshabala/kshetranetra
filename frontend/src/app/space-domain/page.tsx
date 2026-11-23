@@ -43,7 +43,7 @@ export default function SpaceDomainPage() {
 
         <div className="grid grid-cols-1 gap-4">
           {(satellites || []).map((s, i) => (
-            <div key={i} className="hud-panel p-6 border-l-4 border-l-cyan-500/50 flex flex-col md:flex-row justify-between gap-8 hover:bg-canvas-soft transition-all group">
+            <div key={i} className="hud-panel p-6 border border-cyan-500/30 flex flex-col md:flex-row justify-between gap-8 hover:bg-canvas-soft transition-all group">
               <div className="flex-1 space-y-3">
                  <div className="flex items-center gap-3">
                     <h3 className="text-lg font-normal text-ink italic tracking-tighter uppercase group-hover:text-accent-breeze transition-colors">

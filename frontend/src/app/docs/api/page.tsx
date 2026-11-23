@@ -37,7 +37,7 @@ export default function DocsApiPage() {
            </div>
         </section>
 
-        <section className="p-6 bg-white/5 border-l-4 border-white/20">
+        <section className="p-6 bg-white/5 border border-hairline rounded-sm">
            <h4 className="text-[11px] text-body-mid font-normal uppercase mb-2 tracking-caption-mono-sm">Rate Limiting</h4>
            <p className="text-[11px] text-ink/20 leading-relaxed italic">
               Standard API consumers are capped at 500 requests/minute. Priority nodes have unlimited throughput within the intranet boundary.

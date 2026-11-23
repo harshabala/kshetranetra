@@ -144,7 +144,7 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
                 })}
               </div>
 
-              <div className="p-4 bg-hostile/5 border-l-4 border-hostile text-xs text-ink/60 italic leading-relaxed">
+              <div className="p-4 bg-hostile/5 border border-hostile/40 rounded-sm text-xs text-ink/60 italic leading-relaxed">
                 "Nuclear dynamics are calibrated for Mutually Assured Destruction (MAD). Any breach of NFU (No First Use) or significant deployment shift results in immediate DEFCON escalation across all coupled systems."
               </div>
             </div>

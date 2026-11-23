@@ -66,7 +66,6 @@ export default function IntelligenceBrief() {
               }}
               style={{
                 background: '#111', border: `1px solid ${classColor}33`, borderRadius: 8, padding: 16, cursor: 'pointer',
-                borderLeft: `4px solid ${classColor}`,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
@@ -87,8 +86,8 @@ export default function IntelligenceBrief() {
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #ffffff08' }}>
                   <div style={{ color: HUD.amber, fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>KEY JUDGMENTS</div>
                   {brief.key_judgments.map((j, i) => (
-                    <div key={i} style={{ color: '#e0e0e0', fontSize: 11, padding: '3px 0', paddingLeft: 12, borderLeft: `2px solid ${HUD.amber}44` }}>
-                      {i + 1}. {j}
+                    <div key={i} style={{ color: '#e0e0e0', fontSize: 11, padding: '3px 0', paddingLeft: 8 }}>
+                      <span style={{ color: HUD.amber }}>▸</span> {i + 1}. {j}
                     </div>
                   ))}
                   <div style={{ color: HUD.red, fontSize: 11, letterSpacing: 1, marginBottom: 6, marginTop: 12 }}>IMPLICATIONS & RECOMMENDATIONS</div>

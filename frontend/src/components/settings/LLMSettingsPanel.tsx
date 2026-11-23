@@ -527,8 +527,8 @@ export default function LLMSettingsPanel() {
       {!loading && (
         <div className="space-y-6">
           <div
-            className={`hud-panel p-6 rounded-sm border-l-4 ${
-              hasUnsavedChanges ? 'border-l-accent-twilight' : ready ? 'border-l-accent-breeze' : 'border-l-ink'
+            className={`hud-panel p-6 rounded-sm border ${
+              hasUnsavedChanges ? 'border-accent-twilight/50 bg-accent-twilight/5' : ready ? 'border-accent-breeze/50 bg-accent-breeze/5' : 'border-hairline bg-canvas-soft/40'
             }`}
           >
             <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>

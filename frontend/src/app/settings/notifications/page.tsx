@@ -116,7 +116,7 @@ export default function NotificationsSettingsPage() {
       subtitle="DESKTOP ALERT CHANNEL // SIMULATION COMPLETION UPLINK"
     >
       <div className="max-w-2xl space-y-6 pb-20">
-        <div className="hud-panel rounded-sm border-l-4 border-l-ink p-6">
+        <div className="hud-panel rounded-sm border border-hairline bg-canvas-soft/40 p-6">
           <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-2">
             CHANNEL STATUS
           </div>

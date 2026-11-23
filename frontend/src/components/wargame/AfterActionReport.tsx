@@ -115,7 +115,7 @@ export default function AfterActionReport({
 
   return (
     <section
-      className={`wargame-aar-print-root relative hud-panel overflow-hidden border-l-4 p-5 sm:p-6 ${style.border}`}
+      className={`wargame-aar-print-root relative hud-panel overflow-hidden border p-5 sm:p-6 ${style.border}`}
       aria-labelledby="aar-heading"
       aria-describedby="aar-outcome-summary"
     >

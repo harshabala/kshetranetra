@@ -143,8 +143,8 @@ export default function VideoSettingsPanel() {
       {!loading && (
         <>
           <div
-            className={`hud-panel p-6 rounded-sm border-l-4 ${
-              ready ? 'border-l-accent-breeze' : 'border-l-accent-sunset'
+            className={`hud-panel p-6 rounded-sm border ${
+              ready ? 'border-accent-breeze/50 bg-accent-breeze/5' : 'border-accent-sunset/50 bg-accent-sunset/5'
             }`}
           >
             <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>

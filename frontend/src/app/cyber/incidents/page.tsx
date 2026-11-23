@@ -25,7 +25,7 @@ export default function CyberIncidentsPage() {
 
         <div className="space-y-4">
           {(incidents || []).map((inc, i) => (
-            <div key={i} className={`hud-panel p-4 border-l-4 flex flex-col md:flex-row justify-between items-center gap-6 hover:bg-canvas-soft transition-all group ${ inc.severity === 'Critical' ? 'border-l-hostile' : inc.severity === 'High' ? 'border-l-orange-500' : 'border-l-cyan-400' }`}>
+            <div key={i} className={`hud-panel p-4 border flex flex-col md:flex-row justify-between items-center gap-6 hover:bg-canvas-soft transition-all group ${ inc.severity === 'Critical' ? 'border-hostile/40 bg-hostile/5' : inc.severity === 'High' ? 'border-accent-sunset/40 bg-accent-sunset/5' : 'border-accent-breeze/40 bg-accent-breeze/5' }`}>
               <div className="flex items-center gap-6 flex-1">
                 <div className="font-mono text-[11px] text-body-mid rotate-180 [writing-mode:vertical-lr]">{inc.id}</div>
                 <div className="space-y-1">

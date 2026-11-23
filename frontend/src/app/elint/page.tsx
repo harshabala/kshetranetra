@@ -27,7 +27,7 @@ export default function ElintPage() {
 
         <div className="grid grid-cols-1 gap-4">
           {elintFeeds.map((feed) => (
-            <div key={feed.id} className="hud-panel p-6 border-l-4 border-l-accent-twilight/50 bg-white/5 hover:bg-white/10 transition-all group">
+            <div key={feed.id} className="hud-panel p-6 border border-accent-twilight/30 bg-white/5 hover:bg-white/10 transition-all group">
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="flex-1 space-y-3">
                   <div className="flex items-center gap-3">

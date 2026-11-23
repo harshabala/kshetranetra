@@ -35,7 +35,7 @@ export default function SpecialForcesDeepPage() {
 
         <div className="grid grid-cols-1 gap-8">
           {(units || []).map((u, i) => (
-            <div key={i} className="hud-panel p-8 border-l-4 border-l-accent-breeze/50 space-y-8 group hover:bg-canvas-soft transition-all">
+            <div key={i} className="hud-panel p-8 border border-accent-breeze/30 space-y-8 group hover:bg-canvas-soft transition-all">
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">

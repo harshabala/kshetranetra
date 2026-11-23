@@ -20,7 +20,7 @@ export default function OutcomeCard({
   const style = OUTCOME_STYLES[outcome] || OUTCOME_STYLES.stalemate;
 
   return (
-    <section className={`hud-panel border-l-4 p-5 sm:p-6 ${style.border}`}>
+    <section className={`hud-panel border p-5 sm:p-6 ${style.border}`}>
       <Eyebrow className={style.color}>War concluded</Eyebrow>
       <h3 className={`mt-2 font-sans text-display-xs tracking-display-sm ${style.color}`}>
         {style.label}

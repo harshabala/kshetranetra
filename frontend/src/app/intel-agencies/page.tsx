@@ -29,7 +29,7 @@ export default function IntelAgenciesPage() {
 
         <div className="grid grid-cols-1 gap-6">
           {(agencies || []).map((agency, i) => (
-            <div key={i} className="hud-panel p-6 border-l-4 border-l-orange-500/50 bg-white/5 hover:bg-white/10 transition-all group">
+            <div key={i} className="hud-panel p-6 border border-accent-sunset/30 bg-accent-sunset/5 hover:bg-accent-sunset/10 transition-all group">
                <div className="flex flex-col md:flex-row justify-between gap-8 mb-6">
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-3">

@@ -25,7 +25,7 @@ export default function ParamilitaryPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {(forces || []).map((force) => (
-            <div key={force.id} className="hud-panel p-6 border-l-4 border-l-purple-500/50 bg-canvas hover:bg-canvas-card transition-all group">
+            <div key={force.id} className="hud-panel p-6 border border-purple-500/30 bg-canvas hover:bg-canvas-card transition-all group">
                <div className="flex justify-between items-start mb-6">
                   <div className="space-y-1">
                     <div className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm">{force.country} Origin</div>
