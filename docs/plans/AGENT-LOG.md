@@ -140,7 +140,24 @@ Verified:
 - Pre-fix verification: test failed with `Failed: DID NOT RAISE any of (EntitiesForbidden, DefusedXmlException)`.
 - Post-fix verification: test passed cleanly; all RSS parsing tests pass.
 - Full check: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 996 passed, 1 skipped, ruff clean (0 errors).
-Commits: security(SEC-KN-03)
+Commits: 7c91e65
+
+## 2026-11-23 (Follow-up 2), Antigravity (Gemini 3.8 Flash)
+Workstream: Security Audit Fixes (SECURITY-2026-11-23.md)
+Finding: SEC-KN-02 (Next.js Security Headers & CSP)
+Done:
+- Created `frontend/security-headers.js` exporting security headers:
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Content-Security-Policy`: restricting scripts, styles, media, fonts, connections, and setting `object-src 'none'`, `frame-ancestors 'none'`, and `base-uri 'self'`.
+- Added `headers()` in `frontend/next.config.js` applying headers to `/:path*`.
+Verified:
+- Failing test written first: `frontend/src/lib/__tests__/security-headers.test.ts`.
+- Pre-fix verification: test failed (missing module / no headers configured).
+- Post-fix verification: test passed cleanly (1 test passed).
+- Full check: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 60 test suites passed, 228 tests passed.
+Commits: security(SEC-KN-02)
 
 
 

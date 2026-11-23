@@ -3,11 +3,15 @@
 // NEXT_PUBLIC_API_URL: browser-facing API host when not using same-origin rewrites.
 const backendUrl = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 const { getCodexRedirects, getCodexRewrites } = require('./codex-routes.mjs');
+const { getSecurityHeaders } = require('./security-headers');
 
 const hasSentryDsn = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN?.trim());
 
 const nextConfig = {
   outputFileTracingRoot: __dirname,
+  async headers() {
+    return getSecurityHeaders();
+  },
   async redirects() {
     return getCodexRedirects();
   },
