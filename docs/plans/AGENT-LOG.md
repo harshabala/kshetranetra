@@ -7,9 +7,11 @@ Done:
 - Tier 2 (Microtext): Normalized all sub-11px microtext (1,736 Tailwind classes + 194 inline styles/SVGs) across 277 files to minimum 11px floor. Replaced legacy `Space Mono` with design token `GeistMono` in Leaflet popups/tooltips (TacticalMap, AnnotationLayer, DrawingLayer, GeoSearch, BasesLayer).
 - Tier 2 (Side-tabs): Removed all `border-l-4` and `border-l-2` side-tab anti-patterns across WarRoom, AfterActionReport, OutcomeCard, intel-brief, settings panels, and intelligence/operations dashboards. Replaced with card surface tints (`bg-*/5`, `border-*/30`) and subtle status pills.
 - Tier 2 (Color tokens): Mapped raw literal hex colors (`#888888`, `#888`, `#555`, `#111`, `#333`, `#444`, `#ff8800`, `#e0e0e0`, `#ff4444`) across 45 files to canonical DESIGN.md tokens (`canvas-card`, `hairline`, `canvas-mid`, `body-mid`, `mute`, `accent-sunset`, `body`, `hostile`).
+- Tier 2 (Reduced-motion): Added `motion-reduce:hidden` guards to `animate-pulse` indicators in WarRoom.tsx and SVG `<animate>` loops in escalation/page.tsx.
 Verified:
 - Frontend checks: `cd frontend && npm run typecheck && npm run lint && npm test` -> Clean TypeScript, clean ESLint (0 warnings), 60 test suites passed, 228 tests passed.
 Commits:
+- `fix(impeccable): add prefers-reduced-motion guards to animations`
 - `fix(impeccable): normalize raw hex colors to DESIGN.md tokens`
 - `fix(impeccable): replace side-tab borders with card surface tint and subtle badges`
 - `fix(impeccable): normalize microtext to minimum 11px and adopt GeistMono`

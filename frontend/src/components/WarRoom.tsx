@@ -64,7 +64,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
       {/* Top bar */}
       <div className="flex justify-between items-center p-3 border-b border-hairline bg-canvas text-sm shrink-0">
         <div className="font-normal text-accent-breeze tracking-caption-mono-sm uppercase flex items-center gap-3">
-          <div className="w-2 h-2 bg-accent-breeze animate-pulse" />
+          <div className="w-2 h-2 bg-accent-breeze animate-pulse motion-reduce:hidden" />
           {scenario.title || 'UNKNOWN SCENARIO'}
         </div>
         <div className="text-body-mid flex items-center gap-6 text-xs uppercase tracking-caption-mono-sm">
@@ -122,7 +122,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
             {/* Blinking cursor at bottom of log */}
             <div className="flex items-center gap-2 text-accent-breeze mt-4 opacity-50">
               <span className="text-xs">&gt;</span>
-              <span className="w-2 h-4 bg-accent-breeze animate-pulse" />
+              <span className="w-2 h-4 bg-accent-breeze animate-pulse motion-reduce:hidden" />
             </div>
           </div>
         </div>

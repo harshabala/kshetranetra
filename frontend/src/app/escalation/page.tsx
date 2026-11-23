@@ -78,8 +78,8 @@ export default function EscalationLadder() {
                     strokeWidth={isSelected ? 2 : 1}
                   />
                   {isActive && i + 1 === currentLevel && (
-                    <rect x={x} y={y} width={w} height={50} rx={6} fill="none" stroke={step.color} strokeWidth={2} opacity={0.5}>
-                      <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite" />
+                    <rect x={x} y={y} width={w} height={50} rx={6} fill="none" stroke={step.color} strokeWidth={2} opacity={0.5} className="motion-reduce:hidden">
+                      <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite" className="motion-reduce:hidden" />
                     </rect>
                   )}
                   <text x={350} y={y + 20} textAnchor="middle" fill={isActive ? step.color : '#7d8187'} fontSize="11" fontFamily="monospace" fontWeight="bold">
