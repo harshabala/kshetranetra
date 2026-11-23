@@ -1,11 +1,10 @@
-import jwt
-from jwt import PyJWTError
-from passlib.context import CryptContext
+import bcrypt
 from datetime import datetime, timedelta, timezone
 import os
 from typing import Literal, Optional
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+import jwt
+from jwt import PyJWTError
 
 ActionTokenPurpose = Literal["email_verify", "password_reset", "change_email"]
 
@@ -43,7 +42,10 @@ class AuthService:
     @staticmethod
     def hash_password(password: str) -> str:
         """Hash a password using bcrypt."""
-        return pwd_context.hash(password)
+        pwd_bytes = password.encode("utf-8")
+        if len(pwd_bytes) > 72:
+            pwd_bytes = pwd_bytes[:72]
+        return bcrypt.hashpw(pwd_bytes, bcrypt.gensalt()).decode("utf-8")
 
     @staticmethod
     def token_is_current(payload: dict, user) -> bool:
@@ -57,12 +59,22 @@ class AuthService:
     @staticmethod
     def hash_identifies(hashed_password: str) -> bool:
         """Return True when the active password context can verify this hash."""
-        return pwd_context.identify(hashed_password) is not None
+        if not isinstance(hashed_password, str):
+            return False
+        return hashed_password.startswith(("$2a$", "$2b$", "$2y$"))
 
     @staticmethod
     def verify_password(plain_password: str, hashed_password: str) -> bool:
         """Verify a plain password against a hashed password."""
-        return pwd_context.verify(plain_password, hashed_password)
+        if not hashed_password or not isinstance(hashed_password, str):
+            return False
+        pwd_bytes = plain_password.encode("utf-8")
+        if len(pwd_bytes) > 72:
+            pwd_bytes = pwd_bytes[:72]
+        try:
+            return bcrypt.checkpw(pwd_bytes, hashed_password.encode("utf-8"))
+        except (ValueError, TypeError):
+            return False
 
     @staticmethod
     def create_access_token(

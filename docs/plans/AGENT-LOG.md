@@ -157,7 +157,40 @@ Verified:
 - Pre-fix verification: test failed (missing module / no headers configured).
 - Post-fix verification: test passed cleanly (1 test passed).
 - Full check: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 60 test suites passed, 228 tests passed.
-Commits: security(SEC-KN-02)
+Commits: 6dbb635
+
+## 2026-11-23 (Follow-up 3), Antigravity (Gemini 3.8 Flash)
+Workstream: Security Audit Fixes (SECURITY-2026-11-23.md)
+Finding: KshetraNetra Dependencies & passlib -> bcrypt replacement
+Done:
+- Upgraded `@sentry/nextjs` to `^10.78.0` (resolves critical tunnel-bypass CVE GHSA-mchm-gjx6-7h55).
+- Upgraded `next` and `eslint-config-next` to `15.5.29` (resolves moderate SSR/cookie advisories).
+- Overrode `handlebars` to `^4.7.10` via npm package overrides (resolves critical JS injection CVEs GHSA-xw65-4hp5-5hc7, GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f in ts-jest dependency tree).
+- Replaced `passlib[bcrypt]` with direct `bcrypt>=4.0.0` in `backend/app/services/auth_service.py` and `backend/pyproject.toml`.
+- Ensured existing pre-computed bcrypt hashes still authenticate cleanly without passlib.
+
+`npm audit` Summary Before:
+```
+36 vulnerabilities (34 moderate, 2 critical)
+- @sentry/nextjs: critical (Middleware Bypass when using Tunnel route)
+- handlebars: critical (JavaScript Injection via Unsafe Inline Embedding)
+- next: moderate (SVG rejection bypass, HttpOnly cookie exposure, cross-client response injection)
+```
+
+`npm audit` Summary After:
+```
+33 vulnerabilities (33 moderate, 0 critical)
+- 0 critical vulnerabilities.
+- Critical vulnerabilities in @sentry/nextjs and handlebars completely eliminated.
+```
+
+Verified:
+- Failing test written first: `backend/tests/test_bcrypt_auth.py` (`test_old_hash_still_logs_in` and `test_auth_service_uses_direct_bcrypt`).
+- Pre-fix verification: test failed with `passlib.exc.UnknownHashError` / `hasattr(auth_mod, "CryptContext")`.
+- Post-fix verification: tests passed (2 tests in 4.98s).
+- Full backend check: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 998 passed, 1 skipped, ruff clean (0 errors).
+- Full frontend check: `cd frontend && npm run typecheck && npm run lint && npm test` -> TypeScript clean, ESLint clean (0 warnings), 60 test suites passed, 228 tests passed.
+Commits: security(deps)
 
 
 
