@@ -58,7 +58,20 @@ export default function EscalationLadder() {
               const isActive = i + 1 <= currentLevel;
               const isSelected = selectedLevel === i + 1;
               return (
-                <g key={i} style={{ cursor: 'pointer' }} onClick={() => setSelectedLevel(isSelected ? null : i + 1)}>
+                <g
+                  key={i}
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => setSelectedLevel(isSelected ? null : i + 1)}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Select level ${step.level}: ${step.name}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedLevel(isSelected ? null : i + 1);
+                    }
+                  }}
+                >
                   <rect x={x} y={y} width={w} height={50} rx={6}
                     fill={isActive ? step.color + '22' : '#111'}
                     stroke={isSelected ? '#fff' : isActive ? step.color : '#333'}

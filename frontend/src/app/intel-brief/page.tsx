@@ -52,10 +52,23 @@ export default function IntelligenceBrief() {
           const isSelected = selectedBrief?.id === brief.id;
           const classColor = CLASS_COLORS[brief.classification];
           return (
-            <div key={brief.id} onClick={() => setSelectedBrief(isSelected ? null : brief)} style={{
-              background: '#111', border: `1px solid ${classColor}33`, borderRadius: 8, padding: 16, cursor: 'pointer',
-              borderLeft: `4px solid ${classColor}`,
-            }}>
+            <div
+              key={brief.id}
+              onClick={() => setSelectedBrief(isSelected ? null : brief)}
+              tabIndex={0}
+              role="button"
+              aria-label={`Intel brief ${brief.id}: ${brief.subject}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedBrief(isSelected ? null : brief);
+                }
+              }}
+              style={{
+                background: '#111', border: `1px solid ${classColor}33`, borderRadius: 8, padding: 16, cursor: 'pointer',
+                borderLeft: `4px solid ${classColor}`,
+              }}
+            >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ background: classColor + '33', color: classColor, padding: '2px 8px', borderRadius: 3, fontSize: 9, fontWeight: 'bold', letterSpacing: 1 }}>{brief.classification.replace('_', ' ')}</span>

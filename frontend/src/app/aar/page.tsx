@@ -66,6 +66,15 @@ export default function AARPage() {
                 <div 
                   key={i} 
                   onClick={() => setSelectedIdx(i)}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`View after-action report for ${r.scenario_name}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedIdx(i);
+                    }
+                  }}
                   className="bg-canvas-card border border-hairline rounded-sm p-6 hover:border-accent-twilight/30 transition-all cursor-pointer group flex flex-col h-full"
                 >
                   <div className="flex items-start justify-between mb-4">
