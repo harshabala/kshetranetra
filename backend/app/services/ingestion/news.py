@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 from os import getenv
 from typing import Any
 
-import httpx
 from sqlalchemy.orm import Session
 
 from app.services.ingestion.base import (
@@ -17,6 +16,7 @@ from app.services.ingestion.base import (
     score_article,
 )
 from app.services.ingestion.rss import fetch_rss_feed
+from app.services.safe_fetch import safe_fetch_json, safe_fetch_text
 
 JsonFetcher = Callable[[str, dict[str, str], dict[str, str]], dict[str, Any]]
 TextFetcher = Callable[[str], str]
@@ -150,15 +150,11 @@ class NewsContextRetriever:
 
     @staticmethod
     def _default_fetch_text(url: str) -> str:
-        response = httpx.get(url, follow_redirects=True, timeout=15.0)
-        response.raise_for_status()
-        return response.text
+        return safe_fetch_text(url, timeout=15.0)
 
     @staticmethod
     def _default_fetch_json(url: str, params: dict[str, str], headers: dict[str, str]) -> dict[str, Any]:
-        response = httpx.get(url, params=params, headers=headers, follow_redirects=True, timeout=15.0)
-        response.raise_for_status()
-        return response.json()
+        return safe_fetch_json(url, params=params, headers=headers, timeout=15.0)
 
 
 def _split_env_values(raw: str | None) -> tuple[str, ...]:

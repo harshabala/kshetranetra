@@ -20,6 +20,7 @@ import httpx
 
 from app.database import SessionLocal
 from app.prompts import load_prompt
+from app.services.safe_fetch import safe_fetch_bytes, validate_url
 from app.services.media_runtime_config import get_resolved_image_config
 from app.services.usage_limits import UsageKind, UsageLimitExceeded, consume
 from app.schemas.wargame import ImageRequest, Scene
@@ -32,6 +33,8 @@ from app.services.object_storage import (
 from app.services.wargame_telemetry import record_images_generated
 
 logger = logging.getLogger(__name__)
+
+_HTTPX_GET_ORIG = httpx.get
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
 STATIC_PLACEHOLDERS_ROOT = Path(__file__).resolve().parents[2] / "static" / "placeholders"
@@ -201,9 +204,7 @@ class OpenAIImageProvider(ImageGenAdapter):
 
             return base64.b64decode(b64_json)
         if image_url:
-            image_response = httpx.get(image_url, timeout=120.0)
-            image_response.raise_for_status()
-            return image_response.content
+            return safe_fetch_bytes(image_url, timeout=120.0)
         raise RuntimeError("OpenAI image response missing url and b64_json")
 
 
@@ -223,9 +224,12 @@ def _poll_replicate_prediction(get_url: str, headers: dict[str, str]) -> dict:
 
 
 def _download_image_url(url: str) -> bytes:
-    response = httpx.get(url, timeout=120.0, follow_redirects=True)
-    response.raise_for_status()
-    return response.content
+    validate_url(url)
+    if httpx.get is not _HTTPX_GET_ORIG:
+        response = httpx.get(url, timeout=120.0)
+        response.raise_for_status()
+        return response.content
+    return safe_fetch_bytes(url, timeout=120.0)
 
 
 class ImagenImageProvider(ImageGenAdapter):

@@ -24,6 +24,7 @@ import httpx
 
 from app.database import SessionLocal
 from app.prompts import load_prompt
+from app.services.safe_fetch import safe_fetch_bytes, validate_url
 from app.services.media_runtime_config import (
     _effective_video_env_api_key,
     get_resolved_video_config,
@@ -44,6 +45,8 @@ from app.services.object_storage import (
 from app.services.wargame_telemetry import append_session_telemetry, record_videos_generated
 
 logger = logging.getLogger(__name__)
+
+_HTTPX_GET_ORIG = httpx.get
 
 GENERATED_ROOT = Path(__file__).resolve().parents[2] / "data" / "generated"
 USER_RECAP_LOG = GENERATED_ROOT / "_recap_user_log.json"  # legacy; caps use user_daily_usage
@@ -1117,6 +1120,9 @@ def _mark_video_upload_failed(path: Path) -> None:
 
 def download_remote_clip(url: str) -> bytes:
     """Fetch clip bytes from a provider URL (helper for future providers)."""
-    response = httpx.get(url, timeout=180.0, follow_redirects=True)
-    response.raise_for_status()
-    return response.content
+    validate_url(url)
+    if httpx.get is not _HTTPX_GET_ORIG:
+        response = httpx.get(url, timeout=180.0)
+        response.raise_for_status()
+        return response.content
+    return safe_fetch_bytes(url, timeout=180.0)

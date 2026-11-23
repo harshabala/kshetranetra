@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.models.knowledge import IntelReport
 from app.services.ingestion.base import NewsContextBundle, NewsContextQuery
 from app.services.ingestion.news import NewsContextRetriever
+from app.services.safe_fetch import validate_url
 from app.prompts import load_prompt
 from app.services.llm_adapter import create_llm_adapter
 
@@ -60,7 +61,12 @@ def _is_permitted_https_url(value: str) -> bool:
     still accepts lawful public feeds, while production can restrict ingestion
     to reviewed publishers with ``INTEL_ALLOWED_SOURCE_HOSTS``.
     """
-    parsed = urlsplit(value.strip())
+    clean_val = value.strip()
+    try:
+        validate_url(clean_val, resolve_dns=False)
+    except Exception:
+        return False
+    parsed = urlsplit(clean_val)
     if parsed.scheme.lower() != "https" or not parsed.hostname or parsed.username or parsed.password:
         return False
     allowed = {host.strip().lower() for host in getenv("INTEL_ALLOWED_SOURCE_HOSTS", "").split(",") if host.strip()}

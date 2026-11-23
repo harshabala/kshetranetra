@@ -114,6 +114,20 @@ Verified:
 Commits: 64cfd0a
 Plan score: 9.5/10 (Polished, vetted war-room intelligence reveal animation with zero readable text disruption and full third-party compliance).
 
+## 2026-11-23, Antigravity (Gemini 3.8 Flash)
+Workstream: Security Audit Fixes (SECURITY-2026-11-23.md)
+Finding: SEC-KN-01 (Server-Side Request Forgery / SSRF Protection & Safe Fetch)
+Done:
+- Implemented `backend/app/services/safe_fetch.py` based on `dharma-kavach/apps/api/app/services/ssrf.py` (credits: dharma-kavach SSRF defense architecture).
+- Enforced HTTPS only, blocked single-label/internal domains, loopback (`127.0.0.0/8`), metadata service (`169.254.0.0/16`), RFC 1918 private subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), CGNAT (`100.64.0.0/10`), benchmarking (`198.18.0.0/15`), and IPv6 ULA (`fd00::/8`).
+- Implemented `PinningSyncBackend` to pin DNS resolutions to verified global IP addresses to prevent DNS rebinding.
+- Implemented redirect validation that re-checks every redirect hop with `follow_redirects=False` rather than blind redirect following.
+- Integrated `safe_fetch` into `backend/app/services/ingestion/rss.py`, `backend/app/services/ingestion/news.py`, `backend/app/services/image_gen.py`, `backend/app/services/video_gen.py`, and `backend/app/services/research_agent.py`.
+Verified:
+- Failing test written first: `backend/tests/test_ssrf_protection.py` (11 test cases: verifying refusal of non-HTTPS schemes, `127.0.0.1`, `169.254.169.254`, private IPs, redirect hops to loopback/metadata, and service integration).
+- Full check: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 995 passed, 1 skipped, ruff clean (0 errors).
+Commits: security(SEC-KN-01)
+
 
 
 

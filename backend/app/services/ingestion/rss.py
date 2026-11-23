@@ -7,17 +7,15 @@ from html import unescape
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 
-import httpx
 
 from app.services.ingestion.base import NewsArticleRecord, normalize_url, strip_html
+from app.services.safe_fetch import safe_fetch_text
 
 FetchText = Callable[[str], str]
 
 
 def _default_fetch_text(url: str) -> str:
-    response = httpx.get(url, follow_redirects=True, timeout=15.0)
-    response.raise_for_status()
-    return response.text
+    return safe_fetch_text(url, timeout=15.0)
 
 
 def fetch_rss_feed(feed_url: str, fetch_text: FetchText | None = None) -> list[NewsArticleRecord]:
