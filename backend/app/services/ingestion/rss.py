@@ -6,6 +6,7 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as defused_ET
 
 
 from app.services.ingestion.base import NewsArticleRecord, normalize_url, strip_html
@@ -23,7 +24,7 @@ def fetch_rss_feed(feed_url: str, fetch_text: FetchText | None = None) -> list[N
 
 
 def parse_rss_feed(xml_text: str, source_url: str) -> list[NewsArticleRecord]:
-    root = ET.fromstring(xml_text)
+    root = defused_ET.fromstring(xml_text)
     items: list[NewsArticleRecord] = []
 
     if root.tag.endswith("rss"):

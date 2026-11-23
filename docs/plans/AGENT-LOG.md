@@ -126,7 +126,21 @@ Done:
 Verified:
 - Failing test written first: `backend/tests/test_ssrf_protection.py` (11 test cases: verifying refusal of non-HTTPS schemes, `127.0.0.1`, `169.254.169.254`, private IPs, redirect hops to loopback/metadata, and service integration).
 - Full check: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 995 passed, 1 skipped, ruff clean (0 errors).
-Commits: security(SEC-KN-01)
+Commits: 55dd531
+
+## 2026-11-23 (Follow-up), Antigravity (Gemini 3.8 Flash)
+Workstream: Security Audit Fixes (SECURITY-2026-11-23.md)
+Finding: SEC-KN-03 (Billion Laughs XML Entity Expansion in RSS Feeds)
+Done:
+- Added `defusedxml>=0.7.1` to `backend/pyproject.toml`.
+- Replaced vulnerable `xml.etree.ElementTree.fromstring` in `backend/app/services/ingestion/rss.py` with `defusedxml.ElementTree.fromstring`.
+- Prohibited DTD entity expansion and entity bomb attacks.
+Verified:
+- Failing test written first: `backend/tests/test_rss_security.py` asserting that a billion laughs XML entity payload raises `(EntitiesForbidden, DefusedXmlException)`.
+- Pre-fix verification: test failed with `Failed: DID NOT RAISE any of (EntitiesForbidden, DefusedXmlException)`.
+- Post-fix verification: test passed cleanly; all RSS parsing tests pass.
+- Full check: `cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q` -> 996 passed, 1 skipped, ruff clean (0 errors).
+Commits: security(SEC-KN-03)
 
 
 
