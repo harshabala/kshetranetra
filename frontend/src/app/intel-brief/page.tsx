@@ -5,6 +5,7 @@ import { HUD } from '@/lib/design-tokens';
 import React, { useState } from 'react';
 import { formatApiError } from '@/lib/api-errors';
 import { useApiData } from '@/hooks/useApiData';
+import { EmptyState } from '@/components/ui';
 
 interface IntelBrief {
   id: string;
@@ -47,8 +48,14 @@ export default function IntelligenceBrief() {
       {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
       {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
-      <div style={{ display: 'grid', gap: 12 }}>
-        {BRIEFS.map((brief) => {
+      {BRIEFS.length === 0 && !loading && !error ? (
+        <EmptyState
+          title="No Intelligence Briefs Available"
+          description="Classified threat assessments and strategic intelligence summaries will appear as new signals are processed."
+        />
+      ) : (
+        <div style={{ display: 'grid', gap: 12 }}>
+          {BRIEFS.map((brief) => {
           const isSelected = selectedBrief?.id === brief.id;
           const classColor = CLASS_COLORS[brief.classification];
           return (
@@ -99,7 +106,8 @@ export default function IntelligenceBrief() {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

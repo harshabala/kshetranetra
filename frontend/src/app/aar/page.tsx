@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { AfterActionReport } from '@/components/AfterActionReport';
 import PageWrapper from '@/components/PageWrapper';
 import { useApiData } from '@/hooks/useApiData';
+import { EmptyState } from '@/components/ui';
 
 interface AARData {
   conflict: string;
@@ -58,6 +59,14 @@ export default function AARPage() {
         {error && <div className="text-hostile font-mono py-2 uppercase text-xs px-1">ARCHIVE_LINK_FAILURE: {error}</div>}
 
         {selectedIdx === null ? (
+          mappedReports.length === 0 && !loading && !error ? (
+            <EmptyState
+              title="No After-Action Reports Available"
+              description="Classified debrief records and tactical analysis will appear once combat operations are logged."
+              actionLabel="Return to War Room"
+              actionHref="/play"
+            />
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {mappedReports.map((r, i) => {
               const totalCasA = r.casualties.side_a.personnel;
@@ -119,6 +128,7 @@ export default function AARPage() {
               );
             })}
           </div>
+          )
         ) : (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <button 
