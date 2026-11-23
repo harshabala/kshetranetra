@@ -99,8 +99,8 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
         {/* Center Panel - 40% */}
         <div className="col-span-4 border-r border-hairline flex flex-col bg-canvas-card/60 relative">
           <div className="absolute top-0 left-0 right-0 z-10 text-[11px] text-body-mid p-2 border-b border-hairline tracking-caption-mono-sm bg-canvas/80 backdrop-blur uppercase flex justify-between">
-            <span>Event Feed</span>
-            <span className="text-accent-breeze/50">T{currentTurn.toString().padStart(2, '0')} LOG</span>
+            <span>SITREP FEED // TACTICAL INCIDENTS</span>
+            <span className="text-accent-breeze/50">OPERATIONAL PHASE {currentTurn.toString().padStart(2, '0')}</span>
           </div>
           <div className="flex-1 overflow-y-auto pt-10 p-4 space-y-3 scrollbar-thin scrollbar-thumb-white/10">
             {currentEvents.length === 0 ? (

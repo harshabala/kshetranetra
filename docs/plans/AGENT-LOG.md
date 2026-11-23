@@ -9,9 +9,11 @@ Done:
 - Tier 2 (Color tokens): Mapped raw literal hex colors (`#888888`, `#888`, `#555`, `#111`, `#333`, `#444`, `#ff8800`, `#e0e0e0`, `#ff4444`) across 45 files to canonical DESIGN.md tokens (`canvas-card`, `hairline`, `canvas-mid`, `body-mid`, `mute`, `accent-sunset`, `body`, `hostile`).
 - Tier 2 (Reduced-motion): Added `motion-reduce:hidden` guards to `animate-pulse` indicators in WarRoom.tsx and SVG `<animate>` loops in escalation/page.tsx.
 - Tier 2 (Empty states): Added `<EmptyState />` fallback presentations in `aar/page.tsx` and `intel-brief/page.tsx` when dossier collections or intelligence feeds are empty.
+- Tier 3 (Doctrine alignment): Replaced arcade/sci-fi terms with NATO/STANAG doctrine in `aar/page.tsx` and `WarRoom.tsx` (`ACCESS DECLASSIFIED AAR`, `OPERATIONAL OUTCOME: TACTICAL DECISION`, `FRIENDLY CASUALTIES`, `OPFOR ATTRITION`, and `SITREP FEED // TACTICAL INCIDENTS`).
 Verified:
 - Frontend checks: `cd frontend && npm run typecheck && npm run lint && npm test` -> Clean TypeScript, clean ESLint (0 warnings), 60 test suites passed, 228 tests passed.
 Commits:
+- `fix(impeccable): adopt NATO/STANAG doctrine terminology in AAR and War Room`
 - `fix(impeccable): render EmptyState component on empty lists`
 - `fix(impeccable): add prefers-reduced-motion guards to animations`
 - `fix(impeccable): normalize raw hex colors to DESIGN.md tokens`

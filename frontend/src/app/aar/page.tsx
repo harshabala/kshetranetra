@@ -101,18 +101,18 @@ export default function AARPage() {
                       <span className="text-ink italic">{r.duration_turns}_DAYS</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>PRIMARY_VICTOR:</span>
+                      <span>OPERATIONAL OUTCOME: TACTICAL DECISION:</span>
                       <span className="text-ink italic">{r.winner}</span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 text-[11px] mb-6 border-t border-hairline pt-4">
                     <div className="flex flex-col">
-                      <span className="text-accent-breeze font-normal font-mono">BLUE_CASUALTIES</span>
+                      <span className="text-accent-breeze font-normal font-mono">FRIENDLY CASUALTIES</span>
                       <span className="text-ink font-normal font-mono tracking-tighter">{totalCasA.toLocaleString()}</span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-hostile font-normal font-mono">RED_CASUALTIES</span>
+                      <span className="text-hostile font-normal font-mono">OPFOR ATTRITION</span>
                       <span className="text-ink font-normal font-mono tracking-tighter">{totalCasB.toLocaleString()}</span>
                     </div>
                   </div>
@@ -122,7 +122,7 @@ export default function AARPage() {
                   </p>
                   
                   <div className="mt-6 pt-4 border-t border-hairline text-center group-hover:text-accent-twilight">
-                    <span className="text-[11px] font-normal font-mono tracking-caption-mono-sm uppercase animate-pulse">DECRYPT_REPORT_DATA &gt;&gt;</span>
+                    <span className="text-[11px] font-normal font-mono tracking-caption-mono-sm uppercase animate-pulse">ACCESS DECLASSIFIED AAR &gt;&gt;</span>
                   </div>
                 </div>
               );
