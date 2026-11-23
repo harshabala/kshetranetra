@@ -10,9 +10,11 @@ Done:
 - Tier 2 (Reduced-motion): Added `motion-reduce:hidden` guards to `animate-pulse` indicators in WarRoom.tsx and SVG `<animate>` loops in escalation/page.tsx.
 - Tier 2 (Empty states): Added `<EmptyState />` fallback presentations in `aar/page.tsx` and `intel-brief/page.tsx` when dossier collections or intelligence feeds are empty.
 - Tier 3 (Doctrine alignment): Replaced arcade/sci-fi terms with NATO/STANAG doctrine in `aar/page.tsx` and `WarRoom.tsx` (`ACCESS DECLASSIFIED AAR`, `OPERATIONAL OUTCOME: TACTICAL DECISION`, `FRIENDLY CASUALTIES`, `OPFOR ATTRITION`, and `SITREP FEED // TACTICAL INCIDENTS`).
+- Tier 3 (Onboarding): Implemented 3-step interactive Commander's Briefing modal in `WarRoom.tsx` explaining DEFCON levers, theater controls & domain fusion, and simulation adjudication doctrine with full WAI-ARIA and Escape key support.
 Verified:
 - Frontend checks: `cd frontend && npm run typecheck && npm run lint && npm test` -> Clean TypeScript, clean ESLint (0 warnings), 60 test suites passed, 228 tests passed.
 Commits:
+- `fix(impeccable): introduce 3-step Commander's Briefing modal in War Room`
 - `fix(impeccable): adopt NATO/STANAG doctrine terminology in AAR and War Room`
 - `fix(impeccable): render EmptyState component on empty lists`
 - `fix(impeccable): add prefers-reduced-motion guards to animations`

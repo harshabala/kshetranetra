@@ -1,7 +1,74 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BattlefieldView } from './BattlefieldView';
+
+interface BriefingStep {
+  title: string;
+  subtitle: string;
+  icon: string;
+  points: { title: string; desc: string }[];
+}
+
+const BRIEFING_STEPS: BriefingStep[] = [
+  {
+    title: 'DEFCON Levers & Escalation Dynamics',
+    subtitle: 'Strategic Readiness and Nuclear Deterrence Thresholds',
+    icon: '⚡',
+    points: [
+      {
+        title: 'DEFCON 5 to DEFCON 1 Scale',
+        desc: 'Readiness escalates from normal peacetime posture (DEFCON 5) to armed forces readiness in 15 minutes (DEFCON 2) down to nuclear war imminent (DEFCON 1).'
+      },
+      {
+        title: 'Threshold Constraints',
+        desc: 'Higher readiness unlocks strike options but increases geopolitical tension, alliance friction, and opponent preemptive mobilization likelihood.'
+      },
+      {
+        title: 'Nuclear Gates & Deterrence Signaling',
+        desc: 'Reaching critical escalation rungs triggers mandatory nuclear authorization gates with strict command authentication protocols.'
+      }
+    ]
+  },
+  {
+    title: 'Theater Controls & Domain Fusion',
+    subtitle: 'Operational Vectors Across Air, Sea, Land, Cyber & Space',
+    icon: '🌐',
+    points: [
+      {
+        title: 'Multi-Domain Asset Layering',
+        desc: 'Toggle reconnaissance satellites, air defense coverage bubbles, maritime chokepoints, and subterranean sensor nets on the tactical map.'
+      },
+      {
+        title: 'Combined Arms Synchronization',
+        desc: 'Ground offensives stall without SEAD/DEAD air superiority and electronic warfare disruption of adversary command nodes.'
+      },
+      {
+        title: 'Logistics & Supply Lines',
+        desc: 'Cut lines of communication or degraded naval chokepoints reduce front-line unit combat effectiveness within turns.'
+      }
+    ]
+  },
+  {
+    title: 'Simulation Rules & Adjudication Doctrine',
+    subtitle: 'Turn Mechanics, Friction Factors & STANAG Debrief Metrics',
+    icon: '⚔️',
+    points: [
+      {
+        title: 'Adjudication Engine',
+        desc: 'Turn outcomes are calculated using realistic force-to-space ratios, terrain penalties, weather degradation, and fog-of-war stochastic models.'
+      },
+      {
+        title: 'Operational Decisions Deck',
+        desc: 'Each turn presents command dilemmas; choices irreversibly consume readiness points and shift adversary AI doctrine.'
+      },
+      {
+        title: 'STANAG Debrief & AAR',
+        desc: 'Comprehensive post-conflict dossiers tally friendly vs OPFOR attrition, key inflection points, and doctrinal lessons learned.'
+      }
+    ]
+  }
+];
 
 // Inline mock components for the WarRoom panels that may not exist natively
 const CasualtyTracker = ({ turns, currentTurn }: { turns: any[], currentTurn: number }) => (
@@ -55,6 +122,20 @@ interface WarRoomProps {
 }
 
 export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) {
+  const [showBriefing, setShowBriefing] = useState(false);
+  const [briefingStep, setBriefingStep] = useState(0);
+
+  useEffect(() => {
+    if (!showBriefing) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowBriefing(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showBriefing]);
+
   // We use currentTurn - 1 as index for 0-indexed arrays, safely default to empty events if uninitialized
   const turnIndex = Math.max(0, currentTurn - 1);
   const currentEvents = turns[turnIndex]?.events || [];
@@ -67,10 +148,19 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
           <div className="w-2 h-2 bg-accent-breeze animate-pulse motion-reduce:hidden" />
           {scenario.title || 'UNKNOWN SCENARIO'}
         </div>
-        <div className="text-body-mid flex items-center gap-6 text-xs uppercase tracking-caption-mono-sm">
-          <div><span className="text-ink/20 mr-2">TERRAIN</span><span className="text-ink/80">{scenario.terrain || 'N/A'}</span></div>
-          <div><span className="text-ink/20 mr-2">WEATHER</span><span className="text-ink/80">{scenario.weather || 'N/A'}</span></div>
-          <div><span className="text-ink/20 mr-2">TIME</span><span className="text-ink/80">{scenario.time || 'N/A'}</span></div>
+        <div className="flex items-center gap-6">
+          <button
+            onClick={() => { setBriefingStep(0); setShowBriefing(true); }}
+            className="px-2.5 py-1 text-[11px] font-mono uppercase tracking-caption-mono-sm rounded-pill border border-accent-breeze/30 text-accent-breeze hover:bg-accent-breeze/10 transition-colors flex items-center gap-1.5"
+            aria-label="Open Commander's Briefing"
+          >
+            <span>COMMANDER'S BRIEFING</span>
+          </button>
+          <div className="text-body-mid flex items-center gap-6 text-xs uppercase tracking-caption-mono-sm">
+            <div><span className="text-ink/20 mr-2">TERRAIN</span><span className="text-ink/80">{scenario.terrain || 'N/A'}</span></div>
+            <div><span className="text-ink/20 mr-2">WEATHER</span><span className="text-ink/80">{scenario.weather || 'N/A'}</span></div>
+            <div><span className="text-ink/20 mr-2">TIME</span><span className="text-ink/80">{scenario.time || 'N/A'}</span></div>
+          </div>
         </div>
       </div>
 
@@ -142,6 +232,97 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
           <TurnTimeline turns={turns} currentTurn={currentTurn} />
         </div>
       </div>
+
+      {/* Commander's Briefing Modal */}
+      {showBriefing && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="briefing-title"
+        >
+          <div className="w-full max-w-xl bg-canvas-card border border-hairline rounded-sm p-6 shadow-2xl space-y-6">
+            <div className="flex items-center justify-between border-b border-hairline pb-4">
+              <div className="flex items-center gap-2">
+                <span className="text-lg">{BRIEFING_STEPS[briefingStep].icon}</span>
+                <div>
+                  <div className="text-[11px] font-mono text-accent-breeze tracking-caption-mono-sm uppercase">
+                    COMMANDER&apos;S BRIEFING // STEP {briefingStep + 1} OF {BRIEFING_STEPS.length}
+                  </div>
+                  <h2 id="briefing-title" className="text-base font-normal text-ink uppercase tracking-tight">
+                    {BRIEFING_STEPS[briefingStep].title}
+                  </h2>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowBriefing(false)}
+                className="text-body-mid hover:text-ink text-sm p-1"
+                aria-label="Close Commander's Briefing"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-body-mid font-mono italic">
+              {BRIEFING_STEPS[briefingStep].subtitle}
+            </p>
+
+            <div className="space-y-4">
+              {BRIEFING_STEPS[briefingStep].points.map((pt, i) => (
+                <div key={i} className="p-3 bg-canvas-soft border border-hairline rounded-sm space-y-1">
+                  <div className="text-xs text-accent-twilight font-normal uppercase tracking-caption-mono-sm flex items-center gap-2">
+                    <span className="text-accent-breeze">▸</span> {pt.title}
+                  </div>
+                  <p className="text-xs text-body leading-relaxed pl-4 font-mono">
+                    {pt.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-4 border-t border-hairline">
+              <div className="flex gap-1.5">
+                {BRIEFING_STEPS.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setBriefingStep(i)}
+                    className={`w-2.5 h-2.5 rounded-full transition-colors ${
+                      i === briefingStep ? 'bg-accent-breeze' : 'bg-canvas-mid hover:bg-body-mid'
+                    }`}
+                    aria-label={`Jump to briefing step ${i + 1}`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex gap-2">
+                {briefingStep > 0 && (
+                  <button
+                    onClick={() => setBriefingStep(briefingStep - 1)}
+                    className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-caption-mono-sm rounded-pill border border-hairline text-body-mid hover:text-ink hover:border-white/30 transition-colors"
+                  >
+                    PREVIOUS
+                  </button>
+                )}
+                {briefingStep < BRIEFING_STEPS.length - 1 ? (
+                  <button
+                    onClick={() => setBriefingStep(briefingStep + 1)}
+                    className="px-4 py-1.5 text-[11px] font-mono uppercase tracking-caption-mono-sm rounded-pill bg-accent-breeze text-black font-normal hover:bg-accent-breeze/90 transition-colors"
+                  >
+                    NEXT
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setShowBriefing(false)}
+                    className="px-4 py-1.5 text-[11px] font-mono uppercase tracking-caption-mono-sm rounded-pill bg-accent-breeze text-black font-normal hover:bg-accent-breeze/90 transition-colors"
+                  >
+                    ACKNOWLEDGE & PROCEED
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
