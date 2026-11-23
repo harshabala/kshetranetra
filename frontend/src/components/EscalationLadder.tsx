@@ -34,7 +34,7 @@ const LEVEL_COLORS = [
   '#AAFF00', // 2 - Tensions
   '#FFFF00', // 3 - Crisis
   '#FFCC00', // 4 - Mobilization
-  '#FF8800', // 5 - Limited Strikes
+  '#ff7a17', // 5 - Limited Strikes
   '#FF4400', // 6 - Conventional War
   '#FF0000', // 7 - Theater War
   '#CC0000', // 8 - Strategic Strikes

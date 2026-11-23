@@ -20,7 +20,7 @@ interface IntelBrief {
 }
 
 const CLASS_COLORS: Record<string, string> = {
-  TOP_SECRET: HUD.red, SECRET: '#ff8800', CONFIDENTIAL: HUD.amber, UNCLASSIFIED: HUD.green,
+  TOP_SECRET: HUD.red, SECRET: '#ff7a17', CONFIDENTIAL: HUD.amber, UNCLASSIFIED: HUD.green,
 };
 const CONF_COLORS: Record<string, string> = { high: HUD.green, moderate: HUD.amber, low: HUD.red };
 
@@ -39,11 +39,11 @@ export default function IntelligenceBrief() {
   const BRIEFS = briefs || FALLBACK_BRIEFS;
 
   return (
-    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#dadbdf' }}>
       <h1 style={{ color: HUD.red, fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         INTELLIGENCE BRIEF — DAILY DIGEST
       </h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Classified threat assessments and strategic intelligence summaries</p>
+      <p style={{ color: '#7d8187', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>Classified threat assessments and strategic intelligence summaries</p>
       {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
       {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
 
@@ -65,34 +65,34 @@ export default function IntelligenceBrief() {
                 }
               }}
               style={{
-                background: '#111', border: `1px solid ${classColor}33`, borderRadius: 8, padding: 16, cursor: 'pointer',
+                background: '#191919', border: `1px solid ${classColor}33`, borderRadius: 8, padding: 16, cursor: 'pointer',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ background: classColor + '33', color: classColor, padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', letterSpacing: 1 }}>{brief.classification.replace('_', ' ')}</span>
-                  <span style={{ color: '#e0e0e0', fontSize: 13, fontWeight: 'bold' }}>{brief.subject}</span>
+                  <span style={{ color: '#dadbdf', fontSize: 13, fontWeight: 'bold' }}>{brief.subject}</span>
                 </div>
-                <span style={{ color: '#555', fontSize: 11 }}>{brief.date}</span>
+                <span style={{ color: '#7d8187', fontSize: 11 }}>{brief.date}</span>
               </div>
               <div style={{ display: 'flex', gap: 12, marginBottom: 6, fontSize: 11 }}>
-                <span style={{ color: '#555' }}>SOURCE: <span style={{ color: HUD.cyan }}>{brief.source}</span></span>
-                <span style={{ color: '#555' }}>REGION: <span style={{ color: HUD.amber }}>{brief.region}</span></span>
-                <span style={{ color: '#555' }}>CONFIDENCE: <span style={{ color: CONF_COLORS[brief.confidence], fontWeight: 'bold' }}>{brief.confidence.toUpperCase()}</span></span>
+                <span style={{ color: '#7d8187' }}>SOURCE: <span style={{ color: HUD.cyan }}>{brief.source}</span></span>
+                <span style={{ color: '#7d8187' }}>REGION: <span style={{ color: HUD.amber }}>{brief.region}</span></span>
+                <span style={{ color: '#7d8187' }}>CONFIDENCE: <span style={{ color: CONF_COLORS[brief.confidence], fontWeight: 'bold' }}>{brief.confidence.toUpperCase()}</span></span>
               </div>
-              <div style={{ color: '#888', fontSize: 11, lineHeight: 1.5 }}>{brief.summary}</div>
+              <div style={{ color: '#7d8187', fontSize: 11, lineHeight: 1.5 }}>{brief.summary}</div>
 
               {isSelected && (
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #ffffff08' }}>
                   <div style={{ color: HUD.amber, fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>KEY JUDGMENTS</div>
                   {brief.key_judgments.map((j, i) => (
-                    <div key={i} style={{ color: '#e0e0e0', fontSize: 11, padding: '3px 0', paddingLeft: 8 }}>
+                    <div key={i} style={{ color: '#dadbdf', fontSize: 11, padding: '3px 0', paddingLeft: 8 }}>
                       <span style={{ color: HUD.amber }}>▸</span> {i + 1}. {j}
                     </div>
                   ))}
                   <div style={{ color: HUD.red, fontSize: 11, letterSpacing: 1, marginBottom: 6, marginTop: 12 }}>IMPLICATIONS & RECOMMENDATIONS</div>
                   {brief.implications.map((imp, i) => (
-                    <div key={i} style={{ color: '#ff8800', fontSize: 11, padding: '3px 0' }}>▸ {imp}</div>
+                    <div key={i} style={{ color: '#ff7a17', fontSize: 11, padding: '3px 0' }}>▸ {imp}</div>
                   ))}
                 </div>
               )}

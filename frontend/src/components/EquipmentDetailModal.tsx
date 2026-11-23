@@ -59,7 +59,7 @@ export default function EquipmentDetailModal({
     }));
   }, [item.specs]);
 
-  const statusColor = STATUS_COLORS[item.status] || "#888";
+  const statusColor = STATUS_COLORS[item.status] || "#7d8187";
   const eqType = mapCategoryToType(item.category);
 
   return (

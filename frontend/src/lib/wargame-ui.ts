@@ -86,7 +86,7 @@ export const ESCALATION_LEVEL_COLORS = [
   '#AAFF00',
   '#FFFF00',
   '#FFCC00',
-  '#FF8800',
+  '#ff7a17',
   '#FF4400',
   '#FF0000',
   '#CC0000',

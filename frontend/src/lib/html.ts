@@ -21,7 +21,7 @@ const SAFE_CSS_COLOR =
   /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|rgba?\(\s*[\d.\s,%]+\)|hsla?\(\s*[\d.\s,%deg]+\))$/;
 
 /** Return `value` if it is a plain CSS colour literal, else `fallback`. */
-export function safeCssColor(value: unknown, fallback = '#888888'): string {
+export function safeCssColor(value: unknown, fallback = '#7d8187'): string {
   if (typeof value !== 'string') return fallback;
   const trimmed = value.trim();
   return SAFE_CSS_COLOR.test(trimmed) ? trimmed : fallback;

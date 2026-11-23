@@ -28,9 +28,9 @@ export default function FlashpointMap({ flashpoints }: FlashpointMapProps) {
     const percentage = (severity / 10) * 100;
     // Map severity to color gradient: Green (0-3) -> Amber (4-7) -> Red (8-10)
     return `linear-gradient(90deg, 
-      ${percentage > 0 ? '#00ff41' : '#333'} 0%, 
-      ${percentage > 30 ? '#ffbf00' : '#333'} 30%, 
-      ${percentage > 70 ? '#ff0040' : '#333'} 100%)`;
+      ${percentage > 0 ? '#00ff41' : '#212327'} 0%, 
+      ${percentage > 30 ? '#ffbf00' : '#212327'} 30%, 
+      ${percentage > 70 ? '#ff0040' : '#212327'} 100%)`;
   };
 
   return (

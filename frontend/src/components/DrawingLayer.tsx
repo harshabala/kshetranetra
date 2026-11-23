@@ -74,7 +74,7 @@ export default function DrawingLayer({ drawings, currentStep, mapInstance, onDel
                 <strong style="color:${safeCssColor(drawing.color)};font-size:12px;">${escapeHtml(drawing.label || drawing.drawing_type.toUpperCase())}</strong>
                 <span style="background:${safeCssColor(drawing.color)}22;color:${safeCssColor(drawing.color)};padding:2px 6px;border-radius:4px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">${escapeHtml(drawing.drawing_type)}</span>
               </div>
-              ${drawing.step_number !== null && drawing.step_number !== undefined ? `<p style="color:#555;font-size:11px;margin:0 0 8px 0;">STEP ${escapeHtml(drawing.step_number)}</p>` : ""}
+              ${drawing.step_number !== null && drawing.step_number !== undefined ? `<p style="color:#7d8187;font-size:11px;margin:0 0 8px 0;">STEP ${escapeHtml(drawing.step_number)}</p>` : ""}
             </div>
           `;
 

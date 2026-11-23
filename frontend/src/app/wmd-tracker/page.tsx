@@ -9,7 +9,7 @@ import { useApiData } from '@/hooks/useApiData';
 
 interface WMDProgram { country: string; nuclear_status: string; chemical_status: string; biological_status: string; treaty_compliance: string[]; threat_level: 'critical' | 'high' | 'medium' | 'low'; description: string; }
 
-const THREAT_COLORS: Record<string, string> = { critical: HUD.red, high: '#ff8800', medium: HUD.amber, low: HUD.green };
+const THREAT_COLORS: Record<string, string> = { critical: HUD.red, high: '#ff7a17', medium: HUD.amber, low: HUD.green };
 const FLAG: Record<string, string> = { IRN: '🇮🇷', PRK: '🇰🇵', SYR: '🇸🇾', MYR: '🇲🇲', PAK: '🇵🇰', LBY: '🇱🇾', EGY: '🇪🇬', ISR: '🇮🇱' };
 
 const FALLBACK_PROGRAMS: WMDProgram[] = [

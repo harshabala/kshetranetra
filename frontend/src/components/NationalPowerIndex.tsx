@@ -74,9 +74,9 @@ export default function NationalPowerIndex({ countries }: NationalPowerIndexProp
                 key={c.code}
                 onClick={() => toggleCountry(c.code)}
                 style={{
-                  background: isSelected ? OVERLAY_COLORS[idx] + '22' : '#111',
-                  border: `1px solid ${isSelected ? OVERLAY_COLORS[idx] : '#333'}`,
-                  color: isSelected ? OVERLAY_COLORS[idx] : '#888',
+                  background: isSelected ? OVERLAY_COLORS[idx] + '22' : '#191919',
+                  border: `1px solid ${isSelected ? OVERLAY_COLORS[idx] : '#212327'}`,
+                  color: isSelected ? OVERLAY_COLORS[idx] : '#7d8187',
                   padding: '4px 12px',
                   borderRadius: 4,
                   cursor: 'pointer',
@@ -138,7 +138,7 @@ export default function NationalPowerIndex({ countries }: NationalPowerIndexProp
                 key={lvl}
                 x={pt.x + 5}
                 y={pt.y - 3}
-                fill="#555"
+                fill="#7d8187"
                 fontSize={9}
                 fontFamily="monospace"
               >
@@ -216,7 +216,7 @@ export default function NationalPowerIndex({ countries }: NationalPowerIndexProp
               position: 'absolute',
               left: hoverInfo.x + 20,
               top: hoverInfo.y - 20,
-              background: '#111',
+              background: '#191919',
               border: '1px solid #00ff41',
               borderRadius: 4,
               padding: '6px 10px',

@@ -64,13 +64,13 @@ export default function TaskForcePage() {
   const forces = taskForces ?? FALLBACK_TASK_FORCES;
 
   return (
-    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#dadbdf' }}>
       {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
       {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
       <h1 style={{ color: HUD.green, fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>
         NAVAL TASK FORCE COMPOSER
       </h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>
+      <p style={{ color: '#7d8187', textAlign: 'center', fontSize: 12, marginBottom: 32 }}>
         Pre-built carrier battle group formations with tactical deployment visualization
       </p>
 
@@ -81,9 +81,9 @@ export default function TaskForcePage() {
             key={i}
             onClick={() => setSelectedIdx(i)}
             style={{
-              background: selectedIdx === i ? '#001a33' : '#111',
-              border: `1px solid ${selectedIdx === i ? HUD.cyan : '#333'}`,
-              color: selectedIdx === i ? HUD.cyan : '#888',
+              background: selectedIdx === i ? '#001a33' : '#191919',
+              border: `1px solid ${selectedIdx === i ? HUD.cyan : '#212327'}`,
+              color: selectedIdx === i ? HUD.cyan : '#7d8187',
               padding: '10px 20px', borderRadius: 6, fontFamily: 'monospace', fontSize: 12,
               cursor: 'pointer', letterSpacing: 1, transition: 'all 0.2s',
             }}

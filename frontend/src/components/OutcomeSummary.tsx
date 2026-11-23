@@ -266,7 +266,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
               <MetricCard
                 label="ESCALATION EVENTS"
                 value={String(escalationCount)}
-                color={escalationCount > 0 ? "#FF6600" : "#00FF88"}
+                color={escalationCount > 0 ? "#ff7a17" : "#00FF88"}
               />
               <MetricCard
                 label="CASUALTY INDICATORS"
@@ -371,7 +371,7 @@ function significanceColor(sig: string): string {
     case "critical":
       return "#FF0044";
     case "high":
-      return "#FF6600";
+      return "#ff7a17";
     case "medium":
       return "#FFCC00";
     default:

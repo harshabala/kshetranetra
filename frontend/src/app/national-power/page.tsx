@@ -47,7 +47,7 @@ const DIM_COLORS: Record<string, string> = {
   diplomatic: HUD.cyan,
   informational: '#aa66ff',
   technological: HUD.green,
-  geographic: '#ff8800',
+  geographic: '#ff7a17',
 };
 
 export default function NationalPowerPage() {
@@ -76,24 +76,24 @@ export default function NationalPowerPage() {
               <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1 }}>COUNTRY</th>
               <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1, minWidth: 200 }}>COMPOSITE SCORE</th>
               {['MIL', 'ECO', 'DIP', 'INF', 'TECH', 'GEO'].map((d) => (
-                <th key={d} style={{ padding: '10px 4px', textAlign: 'center', color: '#888', fontSize: 11, letterSpacing: 1 }}>{d}</th>
+                <th key={d} style={{ padding: '10px 4px', textAlign: 'center', color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>{d}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rankedCountries.map((c, i) => (
               <tr key={c.code} style={{ borderBottom: '1px solid #ffffff08', transition: 'background 0.2s' }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = '#111')}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#191919')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
               >
-                <td style={{ padding: '10px 8px', color: i < 3 ? HUD.amber : '#888', fontWeight: i < 3 ? 'bold' : 'normal', fontSize: 16 }}>
+                <td style={{ padding: '10px 8px', color: i < 3 ? HUD.amber : '#7d8187', fontWeight: i < 3 ? 'bold' : 'normal', fontSize: 16 }}>
                   {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}
                 </td>
                 <td style={{ padding: '10px 4px', fontSize: 20 }}>{FLAG_EMOJIS[c.code] || ''}</td>
-                <td style={{ padding: '10px 8px', color: '#e0e0e0', fontWeight: 'bold' }}>{c.name}</td>
+                <td style={{ padding: '10px 8px', color: '#dadbdf', fontWeight: 'bold' }}>{c.name}</td>
                 <td style={{ padding: '10px 8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ flex: 1, background: '#111', borderRadius: 4, height: 14, overflow: 'hidden' }}>
+                    <div style={{ flex: 1, background: '#191919', borderRadius: 4, height: 14, overflow: 'hidden' }}>
                       <div style={{
                         width: `${c.composite}%`,
                         height: '100%',
@@ -108,7 +108,7 @@ export default function NationalPowerPage() {
                 {(['military', 'economic', 'diplomatic', 'informational', 'technological', 'geographic'] as const).map((dim) => (
                   <td key={dim} style={{ padding: '10px 4px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                      <div style={{ width: 32, background: '#111', borderRadius: 2, height: 6, overflow: 'hidden' }}>
+                      <div style={{ width: 32, background: '#191919', borderRadius: 2, height: 6, overflow: 'hidden' }}>
                         <div style={{
                           width: `${c.scores[dim]}%`,
                           height: '100%',

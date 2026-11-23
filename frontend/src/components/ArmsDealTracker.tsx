@@ -76,7 +76,7 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
   }, [filtered]);
 
   const selectStyle: React.CSSProperties = {
-    background: '#111', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
+    background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
     padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
   };
 
@@ -95,8 +95,8 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
           { label: 'TOP BUYER', value: topBuyer, color: '#00e5ff' },
           { label: 'DEALS SHOWN', value: `${filtered.length}`, color: '#aa66ff' },
         ].map((s) => (
-          <div key={s.label} style={{ background: '#111', borderRadius: 6, padding: 12, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
+          <div key={s.label} style={{ background: '#191919', borderRadius: 6, padding: 12, textAlign: 'center' }}>
+            <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 18, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
         ))}
@@ -130,9 +130,9 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
         {(['value', 'year', 'status'] as const).map((s) => (
           <button key={s} onClick={() => toggleSort(s)}
             style={{
-              background: sortBy === s ? '#00ff4122' : '#111',
-              color: sortBy === s ? '#00ff41' : '#888',
-              border: `1px solid ${sortBy === s ? '#00ff4155' : '#333'}`,
+              background: sortBy === s ? '#00ff4122' : '#191919',
+              color: sortBy === s ? '#00ff41' : '#7d8187',
+              border: `1px solid ${sortBy === s ? '#00ff4155' : '#212327'}`,
               borderRadius: 4, padding: '4px 12px', fontSize: 11, fontFamily: 'monospace', cursor: 'pointer', letterSpacing: 1,
             }}
           >
@@ -150,7 +150,7 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
             <div key={deal.id}
               onClick={() => setExpandedId(expanded ? null : deal.id)}
               style={{
-                background: expanded ? '#111' : 'transparent',
+                background: expanded ? '#191919' : 'transparent',
                 border: '1px solid #ffffff08',
                 borderRadius: 6,
                 padding: '12px 16px',
@@ -161,7 +161,7 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 16 }}>{FLAG_EMOJIS[deal.seller] || deal.seller}</span>
-                <span style={{ color: '#555', fontSize: 14 }}>→</span>
+                <span style={{ color: '#7d8187', fontSize: 14 }}>→</span>
                 <span style={{ fontSize: 16 }}>{FLAG_EMOJIS[deal.buyer] || deal.buyer}</span>
                 <div style={{ display: 'flex', gap: 4, flex: 1, flexWrap: 'wrap' }}>
                   {deal.items.map((item) => (
@@ -173,15 +173,15 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
                 <span style={{ color: '#00ff41', fontSize: 13, fontWeight: 'bold', minWidth: 70, textAlign: 'right' }}>
                   ${deal.value_usd_millions >= 1000 ? `${(deal.value_usd_millions / 1000).toFixed(1)}B` : `${deal.value_usd_millions}M`}
                 </span>
-                <span style={{ color: '#888', fontSize: 11 }}>{deal.year}</span>
+                <span style={{ color: '#7d8187', fontSize: 11 }}>{deal.year}</span>
                 <span style={{ background: sc.color + '22', color: sc.color, padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', letterSpacing: 1 }}>
                   {sc.label}
                 </span>
               </div>
               {expanded && (
                 <div style={{ marginTop: 12, padding: '12px', background: '#0a0a0a', borderRadius: 4, borderLeft: `3px solid ${sc.color}` }}>
-                  <div style={{ color: '#888', fontSize: 11, letterSpacing: 2, marginBottom: 6 }}>STRATEGIC IMPACT</div>
-                  <div style={{ color: '#e0e0e0', fontSize: 12, lineHeight: 1.6 }}>{deal.strategic_impact}</div>
+                  <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 2, marginBottom: 6 }}>STRATEGIC IMPACT</div>
+                  <div style={{ color: '#dadbdf', fontSize: 12, lineHeight: 1.6 }}>{deal.strategic_impact}</div>
                 </div>
               )}
             </div>

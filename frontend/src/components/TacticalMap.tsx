@@ -524,7 +524,7 @@ export default function TacticalMap({
           return;
         }
 
-        const color = eventColors[event.event_type] || "#888";
+        const color = eventColors[event.event_type] || "#7d8187";
         const marker = L.circleMarker([event.location.lat, event.location.lng], {
           radius: event.significance === "critical" ? 11 : event.significance === "high" ? 8 : 6,
           fillColor: color,
@@ -649,7 +649,7 @@ export default function TacticalMap({
       // Render ForcePosition markers
       if (visibleApiLayers.has("force_positions")) {
         apiLayerData.force_positions.forEach((fp) => {
-          const color = forceStatusColor[fp.status] || "#888";
+          const color = forceStatusColor[fp.status] || "#7d8187";
           const icon = unitIcons[fp.unit_type] || unitIcons.default;
           const size = Math.round(18 + fp.strength * 22); // 18-40px based on strength
 
@@ -673,7 +673,7 @@ export default function TacticalMap({
           marker.bindTooltip(
             `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
               <strong style="color:${color};">${escapeHtml(fp.label)}</strong><br/>
-              <span style="color:#888;">${escapeHtml(fp.unit_type.toUpperCase())} | STR: ${Math.round(fp.strength * 100)}% | ${escapeHtml(fp.status.toUpperCase())}</span>
+              <span style="color:#7d8187;">${escapeHtml(fp.unit_type.toUpperCase())} | STR: ${Math.round(fp.strength * 100)}% | ${escapeHtml(fp.status.toUpperCase())}</span>
             </div>`,
             { className: "hud-tooltip", direction: "top", offset: [0, -size / 2] },
           );
@@ -685,7 +685,7 @@ export default function TacticalMap({
       // Render SupplyLine polylines
       if (visibleApiLayers.has("supply_lines")) {
         apiLayerData.supply_lines.forEach((sl) => {
-          const color = supplyStatusColor[sl.status] || "#888";
+          const color = supplyStatusColor[sl.status] || "#7d8187";
 
           const polyline = L.polyline(
             [
@@ -703,7 +703,7 @@ export default function TacticalMap({
           polyline.bindTooltip(
             `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
               <strong style="color:${color};">${escapeHtml(sl.label)}</strong><br/>
-              <span style="color:#888;">${escapeHtml(sl.route_type.toUpperCase())} | ${escapeHtml(sl.status.toUpperCase())}</span>
+              <span style="color:#7d8187;">${escapeHtml(sl.route_type.toUpperCase())} | ${escapeHtml(sl.status.toUpperCase())}</span>
             </div>`,
             { className: "hud-tooltip", sticky: true },
           );
@@ -715,7 +715,7 @@ export default function TacticalMap({
       // Render AirDefenseZone circles
       if (visibleApiLayers.has("air_defense_zones")) {
         apiLayerData.air_defense_zones.forEach((adz) => {
-          const color = airDefenseStatusColor[adz.status] || "#888";
+          const color = airDefenseStatusColor[adz.status] || "#7d8187";
 
           const circle = L.circle([adz.center_lat, adz.center_lng], {
             radius: adz.radius_km * 1000, // km to meters
@@ -729,7 +729,7 @@ export default function TacticalMap({
           circle.bindTooltip(
             `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
               <strong style="color:${color};">${escapeHtml(adz.system_name)}</strong><br/>
-              <span style="color:#888;">RADIUS: ${escapeHtml(adz.radius_km)}km | ${escapeHtml(adz.status.toUpperCase())}</span>
+              <span style="color:#7d8187;">RADIUS: ${escapeHtml(adz.radius_km)}km | ${escapeHtml(adz.status.toUpperCase())}</span>
             </div>`,
             { className: "hud-tooltip", sticky: true },
           );
@@ -755,7 +755,7 @@ export default function TacticalMap({
         if (!visibleOsintLayers.has(ev.source_dataset as OsintLayerToggle)) return;
 
         let iconStr = "\u25c6"; // diamond default
-        let color = "#888";
+        let color = "#7d8187";
         
         if (ev.source_dataset === "opensky") { iconStr = "\u2708"; color = "#48afff"; } // plane
         else if (ev.source_dataset === "aishub") { iconStr = "\u2693"; color = "#48afff"; } // ship
@@ -788,7 +788,7 @@ export default function TacticalMap({
         marker.bindTooltip(
           `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;max-width:200px;white-space:normal;">
             <strong style="color:${color};">${safeType}</strong><br/>
-            <span style="color:#888;">${safeDataset} | ${new Date(ev.event_date).toISOString().split('T')[0]}</span>
+            <span style="color:#7d8187;">${safeDataset} | ${new Date(ev.event_date).toISOString().split('T')[0]}</span>
             <p style="margin-top:4px;color:#ccc;">${safeDesc}</p>
           </div>`,
           { className: "hud-tooltip", direction: "top", offset: [0, -size / 2] },
@@ -849,7 +849,7 @@ export default function TacticalMap({
         polyline.bindTooltip(
           `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
             <strong style="color:${color};">FORCE MOVEMENT</strong><br/>
-            <span style="color:#888;">${escapeHtml(movement.description || "Unit repositioning")}</span>
+            <span style="color:#7d8187;">${escapeHtml(movement.description || "Unit repositioning")}</span>
           </div>`,
           { className: "hud-tooltip", sticky: true },
         );

@@ -43,7 +43,7 @@ const getDecadeColor = (year: number) => {
   if (year < 1990) return '#0088FF'; // 80s
   if (year < 2000) return '#00FFCC'; // 90s
   if (year < 2010) return '#00FF88'; // 2000s
-  if (year < 2020) return '#FF6600'; // 2010s
+  if (year < 2020) return '#ff7a17'; // 2010s
   return '#FF0044'; // 2020s
 };
 

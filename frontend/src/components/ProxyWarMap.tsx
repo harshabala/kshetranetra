@@ -26,7 +26,7 @@ const STATUS_COLORS: Record<string, string> = {
   active: '#ff0040', frozen: '#00e5ff', escalating: '#ff0040', de_escalating: '#ffbf00',
 };
 const ROLE_COLORS: Record<string, string> = {
-  state_actor: '#00e5ff', proxy: '#ff0040', militia: '#ffbf00', insurgent: '#ff8800',
+  state_actor: '#00e5ff', proxy: '#ff0040', militia: '#ffbf00', insurgent: '#ff7a17',
 };
 const LINK_TYPES = ['arms', 'funding', 'training', 'intelligence'];
 
@@ -45,7 +45,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
   }, [conflicts, filterStatus, filterRegion]);
 
   const selectStyle: React.CSSProperties = {
-    background: '#111', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
+    background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
     padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
   };
 
@@ -75,7 +75,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
             <div key={conflict.name}
               onClick={() => setSelectedConflict(isSelected ? null : conflict)}
               style={{
-                background: '#111', border: `1px solid ${sc}33`, borderRadius: 8,
+                background: '#191919', border: `1px solid ${sc}33`, borderRadius: 8,
                 padding: 16, cursor: 'pointer', transition: 'border-color 0.3s',
               }}
             >
@@ -94,7 +94,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                 <text x={240} y={85} textAnchor="middle" fill={sc} fontSize="11" fontFamily="monospace" fontWeight="bold">
                   {conflict.name.length > 18 ? conflict.name.slice(0, 18) + '...' : conflict.name}
                 </text>
-                <text x={240} y={100} textAnchor="middle" fill="#888" fontSize="11" fontFamily="monospace">
+                <text x={240} y={100} textAnchor="middle" fill="#7d8187" fontSize="11" fontFamily="monospace">
                   Since {conflict.start_year}
                 </text>
 
@@ -116,7 +116,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                       <text x={px} y={py - 3} textAnchor="middle" fill={rc} fontSize="11" fontFamily="monospace" fontWeight="bold">
                         {party.name.length > 10 ? party.name.slice(0, 10) + '..' : party.name}
                       </text>
-                      <text x={px} y={py + 7} textAnchor="middle" fill="#555" fontSize="11" fontFamily="monospace">
+                      <text x={px} y={py + 7} textAnchor="middle" fill="#7d8187" fontSize="11" fontFamily="monospace">
                         {party.role.replace('_', ' ')}
                       </text>
 
@@ -133,7 +133,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                             <text x={bx} y={by} textAnchor="middle" fill="#00ff41" fontSize="11" fontFamily="monospace">
                               {backer}
                             </text>
-                            <text x={(px + bx) / 2} y={(py + by) / 2 - 3} textAnchor="middle" fill="#333" fontSize="11" fontFamily="monospace">
+                            <text x={(px + bx) / 2} y={(py + by) / 2 - 3} textAnchor="middle" fill="#212327" fontSize="11" fontFamily="monospace">
                               {linkType}
                             </text>
                           </g>
@@ -146,7 +146,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
 
               {/* Status badge */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#888', fontSize: 11 }}>{conflict.region}</span>
+                <span style={{ color: '#7d8187', fontSize: 11 }}>{conflict.region}</span>
                 <span style={{
                   background: sc + '22', color: sc,
                   padding: '2px 10px', borderRadius: 4, fontSize: 11, fontWeight: 'bold',
@@ -159,18 +159,18 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                 <div style={{ marginTop: 12, padding: 12, background: '#0a0a0a', borderRadius: 6, borderLeft: `3px solid ${sc}` }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
                     <div>
-                      <div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>CASUALTIES EST.</div>
+                      <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>CASUALTIES EST.</div>
                       <div style={{ color: '#ff0040', fontSize: 13 }}>{conflict.casualties_est}</div>
                     </div>
                     <div>
-                      <div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>START YEAR</div>
+                      <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>START YEAR</div>
                       <div style={{ color: '#ffbf00', fontSize: 13 }}>{conflict.start_year}</div>
                     </div>
                   </div>
-                  <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS SUPPLIED</div>
+                  <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS SUPPLIED</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                     {conflict.weapons_supplied.map((w) => (
-                      <span key={w} style={{ background: '#ff004011', color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{w}</span>
+                      <span key={w} style={{ background: '#ff004011', color: '#ff7a17', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{w}</span>
                     ))}
                   </div>
                 </div>

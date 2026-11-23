@@ -24,7 +24,7 @@ const FLAG_EMOJIS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  ICBM: '#ff0040', IRBM: '#ff8800', MRBM: '#ffbf00', SRBM: '#00ff41',
+  ICBM: '#ff0040', IRBM: '#ff7a17', MRBM: '#ffbf00', SRBM: '#00ff41',
   SLBM: '#00e5ff', cruise: '#aa66ff', hypersonic: '#ff6b9d',
 };
 
@@ -64,7 +64,7 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
   }, [filtered]);
 
   const selectStyle: React.CSSProperties = {
-    background: '#111', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
+    background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
     padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
   };
 
@@ -99,18 +99,18 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
         <svg width="100%" viewBox={`0 0 800 ${filtered.length * 26 + 10}`} style={{ display: 'block' }}>
           {filtered.map((m, i) => {
             const barWidth = (m.range_km / maxRange) * 600;
-            const color = TYPE_COLORS[m.type] || '#888';
+            const color = TYPE_COLORS[m.type] || '#7d8187';
             return (
               <g key={`${m.name}-${i}`}
                 style={{ cursor: 'pointer' }}
                 onClick={() => setSelectedMissile(m)}
               >
-                <text x={0} y={i * 26 + 15} fill="#888" fontSize="11" fontFamily="monospace">{m.name}</text>
+                <text x={0} y={i * 26 + 15} fill="#7d8187" fontSize="11" fontFamily="monospace">{m.name}</text>
                 <rect x={180} y={i * 26 + 4} width={barWidth} height={16} rx={3} fill={color} opacity={0.7} />
                 {m.nuclear_capable && (
                   <text x={180 + barWidth + 4} y={i * 26 + 16} fill="#ffbf00" fontSize="11">☢</text>
                 )}
-                <text x={180 + barWidth + (m.nuclear_capable ? 20 : 4)} y={i * 26 + 15} fill="#555" fontSize="11" fontFamily="monospace">
+                <text x={180 + barWidth + (m.nuclear_capable ? 20 : 4)} y={i * 26 + 15} fill="#7d8187" fontSize="11" fontFamily="monospace">
                   {m.range_km.toLocaleString()} km
                 </text>
               </g>
@@ -122,16 +122,16 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
       {/* Detail card */}
       {selectedMissile && (
         <div style={{
-          background: '#111', border: `1px solid ${TYPE_COLORS[selectedMissile.type] || '#888'}55`,
+          background: '#191919', border: `1px solid ${TYPE_COLORS[selectedMissile.type] || '#7d8187'}55`,
           borderRadius: 8, padding: 20, marginBottom: 20,
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ fontSize: 24 }}>{FLAG_EMOJIS[selectedMissile.country] || ''}</span>
-              <span style={{ color: '#e0e0e0', fontSize: 18, fontWeight: 'bold' }}>{selectedMissile.name}</span>
+              <span style={{ color: '#dadbdf', fontSize: 18, fontWeight: 'bold' }}>{selectedMissile.name}</span>
               {selectedMissile.nuclear_capable && <span style={{ color: '#ffbf00', fontSize: 16 }}>☢</span>}
             </div>
-            <button onClick={() => setSelectedMissile(null)} style={{ background: 'transparent', border: 'none', color: '#555', fontSize: 18, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedMissile(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 18, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 12 }}>
             {[
@@ -143,12 +143,12 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
               { label: 'STATUS', value: selectedMissile.status.toUpperCase(), color: STATUS_COLORS[selectedMissile.status] },
             ].map((s) => (
               <div key={s.label}>
-                <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
+                <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
                 <div style={{ color: s.color, fontSize: 13, marginTop: 2 }}>{s.value}</div>
               </div>
             ))}
           </div>
-          <div style={{ color: '#888', fontSize: 12, lineHeight: 1.6 }}>{selectedMissile.description}</div>
+          <div style={{ color: '#7d8187', fontSize: 12, lineHeight: 1.6 }}>{selectedMissile.description}</div>
         </div>
       )}
 
@@ -169,7 +169,7 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
                 cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4,
               }}>
                 {m.nuclear_capable && '☢'} {m.name}
-                <span style={{ color: '#555', fontSize: 11 }}>({m.type})</span>
+                <span style={{ color: '#7d8187', fontSize: 11 }}>({m.type})</span>
               </button>
             ))}
           </div>

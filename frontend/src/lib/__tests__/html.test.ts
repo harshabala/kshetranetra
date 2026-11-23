@@ -23,8 +23,8 @@ describe('safeCssColor', () => {
   });
 
   it('rejects attribute or style breakouts', () => {
-    expect(safeCssColor('red" onmouseover="x')).toBe('#888888');
-    expect(safeCssColor('red;background:url(x)')).toBe('#888888');
+    expect(safeCssColor('red" onmouseover="x')).toBe('#7d8187');
+    expect(safeCssColor('red;background:url(x)')).toBe('#7d8187');
     expect(safeCssColor('"><script>', '#fff')).toBe('#fff');
   });
 });

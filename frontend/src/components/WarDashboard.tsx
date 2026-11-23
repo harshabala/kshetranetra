@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 const STAT_CARDS = [
   { label: 'ACTIVE CONFLICTS', value: 32, color: '#ff0040', icon: '⚔️' },
   { label: 'NUCLEAR POWERS', value: 9, color: '#ffbf00', icon: '☢️' },
-  { label: 'FLASHPOINTS', value: 18, color: '#ff8800', icon: '🔥' },
+  { label: 'FLASHPOINTS', value: 18, color: '#ff7a17', icon: '🔥' },
   { label: 'CYBER THREATS', value: 147, color: '#00e5ff', icon: '🛡️' },
 ];
 
@@ -14,8 +14,8 @@ const HOTSPOTS = [
   { x: 280, y: 80, label: 'Taiwan Strait', color: '#ff0040', risk: 8 },
   { x: 240, y: 95, label: 'Kashmir', color: '#ffbf00', risk: 7 },
   { x: 200, y: 100, label: 'Persian Gulf', color: '#ffbf00', risk: 7 },
-  { x: 190, y: 85, label: 'Syria', color: '#ff8800', risk: 6 },
-  { x: 160, y: 120, label: 'Sahel', color: '#ff8800', risk: 6 },
+  { x: 190, y: 85, label: 'Syria', color: '#ff7a17', risk: 6 },
+  { x: 160, y: 120, label: 'Sahel', color: '#ff7a17', risk: 6 },
   { x: 200, y: 90, label: 'Gaza', color: '#ff0040', risk: 9 },
   { x: 305, y: 80, label: 'Korean DMZ', color: '#ffbf00', risk: 7 },
 ];
@@ -56,7 +56,7 @@ export default function WarDashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
         {STAT_CARDS.map((card) => (
           <div key={card.label} style={{
-            background: '#111',
+            background: '#191919',
             border: `1px solid ${card.color}33`,
             borderRadius: 8,
             padding: 20,
@@ -65,7 +65,7 @@ export default function WarDashboard() {
           }}>
             <div style={{ fontSize: 28 }}>{card.icon}</div>
             <div style={{ color: card.color, fontSize: 32, fontWeight: 'bold', margin: '8px 0' }}>{card.value}</div>
-            <div style={{ color: '#888', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase' }}>{card.label}</div>
+            <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase' }}>{card.label}</div>
           </div>
         ))}
       </div>
@@ -73,7 +73,7 @@ export default function WarDashboard() {
       {/* Middle row */}
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16, marginBottom: 24 }}>
         {/* Mini world map */}
-        <div style={{ background: '#111', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
+        <div style={{ background: '#191919', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
           <div style={{ color: '#00ff41', fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>GLOBAL THREAT MAP</div>
           <svg width="100%" viewBox="0 0 400 200" style={{ display: 'block' }}>
             {/* Simplified continents */}
@@ -112,7 +112,7 @@ export default function WarDashboard() {
         </div>
 
         {/* Top flashpoints */}
-        <div style={{ background: '#111', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
+        <div style={{ background: '#191919', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
           <div style={{ color: '#ff0040', fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>TOP 5 FLASHPOINTS</div>
           {TOP_FLASHPOINTS.map((fp, i) => (
             <div key={fp.name} style={{
@@ -120,8 +120,8 @@ export default function WarDashboard() {
               padding: '10px 0', borderBottom: i < 4 ? '1px solid #ffffff08' : 'none',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ color: '#555', fontSize: 12 }}>#{i + 1}</span>
-                <span style={{ color: '#e0e0e0', fontSize: 13 }}>{fp.name}</span>
+                <span style={{ color: '#7d8187', fontSize: 12 }}>#{i + 1}</span>
+                <span style={{ color: '#dadbdf', fontSize: 13 }}>{fp.name}</span>
               </div>
               <span style={{
                 background: fp.color + '22',
@@ -140,11 +140,11 @@ export default function WarDashboard() {
       {/* Bottom row */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         {/* Defense budgets */}
-        <div style={{ background: '#111', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
+        <div style={{ background: '#191919', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
           <div style={{ color: '#ffbf00', fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>DEFENSE BUDGET TOP 5 ($B)</div>
           {DEFENSE_BUDGETS.map((b) => (
             <div key={b.country} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
-              <span style={{ color: '#888', fontSize: 12, minWidth: 50 }}>{b.country}</span>
+              <span style={{ color: '#7d8187', fontSize: 12, minWidth: 50 }}>{b.country}</span>
               <div style={{ flex: 1, background: '#0a0a0a', borderRadius: 4, height: 16, overflow: 'hidden' }}>
                 <div style={{
                   width: `${(b.budget / maxBudget) * 100}%`,
@@ -160,7 +160,7 @@ export default function WarDashboard() {
         </div>
 
         {/* Events */}
-        <div style={{ background: '#111', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
+        <div style={{ background: '#191919', border: '1px solid #ffffff10', borderRadius: 8, padding: 16 }}>
           <div style={{ color: '#00e5ff', fontSize: 11, letterSpacing: 2, marginBottom: 12 }}>LATEST GEOPOLITICAL EVENTS</div>
           {EVENTS.map((ev, i) => (
             <div key={i} style={{
@@ -168,12 +168,12 @@ export default function WarDashboard() {
               padding: '8px 0', borderBottom: i < 4 ? '1px solid #ffffff08' : 'none',
             }}>
               <div>
-                <div style={{ color: '#e0e0e0', fontSize: 12 }}>{ev.title}</div>
-                <div style={{ color: '#555', fontSize: 11, marginTop: 2 }}>{ev.date}</div>
+                <div style={{ color: '#dadbdf', fontSize: 12 }}>{ev.title}</div>
+                <div style={{ color: '#7d8187', fontSize: 11, marginTop: 2 }}>{ev.date}</div>
               </div>
               <span style={{
-                background: (SEVERITY_COLORS[ev.severity] || '#888') + '22',
-                color: SEVERITY_COLORS[ev.severity] || '#888',
+                background: (SEVERITY_COLORS[ev.severity] || '#7d8187') + '22',
+                color: SEVERITY_COLORS[ev.severity] || '#7d8187',
                 padding: '2px 8px',
                 borderRadius: 4,
                 fontSize: 11,

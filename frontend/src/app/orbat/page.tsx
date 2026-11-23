@@ -397,7 +397,7 @@ function EquipmentAccordion({
                     color:
                       count > 0
                         ? COUNTRY_COLORS[ci % COUNTRY_COLORS.length]
-                        : "#333",
+                        : "#212327",
                   }}
                 >
                   {count > 0 ? formatNumber(count) : "-"}

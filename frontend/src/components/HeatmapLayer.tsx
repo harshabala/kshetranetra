@@ -56,7 +56,7 @@ export default function HeatmapLayer({ events, mapInstance, currentStep }: Props
             0.0: "#003300",
             0.25: "#00ff41",
             0.5: "#ffbf00",
-            0.75: "#ff6600",
+            0.75: "#ff7a17",
             1.0: "#ff3333",
           },
         });

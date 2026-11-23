@@ -98,21 +98,21 @@ export default function NuclearForces({ arsenals }: NuclearForcesProps) {
 
       {/* Detail */}
       {selectedCountry && (
-        <div style={{ background: '#111', border: '1px solid #ffbf0033', borderRadius: 8, padding: 16 }}>
+        <div style={{ background: '#191919', border: '1px solid #ffbf0033', borderRadius: 8, padding: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span style={{ color: '#e0e0e0', fontSize: 18 }}>{FLAG_EMOJIS[selectedCountry.country]} {selectedCountry.country}</span>
-            <button onClick={() => setSelectedCountry(null)} style={{ background: 'transparent', border: 'none', color: '#555', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <span style={{ color: '#dadbdf', fontSize: 18 }}>{FLAG_EMOJIS[selectedCountry.country]} {selectedCountry.country}</span>
+            <button onClick={() => setSelectedCountry(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
             {[
               { l: 'TOTAL', v: selectedCountry.total_warheads.toLocaleString(), c: '#ff0040' },
-              { l: 'DEPLOYED', v: selectedCountry.deployed.toLocaleString(), c: '#ff8800' },
+              { l: 'DEPLOYED', v: selectedCountry.deployed.toLocaleString(), c: '#ff7a17' },
               { l: 'RESERVE', v: selectedCountry.reserve.toLocaleString(), c: '#ffbf00' },
               { l: 'FIRST TEST', v: String(selectedCountry.first_test_year), c: '#00e5ff' },
               { l: 'POLICY', v: selectedCountry.policy, c: '#00ff41' },
               { l: 'NPT STATUS', v: selectedCountry.npt_status, c: '#aa66ff' },
             ].map((s) => (
-              <div key={s.l}><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>{s.l}</div><div style={{ color: s.c, fontSize: 12, marginTop: 2 }}>{s.v}</div></div>
+              <div key={s.l}><div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>{s.l}</div><div style={{ color: s.c, fontSize: 12, marginTop: 2 }}>{s.v}</div></div>
             ))}
           </div>
         </div>

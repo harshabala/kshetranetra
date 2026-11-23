@@ -16,8 +16,8 @@ export interface Sanction {
 
 export interface SanctionsTrackerProps { sanctions: Sanction[]; }
 
-const TYPE_COLORS: Record<string, string> = { economic: '#ff0040', financial: '#ffbf00', travel_ban: '#aa66ff', arms_embargo: '#ff8800', trade: '#00e5ff', sectoral: '#00ff41' };
-const IMPACT_COLORS: Record<string, string> = { critical: '#ff0040', high: '#ff8800', medium: '#ffbf00', low: '#00ff41' };
+const TYPE_COLORS: Record<string, string> = { economic: '#ff0040', financial: '#ffbf00', travel_ban: '#aa66ff', arms_embargo: '#ff7a17', trade: '#00e5ff', sectoral: '#00ff41' };
+const IMPACT_COLORS: Record<string, string> = { critical: '#ff0040', high: '#ff7a17', medium: '#ffbf00', low: '#00ff41' };
 
 export default function SanctionsTracker({ sanctions = [] }: SanctionsTrackerProps) {
   const [filterCountry, setFilterCountry] = useState('');
@@ -35,7 +35,7 @@ export default function SanctionsTracker({ sanctions = [] }: SanctionsTrackerPro
     return result;
   }, [sanctions, filterCountry, filterType, filterImpact]);
 
-  const selectStyle: React.CSSProperties = { background: '#111', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' };
+  const selectStyle: React.CSSProperties = { background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' };
 
   return (
     <div style={{ background: '#0a0a0a', border: '1px solid #ff004033', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
@@ -50,12 +50,12 @@ export default function SanctionsTracker({ sanctions = [] }: SanctionsTrackerPro
         {filtered.map((s, i) => {
           const isSelected = selectedSanction === s;
           return (
-            <div key={i} onClick={() => setSelectedSanction(isSelected ? null : s)} style={{ background: '#111', border: `1px solid ${TYPE_COLORS[s.type]}22`, borderRadius: 6, padding: 12, cursor: 'pointer', transition: 'border-color 0.2s' }}>
+            <div key={i} onClick={() => setSelectedSanction(isSelected ? null : s)} style={{ background: '#191919', border: `1px solid ${TYPE_COLORS[s.type]}22`, borderRadius: 6, padding: 12, cursor: 'pointer', transition: 'border-color 0.2s' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: 4, background: IMPACT_COLORS[s.impact_level] }} />
-                  <span style={{ color: '#e0e0e0', fontSize: 12, fontWeight: 'bold' }}>{s.target_entity}</span>
-                  <span style={{ color: '#555', fontSize: 11 }}>({s.target_country})</span>
+                  <span style={{ color: '#dadbdf', fontSize: 12, fontWeight: 'bold' }}>{s.target_entity}</span>
+                  <span style={{ color: '#7d8187', fontSize: 11 }}>({s.target_country})</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                   <span style={{ background: TYPE_COLORS[s.type] + '22', color: TYPE_COLORS[s.type], padding: '1px 6px', borderRadius: 3, fontSize: 11, textTransform: 'uppercase' }}>{s.type.replace('_', ' ')}</span>
@@ -65,13 +65,13 @@ export default function SanctionsTracker({ sanctions = [] }: SanctionsTrackerPro
               {isSelected && (
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #ffffff08' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 8 }}>
-                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>SECTOR</div><div style={{ color: '#00e5ff', fontSize: 11 }}>{s.sector}</div></div>
-                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>DATE</div><div style={{ color: '#ffbf00', fontSize: 11 }}>{s.date_imposed}</div></div>
-                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>IMPACT</div><div style={{ color: IMPACT_COLORS[s.impact_level], fontSize: 11, textTransform: 'uppercase' }}>{s.impact_level}</div></div>
+                    <div><div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>SECTOR</div><div style={{ color: '#00e5ff', fontSize: 11 }}>{s.sector}</div></div>
+                    <div><div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>DATE</div><div style={{ color: '#ffbf00', fontSize: 11 }}>{s.date_imposed}</div></div>
+                    <div><div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>IMPACT</div><div style={{ color: IMPACT_COLORS[s.impact_level], fontSize: 11, textTransform: 'uppercase' }}>{s.impact_level}</div></div>
                   </div>
-                  <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>IMPOSED BY</div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>{s.imposed_by.map((b) => <span key={b} style={{ background: '#ff004011', color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{b}</span>)}</div>
-                  <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{s.description}</div>
+                  <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>IMPOSED BY</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>{s.imposed_by.map((b) => <span key={b} style={{ background: '#ff004011', color: '#ff7a17', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{b}</span>)}</div>
+                  <div style={{ color: '#7d8187', fontSize: 11, lineHeight: 1.6 }}>{s.description}</div>
                 </div>
               )}
             </div>

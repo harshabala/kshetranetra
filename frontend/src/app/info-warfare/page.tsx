@@ -9,7 +9,7 @@ import ApiErrorBanner from '@/components/ApiErrorBanner';
 
 interface InfoOp { name: string; actor: string; target: string; type: 'disinformation' | 'propaganda' | 'psyop' | 'election_interference' | 'deep_fake'; platform: string; reach_est: string; status: 'active' | 'countered' | 'ongoing'; description: string; }
 
-const TYPE_COLORS: Record<string, string> = { disinformation: HUD.red, propaganda: '#ff8800', psyop: HUD.amber, election_interference: '#aa66ff', deep_fake: HUD.cyan };
+const TYPE_COLORS: Record<string, string> = { disinformation: HUD.red, propaganda: '#ff7a17', psyop: HUD.amber, election_interference: '#aa66ff', deep_fake: HUD.cyan };
 
 const FALLBACK_OPS: InfoOp[] = [
   { name: 'Russian IRA Operations', actor: 'RUS', target: 'USA/EU', type: 'disinformation', platform: 'Twitter, Facebook, Reddit', reach_est: '126M+ US users', status: 'ongoing', description: 'Internet Research Agency troll farm operations. Divisive content on race, politics, vaccines. Multiple sock puppet networks.' },
@@ -28,21 +28,21 @@ export default function InfoWarPage() {
   const [selectedOp, setSelectedOp] = useState<InfoOp | null>(null);
 
   return (
-    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#e0e0e0' }}>
+    <div style={{ background: HUD.bg, minHeight: '100vh', padding: '80px 24px 40px', fontFamily: 'monospace', color: '#dadbdf' }}>
       {isDemoData && <div className="mb-4"><DemoDataBadge /></div>}
       <ApiErrorBanner error={apiError} />
       {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
-      <h1 style={{ color: '#ff8800', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>INFORMATION WARFARE CENTER</h1>
-      <p style={{ color: '#555', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>State-sponsored disinformation, PSYOPs, and influence operations</p>
+      <h1 style={{ color: '#ff7a17', fontSize: 28, fontWeight: 'bold', letterSpacing: 4, textAlign: 'center', marginBottom: 8 }}>INFORMATION WARFARE CENTER</h1>
+      <p style={{ color: '#7d8187', textAlign: 'center', fontSize: 12, marginBottom: 24 }}>State-sponsored disinformation, PSYOPs, and influence operations</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
-          { label: 'TRACKED CAMPAIGNS', value: ops.length, color: '#ff8800' },
+          { label: 'TRACKED CAMPAIGNS', value: ops.length, color: '#ff7a17' },
           { label: 'ACTIVE', value: ops.filter((o) => o.status === 'active' || o.status === 'ongoing').length, color: HUD.red },
           { label: 'DEEP FAKES', value: ops.filter((o) => o.type === 'deep_fake').length, color: HUD.cyan },
         ].map((s) => (
-          <div key={s.label} style={{ background: '#111', border: '1px solid #ff880015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
+          <div key={s.label} style={{ background: '#191919', border: '1px solid #ff880015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
+            <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
         ))}
@@ -53,23 +53,23 @@ export default function InfoWarPage() {
           const isSelected = selectedOp?.name === op.name;
           const color = TYPE_COLORS[op.type];
           return (
-            <div key={op.name} onClick={() => setSelectedOp(isSelected ? null : op)} style={{ background: '#111', border: `1px solid ${color}33`, borderRadius: 8, padding: 16, cursor: 'pointer' }}>
+            <div key={op.name} onClick={() => setSelectedOp(isSelected ? null : op)} style={{ background: '#191919', border: `1px solid ${color}33`, borderRadius: 8, padding: 16, cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ color: '#e0e0e0', fontSize: 14, fontWeight: 'bold' }}>{op.name}</span>
+                  <span style={{ color: '#dadbdf', fontSize: 14, fontWeight: 'bold' }}>{op.name}</span>
                   <span style={{ background: color + '22', color, padding: '1px 8px', borderRadius: 3, fontSize: 11, textTransform: 'uppercase' }}>{op.type.replace('_', ' ')}</span>
                 </div>
                 <span style={{ color: op.status === 'countered' ? HUD.green : HUD.red, fontSize: 11, textTransform: 'uppercase' }}>{op.status}</span>
               </div>
-              <div style={{ display: 'flex', gap: 16, fontSize: 11, color: '#888' }}>
+              <div style={{ display: 'flex', gap: 16, fontSize: 11, color: '#7d8187' }}>
                 <span>Actor: <span style={{ color: HUD.red }}>{op.actor}</span></span>
                 <span>Target: <span style={{ color: HUD.cyan }}>{op.target}</span></span>
                 <span>Reach: <span style={{ color: HUD.amber }}>{op.reach_est}</span></span>
               </div>
               {isSelected && (
                 <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #ffffff08' }}>
-                  <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6, marginBottom: 6 }}>{op.description}</div>
-                  <div style={{ color: '#555', fontSize: 11 }}>Platforms: <span style={{ color: '#aa66ff' }}>{op.platform}</span></div>
+                  <div style={{ color: '#7d8187', fontSize: 11, lineHeight: 1.6, marginBottom: 6 }}>{op.description}</div>
+                  <div style={{ color: '#7d8187', fontSize: 11 }}>Platforms: <span style={{ color: '#aa66ff' }}>{op.platform}</span></div>
                 </div>
               )}
             </div>

@@ -66,7 +66,7 @@ export default function AnnotationLayer({ annotations, currentStep, mapInstance,
 
         const marker = L.marker([annotation.latitude, annotation.longitude], { icon: divIcon });
 
-        const typeBadgeColor = typeColors[annotation.annotation_type] || "#888";
+        const typeBadgeColor = typeColors[annotation.annotation_type] || "#7d8187";
         const popupContent = document.createElement("div");
         popupContent.innerHTML = `
           <div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:10px 12px;border-radius:8px;font-family:'GeistMono',monospace;font-size:11px;min-width:180px;border:1px solid ${typeBadgeColor}33;">
@@ -75,7 +75,7 @@ export default function AnnotationLayer({ annotations, currentStep, mapInstance,
               <span style="background:${typeBadgeColor}22;color:${typeBadgeColor};padding:2px 6px;border-radius:4px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">${escapeHtml(annotation.annotation_type)}</span>
             </div>
             <p style="color:#b0b8c8;margin:0 0 8px 0;line-height:1.4;">${escapeHtml(annotation.content)}</p>
-            ${annotation.step_number !== null && annotation.step_number !== undefined ? `<p style="color:#555;font-size:11px;margin:0 0 8px 0;">STEP ${escapeHtml(annotation.step_number)}</p>` : ""}
+            ${annotation.step_number !== null && annotation.step_number !== undefined ? `<p style="color:#7d8187;font-size:11px;margin:0 0 8px 0;">STEP ${escapeHtml(annotation.step_number)}</p>` : ""}
           </div>
         `;
 

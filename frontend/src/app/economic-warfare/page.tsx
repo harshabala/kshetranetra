@@ -19,8 +19,8 @@ interface EconWeapon {
   description: string;
 }
 
-const TYPE_COLORS: Record<string, string> = { sanctions: HUD.red, trade_war: HUD.amber, currency_war: HUD.cyan, energy_weapon: '#ff8800', tech_embargo: '#aa66ff', debt_trap: HUD.green };
-const STATUS_COLORS: Record<string, string> = { active: HUD.red, escalating: '#ff8800', resolved: HUD.green };
+const TYPE_COLORS: Record<string, string> = { sanctions: HUD.red, trade_war: HUD.amber, currency_war: HUD.cyan, energy_weapon: '#ff7a17', tech_embargo: '#aa66ff', debt_trap: HUD.green };
+const STATUS_COLORS: Record<string, string> = { active: HUD.red, escalating: '#ff7a17', resolved: HUD.green };
 
 const FALLBACK_WEAPONS: EconWeapon[] = [
   { name: 'US-China Tech War', wielder: 'USA', target: 'CHN', type: 'tech_embargo', sector_affected: 'Semiconductors & AI', estimated_impact_b: 620, start_year: 2019, status: 'escalating', description: 'Export controls on advanced chips, EDA tools, and AI accelerators. CHIPS Act funding for reshoring. ASML restricted from selling EUV to China.' },
@@ -56,15 +56,15 @@ export default function EconomicWarfarePage() {
           { label: 'EST. TOTAL IMPACT', value: `$${totalImpact}B`, color: HUD.amber },
           { label: 'TYPES', value: new Set(allWeapons.map((w) => w.type)).size, color: HUD.cyan },
         ].map((s) => (
-          <div key={s.label} style={{ background: '#111', border: `1px solid ${HUD.amber}15`, borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
+          <div key={s.label} style={{ background: '#191919', border: `1px solid ${HUD.amber}15`, borderRadius: 8, padding: 16, textAlign: 'center' }}>
+            <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
         ))}
       </div>
 
       <div style={{ marginBottom: 16 }}>
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={{ background: '#111', color: HUD.amber, border: `1px solid ${HUD.amber}33`, borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' }}>
+        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={{ background: '#191919', color: HUD.amber, border: `1px solid ${HUD.amber}33`, borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' }}>
           <option value="">All Types</option>
           {Object.keys(TYPE_COLORS).map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
         </select>
@@ -78,21 +78,21 @@ export default function EconomicWarfarePage() {
           return (
             <div key={w.name} onClick={() => setSelectedWeapon(isSelected ? null : w)} style={{ marginBottom: 6, cursor: 'pointer' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                <span style={{ color: '#888', fontSize: 11, width: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</span>
-                <div style={{ flex: 1, background: '#111', borderRadius: 3, height: 16, overflow: 'hidden' }}>
+                <span style={{ color: '#7d8187', fontSize: 11, width: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</span>
+                <div style={{ flex: 1, background: '#191919', borderRadius: 3, height: 16, overflow: 'hidden' }}>
                   <div style={{ width: `${pct}%`, height: '100%', background: TYPE_COLORS[w.type] + '77', borderRadius: 3 }} />
                 </div>
                 <span style={{ color: TYPE_COLORS[w.type], fontSize: 11, minWidth: 50, textAlign: 'right' }}>${w.estimated_impact_b}B</span>
               </div>
               {isSelected && (
-                <div style={{ background: '#111', border: `1px solid ${TYPE_COLORS[w.type]}33`, borderRadius: 6, padding: 12, marginTop: 4, marginBottom: 4 }}>
+                <div style={{ background: '#191919', border: `1px solid ${TYPE_COLORS[w.type]}33`, borderRadius: 6, padding: 12, marginTop: 4, marginBottom: 4 }}>
                   <div style={{ display: 'flex', gap: 16, marginBottom: 8, fontSize: 11, flexWrap: 'wrap' }}>
-                    <span style={{ color: '#555' }}>WIELDER: <span style={{ color: '#ff8800' }}>{w.wielder}</span></span>
-                    <span style={{ color: '#555' }}>TARGET: <span style={{ color: HUD.cyan }}>{w.target}</span></span>
-                    <span style={{ color: '#555' }}>SINCE: <span style={{ color: HUD.amber }}>{w.start_year}</span></span>
-                    <span style={{ color: '#555' }}>STATUS: <span style={{ color: STATUS_COLORS[w.status] }}>{w.status.toUpperCase()}</span></span>
+                    <span style={{ color: '#7d8187' }}>WIELDER: <span style={{ color: '#ff7a17' }}>{w.wielder}</span></span>
+                    <span style={{ color: '#7d8187' }}>TARGET: <span style={{ color: HUD.cyan }}>{w.target}</span></span>
+                    <span style={{ color: '#7d8187' }}>SINCE: <span style={{ color: HUD.amber }}>{w.start_year}</span></span>
+                    <span style={{ color: '#7d8187' }}>STATUS: <span style={{ color: STATUS_COLORS[w.status] }}>{w.status.toUpperCase()}</span></span>
                   </div>
-                  <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{w.description}</div>
+                  <div style={{ color: '#7d8187', fontSize: 11, lineHeight: 1.6 }}>{w.description}</div>
                 </div>
               )}
             </div>

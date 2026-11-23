@@ -143,8 +143,8 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
       <div style={{ display: 'flex', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
         {Object.entries(fleetSummary.byType).map(([type, count]) => (
           <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <div style={{ width: 10, height: 10, borderRadius: 2, background: TYPE_COLORS[type] || '#888' }} />
-            <span style={{ color: '#888', fontSize: 11 }}>{type}: {count}</span>
+            <div style={{ width: 10, height: 10, borderRadius: 2, background: TYPE_COLORS[type] || '#7d8187' }} />
+            <span style={{ color: '#7d8187', fontSize: 11 }}>{type}: {count}</span>
           </div>
         ))}
       </div>
@@ -158,10 +158,10 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 20 }}>{FLAG_EMOJIS[selectedSub.country] || ''}</span>
-              <span style={{ color: '#e0e0e0', fontSize: 16, fontWeight: 'bold' }}>{selectedSub.name}</span>
-              <span style={{ color: '#555', fontSize: 12 }}>{selectedSub.hull_number}</span>
+              <span style={{ color: '#dadbdf', fontSize: 16, fontWeight: 'bold' }}>{selectedSub.name}</span>
+              <span style={{ color: '#7d8187', fontSize: 12 }}>{selectedSub.hull_number}</span>
             </div>
-            <button onClick={() => setSelectedSub(null)} style={{ background: 'transparent', border: 'none', color: '#555', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedSub(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 12 }}>
             {[
@@ -172,15 +172,15 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
               { l: 'SPEED (SUBMERGED)', v: `${selectedSub.speed_kts_submerged} kts`, c: '#00ff41' },
               { l: 'REACTOR', v: selectedSub.reactor || 'Diesel-Electric/AIP', c: '#aa66ff' },
               { l: 'STATUS', v: selectedSub.status.replace('_', ' ').toUpperCase(), c: STATUS_COLORS[selectedSub.status] },
-              { l: 'HOME PORT', v: selectedSub.home_port, c: '#888' },
+              { l: 'HOME PORT', v: selectedSub.home_port, c: '#7d8187' },
             ].map((s) => (
               <div key={s.l}>
-                <div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>{s.l}</div>
+                <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>{s.l}</div>
                 <div style={{ color: s.c, fontSize: 12, marginTop: 2 }}>{s.v}</div>
               </div>
             ))}
           </div>
-          <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS LOADOUT</div>
+          <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS LOADOUT</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {selectedSub.weapons.map((w) => (
               <span key={w} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{w}</span>

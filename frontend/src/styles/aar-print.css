@@ -2,12 +2,12 @@
 @media print {
   body {
     background: #fff !important;
-    color: #111 !important;
+    color: #191919 !important;
   }
 
   .wargame-aar-print-root,
   .wargame-aar-print-root * {
-    color: #111 !important;
+    color: #191919 !important;
     box-shadow: none !important;
     text-shadow: none !important;
   }

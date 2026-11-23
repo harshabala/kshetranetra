@@ -81,7 +81,7 @@ export default function BasesLayer({ mapInstance, showNaval, showAir, countryFil
       marker.bindPopup(
         `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;border-radius:8px;font-family:'GeistMono',monospace;font-size:11px;">
           <strong style="color:${color};display:block;margin-bottom:4px;">${escapeHtml(base.name)}</strong>
-          <span style="color:#888;">${escapeHtml(base.base_type.toUpperCase())} BASE | ${escapeHtml(base.country)}</span><br/>
+          <span style="color:#7d8187;">${escapeHtml(base.base_type.toUpperCase())} BASE | ${escapeHtml(base.country)}</span><br/>
           <span style="color:#666;">Capacity: ${escapeHtml(base.capacity)}</span>
         </div>`,
         { className: "hud-popup" },

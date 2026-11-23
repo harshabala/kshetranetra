@@ -38,12 +38,12 @@ const TYPE_COLORS: Record<string, string> = {
   cruiser: '#ffbf00',
   frigate: '#00ff41',
   submarine: '#aa66ff',
-  amphibious: '#ff8800',
-  supply: '#888888',
+  amphibious: '#ff7a17',
+  supply: '#7d8187',
 };
 
 function ShipIcon({ type, x, y, selected, onClick }: { type: string; x: number; y: number; selected: boolean; onClick: () => void }) {
-  const color = TYPE_COLORS[type] || '#888';
+  const color = TYPE_COLORS[type] || '#7d8187';
   const stroke = selected ? '#ffffff' : color;
   const sw = selected ? 2.5 : 1.5;
 
@@ -94,7 +94,7 @@ export default function NavalTaskForce({ taskForce }: NavalTaskForceProps) {
         padding: '12px 20px', marginBottom: 20, textAlign: 'center',
       }}>
         <div style={{ color: '#00e5ff', fontSize: 16, fontWeight: 'bold', letterSpacing: 3 }}>{taskForce.name}</div>
-        <div style={{ color: '#888', fontSize: 11, marginTop: 4 }}>MISSION: {taskForce.mission}</div>
+        <div style={{ color: '#7d8187', fontSize: 11, marginTop: 4 }}>MISSION: {taskForce.mission}</div>
       </div>
 
       {/* Formation diagram */}
@@ -121,7 +121,7 @@ export default function NavalTaskForce({ taskForce }: NavalTaskForceProps) {
                 selected={selectedShip?.name === ship.name}
                 onClick={() => setSelectedShip(selectedShip?.name === ship.name ? null : ship)}
               />
-              <text x={x} y={y + 22} textAnchor="middle" fill="#555" fontSize="11" fontFamily="monospace">{ship.hull_number}</text>
+              <text x={x} y={y + 22} textAnchor="middle" fill="#7d8187" fontSize="11" fontFamily="monospace">{ship.hull_number}</text>
             </g>
           ))}
         </svg>
@@ -131,8 +131,8 @@ export default function NavalTaskForce({ taskForce }: NavalTaskForceProps) {
       <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
         {Object.entries(typeCount).map(([type, count]) => (
           <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <div style={{ width: 10, height: 10, borderRadius: 2, background: TYPE_COLORS[type] || '#888' }} />
-            <span style={{ color: '#888', fontSize: 11, textTransform: 'uppercase' }}>{type}: {count}</span>
+            <div style={{ width: 10, height: 10, borderRadius: 2, background: TYPE_COLORS[type] || '#7d8187' }} />
+            <span style={{ color: '#7d8187', fontSize: 11, textTransform: 'uppercase' }}>{type}: {count}</span>
           </div>
         ))}
       </div>
@@ -140,22 +140,22 @@ export default function NavalTaskForce({ taskForce }: NavalTaskForceProps) {
       {/* Selected ship detail */}
       {selectedShip && (
         <div style={{
-          background: '#001a33', border: `1px solid ${TYPE_COLORS[selectedShip.type] || '#888'}55`,
+          background: '#001a33', border: `1px solid ${TYPE_COLORS[selectedShip.type] || '#7d8187'}55`,
           borderRadius: 8, padding: 16, marginTop: 12,
         }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <div>
-              <span style={{ color: '#e0e0e0', fontSize: 16, fontWeight: 'bold' }}>{selectedShip.name}</span>
-              <span style={{ color: '#555', fontSize: 12, marginLeft: 8 }}>{selectedShip.hull_number}</span>
+              <span style={{ color: '#dadbdf', fontSize: 16, fontWeight: 'bold' }}>{selectedShip.name}</span>
+              <span style={{ color: '#7d8187', fontSize: 12, marginLeft: 8 }}>{selectedShip.hull_number}</span>
             </div>
-            <button onClick={() => setSelectedShip(null)} style={{ background: 'transparent', border: 'none', color: '#555', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedShip(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 10 }}>
-            <div><span style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>CLASS</span><div style={{ color: '#00e5ff', fontSize: 12 }}>{selectedShip.class}</div></div>
-            <div><span style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>TYPE</span><div style={{ color: TYPE_COLORS[selectedShip.type], fontSize: 12, textTransform: 'uppercase' }}>{selectedShip.type}</div></div>
-            <div><span style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>STATUS</span><div style={{ color: '#ffbf00', fontSize: 12, textTransform: 'uppercase' }}>{selectedShip.status}</div></div>
+            <div><span style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>CLASS</span><div style={{ color: '#00e5ff', fontSize: 12 }}>{selectedShip.class}</div></div>
+            <div><span style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>TYPE</span><div style={{ color: TYPE_COLORS[selectedShip.type], fontSize: 12, textTransform: 'uppercase' }}>{selectedShip.type}</div></div>
+            <div><span style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>STATUS</span><div style={{ color: '#ffbf00', fontSize: 12, textTransform: 'uppercase' }}>{selectedShip.status}</div></div>
           </div>
-          <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS</div>
+          <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {selectedShip.weapons.map((w) => (
               <span key={w} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{w}</span>

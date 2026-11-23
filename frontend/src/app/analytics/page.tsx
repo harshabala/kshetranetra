@@ -32,7 +32,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
   combat: HUD.red,
   supply: HUD.amber,
   cyber: HUD.cyan,
-  escalation: "#ff6600",
+  escalation: "#ff7a17",
 };
 
 const STATUS_COLORS: Record<string, string> = {

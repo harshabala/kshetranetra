@@ -195,7 +195,7 @@ export default function BatchSimulationPage() {
                   <div className="space-y-3">
                     {Object.entries(outcomes).map(([label, count]) => {
                       const pct = totalOutcomes > 0 ? (count / totalOutcomes) * 100 : 0;
-                      const color = OUTCOME_COLORS[label] ?? '#888';
+                      const color = OUTCOME_COLORS[label] ?? '#7d8187';
                       return (
                         <div key={label}>
                           <div className="flex justify-between text-[11px] uppercase mb-1">
