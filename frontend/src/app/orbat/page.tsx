@@ -218,7 +218,7 @@ function RadarChart({
             textAnchor="middle"
             dominantBaseline="middle"
             className="fill-gray-500"
-            style={{ fontSize: "9px", fontFamily: "monospace" }}
+            style={{ fontSize: "11px", fontFamily: "monospace" }}
           >
             {axis.label.toUpperCase()}
           </text>
@@ -261,7 +261,7 @@ function ComparisonBar({
 
           return (
             <div key={c.iso} className="flex items-center gap-3">
-              <span className="font-mono text-[10px] text-body-mid w-8 shrink-0">
+              <span className="font-mono text-[11px] text-body-mid w-8 shrink-0">
                 {c.iso}
               </span>
               <div className="flex-1 relative h-6 bg-white/5 rounded overflow-hidden">
@@ -287,7 +287,7 @@ function ComparisonBar({
               </div>
               {isMax && (
                 <span
-                  className="font-mono text-[9px] font-normal tracking-wider px-1.5 py-0.5 rounded"
+                  className="font-mono text-[11px] font-normal tracking-wider px-1.5 py-0.5 rounded"
                   style={{
                     color,
                     background: `${color}15`,
@@ -358,7 +358,7 @@ function EquipmentAccordion({
         <span className="font-mono text-xs font-normal tracking-wider text-body">
           {CATEGORY_LABELS[category]}
         </span>
-        <span className="ml-auto font-mono text-[10px] text-body-mid">
+        <span className="ml-auto font-mono text-[11px] text-body-mid">
           {allItems.length} ITEMS
         </span>
       </button>
@@ -367,13 +367,13 @@ function EquipmentAccordion({
         <div className="bg-canvas border-t border-hairline">
           {/* Header row */}
           <div className="flex items-center px-4 py-2 border-b border-hairline">
-            <span className="flex-1 font-mono text-[9px] text-body-mid uppercase tracking-wider">
+            <span className="flex-1 font-mono text-[11px] text-body-mid uppercase tracking-wider">
               Equipment
             </span>
             {countries.map((c, ci) => (
               <span
                 key={c.iso}
-                className="w-20 text-right font-mono text-[9px] uppercase tracking-wider"
+                className="w-20 text-right font-mono text-[11px] uppercase tracking-wider"
                 style={{ color: COUNTRY_COLORS[ci % COUNTRY_COLORS.length] }}
               >
                 {c.iso}
@@ -542,7 +542,7 @@ export default function OrbatPage() {
                 {dropdownOpen && (
                   <div className="absolute top-full left-0 mt-1 w-56 max-h-60 overflow-y-auto rounded-sm border border-hairline bg-canvas z-50">
                     {overviewLoading ? (
-                      <div className="p-3 font-mono text-[10px] text-body-mid">
+                      <div className="p-3 font-mono text-[11px] text-body-mid">
                         LOADING...
                       </div>
                     ) : (
@@ -559,7 +559,7 @@ export default function OrbatPage() {
                           >
                             <span>{c.flag}</span>
                             {c.name.toUpperCase()}
-                            <span className="ml-auto text-[10px] text-body-mid">
+                            <span className="ml-auto text-[11px] text-body-mid">
                               {c.iso_code}
                             </span>
                           </button>
@@ -573,14 +573,14 @@ export default function OrbatPage() {
 
           {/* Presets */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] text-body-mid tracking-wider mr-1">
+            <span className="font-mono text-[11px] text-body-mid tracking-wider mr-1">
               PRESETS:
             </span>
             {PRESETS.map((preset) => (
               <button
                 key={preset.label}
                 onClick={() => applyPreset(preset.codes)}
-                className="rounded border border-hairline px-2.5 py-1 font-mono text-[10px] text-body-mid hover:border-accent-twilight/30 hover:text-accent-twilight transition-colors tracking-wider"
+                className="rounded border border-hairline px-2.5 py-1 font-mono text-[11px] text-body-mid hover:border-accent-twilight/30 hover:text-accent-twilight transition-colors tracking-wider"
               >
                 {preset.label}
               </button>
@@ -603,7 +603,7 @@ export default function OrbatPage() {
             <div className="font-mono text-sm text-body-mid tracking-wider mb-2">
               SELECT AT LEAST 2 NATIONS TO COMPARE
             </div>
-            <div className="font-mono text-[10px] text-body-mid tracking-wider">
+            <div className="font-mono text-[11px] text-body-mid tracking-wider">
               Use presets above for quick comparisons
             </div>
           </div>
@@ -616,7 +616,7 @@ export default function OrbatPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Personnel */}
               <div className="rounded-sm border border-hairline bg-canvas-card p-4">
-                <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider mb-3">
+                <div className="font-mono text-[11px] text-body-mid uppercase tracking-wider mb-3">
                   Active Personnel
                 </div>
                 <div className="space-y-2">
@@ -644,7 +644,7 @@ export default function OrbatPage() {
                         >
                           {formatNumber(c.personnel)}
                           {isWinner && (
-                            <span className="ml-2 text-[9px] opacity-60">
+                            <span className="ml-2 text-[11px] opacity-60">
                               &#9733;
                             </span>
                           )}
@@ -657,7 +657,7 @@ export default function OrbatPage() {
 
               {/* Defense Budget */}
               <div className="rounded-sm border border-hairline bg-canvas-card p-4">
-                <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider mb-3">
+                <div className="font-mono text-[11px] text-body-mid uppercase tracking-wider mb-3">
                   Defense Budget
                 </div>
                 <div className="space-y-2">
@@ -685,7 +685,7 @@ export default function OrbatPage() {
                         >
                           {formatBudget(c.defense_budget)}
                           {isWinner && (
-                            <span className="ml-2 text-[9px] opacity-60">
+                            <span className="ml-2 text-[11px] opacity-60">
                               &#9733;
                             </span>
                           )}
@@ -698,7 +698,7 @@ export default function OrbatPage() {
 
               {/* Total Equipment */}
               <div className="rounded-sm border border-hairline bg-canvas-card p-4">
-                <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider mb-3">
+                <div className="font-mono text-[11px] text-body-mid uppercase tracking-wider mb-3">
                   Total Equipment
                 </div>
                 <div className="space-y-2">
@@ -730,7 +730,7 @@ export default function OrbatPage() {
                         >
                           {formatNumber(total)}
                           {isWinner && (
-                            <span className="ml-2 text-[9px] opacity-60">
+                            <span className="ml-2 text-[11px] opacity-60">
                               &#9733;
                             </span>
                           )}
@@ -785,7 +785,7 @@ export default function OrbatPage() {
 
                     return (
                       <div key={key}>
-                        <div className="font-mono text-[10px] text-body-mid tracking-wider mb-1.5">
+                        <div className="font-mono text-[11px] text-body-mid tracking-wider mb-1.5">
                           {countryA.flag} {countryA.name} vs {countryB.flag}{" "}
                           {countryB.name}
                         </div>
@@ -844,7 +844,7 @@ export default function OrbatPage() {
 
             {/* Classification footer */}
             <div className="border-t border-hairline pt-4 mt-8">
-              <div className="font-mono text-[9px] text-body-mid tracking-wider text-center">
+              <div className="font-mono text-[11px] text-body-mid tracking-wider text-center">
                 CLASSIFICATION: UNCLASSIFIED // FOR SIMULATION PURPOSES ONLY //
                 DATA SOURCES: IISS MILITARY BALANCE, SIPRI
               </div>

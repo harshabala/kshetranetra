@@ -31,7 +31,7 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {(data?.stats ?? FALLBACK_DATA.stats).map(s => (
             <div key={s.label} className="hud-panel p-6 border border-hairline bg-canvas-soft/40">
-               <div className="text-[10px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">{s.label}</div>
+               <div className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">{s.label}</div>
                <div className="text-3xl font-normal font-mono tracking-tighter" style={{ color: s.color }}>{s.val}</div>
             </div>
           ))}

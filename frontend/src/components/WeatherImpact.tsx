@@ -84,14 +84,14 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
        {/* Header */}
        <div className="p-4 bg-canvas-soft border-b border-hairline flex flex-col z-10">
           <div className="flex justify-between items-center mb-1">
-             <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Atmospheric Intel</span>
-             <span className="text-[9px] text-slate-700">COORD: AUTOALIGNED</span>
+             <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Atmospheric Intel</span>
+             <span className="text-[11px] text-slate-700">COORD: AUTOALIGNED</span>
           </div>
           <div className="flex items-center gap-3">
              <WeatherIcon type={conditions.precipitation} />
              <div className="flex flex-col">
                 <span className="text-sm font-normal text-ink uppercase">{conditions.precipitation}</span>
-                <span className="text-[10px] text-body">{conditions.temperature_c}°C | {conditions.wind_speed_kph} KPH</span>
+                <span className="text-[11px] text-body">{conditions.temperature_c}°C | {conditions.wind_speed_kph} KPH</span>
              </div>
           </div>
        </div>
@@ -104,11 +104,11 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
           
           <div className="grid grid-cols-2 gap-4 pt-2">
              <div className="flex flex-col">
-                <span className="text-[8px] text-body-mid font-normal uppercase mb-1">Visibility</span>
+                <span className="text-[11px] text-body-mid font-normal uppercase mb-1">Visibility</span>
                 <span className="text-xs font-normal text-body">{conditions.visibility_km} KM</span>
              </div>
              <div className="flex flex-col text-right">
-                <span className="text-[8px] text-body-mid font-normal uppercase mb-1">Comm Status</span>
+                <span className="text-[11px] text-body-mid font-normal uppercase mb-1">Comm Status</span>
                 <span className={`text-xs font-normal ${assessment.comms > 80 ? 'text-accent-breeze' : 'text-accent-sunset'}`}>{assessment.comms}%</span>
              </div>
           </div>
@@ -116,7 +116,7 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
 
        {/* Final Decision Overlay */}
        <div className="p-3 bg-canvas-card/80 border-t border-hairline flex flex-col gap-1 z-10">
-          <div className="flex justify-between text-[8px] font-normal text-body-mid uppercase">
+          <div className="flex justify-between text-[11px] font-normal text-body-mid uppercase">
              <span>Combined Operability Verdict</span>
              <span className="text-slate-700">REF: WEATHER_DEGRADATION_V12</span>
           </div>
@@ -131,8 +131,8 @@ export const WeatherImpact: React.FC<Props> = ({ conditions }) => {
 const ImpactGauge: React.FC<{ label: string; value: number; verdict: string }> = ({ label, value, verdict }) => (
   <div className="space-y-1">
      <div className="flex justify-between items-end">
-        <span className="text-[9px] text-body-mid font-normal uppercase tracking-tighter">{label}</span>
-        <span className={`text-[9px] font-normal uppercase ${verdict === 'GO' ? 'text-accent-breeze' : verdict === 'MARGINAL' ? 'text-accent-sunset-soft' : 'text-hostile'}`}>
+        <span className="text-[11px] text-body-mid font-normal uppercase tracking-tighter">{label}</span>
+        <span className={`text-[11px] font-normal uppercase ${verdict === 'GO' ? 'text-accent-breeze' : verdict === 'MARGINAL' ? 'text-accent-sunset-soft' : 'text-hostile'}`}>
           {verdict} [{value}%]
         </span>
      </div>

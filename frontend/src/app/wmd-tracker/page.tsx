@@ -54,7 +54,7 @@ export default function WMDPage() {
             { label: 'CRITICAL THREATS', value: PROGRAMS.filter((p) => p.threat_level === 'critical').length, color: HUD.amber },
           ].map((s) => (
             <div key={s.label} className="hud-panel p-6 border border-hairline text-center text-body">
-               <div className="text-[10px] tracking-caption-mono-sm uppercase mb-2">{s.label}</div>
+               <div className="text-[11px] tracking-caption-mono-sm uppercase mb-2">{s.label}</div>
                <div className="text-3xl font-normal font-mono" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
@@ -71,7 +71,7 @@ export default function WMDPage() {
                    style={{ borderLeft: `4px solid ${color}` }}>
                 <div className="flex justify-between items-center mb-3">
                   <span className="text-ink font-normal text-lg">{FLAG[prog.country]} {prog.country}</span>
-                  <span className="text-[10px] px-2 py-1 bg-canvas-soft/40 border rounded font-normal tracking-tighter" style={{ color, borderColor: color + '44' }}>
+                  <span className="text-[11px] px-2 py-1 bg-canvas-soft/40 border rounded font-normal tracking-tighter" style={{ color, borderColor: color + '44' }}>
                     THREAT: {prog.threat_level.toUpperCase()}
                   </span>
                 </div>
@@ -81,24 +81,24 @@ export default function WMDPage() {
                   <div className="mt-8 pt-6 border-t border-hairline animate-in fade-in slide-in-from-top-2 duration-300">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-hostile font-normal tracking-caption-mono-sm uppercase">☢ Nuclear Posture</h4>
+                         <h4 className="text-[11px] text-hostile font-normal tracking-caption-mono-sm uppercase">☢ Nuclear Posture</h4>
                          <p className="text-[11px] text-body leading-relaxed font-mono">{prog.nuclear_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase">☣ Chemical Agents</h4>
+                         <h4 className="text-[11px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase">☣ Chemical Agents</h4>
                          <p className="text-[11px] text-body leading-relaxed font-mono">{prog.chemical_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[9px] text-ink font-normal tracking-caption-mono-sm uppercase">🧬 Bio-Capability</h4>
+                         <h4 className="text-[11px] text-ink font-normal tracking-caption-mono-sm uppercase">🧬 Bio-Capability</h4>
                          <p className="text-[11px] text-body leading-relaxed font-mono">{prog.biological_status}</p>
                        </div>
                     </div>
                     
                     <div className="mt-8">
-                      <h4 className="text-[9px] text-body-mid font-normal tracking-caption-mono-sm uppercase mb-3">Treaty Compliance Network</h4>
+                      <h4 className="text-[11px] text-body-mid font-normal tracking-caption-mono-sm uppercase mb-3">Treaty Compliance Network</h4>
                       <div className="flex flex-wrap gap-2">
                         {prog.treaty_compliance.map((t) => (
-                          <span key={t} className="px-2 py-1 bg-accent-dusk/5 border border-hairline/20 text-accent-dusk text-[9px] font-normal rounded uppercase">
+                          <span key={t} className="px-2 py-1 bg-accent-dusk/5 border border-hairline/20 text-accent-dusk text-[11px] font-normal rounded uppercase">
                             {t}
                           </span>
                         ))}

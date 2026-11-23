@@ -54,8 +54,8 @@ export default function DefconPage() {
   return (
     <PageWrapper title="READY STATE" subtitle="GLOBAL READINESS POSTURE & INTER-GOVERNMENTAL ALERT MAPPING" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-ink animate-pulse font-mono py-2 uppercase text-[10px]">SYNCING_GLOBAL_POSTURE...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">UPLINK_SYNC_FAILURE: {error}</div>}
+        {loading && <div className="text-ink animate-pulse font-mono py-2 uppercase text-[11px]">SYNCING_GLOBAL_POSTURE...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">UPLINK_SYNC_FAILURE: {error}</div>}
 
         <div className="bg-canvas-soft border border-accent-sunset/20 p-5 text-accent-sunset text-[11px] leading-relaxed uppercase font-mono">
           <span className="font-normal block mb-2 tracking-caption-mono-sm leading-none text-ink">// PROTOCOL NOTICE</span>
@@ -70,7 +70,7 @@ export default function DefconPage() {
           </div>
           <div className="space-y-4">
             <h4 className="text-xs font-normal text-ink uppercase tracking-caption-mono-sm leading-none">System Cross-Compatibility</h4>
-            <p className="text-[10px] text-body-mid leading-relaxed italic normal-case">
+            <p className="text-[11px] text-body-mid leading-relaxed italic normal-case">
               While terminology differs between nations, the underlying readiness tiers remain analogous. DEFCON 2 typically triggers Russian "Elevated" or "Military Danger" shifts as strategic parity is maintained.
             </p>
           </div>

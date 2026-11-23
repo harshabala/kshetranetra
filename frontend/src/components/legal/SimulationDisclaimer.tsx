@@ -14,7 +14,7 @@ export function SimulationDisclaimer({ className = '' }: SimulationDisclaimerPro
       aria-label="Simulation content disclaimer"
       className={`rounded-sm border border-hairline bg-canvas-soft/60 px-3 py-2 text-center ${className}`.trim()}
     >
-      <p className="font-mono text-[10px] leading-relaxed tracking-caption-mono-sm text-body-mid">
+      <p className="font-mono text-[11px] leading-relaxed tracking-caption-mono-sm text-body-mid">
         {SIMULATION_DISCLAIMER_TEXT}
       </p>
     </aside>

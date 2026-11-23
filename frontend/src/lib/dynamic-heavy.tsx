@@ -13,7 +13,7 @@ function loadGlobe() {
 export const DynamicTacticalMap = dynamic(loadTacticalMap, {
   ssr: false,
   loading: () => (
-    <div className="flex h-full min-h-[320px] items-center justify-center font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
+    <div className="flex h-full min-h-[320px] items-center justify-center font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset">
       LOADING TACTICAL MAP…
     </div>
   ),
@@ -22,7 +22,7 @@ export const DynamicTacticalMap = dynamic(loadTacticalMap, {
 export const DynamicGlobe = dynamic(loadGlobe, {
   ssr: false,
   loading: () => (
-    <div className="flex h-full min-h-[400px] items-center justify-center font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
+    <div className="flex h-full min-h-[400px] items-center justify-center font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset">
       LOADING GLOBE…
     </div>
   ),

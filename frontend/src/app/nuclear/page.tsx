@@ -18,7 +18,7 @@ export default function NuclearPage() {
       {loading && (
         <div className="mb-8">
           <LoadingFallback label="STRATEGIC EQUILIBRIUM & ARSENAL FEEDS" />
-          <div className="text-center text-[10px] text-accent-sunset/60 font-mono tracking-[2px] mt-2">PULLING SIPRI + NATIONAL SEED • WORLD STATE SYNC</div>
+          <div className="text-center text-[11px] text-accent-sunset/60 font-mono tracking-[2px] mt-2">PULLING SIPRI + NATIONAL SEED • WORLD STATE SYNC</div>
         </div>
       )}
 
@@ -29,7 +29,7 @@ export default function NuclearPage() {
             <div>
               <div className="hud-kicker text-hostile">DETERRENCE INTEL LINK FAULT</div>
               <div className="text-sm mt-1 text-ink/80 font-mono">{error}</div>
-              <div className="text-[10px] text-body-mid mt-2">Fallback posture data may be shown. Real-time seed sync recommended.</div>
+              <div className="text-[11px] text-body-mid mt-2">Fallback posture data may be shown. Real-time seed sync recommended.</div>
             </div>
             <button onClick={refetch} className="px-4 py-1.5 text-xs border border-hostile/40 hover:bg-hostile/10 rounded font-mono tracking-caption-mono-sm">RETRY FEED</button>
           </div>
@@ -59,7 +59,7 @@ export default function NuclearPage() {
                   { region: 'Pacific Transit', subs: 6, readiness: '84%' },
                   { region: 'Atlantic Silent', subs: 3, readiness: '100%' }
                 ].map((s, i) => (
-                  <div key={i} className="flex justify-between items-center text-[10px] font-mono">
+                  <div key={i} className="flex justify-between items-center text-[11px] font-mono">
                     <span className="text-ink/60 uppercase">{s.region}</span>
                     <span className="text-ink font-normal">{s.readiness}</span>
                   </div>
@@ -69,7 +69,7 @@ export default function NuclearPage() {
 
             <section className="hud-panel p-6 border border-accent-sunset/20 bg-canvas-soft">
               <h4 className="hud-kicker text-accent-sunset mb-3">WARNING DETECTION SYSTEM</h4>
-              <div className="p-4 border border-accent-sunset/30 bg-canvas-soft/40 text-accent-sunset text-[9px] uppercase font-normal italic font-mono leading-snug">
+              <div className="p-4 border border-accent-sunset/30 bg-canvas-soft/40 text-accent-sunset text-[11px] uppercase font-normal italic font-mono leading-snug">
                 BMEWS Node 4 reporting anomalous ionospheric signatures. Satellite IR-SCAN confirms no thermal plumes. False alert probability: 0.992.
               </div>
             </section>
@@ -86,7 +86,7 @@ export default function NuclearPage() {
               >
                 LAUNCH LIVE WAR ROOM — CURRENT GLOBAL POSTURE
               </Link>
-              <div className="text-center text-[10px] text-body-mid mt-2 font-mono tracking-caption-mono-sm">PREFILLS PROMPT • REAL ENRICHMENT + TACTICAL MAP</div>
+              <div className="text-center text-[11px] text-body-mid mt-2 font-mono tracking-caption-mono-sm">PREFILLS PROMPT • REAL ENRICHMENT + TACTICAL MAP</div>
             </section>
           </div>
         </div>

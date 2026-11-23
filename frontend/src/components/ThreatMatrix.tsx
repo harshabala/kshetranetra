@@ -147,13 +147,13 @@ export function ThreatMatrix({ threats }: ThreatMatrixProps) {
                               <span 
                                 key={idx} 
                                 title={t.type} 
-                                className={`text-[10px] sm:text-xs md:text-sm ${getThreatColor(t.type)}`}
+                                className={`text-[11px] sm:text-xs md:text-sm ${getThreatColor(t.type)}`}
                               >
                                 {getThreatIcon(t.type)}
                               </span>
                             ))}
                             {cellThreats.length > 4 && (
-                              <span className="text-[8px] text-zinc-400">+{cellThreats.length - 4}</span>
+                              <span className="text-[11px] text-zinc-400">+{cellThreats.length - 4}</span>
                             )}
                           </div>
                         </td>
@@ -217,7 +217,7 @@ export function ThreatMatrix({ threats }: ThreatMatrixProps) {
                           <span className="text-body font-normal text-sm tracking-wide uppercase">{threat.type}</span>
                         </div>
                         <div className="text-right">
-                          <span className="text-[10px] text-body-mid uppercase block leading-none mb-1">Risk Score</span>
+                          <span className="text-[11px] text-body-mid uppercase block leading-none mb-1">Risk Score</span>
                           <span className="text-rose-400 font-mono font-normal text-sm">{intScore}/10.0</span>
                         </div>
                       </div>
@@ -230,11 +230,11 @@ export function ThreatMatrix({ threats }: ThreatMatrixProps) {
                       
                       <div className="grid grid-cols-2 gap-2 text-xs font-mono mt-3 pl-2">
                         <div className="bg-canvas-card rounded p-1.5 border border-hairline/50">
-                          <span className="text-body-mid block text-[10px]">SEVERITY</span>
+                          <span className="text-body-mid block text-[11px]">SEVERITY</span>
                           <span className="text-accent-sunset-soft font-normal">{threat.severity}/10</span>
                         </div>
                         <div className="bg-canvas-card rounded p-1.5 border border-hairline/50">
-                          <span className="text-body-mid block text-[10px]">PROBABILITY</span>
+                          <span className="text-body-mid block text-[11px]">PROBABILITY</span>
                           <span className="text-accent-sunset-soft font-normal">{(prob * 100).toFixed(0)}%</span>
                         </div>
                       </div>

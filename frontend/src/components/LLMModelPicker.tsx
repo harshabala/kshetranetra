@@ -72,7 +72,7 @@ export default function LLMModelPicker({
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <label className="block space-y-2 flex-1 min-w-[200px]">
-          <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">Model</span>
+          <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">Model</span>
           <select
             value={model}
             onChange={(event) => onModelChange(event.target.value)}
@@ -135,7 +135,7 @@ export default function LLMModelPicker({
 
       {catalog?.scanned && models.length > 0 && (
         <div className="space-y-2">
-          <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+          <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">
             Model availability
           </p>
           <div className="max-h-56 overflow-y-auto space-y-2 rounded-sm border border-hairline bg-canvas-soft/40 p-2">
@@ -153,7 +153,7 @@ export default function LLMModelPicker({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs text-ink truncate">{entry.id}</span>
-                    <span className="text-[10px] font-mono text-body-mid shrink-0">
+                    <span className="text-[11px] font-mono text-body-mid shrink-0">
                       {entry.availability_pct ?? 0}%
                     </span>
                   </div>

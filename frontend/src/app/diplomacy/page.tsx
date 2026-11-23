@@ -54,7 +54,7 @@ export default function DiplomacyPage() {
             { label: 'HOSTILE/AT WAR', value: hostileCount, color: HUD.red },
           ].map((s) => (
             <div key={s.label} className="bg-canvas-card border border-hairline rounded-sm p-6 text-center">
-              <div className="text-body-mid text-[10px] uppercase font-normal tracking-caption-mono-sm leading-none mb-2">{s.label}</div>
+              <div className="text-body-mid text-[11px] uppercase font-normal tracking-caption-mono-sm leading-none mb-2">{s.label}</div>
               <div style={{ color: s.color }} className="text-3xl font-normal mt-2 leading-none">{s.value}</div>
             </div>
           ))}

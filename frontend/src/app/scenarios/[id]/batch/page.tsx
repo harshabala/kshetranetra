@@ -98,7 +98,7 @@ export default function BatchSimulationPage() {
           <div>
             <label
               htmlFor="run-count"
-              className="block text-[10px] uppercase tracking-caption-mono-sm text-ink/60 mb-2"
+              className="block text-[11px] uppercase tracking-caption-mono-sm text-ink/60 mb-2"
             >
               Run Count (2–10)
             </label>
@@ -146,13 +146,13 @@ export default function BatchSimulationPage() {
                   type="button"
                   onClick={handleRefresh}
                   disabled={loading}
-                  className="text-[10px] uppercase tracking-caption-mono-sm text-ink/70 hover:text-ink"
+                  className="text-[11px] uppercase tracking-caption-mono-sm text-ink/70 hover:text-ink"
                 >
                   Refresh
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[10px] uppercase mb-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-[11px] uppercase mb-6">
                 <div>
                   <div className="text-body-mid">Status</div>
                   <div className="text-ink">{result.status}</div>
@@ -174,12 +174,12 @@ export default function BatchSimulationPage() {
               </div>
 
               <div className="mb-4">
-                <div className="text-[10px] text-body-mid uppercase mb-2">Child Runs</div>
+                <div className="text-[11px] text-body-mid uppercase mb-2">Child Runs</div>
                 <div className="flex flex-wrap gap-2">
                   {result.child_run_ids.map((runId) => (
                     <span
                       key={runId}
-                      className="text-[10px] font-mono border border-hairline px-2 py-1 text-accent-twilight"
+                      className="text-[11px] font-mono border border-hairline px-2 py-1 text-accent-twilight"
                     >
                       {runId.slice(0, 8)}...
                     </span>
@@ -189,7 +189,7 @@ export default function BatchSimulationPage() {
 
               {result.summary && (
                 <div>
-                  <div className="text-[10px] text-body-mid uppercase mb-3">
+                  <div className="text-[11px] text-body-mid uppercase mb-3">
                     Outcome Distribution
                   </div>
                   <div className="space-y-3">
@@ -198,7 +198,7 @@ export default function BatchSimulationPage() {
                       const color = OUTCOME_COLORS[label] ?? '#888';
                       return (
                         <div key={label}>
-                          <div className="flex justify-between text-[10px] uppercase mb-1">
+                          <div className="flex justify-between text-[11px] uppercase mb-1">
                             <span style={{ color }}>{label.replace(/_/g, ' ')}</span>
                             <span className="text-ink/60">
                               {count} ({pct.toFixed(0)}%)

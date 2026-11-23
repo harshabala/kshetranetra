@@ -62,7 +62,7 @@ export default function CodexPage() {
           />
         </div>
         {query ? (
-          <p className="font-mono text-[10px] text-body-mid">
+          <p className="font-mono text-[11px] text-body-mid">
             {filtered.length} match{filtered.length === 1 ? '' : 'es'} for &ldquo;{query}&rdquo;
           </p>
         ) : null}
@@ -96,7 +96,7 @@ export default function CodexPage() {
                     <p className="font-sans text-body-md text-body group-hover:text-accent-breeze">
                       {entry.title}
                     </p>
-                    <p className="mt-1 font-mono text-[9px] text-body-mid">{entry.path}</p>
+                    <p className="mt-1 font-mono text-[11px] text-body-mid">{entry.path}</p>
                     <p className="mt-2 text-[11px] leading-relaxed text-body-mid">
                       {entry.description}
                     </p>

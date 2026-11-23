@@ -46,15 +46,15 @@ export default function AsymmetricWarfarePage() {
   return (
     <PageWrapper title="ASYMMETRIC WARFARE" subtitle="UNCONVENTIONAL TACTICS & HYBRID THREAT ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {loading && <div className="text-ink animate-pulse font-mono py-2 uppercase text-[10px]">ANALYZING_UNCONVENTIONAL_THREATS...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">THREAT_INTEL_FAILURE: {error}</div>}
+        {loading && <div className="text-ink animate-pulse font-mono py-2 uppercase text-[11px]">ANALYZING_UNCONVENTIONAL_THREATS...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">THREAT_INTEL_FAILURE: {error}</div>}
 
         <div className="flex justify-center gap-4 mb-8">
            {CONFLICT_TYPES.map(t => (
              <button 
                key={t} 
                onClick={() => setFilterType(t)}
-               className={`px-4 py-2 font-mono text-[10px] tracking-caption-mono-sm uppercase border ${ filterType === t ? 'border-kn-friendly bg-kn-friendly/10 text-kn-friendly' : 'border-hairline text-body-mid' } transition`}
+               className={`px-4 py-2 font-mono text-[11px] tracking-caption-mono-sm uppercase border ${ filterType === t ? 'border-kn-friendly bg-kn-friendly/10 text-kn-friendly' : 'border-hairline text-body-mid' } transition`}
              >
                {t}
              </button>

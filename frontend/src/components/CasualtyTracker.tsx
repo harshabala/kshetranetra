@@ -73,13 +73,13 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-4">
             <div>
-              <span className="text-body-mid text-[10px] uppercase block">Combat Effectiveness</span>
+              <span className="text-body-mid text-[11px] uppercase block">Combat Effectiveness</span>
               <div className={`mt-1 inline-block px-2 py-0.5 text-xs font-normal border ${getEffectivenessColorClass(totals.effectiveness)}`}>
                 {totals.effectiveness}
               </div>
             </div>
             <div className="text-right">
-              <span className="text-body-mid text-[10px] uppercase block">Total Attrition</span>
+              <span className="text-body-mid text-[11px] uppercase block">Total Attrition</span>
               <div className={`text-xl font-mono ${getAttritionColorClass(totals.attritionPct)}`}>
                 {totals.attritionPct.toFixed(1)}%
               </div>
@@ -118,7 +118,7 @@ export function CasualtyTracker({ forces }: CasualtyTrackerProps) {
                 {/* Equipment Losses */}
                 {force.destroyed_equipment.length > 0 && (
                   <div className="border-t border-hairline/50 pt-2 mt-2">
-                    <span className="text-[10px] text-body-mid tracking-wider mb-2 block uppercase">Equipment Losses</span>
+                    <span className="text-[11px] text-body-mid tracking-wider mb-2 block uppercase">Equipment Losses</span>
                     <div className="flex flex-wrap gap-2">
                       {force.destroyed_equipment.map((eq, i) => (
                         <div key={i} className="flex items-center text-xs bg-canvas border border-hairline overflow-hidden">

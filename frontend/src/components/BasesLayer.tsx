@@ -68,7 +68,7 @@ export default function BasesLayer({ mapInstance, showNaval, showAir, countryFil
           border:1.5px solid ${color}88;
           background:rgba(6,10,22,0.75);
           color:${color};
-          font-size:9px;
+          font-size:11px;
           cursor:pointer;
           opacity:0.85;
         ">${icon}</div>`,
@@ -79,7 +79,7 @@ export default function BasesLayer({ mapInstance, showNaval, showAir, countryFil
       const marker = L.marker([base.lat, base.lng], { icon: divIcon });
 
       marker.bindPopup(
-        `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;border-radius:8px;font-family:'Space Mono',monospace;font-size:10px;">
+        `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;border-radius:8px;font-family:'GeistMono',monospace;font-size:11px;">
           <strong style="color:${color};display:block;margin-bottom:4px;">${escapeHtml(base.name)}</strong>
           <span style="color:#888;">${escapeHtml(base.base_type.toUpperCase())} BASE | ${escapeHtml(base.country)}</span><br/>
           <span style="color:#666;">Capacity: ${escapeHtml(base.capacity)}</span>

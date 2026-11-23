@@ -28,10 +28,10 @@ export default function NuclearC2Page() {
       <div className={`p-4 border-l-2 bg-white/5 group hover:bg-white/10 transition-all ${ node.status === 'active' ? 'border-l-accent-breeze' : node.status === 'degraded' ? 'border-l-accent-sunset' : 'border-l-hostile' }`} style={{ marginLeft: `${level * 24}px` }}>
         <div className="flex justify-between items-center">
           <div>
-            <div className="text-[10px] text-body-mid font-mono uppercase tracking-caption-mono-sm">{node.role}</div>
+            <div className="text-[11px] text-body-mid font-mono uppercase tracking-caption-mono-sm">{node.role}</div>
             <div className="text-sm font-normal text-ink italic tracking-tighter uppercase group-hover:text-ink transition-colors">{node.name}</div>
           </div>
-          <div className={`text-[8px] font-normal uppercase px-2 py-0.5 border ${ node.status === 'active' ? 'border-hairline text-ink' : 'border-accent-sunset/30 text-accent-sunset' }`}>
+          <div className={`text-[11px] font-normal uppercase px-2 py-0.5 border ${ node.status === 'active' ? 'border-hairline text-ink' : 'border-accent-sunset/30 text-accent-sunset' }`}>
             {node.status}
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function NuclearC2Page() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             <div className="hud-panel p-8 space-y-6">
-              <h3 className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm border-b border-hairline pb-2">Command Hierarchy</h3>
+              <h3 className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm border-b border-hairline pb-2">Command Hierarchy</h3>
               <div className="space-y-6">
                 {nc2Data?.hierarchy && renderNode(nc2Data.hierarchy)}
               </div>
@@ -72,10 +72,10 @@ export default function NuclearC2Page() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                <div className="hud-panel p-6 space-y-4 border border-hostile/20">
-                  <h4 className="text-[10px] font-normal text-hostile uppercase tracking-caption-mono-sm leading-none">Strategic Logs</h4>
+                  <h4 className="text-[11px] font-normal text-hostile uppercase tracking-caption-mono-sm leading-none">Strategic Logs</h4>
                   <div className="space-y-3">
                     {nc2Data?.logs?.map((log, i) => (
-                      <div key={i} className="flex gap-4 text-[10px] font-mono leading-tight">
+                      <div key={i} className="flex gap-4 text-[11px] font-mono leading-tight">
                         <span className="text-body-mid shrink-0">{log.time}</span>
                         <span className={log.status === 'warning' ? 'text-accent-sunset' : 'text-ink/60'}>{log.event}</span>
                       </div>
@@ -83,10 +83,10 @@ export default function NuclearC2Page() {
                   </div>
                </div>
                <div className="hud-panel p-6 space-y-4 border border-accent-twilight/20">
-                  <h4 className="text-[10px] font-normal text-accent-twilight uppercase tracking-caption-mono-sm leading-none">COG Protocols</h4>
+                  <h4 className="text-[11px] font-normal text-accent-twilight uppercase tracking-caption-mono-sm leading-none">COG Protocols</h4>
                   <div className="space-y-2">
                      <div className="text-xl font-normal text-ink italic tracking-tighter uppercase">{nc2Data?.cog_status?.protocol}</div>
-                     <p className="text-[10px] text-body-mid leading-relaxed italic normal-case font-mono">
+                     <p className="text-[11px] text-body-mid leading-relaxed italic normal-case font-mono">
                         {nc2Data?.cog_status?.description}
                      </p>
                   </div>
@@ -96,20 +96,20 @@ export default function NuclearC2Page() {
 
           <div className="space-y-8">
             <div className="hud-panel p-6 space-y-4 bg-hostile/5 border border-hostile/30">
-               <h3 className="text-[10px] font-normal text-hostile uppercase tracking-caption-mono-sm mb-4">Strategic Alert Status</h3>
+               <h3 className="text-[11px] font-normal text-hostile uppercase tracking-caption-mono-sm mb-4">Strategic Alert Status</h3>
                <div className="flex flex-col items-center gap-4 py-8 border-y border-hostile/10">
                   <div className="text-6xl font-normal text-hostile animate-pulse italic">DEFCON 3</div>
-                  <div className="text-[10px] text-hostile font-normal uppercase tracking-caption-mono-sm text-center">Increase in Force Readiness Above Normal</div>
+                  <div className="text-[11px] text-hostile font-normal uppercase tracking-caption-mono-sm text-center">Increase in Force Readiness Above Normal</div>
                </div>
                <div className="space-y-4 pt-4">
-                  <div className="text-[9px] text-body-mid uppercase font-normal">Key Status Metrics</div>
+                  <div className="text-[11px] text-body-mid uppercase font-normal">Key Status Metrics</div>
                   <div className="grid grid-cols-2 gap-4">
                      <div>
-                        <div className="text-[8px] text-body-mid uppercase font-normal mb-1">SSBN Patrols</div>
+                        <div className="text-[11px] text-body-mid uppercase font-normal mb-1">SSBN Patrols</div>
                         <div className="text-sm font-normal text-ink">ACTIVE (4)</div>
                      </div>
                      <div>
-                        <div className="text-[8px] text-body-mid uppercase font-normal mb-1">SIOP Sync</div>
+                        <div className="text-[11px] text-body-mid uppercase font-normal mb-1">SIOP Sync</div>
                         <div className="text-sm font-normal text-ink">VALIDATED</div>
                      </div>
                   </div>
@@ -117,7 +117,7 @@ export default function NuclearC2Page() {
             </div>
 
             <div className="hud-panel p-6 space-y-4">
-               <h3 className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Global Triad Status</h3>
+               <h3 className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Global Triad Status</h3>
                <div className="space-y-4">
                   {(forces || []).slice(0, 3).map((f, i) => (
                     <div key={i} className="flex justify-between items-center border-b border-hairline pb-2">

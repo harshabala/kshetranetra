@@ -142,7 +142,7 @@ export default function AfterActionReport({
 
       <div className="wargame-aar-stagger mt-6 grid gap-4 md:grid-cols-2">
         <div className="rounded-sm border border-hairline bg-canvas-soft p-4">
-          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
             {tWargame('aar.finalScore')}
           </p>
           <p
@@ -153,16 +153,16 @@ export default function AfterActionReport({
             {cumulativeScore >= 0 ? '+' : ''}
             {cumulativeScore}
           </p>
-          <p className="mt-2 font-mono text-[10px] hud-text-readable">
+          <p className="mt-2 font-mono text-[11px] hud-text-readable">
             {tWargame('aar.turnsFought')}: {turnHistory.length || finalScene.turn}
           </p>
         </div>
 
         <div className="rounded-sm border border-hairline bg-canvas-soft p-4">
-          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
             {tWargame('aar.belligerents')}
           </p>
-          <ul className="mt-2 space-y-1 font-mono text-[10px] hud-text-readable">
+          <ul className="mt-2 space-y-1 font-mono text-[11px] hud-text-readable">
             {belligerents.map((code) => (
               <li key={code}>
                 {code} · {countryLabel(code)}
@@ -175,10 +175,10 @@ export default function AfterActionReport({
 
       {hiddenObjective && hiddenObjectiveMet !== null && hiddenObjectiveMet !== undefined ? (
         <div className="mt-4 rounded-sm border border-hairline bg-canvas-soft p-4">
-          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
             Classified objective
           </p>
-          <p className="mt-2 font-mono text-[10px] hud-text-readable">{hiddenObjective.label}</p>
+          <p className="mt-2 font-mono text-[11px] hud-text-readable">{hiddenObjective.label}</p>
           <p
             className={`mt-2 font-mono text-[11px] ${
               hiddenObjectiveMet ? 'text-accent-breeze' : 'text-hostile'
@@ -191,10 +191,10 @@ export default function AfterActionReport({
 
       {decisiveFactors.length > 0 ? (
         <div className="mt-4 rounded-sm border border-hairline bg-canvas-soft p-4">
-          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-sunset">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">
             What turned the war
           </p>
-          <ul className="mt-2 space-y-1.5 font-mono text-[10px] hud-text-readable">
+          <ul className="mt-2 space-y-1.5 font-mono text-[11px] hud-text-readable">
             {decisiveFactors.map((factor) => (
               <li key={factor}>▸ {factor}</li>
             ))}
@@ -214,7 +214,7 @@ export default function AfterActionReport({
       />
 
       <div className="mt-6 overflow-hidden rounded-sm border border-hairline">
-        <div className="border-b border-hairline px-4 py-2 font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+        <div className="border-b border-hairline px-4 py-2 font-mono text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
           Turn timeline
         </div>
         <div className="max-h-[320px] overflow-y-auto p-3">
@@ -225,10 +225,10 @@ export default function AfterActionReport({
 
       {ladderTrajectory.length ? (
         <section className="mt-4 rounded-sm border border-accent-sunset/25 bg-canvas-soft p-4" aria-label="Cited escalation ladder trajectory">
-          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-sunset">Cited ladder trajectory</p>
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">Cited ladder trajectory</p>
           <ol className="mt-3 flex flex-wrap gap-2">
             {ladderTrajectory.map((state, index) => (
-              <li key={`${index}-${state.rung}`} className="rounded-sm border border-hairline px-2 py-1 font-mono text-[10px] hud-text-readable">
+              <li key={`${index}-${state.rung}`} className="rounded-sm border border-hairline px-2 py-1 font-mono text-[11px] hud-text-readable">
                 T{index + 1}: <span className="text-ink">{state.rung}/16 · {state.label}</span>
                 {state.citations[0]?.url ? <a className="hud-focus-ring ml-2 text-accent-breeze underline" href={state.citations[0].url} target="_blank" rel="noreferrer">source</a> : null}
               </li>

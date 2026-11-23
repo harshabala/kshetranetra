@@ -82,10 +82,10 @@ export default function EscalationLadder() {
                       <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite" />
                     </rect>
                   )}
-                  <text x={350} y={y + 20} textAnchor="middle" fill={isActive ? step.color : '#555'} fontSize="10" fontFamily="monospace" fontWeight="bold">
+                  <text x={350} y={y + 20} textAnchor="middle" fill={isActive ? step.color : '#555'} fontSize="11" fontFamily="monospace" fontWeight="bold">
                     LEVEL {step.level}
                   </text>
-                  <text x={350} y={y + 35} textAnchor="middle" fill={isActive ? '#e0e0e0' : '#444'} fontSize="9" fontFamily="monospace">
+                  <text x={350} y={y + 35} textAnchor="middle" fill={isActive ? '#e0e0e0' : '#444'} fontSize="11" fontFamily="monospace">
                     {step.name}
                   </text>
                 </g>
@@ -105,7 +105,7 @@ export default function EscalationLadder() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="space-y-3">
-                <h4 className="text-[10px] text-body-mid uppercase tracking-caption-mono-sm font-normal leading-none">Typical Indicators</h4>
+                <h4 className="text-[11px] text-body-mid uppercase tracking-caption-mono-sm font-normal leading-none">Typical Indicators</h4>
                 <ul className="space-y-2">
                   {STEPS[selectedLevel - 1].examples.map((e, i) => (
                     <li key={i} className="text-[11px] text-body flex items-start gap-2">
@@ -115,7 +115,7 @@ export default function EscalationLadder() {
                 </ul>
               </div>
               <div className="space-y-3">
-                <h4 className="text-[10px] text-body-mid uppercase tracking-caption-mono-sm font-normal leading-none">Response Strategies</h4>
+                <h4 className="text-[11px] text-body-mid uppercase tracking-caption-mono-sm font-normal leading-none">Response Strategies</h4>
                 <ul className="space-y-2">
                   {STEPS[selectedLevel - 1].response_options.map((r, i) => (
                     <li key={i} className="text-[11px] text-ink flex items-start gap-2">

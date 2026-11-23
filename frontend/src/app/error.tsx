@@ -43,10 +43,10 @@ export default function Error({
         </p>
 
         <div className="mb-6 rounded-sm border border-hostile/40 bg-canvas-soft p-4 text-left">
-          <p className="mb-2 text-[10px] uppercase tracking-wider text-hostile">Error message</p>
+          <p className="mb-2 text-[11px] uppercase tracking-wider text-hostile">Error message</p>
           <p className="text-sm leading-relaxed text-ink/80 break-words">{friendlyMessage}</p>
           {error.digest ? (
-            <p className="mt-3 font-mono text-[10px] text-body-mid">ID: {error.digest}</p>
+            <p className="mt-3 font-mono text-[11px] text-body-mid">ID: {error.digest}</p>
           ) : null}
         </div>
 
@@ -72,7 +72,7 @@ export default function Error({
           </a>
         </div>
 
-        <div className="mt-8 space-y-1 text-center text-[10px] text-ink/25">
+        <div className="mt-8 space-y-1 text-center text-[11px] text-ink/25">
           <p>Timestamp: {new Date().toISOString()}</p>
           <p>Status: critical · Action: manual intervention required</p>
         </div>

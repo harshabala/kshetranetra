@@ -65,7 +65,7 @@ export default function WarDashboard() {
           }}>
             <div style={{ fontSize: 28 }}>{card.icon}</div>
             <div style={{ color: card.color, fontSize: 32, fontWeight: 'bold', margin: '8px 0' }}>{card.value}</div>
-            <div style={{ color: '#888', fontSize: 10, letterSpacing: 2, textTransform: 'uppercase' }}>{card.label}</div>
+            <div style={{ color: '#888', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase' }}>{card.label}</div>
           </div>
         ))}
       </div>
@@ -102,7 +102,7 @@ export default function WarDashboard() {
                   <animate attributeName="opacity" from="0.4" to="0" dur="2s" repeatCount="indefinite" />
                 </circle>
                 {hoveredHotspot === h.label && (
-                  <text x={h.x} y={h.y - 14} textAnchor="middle" fill={h.color} fontSize="9" fontFamily="monospace">
+                  <text x={h.x} y={h.y - 14} textAnchor="middle" fill={h.color} fontSize="11" fontFamily="monospace">
                     {h.label} [RISK: {h.risk}]
                   </text>
                 )}
@@ -128,7 +128,7 @@ export default function WarDashboard() {
                 color: fp.color,
                 padding: '2px 8px',
                 borderRadius: 4,
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 'bold',
                 letterSpacing: 1,
               }}>{fp.risk}</span>
@@ -169,14 +169,14 @@ export default function WarDashboard() {
             }}>
               <div>
                 <div style={{ color: '#e0e0e0', fontSize: 12 }}>{ev.title}</div>
-                <div style={{ color: '#555', fontSize: 10, marginTop: 2 }}>{ev.date}</div>
+                <div style={{ color: '#555', fontSize: 11, marginTop: 2 }}>{ev.date}</div>
               </div>
               <span style={{
                 background: (SEVERITY_COLORS[ev.severity] || '#888') + '22',
                 color: SEVERITY_COLORS[ev.severity] || '#888',
                 padding: '2px 8px',
                 borderRadius: 4,
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: 'bold',
                 letterSpacing: 1,
               }}>{ev.severity}</span>

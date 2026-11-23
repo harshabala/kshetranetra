@@ -24,8 +24,8 @@ export default function WaterSecurityPage() {
           {(watersheds || []).map((w) => (
             <div key={w.name} className="hud-panel p-6 border border-hairline bg-canvas-soft/40 space-y-4">
               <div className="flex justify-between items-start">
-                <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">{w.name}</span>
-                <span className={`text-[9px] font-normal px-2 py-0.5 border ${ w.stress > 0.8 ? 'text-hostile border-hostile/30 animate-pulse' : w.stress > 0.5 ? 'text-accent-sunset border-accent-sunset/30' : 'text-ink border-hairline' }`}>{w.status.toUpperCase()}</span>
+                <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">{w.name}</span>
+                <span className={`text-[11px] font-normal px-2 py-0.5 border ${ w.stress > 0.8 ? 'text-hostile border-hostile/30 animate-pulse' : w.stress > 0.5 ? 'text-accent-sunset border-accent-sunset/30' : 'text-ink border-hairline' }`}>{w.status.toUpperCase()}</span>
               </div>
               <div className="space-y-3">
                  <div className="flex justify-between text-[11px] font-mono">
@@ -38,7 +38,7 @@ export default function WaterSecurityPage() {
               </div>
               <div className="flex flex-wrap gap-1 mt-2">
                  {w.shared_by.map(c => (
-                   <span key={c} className="text-[9px] px-1 bg-white/5 text-body-mid border border-hairline rounded font-mono">{c}</span>
+                   <span key={c} className="text-[11px] px-1 bg-white/5 text-body-mid border border-hairline rounded font-mono">{c}</span>
                  ))}
               </div>
             </div>
@@ -46,7 +46,7 @@ export default function WaterSecurityPage() {
         </div>
 
         <div className="hud-panel p-8 bg-canvas-soft/40 border border-hairline font-mono text-center">
-           <div className="text-[10px] text-accent-twilight font-normal tracking-caption-mono-sm uppercase mb-4">Hydro-Political Risk Matrix Overlay</div>
+           <div className="text-[11px] text-accent-twilight font-normal tracking-caption-mono-sm uppercase mb-4">Hydro-Political Risk Matrix Overlay</div>
            <div className="h-[300px] border border-hairline bg-white/5 rounded flex items-center justify-center italic text-body-mid">
               [WATERSHED STRESS VISUALIZATION COMPONENT]
            </div>

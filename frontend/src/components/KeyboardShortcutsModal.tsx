@@ -83,21 +83,21 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
         <div className="p-4 grid grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto">
           {GROUPS.map(group => (
             <div key={group.title}>
-              <span className="text-[7px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-2">{group.title}</span>
+              <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-2">{group.title}</span>
               <div className="space-y-1.5">
                 {group.shortcuts.map((sc, i) => (
                   <div key={i} className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1">
                       {sc.keys.map((k, j) => (
                         <React.Fragment key={j}>
-                          {j > 0 && <span className="text-[8px] text-slate-700">+</span>}
-                          <kbd className="px-1.5 py-0.5 text-[8px] font-normal text-ink bg-slate-800 border border-hairline min-w-[22px] text-center">
+                          {j > 0 && <span className="text-[11px] text-slate-700">+</span>}
+                          <kbd className="px-1.5 py-0.5 text-[11px] font-normal text-ink bg-slate-800 border border-hairline min-w-[22px] text-center">
                             {k}
                           </kbd>
                         </React.Fragment>
                       ))}
                     </div>
-                    <span className="text-[8px] text-body-mid">{sc.desc}</span>
+                    <span className="text-[11px] text-body-mid">{sc.desc}</span>
                   </div>
                 ))}
               </div>
@@ -106,7 +106,7 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
         </div>
 
         <div className="p-3 border-t border-hairline text-center">
-          <span className="text-[7px] text-slate-700">Press <kbd className="px-1 py-0.5 text-[7px] bg-slate-800 border border-hairline">?</kbd> to toggle this modal</span>
+          <span className="text-[11px] text-slate-700">Press <kbd className="px-1 py-0.5 text-[11px] bg-slate-800 border border-hairline">?</kbd> to toggle this modal</span>
         </div>
       </div>
     </div>

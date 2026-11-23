@@ -138,7 +138,7 @@ export default function WargameReplayView({
           <h1 className="mt-1 font-sans text-display-xs tracking-display-sm text-body">
             {sessionDisplayTitle(session)}
           </h1>
-          <p className="mt-2 font-mono text-[10px] text-body-mid">
+          <p className="mt-2 font-mono text-[11px] text-body-mid">
             {countryLabel(session.player_side)} · Turn {scene.turn} · Escalation {scene.escalation_level}/10
             {session.status === 'complete' ? ' · Complete' : ' · Active'}
           </p>

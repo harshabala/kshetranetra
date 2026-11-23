@@ -86,7 +86,7 @@ export default function EquipmentDetailModal({
         {/* HUD header line */}
         <div className="border-b border-hairline/15 px-6 py-3 flex items-center gap-3">
           <span className="w-2 h-2 rounded-full bg-accent-breeze animate-pulse" />
-          <span className="font-mono text-[10px] tracking-caption-mono-sm text-accent-breeze/60 uppercase">
+          <span className="font-mono text-[11px] tracking-caption-mono-sm text-accent-breeze/60 uppercase">
             Equipment Detail // {item.category}
           </span>
         </div>
@@ -112,7 +112,7 @@ export default function EquipmentDetailModal({
 
             {/* Category badge */}
             <span
-              className="inline-block rounded px-2 py-0.5 text-[10px] font-mono tracking-wide uppercase mb-4"
+              className="inline-block rounded px-2 py-0.5 text-[11px] font-mono tracking-wide uppercase mb-4"
               style={{
                 background: "rgba(0,229,255,0.12)",
                 color: "#00e5ff",
@@ -126,7 +126,7 @@ export default function EquipmentDetailModal({
             <div className="grid grid-cols-2 gap-3 mb-5">
               {item.origin_country && (
                 <div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-body-mid mb-0.5">
                     Origin Country
                   </div>
                   <div className="font-mono text-sm text-body">
@@ -136,7 +136,7 @@ export default function EquipmentDetailModal({
               )}
               {item.year_inducted && (
                 <div>
-                  <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-body-mid mb-0.5">
                     Year Inducted
                   </div>
                   <div className="font-mono text-sm text-body">
@@ -145,7 +145,7 @@ export default function EquipmentDetailModal({
                 </div>
               )}
               <div>
-                <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-body-mid mb-0.5">
                   Quantity
                 </div>
                 <div className="font-mono text-sm font-normal text-accent-breeze">
@@ -153,11 +153,11 @@ export default function EquipmentDetailModal({
                 </div>
               </div>
               <div>
-                <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-0.5">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-body-mid mb-0.5">
                   Status
                 </div>
                 <span
-                  className="inline-block rounded px-1.5 py-0.5 text-[10px] font-mono font-normal uppercase tracking-wider"
+                  className="inline-block rounded px-1.5 py-0.5 text-[11px] font-mono font-normal uppercase tracking-wider"
                   style={{
                     color: statusColor,
                     border: `1px solid ${statusColor}33`,
@@ -172,7 +172,7 @@ export default function EquipmentDetailModal({
             {/* Description */}
             {item.description && (
               <div className="mb-5">
-                <div className="font-mono text-[9px] uppercase tracking-wider text-body-mid mb-1">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-body-mid mb-1">
                   Description
                 </div>
                 <p className="text-xs text-body leading-relaxed">
@@ -184,13 +184,13 @@ export default function EquipmentDetailModal({
             {/* Specifications */}
             {specEntries.length > 0 && (
               <div>
-                <div className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-breeze/50 mb-2 border-b border-hairline/10 pb-1">
+                <div className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze/50 mb-2 border-b border-hairline/10 pb-1">
                   Specifications
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                   {specEntries.map(({ label, value }) => (
                     <div key={label}>
-                      <div className="font-mono text-[9px] uppercase tracking-wider text-accent-breeze/40">
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-accent-breeze/40">
                         {label}
                       </div>
                       <div className="font-mono text-[11px] text-accent-breeze leading-tight">

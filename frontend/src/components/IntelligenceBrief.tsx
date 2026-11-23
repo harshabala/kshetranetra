@@ -66,7 +66,7 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
   return (
     <div className="w-full bg-canvas text-body font-mono border border-hairline overflow-hidden">
       {/* Top Classification Banner */}
-      <div className={`py-1.5 text-center text-[10px] font-normal uppercase tracking-caption-mono-sm ${classColor}`}>
+      <div className={`py-1.5 text-center text-[11px] font-normal uppercase tracking-caption-mono-sm ${classColor}`}>
         {brief.classification}
       </div>
 
@@ -74,11 +74,11 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
       <div className="p-6 border-b border-hairline">
         <div className="flex justify-between items-start">
           <div>
-            <span className="text-[9px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Intelligence Summary</span>
+            <span className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Intelligence Summary</span>
             <h2 className="text-2xl font-normal text-ink uppercase tracking-tight mt-1">Theater: {brief.theater}</h2>
           </div>
           <div className="text-right">
-            <span className="text-[9px] text-body-mid uppercase font-normal block">DTG</span>
+            <span className="text-[11px] text-body-mid uppercase font-normal block">DTG</span>
             <span className="text-sm font-normal text-body">{brief.date}</span>
           </div>
         </div>
@@ -107,18 +107,18 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
             {/* MLCOA / MDCOA Callout Boxes */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 bg-amber-950/15 border-2 border-amber-700">
-                <span className="text-[9px] font-normal text-accent-sunset uppercase tracking-caption-mono-sm block mb-2">MLCOA — Most Likely Course of Action</span>
+                <span className="text-[11px] font-normal text-accent-sunset uppercase tracking-caption-mono-sm block mb-2">MLCOA — Most Likely Course of Action</span>
                 <p className="text-[11px] text-amber-200 leading-relaxed">{brief.assessment.most_likely_course_of_action}</p>
               </div>
               <div className="p-4 bg-red-950/15 border-2 border-red-700">
-                <span className="text-[9px] font-normal text-hostile uppercase tracking-caption-mono-sm block mb-2">MDCOA — Most Dangerous Course of Action</span>
+                <span className="text-[11px] font-normal text-hostile uppercase tracking-caption-mono-sm block mb-2">MDCOA — Most Dangerous Course of Action</span>
                 <p className="text-[11px] text-red-200 leading-relaxed">{brief.assessment.most_dangerous_course_of_action}</p>
               </div>
             </div>
 
             {/* Confidence Gauge */}
             <div className="flex items-center gap-4 p-3 bg-canvas-soft border border-hairline">
-              <span className="text-[9px] font-normal text-body-mid uppercase">Assessment Confidence</span>
+              <span className="text-[11px] font-normal text-body-mid uppercase">Assessment Confidence</span>
               <div className="flex-1 h-2 bg-canvas-card rounded-full overflow-hidden">
                 <div className={`h-full transition-all duration-1000 ${brief.assessment.confidence === 'high' ? 'bg-accent-breeze' : brief.assessment.confidence === 'moderate' ? 'bg-amber-500' : 'bg-hostile'}`}
                   style={{ width: `${confPct}%` }} />
@@ -137,10 +137,10 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
                 <span className="text-lg shrink-0">{SOURCE_ICONS[src.type]}</span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-normal text-ink uppercase">{src.type}</span>
-                    <span className="text-[8px] text-body-mid italic">Reliability: {src.reliability} — {RELIABILITY[src.reliability]}</span>
+                    <span className="text-[11px] font-normal text-ink uppercase">{src.type}</span>
+                    <span className="text-[11px] text-body-mid italic">Reliability: {src.reliability} — {RELIABILITY[src.reliability]}</span>
                   </div>
-                  <p className="text-[10px] text-body leading-relaxed">{src.summary}</p>
+                  <p className="text-[11px] text-body leading-relaxed">{src.summary}</p>
                 </div>
               </div>
             ))}
@@ -159,7 +159,7 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
       </div>
 
       {/* Bottom Classification Banner */}
-      <div className={`py-1.5 text-center text-[10px] font-normal uppercase tracking-caption-mono-sm ${classColor}`}>
+      <div className={`py-1.5 text-center text-[11px] font-normal uppercase tracking-caption-mono-sm ${classColor}`}>
         {brief.classification}
       </div>
     </div>
@@ -178,15 +178,15 @@ const SitCard: React.FC<{ label: string; text: string; color: string }> = ({ lab
   const borderColor = color === 'blue' ? 'border-blue-800' : color === 'red' ? 'border-hairline' : 'border-hairline';
   return (
     <div className={`p-3 border ${borderColor} hud-panel bg-canvas-card/20`}>
-      <span className="text-[8px] font-normal text-body-mid uppercase block mb-2">{label}</span>
-      <p className="text-[10px] text-body leading-relaxed">{text}</p>
+      <span className="text-[11px] font-normal text-body-mid uppercase block mb-2">{label}</span>
+      <p className="text-[11px] text-body leading-relaxed">{text}</p>
     </div>
   );
 };
 
 const AssessmentItem: React.FC<{ label: string; text: string }> = ({ label, text }) => (
   <div className="p-3 bg-canvas-card/20 border border-hairline hud-panel">
-    <span className="text-[8px] font-normal text-body-mid uppercase block mb-1">{label}</span>
-    <p className="text-[10px] text-body leading-relaxed">{text}</p>
+    <span className="text-[11px] font-normal text-body-mid uppercase block mb-1">{label}</span>
+    <p className="text-[11px] text-body leading-relaxed">{text}</p>
   </div>
 );

@@ -23,17 +23,17 @@ const ConflictImpactAnalysis: React.FC = () => {
       <div className="flex justify-between items-center border-b border-hairline pb-4">
         <div>
           <h3 className="text-xl font-normal text-ink italic tracking-tighter leading-none">Strategic Impact Analysis</h3>
-          <p className="text-[10px] text-body-mid mt-1 uppercase tracking-caption-mono-sm font-normal">Non-Kinetic Collateral Assessment</p>
+          <p className="text-[11px] text-body-mid mt-1 uppercase tracking-caption-mono-sm font-normal">Non-Kinetic Collateral Assessment</p>
         </div>
         <div className="text-right">
-          <div className="text-[10px] text-hostile font-normal animate-pulse">SITUATION: VOLATILE</div>
+          <div className="text-[11px] text-hostile font-normal animate-pulse">SITUATION: VOLATILE</div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {metrics.map((metric, i) => (
           <div key={i} className={`p-5 border bg-canvas-card space-y-4 hover:border-white/20 transition-all ${ metric.status === 'critical' ? 'border-hostile/30' : 'border-hairline' }`}>
-            <div className="text-[9px] text-body-mid font-normal leading-tight h-8">{metric.label}</div>
+            <div className="text-[11px] text-body-mid font-normal leading-tight h-8">{metric.label}</div>
             
             <div className="space-y-1">
               <div className={`text-2xl font-normal italic tracking-tighter ${ metric.status === 'critical' ? 'text-hostile' : metric.status === 'elevated' ? 'text-accent-sunset' : 'text-accent-breeze' }`}>
@@ -59,7 +59,7 @@ const ConflictImpactAnalysis: React.FC = () => {
               { label: 'Global Semi-Conductor Lead Time', change: '18 Weeks', status: 'elevated' },
               { label: 'Strategic Grain Reserves', change: '-22%', status: 'critical' }
             ].map((item, i) => (
-              <div key={i} className="flex justify-between items-center text-[10px]">
+              <div key={i} className="flex justify-between items-center text-[11px]">
                 <span className="text-body-mid uppercase font-normal tracking-tighter">{item.label}</span>
                 <span className={`font-normal ${ item.status === 'critical' ? 'text-hostile' : 'text-accent-sunset' }`}>{item.change}</span>
               </div>
@@ -69,11 +69,11 @@ const ConflictImpactAnalysis: React.FC = () => {
 
         <section className="p-6 border border-hostile/20 bg-hostile/5 space-y-4">
           <h4 className="text-xs font-normal text-hostile mb-4 tracking-caption-mono-sm leading-none">Humanitarian Drift</h4>
-          <p className="text-[10px] text-hostile/70 leading-relaxed italic normal-case">
+          <p className="text-[11px] text-hostile/70 leading-relaxed italic normal-case">
             Mass migration corridors are shifting toward the Mediterranean and Himalayan passes. NGO response capability is at 14% saturation due to active kinetic engagement near border nodes.
           </p>
           <div className="pt-2 border-t border-hostile/10">
-            <span className="text-[9px] font-normal text-hostile/40 uppercase tracking-tighter">Priority Areas: SAHEL // EASTERN EUROPE // RED SEA</span>
+            <span className="text-[11px] font-normal text-hostile/40 uppercase tracking-tighter">Priority Areas: SAHEL // EASTERN EUROPE // RED SEA</span>
           </div>
         </section>
       </div>

@@ -52,10 +52,10 @@ export default function MilitaryBaseCard({ base }: MilitaryBaseCardProps) {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[10px] px-1.5 py-0.5 bg-white/10 border border-white/20 text-ink rounded font-normal leading-none">
+              <span className="text-[11px] px-1.5 py-0.5 bg-white/10 border border-white/20 text-ink rounded font-normal leading-none">
                 {base.country_code}
               </span>
-              <span className="text-[10px] text-accent-breeze uppercase tracking-caption-mono-sm leading-none font-normal">
+              <span className="text-[11px] text-accent-breeze uppercase tracking-caption-mono-sm leading-none font-normal">
                 {base.type.replace('_', ' ')}
               </span>
             </div>
@@ -72,9 +72,9 @@ export default function MilitaryBaseCard({ base }: MilitaryBaseCardProps) {
         <div className="flex justify-between items-center text-xs">
           <div className={`px-2 py-1 border rounded-sm flex items-center gap-2 bg-canvas/80 ${statusCfg.color} ${statusCfg.border}`}>
             <span className={`w-2 h-2 rounded-full ${statusCfg.bg} animate-pulse`} />
-            <span className="font-normal tracking-caption-mono-sm text-[10px]">{statusCfg.text}</span>
+            <span className="font-normal tracking-caption-mono-sm text-[11px]">{statusCfg.text}</span>
           </div>
-          <div className="text-body-mid tracking-caption-mono-sm text-[10px] flex items-center gap-1 border border-hairline px-2 py-1 bg-white/5 rounded-sm">
+          <div className="text-body-mid tracking-caption-mono-sm text-[11px] flex items-center gap-1 border border-hairline px-2 py-1 bg-white/5 rounded-sm">
             <svg className="w-3 h-3 text-accent-breeze/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             {Math.abs(base.lat).toFixed(3)}°{base.lat >= 0 ? 'N' : 'S'} {Math.abs(base.lng).toFixed(3)}°{base.lng >= 0 ? 'E' : 'W'}
           </div>
@@ -82,7 +82,7 @@ export default function MilitaryBaseCard({ base }: MilitaryBaseCardProps) {
 
         {/* Capacity Rating */}
         <div className="flex flex-col gap-1.5">
-          <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase flex justify-between">
+          <div className="text-[11px] text-body-mid tracking-caption-mono-sm uppercase flex justify-between">
             <span>Logistical Capacity</span>
             <span>CAP</span>
           </div>
@@ -97,13 +97,13 @@ export default function MilitaryBaseCard({ base }: MilitaryBaseCardProps) {
         <div className="p-4 flex flex-col gap-4">
           {/* Stationed Units Arrays */}
           <div>
-            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-3 flex items-center justify-between border-b border-hairline pb-1">
+            <div className="text-[11px] text-body-mid tracking-caption-mono-sm uppercase mb-3 flex items-center justify-between border-b border-hairline pb-1">
               <span>Known Stationed Units</span>
               <span className="text-body-mid border border-hairline bg-white/5 px-1 rounded">{base.units.length} ORG</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {base.units.length > 0 ? base.units.map((unit, idx) => (
-                <span key={idx} className="text-[10px] border border-hairline bg-white/5 hover:bg-white/10 transition-colors text-ink/80 px-2 py-1 rounded-sm flex items-center gap-1 group">
+                <span key={idx} className="text-[11px] border border-hairline bg-white/5 hover:bg-white/10 transition-colors text-ink/80 px-2 py-1 rounded-sm flex items-center gap-1 group">
                   <span className="text-accent-breeze/50 group-hover:text-accent-breeze">▶</span>
                   {unit}
                 </span>
@@ -120,7 +120,7 @@ export default function MilitaryBaseCard({ base }: MilitaryBaseCardProps) {
       {/* Trigger Toggle */}
       <button 
         onClick={() => setExpanded(!expanded)}
-        className="w-full py-2 bg-canvas hover:bg-canvas-soft border-t border-hairline text-[10px] text-body-mid tracking-caption-mono-sm uppercase flex items-center justify-center gap-2 transition-colors focus:outline-none focus:bg-white/10"
+        className="w-full py-2 bg-canvas hover:bg-canvas-soft border-t border-hairline text-[11px] text-body-mid tracking-caption-mono-sm uppercase flex items-center justify-center gap-2 transition-colors focus:outline-none focus:bg-white/10"
       >
         {expanded ? 'COLLAPSE INTELLIGENCE REPORT' : 'EXPAND INTELLIGENCE REPORT'}
         <svg 

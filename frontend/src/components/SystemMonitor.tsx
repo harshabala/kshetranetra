@@ -38,20 +38,20 @@ export const SystemMonitor: React.FC = () => {
     <div className="w-[280px] bg-canvas border border-hairline rounded-sm overflow-hidden font-mono">
       <div className="p-3 bg-canvas-soft border-b border-hairline flex items-center gap-2">
         <div className="w-2 h-2 rounded-full bg-accent-breeze animate-pulse" />
-        <span className="text-[9px] font-normal text-ink uppercase tracking-caption-mono-sm">System Monitor</span>
+        <span className="text-[11px] font-normal text-ink uppercase tracking-caption-mono-sm">System Monitor</span>
       </div>
 
       <div className="p-3 space-y-3">
         {/* API Status */}
         <div>
-          <span className="text-[7px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-1.5">API Endpoints</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-1.5">API Endpoints</span>
           <div className="space-y-1">
             {ENDPOINTS.map((ep, i) => (
-              <div key={i} className="flex items-center gap-2 text-[8px]">
+              <div key={i} className="flex items-center gap-2 text-[11px]">
                 <div className="w-1.5 h-1.5 rounded-full bg-accent-breeze" />
                 <span className="text-body-mid flex-1">{ep.name}</span>
-                <span className="text-[6px] text-slate-700">{ep.method}</span>
-                <span className="text-accent-breeze text-[7px] font-normal">ONLINE</span>
+                <span className="text-[11px] text-slate-700">{ep.method}</span>
+                <span className="text-accent-breeze text-[11px] font-normal">ONLINE</span>
               </div>
             ))}
           </div>
@@ -59,7 +59,7 @@ export const SystemMonitor: React.FC = () => {
 
         {/* Memory */}
         <div>
-          <div className="flex justify-between text-[7px] mb-1">
+          <div className="flex justify-between text-[11px] mb-1">
             <span className="text-body-mid font-normal uppercase">Memory Usage</span>
             <span className="text-ink font-normal">45%</span>
           </div>
@@ -72,33 +72,33 @@ export const SystemMonitor: React.FC = () => {
         <div className="grid grid-cols-2 gap-2">
           <div className="p-2 bg-canvas-soft border border-hairline rounded text-center">
             <span className="text-sm font-normal text-ink">3</span>
-            <span className="text-[6px] text-body-mid font-normal uppercase block">WebSocket Conn</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase block">WebSocket Conn</span>
           </div>
           <div className="p-2 bg-canvas-soft border border-hairline rounded text-center">
             <span className="text-sm font-normal text-accent-breeze tabular-nums">{formatUptime(uptime)}</span>
-            <span className="text-[6px] text-body-mid font-normal uppercase block">Uptime</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase block">Uptime</span>
           </div>
         </div>
 
         {/* Last Refresh */}
-        <div className="flex justify-between text-[8px]">
+        <div className="flex justify-between text-[11px]">
           <span className="text-body-mid">Last Data Refresh</span>
           <span className="text-body">{lastRefresh.toLocaleTimeString()}</span>
         </div>
 
         {/* Version Info */}
         <div className="p-2 bg-canvas-card/20 border border-hairline rounded space-y-0.5">
-          <div className="flex justify-between text-[7px]">
+          <div className="flex justify-between text-[11px]">
             <span className="text-body-mid">Version</span>
             <span className="text-ink font-normal">v0.9.0-alpha</span>
           </div>
-          <div className="flex justify-between text-[7px]">
+          <div className="flex justify-between text-[11px]">
             <span className="text-body-mid">Stack</span>
             <span className="text-body">Next.js 14 + FastAPI + PostgreSQL</span>
           </div>
         </div>
 
-        <button className="w-full py-1.5 text-[8px] font-normal uppercase border border-hairline text-body-mid rounded hover:text-ink hover:border-slate-500 transition-all">
+        <button className="w-full py-1.5 text-[11px] font-normal uppercase border border-hairline text-body-mid rounded hover:text-ink hover:border-slate-500 transition-all">
           🔍 Run Diagnostics
         </button>
       </div>

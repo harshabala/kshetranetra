@@ -54,10 +54,10 @@ const NodeCard: React.FC<{ node: CommandNode, depth: number }> = ({ node, depth 
       style={{ marginLeft: `${depth * 20}px` }}>
         <div className="flex justify-between items-start">
           <div>
-            <div className="text-[10px] text-body-mid uppercase font-normal leading-none">{node.role}</div>
+            <div className="text-[11px] text-body-mid uppercase font-normal leading-none">{node.role}</div>
             <div className="text-lg font-normal text-ink italic tracking-tighter uppercase mt-1">{node.name}</div>
           </div>
-          <div className={`text-[9px] font-normal px-1.5 py-0.5 border ${ node.status === 'active' ? 'text-accent-breeze border-hairline/30' : node.status === 'degraded' ? 'text-accent-sunset border-hairline/30' : 'text-hostile border-hostile/30' }`}>
+          <div className={`text-[11px] font-normal px-1.5 py-0.5 border ${ node.status === 'active' ? 'text-accent-breeze border-hairline/30' : node.status === 'degraded' ? 'text-accent-sunset border-hairline/30' : 'text-hostile border-hostile/30' }`}>
             {node.status.toUpperCase()}
           </div>
         </div>
@@ -82,16 +82,16 @@ const C2Hierarchy: React.FC = () => {
 
   return (
     <div className="font-mono text-sm uppercase space-y-8">
-      {loading && <div className="text-accent-breeze animate-pulse text-[10px]">SYNCING_C2_HIERARCHY...</div>}
-      {error && <div className="text-hostile text-[10px]">C2_INTEL_FAILURE: {error}</div>}
+      {loading && <div className="text-accent-breeze animate-pulse text-[11px]">SYNCING_C2_HIERARCHY...</div>}
+      {error && <div className="text-hostile text-[11px]">C2_INTEL_FAILURE: {error}</div>}
 
       <div className="flex justify-between items-center border-b border-hairline pb-4">
         <div>
           <h3 className="text-xl font-normal text-ink italic tracking-tighter leading-none">Command Structure</h3>
-          <p className="text-[10px] text-body-mid mt-1">Classified Hierarchy // Real-Time Node Connectivity Status</p>
+          <p className="text-[11px] text-body-mid mt-1">Classified Hierarchy // Real-Time Node Connectivity Status</p>
         </div>
         <div className="text-right">
-          <div className="text-[9px] text-accent-breeze font-normal animate-pulse">ENCRYPTION: AES-256 ACTIVE</div>
+          <div className="text-[11px] text-accent-breeze font-normal animate-pulse">ENCRYPTION: AES-256 ACTIVE</div>
         </div>
       </div>
 
@@ -106,12 +106,12 @@ const C2Hierarchy: React.FC = () => {
             <h4 className="text-xs font-normal text-ink mb-4 tracking-caption-mono-sm leading-none">C2 Integrity Log</h4>
             <div className="space-y-3">
               {logs.map((log, i) => (
-                <div key={i} className="flex gap-4 text-[10px] items-start">
+                <div key={i} className="flex gap-4 text-[11px] items-start">
                   <span className="text-body-mid">{log.time}</span>
                   <span className={log.status === 'warning' ? 'text-accent-sunset' : 'text-accent-breeze'}>▶ {log.event}</span>
                 </div>
               ))}
-              {logs.length === 0 && <div className="text-ink/20 italic text-[10px]">No active events recorded.</div>}
+              {logs.length === 0 && <div className="text-ink/20 italic text-[11px]">No active events recorded.</div>}
             </div>
           </section>
 
@@ -119,7 +119,7 @@ const C2Hierarchy: React.FC = () => {
             <h4 className={`text-xs font-normal mb-3 leading-none ${cog.protocol === 'Standby' ? 'text-accent-sunset' : 'text-hostile'}`}>
               Continuity of Government (COG): {cog.protocol}
             </h4>
-            <p className={`text-[10px] leading-relaxed italic normal-case ${cog.protocol === 'Standby' ? 'text-accent-sunset/70' : 'text-hostile/70'}`}>
+            <p className={`text-[11px] leading-relaxed italic normal-case ${cog.protocol === 'Standby' ? 'text-accent-sunset/70' : 'text-hostile/70'}`}>
               {cog.description}
             </p>
           </section>

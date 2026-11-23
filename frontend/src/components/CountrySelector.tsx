@@ -71,7 +71,7 @@ export default function CountrySelector({
 
   return (
     <div className="relative font-mono uppercase">
-      {label && <div className="text-[10px] text-body-mid font-normal mb-1.5 ml-1">{label}</div>}
+      {label && <div className="text-[11px] text-body-mid font-normal mb-1.5 ml-1">{label}</div>}
       
       <button 
         onClick={() => setIsOpen(!isOpen)}
@@ -91,7 +91,7 @@ export default function CountrySelector({
           <input
             type="text"
             placeholder="FILTER NODES..."
-            className="w-full bg-canvas-soft/40 border border-hairline px-2 py-1.5 text-[10px] text-accent-breeze focus:outline-none mb-2"
+            className="w-full bg-canvas-soft/40 border border-hairline px-2 py-1.5 text-[11px] text-accent-breeze focus:outline-none mb-2"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             autoFocus
@@ -101,12 +101,12 @@ export default function CountrySelector({
               <div
                 key={c.code}
                 onClick={() => handleToggle(c.code)}
-                className={`flex items-center gap-3 px-2 py-1.5 text-[10px] cursor-pointer hover:bg-canvas-soft transition-colors ${ isSelected(c.code) ? 'text-accent-breeze bg-accent-breeze/5' : 'text-body' }`}
+                className={`flex items-center gap-3 px-2 py-1.5 text-[11px] cursor-pointer hover:bg-canvas-soft transition-colors ${ isSelected(c.code) ? 'text-accent-breeze bg-accent-breeze/5' : 'text-body' }`}
               >
                 <span className="text-xs">{c.flag}</span>
                 <span className="flex-1">{c.name}</span>
                 <span className="opacity-40">{c.code}</span>
-                {isSelected(c.code) && <span className="text-[8px]">✓</span>}
+                {isSelected(c.code) && <span className="text-[11px]">✓</span>}
               </div>
             ))}
           </div>

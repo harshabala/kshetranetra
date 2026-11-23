@@ -39,25 +39,25 @@ export default function UnitsRegistryPage() {
               placeholder="SEARCH_UNITS_BY_NAME_COUNTRY_OR_TYPE..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-canvas border border-hairline rounded-sm py-2 px-4 text-[10px] font-mono text-ink placeholder:text-ink/20 focus:border-hairline outline-none transition-all uppercase"
+              className="w-full bg-canvas border border-hairline rounded-sm py-2 px-4 text-[11px] font-mono text-ink placeholder:text-ink/20 focus:border-hairline outline-none transition-all uppercase"
             />
-            <div className="absolute right-3 top-2.5 text-[10px] text-ink/20 font-mono">SCANNING...</div>
+            <div className="absolute right-3 top-2.5 text-[11px] text-ink/20 font-mono">SCANNING...</div>
           </div>
           <div className="flex gap-4">
-             <div className="text-[10px] font-mono text-body-mid uppercase">
+             <div className="text-[11px] font-mono text-body-mid uppercase">
                 Active Formations: <span className="text-ink font-normal">{(units || []).length}</span>
              </div>
-             <div className="text-[10px] font-mono text-body-mid uppercase">
+             <div className="text-[11px] font-mono text-body-mid uppercase">
                 Filtered: <span className="text-accent-twilight font-normal">{filteredUnits.length}</span>
              </div>
           </div>
         </div>
 
-        {loading && <div className="text-ink animate-pulse font-mono py-2 uppercase text-[10px]">RECONSTRUCTING_HIERARCHIES...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">UPLINK_FAILURE: {error}</div>}
+        {loading && <div className="text-ink animate-pulse font-mono py-2 uppercase text-[11px]">RECONSTRUCTING_HIERARCHIES...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">UPLINK_FAILURE: {error}</div>}
 
         <div className="hud-panel overflow-hidden">
-          <table className="w-full text-left font-mono text-[10px] border-collapse">
+          <table className="w-full text-left font-mono text-[11px] border-collapse">
             <thead>
               <tr className="bg-white/5 border-b border-hairline text-body-mid">
                 <th className="py-3 px-4 uppercase tracking-caption-mono-sm font-normal">Designation</th>
@@ -73,14 +73,14 @@ export default function UnitsRegistryPage() {
                 <tr key={u.id} className="border-b border-hairline hover:bg-white/[0.02] transition-colors group">
                   <td className="py-4 px-4">
                     <div className="text-ink font-normal group-hover:text-ink transition-colors">{u.name}</div>
-                    <div className="text-[8px] text-body-mid italic">{u.location.description}</div>
+                    <div className="text-[11px] text-body-mid italic">{u.location.description}</div>
                   </td>
                   <td className="py-4 px-4">
                     <div className="text-ink/70">{u.country}</div>
-                    <div className="text-[8px] text-body-mid uppercase">{u.branch}</div>
+                    <div className="text-[11px] text-body-mid uppercase">{u.branch}</div>
                   </td>
                   <td className="py-4 px-4">
-                    <span className="px-1.5 py-0.5 border border-hairline text-[9px] text-ink/60 uppercase">{u.type}</span>
+                    <span className="px-1.5 py-0.5 border border-hairline text-[11px] text-ink/60 uppercase">{u.type}</span>
                   </td>
                   <td className="py-4 px-4 text-body-mid">{u.parent_formation}</td>
                   <td className="py-4 px-4">
@@ -95,7 +95,7 @@ export default function UnitsRegistryPage() {
                     </div>
                   </td>
                   <td className="py-4 px-4">
-                    <span className={`px-2 py-0.5 rounded-full text-[8px] font-normal uppercase ${ u.status === 'combat_ready' ? 'bg-canvas-soft text-ink' : u.status === 'deployed' ? 'bg-accent-twilight/10 text-accent-twilight' : 'bg-white/10 text-ink/60' }`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-normal uppercase ${ u.status === 'combat_ready' ? 'bg-canvas-soft text-ink' : u.status === 'deployed' ? 'bg-accent-twilight/10 text-accent-twilight' : 'bg-white/10 text-ink/60' }`}>
                       {u.status.replace('_', ' ')}
                     </span>
                   </td>

@@ -81,12 +81,12 @@ export default function AARPage() {
                     <h3 className="text-sm font-normal text-ink group-hover:text-accent-twilight transition-colors uppercase font-mono tracking-tighter leading-tight italic">
                       {r.scenario_name}
                     </h3>
-                    <span className={`text-[8px] font-normal uppercase px-2 py-0.5 rounded-sm border font-mono tracking-tighter shrink-0 ${ r.outcome.includes('DECISIVE') ? 'text-ink border-hairline bg-canvas-soft' : r.outcome.includes('STALEMATE') ? 'text-accent-sunset border-accent-sunset/30 bg-accent-sunset/10' : 'text-ink border-hairline bg-canvas-soft' }`}>
+                    <span className={`text-[11px] font-normal uppercase px-2 py-0.5 rounded-sm border font-mono tracking-tighter shrink-0 ${ r.outcome.includes('DECISIVE') ? 'text-ink border-hairline bg-canvas-soft' : r.outcome.includes('STALEMATE') ? 'text-accent-sunset border-accent-sunset/30 bg-accent-sunset/10' : 'text-ink border-hairline bg-canvas-soft' }`}>
                       {r.outcome}
                     </span>
                   </div>
                   
-                  <div className="flex flex-col gap-1 text-[9px] text-body-mid mb-4 font-mono uppercase tracking-caption-mono-sm font-normal">
+                  <div className="flex flex-col gap-1 text-[11px] text-body-mid mb-4 font-mono uppercase tracking-caption-mono-sm font-normal">
                     <div className="flex justify-between">
                       <span>OPERATIONAL_DURATION:</span>
                       <span className="text-ink italic">{r.duration_turns}_DAYS</span>
@@ -97,7 +97,7 @@ export default function AARPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-[9px] mb-6 border-t border-hairline pt-4">
+                  <div className="grid grid-cols-2 gap-4 text-[11px] mb-6 border-t border-hairline pt-4">
                     <div className="flex flex-col">
                       <span className="text-accent-breeze font-normal font-mono">BLUE_CASUALTIES</span>
                       <span className="text-ink font-normal font-mono tracking-tighter">{totalCasA.toLocaleString()}</span>
@@ -108,12 +108,12 @@ export default function AARPage() {
                     </div>
                   </div>
 
-                  <p className="text-[10px] text-body-mid font-mono italic mt-auto line-clamp-3 leading-relaxed normal-case">
+                  <p className="text-[11px] text-body-mid font-mono italic mt-auto line-clamp-3 leading-relaxed normal-case">
                     {r.strategic_assessment}
                   </p>
                   
                   <div className="mt-6 pt-4 border-t border-hairline text-center group-hover:text-accent-twilight">
-                    <span className="text-[10px] font-normal font-mono tracking-caption-mono-sm uppercase animate-pulse">DECRYPT_REPORT_DATA &gt;&gt;</span>
+                    <span className="text-[11px] font-normal font-mono tracking-caption-mono-sm uppercase animate-pulse">DECRYPT_REPORT_DATA &gt;&gt;</span>
                   </div>
                 </div>
               );
@@ -123,12 +123,12 @@ export default function AARPage() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
             <button 
               onClick={() => setSelectedIdx(null)}
-              className="mb-8 px-6 py-3 text-[10px] font-normal uppercase border border-hairline text-body-mid rounded-sm hover:text-accent-twilight hover:border-accent-twilight/30 transition-all font-mono tracking-caption-mono-sm bg-canvas-card"
+              className="mb-8 px-6 py-3 text-[11px] font-normal uppercase border border-hairline text-body-mid rounded-sm hover:text-accent-twilight hover:border-accent-twilight/30 transition-all font-mono tracking-caption-mono-sm bg-canvas-card"
             >
               &lt;&lt; RETURN_TO_ARCHIVE_INDEX
             </button>
             <div className="bg-canvas-card border border-hairline rounded-sm p-8 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-4 font-mono text-[8px] text-accent-twilight/20 font-normal uppercase tracking-[1em] pointer-events-none">
+              <div className="absolute top-0 right-0 p-4 font-mono text-[11px] text-accent-twilight/20 font-normal uppercase tracking-[1em] pointer-events-none">
                 SECURE_DOCUMENT // CLASSIFIED_EYES_ONLY
               </div>
               <AfterActionReport report={mappedReports[selectedIdx]} />

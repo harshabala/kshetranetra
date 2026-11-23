@@ -65,20 +65,20 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
       <div className="p-4 bg-canvas-soft border-b border-hairline">
         <div className="flex justify-between items-end">
           <div>
-            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Order of Battle</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Order of Battle</span>
             <h2 className="text-xl font-normal text-ink uppercase tracking-tight">{orbat.side}</h2>
           </div>
           <div className="flex gap-6">
             <div className="flex flex-col text-right">
-              <span className="text-[8px] text-body-mid font-normal uppercase">Formations</span>
+              <span className="text-[11px] text-body-mid font-normal uppercase">Formations</span>
               <span className="text-lg font-normal text-ink">{totalDivisions}</span>
             </div>
             <div className="flex flex-col text-right">
-              <span className="text-[8px] text-body-mid font-normal uppercase">Avg Strength</span>
+              <span className="text-[11px] text-body-mid font-normal uppercase">Avg Strength</span>
               <span className={`text-lg font-normal ${avgStrength > 70 ? 'text-accent-breeze' : 'text-accent-sunset-soft'}`}>{avgStrength.toFixed(0)}%</span>
             </div>
             <div className="flex flex-col text-right">
-              <span className="text-[8px] text-body-mid font-normal uppercase">Combat Ready</span>
+              <span className="text-[11px] text-body-mid font-normal uppercase">Combat Ready</span>
               <span className="text-lg font-normal text-accent-breeze">{combatReady}</span>
             </div>
           </div>
@@ -96,14 +96,14 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
                 className="w-full p-3 flex items-center justify-between bg-canvas-soft hover:bg-canvas-card/60 transition-colors text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-7 border-2 border-slate-500 flex items-center justify-center text-[10px] font-normal text-body">III</div>
+                  <div className="w-10 h-7 border-2 border-slate-500 flex items-center justify-center text-[11px] font-normal text-body">III</div>
                   <div>
                     <span className="text-sm font-normal text-ink uppercase">{corps.name}</span>
-                    <span className="text-[9px] text-body-mid block">CDR: {corps.commander}</span>
+                    <span className="text-[11px] text-body-mid block">CDR: {corps.commander}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[9px] text-body-mid font-normal">{corps.divisions.length} DIV</span>
+                  <span className="text-[11px] text-body-mid font-normal">{corps.divisions.length} DIV</span>
                   <span className="text-body-mid text-xs">{isExpanded ? '▾' : '▸'}</span>
                 </div>
               </button>
@@ -121,17 +121,17 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
                           className="w-full p-3 pl-12 flex items-center justify-between hover:bg-canvas-soft transition-colors text-left"
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-8 h-6 border flex items-center justify-center text-[10px] font-normal ${STATUS_COLORS[div.status]}`}>
+                            <div className={`w-8 h-6 border flex items-center justify-center text-[11px] font-normal ${STATUS_COLORS[div.status]}`}>
                               {symbol}
                             </div>
                             <div>
                               <span className={`text-xs font-normal uppercase ${STATUS_COLORS[div.status].split(' ')[0]}`}>{div.name}</span>
-                              <span className="text-[8px] text-body-mid block uppercase">{div.type}</span>
+                              <span className="text-[11px] text-body-mid block uppercase">{div.type}</span>
                             </div>
                           </div>
                           <div className="flex items-center gap-4">
                             <div className="w-20">
-                              <div className="flex justify-between text-[8px] text-body-mid mb-0.5">
+                              <div className="flex justify-between text-[11px] text-body-mid mb-0.5">
                                 <span>STR</span><span>{div.strength}%</span>
                               </div>
                               <div className="h-1 bg-canvas-card overflow-hidden">
@@ -139,7 +139,7 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
                                   style={{ width: `${div.strength}%` }} />
                               </div>
                             </div>
-                            <span className={`text-[8px] uppercase font-normal px-1.5 py-0.5 border ${STATUS_COLORS[div.status]}`}>
+                            <span className={`text-[11px] uppercase font-normal px-1.5 py-0.5 border ${STATUS_COLORS[div.status]}`}>
                               {div.status.replace('_', ' ')}
                             </span>
                             <span className="text-slate-700 text-xs">{isDivExpanded ? '▾' : '▸'}</span>
@@ -148,7 +148,7 @@ export const OrderOfBattle: React.FC<Props> = ({ orbat }) => {
                         {isDivExpanded && (
                           <div className="pl-20 pr-4 pb-3 flex flex-wrap gap-2">
                             {div.equipment.map((eq, ei) => (
-                              <span key={ei} className="px-2 py-0.5 bg-canvas-card border border-hairline text-[9px] text-body">{eq}</span>
+                              <span key={ei} className="px-2 py-0.5 bg-canvas-card border border-hairline text-[11px] text-body">{eq}</span>
                             ))}
                           </div>
                         )}

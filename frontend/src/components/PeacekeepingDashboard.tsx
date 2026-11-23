@@ -27,15 +27,15 @@ const PeacekeepingDashboard: React.FC<Props> = ({ missions }) => {
       {/* Global Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-canvas border-l-4 border-hairline p-6 /5">
         <div className="space-y-1">
-          <div className="text-[10px] text-accent-breeze uppercase font-normal tracking-caption-mono-sm">Active UN Missions</div>
+          <div className="text-[11px] text-accent-breeze uppercase font-normal tracking-caption-mono-sm">Active UN Missions</div>
           <div className="text-3xl font-normal text-ink">{missions.length}</div>
         </div>
         <div className="space-y-1">
-          <div className="text-[10px] text-accent-breeze uppercase font-normal tracking-caption-mono-sm">Global Blue Helmets</div>
+          <div className="text-[11px] text-accent-breeze uppercase font-normal tracking-caption-mono-sm">Global Blue Helmets</div>
           <div className="text-3xl font-normal text-ink">{totalPersonnel.toLocaleString()}</div>
         </div>
         <div className="space-y-1">
-          <div className="text-[10px] text-accent-breeze uppercase font-normal tracking-caption-mono-sm">Annual Budget</div>
+          <div className="text-[11px] text-accent-breeze uppercase font-normal tracking-caption-mono-sm">Annual Budget</div>
           <div className="text-3xl font-normal text-ink">${(totalBudget / 1000).toFixed(2)}B USD</div>
         </div>
       </div>
@@ -52,7 +52,7 @@ const PeacekeepingDashboard: React.FC<Props> = ({ missions }) => {
                 <div className="text-xs text-accent-breeze/70 uppercase tracking-tighter">Loc: {mission.country} // Est: {mission.mandate_start}</div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] text-body-mid uppercase">Budget</div>
+                <div className="text-[11px] text-body-mid uppercase">Budget</div>
                 <div className="text-accent-breeze font-normal">${mission.annual_budget_usd_millions}M</div>
               </div>
             </div>
@@ -60,7 +60,7 @@ const PeacekeepingDashboard: React.FC<Props> = ({ missions }) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-4">
               {/* Personnel Stacked Bar */}
               <div className="space-y-2">
-                <div className="text-[10px] text-body-mid uppercase">Force Strength</div>
+                <div className="text-[11px] text-body-mid uppercase">Force Strength</div>
                 <div className="h-4 w-full bg-white/5 flex">
                   {['troops', 'police', 'civilian'].map((type, idx) => {
                     const val = mission.personnel[type as keyof typeof mission.personnel];
@@ -77,7 +77,7 @@ const PeacekeepingDashboard: React.FC<Props> = ({ missions }) => {
                     );
                   })}
                 </div>
-                <div className="flex justify-between text-[10px]">
+                <div className="flex justify-between text-[11px]">
                   <span className="text-accent-breeze uppercase">TRP: {mission.personnel.troops}</span>
                   <span className="text-body-mid uppercase">Total: {mission.personnel.troops + mission.personnel.police + mission.personnel.civilian}</span>
                 </div>
@@ -85,7 +85,7 @@ const PeacekeepingDashboard: React.FC<Props> = ({ missions }) => {
 
               {/* Effectiveness Gauge */}
               <div className="space-y-2 text-right">
-                <div className="text-[10px] text-body-mid uppercase">Effectiveness Rating</div>
+                <div className="text-[11px] text-body-mid uppercase">Effectiveness Rating</div>
                 <div className="flex items-center justify-end gap-2">
                   <div className="w-24 h-2 bg-white/5 overflow-hidden">
                     <div 
@@ -99,24 +99,24 @@ const PeacekeepingDashboard: React.FC<Props> = ({ missions }) => {
             </div>
 
             <div className="mb-4">
-              <div className="text-[10px] text-body-mid uppercase mb-2">Primary Mandate</div>
+              <div className="text-[11px] text-body-mid uppercase mb-2">Primary Mandate</div>
               <p className="text-xs text-ink/80 italic border-l border-hairline/30 pl-3 py-1">
                 "{mission.mandate_summary}"
               </p>
             </div>
 
             <div className="space-y-2">
-              <div className="text-[10px] text-body-mid uppercase">Core Contributors</div>
+              <div className="text-[11px] text-body-mid uppercase">Core Contributors</div>
               <div className="flex flex-wrap gap-2">
                 {mission.contributing_countries.map(country => (
-                  <span key={country} className="px-2 py-0.5 bg-accent-breeze/10 text-accent-breeze text-[10px] border border-hairline/20">
+                  <span key={country} className="px-2 py-0.5 bg-accent-breeze/10 text-accent-breeze text-[11px] border border-hairline/20">
                     {country}
                   </span>
                 ))}
               </div>
             </div>
             
-            <div className="mt-4 flex gap-4 text-[10px]">
+            <div className="mt-4 flex gap-4 text-[11px]">
               <div className="text-hostile/70 uppercase">Challenges: {mission.challenges.slice(0, 2).join(' // ')}</div>
             </div>
           </div>

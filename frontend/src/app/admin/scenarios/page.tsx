@@ -36,13 +36,13 @@ export default function AdminScenariosPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Badge label="ADMIN" variant="success" />
-            <p className="font-mono text-[10px] normal-case leading-relaxed text-body-mid">
+            <p className="font-mono text-[11px] normal-case leading-relaxed text-body-mid">
               Select scenarios for bulk export or deletion. Admins see all tenant scenarios.
             </p>
           </div>
           <Link
             href="/admin"
-            className="font-mono text-[10px] font-normal uppercase tracking-caption-mono-sm text-accent-twilight hover:underline"
+            className="font-mono text-[11px] font-normal uppercase tracking-caption-mono-sm text-accent-twilight hover:underline"
           >
             ← Admin Hub
           </Link>

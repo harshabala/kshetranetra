@@ -73,17 +73,17 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-hairline shrink-0">
           <div className="flex items-center gap-2">
-            <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2 py-0.5 text-kn-warning font-mono text-[9px] tracking-caption-mono-sm">
+            <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2 py-0.5 text-kn-warning font-mono text-[11px] tracking-caption-mono-sm">
               HISTORY
             </span>
-            <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
+            <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
               {entries.length} {entries.length === 1 ? "entry" : "entries"}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded border border-hairline px-2 py-1 font-mono text-[10px] tracking-caption-mono-sm text-body hover:text-body hover:border-white/20 transition"
+            className="rounded border border-hairline px-2 py-1 font-mono text-[11px] tracking-caption-mono-sm text-body hover:text-body hover:border-white/20 transition"
           >
             CLOSE
           </button>
@@ -116,7 +116,7 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
                     >
                       {/* Icon node */}
                       <div
-                        className={`relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-sm border border-hairline bg-kn-surface font-mono text-[10px] font-normal ${cfg.color}`}
+                        className={`relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-sm border border-hairline bg-kn-surface font-mono text-[11px] font-normal ${cfg.color}`}
                       >
                         {cfg.icon}
                       </div>
@@ -124,10 +124,10 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className={`font-mono text-[9px] tracking-caption-mono-sm uppercase ${cfg.color}`}>
+                          <span className={`font-mono text-[11px] tracking-caption-mono-sm uppercase ${cfg.color}`}>
                             {entry.change_type.replace(/_/g, " ")}
                           </span>
-                          <span className="font-mono text-[9px] text-body-mid">
+                          <span className="font-mono text-[11px] text-body-mid">
                             {relativeTime(entry.created_at)}
                           </span>
                         </div>

@@ -112,7 +112,7 @@ export function TurnTimeline({ turns, currentTurn }: TurnTimelineProps) {
             return (
               <div key={turn.turn_number} className="relative z-10 flex flex-col items-center mx-8">
                 {/* Phase Label */}
-                <span className={`absolute -top-8 text-[10px] uppercase font-mono tracking-caption-mono-sm whitespace-nowrap ${isCurrent ? 'text-accent-breeze' : 'text-zinc-600'}`}>
+                <span className={`absolute -top-8 text-[11px] uppercase font-mono tracking-caption-mono-sm whitespace-nowrap ${isCurrent ? 'text-accent-breeze' : 'text-zinc-600'}`}>
                   {turn.phase}
                 </span>
 
@@ -122,13 +122,13 @@ export function TurnTimeline({ turns, currentTurn }: TurnTimelineProps) {
                   onClick={() => setSelectedTurnNum(turn.turn_number)}
                   className={`relative w-8 h-8 border-2 flex items-center justify-center transition-all duration-300 ${ isSelected ? 'bg-canvas-soft border-accent-breeze scale-125' : isCurrent ? 'bg-zinc-800 border-hairline animate-[pulse_2s_ease-in-out_infinite]' : isPast ? 'bg-zinc-800 border-hairline hover:border-accent-breeze' : 'bg-canvas-card border-hairline hover:border-hairline' }`}
                 >
-                  <span className={`text-[10px] font-mono font-normal ${ isSelected || isCurrent ? 'text-cyan-50' : isPast ? 'text-zinc-400' : 'text-zinc-600' }`}>
+                  <span className={`text-[11px] font-mono font-normal ${ isSelected || isCurrent ? 'text-cyan-50' : isPast ? 'text-zinc-400' : 'text-zinc-600' }`}>
                     {turn.turn_number}
                   </span>
                 </button>
 
                 {/* Timestamp */}
-                <span className={`absolute -bottom-6 text-[9px] font-mono whitespace-nowrap ${isSelected ? 'text-accent-breeze' : 'text-zinc-600'}`}>
+                <span className={`absolute -bottom-6 text-[11px] font-mono whitespace-nowrap ${isSelected ? 'text-accent-breeze' : 'text-zinc-600'}`}>
                   {turn.timestamp}
                 </span>
               </div>

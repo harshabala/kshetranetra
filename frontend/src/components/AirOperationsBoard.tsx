@@ -51,7 +51,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
         {Object.entries(MISSION_COLORS).map(([type, color]) => {
           const count = displayMissions.filter((m) => m.type === type as MissionType).length;
           if (count === 0) return null;
-          return <span key={type} style={{ color, fontSize: 10 }}>{type}: {count}</span>;
+          return <span key={type} style={{ color, fontSize: 11 }}>{type}: {count}</span>;
         })}
         <span style={{ color: '#888', fontSize: 11 }}>UTIL: <span style={{ color: '#00ff41' }}>87%</span></span>
       </div>
@@ -62,7 +62,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
           {/* Time header */}
           <div style={{ display: 'flex', marginBottom: 4, paddingLeft: 120 }}>
             {TIME_BLOCKS.map((h) => (
-              <div key={h} style={{ flex: 1, textAlign: 'center', color: '#555', fontSize: 9, letterSpacing: 1 }}>
+              <div key={h} style={{ flex: 1, textAlign: 'center', color: '#555', fontSize: 11, letterSpacing: 1 }}>
                 {String(h).padStart(2, '0')}00
               </div>
             ))}
@@ -76,7 +76,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
             background: '#ff0040', zIndex: 5, opacity: 0.7,
           }}>
             <div style={{
-              background: '#ff0040', color: '#fff', fontSize: 8, padding: '1px 4px',
+              background: '#ff0040', color: '#fff', fontSize: 11, padding: '1px 4px',
               borderRadius: 2, position: 'absolute', top: -2, left: -14,
             }}>
               {String(Math.floor(currentHour)).padStart(2, '0')}:{String(Math.floor((currentHour % 1) * 60)).padStart(2, '0')}
@@ -92,7 +92,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
 
             return (
               <div key={mission.id} style={{ display: 'flex', alignItems: 'center', marginBottom: 4 }}>
-                <div style={{ width: 120, color: '#888', fontSize: 10, paddingRight: 8, textAlign: 'right', flexShrink: 0 }}>
+                <div style={{ width: 120, color: '#888', fontSize: 11, paddingRight: 8, textAlign: 'right', flexShrink: 0 }}>
                   {mission.callsign}
                 </div>
                 <div style={{ flex: 1, position: 'relative', height: 24, background: '#111', borderRadius: 3 }}>
@@ -111,7 +111,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
                       transition: 'border-color 0.2s',
                     }}
                   >
-                    <span style={{ color, fontSize: 8, fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>
+                    <span style={{ color, fontSize: 11, fontWeight: 'bold', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>
                       {mission.type}
                     </span>
                   </div>
@@ -127,7 +127,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
         {Object.entries(MISSION_COLORS).map(([type, color]) => (
           <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <div style={{ width: 10, height: 10, borderRadius: 2, background: color }} />
-            <span style={{ color: '#888', fontSize: 9 }}>{type}</span>
+            <span style={{ color: '#888', fontSize: 11 }}>{type}</span>
           </div>
         ))}
       </div>
@@ -153,7 +153,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
               { label: 'TIME', value: `${String(selectedMission.start_hour).padStart(2, '0')}00—${String(selectedMission.end_hour).padStart(2, '0')}00Z`, color: '#aa66ff' },
             ].map((s) => (
               <div key={s.label}>
-                <div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>{s.label}</div>
+                <div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>{s.label}</div>
                 <div style={{ color: s.color, fontSize: 11, marginTop: 2 }}>{s.value}</div>
               </div>
             ))}

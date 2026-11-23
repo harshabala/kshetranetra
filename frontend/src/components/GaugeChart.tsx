@@ -77,13 +77,13 @@ export default function GaugeChart({
           <span className="text-xl font-normal text-ink italic tracking-tighter leading-none">
             {Math.round(value)}
           </span>
-          <span className="text-[10px] text-body-mid font-normal uppercase">
+          <span className="text-[11px] text-body-mid font-normal uppercase">
             {max === 100 ? '%' : `/ ${max}`}
           </span>
         </div>
       </div>
       
-      <div className="mt-2 text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm text-center leading-tight">
+      <div className="mt-2 text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm text-center leading-tight">
         {label}
       </div>
     </div>

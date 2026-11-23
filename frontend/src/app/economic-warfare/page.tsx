@@ -57,7 +57,7 @@ export default function EconomicWarfarePage() {
           { label: 'TYPES', value: new Set(allWeapons.map((w) => w.type)).size, color: HUD.cyan },
         ].map((s) => (
           <div key={s.label} style={{ background: '#111', border: `1px solid ${HUD.amber}15`, borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
+            <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
         ))}
@@ -78,15 +78,15 @@ export default function EconomicWarfarePage() {
           return (
             <div key={w.name} onClick={() => setSelectedWeapon(isSelected ? null : w)} style={{ marginBottom: 6, cursor: 'pointer' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                <span style={{ color: '#888', fontSize: 10, width: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</span>
+                <span style={{ color: '#888', fontSize: 11, width: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</span>
                 <div style={{ flex: 1, background: '#111', borderRadius: 3, height: 16, overflow: 'hidden' }}>
                   <div style={{ width: `${pct}%`, height: '100%', background: TYPE_COLORS[w.type] + '77', borderRadius: 3 }} />
                 </div>
-                <span style={{ color: TYPE_COLORS[w.type], fontSize: 10, minWidth: 50, textAlign: 'right' }}>${w.estimated_impact_b}B</span>
+                <span style={{ color: TYPE_COLORS[w.type], fontSize: 11, minWidth: 50, textAlign: 'right' }}>${w.estimated_impact_b}B</span>
               </div>
               {isSelected && (
                 <div style={{ background: '#111', border: `1px solid ${TYPE_COLORS[w.type]}33`, borderRadius: 6, padding: 12, marginTop: 4, marginBottom: 4 }}>
-                  <div style={{ display: 'flex', gap: 16, marginBottom: 8, fontSize: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 16, marginBottom: 8, fontSize: 11, flexWrap: 'wrap' }}>
                     <span style={{ color: '#555' }}>WIELDER: <span style={{ color: '#ff8800' }}>{w.wielder}</span></span>
                     <span style={{ color: '#555' }}>TARGET: <span style={{ color: HUD.cyan }}>{w.target}</span></span>
                     <span style={{ color: '#555' }}>SINCE: <span style={{ color: HUD.amber }}>{w.start_year}</span></span>

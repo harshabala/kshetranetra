@@ -57,19 +57,19 @@ export default function AlliancesPage() {
           {(alliancesData || []).map((alliance) => (
             <div key={alliance.id} className="p-5 border border-hairline bg-canvas-card space-y-4 hover:border-hairline transition-all">
               <div className="flex justify-between items-start">
-                <span className="text-[9px] text-body-mid font-normal tracking-caption-mono-sm">{alliance.id.toUpperCase()}</span>
+                <span className="text-[11px] text-body-mid font-normal tracking-caption-mono-sm">{alliance.id.toUpperCase()}</span>
                 <div className={`h-1.5 w-1.5 rounded-full ${alliance.status.includes('Enhanced') ? 'bg-hostile animate-pulse' : 'bg-accent-breeze'}`} />
               </div>
               <div className="space-y-1">
                 <div className="text-xl font-normal text-ink italic tracking-tighter leading-tight">{alliance.name}</div>
-                <div className="text-[10px] text-ink font-normal">{alliance.status}</div>
+                <div className="text-[11px] text-ink font-normal">{alliance.status}</div>
               </div>
               <div className="pt-4 border-t border-hairline space-y-2">
-                <div className="flex justify-between text-[9px] text-body-mid">
+                <div className="flex justify-between text-[11px] text-body-mid">
                   <span>Signatory Count</span>
                   <span className="text-ink">{alliance.members} Nations</span>
                 </div>
-                <div className="flex justify-between text-[9px] text-body-mid">
+                <div className="flex justify-between text-[11px] text-body-mid">
                   <span>Primary Lens</span>
                   <span className="text-ink text-right">{alliance.primary_threat}</span>
                 </div>
@@ -80,10 +80,10 @@ export default function AlliancesPage() {
 
         <div className="p-6 border border-hostile/30 bg-hostile/5 space-y-4">
           <h3 className="text-sm font-normal text-hostile uppercase tracking-caption-mono-sm leading-none">Bloc Collision Feedback</h3>
-          <p className="text-[10px] text-hostile/70 leading-relaxed italic normal-case">
+          <p className="text-[11px] text-hostile/70 leading-relaxed italic normal-case">
             Overlapping mandates between BRICS+ economic frameworks and SCO security protocols are creating a secondary "Gray Market" block. Alignment between NATO and AUKUS is increasingly viewed by the Global South as an exclusionary maritime perimeter.
           </p>
-          <div className="text-[9px] text-hostile font-normal underline uppercase">Systemic Stability Warning: Fragmenting Consensus</div>
+          <div className="text-[11px] text-hostile font-normal underline uppercase">Systemic Stability Warning: Fragmenting Consensus</div>
         </div>
       </div>
     </PageWrapper>

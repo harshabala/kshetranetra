@@ -36,15 +36,15 @@ export default function BasesPage() {
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="flex gap-8 bg-canvas-soft p-6 border border-hairline rounded-sm">
            <div className="flex flex-col">
-              <span className="text-[10px] text-body-mid uppercase font-normal mb-1">Total Force Presence</span>
+              <span className="text-[11px] text-body-mid uppercase font-normal mb-1">Total Force Presence</span>
               <span className="text-2xl font-normal text-accent-breeze italic tracking-tighter">{(totalPersonnel / 1000).toFixed(1)}K</span>
            </div>
            <div className="flex flex-col">
-              <span className="text-[10px] text-body-mid uppercase font-normal mb-1">Active Expansions</span>
+              <span className="text-[11px] text-body-mid uppercase font-normal mb-1">Active Expansions</span>
               <span className="text-2xl font-normal text-ink italic tracking-tighter">{expandingCount} SITES</span>
            </div>
            <div className="flex flex-col">
-              <span className="text-[10px] text-body-mid uppercase font-normal mb-1">Site Count</span>
+              <span className="text-[11px] text-body-mid uppercase font-normal mb-1">Site Count</span>
               <span className="text-2xl font-normal text-ink italic tracking-tighter">{bases.length}</span>
            </div>
         </div>

@@ -65,11 +65,11 @@ export default function TerrainPage() {
 
           <div className="flex gap-8">
             <div className="flex flex-col">
-              <span className="text-[10px] text-body-mid uppercase font-normal mb-1 font-mono tracking-tighter">MAX_ELEVATION_ANALYZED</span>
+              <span className="text-[11px] text-body-mid uppercase font-normal mb-1 font-mono tracking-tighter">MAX_ELEVATION_ANALYZED</span>
               <span className="text-2xl font-normal text-ink italic tracking-tighter font-mono">{maxElev}M</span>
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] text-body-mid uppercase font-normal mb-1 font-mono tracking-tighter">PRIMARY_THEATER_TYPES</span>
+              <span className="text-[11px] text-body-mid uppercase font-normal mb-1 font-mono tracking-tighter">PRIMARY_THEATER_TYPES</span>
               <span className="text-2xl font-normal text-accent-twilight italic tracking-tighter font-mono">{primaryTypes}</span>
             </div>
           </div>
@@ -86,7 +86,7 @@ export default function TerrainPage() {
             <div className="space-y-4">
               {Object.entries(terrainCounts).map(([type, count]) => (
                 <div key={type} className="flex flex-col gap-1">
-                  <div className="flex justify-between text-[10px] uppercase font-normal text-body font-mono">
+                  <div className="flex justify-between text-[11px] uppercase font-normal text-body font-mono">
                     <span>{type.replace('_', ' ')}</span>
                     <span>{count}</span>
                   </div>
@@ -96,7 +96,7 @@ export default function TerrainPage() {
                 </div>
               ))}
             </div>
-            <div className="p-4 bg-white/5 border border-hairline text-[9px] text-body-mid leading-relaxed uppercase italic font-mono">
+            <div className="p-4 bg-white/5 border border-hairline text-[11px] text-body-mid leading-relaxed uppercase italic font-mono">
               HEURISTIC: Tactical mobility coefficients are adjusted for climate-specific mechanical wear and logistics throughput limits.
             </div>
           </div>

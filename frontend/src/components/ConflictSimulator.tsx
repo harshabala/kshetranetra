@@ -217,7 +217,7 @@ export default function ConflictSimulator() {
           <div style={{ color: '#888', fontSize: 12, marginBottom: 4 }}>Personnel: <span style={{ color: '#e0e0e0' }}>{conflict.forces_a.personnel.toLocaleString()}</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
             {conflict.forces_a.equipment.map((eq) => (
-              <span key={eq} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '2px 6px', borderRadius: 3, fontSize: 10 }}>{eq}</span>
+              <span key={eq} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{eq}</span>
             ))}
           </div>
         </div>
@@ -226,7 +226,7 @@ export default function ConflictSimulator() {
           <div style={{ color: '#888', fontSize: 12, marginBottom: 4 }}>Personnel: <span style={{ color: '#e0e0e0' }}>{conflict.forces_b.personnel.toLocaleString()}</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
             {conflict.forces_b.equipment.map((eq) => (
-              <span key={eq} style={{ background: '#ff004011', color: '#ff0040', padding: '2px 6px', borderRadius: 3, fontSize: 10 }}>{eq}</span>
+              <span key={eq} style={{ background: '#ff004011', color: '#ff0040', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{eq}</span>
             ))}
           </div>
         </div>
@@ -269,11 +269,11 @@ export default function ConflictSimulator() {
       {events.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
           <div style={{ background: '#111', borderRadius: 6, padding: 14, textAlign: 'center' }}>
-            <div style={{ color: '#00e5ff', fontSize: 10, letterSpacing: 2 }}>{conflict.forces_a.name} CASUALTIES</div>
+            <div style={{ color: '#00e5ff', fontSize: 11, letterSpacing: 2 }}>{conflict.forces_a.name} CASUALTIES</div>
             <div style={{ color: '#ff0040', fontSize: 28, fontWeight: 'bold', marginTop: 4 }}>{casualtiesA.toLocaleString()}</div>
           </div>
           <div style={{ background: '#111', borderRadius: 6, padding: 14, textAlign: 'center' }}>
-            <div style={{ color: '#ff0040', fontSize: 10, letterSpacing: 2 }}>{conflict.forces_b.name} CASUALTIES</div>
+            <div style={{ color: '#ff0040', fontSize: 11, letterSpacing: 2 }}>{conflict.forces_b.name} CASUALTIES</div>
             <div style={{ color: '#ff0040', fontSize: 28, fontWeight: 'bold', marginTop: 4 }}>{casualtiesB.toLocaleString()}</div>
           </div>
         </div>
@@ -290,16 +290,16 @@ export default function ConflictSimulator() {
             <div style={{
               background: getEventColor(ev.type) + '22',
               color: getEventColor(ev.type),
-              padding: '2px 6px', borderRadius: 3, fontSize: 10, fontWeight: 'bold',
+              padding: '2px 6px', borderRadius: 3, fontSize: 11, fontWeight: 'bold',
               minWidth: 24, textAlign: 'center',
             }}>T{ev.turn}</div>
             <span style={{
               background: getEventColor(ev.type) + '22',
               color: getEventColor(ev.type),
-              padding: '2px 8px', borderRadius: 3, fontSize: 10, fontWeight: 'bold', minWidth: 80,
+              padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', minWidth: 80,
             }}>{ev.type}</span>
             <span style={{ color: '#e0e0e0', fontSize: 12, flex: 1 }}>{ev.description}</span>
-            <span style={{ color: '#555', fontSize: 10 }}>
+            <span style={{ color: '#555', fontSize: 11 }}>
               ☠ A:{ev.casualties_a} B:{ev.casualties_b}
             </span>
           </div>

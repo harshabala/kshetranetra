@@ -188,19 +188,19 @@ export default function ActiveConflictsPage() {
         <footer className="mt-12 pt-8 border-t border-accent-breeze/20 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="space-y-2">
             <h4 className="text-xs font-normal text-ink uppercase">Data Attribution</h4>
-            <p className="text-[10px] text-body-mid leading-relaxed">
+            <p className="text-[11px] text-body-mid leading-relaxed">
               Casualty estimates derived from open-source intelligence (OSINT), UN reports, and local monitoring groups. Error margin ±15%.
             </p>
           </div>
           <div className="space-y-2">
             <h4 className="text-xs font-normal text-ink uppercase">Escalation Thresholds</h4>
-            <p className="text-[10px] text-body-mid leading-relaxed">
+            <p className="text-[11px] text-body-mid leading-relaxed">
               HIGH: Direct state-on-state conventional warfare or high-casualty civil war with significant external intervention.
             </p>
           </div>
           <div className="space-y-2">
             <h4 className="text-xs font-normal text-ink uppercase">Last Synchronization</h4>
-            <p className="text-[10px] text-body-mid leading-relaxed">
+            <p className="text-[11px] text-body-mid leading-relaxed">
               {new Date().toISOString()} // ALL THEATERS UPDATED
             </p>
           </div>

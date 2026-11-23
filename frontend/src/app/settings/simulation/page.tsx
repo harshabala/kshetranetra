@@ -48,7 +48,7 @@ function SimulationSettingsContent() {
                 key={tab.id}
                 type="button"
                 onClick={() => selectTab(tab.id)}
-                className={`rounded-full border px-4 py-2 font-mono text-[10px] tracking-caption-mono-sm transition ${
+                className={`rounded-full border px-4 py-2 font-mono text-[11px] tracking-caption-mono-sm transition ${
                   active
                     ? 'border-accent-sunset bg-accent-sunset/10 text-accent-sunset'
                     : 'border-hairline text-body-mid hover:border-white/25 hover:text-ink'

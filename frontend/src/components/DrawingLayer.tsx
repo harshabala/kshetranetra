@@ -69,19 +69,19 @@ export default function DrawingLayer({ drawings, currentStep, mapInstance, onDel
           // Create popup with label and delete button
           const popupContent = document.createElement("div");
           popupContent.innerHTML = `
-            <div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:10px 12px;border-radius:8px;font-family:'Space Mono',monospace;font-size:11px;min-width:160px;border:1px solid ${safeCssColor(drawing.color)}33;">
+            <div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:10px 12px;border-radius:8px;font-family:'GeistMono',monospace;font-size:11px;min-width:160px;border:1px solid ${safeCssColor(drawing.color)}33;">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                 <strong style="color:${safeCssColor(drawing.color)};font-size:12px;">${escapeHtml(drawing.label || drawing.drawing_type.toUpperCase())}</strong>
-                <span style="background:${safeCssColor(drawing.color)}22;color:${safeCssColor(drawing.color)};padding:2px 6px;border-radius:4px;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;">${escapeHtml(drawing.drawing_type)}</span>
+                <span style="background:${safeCssColor(drawing.color)}22;color:${safeCssColor(drawing.color)};padding:2px 6px;border-radius:4px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;">${escapeHtml(drawing.drawing_type)}</span>
               </div>
-              ${drawing.step_number !== null && drawing.step_number !== undefined ? `<p style="color:#555;font-size:9px;margin:0 0 8px 0;">STEP ${escapeHtml(drawing.step_number)}</p>` : ""}
+              ${drawing.step_number !== null && drawing.step_number !== undefined ? `<p style="color:#555;font-size:11px;margin:0 0 8px 0;">STEP ${escapeHtml(drawing.step_number)}</p>` : ""}
             </div>
           `;
 
           const deleteBtn = document.createElement("button");
           deleteBtn.textContent = "DELETE";
           deleteBtn.style.cssText = `
-            display:block;margin-top:6px;padding:3px 10px;font-family:'Space Mono',monospace;font-size:9px;
+            display:block;margin-top:6px;padding:3px 10px;font-family:'GeistMono',monospace;font-size:11px;
             letter-spacing:0.15em;color:#ff4d6d;background:rgba(255,77,109,0.1);border:1px solid rgba(255,77,109,0.3);
             border-radius:4px;cursor:pointer;width:100%;
           `;

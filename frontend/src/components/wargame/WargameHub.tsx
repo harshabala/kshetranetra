@@ -276,7 +276,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
       {careerSummary.warsPlayed > 0 ? (
         <Card padding="md" className="mt-8 border-accent-breeze/25 bg-canvas-soft">
           <Eyebrow className="text-accent-breeze">Commander career</Eyebrow>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[10px] hud-text-readable">
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] hud-text-readable">
             <span>
               Wars fought: <span className="text-ink">{careerSummary.warsPlayed}</span>
             </span>
@@ -367,7 +367,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
               Pack v{selectedPreset.curation.pack_version} · {selectedPreset.curation.confidence} confidence · reviewed {new Date(selectedPreset.curation.freshness).toLocaleDateString()}
             </p>
             {intelFreshness ? (
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid" aria-label="Live intelligence freshness">
+              <p className="mt-1 font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid" aria-label="Live intelligence freshness">
                 Intel {intelFreshness.label}{intelFreshness.staleness_days === null ? '' : ` · ${intelFreshness.staleness_days}d old`}
               </p>
             ) : null}
@@ -400,7 +400,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
                       setPlayerSide(code);
                     }
                   }}
-                  className={`wargame-pressable hud-focus-ring rounded-sm border px-3 py-2 font-mono text-[10px] uppercase tracking-caption-mono-sm transition ${
+                  className={`wargame-pressable hud-focus-ring rounded-sm border px-3 py-2 font-mono text-[11px] uppercase tracking-caption-mono-sm transition ${
                     active
                       ? 'border-accent-breeze bg-accent-breeze/10 text-accent-breeze'
                       : 'border-hairline hud-text-readable hover:border-accent-breeze/40 hover:text-ink'
@@ -433,7 +433,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
                   Ready to play — no API key or Settings save required.
                 </p>
                 {engineWarning ? (
-                  <p className="mt-2 font-mono text-[10px] text-accent-sunset">{engineWarning}</p>
+                  <p className="mt-2 font-mono text-[11px] text-accent-sunset">{engineWarning}</p>
                 ) : null}
               </Card>
             )}
@@ -472,16 +472,16 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
                 )}
               </p>
               {canStart ? (
-                <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] tracking-caption-mono-sm text-accent-breeze">
+                <p className="mt-2 flex items-center gap-1.5 font-mono text-[11px] tracking-caption-mono-sm text-accent-breeze">
                   <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent-breeze" />
                   READY TO LAUNCH
                 </p>
               ) : !promptReady ? (
-                <p className="mt-2 font-mono text-[10px] text-accent-sunset">
+                <p className="mt-2 font-mono text-[11px] text-accent-sunset">
                   Add a scenario prompt or pick a preset to enable Start war.
                 </p>
               ) : !engineReady ? (
-                <p className="mt-2 font-mono text-[10px] text-accent-sunset">
+                <p className="mt-2 font-mono text-[11px] text-accent-sunset">
                   Start war unlocks when the simulation engine is ready.
                 </p>
               ) : null}
@@ -513,7 +513,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
             </div>
           </div>
           {!tutorialDone ? (
-            <p className="mt-3 font-mono text-[10px] hud-text-readable">
+            <p className="mt-3 font-mono text-[11px] hud-text-readable">
               New here?{' '}
               <span className="text-accent-sunset">Start tutorial</span> walks you through turns
               1–3 on Errant Missile.

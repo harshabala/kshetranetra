@@ -54,7 +54,7 @@ export default function NotificationCenter() {
         </svg>
 
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center bg-red-600 text-[10px] font-normal text-ink">
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center bg-red-600 text-[11px] font-normal text-ink">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -64,11 +64,11 @@ export default function NotificationCenter() {
         className={`absolute top-14 right-0 w-80 max-h-[400px] bg-slate-950/95 border border-hairline backdrop-blur-md overflow-hidden transition-all duration-300 transform origin-top-right ${isOpen ? 'scale-100 opacity-100 translate-x-0' : 'scale-95 opacity-0 translate-x-4 pointer-events-none'}`}
       >
         <div className="p-3 border-b border-hairline flex justify-between items-center bg-canvas-soft">
-          <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Signal Intelligence</span>
+          <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Signal Intelligence</span>
           {notifications.length > 0 && (
             <button
               onClick={markAllAsRead}
-              className="text-[10px] text-accent-breeze hover:text-accent-breeze uppercase tracking-tighter"
+              className="text-[11px] text-accent-breeze hover:text-accent-breeze uppercase tracking-tighter"
             >
               Mark all read
             </button>
@@ -88,10 +88,10 @@ export default function NotificationCenter() {
                   <div className={`text-xl mt-0.5 ${config.color}`}>{config.icon}</div>
                   <div className="flex flex-col gap-1 overflow-hidden">
                     <div className="flex justify-between items-start gap-2">
-                      <span className={`text-[9px] font-normal tracking-caption-mono-sm px-1 bg-slate-800 ${config.color}`}>
+                      <span className={`text-[11px] font-normal tracking-caption-mono-sm px-1 bg-slate-800 ${config.color}`}>
                         {config.label}
                       </span>
-                      <span className="text-[9px] text-body-mid whitespace-nowrap">
+                      <span className="text-[11px] text-body-mid whitespace-nowrap">
                         {formatTimestamp(notification.timestamp)}
                       </span>
                     </div>
@@ -99,7 +99,7 @@ export default function NotificationCenter() {
                       {notification.title}
                     </h4>
                     {notification.message && (
-                      <p className="text-[10px] text-body-mid leading-snug">{notification.message}</p>
+                      <p className="text-[11px] text-body-mid leading-snug">{notification.message}</p>
                     )}
                   </div>
                 </div>

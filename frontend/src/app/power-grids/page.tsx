@@ -22,8 +22,8 @@ export default function PowerGridsPage() {
   return (
     <PageWrapper title="GLOBAL POWER GRID MONITOR" subtitle="ELECTRICAL RESILIENCE // INTERCONNECTOR STABILITY // GRID WARFARE VULNERABILITY" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-accent-sunset-soft animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_FREQUENCY_SYNCHRONIZATION...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">GRID_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-sunset-soft animate-pulse font-mono py-2 uppercase text-[11px]">MONITORING_FREQUENCY_SYNCHRONIZATION...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">GRID_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {(grids || []).map((grid) => (
@@ -36,14 +36,14 @@ export default function PowerGridsPage() {
                
                <div className="flex justify-between items-start mb-6">
                   <div>
-                    <div className="text-[8px] text-accent-sunset-soft/40 uppercase font-normal tracking-caption-mono-sm mb-1">{grid.type}</div>
+                    <div className="text-[11px] text-accent-sunset-soft/40 uppercase font-normal tracking-caption-mono-sm mb-1">{grid.type}</div>
                     <h3 className="text-2xl font-normal text-ink italic tracking-tighter uppercase group-hover:text-accent-sunset-soft transition-colors">
                       {grid.name}
                     </h3>
-                    <div className="text-[10px] text-body-mid font-mono uppercase tracking-caption-mono-sm">{grid.region}</div>
+                    <div className="text-[11px] text-body-mid font-mono uppercase tracking-caption-mono-sm">{grid.region}</div>
                   </div>
                   <div className="text-right">
-                     <div className="text-[8px] text-ink/20 uppercase font-normal mb-1">Resilience Index</div>
+                     <div className="text-[11px] text-ink/20 uppercase font-normal mb-1">Resilience Index</div>
                      <div className={`text-xl font-normal italic ${ grid.resilience_index > 8 ? 'text-ink' : grid.resilience_index > 5 ? 'text-accent-sunset-soft' : 'text-hostile' }`}>
                        {grid.resilience_index}/10
                      </div>
@@ -54,11 +54,11 @@ export default function PowerGridsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4 border-y border-hairline">
                     <div className="space-y-4">
                        <div className="space-y-1">
-                          <h4 className="text-[8px] text-ink/20 uppercase font-normal">Interconnections</h4>
-                          <div className="text-xl font-normal text-ink italic">{grid.interconnections} <span className="text-[10px] text-body-mid not-italic">NODES</span></div>
+                          <h4 className="text-[11px] text-ink/20 uppercase font-normal">Interconnections</h4>
+                          <div className="text-xl font-normal text-ink italic">{grid.interconnections} <span className="text-[11px] text-body-mid not-italic">NODES</span></div>
                        </div>
                        <div className="space-y-1">
-                          <h4 className="text-[8px] text-ink/20 uppercase font-normal">Link State</h4>
+                          <h4 className="text-[11px] text-ink/20 uppercase font-normal">Link State</h4>
                           <div className="flex items-center gap-2">
                              <span className={`w-2 h-2 rounded-full ${grid.status === 'Operational' ? 'bg-accent-breeze' : 'bg-accent-sunset'} animate-pulse`}></span>
                              <span className="text-xs font-normal text-ink italic uppercase tracking-caption-mono-sm">{grid.status}</span>
@@ -66,10 +66,10 @@ export default function PowerGridsPage() {
                        </div>
                     </div>
                     <div className="space-y-3">
-                       <h4 className="text-[10px] font-normal text-ink/20 uppercase tracking-caption-mono-sm">Target Vectors</h4>
+                       <h4 className="text-[11px] font-normal text-ink/20 uppercase tracking-caption-mono-sm">Target Vectors</h4>
                        <div className="space-y-2">
                           {grid.vulnerabilities.map((v, vi) => (
-                            <div key={vi} className="flex items-center gap-2 text-[10px] text-hostile/60 font-mono italic">
+                            <div key={vi} className="flex items-center gap-2 text-[11px] text-hostile/60 font-mono italic">
                               <span className="w-1 h-1 bg-hostile/40"></span>
                               {v}
                             </div>
@@ -79,7 +79,7 @@ export default function PowerGridsPage() {
                   </div>
 
                   <div className="bg-accent-sunset/5 p-4 border border-accent-sunset/10 rounded">
-                     <p className="text-[10px] text-body-mid font-mono italic leading-relaxed">
+                     <p className="text-[11px] text-body-mid font-mono italic leading-relaxed">
                        {grid.notes}
                      </p>
                   </div>
@@ -94,8 +94,8 @@ export default function PowerGridsPage() {
                <div className="text-xs font-normal text-accent-sunset-soft/40 italic font-mono tracking-tighter uppercase">ELECTRICAL_SYMMETRY</div>
             </div>
             <div>
-              <h4 className="text-[10px] font-normal text-accent-sunset-soft uppercase tracking-caption-mono-sm mb-2">Total System Resilience</h4>
-              <p className="text-[10px] text-body-mid leading-relaxed italic">
+              <h4 className="text-[11px] font-normal text-accent-sunset-soft uppercase tracking-caption-mono-sm mb-2">Total System Resilience</h4>
+              <p className="text-[11px] text-body-mid leading-relaxed italic">
                 Electrical grids are the foundation of modern multi-domain resilience. Transitioning from synchronous to distributed renewable architectures increases individual node resilience but introduces complex stability and frequency management challenges. Cascading failures triggered by SCADA-level cyber attacks or kinetic strikes on high-voltage transformers remain the most likely path to societal-level paralysis.
               </p>
             </div>

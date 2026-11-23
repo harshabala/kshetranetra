@@ -82,7 +82,7 @@ export default function AdminPage() {
     >
       <div className="mx-auto max-w-7xl space-y-8 pb-20">
         {error && (
-          <div className="font-mono text-[10px] uppercase text-hostile">
+          <div className="font-mono text-[11px] uppercase text-hostile">
             SYSTEM_ERROR: {formatApiError(error)}
           </div>
         )}
@@ -108,7 +108,7 @@ export default function AdminPage() {
                   </h3>
                   <Badge label={link.badge} variant="info" />
                 </div>
-                <p className="font-mono text-[10px] normal-case leading-relaxed text-body-mid">
+                <p className="font-mono text-[11px] normal-case leading-relaxed text-body-mid">
                   {link.description}
                 </p>
               </Link>

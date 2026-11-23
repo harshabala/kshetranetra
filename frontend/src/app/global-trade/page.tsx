@@ -32,9 +32,9 @@ export default function GlobalTradePage() {
                   <div key={cp.name} className="flex justify-between items-center p-4 bg-white/5 rounded">
                     <div>
                       <div className="text-ink text-sm font-normal">{cp.name}</div>
-                      <div className="text-[10px] text-body-mid uppercase">{cp.flow}</div>
+                      <div className="text-[11px] text-body-mid uppercase">{cp.flow}</div>
                     </div>
-                    <div className={`text-[10px] font-normal px-2 py-1 rounded ${ cp.risk === 'CRITICAL' ? 'bg-hostile/20 text-hostile' : cp.risk === 'HIGH' ? 'bg-accent-sunset/20 text-accent-sunset' : 'bg-accent-breeze/20 text-ink' }`}>
+                    <div className={`text-[11px] font-normal px-2 py-1 rounded ${ cp.risk === 'CRITICAL' ? 'bg-hostile/20 text-hostile' : cp.risk === 'HIGH' ? 'bg-accent-sunset/20 text-accent-sunset' : 'bg-accent-breeze/20 text-ink' }`}>
                       {cp.risk}
                     </div>
                   </div>

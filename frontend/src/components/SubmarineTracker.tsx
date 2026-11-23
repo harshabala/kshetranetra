@@ -105,13 +105,13 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
 
           {/* Surface line */}
           <line x1="60" y1="30" x2="800" y2="30" stroke="#00e5ff22" strokeWidth={1} />
-          <text x="5" y="33" fill="#00e5ff44" fontSize="9" fontFamily="monospace">0m</text>
+          <text x="5" y="33" fill="#00e5ff44" fontSize="11" fontFamily="monospace">0m</text>
 
           {/* Depth markers */}
           {[100, 200, 300, 400, 500, 600].map((d) => (
             <g key={d}>
               <line x1="60" y1={30 + d} x2="800" y2={30 + d} stroke="#00e5ff0a" strokeWidth={0.5} />
-              <text x="5" y={33 + d} fill="#00e5ff33" fontSize="8" fontFamily="monospace">{d}m</text>
+              <text x="5" y={33 + d} fill="#00e5ff33" fontSize="11" fontFamily="monospace">{d}m</text>
             </g>
           ))}
 
@@ -130,7 +130,7 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
                   fill={color + '44'} stroke={isSelected ? '#fff' : color} strokeWidth={isSelected ? 2 : 1}
                 />
                 {/* Label */}
-                <text x={x} y={y + 14} textAnchor="middle" fill={color} fontSize="7" fontFamily="monospace">
+                <text x={x} y={y + 14} textAnchor="middle" fill={color} fontSize="11" fontFamily="monospace">
                   {sub.hull_number}
                 </text>
               </g>
@@ -144,7 +144,7 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
         {Object.entries(fleetSummary.byType).map(([type, count]) => (
           <div key={type} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <div style={{ width: 10, height: 10, borderRadius: 2, background: TYPE_COLORS[type] || '#888' }} />
-            <span style={{ color: '#888', fontSize: 10 }}>{type}: {count}</span>
+            <span style={{ color: '#888', fontSize: 11 }}>{type}: {count}</span>
           </div>
         ))}
       </div>
@@ -175,15 +175,15 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
               { l: 'HOME PORT', v: selectedSub.home_port, c: '#888' },
             ].map((s) => (
               <div key={s.l}>
-                <div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>{s.l}</div>
+                <div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>{s.l}</div>
                 <div style={{ color: s.c, fontSize: 12, marginTop: 2 }}>{s.v}</div>
               </div>
             ))}
           </div>
-          <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>WEAPONS LOADOUT</div>
+          <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS LOADOUT</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {selectedSub.weapons.map((w) => (
-              <span key={w} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{w}</span>
+              <span key={w} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{w}</span>
             ))}
           </div>
         </div>

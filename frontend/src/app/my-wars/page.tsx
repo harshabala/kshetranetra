@@ -39,12 +39,12 @@ function SessionRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {isBranch ? (
-              <span className="rounded-full border border-kn-info/30 bg-kn-info/10 px-2 py-0.5 font-mono text-[8px] tracking-caption-mono-sm text-kn-info">
+              <span className="rounded-full border border-kn-info/30 bg-kn-info/10 px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-info">
                 BRANCH
               </span>
             ) : null}
             <span
-              className={`rounded-full border px-2 py-0.5 font-mono text-[8px] tracking-caption-mono-sm ${
+              className={`rounded-full border px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm ${
                 session.status === 'active'
                   ? 'border-kn-friendly/30 bg-kn-friendly/10 text-kn-friendly'
                   : 'border-body-mid/30 bg-white/5 text-body-mid'
@@ -54,14 +54,14 @@ function SessionRow({
             </span>
             {outcomeStyle ? (
               <span
-                className={`rounded-full border px-2 py-0.5 font-mono text-[8px] tracking-caption-mono-sm ${outcomeStyle.border} bg-white/5 ${outcomeStyle.color}`}
+                className={`rounded-full border px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm ${outcomeStyle.border} bg-white/5 ${outcomeStyle.color}`}
               >
                 {outcomeStyle.label.toUpperCase()}
               </span>
             ) : null}
           </div>
           <p className="mt-1 truncate font-sans text-body-md text-body">{title}</p>
-          <p className="mt-1 font-mono text-[10px] text-body-mid">
+          <p className="mt-1 font-mono text-[11px] text-body-mid">
             {countryLabel(session.player_side)} · Turn {session.current_turn} ·{' '}
             {new Date(session.updated_at).toLocaleString()}
           </p>

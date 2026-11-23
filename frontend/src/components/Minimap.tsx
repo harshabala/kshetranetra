@@ -71,13 +71,13 @@ export const Minimap: React.FC<Props> = ({ features, center, zoom }) => {
         <circle cx={centerPos.x} cy={centerPos.y} r={4} fill="none" stroke="#06b6d4" strokeWidth="0.5" />
 
         {/* Zoom label */}
-        <text x={4} y={146} fill="#334155" fontSize="6" fontFamily="monospace" fontWeight="bold">ZOOM: {zoom}</text>
+        <text x={4} y={146} fill="#334155" fontSize="11" fontFamily="monospace" fontWeight="bold">ZOOM: {zoom}</text>
 
         {/* Tooltip */}
         {tooltip && (
           <g>
             <rect x={tooltip.x + 5} y={tooltip.y - 10} width={tooltip.label.length * 4 + 8} height={12} rx={2} fill="#0f172a" stroke="#334155" strokeWidth="0.5" />
-            <text x={tooltip.x + 9} y={tooltip.y - 2} fill="#e2e8f0" fontSize="6" fontFamily="monospace">{tooltip.label}</text>
+            <text x={tooltip.x + 9} y={tooltip.y - 2} fill="#e2e8f0" fontSize="11" fontFamily="monospace">{tooltip.label}</text>
           </g>
         )}
       </svg>

@@ -38,26 +38,26 @@ export default function ReservesPage() {
             <div key={i} className={`p-6 border bg-canvas-card space-y-6 hover:border-accent-sunset/30 transition-all ${ c.vulnerability_score >= 7 ? 'border-hostile/30 ' : 'border-hairline' }`}>
               <div className="flex justify-between items-start">
                 <span className="text-lg font-normal text-ink italic tracking-tighter">{c.country}</span>
-                <span className={`text-[9px] font-normal px-1.5 py-0.5 border ${ c.vulnerability_score >= 7 ? 'text-hostile border-hostile/30' : 'text-accent-sunset border-accent-sunset/30' }`}>VULNERABILITY: {c.vulnerability_score}/10</span>
+                <span className={`text-[11px] font-normal px-1.5 py-0.5 border ${ c.vulnerability_score >= 7 ? 'text-hostile border-hostile/30' : 'text-accent-sunset border-accent-sunset/30' }`}>VULNERABILITY: {c.vulnerability_score}/10</span>
               </div>
 
               <div className="space-y-4">
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-normal text-ink italic tracking-tighter">{c.energy_independence_index.toFixed(1)}</span>
-                  <span className="text-[10px] text-body-mid lowercase font-mono">Energy Independence Index</span>
+                  <span className="text-[11px] text-body-mid lowercase font-mono">Energy Independence Index</span>
                 </div>
 
                 <div className="space-y-3 pt-2 border-t border-hairline">
                   {Object.entries(c.reserves).map(([key, val]: [string, any]) => (
                     <div key={key} className="space-y-1">
-                      <div className="flex justify-between text-[10px] uppercase font-mono">
+                      <div className="flex justify-between text-[11px] uppercase font-mono">
                         <span className="text-body-mid">{key.replace(/_/g, ' ')}</span>
                         <span className="text-ink font-normal">
                           {val.value !== undefined ? `${val.value} ${val.unit}` : val.status || 'N/A'}
                         </span>
                       </div>
                       {val.days_coverage && (
-                        <div className="flex justify-between text-[9px] font-mono italic">
+                        <div className="flex justify-between text-[11px] font-mono italic">
                           <span className="text-ink/20">Coverage</span>
                           <span className="text-ink">{val.days_coverage} Days</span>
                         </div>
@@ -67,7 +67,7 @@ export default function ReservesPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] font-mono">
+                  <div className="flex justify-between text-[11px] font-mono">
                     <span className="text-body-mid uppercase">Independence Level</span>
                     <span className={`font-normal ${c.energy_independence_index < 4 ? 'text-hostile animate-pulse' : 'text-ink'}`}>
                       {Math.round(c.energy_independence_index * 10)}%
@@ -87,7 +87,7 @@ export default function ReservesPage() {
 
         <section className="p-6 bg-canvas-soft border border-accent-sunset/20 space-y-4 rounded-sm">
           <h3 className="text-xs font-normal text-accent-sunset uppercase tracking-caption-mono-sm leading-none font-mono">Resource Weaponization Advisory</h3>
-          <p className="text-[10px] text-accent-sunset/70 leading-relaxed italic normal-case font-mono">
+          <p className="text-[11px] text-accent-sunset/70 leading-relaxed italic normal-case font-mono">
             Stockpile depletion in critical energy and mineral sectors is currently being used as a non-kinetic attrition vector. National independence levels indicate varying degrees of resilience to global supply chain disruptions.
           </p>
         </section>

@@ -39,24 +39,24 @@ export default function SubmarinesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-canvas-card/40 border border-accent-twilight/20 rounded-sm p-6 text-center group hover:border-accent-twilight/40 transition-all">
-            <div className="text-[10px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">TOTAL_SUBMARINES</div>
+            <div className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">TOTAL_SUBMARINES</div>
             <div className="text-accent-twilight text-4xl font-normal font-mono">{totalSubs}</div>
           </div>
 
           <div className="bg-canvas-card/40 border border-hostile/20 rounded-sm p-6 text-center group hover:border-hostile/40 transition-all">
-            <div className="text-[10px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">NUCLEAR_POWERED_UNITS</div>
+            <div className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">NUCLEAR_POWERED_UNITS</div>
             <div className="text-hostile text-4xl font-normal font-mono animate-pulse">{nuclearPowered}</div>
           </div>
 
           <div className="bg-canvas-card/40 border border-accent-sunset/20 rounded-sm p-6 text-center group hover:border-white/25 transition-all">
-            <div className="text-[10px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">STRATEGIC_SSBN_FLEET</div>
+            <div className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">STRATEGIC_SSBN_FLEET</div>
             <div className="text-accent-sunset text-4xl font-normal font-mono">{ssbnCount}</div>
           </div>
 
           <div className="bg-canvas-card/40 border border-accent-breeze/20 rounded-sm p-6 text-center group hover:border-accent-breeze/40 transition-all">
-            <div className="text-[10px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">MAX_DEPTH_UNIT</div>
+            <div className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm mb-2 font-mono">MAX_DEPTH_UNIT</div>
             <div className="text-ink text-xs font-normal font-mono truncate px-2">{deepest?.name || 'N/A'}</div>
-            <div className="text-body-mid text-[10px] mt-1 font-mono font-normal uppercase tracking-tighter italic">{deepest?.max_depth_m || '0'}M RECORD</div>
+            <div className="text-body-mid text-[11px] mt-1 font-mono font-normal uppercase tracking-tighter italic">{deepest?.max_depth_m || '0'}M RECORD</div>
           </div>
         </div>
 

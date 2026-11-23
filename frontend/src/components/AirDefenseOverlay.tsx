@@ -41,12 +41,12 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
     <div className="w-full bg-canvas text-body font-mono border border-hairline overflow-hidden">
       <div className="p-4 bg-canvas-soft border-b border-hairline flex justify-between items-center">
         <div>
-          <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Integrated Air Defense System</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Integrated Air Defense System</span>
           <h2 className="text-lg font-normal text-ink uppercase tracking-tight">AD Coverage Overlay</h2>
         </div>
         <div className="flex items-center gap-4">
           {gaps > 0 && (
-            <span className="text-[9px] font-normal text-hostile uppercase px-2 py-1 border border-hairline rounded animate-pulse">
+            <span className="text-[11px] font-normal text-hostile uppercase px-2 py-1 border border-hairline rounded animate-pulse">
               ⚠ {gaps} GAPS DETECTED
             </span>
           )}
@@ -54,7 +54,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
             {['active', 'degraded', 'destroyed'].map(s => (
               <div key={s} className="flex items-center gap-1.5">
                 <div className="w-2 h-2" style={{ backgroundColor: STATUS_COLORS[s].ring }} />
-                <span className="text-[8px] text-body-mid uppercase font-normal">{s}</span>
+                <span className="text-[11px] text-body-mid uppercase font-normal">{s}</span>
               </div>
             ))}
           </div>
@@ -98,7 +98,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
                   </g>
                 )}
                 {/* Label */}
-                <text x={cx} y={cy - 8} fill="#94a3b8" fontSize="7" textAnchor="middle" fontFamily="monospace">
+                <text x={cx} y={cy - 8} fill="#94a3b8" fontSize="11" textAnchor="middle" fontFamily="monospace">
                   {sys.name}
                 </text>
                 {isSelected && (
@@ -134,9 +134,9 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
 
       {/* Legend */}
       <div className="p-3 bg-canvas-soft border-t border-hairline flex gap-6">
-        <div className="flex items-center gap-2"><div className="w-4 h-[1px] bg-accent-breeze" /><span className="text-[8px] text-body-mid">Engagement Zone (solid)</span></div>
-        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dashed border-accent-breeze" /><span className="text-[8px] text-body-mid">Detection Zone (dashed)</span></div>
-        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dotted border-accent-breeze" /><span className="text-[8px] text-body-mid">Outer Zone (dotted)</span></div>
+        <div className="flex items-center gap-2"><div className="w-4 h-[1px] bg-accent-breeze" /><span className="text-[11px] text-body-mid">Engagement Zone (solid)</span></div>
+        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dashed border-accent-breeze" /><span className="text-[11px] text-body-mid">Detection Zone (dashed)</span></div>
+        <div className="flex items-center gap-2"><div className="w-4 h-[1px] border-t border-dotted border-accent-breeze" /><span className="text-[11px] text-body-mid">Outer Zone (dotted)</span></div>
       </div>
     </div>
   );
@@ -144,7 +144,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
 
 const DetailRow: React.FC<{ label: string; value: string; className?: string }> = ({ label, value, className }) => (
   <div className="flex justify-between">
-    <span className="text-[8px] text-body-mid font-normal uppercase">{label}</span>
-    <span className={`text-[10px] font-normal ${className || 'text-body'}`}>{value}</span>
+    <span className="text-[11px] text-body-mid font-normal uppercase">{label}</span>
+    <span className={`text-[11px] font-normal ${className || 'text-body'}`}>{value}</span>
   </div>
 );

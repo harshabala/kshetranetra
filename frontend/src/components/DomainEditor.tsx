@@ -224,7 +224,7 @@ export default function DomainEditor({
           <h2 className="font-mono text-sm font-normal uppercase tracking-caption-mono-sm text-accent-breeze">
             {domain} Domain
           </h2>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-body-mid">
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-body-mid">
             API: {apiPath} · {rows.length} records
           </p>
         </div>
@@ -237,7 +237,7 @@ export default function DomainEditor({
               setAddForm(emptyForm(columns));
             }}
             disabled={saving}
-            className="border border-hairline/40 bg-accent-breeze/10 px-4 py-2 font-mono text-[10px] font-normal uppercase tracking-caption-mono-sm text-accent-breeze transition-all hover:bg-accent-breeze/20 disabled:opacity-50"
+            className="border border-hairline/40 bg-accent-breeze/10 px-4 py-2 font-mono text-[11px] font-normal uppercase tracking-caption-mono-sm text-accent-breeze transition-all hover:bg-accent-breeze/20 disabled:opacity-50"
           >
             {showAddForm ? 'Cancel Add' : 'Add New'}
           </button>
@@ -281,7 +281,7 @@ export default function DomainEditor({
                               setAddForm((prev) => ({ ...prev, [col.key]: e.target.value }))
                             }
                             placeholder={col.label}
-                            className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[10px] normal-case text-ink focus:border-hairline/50 focus:outline-none"
+                            className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[11px] normal-case text-ink focus:border-hairline/50 focus:outline-none"
                           />
                         ) : (
                           <span className="text-body-mid">—</span>
@@ -293,7 +293,7 @@ export default function DomainEditor({
                         type="button"
                         onClick={handleCreate}
                         disabled={saving}
-                        className="border border-hairline/30 px-3 py-1 text-[9px] font-normal text-accent-breeze hover:bg-accent-breeze/10 disabled:opacity-50"
+                        className="border border-hairline/30 px-3 py-1 text-[11px] font-normal text-accent-breeze hover:bg-accent-breeze/10 disabled:opacity-50"
                       >
                         Save
                       </button>
@@ -316,7 +316,7 @@ export default function DomainEditor({
                                 onChange={(e) =>
                                   setEditForm((prev) => ({ ...prev, [col.key]: e.target.value }))
                                 }
-                                className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[10px] text-ink focus:border-hairline/50 focus:outline-none"
+                                className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[11px] text-ink focus:border-hairline/50 focus:outline-none"
                               />
                             ) : (
                               <span className="break-all">{formatCellValue(row[col.key])}</span>
@@ -331,7 +331,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={() => handleSaveEdit(row)}
                                   disabled={saving}
-                                  className="text-[9px] font-normal text-accent-breeze hover:underline disabled:opacity-50"
+                                  className="text-[11px] font-normal text-accent-breeze hover:underline disabled:opacity-50"
                                 >
                                   Save
                                 </button>
@@ -339,7 +339,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={handleCancelEdit}
                                   disabled={saving}
-                                  className="text-[9px] font-normal text-body-mid hover:underline disabled:opacity-50"
+                                  className="text-[11px] font-normal text-body-mid hover:underline disabled:opacity-50"
                                 >
                                   Cancel
                                 </button>
@@ -350,7 +350,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={() => handleStartEdit(row)}
                                   disabled={saving}
-                                  className="text-[9px] font-normal text-accent-breeze hover:underline disabled:opacity-50"
+                                  className="text-[11px] font-normal text-accent-breeze hover:underline disabled:opacity-50"
                                 >
                                   Edit
                                 </button>
@@ -358,7 +358,7 @@ export default function DomainEditor({
                                   type="button"
                                   onClick={() => handleDelete(row)}
                                   disabled={saving}
-                                  className="text-[9px] font-normal text-hostile hover:underline disabled:opacity-50"
+                                  className="text-[11px] font-normal text-hostile hover:underline disabled:opacity-50"
                                 >
                                   Delete
                                 </button>

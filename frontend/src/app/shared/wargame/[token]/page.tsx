@@ -87,7 +87,7 @@ export default function SharedWargamePage() {
     <div className="min-h-screen bg-kn-bg text-body">
       <div className="border-b border-hairline px-6 py-4">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <span className="rounded-full border border-kn-hostile/30 bg-kn-hostile/10 px-3 py-1 font-mono text-[9px] tracking-caption-mono-sm text-kn-hostile">
+          <span className="rounded-full border border-kn-hostile/30 bg-kn-hostile/10 px-3 py-1 font-mono text-[11px] tracking-caption-mono-sm text-kn-hostile">
             {tWargame('shared.replay')}
           </span>
           <div className="flex items-center gap-3">
@@ -96,7 +96,7 @@ export default function SharedWargamePage() {
             </Button>
             <Link
               href="/"
-              className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid hover:text-kn-info transition-colors"
+              className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid hover:text-kn-info transition-colors"
             >
               KSHETRANETRA
             </Link>
@@ -125,7 +125,7 @@ export default function SharedWargamePage() {
               </p>
             ) : null}
             {payload.decisive_factors && payload.decisive_factors.length > 0 ? (
-              <ul className="mt-3 space-y-1 font-mono text-[10px] hud-text-readable">
+              <ul className="mt-3 space-y-1 font-mono text-[11px] hud-text-readable">
                 {payload.decisive_factors.map((factor) => (
                   <li key={factor}>▸ {factor}</li>
                 ))}

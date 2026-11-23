@@ -135,7 +135,7 @@ export default function CausalityGraph({ steps }: { steps: SimulationEvent[] }) 
       </svg>
       
       {/* Legend overlay */}
-      <div className="absolute top-4 left-4 rounded border border-hairline bg-canvas-soft/40 p-2 text-[9px] backdrop-blur text-body">
+      <div className="absolute top-4 left-4 rounded border border-hairline bg-canvas-soft/40 p-2 text-[11px] backdrop-blur text-body">
         <p className="text-ink mb-1 tracking-caption-mono-sm">CAUSALITY GRAPH</p>
         <p>Nodes: Events / Edges: Influence</p>
       </div>

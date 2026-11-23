@@ -64,20 +64,20 @@ export default function ArmsDealsPage() {
         {/* Top summary */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-canvas-card border border-accent-breeze/20 rounded-sm p-5 flex flex-col items-center justify-center">
-            <div className="text-body-mid text-[9px] font-normal tracking-caption-mono-sm uppercase">Total Trade Value</div>
+            <div className="text-body-mid text-[11px] font-normal tracking-caption-mono-sm uppercase">Total Trade Value</div>
             <div className="text-ink text-2xl font-normal">${(totalValue / 1000).toFixed(1)}B</div>
           </div>
           <div className="bg-canvas-card border border-accent-sunset/20 rounded-sm p-5 flex flex-col items-center justify-center">
-            <div className="text-body-mid text-[9px] font-normal tracking-caption-mono-sm uppercase">Largest Deal</div>
+            <div className="text-body-mid text-[11px] font-normal tracking-caption-mono-sm uppercase">Largest Deal</div>
             <div className="text-accent-sunset text-sm font-normal truncate w-full text-center">{largestDeal.seller} &rarr; {largestDeal.buyer}</div>
-            <div className="text-body-mid text-[10px]">${(largestDeal.value_usd_millions / 1000).toFixed(1)}B</div>
+            <div className="text-body-mid text-[11px]">${(largestDeal.value_usd_millions / 1000).toFixed(1)}B</div>
           </div>
           <div className="bg-canvas-card border border-accent-twilight/20 rounded-sm p-5 flex flex-col items-center justify-center">
-            <div className="text-body-mid text-[9px] font-normal tracking-caption-mono-sm uppercase">Top Seller</div>
+            <div className="text-body-mid text-[11px] font-normal tracking-caption-mono-sm uppercase">Top Seller</div>
             <div className="text-accent-twilight text-2xl font-normal">{mostActiveSeller}</div>
           </div>
           <div className="bg-canvas-card border border-accent-dusk/20 rounded-sm p-5 flex flex-col items-center justify-center">
-            <div className="text-body-mid text-[9px] font-normal tracking-caption-mono-sm uppercase">Top Buyer</div>
+            <div className="text-body-mid text-[11px] font-normal tracking-caption-mono-sm uppercase">Top Buyer</div>
             <div className="text-accent-dusk text-2xl font-normal">{mostActiveBuyer}</div>
           </div>
         </div>

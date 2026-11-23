@@ -47,7 +47,7 @@ export default function ScenarioDeleteDialog({
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="border border-hairline px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-body transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+            className="border border-hairline px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-body transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
           >
             CANCEL
           </button>
@@ -55,7 +55,7 @@ export default function ScenarioDeleteDialog({
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isDeleting ? "DELETING" : confirmLabel}
           </button>

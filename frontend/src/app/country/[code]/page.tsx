@@ -278,7 +278,7 @@ export default function CountryProfile() {
                         <span className="font-normal text-body block mb-1">{s.country}</span>
                         <div className="flex flex-wrap gap-1">
                           {s.items?.map((item: string, i: number) => (
-                            <span key={i} className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">{item}</span>
+                            <span key={i} className="text-[11px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">{item}</span>
                           ))}
                         </div>
                       </div>
@@ -357,12 +357,12 @@ export default function CountryProfile() {
                   <div className="pl-3">
                     <div className="flex justify-between items-start mb-2">
                        <h4 className="font-normal text-body">{fp.name}</h4>
-                       <span className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-mono ${fp.status === 'active' ? 'bg-rose-900/30 text-rose-400 border border-rose-900/50' : fp.status === 'escalating' ? 'bg-amber-900/30 text-accent-sunset-soft border border-amber-900/50' : 'bg-zinc-800 text-zinc-400 border border-hairline'}`}>
+                       <span className={`text-[11px] uppercase px-1.5 py-0.5 rounded font-mono ${fp.status === 'active' ? 'bg-rose-900/30 text-rose-400 border border-rose-900/50' : fp.status === 'escalating' ? 'bg-amber-900/30 text-accent-sunset-soft border border-amber-900/50' : 'bg-zinc-800 text-zinc-400 border border-hairline'}`}>
                          {fp.status}
                        </span>
                     </div>
                     <p className="text-xs text-zinc-400 mb-3 line-clamp-2">{fp.background}</p>
-                    <div className="text-[10px] text-body-mid font-mono">
+                    <div className="text-[11px] text-body-mid font-mono">
                       SEVERITY: {fp.severity}/10 
                       <span className="mx-2">|</span> 
                       PARTIES: {fp.parties_involved.join(', ')}

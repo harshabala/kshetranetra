@@ -66,9 +66,9 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
       {/* Calendar grid */}
       <div style={{ overflowX: 'auto', marginBottom: 20 }}>
         <div style={{ display: 'grid', gridTemplateColumns: '140px repeat(12, 1fr)', gap: 2, minWidth: 900 }}>
-          <div style={{ color: '#555', fontSize: 9, padding: 4 }}>EXERCISE</div>
+          <div style={{ color: '#555', fontSize: 11, padding: 4 }}>EXERCISE</div>
           {MONTHS.map((m) => (
-            <div key={m} style={{ color: '#555', fontSize: 9, textAlign: 'center', padding: 4 }}>{m}</div>
+            <div key={m} style={{ color: '#555', fontSize: 11, textAlign: 'center', padding: 4 }}>{m}</div>
           ))}
           {filtered.map((ex) => {
             const date = new Date(ex.start_date);
@@ -80,7 +80,7 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
             return (
               <React.Fragment key={ex.name}>
                 <div
-                  style={{ color: '#888', fontSize: 9, padding: '6px 4px', cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  style={{ color: '#888', fontSize: 11, padding: '6px 4px', cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                   onClick={() => setSelectedEx(isSelected ? null : ex)}
                 >
                   {ex.name}
@@ -110,7 +110,7 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
         {Object.entries(TYPE_COLORS).map(([t, c]) => (
           <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <div style={{ width: 10, height: 10, borderRadius: 2, background: c }} />
-            <span style={{ color: '#888', fontSize: 9, textTransform: 'capitalize' }}>{t}</span>
+            <span style={{ color: '#888', fontSize: 11, textTransform: 'capitalize' }}>{t}</span>
           </div>
         ))}
       </div>
@@ -121,41 +121,41 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div>
               <span style={{ color: '#e0e0e0', fontSize: 16, fontWeight: 'bold' }}>{selectedEx.name}</span>
-              <span style={{ background: TYPE_COLORS[selectedEx.type] + '22', color: TYPE_COLORS[selectedEx.type], padding: '2px 8px', borderRadius: 3, fontSize: 9, fontWeight: 'bold', marginLeft: 8, textTransform: 'uppercase' }}>{selectedEx.type}</span>
+              <span style={{ background: TYPE_COLORS[selectedEx.type] + '22', color: TYPE_COLORS[selectedEx.type], padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', marginLeft: 8, textTransform: 'uppercase' }}>{selectedEx.type}</span>
             </div>
             <button onClick={() => setSelectedEx(null)} style={{ background: 'transparent', border: 'none', color: '#555', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 12 }}>
-            <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>LOCATION</div><div style={{ color: '#ffbf00', fontSize: 12 }}>{selectedEx.location}</div></div>
-            <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>DATE / DURATION</div><div style={{ color: '#00e5ff', fontSize: 12 }}>{selectedEx.start_date} ({selectedEx.duration_days} days)</div></div>
-            <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>FORCES</div><div style={{ color: '#00ff41', fontSize: 12 }}>{selectedEx.forces_involved}</div></div>
+            <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>LOCATION</div><div style={{ color: '#ffbf00', fontSize: 12 }}>{selectedEx.location}</div></div>
+            <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>DATE / DURATION</div><div style={{ color: '#00e5ff', fontSize: 12 }}>{selectedEx.start_date} ({selectedEx.duration_days} days)</div></div>
+            <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>FORCES</div><div style={{ color: '#00ff41', fontSize: 12 }}>{selectedEx.forces_involved}</div></div>
           </div>
 
           <div style={{ marginBottom: 12 }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>PARTICIPANTS</div>
+            <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>PARTICIPANTS</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               {selectedEx.participants.map((p) => (
-                <span key={p} style={{ background: '#00ff4111', color: '#00ff41', padding: '2px 8px', borderRadius: 3, fontSize: 10 }}>{p}</span>
+                <span key={p} style={{ background: '#00ff4111', color: '#00ff41', padding: '2px 8px', borderRadius: 3, fontSize: 11 }}>{p}</span>
               ))}
             </div>
           </div>
 
           <div style={{ marginBottom: 12 }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>OBJECTIVES</div>
+            <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>OBJECTIVES</div>
             {selectedEx.objectives.map((o, i) => (
               <div key={i} style={{ color: '#e0e0e0', fontSize: 11, padding: '2px 0' }}>• {o}</div>
             ))}
           </div>
 
           <div style={{ marginBottom: 12 }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>SIGNIFICANCE</div>
+            <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>SIGNIFICANCE</div>
             <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{selectedEx.significance}</div>
           </div>
 
           {selectedEx.response_from.length > 0 && (
             <div>
-              <div style={{ color: '#ff0040', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>ADVERSARY RESPONSE</div>
+              <div style={{ color: '#ff0040', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>ADVERSARY RESPONSE</div>
               {selectedEx.response_from.map((r, i) => (
                 <div key={i} style={{ color: '#ff8800', fontSize: 11, padding: '2px 0' }}>
                   <span style={{ color: '#ff0040', fontWeight: 'bold' }}>{r.country}:</span> {r.reaction}

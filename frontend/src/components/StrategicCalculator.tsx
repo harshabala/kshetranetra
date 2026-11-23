@@ -96,7 +96,7 @@ export const StrategicCalculator = () => {
       {/* Outcome Bar */}
       <div className="bg-canvas-card/80 p-6 border-t border-hairline flex items-center justify-between relative">
         <div className="flex flex-col">
-          <span className="text-[10px] text-body-mid uppercase font-normal">Projected Strategic Advantage</span>
+          <span className="text-[11px] text-body-mid uppercase font-normal">Projected Strategic Advantage</span>
           <div className={`text-2xl font-normal italic uppercase tracking-tighter ${ratio > 0.55 ? 'text-accent-breeze' : ratio < 0.45 ? 'text-hostile' : 'text-body'}`}>
             {ratio > 0.55 ? 'Side Alpha Advantage' : ratio < 0.45 ? 'Side Bravo Advantage' : 'Strategic Equilibrium'}
           </div>
@@ -104,7 +104,7 @@ export const StrategicCalculator = () => {
 
         <div className="flex gap-4 items-end">
           <div className="flex flex-col items-end">
-             <span className="text-[10px] text-body-mid uppercase">Confidence</span>
+             <span className="text-[11px] text-body-mid uppercase">Confidence</span>
              <span className="text-xs font-normal text-body">Low (Lanchester Model v1)</span>
           </div>
           <div className="text-4xl font-normal text-ink/10 select-none">ORBAT_CALC</div>
@@ -145,7 +145,7 @@ const StatRow: React.FC<any> = ({ label, value, other, accent, barColor, format,
   return (
     <div className="space-y-1.5 p-3 bg-canvas-card/20 rounded border border-hairline/50">
       <div className="flex justify-between items-baseline">
-        <span className="text-[10px] text-body-mid uppercase font-normal tracking-tighter">{label}</span>
+        <span className="text-[11px] text-body-mid uppercase font-normal tracking-tighter">{label}</span>
         <span className={`text-sm font-normal ${accent}`}>{prefix}{displayVal}{suffix}{format}</span>
       </div>
       <div className="h-1 bg-slate-950 rounded-full overflow-hidden">
@@ -158,12 +158,12 @@ const StatRow: React.FC<any> = ({ label, value, other, accent, barColor, format,
 const CountryMultiSelect: React.FC<{ selected: string[]; onAdd: (c: string) => void; onRemove: (c: string) => void }> = ({ selected, onAdd, onRemove }) => (
   <div className="flex flex-wrap gap-1 items-center">
     {selected.map(c => (
-      <span key={c} onClick={() => onRemove(c)} className="cursor-pointer px-2 py-0.5 bg-slate-800 text-[10px] font-normal rounded border border-hairline hover:border-hostile transition-colors">
+      <span key={c} onClick={() => onRemove(c)} className="cursor-pointer px-2 py-0.5 bg-slate-800 text-[11px] font-normal rounded border border-hairline hover:border-hostile transition-colors">
         {c}
       </span>
     ))}
     <select 
-      className="bg-slate-950 border border-hairline text-[9px] px-1 py-0.5 rounded outline-none"
+      className="bg-slate-950 border border-hairline text-[11px] px-1 py-0.5 rounded outline-none"
       onChange={(e) => {
         if (e.target.value) onAdd(e.target.value);
         e.target.value = "";

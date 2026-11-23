@@ -42,7 +42,7 @@ export default function ScenarioPresets({
     <div className="mt-6">
       <div className="mb-4 flex items-center gap-3">
         <div className="h-px flex-1 bg-gradient-to-r from-transparent via-kn-info/20 to-transparent" />
-        <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-info/60">
+        <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-info/60">
           PRESET SCENARIOS
         </p>
         <div className="h-px flex-1 bg-gradient-to-r from-transparent via-kn-info/20 to-transparent" />
@@ -76,7 +76,7 @@ export default function ScenarioPresets({
             <p className="font-['Orbitron'] text-[11px] font-normal tracking-caption-mono-sm text-ink transition-colors group-hover:text-kn-info">
               {preset.title}
             </p>
-            <p className="mt-1.5 text-[10px] font-mono tracking-caption-mono-sm text-body-mid">
+            <p className="mt-1.5 text-[11px] font-mono tracking-caption-mono-sm text-body-mid">
               {preset.subtitle}
             </p>
             {preset.hook ? (
@@ -89,7 +89,7 @@ export default function ScenarioPresets({
               {preset.tags.map((tag) => (
                 <span
                   key={tag}
-                  className={`rounded-full border px-2 py-0.5 text-[8px] font-mono uppercase tracking-caption-mono-sm ${getTagClasses(tag)}`}
+                  className={`rounded-full border px-2 py-0.5 text-[11px] font-mono uppercase tracking-caption-mono-sm ${getTagClasses(tag)}`}
                 >
                   {tag}
                 </span>
@@ -103,7 +103,7 @@ export default function ScenarioPresets({
             >
               <div className={`h-1 w-1 rounded-full animate-pulse ${isSelected ? 'bg-accent-breeze' : 'bg-kn-friendly'}`} />
               <span
-                className={`font-mono text-[8px] tracking-caption-mono-sm ${
+                className={`font-mono text-[11px] tracking-caption-mono-sm ${
                   isSelected ? 'text-accent-breeze' : 'text-kn-friendly'
                 }`}
               >

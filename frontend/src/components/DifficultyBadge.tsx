@@ -40,7 +40,7 @@ export default function DifficultyBadge({ scenarioId }: { scenarioId: string }) 
 
   return (
     <div className="group relative inline-block">
-      <div className={`flex items-center gap-2 border px-3 py-1 font-mono text-[10px] tracking-caption-mono-sm ${colorClass}`}>
+      <div className={`flex items-center gap-2 border px-3 py-1 font-mono text-[11px] tracking-caption-mono-sm ${colorClass}`}>
         <span>COMPLEXITY: {overall}/10</span>
         <div className="flex h-1 w-8 overflow-hidden bg-canvas-soft/40">
           <div className={`h-full ${barColor}`} style={{ width: `${(overall / 10) * 100}%` }} />
@@ -48,7 +48,7 @@ export default function DifficultyBadge({ scenarioId }: { scenarioId: string }) 
       </div>
 
       <div className="invisible absolute bottom-full left-1/2 mb-2 w-64 -translate-x-1/2 border border-hairline bg-canvas-card p-3 text-left opacity-0 transition-all group-hover:visible group-hover:opacity-100 z-50">
-        <p className="mb-2 font-mono text-[10px] text-body-mid tracking-wider">DIFFICULTY FACTORS</p>
+        <p className="mb-2 font-mono text-[11px] text-body-mid tracking-wider">DIFFICULTY FACTORS</p>
         <div className="space-y-2">
           {factors.map((f, i) => (
             <div key={i} className="text-xs">
@@ -56,7 +56,7 @@ export default function DifficultyBadge({ scenarioId }: { scenarioId: string }) 
                 <span className="text-body">{f.name}</span>
                 <span className={f.score >= 3 ? "text-kn-hostile" : "text-kn-warning"}>+{f.score}</span>
               </div>
-              <p className="mt-0.5 text-[10px] text-body-mid">{f.explanation}</p>
+              <p className="mt-0.5 text-[11px] text-body-mid">{f.explanation}</p>
             </div>
           ))}
         </div>

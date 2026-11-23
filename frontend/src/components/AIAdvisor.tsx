@@ -88,8 +88,8 @@ export const AIAdvisor = () => {
           <span className="text-xs font-normal text-body tracking-caption-mono-sm uppercase">Advisor Link: Active</span>
         </div>
         <div className="flex gap-2">
-          <button onClick={exportLog} className="text-[9px] px-2 py-1 bg-slate-800 hover:bg-slate-700 text-body border border-hairline uppercase transition-colors">Export Log</button>
-          <button onClick={clearChat} className="text-[9px] px-2 py-1 bg-canvas-soft hover:bg-red-900/50 text-hostile border border-red-900/40 uppercase transition-colors">Clear</button>
+          <button onClick={exportLog} className="text-[11px] px-2 py-1 bg-slate-800 hover:bg-slate-700 text-body border border-hairline uppercase transition-colors">Export Log</button>
+          <button onClick={clearChat} className="text-[11px] px-2 py-1 bg-canvas-soft hover:bg-red-900/50 text-hostile border border-red-900/40 uppercase transition-colors">Clear</button>
         </div>
       </div>
 
@@ -99,17 +99,17 @@ export const AIAdvisor = () => {
           <div key={m.id} className={`flex flex-col ${m.sender === 'user' ? 'items-end' : 'items-start'}`}>
             <div className={`max-w-[85%] px-4 py-2 text-xs leading-relaxed ${m.sender === 'user' ? 'bg-blue-600/20 text-blue-100 border border-blue-900/50' : 'bg-canvas-card/80 text-emerald-100 border border-hairline'}`}>
               <div className="flex justify-between items-center gap-4 mb-1">
-                <span className={`text-[8px] font-normal uppercase tracking-caption-mono-sm ${m.sender === 'user' ? 'text-accent-breeze' : 'text-emerald-500'}`}>
+                <span className={`text-[11px] font-normal uppercase tracking-caption-mono-sm ${m.sender === 'user' ? 'text-accent-breeze' : 'text-emerald-500'}`}>
                   {m.sender === 'user' ? 'Command' : 'Advisor'}
                 </span>
-                <span className="text-[8px] text-body-mid">{m.timestamp}Z</span>
+                <span className="text-[11px] text-body-mid">{m.timestamp}Z</span>
               </div>
               {m.text}
             </div>
           </div>
         ))}
         {isTyping && (
-          <div className="flex flex-col items-start px-4 italic text-[10px] text-emerald-600 gap-1">
+          <div className="flex flex-col items-start px-4 italic text-[11px] text-emerald-600 gap-1">
             <span>Advisor processing tactical stream...</span>
             <div className="flex gap-1 mt-1">
               <div className="w-1.5 h-1.5 bg-emerald-700" />
@@ -134,7 +134,7 @@ export const AIAdvisor = () => {
           onClick={handleSend}
           className="px-4 py-2 bg-slate-950 border border-hairline text-emerald-500 hover:bg-slate-800 hover:border-hairline transition-all font-normal"
         >
-          <span className="text-[10px] uppercase">Send</span>
+          <span className="text-[11px] uppercase">Send</span>
         </button>
       </div>
 

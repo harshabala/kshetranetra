@@ -76,7 +76,7 @@ export default function NationalPowerPage() {
               <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1 }}>COUNTRY</th>
               <th style={{ padding: '10px 8px', textAlign: 'left', color: HUD.green, fontSize: 11, letterSpacing: 1, minWidth: 200 }}>COMPOSITE SCORE</th>
               {['MIL', 'ECO', 'DIP', 'INF', 'TECH', 'GEO'].map((d) => (
-                <th key={d} style={{ padding: '10px 4px', textAlign: 'center', color: '#888', fontSize: 9, letterSpacing: 1 }}>{d}</th>
+                <th key={d} style={{ padding: '10px 4px', textAlign: 'center', color: '#888', fontSize: 11, letterSpacing: 1 }}>{d}</th>
               ))}
             </tr>
           </thead>
@@ -116,7 +116,7 @@ export default function NationalPowerPage() {
                           borderRadius: 2,
                         }} />
                       </div>
-                      <span style={{ color: '#666', fontSize: 9 }}>{c.scores[dim]}</span>
+                      <span style={{ color: '#666', fontSize: 11 }}>{c.scores[dim]}</span>
                     </div>
                   </td>
                 ))}

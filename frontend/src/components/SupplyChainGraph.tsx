@@ -32,7 +32,7 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
             className={`p-4 border cursor-pointer transition-all ${ activeRegion?.region === hub.region ? 'border-hairline bg-accent-breeze/10' : 'border-hairline bg-canvas-card hover:border-white/20' }`}
           >
             <div className="flex justify-between items-start mb-4">
-              <span className="text-[10px] text-body-mid uppercase tracking-caption-mono-sm leading-none font-normal">{hub.region} THEATER</span>
+              <span className="text-[11px] text-body-mid uppercase tracking-caption-mono-sm leading-none font-normal">{hub.region} THEATER</span>
               <span className="text-accent-breeze font-normal">{hub.primary_hub}</span>
             </div>
             <div className="text-2xl font-normal text-ink italic tracking-tighter uppercase">{hub.primary_hub} NODE</div>
@@ -42,7 +42,7 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
                 style={{ width: `${hub.throughput_index * 100}%` }}
               />
             </div>
-            <div className="mt-2 text-[9px] text-accent-breeze uppercase font-normal">Throughput: {Math.round(hub.throughput_index * 100)}%</div>
+            <div className="mt-2 text-[11px] text-accent-breeze uppercase font-normal">Throughput: {Math.round(hub.throughput_index * 100)}%</div>
           </div>
         ))}
       </div>
@@ -77,7 +77,7 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
                       style={{ transform: `rotate(${angle}deg)`, width: `${distance}px` }}
                     />
                     <div 
-                      className="absolute px-2 py-1 border border-white/20 bg-canvas-card text-[8px] text-ink/60 whitespace-nowrap"
+                      className="absolute px-2 py-1 border border-white/20 bg-canvas-card text-[11px] text-ink/60 whitespace-nowrap"
                       style={{ transform: `translate(${x}px, ${y}px)` }}
                     >
                       {route.from} ({route.latency_days}d)
@@ -89,15 +89,15 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
 
             {/* List View */}
             <div className="space-y-4">
-              <h4 className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Vulnerability Assessment</h4>
+              <h4 className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Vulnerability Assessment</h4>
               <div className="space-y-3">
                 {activeRegion.routes.map((route, i) => (
                   <div key={i} className="flex items-center justify-between p-3 bg-white/5 border border-hairline group hover:border-hairline/40 transition-all">
                     <div className="space-y-1">
                       <div className="text-xs font-normal text-ink uppercase leading-none">{route.from} ➔ {activeRegion.primary_hub}</div>
-                      <div className="text-[9px] text-body-mid uppercase leading-none">Mode: {route.mode} // Latency: {route.latency_days} Days</div>
+                      <div className="text-[11px] text-body-mid uppercase leading-none">Mode: {route.mode} // Latency: {route.latency_days} Days</div>
                     </div>
-                    <div className={`text-[10px] font-normal ${route.latency_days > 12 ? 'text-accent-sunset' : 'text-accent-breeze'}`}>
+                    <div className={`text-[11px] font-normal ${route.latency_days > 12 ? 'text-accent-sunset' : 'text-accent-breeze'}`}>
                       {route.latency_days > 12 ? 'EXTENDED' : 'OPTIMAL'}
                     </div>
                   </div>

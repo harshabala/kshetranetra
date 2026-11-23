@@ -80,7 +80,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
         
         {/* Left Panel - 30% */}
         <div className="col-span-3 border-r border-hairline flex flex-col bg-canvas-soft relative">
-          <div className="absolute top-0 left-0 right-0 z-10 text-[10px] text-body-mid p-2 border-b border-hairline tracking-caption-mono-sm bg-canvas-soft/60 backdrop-blur uppercase">
+          <div className="absolute top-0 left-0 right-0 z-10 text-[11px] text-body-mid p-2 border-b border-hairline tracking-caption-mono-sm bg-canvas-soft/60 backdrop-blur uppercase">
             Battlefield View
           </div>
           <div className="flex-1 relative pt-8">
@@ -98,7 +98,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
 
         {/* Center Panel - 40% */}
         <div className="col-span-4 border-r border-hairline flex flex-col bg-canvas-card/60 relative">
-          <div className="absolute top-0 left-0 right-0 z-10 text-[10px] text-body-mid p-2 border-b border-hairline tracking-caption-mono-sm bg-canvas/80 backdrop-blur uppercase flex justify-between">
+          <div className="absolute top-0 left-0 right-0 z-10 text-[11px] text-body-mid p-2 border-b border-hairline tracking-caption-mono-sm bg-canvas/80 backdrop-blur uppercase flex justify-between">
             <span>Event Feed</span>
             <span className="text-accent-breeze/50">T{currentTurn.toString().padStart(2, '0')} LOG</span>
           </div>
@@ -109,10 +109,10 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
               currentEvents.map((ev: any, idx: number) => (
                 <div key={idx} className={`p-3 border border-hairline bg-canvas-soft/40 rounded-sm border-l-2 ${ ev.type === 'ENGAGEMENT' ? 'border-l-hostile' : ev.type === 'MOVEMENT' ? 'border-l-blue-500' : ev.type === 'INTELLIGENCE' ? 'border-l-cyan-500' : 'border-l-amber-500' }`}>
                   <div className="flex items-center justify-between mb-1">
-                    <span className={`text-[10px] tracking-caption-mono-sm font-normal uppercase ${ ev.type === 'ENGAGEMENT' ? 'text-hostile' : ev.type === 'MOVEMENT' ? 'text-accent-breeze' : ev.type === 'INTELLIGENCE' ? 'text-accent-breeze' : 'text-accent-sunset' }`}>
+                    <span className={`text-[11px] tracking-caption-mono-sm font-normal uppercase ${ ev.type === 'ENGAGEMENT' ? 'text-hostile' : ev.type === 'MOVEMENT' ? 'text-accent-breeze' : ev.type === 'INTELLIGENCE' ? 'text-accent-breeze' : 'text-accent-sunset' }`}>
                       {ev.type}
                     </span>
-                    <span className="text-[10px] text-ink/20">{(Date.now() - idx * 60000).toString().slice(-6)}</span>
+                    <span className="text-[11px] text-ink/20">{(Date.now() - idx * 60000).toString().slice(-6)}</span>
                   </div>
                   <div className="text-sm text-ink/80">{ev.description}</div>
                 </div>
@@ -129,7 +129,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
 
         {/* Right Panel - 30% */}
         <div className="col-span-3 flex flex-col bg-canvas-soft relative">
-          <div className="absolute top-0 left-0 right-0 z-10 text-[10px] text-body-mid p-2 border-b border-hairline tracking-caption-mono-sm bg-canvas-soft/60 backdrop-blur uppercase">
+          <div className="absolute top-0 left-0 right-0 z-10 text-[11px] text-body-mid p-2 border-b border-hairline tracking-caption-mono-sm bg-canvas-soft/60 backdrop-blur uppercase">
             Forces & Casualties
           </div>
           <div className="flex-1 overflow-y-auto pt-8">

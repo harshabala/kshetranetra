@@ -91,10 +91,10 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                     <animate attributeName="opacity" values="0.5;0;0.5" dur="1.5s" repeatCount="indefinite" />
                   </rect>
                 )}
-                <text x={240} y={85} textAnchor="middle" fill={sc} fontSize="8" fontFamily="monospace" fontWeight="bold">
+                <text x={240} y={85} textAnchor="middle" fill={sc} fontSize="11" fontFamily="monospace" fontWeight="bold">
                   {conflict.name.length > 18 ? conflict.name.slice(0, 18) + '...' : conflict.name}
                 </text>
-                <text x={240} y={100} textAnchor="middle" fill="#888" fontSize="7" fontFamily="monospace">
+                <text x={240} y={100} textAnchor="middle" fill="#888" fontSize="11" fontFamily="monospace">
                   Since {conflict.start_year}
                 </text>
 
@@ -113,10 +113,10 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                       <line x1={240} y1={90} x2={px} y2={py} stroke={rc + '55'} strokeWidth={1} strokeDasharray="4,2" />
                       {/* Party node */}
                       <circle cx={px} cy={py} r={20} fill={rc + '15'} stroke={rc} strokeWidth={1.5} />
-                      <text x={px} y={py - 3} textAnchor="middle" fill={rc} fontSize="7" fontFamily="monospace" fontWeight="bold">
+                      <text x={px} y={py - 3} textAnchor="middle" fill={rc} fontSize="11" fontFamily="monospace" fontWeight="bold">
                         {party.name.length > 10 ? party.name.slice(0, 10) + '..' : party.name}
                       </text>
-                      <text x={px} y={py + 7} textAnchor="middle" fill="#555" fontSize="6" fontFamily="monospace">
+                      <text x={px} y={py + 7} textAnchor="middle" fill="#555" fontSize="11" fontFamily="monospace">
                         {party.role.replace('_', ' ')}
                       </text>
 
@@ -130,10 +130,10 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                         return (
                           <g key={bi}>
                             <line x1={px} y1={py} x2={bx} y2={by} stroke="#00ff4133" strokeWidth={0.5} />
-                            <text x={bx} y={by} textAnchor="middle" fill="#00ff41" fontSize="6" fontFamily="monospace">
+                            <text x={bx} y={by} textAnchor="middle" fill="#00ff41" fontSize="11" fontFamily="monospace">
                               {backer}
                             </text>
-                            <text x={(px + bx) / 2} y={(py + by) / 2 - 3} textAnchor="middle" fill="#333" fontSize="5" fontFamily="monospace">
+                            <text x={(px + bx) / 2} y={(py + by) / 2 - 3} textAnchor="middle" fill="#333" fontSize="11" fontFamily="monospace">
                               {linkType}
                             </text>
                           </g>
@@ -149,7 +149,7 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                 <span style={{ color: '#888', fontSize: 11 }}>{conflict.region}</span>
                 <span style={{
                   background: sc + '22', color: sc,
-                  padding: '2px 10px', borderRadius: 4, fontSize: 9, fontWeight: 'bold',
+                  padding: '2px 10px', borderRadius: 4, fontSize: 11, fontWeight: 'bold',
                   letterSpacing: 1, textTransform: 'uppercase',
                 }}>{conflict.status.replace('_', ' ')}</span>
               </div>
@@ -159,18 +159,18 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
                 <div style={{ marginTop: 12, padding: 12, background: '#0a0a0a', borderRadius: 6, borderLeft: `3px solid ${sc}` }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 8 }}>
                     <div>
-                      <div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>CASUALTIES EST.</div>
+                      <div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>CASUALTIES EST.</div>
                       <div style={{ color: '#ff0040', fontSize: 13 }}>{conflict.casualties_est}</div>
                     </div>
                     <div>
-                      <div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>START YEAR</div>
+                      <div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>START YEAR</div>
                       <div style={{ color: '#ffbf00', fontSize: 13 }}>{conflict.start_year}</div>
                     </div>
                   </div>
-                  <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>WEAPONS SUPPLIED</div>
+                  <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>WEAPONS SUPPLIED</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                     {conflict.weapons_supplied.map((w) => (
-                      <span key={w} style={{ background: '#ff004011', color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{w}</span>
+                      <span key={w} style={{ background: '#ff004011', color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{w}</span>
                     ))}
                   </div>
                 </div>

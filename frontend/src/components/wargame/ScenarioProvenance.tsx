@@ -19,7 +19,7 @@ function Citations({ citations }: { citations: Citation[] }) {
   return (
     <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1" aria-label="Sources">
       {citations.map((citation) => (
-        <li key={citation.key} className="font-mono text-[10px] hud-text-readable">
+        <li key={citation.key} className="font-mono text-[11px] hud-text-readable">
           {citation.url ? (
             <a
               href={citation.url}
@@ -63,13 +63,13 @@ export default function ScenarioProvenance({ trigger, ladderState, dyad }: Scena
       aria-label="Curated scenario context"
     >
       {freshness ? (
-        <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid lg:col-span-2" aria-label="Live intelligence freshness">
+        <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid lg:col-span-2" aria-label="Live intelligence freshness">
           Intel {freshness.label}{freshness.staleness_days === null ? '' : ` · ${freshness.staleness_days}d old`}
         </p>
       ) : null}
       {trigger ? (
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-breeze">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze">
             Selected crisis trigger
           </p>
           <h2 className="mt-1 font-mono text-[12px] text-ink">{trigger.title}</h2>
@@ -80,7 +80,7 @@ export default function ScenarioProvenance({ trigger, ladderState, dyad }: Scena
 
       {ladderState ? (
         <div className={trigger ? 'border-t border-hairline pt-3 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0' : ''}>
-          <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-sunset">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">
             Authored escalation rung
           </p>
           <h2 className="mt-1 font-mono text-[12px] text-ink">
@@ -89,12 +89,12 @@ export default function ScenarioProvenance({ trigger, ladderState, dyad }: Scena
           <p className="mt-1 text-body-sm hud-text-readable">{ladderState.description}</p>
           {ladderState.off_ramps?.length ? (
             <div className="mt-2">
-              <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-breeze">
+              <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze">
                 Available off-ramps
               </p>
               <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Available de-escalation options">
                 {ladderState.off_ramps.map((offRamp) => (
-                  <li key={offRamp} className="rounded-sm border border-accent-breeze/30 bg-accent-breeze/5 px-2 py-1 font-mono text-[10px] text-ink">
+                  <li key={offRamp} className="rounded-sm border border-accent-breeze/30 bg-accent-breeze/5 px-2 py-1 font-mono text-[11px] text-ink">
                     {offRamp}
                   </li>
                 ))}

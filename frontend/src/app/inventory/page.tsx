@@ -103,7 +103,7 @@ function EquipmentCard({
             {item.item_name.replace(/\s*\([^)]*\)\s*$/, "")}
           </h3>
           <span
-            className="mt-1 inline-block rounded px-2 py-0.5 text-[10px] font-mono tracking-wide uppercase"
+            className="mt-1 inline-block rounded px-2 py-0.5 text-[11px] font-mono tracking-wide uppercase"
             style={{
               background: "rgba(0,229,255,0.12)",
               color: HUD.cyan,
@@ -135,7 +135,7 @@ function EquipmentCard({
           </span>
         )}
         <span
-          className="ml-auto rounded px-1.5 py-0.5 text-[10px] font-mono font-normal uppercase tracking-wider"
+          className="ml-auto rounded px-1.5 py-0.5 text-[11px] font-mono font-normal uppercase tracking-wider"
           style={{
             color: statusColor,
             border: `1px solid ${statusColor}33`,
@@ -158,7 +158,7 @@ function EquipmentCard({
         <>
           <button
             onClick={() => setExpanded(!expanded)}
-            className="mx-4 mb-2 mt-1 flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-accent-twilight/70 hover:text-accent-twilight transition-colors"
+            className="mx-4 mb-2 mt-1 flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-accent-twilight/70 hover:text-accent-twilight transition-colors"
           >
             <span
               className="inline-block transition-transform"
@@ -174,7 +174,7 @@ function EquipmentCard({
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                 {specEntries.map(({ label, value }) => (
                   <div key={label} className="flex flex-col">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-ink/50">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-ink/50">
                       {label}
                     </span>
                     <span className="text-[11px] font-mono text-ink leading-tight">
@@ -345,18 +345,18 @@ export default function InventoryPage() {
                     <span className="font-mono text-sm font-normal tracking-wider text-ink group-hover:text-ink transition-colors">
                       {c.name.toUpperCase()}
                     </span>
-                    <span className="font-mono text-[10px] text-body-mid tracking-wider">
+                    <span className="font-mono text-[11px] text-body-mid tracking-wider">
                       {c.region || ""}
                     </span>
                     <div className="mt-1 flex items-center gap-3">
                       <span className="font-mono text-lg font-normal text-ink">
                         {formatNumber(c.total_equipment)}
                       </span>
-                      <span className="font-mono text-[10px] text-body-mid uppercase tracking-wider">
+                      <span className="font-mono text-[11px] text-body-mid uppercase tracking-wider">
                         assets
                       </span>
                     </div>
-                    <span className="font-mono text-[10px] text-body-mid">
+                    <span className="font-mono text-[11px] text-body-mid">
                       Budget: {formatBudget(c.defense_budget_usd)}
                     </span>
                   </button>
@@ -395,7 +395,7 @@ export default function InventoryPage() {
                         <div className="font-mono text-lg font-normal text-ink">
                           {formatBudget(detail.defense_budget_usd)}
                         </div>
-                        <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider">
+                        <div className="font-mono text-[11px] text-body-mid uppercase tracking-wider">
                           Defense Budget
                         </div>
                       </div>
@@ -403,7 +403,7 @@ export default function InventoryPage() {
                         <div className="font-mono text-lg font-normal text-accent-sunset">
                           {formatNumber(detail.total_personnel)}
                         </div>
-                        <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider">
+                        <div className="font-mono text-[11px] text-body-mid uppercase tracking-wider">
                           Total Personnel
                         </div>
                       </div>
@@ -411,7 +411,7 @@ export default function InventoryPage() {
                         <div className="font-mono text-lg font-normal text-accent-twilight">
                           {formatNumber(totalItems)}
                         </div>
-                        <div className="font-mono text-[9px] text-body-mid uppercase tracking-wider">
+                        <div className="font-mono text-[11px] text-body-mid uppercase tracking-wider">
                           Equipment Items
                         </div>
                       </div>
@@ -435,7 +435,7 @@ export default function InventoryPage() {
                     >
                       <span>{emoji}</span>
                       {label}
-                      <span className="ml-1 text-[10px] opacity-60">
+                      <span className="ml-1 text-[11px] opacity-60">
                         ({branchCounts[branch]})
                       </span>
                     </button>

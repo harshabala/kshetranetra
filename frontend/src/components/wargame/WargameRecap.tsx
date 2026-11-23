@@ -174,7 +174,7 @@ export default function WargameRecap({
     <section className="mt-6 rounded-sm border border-hairline bg-canvas-soft p-4 sm:p-5">
       <Eyebrow className="text-accent-breeze">Cinematic recap</Eyebrow>
       <h4 className="mt-2 font-sans text-body-lg text-ink">Watch your war unfold</h4>
-      <p className="mt-2 font-mono text-[10px] leading-relaxed text-body-mid">
+      <p className="mt-2 font-mono text-[11px] leading-relaxed text-body-mid">
         AI-generated broadcast-style clips from each turn&apos;s <code>video_prompt</code>, stitched
         into a 30–60s reel. Opt-in only — generation runs in the background and does not block play.
       </p>
@@ -182,7 +182,7 @@ export default function WargameRecap({
       {estimate ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-sm border border-hairline bg-canvas px-3 py-2">
-            <p className="font-mono text-[8px] uppercase tracking-caption-mono-sm text-body-mid">
+            <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
               Clips
             </p>
             <p className="mt-1 font-mono text-sm text-ink">
@@ -190,7 +190,7 @@ export default function WargameRecap({
             </p>
           </div>
           <div className="rounded-sm border border-hairline bg-canvas px-3 py-2">
-            <p className="font-mono text-[8px] uppercase tracking-caption-mono-sm text-body-mid">
+            <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
               Est. cost
             </p>
             <p className="mt-1 font-mono text-sm text-ink">
@@ -198,7 +198,7 @@ export default function WargameRecap({
             </p>
           </div>
           <div className="rounded-sm border border-hairline bg-canvas px-3 py-2">
-            <p className="font-mono text-[8px] uppercase tracking-caption-mono-sm text-body-mid">
+            <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
               Est. time
             </p>
             <p className="mt-1 font-mono text-sm text-ink">
@@ -229,23 +229,23 @@ export default function WargameRecap({
 
       {showProgress ? (
         <div className="mt-4 rounded-sm border border-accent-breeze/30 bg-canvas px-4 py-3">
-          <p className="font-mono text-[10px] text-accent-breeze">
+          <p className="font-mono text-[11px] text-accent-breeze">
             Generating recap… {recapStatus?.clips_ready ?? 0}/{recapStatus?.clip_count ?? '?'} clips
           </p>
-          <p className="mt-1 font-mono text-[9px] text-body-mid">
+          <p className="mt-1 font-mono text-[11px] text-body-mid">
             Status: {status.replace(/_/g, ' ')} · Provider: {recapStatus?.provider ?? estimate?.provider}
           </p>
         </div>
       ) : null}
 
       {status === 'failed' || status === 'rate_limited' ? (
-        <p className="mt-4 font-mono text-[10px] text-hostile">
+        <p className="mt-4 font-mono text-[11px] text-hostile">
           {recapStatus?.error ?? 'Recap generation failed. You can try again.'}
         </p>
       ) : null}
 
       {error ? (
-        <p className="mt-4 font-mono text-[10px] text-hostile">{error}</p>
+        <p className="mt-4 font-mono text-[11px] text-hostile">{error}</p>
       ) : null}
 
       {!showPlayer && !showProgress ? (
@@ -257,7 +257,7 @@ export default function WargameRecap({
               onChange={(event) => setOptIn(event.target.checked)}
               className="mt-0.5"
             />
-            <span className="font-mono text-[10px] leading-relaxed text-body-mid">
+            <span className="font-mono text-[11px] leading-relaxed text-body-mid">
               I understand this uses AI video generation ({estimate?.provider ?? 'mock'}), may incur
               cost, and runs asynchronously. Rate-limited to a few recaps per day.
             </span>

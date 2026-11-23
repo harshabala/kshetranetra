@@ -55,7 +55,7 @@ export default function SanctionsPage() {
         {/* Global Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-canvas-soft backdrop-blur-md border border-hairline rounded-sm p-6 flex flex-col gap-2 group hover:border-hairline transition-all duration-300">
-             <span className="text-[10px] text-accent-breeze uppercase tracking-caption-mono-sm font-normal">TOTAL_REGIMES_ACTIVE</span>
+             <span className="text-[11px] text-accent-breeze uppercase tracking-caption-mono-sm font-normal">TOTAL_REGIMES_ACTIVE</span>
              <span className="text-4xl font-normal text-ink group-hover:text-accent-breeze transition-colors">{totalEntities}</span>
              <div className="w-full h-1 bg-white/5 mt-2 overflow-hidden">
                 <div className="h-full bg-accent-breeze w-full animate-pulse"></div>
@@ -63,7 +63,7 @@ export default function SanctionsPage() {
           </div>
           
           <div className="bg-canvas-soft backdrop-blur-md border border-hairline rounded-sm p-6 flex flex-col gap-2 group hover:border-hostile/30 transition-all duration-300">
-             <span className="text-[10px] text-hostile uppercase tracking-caption-mono-sm font-normal">PEAK_COERCION_TARGET</span>
+             <span className="text-[11px] text-hostile uppercase tracking-caption-mono-sm font-normal">PEAK_COERCION_TARGET</span>
              <div className="flex items-baseline gap-3">
                <span className="text-4xl font-normal text-ink group-hover:text-hostile transition-colors">
                  {mostSanctioned?.target_country || 'N/A'}
@@ -76,8 +76,8 @@ export default function SanctionsPage() {
           </div>
 
           <div className="bg-canvas-soft backdrop-blur-md border border-hairline rounded-sm p-6 flex flex-col gap-2 group hover:border-accent-sunset/30 transition-all duration-300">
-             <span className="text-[10px] text-accent-sunset uppercase tracking-caption-mono-sm font-normal">CRITICAL_SECTOR_PRESSURE</span>
-             <div className="flex gap-2 text-[10px] text-body mt-1 flex-wrap font-normal">
+             <span className="text-[11px] text-accent-sunset uppercase tracking-caption-mono-sm font-normal">CRITICAL_SECTOR_PRESSURE</span>
+             <div className="flex gap-2 text-[11px] text-body mt-1 flex-wrap font-normal">
                {sortedSectors.map(([sec, count]) => (
                   <span key={sec} className="bg-canvas-soft/40 border border-hairline px-2 py-1 flex items-center gap-2 rounded hover:bg-amber-500/10 hover:text-accent-sunset-soft transition-colors">
                     {sec} <span className="text-body-mid">x{count}</span>

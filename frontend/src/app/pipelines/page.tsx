@@ -22,8 +22,8 @@ export default function PipelinesPage() {
   return (
     <PageWrapper title="ENERGY PIPELINE MONITORING" subtitle="STRATEGIC CORRIDORS // FLOW STABILITY // SABOTAGE VULNERABILITY ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-accent-sunset animate-pulse font-mono py-2 uppercase text-[10px]">MONITORING_PRESSURE_VECTORS...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">PIPELINE_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-sunset animate-pulse font-mono py-2 uppercase text-[11px]">MONITORING_PRESSURE_VECTORS...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">PIPELINE_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {(pipelines || []).map((p) => (
@@ -32,13 +32,13 @@ export default function PipelinesPage() {
                
                <div className="flex justify-between items-start mb-6">
                   <div>
-                    <div className="text-[8px] text-accent-sunset/40 uppercase font-normal tracking-caption-mono-sm mb-1">{p.type} Transmission</div>
+                    <div className="text-[11px] text-accent-sunset/40 uppercase font-normal tracking-caption-mono-sm mb-1">{p.type} Transmission</div>
                     <h3 className="text-2xl font-normal text-ink italic tracking-tighter uppercase group-hover:text-accent-sunset transition-colors">
                       {p.name}
                     </h3>
-                    <div className="text-[10px] text-body-mid font-mono uppercase tracking-caption-mono-sm">{p.region}</div>
+                    <div className="text-[11px] text-body-mid font-mono uppercase tracking-caption-mono-sm">{p.region}</div>
                   </div>
-                  <div className={`px-2 py-1 text-[9px] font-normal uppercase border ${ p.criticality === 'Extreme' ? 'border-hostile/30 text-hostile' : 'border-accent-sunset/30 text-accent-sunset' }`}>
+                  <div className={`px-2 py-1 text-[11px] font-normal uppercase border ${ p.criticality === 'Extreme' ? 'border-hostile/30 text-hostile' : 'border-accent-sunset/30 text-accent-sunset' }`}>
                     {p.criticality}
                   </div>
                </div>
@@ -47,13 +47,13 @@ export default function PipelinesPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4 border-y border-hairline">
                     <div className="space-y-4">
                        <div className="space-y-1">
-                          <h4 className="text-[8px] text-ink/20 uppercase font-normal">Capacity Profile</h4>
+                          <h4 className="text-[11px] text-ink/20 uppercase font-normal">Capacity Profile</h4>
                           <div className="text-xl font-normal text-ink italic">
-                             {p.capacity_bcm_year} <span className="text-[10px] text-body-mid not-italic uppercase">BCM/Year</span>
+                             {p.capacity_bcm_year} <span className="text-[11px] text-body-mid not-italic uppercase">BCM/Year</span>
                           </div>
                        </div>
                        <div className="space-y-1">
-                          <h4 className="text-[8px] text-ink/20 uppercase font-normal">Integrity Status</h4>
+                          <h4 className="text-[11px] text-ink/20 uppercase font-normal">Integrity Status</h4>
                           <div className="flex items-center gap-2">
                              <span className={`w-2 h-2 rounded-full ${p.status === 'Operational' ? 'bg-accent-breeze' : 'bg-hostile'} animate-pulse`}></span>
                              <span className="text-xs font-normal text-ink italic uppercase tracking-caption-mono-sm">{p.status}</span>
@@ -62,16 +62,16 @@ export default function PipelinesPage() {
                     </div>
                     <div className="space-y-4">
                        <div className="space-y-1">
-                          <h4 className="text-[8px] text-ink/20 uppercase font-normal">Transmission Span</h4>
+                          <h4 className="text-[11px] text-ink/20 uppercase font-normal">Transmission Span</h4>
                           <div className="text-xl font-normal text-ink italic">
-                             {p.length_km.toLocaleString()} <span className="text-[10px] text-body-mid not-italic uppercase">KM</span>
+                             {p.length_km.toLocaleString()} <span className="text-[11px] text-body-mid not-italic uppercase">KM</span>
                           </div>
                        </div>
                     </div>
                   </div>
 
                   <div className="bg-accent-sunset/5 p-4 border border-accent-sunset/10 rounded">
-                     <p className="text-[10px] text-body-mid font-mono italic leading-relaxed">
+                     <p className="text-[11px] text-body-mid font-mono italic leading-relaxed">
                        {p.notes}
                      </p>
                   </div>
@@ -86,8 +86,8 @@ export default function PipelinesPage() {
                <div className="text-xs font-normal text-accent-sunset/40 italic font-mono tracking-tighter uppercase">ENERGY_WEAPONIZATION</div>
             </div>
             <div>
-              <h4 className="text-[10px] font-normal text-accent-sunset uppercase tracking-caption-mono-sm mb-2">Pressure Point Analysis</h4>
-              <p className="text-[10px] text-body-mid leading-relaxed italic">
+              <h4 className="text-[11px] font-normal text-accent-sunset uppercase tracking-caption-mono-sm mb-2">Pressure Point Analysis</h4>
+              <p className="text-[11px] text-body-mid leading-relaxed italic">
                 Energy pipelines represent fixed-coordinate strategic vulnerabilities that are difficult to harden against state-level kinetic sabotage or hybrid gray-zone attacks. Real-time situational awareness of pressure anomalies and coastal surveillance of pipeline landing zones are critical for pre-empting supply disruptions that can collapse national industrial capacity within 72 hours of total flow failure.
               </p>
             </div>

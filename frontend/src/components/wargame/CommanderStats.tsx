@@ -79,12 +79,12 @@ export default function CommanderStats({
           <p className={`font-sans text-5xl font-normal tracking-display-lg ${style.color}`}>
             {rating.grade}
           </p>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid">
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
             {style.label} · {rating.score}/100
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3 font-mono text-[10px] text-body-mid">
+        <div className="flex flex-wrap gap-3 font-mono text-[11px] text-body-mid">
           <StatPill label="Escalation peak" value={`${rating.escalationPeak}/10`} />
           <StatPill label="Nuclear taken" value={String(rating.nuclearChoicesTaken)} />
           <StatPill label="Nuclear avoided" value={String(rating.nuclearChoicesAvoided)} />
@@ -100,10 +100,10 @@ export default function CommanderStats({
 
       {showLifetime && lifetime.warsPlayed > 0 ? (
         <div className="mt-4 border-t border-hairline pt-4">
-          <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
             Career record
           </p>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[10px] text-body-mid">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-body-mid">
             <span>
               Wars: <span className="text-ink">{lifetime.warsPlayed}</span>
             </span>
@@ -161,7 +161,7 @@ function BreakdownBar({
 
   return (
     <div>
-      <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+      <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
         <span>{label}</span>
         <span className="text-ink">
           {signed && value > 0 ? '+' : ''}

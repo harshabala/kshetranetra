@@ -4,9 +4,11 @@
 Workstream: Impeccable Design & A11y Remediation
 Done:
 - Tier 1: Fixed keyboard accessibility and ARIA for clickable elements in `src/app/escalation/page.tsx`, `src/app/intel-brief/page.tsx`, and `src/app/aar/page.tsx`. Added `tabIndex={0}`, `role="button"`, descriptive `aria-label`, and `onKeyDown` handlers for Space and Enter key activation.
+- Tier 2 (Microtext): Normalized all sub-11px microtext (1,736 Tailwind classes + 194 inline styles/SVGs) across 277 files to minimum 11px floor. Replaced legacy `Space Mono` with design token `GeistMono` in Leaflet popups/tooltips (TacticalMap, AnnotationLayer, DrawingLayer, GeoSearch, BasesLayer).
 Verified:
 - Frontend checks: `cd frontend && npm run typecheck && npm run lint && npm test` -> Clean TypeScript, clean ESLint (0 warnings), 60 test suites passed, 228 tests passed.
 Commits:
+- `fix(impeccable): normalize microtext to minimum 11px and adopt GeistMono`
 - `fix(impeccable): keyboard accessibility and ARIA for clickable elements`
 
 

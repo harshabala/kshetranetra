@@ -21,7 +21,7 @@ export default function LoadingFallback({ label }: LoadingFallbackProps) {
         </div>
 
         {/* Label */}
-        <p className="font-mono text-[10px] tracking-caption-mono-sm text-accent-breeze/70">
+        <p className="font-mono text-[11px] tracking-caption-mono-sm text-accent-breeze/70">
           {label ? `LOADING ${label}...` : "LOADING..."}
         </p>
       </div>

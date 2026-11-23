@@ -64,7 +64,7 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
 
         <div className="mt-5 space-y-4">
           <div>
-            <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">NAME</label>
+            <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">NAME</label>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -74,7 +74,7 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
           </div>
 
           <div>
-            <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">DESCRIPTION</label>
+            <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">DESCRIPTION</label>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -84,7 +84,7 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
           </div>
 
           <div>
-            <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">PROMPT TEXT</label>
+            <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">PROMPT TEXT</label>
             <textarea
               value={promptText}
               onChange={(e) => setPromptText(e.target.value)}
@@ -96,7 +96,7 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
 
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">TIME RESOLUTION</label>
+              <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">TIME RESOLUTION</label>
               <select
                 value={timeResolution}
                 onChange={(e) => setTimeResolution(e.target.value)}
@@ -107,7 +107,7 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
               </select>
             </div>
             <div className="flex-1">
-              <label className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">TAGS (COMMA-SEPARATED)</label>
+              <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">TAGS (COMMA-SEPARATED)</label>
               <input
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
@@ -154,7 +154,7 @@ function TagChip({
   return (
     <button
       onClick={onClick}
-      className={`rounded-pill border px-2.5 py-1 font-mono text-[10px] tracking-caption-mono-sm uppercase transition ${ active ? "border-kn-info/50 bg-kn-info/15 text-kn-info" : "border-hairline bg-white/[0.03] text-body-mid hover:border-kn-info/30 hover:text-kn-info" }`}
+      className={`rounded-pill border px-2.5 py-1 font-mono text-[11px] tracking-caption-mono-sm uppercase transition ${ active ? "border-kn-info/50 bg-kn-info/15 text-kn-info" : "border-hairline bg-white/[0.03] text-body-mid hover:border-kn-info/30 hover:text-kn-info" }`}
     >
       {tag}
     </button>
@@ -182,7 +182,7 @@ function TemplateCard({
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm font-normal text-ink leading-6">{template.name}</h3>
           {template.is_builtin && (
-            <span className="shrink-0 rounded border border-kn-warning/30 bg-kn-warning/10 px-1.5 py-0.5 font-mono text-[9px] tracking-caption-mono-sm text-kn-warning">
+            <span className="shrink-0 rounded border border-kn-warning/30 bg-kn-warning/10 px-1.5 py-0.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-warning">
               BUILTIN
             </span>
           )}
@@ -196,7 +196,7 @@ function TemplateCard({
           {template.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-hairline bg-white/[0.03] px-2 py-0.5 font-mono text-[9px] tracking-caption-mono-sm uppercase text-body-mid"
+              className="rounded-full border border-hairline bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm uppercase text-body-mid"
             >
               {tag}
             </span>
@@ -205,7 +205,7 @@ function TemplateCard({
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-hairline pt-3">
-        <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
+        <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
           {template.use_count} LAUNCH{template.use_count !== 1 ? "ES" : ""}
         </span>
 
@@ -213,7 +213,7 @@ function TemplateCard({
           {!template.is_builtin && (
             <button
               onClick={onDelete}
-              className="rounded-pill border border-kn-hostile/30 px-3 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-hostile/70 transition hover:bg-kn-hostile/10 hover:text-kn-hostile"
+              className="rounded-pill border border-kn-hostile/30 px-3 py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-hostile/70 transition hover:bg-kn-hostile/10 hover:text-kn-hostile"
             >
               DELETE
             </button>
@@ -221,7 +221,7 @@ function TemplateCard({
           <button
             onClick={onLaunch}
             disabled={launching}
-            className="rounded-pill border border-kn-friendly/40 bg-kn-friendly/10 px-4 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-hairline disabled:bg-transparent disabled:text-body-mid"
+            className="rounded-pill border border-kn-friendly/40 bg-kn-friendly/10 px-4 py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-hairline disabled:bg-transparent disabled:text-body-mid"
           >
             {launching ? "LAUNCHING..." : "LAUNCH"}
           </button>

@@ -81,7 +81,7 @@ export default function WargameTelemetryPage() {
         )}
 
         <div className="overflow-x-auto border border-hairline bg-canvas">
-          <table className="w-full min-w-[960px] border-collapse font-mono text-[10px]">
+          <table className="w-full min-w-[960px] border-collapse font-mono text-[11px]">
             <thead>
               <tr className="border-b border-hairline bg-canvas-soft/40 text-left uppercase tracking-caption-mono-sm text-body-mid">
                 <th className="px-3 py-2">Session</th>

@@ -34,10 +34,10 @@ export default function AdminUsers() {
                 <td className="py-4 text-ink font-normal">{u.id}</td>
                 <td className="py-4 text-body">{u.clearance}</td>
                 <td className="py-4">
-                  <span className={`px-2 py-0.5 border text-[9px] font-normal ${ u.status === 'ACTIVE' ? 'text-ink border-accent-breeze/20' : 'text-hostile border-hostile/20' }`}>{u.status}</span>
+                  <span className={`px-2 py-0.5 border text-[11px] font-normal ${ u.status === 'ACTIVE' ? 'text-ink border-accent-breeze/20' : 'text-hostile border-hostile/20' }`}>{u.status}</span>
                 </td>
                 <td className="py-4 text-right">
-                  <button className="text-accent-twilight hover:underline uppercase font-normal text-[9px] tracking-caption-mono-sm">Re-Auth</button>
+                  <button className="text-accent-twilight hover:underline uppercase font-normal text-[11px] tracking-caption-mono-sm">Re-Auth</button>
                 </td>
               </tr>
             ))}

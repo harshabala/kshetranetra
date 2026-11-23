@@ -62,10 +62,10 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
                 className={`p-3 border transition-all cursor-pointer flex justify-between items-center group ${ selectedCompany?.name === company.name ? 'border-hairline bg-accent-breeze/10' : 'border-hairline/20 bg-canvas/50 hover:bg-accent-breeze/5' }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] text-body-mid">{idx + 1}</span>
+                  <span className="text-[11px] text-body-mid">{idx + 1}</span>
                   <div>
                     <div className="font-normal text-ink uppercase group-hover:text-accent-breeze transition-colors">{company.name}</div>
-                    <div className="text-[10px] text-accent-breeze uppercase">{company.country}</div>
+                    <div className="text-[11px] text-accent-breeze uppercase">{company.country}</div>
                   </div>
                 </div>
                 <div className="text-right">
@@ -89,19 +89,19 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               <header className="border-b border-hairline/20 pb-4">
                 <div className="flex justify-between items-start">
                   <h2 className="text-2xl font-normal text-ink uppercase tracking-tighter">{selectedCompany.name}</h2>
-                  <div className="text-[10px] bg-accent-breeze/20 text-accent-breeze px-2 py-0.5 font-normal uppercase">{selectedCompany.country}</div>
+                  <div className="text-[11px] bg-accent-breeze/20 text-accent-breeze px-2 py-0.5 font-normal uppercase">{selectedCompany.country}</div>
                 </div>
                 <div className="flex gap-4 mt-2">
-                  <div className="text-[10px] text-body-mid">REVENUE: <span className="text-accent-breeze">${selectedCompany.revenue_usd_billions}B</span></div>
-                  <div className="text-[10px] text-body-mid">WORKFORCE: <span className="text-accent-breeze">{selectedCompany.employees.toLocaleString()}</span></div>
+                  <div className="text-[11px] text-body-mid">REVENUE: <span className="text-accent-breeze">${selectedCompany.revenue_usd_billions}B</span></div>
+                  <div className="text-[11px] text-body-mid">WORKFORCE: <span className="text-accent-breeze">{selectedCompany.employees.toLocaleString()}</span></div>
                 </div>
               </header>
 
               <section className="space-y-2">
-                <h4 className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Specializations</h4>
+                <h4 className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Specializations</h4>
                 <div className="flex flex-wrap gap-2">
                   {selectedCompany.specializations.map(s => (
-                    <span key={s} className="px-2 py-1 bg-accent-breeze/10 text-accent-breeze text-[10px] border border-hairline/20">
+                    <span key={s} className="px-2 py-1 bg-accent-breeze/10 text-accent-breeze text-[11px] border border-hairline/20">
                       {s}
                     </span>
                   ))}
@@ -109,7 +109,7 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               </section>
 
               <section className="space-y-4">
-                <h4 className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Key Systems & Products</h4>
+                <h4 className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Key Systems & Products</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {selectedCompany.key_products.map(p => (
                     <div key={p} className="p-2 border border-hairline/10 bg-canvas-card text-xs text-ink/80">
@@ -120,10 +120,10 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
               </section>
 
               <section className="space-y-4">
-                <h4 className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Strategic Contracts</h4>
+                <h4 className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none">Strategic Contracts</h4>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="text-[10px] text-body-mid uppercase border-b border-hairline/10">
+                    <thead className="text-[11px] text-body-mid uppercase border-b border-hairline/10">
                       <tr>
                         <th className="pb-2">Client</th>
                         <th className="pb-2">Product</th>

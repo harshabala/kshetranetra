@@ -534,7 +534,7 @@ export default function TacticalMap({
         }).addTo(map);
 
         marker.bindPopup(
-          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;font-family:'Space Mono',monospace;font-size:11px;">
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;font-family:'GeistMono',monospace;font-size:11px;">
             <strong style="color:${color};display:block;margin-bottom:6px;">${escapeHtml(event.event_type.toUpperCase())}</strong>
             ${escapeHtml(event.description)}
           </div>`,
@@ -612,10 +612,10 @@ export default function TacticalMap({
         });
 
         marker.bindTooltip(
-          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;font-family:'Space Mono',monospace;font-size:10px;max-width:220px;">
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;font-family:'GeistMono',monospace;font-size:11px;max-width:220px;">
             <strong style="color:${color};display:block;margin-bottom:4px;">${escapeHtml(highlight.label || highlight.region)}</strong>
-            <span style="color:#94a3b8;font-size:9px;text-transform:uppercase;">${escapeHtml(highlight.region)} · ${escapeHtml(intensity)}</span>
-            <p style="margin:6px 0 0;color:#cbd5e1;font-size:9px;line-height:1.4;">${escapeHtml(highlight.why)}</p>
+            <span style="color:#94a3b8;font-size:11px;text-transform:uppercase;">${escapeHtml(highlight.region)} · ${escapeHtml(intensity)}</span>
+            <p style="margin:6px 0 0;color:#cbd5e1;font-size:11px;line-height:1.4;">${escapeHtml(highlight.why)}</p>
           </div>`,
           { className: "hud-tooltip", direction: "top", sticky: true },
         );
@@ -671,7 +671,7 @@ export default function TacticalMap({
           const marker = L.marker([fp.latitude, fp.longitude], { icon: divIcon });
 
           marker.bindTooltip(
-            `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
+            `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
               <strong style="color:${color};">${escapeHtml(fp.label)}</strong><br/>
               <span style="color:#888;">${escapeHtml(fp.unit_type.toUpperCase())} | STR: ${Math.round(fp.strength * 100)}% | ${escapeHtml(fp.status.toUpperCase())}</span>
             </div>`,
@@ -701,7 +701,7 @@ export default function TacticalMap({
           );
 
           polyline.bindTooltip(
-            `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
+            `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
               <strong style="color:${color};">${escapeHtml(sl.label)}</strong><br/>
               <span style="color:#888;">${escapeHtml(sl.route_type.toUpperCase())} | ${escapeHtml(sl.status.toUpperCase())}</span>
             </div>`,
@@ -727,7 +727,7 @@ export default function TacticalMap({
           });
 
           circle.bindTooltip(
-            `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
+            `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
               <strong style="color:${color};">${escapeHtml(adz.system_name)}</strong><br/>
               <span style="color:#888;">RADIUS: ${escapeHtml(adz.radius_km)}km | ${escapeHtml(adz.status.toUpperCase())}</span>
             </div>`,
@@ -786,7 +786,7 @@ export default function TacticalMap({
         const marker = L.marker([ev.latitude, ev.longitude], { icon: divIcon });
 
         marker.bindTooltip(
-          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;max-width:200px;white-space:normal;">
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;max-width:200px;white-space:normal;">
             <strong style="color:${color};">${safeType}</strong><br/>
             <span style="color:#888;">${safeDataset} | ${new Date(ev.event_date).toISOString().split('T')[0]}</span>
             <p style="margin-top:4px;color:#ccc;">${safeDesc}</p>
@@ -847,7 +847,7 @@ export default function TacticalMap({
         );
 
         polyline.bindTooltip(
-          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'Space Mono',monospace;font-size:10px;border:1px solid ${color}44;">
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:6px 8px;font-family:'GeistMono',monospace;font-size:11px;border:1px solid ${color}44;">
             <strong style="color:${color};">FORCE MOVEMENT</strong><br/>
             <span style="color:#888;">${escapeHtml(movement.description || "Unit repositioning")}</span>
           </div>`,
@@ -933,9 +933,9 @@ export default function TacticalMap({
 
       {wargameMode && wargameMap ? (
         <div className="pointer-events-none absolute left-4 top-4 border border-hairline bg-[rgba(6,10,22,0.82)] px-3 py-2 backdrop-blur-md">
-          <p className="font-mono text-[8px] tracking-caption-mono-sm text-kn-info uppercase">Theater focus</p>
-          <p className="mt-1 font-mono text-[10px] text-ink">{wargameMap.focus_region}</p>
-          <p className="mt-1 font-mono text-[8px] text-body-mid">
+          <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-info uppercase">Theater focus</p>
+          <p className="mt-1 font-mono text-[11px] text-ink">{wargameMap.focus_region}</p>
+          <p className="mt-1 font-mono text-[11px] text-body-mid">
             {wargameMap.highlights.length} highlight{wargameMap.highlights.length === 1 ? '' : 's'}
           </p>
         </div>
@@ -952,14 +952,14 @@ export default function TacticalMap({
           <button
             type="button"
             onClick={resetFilters}
-            className="border border-hairline px-2.5 py-1 font-mono text-[9px] tracking-caption-mono-sm text-body transition hover:border-kn-info/30 hover:text-kn-info"
+            className="border border-hairline px-2.5 py-1 font-mono text-[11px] tracking-caption-mono-sm text-body transition hover:border-kn-info/30 hover:text-kn-info"
           >
             RESET
           </button>
         </div>
 
         <label className="mt-4 block">
-          <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">SEARCH EVENTS</span>
+          <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">SEARCH EVENTS</span>
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -969,7 +969,7 @@ export default function TacticalMap({
         </label>
 
         <div className="mt-4">
-          <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">EVENT TYPES</p>
+          <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">EVENT TYPES</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {availableEventTypes.map((eventType) => {
               const active = selectedEventTypes.has(eventType);
@@ -978,7 +978,7 @@ export default function TacticalMap({
                   key={eventType}
                   type="button"
                   onClick={() => toggleEventType(eventType)}
-                  className={`border px-2.5 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ active ? "border-kn-info/30 bg-kn-info/10 text-kn-info" : "border-hairline text-body-mid" }`}
+                  className={`border px-2.5 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ active ? "border-kn-info/30 bg-kn-info/10 text-kn-info" : "border-hairline text-body-mid" }`}
                 >
                   {eventType}
                 </button>
@@ -988,7 +988,7 @@ export default function TacticalMap({
         </div>
 
         <div className="mt-4">
-          <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">SIGNIFICANCE</p>
+          <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">SIGNIFICANCE</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {SIGNIFICANCE_OPTIONS.map((significance) => {
               const active = selectedSignificances.has(significance);
@@ -997,7 +997,7 @@ export default function TacticalMap({
                   key={significance}
                   type="button"
                   onClick={() => toggleSignificance(significance)}
-                  className={`border px-2.5 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ active ? "border-kn-warning/30 bg-kn-warning/10 text-kn-warning" : "border-hairline text-body-mid" }`}
+                  className={`border px-2.5 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ active ? "border-kn-warning/30 bg-kn-warning/10 text-kn-warning" : "border-hairline text-body-mid" }`}
                 >
                   {significance}
                 </button>
@@ -1007,15 +1007,15 @@ export default function TacticalMap({
         </div>
 
         <div className="mt-4 flex items-center justify-between">
-          <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+          <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
             SHOWING {visibleEventCount}/{events.length} EVENTS
           </p>
           {hiddenEventCount > 0 ? (
-            <p className="font-mono text-[9px] tracking-caption-mono-sm text-kn-warning">
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning">
               {hiddenEventCount} HIDDEN
             </p>
           ) : (
-            <p className="font-mono text-[9px] tracking-caption-mono-sm text-kn-friendly">
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly">
               ALL VISIBLE
             </p>
           )}
@@ -1025,15 +1025,15 @@ export default function TacticalMap({
       <div className="pointer-events-none absolute right-5 top-5 border border-hairline bg-[rgba(6,10,22,0.74)] px-4 py-4 backdrop-blur-md">
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">EVENTS</p>
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">EVENTS</p>
             <p className="mt-2 text-lg text-kn-highlight">{events.length}</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">ACTORS</p>
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">ACTORS</p>
             <p className="mt-2 text-lg text-kn-friendly">{actorCount}</p>
           </div>
           <div>
-            <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">LATEST</p>
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">LATEST</p>
             <p className="mt-2 text-lg text-kn-hostile">{visibleLatestEvent?.event_type?.slice(0, 3).toUpperCase() || "N/A"}</p>
           </div>
         </div>
@@ -1042,7 +1042,7 @@ export default function TacticalMap({
       {/* API Layer Toggle Panel */}
       {hasApiData ? (
         <div className="pointer-events-auto absolute right-5 top-[120px] border border-hairline bg-[rgba(6,10,22,0.82)] px-3 py-3 backdrop-blur-md">
-          <p className="mb-2 font-mono text-[8px] tracking-caption-mono-sm text-body-mid">INTEL LAYERS</p>
+          <p className="mb-2 font-mono text-[11px] tracking-caption-mono-sm text-body-mid">INTEL LAYERS</p>
           {(Object.keys(apiLayerLabels) as ApiLayerToggle[]).map((key) => {
             const active = visibleApiLayers.has(key);
             const count =
@@ -1059,13 +1059,13 @@ export default function TacticalMap({
                 key={key}
                 type="button"
                 onClick={() => toggleApiLayer(key)}
-                className={`mb-1 flex w-full items-center gap-2 px-2 py-1 text-left font-mono text-[9px] tracking-caption-mono-sm transition ${ active ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
+                className={`mb-1 flex w-full items-center gap-2 px-2 py-1 text-left font-mono text-[11px] tracking-caption-mono-sm transition ${ active ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
               >
                 <span
                   className={`inline-block h-1.5 w-1.5 ${ active ? "bg-kn-info" : "bg-canvas-mid" }`}
                 />
                 {apiLayerLabels[key]}
-                <span className="ml-auto text-[8px] text-body-mid">{count}</span>
+                <span className="ml-auto text-[11px] text-body-mid">{count}</span>
               </button>
             );
           })}
@@ -1074,7 +1074,7 @@ export default function TacticalMap({
 
       {/* OSINT Layer Toggle Panel */}
       <div className={`pointer-events-auto absolute right-5 ${hasApiData ? "top-[260px]" : "top-[120px]"} border border-hairline bg-[rgba(6,10,22,0.82)] px-3 py-3 backdrop-blur-md`}>
-        <p className="mb-2 font-mono text-[8px] tracking-caption-mono-sm text-body-mid">GLOBAL OSINT</p>
+        <p className="mb-2 font-mono text-[11px] tracking-caption-mono-sm text-body-mid">GLOBAL OSINT</p>
         {(Object.keys(osintLayerLabels) as OsintLayerToggle[]).map((key) => {
           const active = visibleOsintLayers.has(key);
           const count = osintEvents.filter(e => e.source_dataset === key).length;
@@ -1084,13 +1084,13 @@ export default function TacticalMap({
               key={key}
               type="button"
               onClick={() => toggleOsintLayer(key)}
-              className={`mb-1 flex w-full items-center gap-2 px-2 py-1 text-left font-mono text-[9px] tracking-caption-mono-sm transition ${ active ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
+              className={`mb-1 flex w-full items-center gap-2 px-2 py-1 text-left font-mono text-[11px] tracking-caption-mono-sm transition ${ active ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
             >
               <span
                 className={`inline-block h-1.5 w-1.5 ${ active ? "bg-kn-info" : "bg-canvas-mid" }`}
               />
               {osintLayerLabels[key]}
-              <span className="ml-auto text-[8px] text-body-mid">${count}</span>
+              <span className="ml-auto text-[11px] text-body-mid">${count}</span>
             </button>
           );
         })}
@@ -1101,7 +1101,7 @@ export default function TacticalMap({
         <button
           type="button"
           onClick={() => setHeatmapEnabled((prev) => !prev)}
-          className={`flex items-center gap-2 px-2 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ heatmapEnabled ? "bg-white/5 text-kn-friendly" : "text-body-mid hover:text-body" }`}
+          className={`flex items-center gap-2 px-2 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ heatmapEnabled ? "bg-white/5 text-kn-friendly" : "text-body-mid hover:text-body" }`}
         >
           <span
             className={`inline-block h-1.5 w-1.5 transition ${ heatmapEnabled ? "bg-kn-friendly" : "bg-canvas-mid" }`}
@@ -1111,14 +1111,14 @@ export default function TacticalMap({
         <button
           type="button"
           onClick={() => { setAnnotateMode((prev) => !prev); setAnnotationForm(null); setDrawMode(false); setSearchMode(false); }}
-          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ annotateMode ? "bg-white/5 text-kn-warning" : "text-body-mid hover:text-body" }`}
+          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ annotateMode ? "bg-white/5 text-kn-warning" : "text-body-mid hover:text-body" }`}
         >
           <span
             className={`inline-block h-1.5 w-1.5 transition ${ annotateMode ? "bg-kn-warning" : "bg-canvas-mid" }`}
           />
           ANNOTATE
           {activeUsers > 1 ? (
-            <span className="ml-1 border border-kn-friendly/30 bg-kn-friendly/10 px-1.5 py-0.5 text-[7px] tracking-caption-mono-sm text-kn-friendly">
+            <span className="ml-1 border border-kn-friendly/30 bg-kn-friendly/10 px-1.5 py-0.5 text-[11px] tracking-caption-mono-sm text-kn-friendly">
               {activeUsers} ONLINE
             </span>
           ) : null}
@@ -1126,7 +1126,7 @@ export default function TacticalMap({
         <button
           type="button"
           onClick={() => { setDrawMode((prev) => !prev); setAnnotateMode(false); setAnnotationForm(null); setSearchMode(false); }}
-          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ drawMode ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
+          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ drawMode ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
         >
           <span
             className={`inline-block h-1.5 w-1.5 transition ${ drawMode ? "bg-kn-info" : "bg-canvas-mid" }`}
@@ -1136,7 +1136,7 @@ export default function TacticalMap({
         <button
           type="button"
           onClick={() => { setSearchMode((prev) => !prev); setAnnotateMode(false); setAnnotationForm(null); setDrawMode(false); }}
-          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ searchMode ? "bg-white/5 text-kn-highlight" : "text-body-mid hover:text-body" }`}
+          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ searchMode ? "bg-white/5 text-kn-highlight" : "text-body-mid hover:text-body" }`}
         >
           <span
             className={`inline-block h-1.5 w-1.5 transition ${ searchMode ? "bg-kn-highlight" : "bg-canvas-mid" }`}
@@ -1146,7 +1146,7 @@ export default function TacticalMap({
         <button
           type="button"
           onClick={() => setBasesEnabled((prev) => !prev)}
-          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ basesEnabled ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
+          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ basesEnabled ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
         >
           <span
             className={`inline-block h-1.5 w-1.5 transition ${ basesEnabled ? "bg-kn-info" : "bg-canvas-mid" }`}
@@ -1158,7 +1158,7 @@ export default function TacticalMap({
             <button
               type="button"
               onClick={() => setShowNavalBases((prev) => !prev)}
-              className={`flex items-center gap-2 px-2 py-0.5 font-mono text-[8px] tracking-caption-mono-sm transition ${ showNavalBases ? "text-accent-breeze" : "text-body-mid hover:text-body" }`}
+              className={`flex items-center gap-2 px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm transition ${ showNavalBases ? "text-accent-breeze" : "text-body-mid hover:text-body" }`}
             >
               <span
                 className={`inline-block h-1 w-1 ${showNavalBases ? "bg-accent-breeze" : "bg-canvas-mid"}`}
@@ -1168,7 +1168,7 @@ export default function TacticalMap({
             <button
               type="button"
               onClick={() => setShowAirBases((prev) => !prev)}
-              className={`flex items-center gap-2 px-2 py-0.5 font-mono text-[8px] tracking-caption-mono-sm transition ${ showAirBases ? "text-hostile" : "text-body-mid hover:text-body" }`}
+              className={`flex items-center gap-2 px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm transition ${ showAirBases ? "text-hostile" : "text-body-mid hover:text-body" }`}
             >
               <span
                 className={`inline-block h-1 w-1 ${showAirBases ? "bg-hostile" : "bg-canvas-mid"}`}
@@ -1180,7 +1180,7 @@ export default function TacticalMap({
         <button
           type="button"
           onClick={() => setBaseView((prev) => (prev === "tactical" ? "terraink" : "tactical"))}
-          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[9px] tracking-caption-mono-sm transition ${ baseView === "terraink" ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
+          className={`mt-1 flex items-center gap-2 px-2 py-1 font-mono text-[11px] tracking-caption-mono-sm transition ${ baseView === "terraink" ? "bg-white/5 text-kn-info" : "text-body-mid hover:text-body" }`}
         >
           <span
             className={`inline-block h-1.5 w-1.5 transition ${ baseView === "terraink" ? "bg-kn-info" : "bg-canvas-mid" }`}
@@ -1212,7 +1212,7 @@ export default function TacticalMap({
       {!wargameMode ? (
       <div className="pointer-events-none absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
         <div className="border border-hairline bg-[rgba(6,10,22,0.74)] px-4 py-3 backdrop-blur-md">
-          <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">LATEST EVENT</p>
+          <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">LATEST EVENT</p>
           <p className="mt-2 max-w-xl text-sm text-body">
             {visibleLatestEvent?.description || "Awaiting matching event stream..."}
           </p>
@@ -1229,7 +1229,7 @@ export default function TacticalMap({
       {!wargameMode && events.length > 0 && visibleEventCount === 0 ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="border border-kn-warning/20 bg-[rgba(6,10,22,0.84)] px-5 py-4 text-center backdrop-blur-md">
-            <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning">NO MATCHING EVENTS</p>
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning">NO MATCHING EVENTS</p>
             <p className="mt-2 text-sm text-body">Adjust the search query or re-enable event types and significance levels.</p>
           </div>
         </div>
@@ -1249,7 +1249,7 @@ export default function TacticalMap({
       {annotateMode ? (
         <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <div className="border border-kn-warning/40 bg-[rgba(6,10,22,0.6)] px-4 py-2 backdrop-blur-sm">
-            <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning animate-pulse">
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning animate-pulse">
               CLICK MAP TO PLACE ANNOTATION
             </p>
           </div>
@@ -1269,7 +1269,7 @@ export default function TacticalMap({
       {/* Draw mode toolbar */}
       {drawMode ? (
         <div className="pointer-events-auto absolute left-5 bottom-24 border border-kn-info/30 bg-[rgba(6,10,22,0.92)] px-3 py-3 backdrop-blur-md">
-          <p className="mb-2 font-mono text-[8px] tracking-caption-mono-sm text-kn-info">DRAW SHAPES</p>
+          <p className="mb-2 font-mono text-[11px] tracking-caption-mono-sm text-kn-info">DRAW SHAPES</p>
           <div className="flex gap-1">
             {([
               { key: "polygon" as const, label: "POLY", icon: "\u25B3" },
@@ -1281,20 +1281,20 @@ export default function TacticalMap({
                 key={key}
                 type="button"
                 onClick={() => { setActiveDrawingShape(key); activeDrawingShapeRef.current = key; cancelDrawing(); }}
-                className={`flex flex-col items-center border px-2.5 py-1.5 font-mono text-[9px] tracking-caption-mono-sm transition ${ activeDrawingShape === key ? "border-kn-info/40 bg-kn-info/15 text-kn-info" : "border-hairline text-body-mid hover:text-body" }`}
+                className={`flex flex-col items-center border px-2.5 py-1.5 font-mono text-[11px] tracking-caption-mono-sm transition ${ activeDrawingShape === key ? "border-kn-info/40 bg-kn-info/15 text-kn-info" : "border-hairline text-body-mid hover:text-body" }`}
               >
                 <span className="text-base mb-0.5">{icon}</span>
-                <span className="text-[7px]">{label}</span>
+                <span className="text-[11px]">{label}</span>
               </button>
             ))}
           </div>
           {isDrawing && (activeDrawingShape === "polygon" || activeDrawingShape === "polyline") ? (
-            <p className="mt-2 font-mono text-[8px] tracking-caption-mono-sm text-body">
+            <p className="mt-2 font-mono text-[11px] tracking-caption-mono-sm text-body">
               {drawingPoints.length} POINTS &middot; DBL-CLICK TO FINISH
             </p>
           ) : null}
           {isDrawing && (activeDrawingShape === "rectangle" || activeDrawingShape === "circle") ? (
-            <p className="mt-2 font-mono text-[8px] tracking-caption-mono-sm text-body">
+            <p className="mt-2 font-mono text-[11px] tracking-caption-mono-sm text-body">
               DRAG TO DRAW
             </p>
           ) : null}
@@ -1305,7 +1305,7 @@ export default function TacticalMap({
       {drawMode && !showDrawingForm && !isDrawing ? (
         <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <div className="border border-kn-info/40 bg-[rgba(6,10,22,0.6)] px-4 py-2 backdrop-blur-sm">
-            <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-info animate-pulse">
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-info animate-pulse">
               {activeDrawingShape === "polygon" || activeDrawingShape === "polyline"
                 ? "CLICK TO PLACE POINTS"
                 : "CLICK AND DRAG TO DRAW"}
@@ -1318,7 +1318,7 @@ export default function TacticalMap({
       {showDrawingForm && pendingDrawingCoords ? (
         <div className="pointer-events-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[1000]">
           <div className="w-[280px] border border-kn-info/30 bg-[rgba(6,10,22,0.94)] px-4 py-3 backdrop-blur-md">
-            <p className="mb-3 font-mono text-[9px] tracking-caption-mono-sm text-kn-info">NEW DRAWING</p>
+            <p className="mb-3 font-mono text-[11px] tracking-caption-mono-sm text-kn-info">NEW DRAWING</p>
             <input
               type="text"
               placeholder="Label (optional)..."
@@ -1328,7 +1328,7 @@ export default function TacticalMap({
               autoFocus
             />
             <div className="mb-3">
-              <p className="mb-1.5 font-mono text-[8px] tracking-caption-mono-sm text-body-mid">COLOR</p>
+              <p className="mb-1.5 font-mono text-[11px] tracking-caption-mono-sm text-body-mid">COLOR</p>
               <div className="flex gap-1.5 flex-wrap">
                 {HUD_COLORS.map((c) => (
                   <button
@@ -1345,14 +1345,14 @@ export default function TacticalMap({
               <button
                 type="button"
                 onClick={handleDrawingSubmit}
-                className="flex-1 border border-kn-info/30 bg-kn-info/10 py-1.5 font-mono text-[9px] tracking-caption-mono-sm text-kn-info transition hover:bg-kn-info/20"
+                className="flex-1 border border-kn-info/30 bg-kn-info/10 py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-info transition hover:bg-kn-info/20"
               >
                 SAVE
               </button>
               <button
                 type="button"
                 onClick={cancelDrawing}
-                className="flex-1 border border-hairline py-1.5 font-mono text-[9px] tracking-caption-mono-sm text-body transition hover:text-body"
+                className="flex-1 border border-hairline py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-body transition hover:text-body"
               >
                 CANCEL
               </button>
@@ -1376,7 +1376,7 @@ export default function TacticalMap({
       {searchMode && geoSearchResults.length === 0 ? (
         <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <div className="border border-kn-highlight/40 bg-[rgba(6,10,22,0.6)] px-4 py-2 backdrop-blur-sm">
-            <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-highlight animate-pulse">
+            <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-highlight animate-pulse">
               CLICK MAP TO SET SEARCH POINT
             </p>
           </div>
@@ -1390,7 +1390,7 @@ export default function TacticalMap({
           style={{ left: Math.min(annotationForm.screenX, (mapRef.current?.offsetWidth || 800) - 280), top: Math.min(annotationForm.screenY, (mapRef.current?.offsetHeight || 600) - 320) }}
         >
           <div className="w-[260px] border border-kn-friendly/30 bg-[rgba(6,10,22,0.94)] px-4 py-3 backdrop-blur-md">
-            <p className="mb-3 font-mono text-[9px] tracking-caption-mono-sm text-kn-friendly">NEW ANNOTATION</p>
+            <p className="mb-3 font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly">NEW ANNOTATION</p>
             <input
               type="text"
               placeholder="Title..."
@@ -1409,7 +1409,7 @@ export default function TacticalMap({
             <select
               value={formType}
               onChange={(e) => setFormType(e.target.value)}
-              className="mb-3 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-[10px] text-body outline-none focus:border-kn-friendly/40"
+              className="mb-3 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-[11px] text-body outline-none focus:border-kn-friendly/40"
             >
               <option value="note">NOTE</option>
               <option value="warning">WARNING</option>
@@ -1421,14 +1421,14 @@ export default function TacticalMap({
                 type="button"
                 onClick={handleAnnotationSubmit}
                 disabled={!formTitle.trim()}
-                className="flex-1 border border-kn-friendly/30 bg-kn-friendly/10 py-1.5 font-mono text-[9px] tracking-caption-mono-sm text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-hairline disabled:text-body-mid disabled:bg-transparent"
+                className="flex-1 border border-kn-friendly/30 bg-kn-friendly/10 py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly transition hover:bg-kn-friendly/20 disabled:border-hairline disabled:text-body-mid disabled:bg-transparent"
               >
                 PLACE
               </button>
               <button
                 type="button"
                 onClick={() => { setAnnotationForm(null); setFormTitle(""); setFormContent(""); setFormType("note"); }}
-                className="flex-1 border border-hairline py-1.5 font-mono text-[9px] tracking-caption-mono-sm text-body transition hover:text-body"
+                className="flex-1 border border-hairline py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-body transition hover:text-body"
               >
                 CANCEL
               </button>

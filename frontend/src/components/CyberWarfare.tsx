@@ -82,7 +82,7 @@ export default function CyberWarfare({ capabilities }: CyberWarfareProps) {
                 <div className="text-sm font-normal text-body">{cap.cyber_command_name || 'UNKNOWN'}</div>
                 
                 <div className="mt-auto pt-6 w-full">
-                   <div className="text-[10px] text-accent-breeze/50 uppercase tracking-caption-mono-sm mb-1">DEFENSIVE POSTURE</div>
+                   <div className="text-[11px] text-accent-breeze/50 uppercase tracking-caption-mono-sm mb-1">DEFENSIVE POSTURE</div>
                    <div className="bg-accent-breeze/10 border border-hairline/20 rounded px-2 py-1 text-xs flex justify-between">
                      <span className="truncate mr-2" title={cap.defensive.cert_name}>{cap.defensive.cert_name}</span>
                      <span className="font-normal text-ink">{cap.defensive.protection_level}</span>
@@ -100,8 +100,8 @@ export default function CyberWarfare({ capabilities }: CyberWarfareProps) {
                          <span className="text-xs font-normal text-ink">{apt.name}</span>
                          {/* Hover Tooltip for APT */}
                          <div className="absolute z-20 left-0 bottom-full mb-1 hidden group-hover:block w-48 bg-canvas border border-hairline p-2 rounded">
-                           <p className="text-[10px] text-body mb-1">Aliases: {apt.aliases.join(', ') || 'None'}</p>
-                           <p className="text-[10px] text-body">Targets: {apt.targets.join(', ')}</p>
+                           <p className="text-[11px] text-body mb-1">Aliases: {apt.aliases.join(', ') || 'None'}</p>
+                           <p className="text-[11px] text-body">Targets: {apt.targets.join(', ')}</p>
                          </div>
                        </div>
                      ))}
@@ -129,9 +129,9 @@ export default function CyberWarfare({ capabilities }: CyberWarfareProps) {
                      <div key={idx} className="border-l-2 border-hostile/50 pl-2">
                        <div className="flex justify-between items-baseline mb-0.5">
                          <span className="text-xs font-normal text-ink truncate mr-2">{inc.name}</span>
-                         <span className="text-[10px] bg-hostile/10 text-hostile px-1 rounded">{inc.year}</span>
+                         <span className="text-[11px] bg-hostile/10 text-hostile px-1 rounded">{inc.year}</span>
                        </div>
-                       <p className="text-[10px] text-body-mid leading-tight">{inc.description}</p>
+                       <p className="text-[11px] text-body-mid leading-tight">{inc.description}</p>
                      </div>
                    ))}
                    {(!cap.notable_incidents || cap.notable_incidents.length === 0) && (

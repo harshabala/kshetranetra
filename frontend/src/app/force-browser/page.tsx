@@ -73,7 +73,7 @@ export default function ForceBrowserPage() {
           return (
             <div key={army.country_code} className="px-3 py-2 bg-canvas-soft border border-hairline rounded flex items-center gap-2 hover:border-hairline transition-colors">
               <span className="text-lg">{FLAGS[army.country_code] || '🏳️'}</span>
-              <div className="text-[8px] text-body-mid space-x-3">
+              <div className="text-[11px] text-body-mid space-x-3">
                 <span><b className="text-body">{(army.active_personnel / 1000).toFixed(0)}K</b> troops</span>
                 <span><b className="text-body">{air?.combat_aircraft || 0}</b> combat a/c</span>
                 <span><b className="text-body">{navy?.total_vessels || 0}</b> ships</span>
@@ -92,6 +92,6 @@ const StatCard: React.FC<{ label: string; value: number; icon: string }> = ({ la
   <div className="p-4 bg-canvas border border-hairline rounded-sm text-center">
     <span className="text-2xl block mb-2">{icon}</span>
     <span className="text-2xl font-normal text-ink">{value.toLocaleString()}</span>
-    <span className="text-[9px] text-body-mid font-normal uppercase block mt-1">{label}</span>
+    <span className="text-[11px] text-body-mid font-normal uppercase block mt-1">{label}</span>
   </div>
 );

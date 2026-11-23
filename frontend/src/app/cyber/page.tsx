@@ -62,7 +62,7 @@ export default function CyberPage() {
       {error && <div className="text-hostile font-mono py-4 px-4">NETWORK_ERROR: {error}</div>}
 
       <div className="max-w-7xl mx-auto space-y-8">
-        <div className="bg-accent-twilight/5 border border-accent-twilight/20 p-4 text-accent-twilight text-[10px] leading-relaxed uppercase relative overflow-hidden group">
+        <div className="bg-accent-twilight/5 border border-accent-twilight/20 p-4 text-accent-twilight text-[11px] leading-relaxed uppercase relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-2 text-ink/10 text-4xl animate-pulse">010101</div>
           <span className="font-normal block mb-1 tracking-caption-mono-sm leading-none text-ink">Advisory Level: Elevated</span>
           Persistent Advanced Threat (APT) activity detected across trans-continental fiber backbones. Critical infrastructure sectors (Energy, Finance) remain under sustained probing.
@@ -73,7 +73,7 @@ export default function CyberPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div className="p-4 border border-hairline bg-canvas">
             <h3 className="text-xs font-normal text-ink uppercase mb-3">Cyber-Kinetic Coupling</h3>
-            <p className="text-[10px] text-body-mid leading-relaxed italic normal-case">
+            <p className="text-[11px] text-body-mid leading-relaxed italic normal-case">
               Modern conflict initiation is typically preceded by wide-scale CNE (Computer Network Exploitation) to degrade C2 and air-defense connectivity.
             </p>
           </div>

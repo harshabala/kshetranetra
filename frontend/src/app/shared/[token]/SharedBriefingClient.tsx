@@ -52,16 +52,16 @@ export default function SharedBriefingPage() {
       <div className="border-b border-hairline px-6 py-4">
         <div className="flex items-center justify-between max-w-5xl mx-auto">
           <div className="flex items-center gap-4">
-            <span className="rounded-full border border-kn-hostile/30 bg-kn-hostile/10 px-3 py-1 font-mono text-[9px] tracking-caption-mono-sm text-kn-hostile">
+            <span className="rounded-full border border-kn-hostile/30 bg-kn-hostile/10 px-3 py-1 font-mono text-[11px] tracking-caption-mono-sm text-kn-hostile">
               CLASSIFIED BRIEFING
             </span>
-            <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+            <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
               RUN #{briefing.run_number}
             </span>
           </div>
           <Link
             href="/"
-            className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid hover:text-kn-info transition-colors"
+            className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid hover:text-kn-info transition-colors"
           >
             KSHETRANETRA
           </Link>
@@ -73,13 +73,13 @@ export default function SharedBriefingPage() {
 
         {/* Scenario prompt */}
         <section>
-          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning mb-3">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning mb-3">
             SCENARIO
           </h2>
           <p className="font-mono text-sm text-body leading-relaxed">
             {briefing.scenario_prompt}
           </p>
-          <div className="mt-3 flex gap-4 font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+          <div className="mt-3 flex gap-4 font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
             <span>STATUS: {briefing.scenario_status.toUpperCase()}</span>
             <span>RESOLUTION: {briefing.time_resolution.toUpperCase()}</span>
             <span>STARTED: {new Date(briefing.started_at).toLocaleDateString()}</span>
@@ -92,7 +92,7 @@ export default function SharedBriefingPage() {
         {/* Outcome summary */}
         {outcomeEntries.length > 0 ? (
           <section>
-            <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning mb-3">
+            <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning mb-3">
               OUTCOME SUMMARY
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -101,7 +101,7 @@ export default function SharedBriefingPage() {
                   key={key}
                   className="rounded border border-hairline bg-kn-surface px-4 py-3"
                 >
-                  <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-1">
+                  <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-1">
                     {key.replace(/_/g, " ").toUpperCase()}
                   </p>
                   <p className="font-mono text-sm text-kn-highlight">
@@ -115,7 +115,7 @@ export default function SharedBriefingPage() {
 
         {/* Event timeline */}
         <section>
-          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-kn-warning mb-3">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning mb-3">
             EVENT TIMELINE
           </h2>
           {briefing.events.length === 0 ? (
@@ -128,13 +128,13 @@ export default function SharedBriefingPage() {
                   className="rounded border border-hairline bg-kn-surface px-4 py-3"
                 >
                   <div className="flex items-center gap-3 mb-1">
-                    <span className="font-mono text-[9px] tracking-caption-mono-sm text-kn-info">
+                    <span className="font-mono text-[11px] tracking-caption-mono-sm text-kn-info">
                       {event.sim_time}
                     </span>
-                    <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2 py-0.5 font-mono text-[8px] tracking-caption-mono-sm text-kn-warning">
+                    <span className="rounded-full border border-kn-warning/30 bg-kn-warning/10 px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-warning">
                       {event.event_type.toUpperCase()}
                     </span>
-                    <span className="font-mono text-[9px] text-body-mid">
+                    <span className="font-mono text-[11px] text-body-mid">
                       STEP {event.step_number}
                     </span>
                   </div>
@@ -150,7 +150,7 @@ export default function SharedBriefingPage() {
         {/* Footer */}
         <div className="border-t border-hairline pt-6 space-y-4">
           <SimulationDisclaimer />
-          <p className="text-center font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+          <p className="text-center font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
             GENERATED BY KSHETRANETRA SIMULATION PLATFORM
           </p>
         </div>

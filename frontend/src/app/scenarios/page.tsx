@@ -100,7 +100,7 @@ export default function ScenarioLibraryPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="hud-kicker text-kn-warning uppercase tracking-caption-mono-sm text-[10px]">Strategic Assets</p>
+            <p className="hud-kicker text-kn-warning uppercase tracking-caption-mono-sm text-[11px]">Strategic Assets</p>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--kn-muted)]">
               Browse all scenarios, reopen completed playbacks, inspect forked branches, and clean up stale runs.
             </p>
@@ -110,14 +110,14 @@ export default function ScenarioLibraryPage() {
               <button
                 type="button"
                 onClick={handleCompareSelected}
-                className="rounded-pill border border-kn-friendly/40 bg-kn-friendly/10 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-friendly transition hover:border-kn-friendly/60 hover:bg-kn-friendly/20"
+                className="rounded-pill border border-kn-friendly/40 bg-kn-friendly/10 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-friendly transition hover:border-kn-friendly/60 hover:bg-kn-friendly/20"
               >
                 COMPARE SELECTED ({compareSelection.size})
               </button>
             )}
             <Link
               href="/compare"
-              className="rounded-full border border-kn-info/30 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink"
+              className="rounded-full border border-kn-info/30 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink"
             >
               COMPARE
             </Link>
@@ -128,16 +128,16 @@ export default function ScenarioLibraryPage() {
         {/* Selection hint */}
         {scenarios.length > 1 && (
           <div className="mb-4 flex items-center gap-2">
-            <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+            <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
               SELECT 2-4 SCENARIOS TO COMPARE
             </span>
             {compareSelection.size > 0 && compareSelection.size < 2 && (
-              <span className="font-mono text-[9px] tracking-caption-mono-sm text-kn-warning">
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning">
                 -- SELECT {2 - compareSelection.size} MORE
               </span>
             )}
             {compareSelection.size >= 4 && (
-              <span className="font-mono text-[9px] tracking-caption-mono-sm text-kn-warning">
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-kn-warning">
                 -- MAX REACHED
               </span>
             )}
@@ -172,10 +172,10 @@ export default function ScenarioLibraryPage() {
 
                       <Link href={`/scenario/${scenario.id}`} className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-3">
-                          <span className="rounded-full border border-hairline bg-white/[0.03] px-3 py-1 font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
+                          <span className="rounded-full border border-hairline bg-white/[0.03] px-3 py-1 font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                             BRANCH {index + 1}
                           </span>
-                          <span className="rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 font-mono text-[10px] tracking-caption-mono-sm text-kn-friendly">
+                          <span className="rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly">
                             {scenario.status.toUpperCase()}
                           </span>
                           <DifficultyBadge scenarioId={scenario.id} />
@@ -187,7 +187,7 @@ export default function ScenarioLibraryPage() {
                     <div className="flex flex-col gap-3 text-left md:min-w-[14rem] md:items-end md:text-right">
                       <Link
                         href={`/scenario/${scenario.id}`}
-                        className="rounded-full border border-kn-info/30 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink"
+                        className="rounded-full border border-kn-info/30 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink"
                       >
                         OPEN
                       </Link>
@@ -195,23 +195,23 @@ export default function ScenarioLibraryPage() {
                         type="button"
                         disabled={cloningId === scenario.id}
                         onClick={() => handleClone(scenario)}
-                        className="rounded-full border border-kn-info/30 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink disabled:border-hairline disabled:text-body-mid"
+                        className="rounded-full border border-kn-info/30 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink disabled:border-hairline disabled:text-body-mid"
                       >
                         {cloningId === scenario.id ? "CLONING" : "CLONE"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(scenario)}
-                        className="rounded-full border border-kn-hostile/30 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:text-ink"
+                        className="rounded-full border border-kn-hostile/30 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:text-ink"
                       >
                         DELETE
                       </button>
                       <div>
-                        <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">TIME RESOLUTION</p>
+                        <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">TIME RESOLUTION</p>
                         <p className="mt-2 text-sm text-kn-info">{scenario.time_resolution.toUpperCase()}</p>
                       </div>
                       <div>
-                        <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">CREATED</p>
+                        <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">CREATED</p>
                         <p className="mt-2 text-sm text-body">{new Date(scenario.created_at).toLocaleString()}</p>
                       </div>
                     </div>

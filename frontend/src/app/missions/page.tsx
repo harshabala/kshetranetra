@@ -78,7 +78,7 @@ export default function MissionsPage() {
         {/* Right: Mission History */}
         <div className="w-[40%] bg-canvas border border-hairline rounded-sm overflow-hidden">
           <div className="p-4 bg-canvas-soft border-b border-hairline">
-            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">After-Action Reports</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">After-Action Reports</span>
             <h3 className="text-lg font-normal text-ink uppercase tracking-tight">Mission History</h3>
           </div>
           <div className="divide-y divide-hairline/50">
@@ -90,25 +90,25 @@ export default function MissionsPage() {
                     <div>
                       <span className="text-xs font-normal text-ink uppercase">{m.name}</span>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[8px] text-body-mid font-normal">{m.type}</span>
-                        <span className="text-[8px] text-body-mid">{m.date}</span>
+                        <span className="text-[11px] text-body-mid font-normal">{m.type}</span>
+                        <span className="text-[11px] text-body-mid">{m.date}</span>
                       </div>
                     </div>
-                    <span className={`text-[8px] font-normal uppercase px-2 py-0.5 border rounded-pill ${RESULT_COLORS[m.result]}`}>
+                    <span className={`text-[11px] font-normal uppercase px-2 py-0.5 border rounded-pill ${RESULT_COLORS[m.result]}`}>
                       {m.result}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {m.assets.map((a, i) => (
-                      <span key={i} className="text-[7px] text-body-mid bg-canvas-card px-1.5 py-0.5 rounded">{a}</span>
+                      <span key={i} className="text-[11px] text-body-mid bg-canvas-card px-1.5 py-0.5 rounded">{a}</span>
                     ))}
                   </div>
                 </button>
                 {selectedMission === m.id && (
                   <div className="px-4 pb-4">
                     <div className="p-3 bg-canvas-soft border border-hairline rounded">
-                      <span className="text-[8px] font-normal text-body-mid uppercase block mb-2">After-Action Summary</span>
-                      <p className="text-[10px] text-body leading-relaxed">{m.summary}</p>
+                      <span className="text-[11px] font-normal text-body-mid uppercase block mb-2">After-Action Summary</span>
+                      <p className="text-[11px] text-body leading-relaxed">{m.summary}</p>
                     </div>
                   </div>
                 )}

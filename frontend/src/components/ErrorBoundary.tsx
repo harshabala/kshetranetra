@@ -87,7 +87,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
                 System error
               </span>
               {this.props.label ? (
-                <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+                <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                   · {this.props.label}
                 </span>
               ) : null}
@@ -101,14 +101,14 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
               <button
                 type="button"
                 onClick={this.handleRetry}
-                className="rounded-pill border border-kn-info/40 bg-kn-info/10 px-4 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:bg-kn-info/20"
+                className="rounded-pill border border-kn-info/40 bg-kn-info/10 px-4 py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:bg-kn-info/20"
               >
                 {chunkError ? 'RELOAD' : 'RETRY'}
               </button>
               <button
                 type="button"
                 onClick={this.handleReport}
-                className="rounded-pill border border-hairline px-4 py-1.5 font-mono text-[10px] tracking-caption-mono-sm text-body-mid transition hover:border-white/20 hover:text-body"
+                className="rounded-pill border border-hairline px-4 py-1.5 font-mono text-[11px] tracking-caption-mono-sm text-body-mid transition hover:border-white/20 hover:text-body"
               >
                 REPORT
               </button>

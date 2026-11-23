@@ -96,7 +96,7 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
           { label: 'DEALS SHOWN', value: `${filtered.length}`, color: '#aa66ff' },
         ].map((s) => (
           <div key={s.label} style={{ background: '#111', borderRadius: 6, padding: 12, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
+            <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 18, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
         ))}
@@ -133,7 +133,7 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
               background: sortBy === s ? '#00ff4122' : '#111',
               color: sortBy === s ? '#00ff41' : '#888',
               border: `1px solid ${sortBy === s ? '#00ff4155' : '#333'}`,
-              borderRadius: 4, padding: '4px 12px', fontSize: 10, fontFamily: 'monospace', cursor: 'pointer', letterSpacing: 1,
+              borderRadius: 4, padding: '4px 12px', fontSize: 11, fontFamily: 'monospace', cursor: 'pointer', letterSpacing: 1,
             }}
           >
             {s.toUpperCase()} {sortBy === s ? (sortDir === 'desc' ? '▼' : '▲') : ''}
@@ -165,7 +165,7 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
                 <span style={{ fontSize: 16 }}>{FLAG_EMOJIS[deal.buyer] || deal.buyer}</span>
                 <div style={{ display: 'flex', gap: 4, flex: 1, flexWrap: 'wrap' }}>
                   {deal.items.map((item) => (
-                    <span key={item} style={{ background: '#ffffff08', color: '#ccc', padding: '2px 6px', borderRadius: 3, fontSize: 10 }}>
+                    <span key={item} style={{ background: '#ffffff08', color: '#ccc', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>
                       {item}
                     </span>
                   ))}
@@ -174,13 +174,13 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
                   ${deal.value_usd_millions >= 1000 ? `${(deal.value_usd_millions / 1000).toFixed(1)}B` : `${deal.value_usd_millions}M`}
                 </span>
                 <span style={{ color: '#888', fontSize: 11 }}>{deal.year}</span>
-                <span style={{ background: sc.color + '22', color: sc.color, padding: '2px 8px', borderRadius: 3, fontSize: 9, fontWeight: 'bold', letterSpacing: 1 }}>
+                <span style={{ background: sc.color + '22', color: sc.color, padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', letterSpacing: 1 }}>
                   {sc.label}
                 </span>
               </div>
               {expanded && (
                 <div style={{ marginTop: 12, padding: '12px', background: '#0a0a0a', borderRadius: 4, borderLeft: `3px solid ${sc.color}` }}>
-                  <div style={{ color: '#888', fontSize: 10, letterSpacing: 2, marginBottom: 6 }}>STRATEGIC IMPACT</div>
+                  <div style={{ color: '#888', fontSize: 11, letterSpacing: 2, marginBottom: 6 }}>STRATEGIC IMPACT</div>
                   <div style={{ color: '#e0e0e0', fontSize: 12, lineHeight: 1.6 }}>{deal.strategic_impact}</div>
                 </div>
               )}

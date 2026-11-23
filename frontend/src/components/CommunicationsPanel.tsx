@@ -68,15 +68,15 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
       <div className="p-4 bg-canvas-soft border-b border-hairline flex justify-between items-center shrink-0">
         <div className="flex items-center gap-4">
           <div>
-            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Signals Intelligence</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Signals Intelligence</span>
             <h2 className="text-lg font-normal text-ink uppercase tracking-tight">Communications Log</h2>
           </div>
           {unreadCount > 0 && (
-            <span className="px-2 py-0.5 bg-red-600 text-ink text-[9px] font-normal rounded-full animate-pulse">{unreadCount} NEW</span>
+            <span className="px-2 py-0.5 bg-red-600 text-ink text-[11px] font-normal rounded-full animate-pulse">{unreadCount} NEW</span>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[8px] text-body-mid font-normal uppercase">Comms Status:</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase">Comms Status:</span>
           {Object.keys(CHANNEL_ICONS).map(ch => (
             <span key={ch} className={`text-sm ${activeChannels.has(ch as Message['channel']) ? 'opacity-100' : 'opacity-20'}`} title={ch}>
               {CHANNEL_ICONS[ch]}
@@ -88,17 +88,17 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
       {/* Filters */}
       <div className="p-3 bg-canvas-card/10 border-b border-hairline/50 flex gap-3 shrink-0 flex-wrap">
         <select value={filters.priority} onChange={e => setFilters(f => ({ ...f, priority: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL PRIORITY</option>
           {['FLASH', 'IMMEDIATE', 'PRIORITY', 'ROUTINE'].map(p => <option key={p} value={p}>{p}</option>)}
         </select>
         <select value={filters.classification} onChange={e => setFilters(f => ({ ...f, classification: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL CLASS</option>
           {['UNCLASSIFIED', 'CONFIDENTIAL', 'SECRET', 'TOP_SECRET'].map(c => <option key={c} value={c}>{c}</option>)}
         </select>
         <select value={filters.channel} onChange={e => setFilters(f => ({ ...f, channel: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL CHANNELS</option>
           {['SATCOM', 'HF_RADIO', 'FIELD_PHONE', 'RUNNER', 'ENCRYPTED_DATA'].map(c => <option key={c} value={c}>{c}</option>)}
         </select>
@@ -116,18 +116,18 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
               <span className="text-lg shrink-0">{CHANNEL_ICONS[msg.channel]}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className={`text-[7px] font-normal uppercase px-1.5 py-0.5 rounded ${CLASS_COLORS[msg.classification]}`}>{msg.classification.replace('_', ' ')}</span>
-                  <span className={`text-[7px] font-normal uppercase px-1.5 py-0.5 border rounded ${PRIORITY_COLORS[msg.priority]}`}>{msg.priority}</span>
+                  <span className={`text-[11px] font-normal uppercase px-1.5 py-0.5 rounded ${CLASS_COLORS[msg.classification]}`}>{msg.classification.replace('_', ' ')}</span>
+                  <span className={`text-[11px] font-normal uppercase px-1.5 py-0.5 border rounded ${PRIORITY_COLORS[msg.priority]}`}>{msg.priority}</span>
                 </div>
                 <div className="text-xs font-normal text-ink truncate">{msg.subject}</div>
-                <div className="text-[9px] text-body-mid mt-0.5">
+                <div className="text-[11px] text-body-mid mt-0.5">
                   {msg.from} → {msg.to} | {msg.timestamp}
                 </div>
               </div>
             </div>
             {expandedId === msg.id && (
               <div className="px-10 pb-4">
-                <div className="p-3 bg-canvas-soft border border-hairline rounded text-[10px] text-body leading-relaxed whitespace-pre-wrap">
+                <div className="p-3 bg-canvas-soft border border-hairline rounded text-[11px] text-body leading-relaxed whitespace-pre-wrap">
                   {msg.body}
                 </div>
               </div>

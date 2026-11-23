@@ -26,7 +26,7 @@ export default function StatusBar() {
   };
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 h-8 bg-slate-950 border-t border-hairline flex items-center justify-between px-4 z-[50] font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid">
+    <footer className="fixed bottom-0 left-0 right-0 h-8 bg-slate-950 border-t border-hairline flex items-center justify-between px-4 z-[50] font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
       
       {/* Left: System Status */}
       <div className="flex items-center gap-4">
@@ -73,12 +73,12 @@ export default function StatusBar() {
         <div className="flex items-center gap-2 border-l border-hairline pl-4">
           <div className="text-right flex flex-col items-end leading-none">
              <span className="text-body font-normal mb-0.5">OPS_COMMANDER</span>
-             <span className="text-[8px] text-cyan-700">L7_CLEARANCE</span>
+             <span className="text-[11px] text-cyan-700">L7_CLEARANCE</span>
           </div>
           <div className="h-5 w-5 rounded bg-slate-800 border border-hairline flex items-center justify-center overflow-hidden">
              <div className="w-full h-full bg-gradient-to-br from-cyan-900 to-slate-950 p-[2px]">
                 <div className="w-full h-full bg-canvas-card rounded-sm flex items-center justify-center">
-                  <span className="text-[8px] text-accent-breeze font-normal">KN</span>
+                  <span className="text-[11px] text-accent-breeze font-normal">KN</span>
                 </div>
              </div>
           </div>

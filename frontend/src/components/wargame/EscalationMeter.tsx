@@ -52,7 +52,7 @@ export default function EscalationMeter({ level, compact = false, maxLevel = 10 
         aria-valuetext={`Level ${clamped}`}
         style={{ '--escalation-meter-color': displayColor } as CSSProperties}
       >
-        <span className="text-[8px] uppercase tracking-caption-mono-sm hud-text-readable">
+        <span className="text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
           Escalation
         </span>
         <span className="text-[12px] font-normal" style={{ color }} aria-hidden>
@@ -89,7 +89,7 @@ export default function EscalationMeter({ level, compact = false, maxLevel = 10 
       aria-valuetext={`Level ${clamped} active`}
     >
       <div className="flex items-center justify-between">
-        <p className="text-[9px] uppercase tracking-caption-mono-sm hud-text-readable">
+        <p className="text-[11px] uppercase tracking-caption-mono-sm hud-text-readable">
           Escalation ladder
         </p>
         <div aria-hidden="true">

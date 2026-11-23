@@ -95,7 +95,7 @@ export default function NuclearDeterrence({ forces }: NuclearDeterrenceProps) {
                   />
                 </div>
                 {force.estimated_deployed !== undefined && (
-                  <div className="text-[10px] text-body-mid mt-1 uppercase">
+                  <div className="text-[11px] text-body-mid mt-1 uppercase">
                     Deployed: {force.estimated_deployed.toLocaleString()}
                   </div>
                 )}

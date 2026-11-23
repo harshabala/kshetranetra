@@ -153,7 +153,7 @@ export default function ImageSettingsPanel() {
               ready ? 'border-l-accent-breeze' : 'border-l-accent-sunset'
             }`}
           >
-            <div className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>
+            <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>
             <div className="text-2xl font-normal text-ink">
               {ready ? 'IMAGE ENGINE READY' : needsKey ? 'API KEY REQUIRED' : 'CONFIGURE PROVIDER'}
             </div>
@@ -174,7 +174,7 @@ export default function ImageSettingsPanel() {
 
           <form onSubmit={handleSave} className="hud-panel p-6 rounded-sm space-y-5">
             <div>
-              <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset uppercase">
+              <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset uppercase">
                 Image generation
               </h2>
               <p className="mt-2 text-sm text-body/80">
@@ -183,7 +183,7 @@ export default function ImageSettingsPanel() {
             </div>
 
             <label className="block space-y-2">
-              <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">Provider</span>
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">Provider</span>
               <select
                 value={provider}
                 onChange={(event) => {
@@ -211,7 +211,7 @@ export default function ImageSettingsPanel() {
             )}
 
             <div className="rounded-sm border border-hairline bg-canvas-soft/20 px-4 py-3 text-sm text-body-mid">
-              <span className="font-mono text-[10px] tracking-caption-mono-sm uppercase text-body-mid">
+              <span className="font-mono text-[11px] tracking-caption-mono-sm uppercase text-body-mid">
                 Max images per session
               </span>
               <p className="mt-1 text-ink font-mono text-xs">{data?.max_per_session ?? '—'} (env limit)</p>

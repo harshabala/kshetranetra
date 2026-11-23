@@ -41,7 +41,7 @@ const CircularGauge: React.FC<{ value: number; label: string; color: string; siz
         <text x={size / 2} y={size / 2 + 1} textAnchor="middle" dominantBaseline="middle"
           fill="#e2e8f0" fontSize="11" fontFamily="monospace" fontWeight="bold">{value}%</text>
       </svg>
-      <span className="text-[7px] text-body-mid font-normal uppercase mt-1">{label}</span>
+      <span className="text-[11px] text-body-mid font-normal uppercase mt-1">{label}</span>
     </div>
   );
 };
@@ -61,20 +61,20 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
       {/* Header */}
       <div className="p-4 bg-canvas-soft border-b border-hairline flex items-center justify-between">
         <div>
-          <span className="text-[8px] text-body-mid font-normal uppercase tracking-caption-mono-sm block">Campaign Tracker</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block">Campaign Tracker</span>
           <h3 className="text-sm font-normal text-ink uppercase">{campaign.name}</h3>
         </div>
         <div className="flex items-center gap-4">
           <div className="text-center">
-            <span className="text-[8px] text-body-mid uppercase block">Day</span>
+            <span className="text-[11px] text-body-mid uppercase block">Day</span>
             <span className="text-sm font-normal text-ink">{campaign.current_day}/{totalDays}</span>
           </div>
           <div className="text-center">
-            <span className="text-[8px] text-body-mid uppercase block">Progress</span>
+            <span className="text-[11px] text-body-mid uppercase block">Progress</span>
             <span className="text-sm font-normal text-accent-breeze">{progressPct}%</span>
           </div>
           <div className="text-center">
-            <span className="text-[8px] text-body-mid uppercase block">Health</span>
+            <span className="text-[11px] text-body-mid uppercase block">Health</span>
             <span className={`text-sm font-normal ${healthColors[health]}`}>{health}</span>
           </div>
         </div>
@@ -83,7 +83,7 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
       <div className="p-4 space-y-4">
         {/* Gantt Chart */}
         <div>
-          <span className="text-[8px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Phase Timeline</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Phase Timeline</span>
           <svg width="100%" height={campaign.phases.length * 32 + 20} viewBox={`0 0 800 ${campaign.phases.length * 32 + 20}`}>
             {/* Day markers */}
             {Array.from({ length: 5 }, (_, i) => {
@@ -92,7 +92,7 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
               return (
                 <g key={i}>
                   <line x1={x} y1={0} x2={x} y2={campaign.phases.length * 32 + 10} stroke="#1e293b" strokeWidth="0.5" strokeDasharray="3,3" />
-                  <text x={x} y={campaign.phases.length * 32 + 18} textAnchor="middle" fill="#334155" fontSize="7" fontFamily="monospace">D{day}</text>
+                  <text x={x} y={campaign.phases.length * 32 + 18} textAnchor="middle" fill="#334155" fontSize="11" fontFamily="monospace">D{day}</text>
                 </g>
               );
             })}
@@ -107,10 +107,10 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
               const y = i * 32 + 5;
               return (
                 <g key={i}>
-                  <text x={0} y={y + 14} fill={phase.status === 'active' ? '#06b6d4' : '#64748b'} fontSize="8" fontFamily="monospace" fontWeight="bold">{phase.name}</text>
+                  <text x={0} y={y + 14} fill={phase.status === 'active' ? '#06b6d4' : '#64748b'} fontSize="11" fontFamily="monospace" fontWeight="bold">{phase.name}</text>
                   <rect x={x} y={y} width={w} height={20} fill={PHASE_COLORS[phase.status]} opacity={phase.status === 'planned' ? 0.3 : 0.6}
                     stroke={phase.status === 'active' ? '#06b6d4' : 'none'} strokeWidth="1" />
-                  <text x={x + w / 2} y={y + 13} textAnchor="middle" fill="#e2e8f0" fontSize="7" fontFamily="monospace" fontWeight="bold">
+                  <text x={x + w / 2} y={y + 13} textAnchor="middle" fill="#e2e8f0" fontSize="11" fontFamily="monospace" fontWeight="bold">
                     D{phase.start_day}-D{phase.end_day}
                   </text>
                 </g>
@@ -121,14 +121,14 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
 
         {/* Objectives */}
         <div>
-          <span className="text-[8px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Phase Objectives</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Phase Objectives</span>
           <div className="space-y-2">
             {campaign.phases.map((phase, i) => (
               <div key={i} className={`p-2 border hud-panel ${phase.status === 'active' ? 'border-cyan-800/50 bg-cyan-950/10' : 'border-hairline'}`}>
-                <span className={`text-[8px] font-normal uppercase block mb-1 ${phase.status === 'active' ? 'text-accent-breeze' : 'text-body-mid'}`}>{phase.name}</span>
+                <span className={`text-[11px] font-normal uppercase block mb-1 ${phase.status === 'active' ? 'text-accent-breeze' : 'text-body-mid'}`}>{phase.name}</span>
                 <div className="space-y-0.5">
                   {phase.objectives.map((obj, j) => (
-                    <div key={j} className="flex items-center gap-2 text-[8px]">
+                    <div key={j} className="flex items-center gap-2 text-[11px]">
                       <span>{STATUS_ICONS[obj.status].icon}</span>
                       <span className={STATUS_ICONS[obj.status].color}>{obj.name}</span>
                     </div>
@@ -141,7 +141,7 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
 
         {/* Resource Gauges */}
         <div>
-          <span className="text-[8px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Resource Status</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Resource Status</span>
           <div className="flex justify-around">
             <CircularGauge value={campaign.resources.budget_spent_pct} label="Budget Spent" color={campaign.resources.budget_spent_pct > 80 ? '#ef4444' : '#3b82f6'} />
             <CircularGauge value={campaign.resources.casualties_pct} label="Casualties" color={campaign.resources.casualties_pct > 30 ? '#ef4444' : '#f59e0b'} />
@@ -152,10 +152,10 @@ export const CampaignTracker: React.FC<Props> = ({ campaign }) => {
 
         {/* Daily Log */}
         <div>
-          <span className="text-[8px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Daily Log</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Daily Log</span>
           <div className="max-h-48 overflow-y-auto space-y-1">
             {campaign.daily_log.slice().reverse().map((entry, i) => (
-              <div key={i} className="flex gap-2 text-[8px] p-1.5 bg-canvas-card/20 hud-data">
+              <div key={i} className="flex gap-2 text-[11px] p-1.5 bg-canvas-card/20 hud-data">
                 <span className="text-cyan-600 font-normal shrink-0 w-8">D{entry.day}</span>
                 <span className="text-body">{entry.entry}</span>
               </div>

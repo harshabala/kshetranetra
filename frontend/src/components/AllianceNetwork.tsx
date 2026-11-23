@@ -128,15 +128,15 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
 
         {/* Legend */}
         <div className="absolute bottom-4 left-4 p-3 bg-canvas/80 border border-hairline/20 space-y-2">
-          <div className="flex items-center gap-2 text-[10px]">
+          <div className="flex items-center gap-2 text-[11px]">
             <div className="w-2 h-2 rounded-full bg-accent-breeze" />
             <span className="text-ink">MUTUAL DEFENSE ALLIANCE</span>
           </div>
-          <div className="flex items-center gap-2 text-[10px]">
+          <div className="flex items-center gap-2 text-[11px]">
             <div className="w-2 h-2 rounded-full bg-accent-breeze" />
             <span className="text-ink">COOPERATION / DIALOGUE</span>
           </div>
-          <div className="flex items-center gap-2 text-[10px]">
+          <div className="flex items-center gap-2 text-[11px]">
             <div className="w-2 h-0.5 bg-ink/30" />
             <span className="text-body-mid lowercase">member nation link</span>
           </div>
@@ -149,7 +149,7 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
               <h4 className="text-accent-breeze font-normal text-lg uppercase tracking-tight">{selectedAlliance.name}</h4>
               <button onClick={() => setSelectedAlliance(null)} className="text-ink hover:text-accent-breeze">×</button>
             </div>
-            <div className="grid grid-cols-2 gap-4 text-[10px] mb-4">
+            <div className="grid grid-cols-2 gap-4 text-[11px] mb-4">
               <div>
                 <div className="text-body-mid uppercase">Budget</div>
                 <div className="text-ink font-normal">${selectedAlliance.combined_budget}B</div>
@@ -170,10 +170,10 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
               </div>
             </div>
             <div className="space-y-1">
-              <div className="text-[10px] text-body-mid uppercase">Members</div>
+              <div className="text-[11px] text-body-mid uppercase">Members</div>
               <div className="flex flex-wrap gap-1">
                 {selectedAlliance.member_countries.map(c => (
-                  <span key={c} className="px-1 py-0.5 border border-hairline text-[9px] text-ink/80">{c}</span>
+                  <span key={c} className="px-1 py-0.5 border border-hairline text-[11px] text-ink/80">{c}</span>
                 ))}
               </div>
             </div>

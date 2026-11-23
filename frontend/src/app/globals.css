@@ -819,9 +819,9 @@ textarea {
     min-width: 44px;
   }
 
-  .rounded-full[class*="text-[8px]"],
-  .rounded-full[class*="text-[9px]"],
-  .rounded-full[class*="text-[10px]"] {
+  .rounded-full[class*="text-[11px]"],
+  .rounded-full[class*="text-[11px]"],
+  .rounded-full[class*="text-[11px]"] {
     min-height: 32px;
     min-width: unset;
   }

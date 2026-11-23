@@ -12,7 +12,7 @@ export default function DocsApiPage() {
            <p className="text-[11px] text-body leading-relaxed italic">
               All requests must include a `Bearer` token in the `Authorization` header. Simulation-level access requires clearance LEVEL 4 or higher.
            </p>
-           <pre className="bg-canvas-soft/60 p-4 border border-hairline text-[10px] text-body-mid">
+           <pre className="bg-canvas-soft/60 p-4 border border-hairline text-[11px] text-body-mid">
               Authorization: Bearer [JWT_SESSION_TOKEN]
            </pre>
         </section>
@@ -28,18 +28,18 @@ export default function DocsApiPage() {
               ].map((api) => (
                 <div key={api.path} className="space-y-2 group">
                    <div className="flex gap-4 items-center">
-                      <span className={`text-[10px] font-normal px-2 py-0.5 border ${ api.method === 'GET' ? 'text-ink border-accent-breeze/20' : api.method === 'POST' ? 'text-accent-twilight border-accent-twilight/20' : 'text-accent-sunset border-accent-sunset/20' }`}>{api.method}</span>
+                      <span className={`text-[11px] font-normal px-2 py-0.5 border ${ api.method === 'GET' ? 'text-ink border-accent-breeze/20' : api.method === 'POST' ? 'text-accent-twilight border-accent-twilight/20' : 'text-accent-sunset border-accent-sunset/20' }`}>{api.method}</span>
                       <code className="text-[11px] text-ink font-normal">{api.path}</code>
                    </div>
-                   <p className="text-[10px] text-body-mid italic ml-14">{api.desc}</p>
+                   <p className="text-[11px] text-body-mid italic ml-14">{api.desc}</p>
                 </div>
               ))}
            </div>
         </section>
 
         <section className="p-6 bg-white/5 border-l-4 border-white/20">
-           <h4 className="text-[10px] text-body-mid font-normal uppercase mb-2 tracking-caption-mono-sm">Rate Limiting</h4>
-           <p className="text-[10px] text-ink/20 leading-relaxed italic">
+           <h4 className="text-[11px] text-body-mid font-normal uppercase mb-2 tracking-caption-mono-sm">Rate Limiting</h4>
+           <p className="text-[11px] text-ink/20 leading-relaxed italic">
               Standard API consumers are capped at 500 requests/minute. Priority nodes have unlimited throughput within the intranet boundary.
            </p>
         </section>

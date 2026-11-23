@@ -205,21 +205,21 @@ export const SimulationEngine: React.FC = () => {
       <div className="p-4 bg-canvas-soft border-b border-hairline flex items-center justify-between shrink-0">
         <div className="flex items-center gap-6">
           <div className="flex flex-col">
-            <span className="text-[8px] text-body-mid font-normal uppercase">Phase</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase">Phase</span>
             <span className={`text-sm font-normal uppercase tracking-caption-mono-sm ${phase === 'COMPLETE' ? 'text-accent-breeze' : 'text-ink'}`}>{phase}</span>
           </div>
           <div className="h-8 w-[1px] bg-slate-800" />
           <div className="flex flex-col">
-            <span className="text-[8px] text-body-mid font-normal uppercase">Turn</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase">Turn</span>
             <span className="text-sm font-normal text-ink">{currentTurn} / {maxTurns}</span>
           </div>
           <div className="h-8 w-[1px] bg-slate-800" />
           <div className="flex flex-col">
-            <span className="text-[8px] text-body-mid font-normal uppercase">Speed</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase">Speed</span>
             <div className="flex gap-1">
               {[1, 2, 4].map(s => (
                 <button key={s} onClick={() => setSpeed(s)}
-                  className={`px-2 py-0.5 text-[9px] font-normal border rounded ${speed === s ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid'}`}
+                  className={`px-2 py-0.5 text-[11px] font-normal border rounded ${speed === s ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid'}`}
                 >{s}x</button>
               ))}
             </div>
@@ -246,7 +246,7 @@ export const SimulationEngine: React.FC = () => {
 
           {outcome && (
             <div className="mt-auto p-4 bg-canvas-card border border-cyan-800 rounded text-center">
-              <span className="text-[9px] text-body-mid uppercase font-normal block mb-2">Final Verdict</span>
+              <span className="text-[11px] text-body-mid uppercase font-normal block mb-2">Final Verdict</span>
               <span className="text-sm font-normal text-accent-breeze uppercase">{outcome}</span>
             </div>
           )}
@@ -255,24 +255,24 @@ export const SimulationEngine: React.FC = () => {
         {/* Event Log */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="p-3 bg-canvas-soft border-b border-hairline flex justify-between items-center shrink-0">
-            <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Combat Event Log</span>
-            <span className="text-[9px] text-slate-700">{events.length} events recorded</span>
+            <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Combat Event Log</span>
+            <span className="text-[11px] text-slate-700">{events.length} events recorded</span>
           </div>
           <div ref={logRef} className="flex-1 overflow-y-auto p-4 space-y-2">
             {events.length === 0 && (
               <div className="h-full flex items-center justify-center opacity-20">
-                <span className="text-[10px] uppercase font-normal tracking-caption-mono-sm">Awaiting simulation start...</span>
+                <span className="text-[11px] uppercase font-normal tracking-caption-mono-sm">Awaiting simulation start...</span>
               </div>
             )}
             {events.map((ev, i) => (
               <div key={i} className={`p-3 border rounded flex gap-3 items-start ${CAT_COLORS[ev.category]}`}>
                 <div className="flex flex-col items-center shrink-0 w-10">
-                  <span className="text-[8px] font-normal opacity-60">T-{ev.turn}</span>
-                  <span className="text-[7px] mt-0.5 opacity-40">{ev.category.slice(0, 3)}</span>
+                  <span className="text-[11px] font-normal opacity-60">T-{ev.turn}</span>
+                  <span className="text-[11px] mt-0.5 opacity-40">{ev.category.slice(0, 3)}</span>
                 </div>
-                <p className="text-[10px] leading-relaxed flex-1">{ev.description}</p>
+                <p className="text-[11px] leading-relaxed flex-1">{ev.description}</p>
                 {(ev.impact_a !== 0 || ev.impact_b !== 0) && (
-                  <span className="text-[8px] font-normal text-hostile shrink-0">
+                  <span className="text-[11px] font-normal text-hostile shrink-0">
                     {ev.impact_a !== 0 ? `A:${ev.impact_a}%` : `B:${ev.impact_b}%`}
                   </span>
                 )}
@@ -292,7 +292,7 @@ const PhaseBtn: React.FC<{ label: string; onClick: () => void; color: string }> 
     red: 'bg-canvas-soft border-red-700 text-hostile hover:bg-red-900/50',
   };
   return (
-    <button onClick={onClick} className={`px-4 py-1.5 text-[10px] font-normal uppercase tracking-caption-mono-sm border rounded transition-all ${colors[color]}`}>
+    <button onClick={onClick} className={`px-4 py-1.5 text-[11px] font-normal uppercase tracking-caption-mono-sm border rounded transition-all ${colors[color]}`}>
       {label}
     </button>
   );
@@ -307,12 +307,12 @@ const ForcePanel: React.FC<{ label: string; forces: Forces; color: string }> = (
   return (
     <div className="space-y-3">
       <div className="flex justify-between items-end">
-        <span className={`text-[9px] font-normal uppercase tracking-caption-mono-sm ${textColor}`}>{label}</span>
+        <span className={`text-[11px] font-normal uppercase tracking-caption-mono-sm ${textColor}`}>{label}</span>
         <span className={`text-lg font-normal ${avg < 50 ? 'text-hostile' : textColor}`}>{avg.toFixed(0)}%</span>
       </div>
       {branches.map(b => (
         <div key={b} className="space-y-0.5">
-          <div className="flex justify-between text-[8px] text-body-mid uppercase font-normal">
+          <div className="flex justify-between text-[11px] text-body-mid uppercase font-normal">
             <span>{b}</span><span>{forces[b]}%</span>
           </div>
           <div className="h-1 bg-canvas-card rounded-full overflow-hidden">

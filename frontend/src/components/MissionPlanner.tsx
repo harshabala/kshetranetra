@@ -79,11 +79,11 @@ export const MissionPlanner: React.FC = () => {
     <div className="w-full bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden">
       <div className="p-4 bg-canvas-soft border-b border-hairline flex justify-between items-center">
         <div>
-          <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Operations Center</span>
+          <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Operations Center</span>
           <h2 className="text-lg font-normal text-ink uppercase tracking-tight">Mission Planner</h2>
         </div>
         {approved && (
-          <span className="text-[10px] font-normal text-accent-breeze uppercase px-3 py-1 border border-green-700 rounded bg-canvas-soft animate-pulse">
+          <span className="text-[11px] font-normal text-accent-breeze uppercase px-3 py-1 border border-green-700 rounded bg-canvas-soft animate-pulse">
             ✓ APPROVED — AWAITING EXECUTION
           </span>
         )}
@@ -94,11 +94,11 @@ export const MissionPlanner: React.FC = () => {
         <div className="flex-1 p-6 border-r border-hairline space-y-6">
           {/* Mission Type */}
           <div>
-            <span className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Mission Type</span>
+            <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Mission Type</span>
             <div className="grid grid-cols-3 gap-2">
               {(['STRIKE', 'RECONNAISSANCE', 'PATROL', 'ESCORT', 'TRANSPORT', 'SEARCH_AND_RESCUE'] as MissionType[]).map(t => (
                 <button key={t} onClick={() => { setMissionType(t); setApproved(false); }}
-                  className={`p-2 text-[9px] font-normal uppercase border rounded transition-all ${missionType === t ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>
+                  className={`p-2 text-[11px] font-normal uppercase border rounded transition-all ${missionType === t ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>
                   {t.replace('_', ' ')}
                 </button>
               ))}
@@ -107,7 +107,7 @@ export const MissionPlanner: React.FC = () => {
 
           {/* Phase Timeline */}
           <div>
-            <span className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Phase Timeline (Drag to Reorder)</span>
+            <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Phase Timeline (Drag to Reorder)</span>
             <div className="space-y-1">
               {phases.map((phase, i) => (
                 <div key={phase}
@@ -116,10 +116,10 @@ export const MissionPlanner: React.FC = () => {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => { if (dragIdx !== null) movePhase(dragIdx, i); setDragIdx(null); }}
                   className="flex items-center gap-3 p-2 bg-canvas-card/20 border border-hairline rounded cursor-grab hover:border-hairline transition-colors">
-                  <span className="text-[9px] text-body-mid font-normal w-4">{i + 1}</span>
+                  <span className="text-[11px] text-body-mid font-normal w-4">{i + 1}</span>
                   <div className={`w-2 h-2 rounded-full ${i === 2 ? 'bg-hostile' : 'bg-accent-breeze'}`} />
-                  <span className="text-[10px] font-normal text-body uppercase flex-1">{PHASE_LABELS[phase]}</span>
-                  <span className="text-[8px] text-slate-700">⋮⋮</span>
+                  <span className="text-[11px] font-normal text-body uppercase flex-1">{PHASE_LABELS[phase]}</span>
+                  <span className="text-[11px] text-slate-700">⋮⋮</span>
                 </div>
               ))}
             </div>
@@ -128,21 +128,21 @@ export const MissionPlanner: React.FC = () => {
           {/* Parameters */}
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <span className="text-[8px] text-body-mid font-normal uppercase block mb-1">Distance (km)</span>
+              <span className="text-[11px] text-body-mid font-normal uppercase block mb-1">Distance (km)</span>
               <input type="number" value={distance} onChange={e => { setDistance(+e.target.value); setApproved(false); }}
                 className="w-full bg-slate-950 border border-hairline text-xs text-ink px-2 py-1 rounded" />
             </div>
             <div>
-              <span className="text-[8px] text-body-mid font-normal uppercase block mb-1">AD Density</span>
+              <span className="text-[11px] text-body-mid font-normal uppercase block mb-1">AD Density</span>
               <select value={adDensity} onChange={e => { setAdDensity(e.target.value as any); setApproved(false); }}
-                className="w-full bg-slate-950 border border-hairline text-[9px] text-body px-2 py-1 rounded uppercase font-normal">
+                className="w-full bg-slate-950 border border-hairline text-[11px] text-body px-2 py-1 rounded uppercase font-normal">
                 {['low', 'medium', 'high'].map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </div>
             <div>
-              <span className="text-[8px] text-body-mid font-normal uppercase block mb-1">Time</span>
+              <span className="text-[11px] text-body-mid font-normal uppercase block mb-1">Time</span>
               <select value={timeOfDay} onChange={e => { setTimeOfDay(e.target.value as any); setApproved(false); }}
-                className="w-full bg-slate-950 border border-hairline text-[9px] text-body px-2 py-1 rounded uppercase font-normal">
+                className="w-full bg-slate-950 border border-hairline text-[11px] text-body px-2 py-1 rounded uppercase font-normal">
                 <option value="day">Day</option><option value="night">Night</option>
               </select>
             </div>
@@ -153,17 +153,17 @@ export const MissionPlanner: React.FC = () => {
         <div className="w-80 p-6 space-y-6 shrink-0">
           {/* Asset Assignment */}
           <div>
-            <span className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Asset Assignment</span>
+            <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Asset Assignment</span>
             <div className="space-y-1 max-h-[250px] overflow-y-auto">
               {AVAILABLE_ASSETS.map(asset => (
                 <button key={asset.id} onClick={() => toggleAsset(asset.id)}
                   className={`w-full p-2 flex items-center gap-2 border rounded text-left transition-all ${assignedAssets.has(asset.id) ? 'border-cyan-700 bg-cyan-950/20' : 'border-hairline hover:border-hairline'}`}>
                   <div className={`w-3 h-3 border rounded-sm flex items-center justify-center ${assignedAssets.has(asset.id) ? 'bg-cyan-600 border-hairline' : 'border-slate-600'}`}>
-                    {assignedAssets.has(asset.id) && <span className="text-[8px] text-ink">✓</span>}
+                    {assignedAssets.has(asset.id) && <span className="text-[11px] text-ink">✓</span>}
                   </div>
                   <div className="flex-1">
-                    <span className="text-[9px] text-body font-normal block">{asset.name}</span>
-                    <span className="text-[7px] text-body-mid uppercase">{asset.type}</span>
+                    <span className="text-[11px] text-body font-normal block">{asset.name}</span>
+                    <span className="text-[11px] text-body-mid uppercase">{asset.type}</span>
                   </div>
                 </button>
               ))}
@@ -172,7 +172,7 @@ export const MissionPlanner: React.FC = () => {
 
           {/* Risk Assessment */}
           <div className="p-4 bg-canvas-card/20 border border-hairline rounded">
-            <span className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Risk Assessment</span>
+            <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-3">Risk Assessment</span>
             <div className="flex items-center gap-3 mb-3">
               <div className="flex-1 h-2 bg-canvas-card rounded-full overflow-hidden">
                 <div className={`h-full transition-all duration-500 ${riskScore > 75 ? 'bg-hostile' : riskScore > 50 ? 'bg-red-400' : riskScore > 25 ? 'bg-amber-500' : 'bg-accent-breeze'}`}
@@ -180,7 +180,7 @@ export const MissionPlanner: React.FC = () => {
               </div>
               <span className={`text-sm font-normal uppercase ${riskColor}`}>{riskLevel}</span>
             </div>
-            <div className="text-[8px] text-body-mid space-y-1">
+            <div className="text-[11px] text-body-mid space-y-1">
               <div>Distance factor: {distance > 500 ? 'HIGH' : distance > 300 ? 'MED' : 'LOW'}</div>
               <div>AD threat: {adDensity.toUpperCase()}</div>
               <div>Time advantage: {timeOfDay === 'night' ? 'YES' : 'NO'}</div>

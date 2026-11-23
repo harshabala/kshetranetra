@@ -22,8 +22,8 @@ export default function ElintPage() {
   return (
     <PageWrapper title="ELECTRONIC INTELLIGENCE (ELINT)" subtitle="SPECTRUM ANALYSIS // SIGNAL INTERCEPTION // EMITTER IDENTIFICATION" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-accent-twilight animate-pulse font-mono py-2 uppercase text-[10px]">DECRYPTING_SPECTRUM_STREAMS...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">ELINT_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-twilight animate-pulse font-mono py-2 uppercase text-[11px]">DECRYPTING_SPECTRUM_STREAMS...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">ELINT_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 gap-4">
           {elintFeeds.map((feed) => (
@@ -35,20 +35,20 @@ export default function ElintPage() {
                     <h3 className="text-sm font-normal text-ink uppercase tracking-caption-mono-sm">
                        Emitter Detected: {feed.location}
                     </h3>
-                    <span className="px-2 py-0.5 bg-accent-twilight/10 border border-accent-twilight/30 text-[8px] text-accent-twilight font-normal uppercase">
+                    <span className="px-2 py-0.5 bg-accent-twilight/10 border border-accent-twilight/30 text-[11px] text-accent-twilight font-normal uppercase">
                        {feed.source}
                     </span>
                   </div>
                   <p className="text-[11px] text-ink/70 italic leading-relaxed">
                     "{feed.observation}"
                   </p>
-                  <div className="text-[9px] text-body-mid font-mono uppercase tracking-tighter">
+                  <div className="text-[11px] text-body-mid font-mono uppercase tracking-tighter">
                     Timestamp: {feed.timestamp} // Confidence: {feed.confidence}%
                   </div>
                 </div>
 
                 <div className="md:w-48 shrink-0 flex flex-col justify-center items-end border-l border-hairline pl-8">
-                   <div className="text-[8px] text-body-mid uppercase font-normal mb-1">Threat Level</div>
+                   <div className="text-[11px] text-body-mid uppercase font-normal mb-1">Threat Level</div>
                    <div className={`text-sm font-normal uppercase italic ${ feed.threat_level === 'critical' ? 'text-hostile' : feed.threat_level === 'high' ? 'text-accent-sunset' : 'text-accent-sunset' }`}>
                      {feed.threat_level}
                    </div>
@@ -60,21 +60,21 @@ export default function ElintPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
            <div className="hud-panel p-6 space-y-4 border border-accent-twilight/20">
-              <h4 className="text-[10px] font-normal text-accent-twilight uppercase tracking-caption-mono-sm">Frequency Sweep</h4>
+              <h4 className="text-[11px] font-normal text-accent-twilight uppercase tracking-caption-mono-sm">Frequency Sweep</h4>
               <div className="h-24 flex items-end gap-1 px-2">
                  {[40, 70, 45, 90, 65, 30, 85, 50, 95, 40, 60, 80].map((h, i) => (
                    <div key={i} className="flex-1 bg-accent-twilight/30 border border-accent-twilight/50 animate-pulse" style={{ height: `${h}%`, animationDelay: `${i * 100}ms` }} />
                  ))}
               </div>
-              <div className="flex justify-between text-[8px] text-body-mid font-mono uppercase">
+              <div className="flex justify-between text-[11px] text-body-mid font-mono uppercase">
                  <span>2.0 GHz</span>
                  <span>18.0 GHz</span>
               </div>
            </div>
 
            <div className="md:col-span-2 hud-panel p-6 bg-accent-twilight/5 border border-accent-twilight/20">
-              <h4 className="text-[10px] font-normal text-accent-twilight uppercase tracking-caption-mono-sm mb-2">Technical Analysis: Signal Scrutiny</h4>
-              <p className="text-[10px] text-body-mid leading-relaxed italic">
+              <h4 className="text-[11px] font-normal text-accent-twilight uppercase tracking-caption-mono-sm mb-2">Technical Analysis: Signal Scrutiny</h4>
+              <p className="text-[11px] text-body-mid leading-relaxed italic">
                 ELINT focus remains on identifying the technical parameters of adversary electronic systems, including radars, surface-to-air missile systems, and aircraft. By analyzing pulse repetition frequency (PRF), pulse width, and scan patterns, KshetraNetra establishes a definitive electronic order of battle (EOB). Current intercepts suggest significant shifts in emission patterns within the 3rd Theater, indicating potential hardware upgrades or operational deception tactics.
               </p>
            </div>

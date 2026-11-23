@@ -48,9 +48,9 @@ export default function NuclearReleaseGate({
         </p>
         <div className="mt-4 rounded-sm border border-hostile/30 bg-hostile/5 p-4">
           <p className="font-mono text-[11px] text-ink">{choice.label}</p>
-          <p className="mt-2 text-[10px] text-body-mid">{choice.description}</p>
+          <p className="mt-2 text-[11px] text-body-mid">{choice.description}</p>
         </div>
-        <p className="mt-4 font-mono text-[10px] leading-relaxed text-accent-sunset">
+        <p className="mt-4 font-mono text-[11px] leading-relaxed text-accent-sunset">
           This action may trigger strategic retaliation adjudication using live arsenal data.
           Confirm only if you intend to cross the nuclear threshold.
         </p>

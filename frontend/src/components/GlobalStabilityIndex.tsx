@@ -19,10 +19,10 @@ const GlobalStabilityIndex: React.FC = () => {
       <div className="flex justify-between items-end border-b border-hairline pb-4">
         <div>
           <h3 className="text-xl font-normal text-ink italic tracking-tighter leading-none">Global Stability Index</h3>
-          <p className="text-[10px] text-body-mid mt-1">Weighted Composite: Political, Economic, and Conflict Metrics</p>
+          <p className="text-[11px] text-body-mid mt-1">Weighted Composite: Political, Economic, and Conflict Metrics</p>
         </div>
         <div className="text-right">
-          <div className="text-[9px] text-body-mid uppercase">Global Mean</div>
+          <div className="text-[11px] text-body-mid uppercase">Global Mean</div>
           <div className="text-ink text-xl font-normal font-mono">0.58</div>
         </div>
       </div>
@@ -31,8 +31,8 @@ const GlobalStabilityIndex: React.FC = () => {
         {regions.map((region, i) => (
           <div key={i} className="p-4 border border-hairline bg-canvas-card space-y-4">
             <div className="flex justify-between items-start">
-              <span className="text-[9px] text-body-mid font-normal tracking-caption-mono-sm leading-none">{region.name}</span>
-              <span className={`text-[8px] font-normal ${ region.trend === 'stable' ? 'text-accent-breeze' : region.trend === 'volatile' ? 'text-accent-sunset' : 'text-hostile' }`}>
+              <span className="text-[11px] text-body-mid font-normal tracking-caption-mono-sm leading-none">{region.name}</span>
+              <span className={`text-[11px] font-normal ${ region.trend === 'stable' ? 'text-accent-breeze' : region.trend === 'volatile' ? 'text-accent-sunset' : 'text-hostile' }`}>
                 {region.trend.toUpperCase()}
               </span>
             </div>
@@ -59,7 +59,7 @@ const GlobalStabilityIndex: React.FC = () => {
         ))}
       </div>
 
-      <div className="p-4 border border-hairline/30 bg-accent-sunset/5 text-[9px] text-accent-sunset leading-relaxed italic normal-case">
+      <div className="p-4 border border-hairline/30 bg-accent-sunset/5 text-[11px] text-accent-sunset leading-relaxed italic normal-case">
         <span className="font-normal block mb-1 uppercase tracking-caption-mono-sm leading-none text-accent-sunset">Analytic Synthesis</span>
         Regional volatility in the Sahel and Middle East is predominantly driven by non-state actor proliferation and resource scarcity. Stability in Western markets remains resilient but sensitive to trans-pacific logistics disruptions.
       </div>

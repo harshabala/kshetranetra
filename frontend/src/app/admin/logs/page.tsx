@@ -31,14 +31,14 @@ export default function AdminLogs() {
         {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
         <div className="flex justify-between items-center mb-6">
            <div className="flex gap-4">
-              <span className="text-[10px] text-hostile font-normal uppercase border border-hostile/30 px-2 py-0.5">Errors ({logData.counts.errors})</span>
-              <span className="text-[10px] text-accent-sunset font-normal uppercase border border-accent-sunset/30 px-2 py-0.5">Warnings ({logData.counts.warnings})</span>
-              <span className="text-[10px] text-accent-twilight font-normal uppercase border border-accent-twilight/30 px-2 py-0.5">Info ({logData.counts.info})</span>
+              <span className="text-[11px] text-hostile font-normal uppercase border border-hostile/30 px-2 py-0.5">Errors ({logData.counts.errors})</span>
+              <span className="text-[11px] text-accent-sunset font-normal uppercase border border-accent-sunset/30 px-2 py-0.5">Warnings ({logData.counts.warnings})</span>
+              <span className="text-[11px] text-accent-twilight font-normal uppercase border border-accent-twilight/30 px-2 py-0.5">Info ({logData.counts.info})</span>
            </div>
-           <button className="text-[10px] text-body-mid hover:text-ink font-mono uppercase font-normal underline">Clear All</button>
+           <button className="text-[11px] text-body-mid hover:text-ink font-mono uppercase font-normal underline">Clear All</button>
         </div>
 
-        <div className="bg-canvas border border-hairline p-4 font-mono text-[10px] leading-relaxed space-y-1">
+        <div className="bg-canvas border border-hairline p-4 font-mono text-[11px] leading-relaxed space-y-1">
            {logData.entries.map((entry: { timestamp: string; level: string; message: string }, i: number) => (
              <div key={i} className="text-body-mid">
                <span style={{ color: LEVEL_COLORS[entry.level] || HUD.green }}>[{entry.timestamp}]</span>{' '}

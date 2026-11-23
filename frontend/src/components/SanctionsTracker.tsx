@@ -55,22 +55,22 @@ export default function SanctionsTracker({ sanctions = [] }: SanctionsTrackerPro
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: 4, background: IMPACT_COLORS[s.impact_level] }} />
                   <span style={{ color: '#e0e0e0', fontSize: 12, fontWeight: 'bold' }}>{s.target_entity}</span>
-                  <span style={{ color: '#555', fontSize: 10 }}>({s.target_country})</span>
+                  <span style={{ color: '#555', fontSize: 11 }}>({s.target_country})</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                  <span style={{ background: TYPE_COLORS[s.type] + '22', color: TYPE_COLORS[s.type], padding: '1px 6px', borderRadius: 3, fontSize: 9, textTransform: 'uppercase' }}>{s.type.replace('_', ' ')}</span>
-                  <span style={{ color: s.status === 'active' ? '#ff0040' : '#00ff41', fontSize: 9 }}>{s.status.toUpperCase()}</span>
+                  <span style={{ background: TYPE_COLORS[s.type] + '22', color: TYPE_COLORS[s.type], padding: '1px 6px', borderRadius: 3, fontSize: 11, textTransform: 'uppercase' }}>{s.type.replace('_', ' ')}</span>
+                  <span style={{ color: s.status === 'active' ? '#ff0040' : '#00ff41', fontSize: 11 }}>{s.status.toUpperCase()}</span>
                 </div>
               </div>
               {isSelected && (
                 <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid #ffffff08' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginBottom: 8 }}>
-                    <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>SECTOR</div><div style={{ color: '#00e5ff', fontSize: 11 }}>{s.sector}</div></div>
-                    <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>DATE</div><div style={{ color: '#ffbf00', fontSize: 11 }}>{s.date_imposed}</div></div>
-                    <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>IMPACT</div><div style={{ color: IMPACT_COLORS[s.impact_level], fontSize: 11, textTransform: 'uppercase' }}>{s.impact_level}</div></div>
+                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>SECTOR</div><div style={{ color: '#00e5ff', fontSize: 11 }}>{s.sector}</div></div>
+                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>DATE</div><div style={{ color: '#ffbf00', fontSize: 11 }}>{s.date_imposed}</div></div>
+                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>IMPACT</div><div style={{ color: IMPACT_COLORS[s.impact_level], fontSize: 11, textTransform: 'uppercase' }}>{s.impact_level}</div></div>
                   </div>
-                  <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>IMPOSED BY</div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>{s.imposed_by.map((b) => <span key={b} style={{ background: '#ff004011', color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{b}</span>)}</div>
+                  <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>IMPOSED BY</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>{s.imposed_by.map((b) => <span key={b} style={{ background: '#ff004011', color: '#ff8800', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{b}</span>)}</div>
                   <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{s.description}</div>
                 </div>
               )}

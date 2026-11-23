@@ -82,20 +82,20 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
       <div className="space-y-1.5">
         {sorted.map((item, i) => (
           <div key={i} className="flex items-center gap-3 p-2 bg-canvas-card/20 border border-hairline/50 rounded hover:border-hairline transition-colors">
-            <span className="text-[7px] font-normal text-cyan-600 bg-cyan-950/20 border border-cyan-900/30 px-1.5 py-0.5 rounded w-20 text-center shrink-0 uppercase truncate">{item.type}</span>
+            <span className="text-[11px] font-normal text-cyan-600 bg-cyan-950/20 border border-cyan-900/30 px-1.5 py-0.5 rounded w-20 text-center shrink-0 uppercase truncate">{item.type}</span>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-normal text-body block truncate">{item.name}</span>
-              {item.detail && <span className="text-[8px] text-body-mid">{item.detail}</span>}
+              <span className="text-[11px] font-normal text-body block truncate">{item.name}</span>
+              {item.detail && <span className="text-[11px] text-body-mid">{item.detail}</span>}
             </div>
             <div className="w-32 shrink-0">
               <div className="h-1 bg-canvas-card rounded-full overflow-hidden">
                 <div className="h-full bg-accent-breeze transition-all duration-500" style={{ width: `${(item.quantity / maxQty) * 100}%` }} />
               </div>
             </div>
-            <span className="text-[10px] font-normal text-ink w-12 text-right shrink-0">{item.quantity.toLocaleString()}</span>
+            <span className="text-[11px] font-normal text-ink w-12 text-right shrink-0">{item.quantity.toLocaleString()}</span>
           </div>
         ))}
-        {sorted.length === 0 && <div className="text-slate-700 text-[10px] text-center py-4">No matching equipment</div>}
+        {sorted.length === 0 && <div className="text-slate-700 text-[11px] text-center py-4">No matching equipment</div>}
       </div>
     );
   };
@@ -121,10 +121,10 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
           <div>
             <span className="text-sm font-normal text-ink uppercase">{NAMES[cc]}</span>
             <div className="flex gap-4 mt-1">
-              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.personnel.toLocaleString()}</b> Personnel</span>
-              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.tanks.toLocaleString()}</b> MBTs</span>
-              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.aircraft.toLocaleString()}</b> Aircraft</span>
-              <span className="text-[8px] text-body-mid"><b className="text-ink">{s.vessels.toLocaleString()}</b> Vessels</span>
+              <span className="text-[11px] text-body-mid"><b className="text-ink">{s.personnel.toLocaleString()}</b> Personnel</span>
+              <span className="text-[11px] text-body-mid"><b className="text-ink">{s.tanks.toLocaleString()}</b> MBTs</span>
+              <span className="text-[11px] text-body-mid"><b className="text-ink">{s.aircraft.toLocaleString()}</b> Aircraft</span>
+              <span className="text-[11px] text-body-mid"><b className="text-ink">{s.vessels.toLocaleString()}</b> Vessels</span>
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
             className="bg-slate-950 border border-hairline text-xs text-ink px-3 py-1.5 rounded font-normal">
             {countries.map(cc => <option key={cc} value={cc}>{FLAGS[cc]} {NAMES[cc]}</option>)}
           </select>
-          <label className="flex items-center gap-2 text-[9px] text-body-mid font-normal uppercase cursor-pointer">
+          <label className="flex items-center gap-2 text-[11px] text-body-mid font-normal uppercase cursor-pointer">
             <input type="checkbox" checked={compareMode} onChange={e => { setCompareMode(e.target.checked); if (!e.target.checked) setCompareWith(null); else setCompareWith(countries.find(c => c !== selected) || null); }}
               className="accent-cyan-500" />
             Compare
@@ -157,11 +157,11 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
         </div>
         <div className="flex items-center gap-3">
           <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment..."
-            className="bg-slate-950 border border-hairline text-[10px] text-ink px-3 py-1.5 rounded w-48" />
+            className="bg-slate-950 border border-hairline text-[11px] text-ink px-3 py-1.5 rounded w-48" />
           <div className="flex gap-1">
             {(['ARMY', 'NAVY', 'AIR FORCE'] as Branch[]).map(b => (
               <button key={b} onClick={() => setBranch(b)}
-                className={`px-3 py-1.5 text-[9px] font-normal uppercase border rounded transition-all ${branch === b ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>
+                className={`px-3 py-1.5 text-[11px] font-normal uppercase border rounded transition-all ${branch === b ? 'bg-canvas-soft border-cyan-600 text-accent-breeze' : 'border-hairline text-body-mid hover:text-ink'}`}>
                 {b}
               </button>
             ))}

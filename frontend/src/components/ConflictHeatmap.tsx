@@ -69,7 +69,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
       {/* Header and Filters */}
       <div className="flex flex-col md:flex-row justify-between md:items-end gap-4 border-b border-hairline pb-4">
         <div>
-          <div className="text-[10px] text-accent-breeze tracking-caption-mono-sm uppercase mb-1 flex items-center gap-2">
+          <div className="text-[11px] text-accent-breeze tracking-caption-mono-sm uppercase mb-1 flex items-center gap-2">
             <span className="w-2 h-2 bg-accent-breeze rounded-full animate-pulse" />
             Conflict Heatmap Analytics
           </div>
@@ -114,7 +114,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
         <div className="flex flex-col gap-8">
           {/* Events by Type */}
           <div>
-            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-3 flex justify-between">
+            <div className="text-[11px] text-body-mid tracking-caption-mono-sm uppercase mb-3 flex justify-between">
               <span>Breakdown By Category</span>
               <span>VOL</span>
             </div>
@@ -139,7 +139,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
 
           {/* Time Series Base */}
           <div>
-            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-2 flex justify-between">
+            <div className="text-[11px] text-body-mid tracking-caption-mono-sm uppercase mb-2 flex justify-between">
               <span>Volume Timeline (12M)</span>
               <span>NOW</span>
             </div>
@@ -167,7 +167,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
         <div className="flex flex-col gap-8">
           {/* Intensity Histogram */}
           <div>
-            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-2 flex justify-between">
+            <div className="text-[11px] text-body-mid tracking-caption-mono-sm uppercase mb-2 flex justify-between">
               <span>Intensity Spectrum</span>
               <div className="flex gap-2">
                 <span className="text-accent-breeze">LOW</span>
@@ -189,7 +189,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
                 );
               })}
             </div>
-            <div className="flex justify-between text-[8px] text-body-mid uppercase mt-1">
+            <div className="flex justify-between text-[11px] text-body-mid uppercase mt-1">
               <span>Base Level 0</span>
               <span>Level 100 Focus</span>
             </div>
@@ -197,7 +197,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
 
           {/* Top Hotspots Array */}
           <div className="flex-1 flex flex-col min-h-[150px]">
-            <div className="text-[10px] text-body-mid tracking-caption-mono-sm uppercase mb-2 flex justify-between border-b border-hairline pb-1">
+            <div className="text-[11px] text-body-mid tracking-caption-mono-sm uppercase mb-2 flex justify-between border-b border-hairline pb-1">
               <span>Active Hotspots</span>
               <span>COORD / TYP / INT</span>
             </div>
@@ -205,7 +205,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
               {topHotspots.map((h, idx) => (
                 <div key={idx} className="flex items-center justify-between bg-canvas-soft/40 border border-hairline p-2 rounded-sm hover:bg-canvas-soft transition-colors text-xs group">
                   <div className="flex items-center gap-2">
-                    <span className="text-ink/20 w-4 font-normal text-[10px] group-hover:text-accent-breeze">{idx + 1}.</span>
+                    <span className="text-ink/20 w-4 font-normal text-[11px] group-hover:text-accent-breeze">{idx + 1}.</span>
                     <span className="text-ink/80 font-normal tracking-wider">
                       {Math.abs(h.lat).toFixed(2)}°{h.lat >= 0 ? 'N' : 'S'} 
                       <span className="text-body-mid mx-1">/</span> 
@@ -213,8 +213,8 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[9px] text-body-mid uppercase tracking-caption-mono-sm truncate max-w-[80px]" title={h.type}>{h.type}</span>
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-normal w-12 text-center border ${ h.intensity > 80 ? 'bg-red-950/50 text-hostile border-hostile/30' : h.intensity > 50 ? 'bg-amber-950/50 text-accent-sunset border-accent-sunset/30' : 'bg-green-950/50 text-accent-breeze border-accent-breeze/30' }`}>
+                    <span className="text-[11px] text-body-mid uppercase tracking-caption-mono-sm truncate max-w-[80px]" title={h.type}>{h.type}</span>
+                    <span className={`px-1.5 py-0.5 rounded text-[11px] font-normal w-12 text-center border ${ h.intensity > 80 ? 'bg-red-950/50 text-hostile border-hostile/30' : h.intensity > 50 ? 'bg-amber-950/50 text-accent-sunset border-accent-sunset/30' : 'bg-green-950/50 text-accent-breeze border-accent-breeze/30' }`}>
                       LVL{h.intensity}
                     </span>
                   </div>

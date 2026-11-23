@@ -36,11 +36,11 @@ export default function BarChart({
       {data.map((item, i) => (
         <div key={i} className="group">
           <div className="flex justify-between items-end mb-1 px-1">
-            <span className="text-[10px] text-body font-normal uppercase tracking-wider group-hover:text-ink transition-colors">
+            <span className="text-[11px] text-body font-normal uppercase tracking-wider group-hover:text-ink transition-colors">
               {item.label}
             </span>
             {showValues && (
-              <span className="text-[10px] text-ink font-normal italic tracking-tighter">
+              <span className="text-[11px] text-ink font-normal italic tracking-tighter">
                 {formatValue(item.value)}
               </span>
             )}

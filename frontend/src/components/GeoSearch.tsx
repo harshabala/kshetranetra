@@ -149,9 +149,9 @@ export default function GeoSearch({
         }).addTo(mapInstance);
 
         marker.bindPopup(
-          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;border-radius:8px;font-family:'Space Mono',monospace;font-size:11px;">
+          `<div style="color:#e6edf8;background:rgba(10,16,31,0.94);padding:8px 10px;border-radius:8px;font-family:'GeistMono',monospace;font-size:11px;">
             <strong style="color:#00ff41;display:block;margin-bottom:4px;">${escapeHtml(r.event.event_type.toUpperCase())}</strong>
-            <span style="color:#888;font-size:9px;">${Math.round(r.distance)}km away</span><br/>
+            <span style="color:#888;font-size:11px;">${Math.round(r.distance)}km away</span><br/>
             ${escapeHtml(r.event.description.length > 120 ? r.event.description.slice(0, 120) + "..." : r.event.description)}
           </div>`,
           { className: "hud-popup" },
@@ -212,12 +212,12 @@ export default function GeoSearch({
       <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 rounded-full bg-kn-highlight animate-pulse" />
-          <span className="font-mono text-[9px] tracking-caption-mono-sm text-kn-highlight">GEO SEARCH</span>
+          <span className="font-mono text-[11px] tracking-caption-mono-sm text-kn-highlight">GEO SEARCH</span>
         </div>
         <button
           type="button"
           onClick={clearSearch}
-          className="rounded-pill border border-hairline px-2.5 py-0.5 font-mono text-[8px] tracking-caption-mono-sm text-body transition hover:border-kn-hostile/30 hover:text-kn-hostile"
+          className="rounded-pill border border-hairline px-2.5 py-0.5 font-mono text-[11px] tracking-caption-mono-sm text-body transition hover:border-kn-hostile/30 hover:text-kn-hostile"
         >
           CLEAR
         </button>
@@ -226,8 +226,8 @@ export default function GeoSearch({
       {/* Radius slider */}
       <div className="px-4 py-3 border-b border-hairline">
         <div className="flex items-center justify-between mb-2">
-          <span className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid">SEARCH RADIUS</span>
-          <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-highlight">{radiusKm} KM</span>
+          <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">SEARCH RADIUS</span>
+          <span className="font-mono text-[11px] tracking-caption-mono-sm text-kn-highlight">{radiusKm} KM</span>
         </div>
         <input
           type="range"
@@ -239,30 +239,30 @@ export default function GeoSearch({
           className="w-full h-1 appearance-none bg-white/10 rounded-full outline-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-kn-highlight [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-kn-highlight [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:cursor-pointer"
         />
         <div className="flex justify-between mt-1">
-          <span className="font-mono text-[7px] text-body-mid">{MIN_RADIUS_KM}km</span>
-          <span className="font-mono text-[7px] text-body-mid">{MAX_RADIUS_KM}km</span>
+          <span className="font-mono text-[11px] text-body-mid">{MIN_RADIUS_KM}km</span>
+          <span className="font-mono text-[11px] text-body-mid">{MAX_RADIUS_KM}km</span>
         </div>
       </div>
 
       {/* Results */}
       <div className="px-4 py-2.5">
         {!searchCenter ? (
-          <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid text-center py-3 animate-pulse">
+          <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid text-center py-3 animate-pulse">
             CLICK MAP TO SET SEARCH POINT
           </p>
         ) : (
           <>
             <div className="flex items-center justify-between mb-2">
-              <span className="font-mono text-[9px] tracking-caption-mono-sm text-kn-highlight">
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-kn-highlight">
                 {results.length} EVENT{results.length !== 1 ? "S" : ""} WITHIN {radiusKm}KM
               </span>
-              <span className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid">
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                 {searchCenter[0].toFixed(2)}, {searchCenter[1].toFixed(2)}
               </span>
             </div>
 
             {results.length === 0 ? (
-              <p className="font-mono text-[9px] text-body-mid text-center py-2">
+              <p className="font-mono text-[11px] text-body-mid text-center py-2">
                 No events found in this area. Try increasing the radius.
               </p>
             ) : (
@@ -282,20 +282,20 @@ export default function GeoSearch({
                     >
                       <div className="flex items-center gap-2 mb-1">
                         <span
-                          className={`rounded-full border px-1.5 py-0.5 font-mono text-[7px] tracking-caption-mono-sm ${ significanceColor[r.event.significance] || "text-body border-hairline" }`}
+                          className={`rounded-full border px-1.5 py-0.5 font-mono text-[11px] tracking-caption-mono-sm ${ significanceColor[r.event.significance] || "text-body border-hairline" }`}
                         >
                           {r.event.event_type.toUpperCase()}
                         </span>
-                        <span className="font-mono text-[7px] text-body-mid">
+                        <span className="font-mono text-[11px] text-body-mid">
                           {Math.round(r.distance)}km
                         </span>
                         {step !== null ? (
-                          <span className="ml-auto font-mono text-[7px] text-body-mid group-hover:text-kn-info transition">
+                          <span className="ml-auto font-mono text-[11px] text-body-mid group-hover:text-kn-info transition">
                             STEP {step}
                           </span>
                         ) : null}
                       </div>
-                      <p className="font-mono text-[9px] text-body leading-relaxed line-clamp-2">
+                      <p className="font-mono text-[11px] text-body leading-relaxed line-clamp-2">
                         {r.event.description}
                       </p>
                     </button>

@@ -74,7 +74,7 @@ export default function DataTable({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <div className="text-[10px] text-body-mid font-normal ml-4">
+          <div className="text-[11px] text-body-mid font-normal ml-4">
             ENTRIES: {filteredData.length}
           </div>
         </div>
@@ -94,7 +94,7 @@ export default function DataTable({
                   <div className="flex items-center gap-2">
                     {col.label}
                     {col.sortable && (
-                      <span className="text-[8px] opacity-20 group-hover:opacity-100">
+                      <span className="text-[11px] opacity-20 group-hover:opacity-100">
                         {sortConfig?.key === col.key ? (sortConfig.direction === 'asc' ? '▲' : '▼') : '↕'}
                       </span>
                     )}
@@ -128,21 +128,21 @@ export default function DataTable({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="p-4 border-t border-hairline flex justify-between items-center bg-canvas-soft/20">
-          <div className="text-[10px] text-body-mid">
+          <div className="text-[11px] text-body-mid">
             PAGE {currentPage} OF {totalPages}
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
               disabled={currentPage === 1}
-              className="px-3 py-1 border border-hairline text-[9px] hover:bg-canvas-soft disabled:opacity-30"
+              className="px-3 py-1 border border-hairline text-[11px] hover:bg-canvas-soft disabled:opacity-30"
             >
               PREVIOUS
             </button>
             <button
               onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
               disabled={currentPage === totalPages}
-              className="px-3 py-1 border border-hairline text-[9px] hover:bg-canvas-soft disabled:opacity-30"
+              className="px-3 py-1 border border-hairline text-[11px] hover:bg-canvas-soft disabled:opacity-30"
             >
               NEXT
             </button>

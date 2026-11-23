@@ -34,7 +34,7 @@ export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) 
       {/* Header */}
       <div className="grid grid-cols-[1fr,60px,1fr] bg-white/5 border-b border-hairline">
         <div className="p-4 text-center">
-          <div className="text-[10px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">FORCE_A</div>
+          <div className="text-[11px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">FORCE_A</div>
           <h3 className="text-2xl font-normal italic tracking-tighter text-ink" style={{ color: sideA.color }}>
             {sideA.title}
           </h3>
@@ -43,7 +43,7 @@ export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) 
           VS
         </div>
         <div className="p-4 text-center">
-          <div className="text-[10px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">FORCE_B</div>
+          <div className="text-[11px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">FORCE_B</div>
           <h3 className="text-2xl font-normal italic tracking-tighter text-ink" style={{ color: sideB.color }}>
             {sideB.title}
           </h3>
@@ -63,15 +63,15 @@ export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) 
                 <span className={`text-xl font-normal italic tracking-tighter ${winner === 'A' ? 'text-accent-breeze' : 'text-ink/60'}`}>
                   {itemA?.value ?? 'N/A'}
                 </span>
-                {winner === 'A' && <span className="text-accent-breeze text-[10px] animate-pulse">▲</span>}
+                {winner === 'A' && <span className="text-accent-breeze text-[11px] animate-pulse">▲</span>}
               </div>
               
-              <div className="flex items-center justify-center text-[10px] text-body-mid font-normal border-x border-hairline text-center px-2">
+              <div className="flex items-center justify-center text-[11px] text-body-mid font-normal border-x border-hairline text-center px-2">
                 {itemA?.label || itemB?.label}
               </div>
 
               <div className="p-4 text-left flex items-center justify-start gap-3">
-                {winner === 'B' && <span className="text-accent-breeze text-[10px] animate-pulse">▲</span>}
+                {winner === 'B' && <span className="text-accent-breeze text-[11px] animate-pulse">▲</span>}
                 <span className={`text-xl font-normal italic tracking-tighter ${winner === 'B' ? 'text-accent-breeze' : 'text-ink/60'}`}>
                   {itemB?.value ?? 'N/A'}
                 </span>
@@ -83,7 +83,7 @@ export default function ComparisonPanel({ sideA, sideB }: ComparisonPanelProps) 
 
       {/* Advantage Banner */}
       <div className="p-4 bg-canvas-soft/40 border-t border-hairline text-center">
-        <div className="text-[10px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">STRATEGIC_EQUILIBRIUM</div>
+        <div className="text-[11px] text-body-mid font-normal mb-1 tracking-caption-mono-sm">STRATEGIC_EQUILIBRIUM</div>
         <div className="text-xs font-normal text-accent-breeze tracking-caption-mono-sm flex justify-center items-center gap-4">
           <span className="h-px flex-1 bg-gradient-to-r from-transparent to-accent-breeze/30" />
           CALCULATING ADVANTAGE...

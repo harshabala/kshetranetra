@@ -130,7 +130,7 @@ export default function HelpPage() {
           </section>
         ))}
 
-        <p className="text-[10px] text-body-mid font-mono">
+        <p className="text-[11px] text-body-mid font-mono">
           Pages with seed fallbacks show a DEMO DATA badge when the live API is unavailable. 120+ domain routes use useApiData; see docs/IMPLEMENTATION_TRACKER.md.
         </p>
 

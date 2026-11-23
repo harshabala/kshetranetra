@@ -76,7 +76,7 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
             options={countries.filter(c => c !== selection.a)} 
           />
         </div>
-        <div className="text-[10px] tracking-caption-mono-sm text-body-mid font-normal uppercase">Bilateral Strategic Analysis</div>
+        <div className="text-[11px] tracking-caption-mono-sm text-body-mid font-normal uppercase">Bilateral Strategic Analysis</div>
       </div>
 
       <div className="flex flex-1 overflow-hidden z-10">
@@ -100,7 +100,7 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
                   {/* Trade Volume */}
                   <div className="p-4 bg-canvas-soft border border-hairline rounded">
                     <div className="flex justify-between items-end mb-2">
-                      <span className="text-[10px] text-body-mid uppercase font-normal">Trade Volume (Annual)</span>
+                      <span className="text-[11px] text-body-mid uppercase font-normal">Trade Volume (Annual)</span>
                       <span className="text-xs font-normal text-ink">${activeRelation.trade_volume_usd_billions}B</span>
                     </div>
                     <div className="h-1.5 bg-slate-950 overflow-hidden">
@@ -114,7 +114,7 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
                   {/* Diplomatic Status */}
                   <div className="p-4 bg-canvas-soft border border-hairline rounded flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-body-mid uppercase font-normal block mb-1">Diplomatic Channels</span>
+                      <span className="text-[11px] text-body-mid uppercase font-normal block mb-1">Diplomatic Channels</span>
                       <span className="text-xs font-normal text-body uppercase">{activeRelation.diplomatic_channels}</span>
                     </div>
                     <div className="flex gap-1.5">
@@ -129,10 +129,10 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
 
                   {/* Treaties */}
                   <div>
-                    <h3 className="text-[10px] text-body-mid uppercase font-normal mb-3">Active Treaties & Frameworks</h3>
+                    <h3 className="text-[11px] text-body-mid uppercase font-normal mb-3">Active Treaties & Frameworks</h3>
                     <div className="flex flex-wrap gap-2">
                       {activeRelation.treaties.map((t, i) => (
-                        <span key={i} className="px-2 py-0.5 bg-canvas-card border border-hairline rounded text-[10px] text-body">
+                        <span key={i} className="px-2 py-0.5 bg-canvas-card border border-hairline rounded text-[11px] text-body">
                           {t}
                         </span>
                       ))}
@@ -142,12 +142,12 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
 
                 {/* Events Timeline */}
                 <div>
-                  <h3 className="text-[10px] text-body-mid uppercase font-normal mb-4">Recent Diplomatic Pulse</h3>
+                  <h3 className="text-[11px] text-body-mid uppercase font-normal mb-4">Recent Diplomatic Pulse</h3>
                   <div className="space-y-4 relative pl-4 border-l border-hairline">
                     {activeRelation.recent_events.map((ev, i) => (
                       <div key={i} className="relative mb-4 group">
                         <div className={`absolute -left-[22px] top-1.5 w-3 h-3 rounded-full border-2 border-canvas ${ev.impact === 'positive' ? 'bg-accent-breeze' : ev.impact === 'negative' ? 'bg-hostile' : 'bg-canvas-mid'}`} />
-                        <div className="text-[10px] font-normal text-body-mid">{ev.date}</div>
+                        <div className="text-[11px] font-normal text-body-mid">{ev.date}</div>
                         <div className="text-[11px] text-body group-hover:text-ink transition-colors">{ev.event}</div>
                       </div>
                     ))}
@@ -164,7 +164,7 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
 
         {/* Global Grid View */}
         <div className="w-48 border-l border-hairline bg-canvas-card/10 p-4 overflow-y-auto">
-          <h3 className="text-[9px] text-body-mid uppercase font-normal mb-4 tracking-tighter">Global Matrix</h3>
+          <h3 className="text-[11px] text-body-mid uppercase font-normal mb-4 tracking-tighter">Global Matrix</h3>
           <div className="grid grid-cols-5 gap-2">
             {relations.map((r, i) => {
               const colorClass = 

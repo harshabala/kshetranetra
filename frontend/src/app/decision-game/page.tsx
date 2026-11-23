@@ -35,8 +35,8 @@ export default function DecisionGamePage() {
   return (
     <PageWrapper title="STRATEGIC DECISION GAME" subtitle="GEOPOLITICAL CRISIS SIMULATION & BRANCHING ANALYSIS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 font-mono">
-        {loading && <div className="text-purple-500 animate-pulse font-mono py-2 uppercase text-[10px]">RECOVERY_OF_CLASSIFIED_SCENARIOS...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">DATA_DECRYPTION_ERROR: {error}</div>}
+        {loading && <div className="text-purple-500 animate-pulse font-mono py-2 uppercase text-[11px]">RECOVERY_OF_CLASSIFIED_SCENARIOS...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">DATA_DECRYPTION_ERROR: {error}</div>}
 
         {!activeTree ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -52,8 +52,8 @@ export default function DecisionGamePage() {
                     {SCENARIO_ICONS[scenario.id] || '🎯'}
                   </div>
                   <h3 className={`text-sm font-normal ${colors.text} uppercase mb-2 tracking-tighter`}>{scenario.title}</h3>
-                  <p className="text-[10px] text-body-mid leading-relaxed mb-6 italic">{scenario.context}</p>
-                  <div className={`text-[9px] font-normal ${colors.text} uppercase tracking-caption-mono-sm flex items-center gap-2`}>
+                  <p className="text-[11px] text-body-mid leading-relaxed mb-6 italic">{scenario.context}</p>
+                  <div className={`text-[11px] font-normal ${colors.text} uppercase tracking-caption-mono-sm flex items-center gap-2`}>
                     Initialize Scenario <span className="group-hover:translate-x-1 transition-transform">→</span>
                   </div>
                 </button>
@@ -64,7 +64,7 @@ export default function DecisionGamePage() {
           <div className="animate-in fade-in duration-500">
             <button 
               onClick={() => setActiveTree(null)}
-              className="mb-8 px-4 py-2 text-[10px] font-normal uppercase border border-hairline text-body-mid rounded hover:text-ink hover:border-white/30 transition-colors"
+              className="mb-8 px-4 py-2 text-[11px] font-normal uppercase border border-hairline text-body-mid rounded hover:text-ink hover:border-white/30 transition-colors"
             >
               ← Terminate Session / Return to Catalog
             </button>
@@ -75,7 +75,7 @@ export default function DecisionGamePage() {
                 <span className="text-4xl">{SCENARIO_ICONS[activeTree.id] || '🎯'}</span>
                 <div>
                   <h3 className="text-lg font-normal text-ink uppercase tracking-tighter italic">{activeTree.title}</h3>
-                  <div className="text-[9px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase">Theater Intelligence Briefing</div>
+                  <div className="text-[11px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase">Theater Intelligence Briefing</div>
                 </div>
               </div>
               <p className="text-[11px] text-ink/60 leading-relaxed italic relative z-10 max-w-4xl">{activeTree.context}</p>

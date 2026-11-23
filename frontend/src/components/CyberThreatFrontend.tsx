@@ -32,11 +32,11 @@ const CyberThreatFrontend: React.FC<Props> = ({ capabilities }) => {
             >
               <div className="flex justify-between items-start mb-4">
                 <span className="text-xl font-normal text-ink italic tracking-tighter">{cap.country}</span>
-                <span className="text-[10px] text-body-mid">{cap.cyber_command}</span>
+                <span className="text-[11px] text-body-mid">{cap.cyber_command}</span>
               </div>
               
               <div className="space-y-2">
-                <div className="flex justify-between text-[10px]">
+                <div className="flex justify-between text-[11px]">
                   <span className="text-body-mid">Offensive</span>
                   <span className="text-accent-breeze font-normal">{Math.round(cap.offensive_capability * 100)}%</span>
                 </div>
@@ -62,7 +62,7 @@ const CyberThreatFrontend: React.FC<Props> = ({ capabilities }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
                 <div className="space-y-6">
                   <section>
-                    <h4 className="text-[10px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Known Entities / APT Groups</h4>
+                    <h4 className="text-[11px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Known Entities / APT Groups</h4>
                     <div className="space-y-2">
                       {selectedCountry.key_units.map(unit => (
                         <div key={unit} className="flex items-center gap-3">
@@ -73,10 +73,10 @@ const CyberThreatFrontend: React.FC<Props> = ({ capabilities }) => {
                     </div>
                   </section>
                   <section>
-                    <h4 className="text-[10px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Operational Specializations</h4>
+                    <h4 className="text-[11px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Operational Specializations</h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedCountry.specializations.map(spec => (
-                        <span key={spec} className="px-2 py-1 bg-accent-breeze/10 border border-hairline/30 text-[9px] text-accent-breeze font-normal">{spec}</span>
+                        <span key={spec} className="px-2 py-1 bg-accent-breeze/10 border border-hairline/30 text-[11px] text-accent-breeze font-normal">{spec}</span>
                       ))}
                     </div>
                   </section>
@@ -84,20 +84,20 @@ const CyberThreatFrontend: React.FC<Props> = ({ capabilities }) => {
 
                 <div className="space-y-6">
                   <section className="p-4 bg-white/5 border border-hairline">
-                    <h4 className="text-[10px] text-body-mid font-normal mb-4 tracking-caption-mono-sm leading-none">Strategic Metrics</h4>
+                    <h4 className="text-[11px] text-body-mid font-normal mb-4 tracking-caption-mono-sm leading-none">Strategic Metrics</h4>
                     <div className="space-y-4">
                       <div className="flex justify-between items-baseline">
-                        <span className="text-[10px] text-ink/60">Estimated Budget</span>
+                        <span className="text-[11px] text-ink/60">Estimated Budget</span>
                         <span className="text-lg font-normal text-ink">${selectedCountry.budget_est_billion}B</span>
                       </div>
                       <div className="flex justify-between items-baseline">
-                        <span className="text-[10px] text-ink/60">Defensive Rating</span>
+                        <span className="text-[11px] text-ink/60">Defensive Rating</span>
                         <span className="text-lg font-normal text-accent-breeze">{Math.round(selectedCountry.defensive_capability * 100)}/100</span>
                       </div>
                     </div>
                   </section>
                   
-                  <div className="p-4 border border-hostile/30 bg-hostile/5 text-[9px] text-hostile leading-relaxed italic">
+                  <div className="p-4 border border-hostile/30 bg-hostile/5 text-[11px] text-hostile leading-relaxed italic">
                     <span className="font-normal block mb-1">Electronic Intelligence Note</span>
                     Offensive capability includes zero-day stockpile depth and persistence metrics across air-gapped networks.
                   </div>
@@ -105,7 +105,7 @@ const CyberThreatFrontend: React.FC<Props> = ({ capabilities }) => {
               </div>
 
               <div className="pt-6 border-t border-hairline">
-                <div className="text-[10px] text-ink/20 italic normal-case text-right leading-none">
+                <div className="text-[11px] text-ink/20 italic normal-case text-right leading-none">
                   Source: Cyberspace Solarium Commission / Open Source Intel (OSINT) // Last Sync: 2024.Q2
                 </div>
               </div>

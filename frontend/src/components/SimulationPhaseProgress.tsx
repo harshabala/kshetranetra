@@ -24,7 +24,7 @@ export default function SimulationPhaseProgress({
 
   return (
     <div className="hud-panel rounded-sm p-4 border border-hairline mb-4">
-      <div className="font-mono text-[9px] tracking-caption-mono-sm text-accent-sunset mb-3">SIMULATION PIPELINE</div>
+      <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-3">SIMULATION PIPELINE</div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {PHASES.map((p, i) => {
           const done = i < activeIdx;
@@ -34,21 +34,21 @@ export default function SimulationPhaseProgress({
               key={p.key}
               className={`px-3 py-2 rounded-sm border text-left transition ${ active ? 'border-ink bg-canvas-soft' : done ? 'border-hairline/30 bg-accent-breeze/5' : 'border-hairline bg-canvas-soft/30 opacity-50' }`}
             >
-              <div className={`text-[10px] font-mono tracking-caption-mono-sm ${active ? 'text-accent-sunset' : done ? 'text-accent-breeze' : 'text-body-mid'}`}>
+              <div className={`text-[11px] font-mono tracking-caption-mono-sm ${active ? 'text-accent-sunset' : done ? 'text-accent-breeze' : 'text-body-mid'}`}>
                 {p.label}
               </div>
-              <div className="text-[9px] text-body-mid mt-0.5">{p.desc}</div>
+              <div className="text-[11px] text-body-mid mt-0.5">{p.desc}</div>
             </div>
           );
         })}
       </div>
       {phase === 'enriching' && enrichmentStep != null && enrichmentStep > 0 && (
-        <div className="mt-3 font-mono text-[10px] text-body-mid">
+        <div className="mt-3 font-mono text-[11px] text-body-mid">
           Enrichment step {enrichmentStep} in progress…
         </div>
       )}
       {phase === 'simulating' && (
-        <div className="mt-3 font-mono text-[10px] text-body-mid">
+        <div className="mt-3 font-mono text-[11px] text-body-mid">
           Live events: {eventCount ?? 0} • WebSocket stream active
         </div>
       )}

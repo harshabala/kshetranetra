@@ -42,7 +42,7 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
       {/* Global Threat Banner */}
       <div className={`p-3 ${gl.bg} border-b ${gl.border} flex items-center justify-between`}>
         <div>
-          <span className="text-[8px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Global Threat Level</span>
+          <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Global Threat Level</span>
           <span className={`text-lg font-normal ${gl.text} uppercase`}>{globalLevel}</span>
         </div>
         <div className={`w-3 h-3`} style={{ backgroundColor: gl.fill, boxShadow: `0 0 12px ${gl.fill}` }} />
@@ -56,9 +56,9 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
           return (
             <div key={a.region} className={`p-2.5 border ${lc.border} ${lc.bg}`}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-normal text-ink uppercase">{a.region}</span>
+                <span className="text-[11px] font-normal text-ink uppercase">{a.region}</span>
                 <div className="flex items-center gap-2">
-                  <span className={`text-[8px] font-normal ${lc.text} uppercase px-1.5 py-0.5 border ${lc.border}`}>{a.overall_threat}</span>
+                  <span className={`text-[11px] font-normal ${lc.text} uppercase px-1.5 py-0.5 border ${lc.border}`}>{a.overall_threat}</span>
                   <span className={`text-sm ${tr.color}`} title={a.trend}>{tr.symbol}</span>
                 </div>
               </div>
@@ -72,7 +72,7 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
                       <div className="h-1 bg-canvas-card overflow-hidden mb-0.5">
                         <div className="h-full transition-all" style={{ width: `${val}%`, backgroundColor: color }} />
                       </div>
-                      <span className="text-[6px] text-body-mid uppercase">{cat.slice(0, 4)}</span>
+                      <span className="text-[11px] text-body-mid uppercase">{cat.slice(0, 4)}</span>
                     </div>
                   );
                 })}
@@ -80,7 +80,7 @@ export const ThreatAssessment: React.FC<Props> = ({ assessments }) => {
               {/* Key drivers */}
               <div className="flex flex-wrap gap-1">
                 {a.key_drivers.slice(0, 3).map((d, i) => (
-                  <span key={i} className="text-[7px] text-body-mid bg-canvas-card px-1.5 py-0.5">• {d}</span>
+                  <span key={i} className="text-[11px] text-body-mid bg-canvas-card px-1.5 py-0.5">• {d}</span>
                 ))}
               </div>
             </div>

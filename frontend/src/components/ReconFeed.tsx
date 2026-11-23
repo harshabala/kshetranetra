@@ -57,25 +57,25 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
       <div className="p-4 bg-canvas-soft border-b border-hairline flex justify-between items-center shrink-0">
         <div className="flex items-center gap-4">
           <div>
-            <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Reconnaissance</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Reconnaissance</span>
             <h2 className="text-lg font-normal text-ink uppercase tracking-tight">Live Recon Feed</h2>
           </div>
           <div className="flex items-center gap-1">
             <div className="w-1.5 h-1.5 bg-accent-breeze rounded-full animate-pulse" />
-            <span className="text-[8px] text-accent-breeze font-normal uppercase">Live</span>
+            <span className="text-[11px] text-accent-breeze font-normal uppercase">Live</span>
           </div>
         </div>
         <div className="flex gap-6 text-right">
           <div className="flex flex-col">
-            <span className="text-[8px] text-body-mid font-normal uppercase">Observations</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase">Observations</span>
             <span className="text-lg font-normal text-ink">{feeds.length}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[8px] text-body-mid font-normal uppercase">High Threat</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase">High Threat</span>
             <span className="text-lg font-normal text-hostile">{highThreatCount}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[8px] text-body-mid font-normal uppercase">Active Sensors</span>
+            <span className="text-[11px] text-body-mid font-normal uppercase">Active Sensors</span>
             <span className="text-lg font-normal text-accent-breeze">{new Set(feeds.map(f => f.source)).size}</span>
           </div>
         </div>
@@ -84,17 +84,17 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
       {/* Filters */}
       <div className="p-3 bg-canvas-card/10 border-b border-hairline/50 flex gap-3 shrink-0">
         <select value={filters.source} onChange={e => setFilters(f => ({ ...f, source: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL SOURCES</option>
           {['SATELLITE', 'DRONE', 'AIRCRAFT', 'GROUND_SENSOR', 'CYBER', 'SIGINT', 'HUMINT', 'OSINT', 'ELINT', 'MASINT'].map(s => <option key={s} value={s}>{s}</option>)}
         </select>
         <select value={filters.threat} onChange={e => setFilters(f => ({ ...f, threat: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[9px] uppercase font-normal text-body px-2 py-1 rounded">
+          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
           <option value="all">ALL THREATS</option>
           {['none', 'low', 'medium', 'high', 'critical'].map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
         </select>
         <div className="flex-1" />
-        <span className="text-[8px] text-slate-700 uppercase font-normal self-center">Last Updated: <span className="text-body-mid">{sorted[0]?.timestamp || 'N/A'}</span></span>
+        <span className="text-[11px] text-slate-700 uppercase font-normal self-center">Last Updated: <span className="text-body-mid">{sorted[0]?.timestamp || 'N/A'}</span></span>
       </div>
 
       {/* Feed */}
@@ -107,19 +107,19 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
               <span className="text-lg shrink-0">{SOURCE_ICONS[entry.source]}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[8px] font-normal text-body-mid uppercase">{entry.source}</span>
-                  <span className="text-[8px] text-body-mid">{entry.timestamp}</span>
-                  <span className="text-[8px] text-body-mid italic">{entry.location}</span>
+                  <span className="text-[11px] font-normal text-body-mid uppercase">{entry.source}</span>
+                  <span className="text-[11px] text-body-mid">{entry.timestamp}</span>
+                  <span className="text-[11px] text-body-mid italic">{entry.location}</span>
                 </div>
-                <p className="text-[10px] text-body leading-relaxed">{entry.observation}</p>
+                <p className="text-[11px] text-body leading-relaxed">{entry.observation}</p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
-                <span className={`text-[8px] font-normal px-1.5 py-0.5 rounded ${entry.confidence > 80 ? 'bg-green-950/30 text-accent-breeze' : entry.confidence > 50 ? 'bg-amber-950/30 text-accent-sunset-soft' : 'bg-canvas-soft text-hostile'}`}>
+                <span className={`text-[11px] font-normal px-1.5 py-0.5 rounded ${entry.confidence > 80 ? 'bg-green-950/30 text-accent-breeze' : entry.confidence > 50 ? 'bg-amber-950/30 text-accent-sunset-soft' : 'bg-canvas-soft text-hostile'}`}>
                   {entry.confidence}%
                 </span>
                 {entry.image_available && (
                   <button onClick={() => setShowImage(showImage === entry.id ? null : entry.id)}
-                    className="text-[8px] text-accent-breeze hover:text-accent-breeze flex items-center gap-1">
+                    className="text-[11px] text-accent-breeze hover:text-accent-breeze flex items-center gap-1">
                     📷 IMG
                   </button>
                 )}
@@ -133,8 +133,8 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
       {showImage && (
         <div className="p-4 border-t border-hairline bg-canvas-soft">
           <div className="h-40 bg-slate-950 border-2 border-dashed border-hairline rounded flex flex-col items-center justify-center">
-            <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm">CLASSIFIED IMAGE</span>
-            <span className="text-[8px] text-slate-700 mt-1">Access restricted — SCI clearance required</span>
+            <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm">CLASSIFIED IMAGE</span>
+            <span className="text-[11px] text-slate-700 mt-1">Access restricted — SCI clearance required</span>
           </div>
         </div>
       )}

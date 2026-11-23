@@ -112,11 +112,11 @@ export default function LiveCounters({ className = '' }: { className?: string })
   return (
     <div className={className}>
       <div className="flex items-center justify-between gap-4 mb-3">
-        <span className="font-mono text-[9px] tracking-caption-mono-sm uppercase text-body-mid">
+        <span className="font-mono text-[11px] tracking-caption-mono-sm uppercase text-body-mid">
           Live Platform Counters
         </span>
         <span
-          className={`font-mono text-[8px] tracking-caption-mono-sm uppercase ${ error ? 'text-hostile/80' : 'text-accent-breeze/80' }`}
+          className={`font-mono text-[11px] tracking-caption-mono-sm uppercase ${ error ? 'text-hostile/80' : 'text-accent-breeze/80' }`}
         >
           {loading ? 'Syncing…' : error ? 'Stale — refresh failed' : 'Updates every 10s'}
         </span>

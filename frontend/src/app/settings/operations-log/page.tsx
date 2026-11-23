@@ -62,16 +62,16 @@ export default function OperationsLogPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
-            <span className="rounded border border-hostile/30 px-2 py-0.5 text-[10px] uppercase text-hostile">
+            <span className="rounded border border-hostile/30 px-2 py-0.5 text-[11px] uppercase text-hostile">
               Errors {counts.error}
             </span>
-            <span className="rounded border border-accent-sunset/30 px-2 py-0.5 text-[10px] uppercase text-accent-sunset">
+            <span className="rounded border border-accent-sunset/30 px-2 py-0.5 text-[11px] uppercase text-accent-sunset">
               Warnings {counts.warn}
             </span>
-            <span className="rounded border border-accent-breeze/30 px-2 py-0.5 text-[10px] uppercase text-accent-breeze">
+            <span className="rounded border border-accent-breeze/30 px-2 py-0.5 text-[11px] uppercase text-accent-breeze">
               Info {counts.info}
             </span>
-            <span className="rounded border border-accent-twilight/30 px-2 py-0.5 text-[10px] uppercase text-accent-twilight">
+            <span className="rounded border border-accent-twilight/30 px-2 py-0.5 text-[11px] uppercase text-accent-twilight">
               Success {counts.success}
             </span>
           </div>
@@ -114,10 +114,10 @@ export default function OperationsLogPage() {
         </div>
 
         <div className="hud-panel overflow-hidden">
-          <div className="border-b border-hairline px-4 py-2 font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+          <div className="border-b border-hairline px-4 py-2 font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
             Trace stream · {filtered.length} entries
           </div>
-          <div className="max-h-[60vh] overflow-y-auto p-3 font-mono text-[10px] leading-relaxed">
+          <div className="max-h-[60vh] overflow-y-auto p-3 font-mono text-[11px] leading-relaxed">
             {filtered.length === 0 ? (
               <p className="text-body-mid">No entries yet. Use the platform — actions will appear here.</p>
             ) : (
@@ -125,7 +125,7 @@ export default function OperationsLogPage() {
                 <div key={entry.id} className="border-b border-hairline/60 py-2 last:border-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-body-mid">{entry.ts.slice(11, 23)}</span>
-                    <span className={`rounded border px-1.5 py-0.5 text-[8px] uppercase ${LEVEL_STYLES[entry.level]}`}>
+                    <span className={`rounded border px-1.5 py-0.5 text-[11px] uppercase ${LEVEL_STYLES[entry.level]}`}>
                       {entry.level}
                     </span>
                     <span className="text-accent-sunset">{CATEGORY_LABELS[entry.category]}</span>
@@ -134,7 +134,7 @@ export default function OperationsLogPage() {
                   </div>
                   <p className="mt-1 text-body-sm text-ink">{entry.message}</p>
                   {entry.detail ? (
-                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all text-[9px] text-body-mid">
+                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all text-[11px] text-body-mid">
                       {JSON.stringify(entry.detail, null, 2)}
                     </pre>
                   ) : null}
@@ -144,7 +144,7 @@ export default function OperationsLogPage() {
           </div>
         </div>
 
-        <p className="font-mono text-[10px] text-body-mid">
+        <p className="font-mono text-[11px] text-body-mid">
           Tip: after a failed wargame order, open this page and copy the log before refreshing.
           {' '}
           <Link href="/settings/simulation" className="text-accent-breeze underline">
@@ -173,7 +173,7 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-sm border px-2 py-1 font-mono text-[9px] uppercase tracking-caption-mono-sm transition ${
+      className={`rounded-sm border px-2 py-1 font-mono text-[11px] uppercase tracking-caption-mono-sm transition ${
         active
           ? 'border-accent-breeze bg-accent-breeze/10 text-accent-breeze'
           : 'border-hairline text-body-mid hover:text-ink'

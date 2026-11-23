@@ -50,7 +50,7 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
 
   return (
     <div className="flex items-center gap-2 flex-wrap p-2 bg-canvas border border-hairline rounded-sm font-mono">
-      <span className="text-[7px] text-body-mid font-normal uppercase tracking-caption-mono-sm shrink-0">Filters</span>
+      <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm shrink-0">Filters</span>
 
       {filters.map(f => {
         switch (f.type) {
@@ -58,7 +58,7 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
             return (
               <select key={f.key} value={values[f.key] || ''}
                 onChange={e => update(f.key, e.target.value)}
-                className="bg-slate-950 border border-hairline text-[8px] text-ink px-2 py-1 rounded">
+                className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
                 <option value="">{f.label}</option>
                 {f.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
@@ -68,17 +68,17 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
             return (
               <div key={f.key} className="relative" ref={openMulti === f.key ? multiRef : undefined}>
                 <button onClick={() => setOpenMulti(openMulti === f.key ? null : f.key)}
-                  className="bg-slate-950 border border-hairline text-[8px] text-ink px-2 py-1 rounded flex items-center gap-1">
+                  className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded flex items-center gap-1">
                   {f.label}
                   {(values[f.key]?.length || 0) > 0 && (
-                    <span className="text-[6px] bg-canvas-soft text-accent-breeze px-1 rounded-full">{values[f.key].length}</span>
+                    <span className="text-[11px] bg-canvas-soft text-accent-breeze px-1 rounded-full">{values[f.key].length}</span>
                   )}
-                  <span className="text-body-mid text-[7px]">▼</span>
+                  <span className="text-body-mid text-[11px]">▼</span>
                 </button>
                 {openMulti === f.key && (
                   <div className="absolute top-full mt-1 left-0 bg-canvas border border-hairline rounded z-50 p-1 min-w-[120px]">
                     {f.options?.map(o => (
-                      <label key={o.value} className="flex items-center gap-1.5 px-2 py-1 text-[8px] text-body hover:text-ink cursor-pointer">
+                      <label key={o.value} className="flex items-center gap-1.5 px-2 py-1 text-[11px] text-body hover:text-ink cursor-pointer">
                         <input type="checkbox" checked={(values[f.key] || []).includes(o.value)}
                           onChange={() => toggleMulti(f.key, o.value)} className="accent-cyan-500 w-3 h-3" />
                         {o.label}
@@ -95,23 +95,23 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
                 <input type="number" placeholder={`Min`} min={f.min} max={f.max}
                   value={values[`${f.key}_min`] || ''}
                   onChange={e => update(`${f.key}_min`, e.target.value ? +e.target.value : undefined)}
-                  className="bg-slate-950 border border-hairline text-[8px] text-ink px-2 py-1 rounded w-16" />
-                <span className="text-[8px] text-slate-700">—</span>
+                  className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded w-16" />
+                <span className="text-[11px] text-slate-700">—</span>
                 <input type="number" placeholder={`Max`} min={f.min} max={f.max}
                   value={values[`${f.key}_max`] || ''}
                   onChange={e => update(`${f.key}_max`, e.target.value ? +e.target.value : undefined)}
-                  className="bg-slate-950 border border-hairline text-[8px] text-ink px-2 py-1 rounded w-16" />
+                  className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded w-16" />
               </div>
             );
 
           case 'search':
             return (
               <div key={f.key} className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-700 text-[8px]">🔍</span>
+                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-700 text-[11px]">🔍</span>
                 <input type="text" placeholder={f.label}
                   value={values[f.key] || ''}
                   onChange={e => update(f.key, e.target.value)}
-                  className="bg-slate-950 border border-hairline text-[8px] text-ink pl-6 pr-2 py-1 rounded w-36" />
+                  className="bg-slate-950 border border-hairline text-[11px] text-ink pl-6 pr-2 py-1 rounded w-36" />
               </div>
             );
 
@@ -121,9 +121,9 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
 
       {activeCount > 0 && (
         <button onClick={clearAll}
-          className="text-[7px] font-normal text-hostile hover:text-hostile uppercase flex items-center gap-1">
+          className="text-[11px] font-normal text-hostile hover:text-hostile uppercase flex items-center gap-1">
           ✕ Clear All
-          <span className="text-[6px] bg-red-900 text-hostile px-1 rounded-full">{activeCount}</span>
+          <span className="text-[11px] bg-red-900 text-hostile px-1 rounded-full">{activeCount}</span>
         </button>
       )}
     </div>

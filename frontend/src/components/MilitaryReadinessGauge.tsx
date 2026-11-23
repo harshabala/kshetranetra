@@ -150,7 +150,7 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
                   x={textX}
                   y={textY}
                   fill="#a1a1aa" // zinc-400
-                  fontSize="10"
+                  fontSize="11"
                   fontFamily="monospace"
                   textAnchor="middle"
                   dominantBaseline="middle"
@@ -178,16 +178,16 @@ export function MilitaryReadinessGauge({ country_code, readiness }: MilitaryRead
 
         {/* Center UI */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[10px] text-body-mid font-mono tracking-caption-mono-sm uppercase mb-1">Overall</span>
+          <span className="text-[11px] text-body-mid font-mono tracking-caption-mono-sm uppercase mb-1">Overall</span>
           <span className="text-4xl font-normal font-mono tracking-tighter" style={{ color: getColor(overall) }}>
             {Math.round(overall)}
           </span>
-          <span className="text-[10px] text-zinc-600 mt-1 font-mono">/ 100</span>
+          <span className="text-[11px] text-zinc-600 mt-1 font-mono">/ 100</span>
         </div>
       </div>
       
       {/* Legend / Key */}
-      <div className="w-full mt-6 flex justify-center gap-4 text-[10px] font-mono uppercase text-body-mid border-t border-cyan-900/30 pt-4">
+      <div className="w-full mt-6 flex justify-center gap-4 text-[11px] font-mono uppercase text-body-mid border-t border-cyan-900/30 pt-4">
         <div className="flex items-center gap-1"><span className="w-2 h-2 bg-emerald-500" /> &gt;80</div>
         <div className="flex items-center gap-1"><span className="w-2 h-2 bg-amber-500" /> 60-80</div>
         <div className="flex items-center gap-1"><span className="w-2 h-2 bg-accent-sunset" /> 40-60</div>

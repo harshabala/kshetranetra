@@ -69,10 +69,10 @@ export default function CyberAttackMap() {
           <div style={{ width: 8, height: 8, borderRadius: 4, background: '#ff0040' }}>
             <div style={{ width: 8, height: 8, borderRadius: 4, background: '#ff0040', animation: 'pulse 1.5s infinite' }} />
           </div>
-          <span style={{ color: '#ff0040', fontSize: 10, fontWeight: 'bold', letterSpacing: 1 }}>LIVE</span>
+          <span style={{ color: '#ff0040', fontSize: 11, fontWeight: 'bold', letterSpacing: 1 }}>LIVE</span>
           <span style={{ color: '#ff8800', fontSize: 11 }}>{currentAttack.source_country} → {currentAttack.target_country}</span>
-          <span style={{ color: ATTACK_COLORS[currentAttack.attack_type], fontSize: 10 }}>{currentAttack.attack_type.toUpperCase()}</span>
-          <span style={{ color: '#888', fontSize: 10, flex: 1, textAlign: 'right' }}>{currentAttack.target_sector}</span>
+          <span style={{ color: ATTACK_COLORS[currentAttack.attack_type], fontSize: 11 }}>{currentAttack.attack_type.toUpperCase()}</span>
+          <span style={{ color: '#888', fontSize: 11, flex: 1, textAlign: 'right' }}>{currentAttack.target_sector}</span>
         </div>
       )}
 
@@ -86,19 +86,19 @@ export default function CyberAttackMap() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 6, height: 6, borderRadius: 3, background: SEV_COLORS[attack.severity] }} />
-                  <span style={{ color: '#ff0040', fontSize: 10, fontWeight: 'bold' }}>{attack.source_country}</span>
-                  <span style={{ color: '#555', fontSize: 10 }}>→</span>
-                  <span style={{ color: '#00e5ff', fontSize: 10, fontWeight: 'bold' }}>{attack.target_country}</span>
-                  <span style={{ background: color + '22', color, padding: '1px 6px', borderRadius: 3, fontSize: 8 }}>{attack.attack_type.replace('_', ' ')}</span>
+                  <span style={{ color: '#ff0040', fontSize: 11, fontWeight: 'bold' }}>{attack.source_country}</span>
+                  <span style={{ color: '#555', fontSize: 11 }}>→</span>
+                  <span style={{ color: '#00e5ff', fontSize: 11, fontWeight: 'bold' }}>{attack.target_country}</span>
+                  <span style={{ background: color + '22', color, padding: '1px 6px', borderRadius: 3, fontSize: 11 }}>{attack.attack_type.replace('_', ' ')}</span>
                 </div>
-                <span style={{ color: '#555', fontSize: 9 }}>{attack.timestamp.split('T')[0]}</span>
+                <span style={{ color: '#555', fontSize: 11 }}>{attack.timestamp.split('T')[0]}</span>
               </div>
               {isSelected && (
                 <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #ffffff08' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginBottom: 8 }}>
-                    <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>TARGET SECTOR</div><div style={{ color: '#ffbf00', fontSize: 11 }}>{attack.target_sector}</div></div>
-                    <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>SEVERITY</div><div style={{ color: SEV_COLORS[attack.severity], fontSize: 11, textTransform: 'uppercase' }}>{attack.severity}</div></div>
-                    <div><div style={{ color: '#555', fontSize: 9, letterSpacing: 1 }}>ATTRIBUTION</div><div style={{ color: attack.attribution_confidence > 80 ? '#ff0040' : '#ffbf00', fontSize: 11 }}>{attack.attribution_confidence}% confidence</div></div>
+                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>TARGET SECTOR</div><div style={{ color: '#ffbf00', fontSize: 11 }}>{attack.target_sector}</div></div>
+                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>SEVERITY</div><div style={{ color: SEV_COLORS[attack.severity], fontSize: 11, textTransform: 'uppercase' }}>{attack.severity}</div></div>
+                    <div><div style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>ATTRIBUTION</div><div style={{ color: attack.attribution_confidence > 80 ? '#ff0040' : '#ffbf00', fontSize: 11 }}>{attack.attribution_confidence}% confidence</div></div>
                   </div>
                   <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6 }}>{attack.description}</div>
                 </div>

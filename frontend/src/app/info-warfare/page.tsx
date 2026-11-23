@@ -42,7 +42,7 @@ export default function InfoWarPage() {
           { label: 'DEEP FAKES', value: ops.filter((o) => o.type === 'deep_fake').length, color: HUD.cyan },
         ].map((s) => (
           <div key={s.label} style={{ background: '#111', border: '1px solid #ff880015', borderRadius: 8, padding: 16, textAlign: 'center' }}>
-            <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
+            <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
             <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
           </div>
         ))}
@@ -57,11 +57,11 @@ export default function InfoWarPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ color: '#e0e0e0', fontSize: 14, fontWeight: 'bold' }}>{op.name}</span>
-                  <span style={{ background: color + '22', color, padding: '1px 8px', borderRadius: 3, fontSize: 9, textTransform: 'uppercase' }}>{op.type.replace('_', ' ')}</span>
+                  <span style={{ background: color + '22', color, padding: '1px 8px', borderRadius: 3, fontSize: 11, textTransform: 'uppercase' }}>{op.type.replace('_', ' ')}</span>
                 </div>
-                <span style={{ color: op.status === 'countered' ? HUD.green : HUD.red, fontSize: 9, textTransform: 'uppercase' }}>{op.status}</span>
+                <span style={{ color: op.status === 'countered' ? HUD.green : HUD.red, fontSize: 11, textTransform: 'uppercase' }}>{op.status}</span>
               </div>
-              <div style={{ display: 'flex', gap: 16, fontSize: 10, color: '#888' }}>
+              <div style={{ display: 'flex', gap: 16, fontSize: 11, color: '#888' }}>
                 <span>Actor: <span style={{ color: HUD.red }}>{op.actor}</span></span>
                 <span>Target: <span style={{ color: HUD.cyan }}>{op.target}</span></span>
                 <span>Reach: <span style={{ color: HUD.amber }}>{op.reach_est}</span></span>
@@ -69,7 +69,7 @@ export default function InfoWarPage() {
               {isSelected && (
                 <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #ffffff08' }}>
                   <div style={{ color: '#888', fontSize: 11, lineHeight: 1.6, marginBottom: 6 }}>{op.description}</div>
-                  <div style={{ color: '#555', fontSize: 10 }}>Platforms: <span style={{ color: '#aa66ff' }}>{op.platform}</span></div>
+                  <div style={{ color: '#555', fontSize: 11 }}>Platforms: <span style={{ color: '#aa66ff' }}>{op.platform}</span></div>
                 </div>
               )}
             </div>

@@ -182,7 +182,7 @@ export default function TutorialOverlay({
         data-testid="tutorial-overlay"
       >
         <div className="hud-panel max-w-md border border-accent-sunset/40 p-5 shadow-lg">
-          <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-sunset">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">
             Tutorial · Turn {turn}
           </p>
           <h2 className="mt-2 font-sans text-body-lg text-ink">Orders resolving</h2>
@@ -226,7 +226,7 @@ export default function TutorialOverlay({
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 sm:bottom-8">
         <div className="pointer-events-auto hud-panel w-full max-w-lg border border-accent-breeze/40 p-5 shadow-xl">
-          <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-breeze">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze">
             Tutorial · Step {stepIndex + 1} of {TUTORIAL_STEPS.length} · Turn {turn}
           </p>
           <h2 id="tutorial-step-title" className="mt-2 font-sans text-body-lg text-ink">
@@ -237,7 +237,7 @@ export default function TutorialOverlay({
           </p>
 
           {showResolveHint ? (
-            <p className="mt-3 rounded-sm border border-accent-sunset/30 bg-accent-sunset/5 px-3 py-2 font-mono text-[10px] text-accent-sunset">
+            <p className="mt-3 rounded-sm border border-accent-sunset/30 bg-accent-sunset/5 px-3 py-2 font-mono text-[11px] text-accent-sunset">
               Issue an order to advance. The tutorial will resume on turn 2 with the turn log.
             </p>
           ) : null}

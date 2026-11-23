@@ -26,8 +26,8 @@ export default function AirDefensePage() {
     <PageWrapper title="AIR DEFENSE NETWORKS" subtitle="INTEGRATED AIR & MISSILE DEFENSE SYSTEMS WORLDWIDE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8">
 
-        {loading && <div style={{ color: HUD.cyan, fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="animate-pulse font-mono uppercase">SYNCHRONIZING_GLOBAL_SAM_NETWORK...</div>}
-        {error && <div style={{ color: HUD.red, fontFamily: 'monospace', fontSize: 10, marginBottom: 8 }} className="font-mono uppercase">NETWORK_LINK_FAILURE: {error}</div>}
+        {loading && <div style={{ color: HUD.cyan, fontFamily: 'monospace', fontSize: 11, marginBottom: 8 }} className="animate-pulse font-mono uppercase">SYNCHRONIZING_GLOBAL_SAM_NETWORK...</div>}
+        {error && <div style={{ color: HUD.red, fontFamily: 'monospace', fontSize: 11, marginBottom: 8 }} className="font-mono uppercase">NETWORK_LINK_FAILURE: {error}</div>}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
           {[
@@ -36,7 +36,7 @@ export default function AirDefensePage() {
             { label: 'COUNTRIES', value: new Set((SYSTEMS || []).map((s) => s.country)).size, color: HUD.cyan },
           ].map((s) => (
             <div key={s.label} style={{ background: '#111', border: `1px solid ${HUD.red}15`, borderRadius: 8, padding: 16, textAlign: 'center' }}>
-              <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
+              <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
               <div style={{ color: s.color, fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>{s.value}</div>
             </div>
           ))}
@@ -53,16 +53,16 @@ export default function AirDefensePage() {
               <div key={sys.name} onClick={() => setSelectedSystem(isSelected ? null : sys)} style={{ marginBottom: 4, cursor: 'pointer' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 12 }}>{FLAG[sys.country] || ''}</span>
-                  <span style={{ color: '#888', fontSize: 10, width: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sys.name}</span>
+                  <span style={{ color: '#888', fontSize: 11, width: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sys.name}</span>
                   <div style={{ flex: 1, background: '#111', borderRadius: 3, height: 14, overflow: 'hidden' }}>
                     <div style={{ width: `${pct}%`, height: '100%', background: color + '77', borderRadius: 3 }} />
                   </div>
-                  <span style={{ color, fontSize: 10, minWidth: 50, textAlign: 'right' }}>{sys.range_km}km</span>
-                  {sys.combat_proven && <span style={{ color: HUD.red, fontSize: 8, marginLeft: 4 }}>⚔</span>}
+                  <span style={{ color, fontSize: 11, minWidth: 50, textAlign: 'right' }}>{sys.range_km}km</span>
+                  {sys.combat_proven && <span style={{ color: HUD.red, fontSize: 11, marginLeft: 4 }}>⚔</span>}
                 </div>
                 {isSelected && (
                   <div style={{ background: '#111', border: `1px solid ${color}33`, borderRadius: 6, padding: 12, marginTop: 4, marginLeft: 20 }}>
-                    <div style={{ display: 'flex', gap: 12, fontSize: 10, marginBottom: 6, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: 12, fontSize: 11, marginBottom: 6, flexWrap: 'wrap' }}>
                       <span style={{ color: '#555' }}>Alt: <span style={{ color: HUD.cyan }}>{sys.altitude_km}km</span></span>
                       <span style={{ color: '#555' }}>Tracks: <span style={{ color: HUD.amber }}>{sys.targets_tracked}</span></span>
                       <span style={{ color: '#555' }}>Cost: <span style={{ color: HUD.green }}>${sys.unit_cost_m}M</span></span>

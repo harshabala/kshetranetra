@@ -93,19 +93,19 @@ function SceneImageSlot({
             className="wargame-banner-enter pointer-events-none absolute inset-x-0 top-0 flex justify-center p-3"
             data-motion={badgeMotion}
           >
-            <span className="rounded-sm border border-accent-sunset/30 bg-canvas/80 px-2 py-1 font-mono text-[8px] uppercase tracking-caption-mono-sm text-accent-sunset">
+            <span className="rounded-sm border border-accent-sunset/30 bg-canvas/80 px-2 py-1 font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">
               Rendering…
             </span>
           </div>
         ) : null}
       </div>
       <div className="space-y-1 border-t border-hairline px-3 py-2">
-        <div className="flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-caption-mono-sm">
+        <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-caption-mono-sm">
           <span className="text-accent-sunset">{slotLabel(request.slot)}</span>
           <span className="text-body-mid">{typeLabel(request.type)}</span>
         </div>
-        <p className="line-clamp-2 font-mono text-[10px] text-body-mid">{request.prompt_hint}</p>
-        <p className="font-mono text-[8px] uppercase tracking-caption-mono-sm text-body-mid/80">
+        <p className="line-clamp-2 font-mono text-[11px] text-body-mid">{request.prompt_hint}</p>
+        <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid/80">
           {status === 'ready'
             ? 'Art loaded'
             : isLoading
@@ -150,13 +150,13 @@ export default function SceneImagery({
 
   return (
     <section className="hud-panel overflow-hidden">
-      <div className="border-b border-hairline px-4 py-2 font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+      <div className="border-b border-hairline px-4 py-2 font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
         Theater imagery
       </div>
       {showArtDisabled ? (
         <div
           role="status"
-          className="border-b border-accent-sunset/30 bg-accent-sunset/10 px-4 py-3 font-mono text-[10px] text-accent-sunset"
+          className="border-b border-accent-sunset/30 bg-accent-sunset/10 px-4 py-3 font-mono text-[11px] text-accent-sunset"
         >
           Art generation disabled — configure provider in Settings
         </div>

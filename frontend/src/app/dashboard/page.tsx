@@ -158,7 +158,7 @@ export default function DashboardPage() {
                 href={nav.path}
                 className="group bg-canvas-card border border-hairline rounded-sm p-4 hover:border-white/25 transition-all cursor-pointer"
               >
-                <div className="font-mono text-[10px] text-accent-sunset font-normal mb-2">{nav.code}</div>
+                <div className="font-mono text-[11px] text-accent-sunset font-normal mb-2">{nav.code}</div>
                 <h3 className="font-normal text-ink text-sm group-hover:text-accent-sunset transition-colors">
                   {nav.label}
                 </h3>

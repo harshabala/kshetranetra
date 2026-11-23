@@ -105,12 +105,12 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
                 style={{ cursor: 'pointer' }}
                 onClick={() => setSelectedMissile(m)}
               >
-                <text x={0} y={i * 26 + 15} fill="#888" fontSize="10" fontFamily="monospace">{m.name}</text>
+                <text x={0} y={i * 26 + 15} fill="#888" fontSize="11" fontFamily="monospace">{m.name}</text>
                 <rect x={180} y={i * 26 + 4} width={barWidth} height={16} rx={3} fill={color} opacity={0.7} />
                 {m.nuclear_capable && (
                   <text x={180 + barWidth + 4} y={i * 26 + 16} fill="#ffbf00" fontSize="11">☢</text>
                 )}
-                <text x={180 + barWidth + (m.nuclear_capable ? 20 : 4)} y={i * 26 + 15} fill="#555" fontSize="9" fontFamily="monospace">
+                <text x={180 + barWidth + (m.nuclear_capable ? 20 : 4)} y={i * 26 + 15} fill="#555" fontSize="11" fontFamily="monospace">
                   {m.range_km.toLocaleString()} km
                 </text>
               </g>
@@ -143,7 +143,7 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
               { label: 'STATUS', value: selectedMissile.status.toUpperCase(), color: STATUS_COLORS[selectedMissile.status] },
             ].map((s) => (
               <div key={s.label}>
-                <div style={{ color: '#555', fontSize: 9, letterSpacing: 2 }}>{s.label}</div>
+                <div style={{ color: '#555', fontSize: 11, letterSpacing: 2 }}>{s.label}</div>
                 <div style={{ color: s.color, fontSize: 13, marginTop: 2 }}>{s.value}</div>
               </div>
             ))}
@@ -165,11 +165,11 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
                 background: TYPE_COLORS[m.type] + '15',
                 border: `1px solid ${TYPE_COLORS[m.type]}33`,
                 color: TYPE_COLORS[m.type],
-                padding: '4px 10px', borderRadius: 4, fontSize: 10, fontFamily: 'monospace',
+                padding: '4px 10px', borderRadius: 4, fontSize: 11, fontFamily: 'monospace',
                 cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4,
               }}>
                 {m.nuclear_capable && '☢'} {m.name}
-                <span style={{ color: '#555', fontSize: 9 }}>({m.type})</span>
+                <span style={{ color: '#555', fontSize: 11 }}>({m.type})</span>
               </button>
             ))}
           </div>

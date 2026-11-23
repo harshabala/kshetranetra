@@ -100,7 +100,7 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
             <button
               key={f}
               onClick={() => setFormat(f as FormatType)}
-              className={`text-[10px] px-3 py-1.5 rounded tracking-caption-mono-sm uppercase transition-all font-normal ${format === f ? 'bg-canvas-soft text-accent-breeze border border-accent-breeze/50' : 'bg-white/5 hover:bg-white/10 text-body-mid border border-transparent'}`}
+              className={`text-[11px] px-3 py-1.5 rounded tracking-caption-mono-sm uppercase transition-all font-normal ${format === f ? 'bg-canvas-soft text-accent-breeze border border-accent-breeze/50' : 'bg-white/5 hover:bg-white/10 text-body-mid border border-transparent'}`}
             >
               .{f}
             </button>
@@ -127,7 +127,7 @@ export default function ScenarioExporter({ scenario, turns, casualties }: Scenar
 
       {/* Preview Pane Container */}
       <div className="p-6 bg-canvas-soft/60 relative group flex flex-col gap-3">
-        <div className="flex justify-between items-center text-[10px] font-normal tracking-caption-mono-sm uppercase text-body-mid border-b border-hairline pb-2">
+        <div className="flex justify-between items-center text-[11px] font-normal tracking-caption-mono-sm uppercase text-body-mid border-b border-hairline pb-2">
           <span>Preview Generator Engine Active</span>
           <span>{format.toUpperCase()} FORMAT</span>
         </div>

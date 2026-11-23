@@ -64,8 +64,8 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
       {/* HUD Background Overlay */}
       <div className="absolute inset-0 pointer-events-none opacity-10 bg-[radial-gradient(circle_at_center,_#1a1a2e_0%,_transparent_70%)]" />
       <div className="absolute top-0 right-0 p-4 flex flex-col items-end opacity-40">
-        <div className="text-[10px] tracking-caption-mono-sm text-hostile font-normal mb-1 uppercase">Escalation Matrix</div>
-        <div className="text-[10px] text-body-mid">REF: HERMAN KAHN MODEL</div>
+        <div className="text-[11px] tracking-caption-mono-sm text-hostile font-normal mb-1 uppercase">Escalation Matrix</div>
+        <div className="text-[11px] text-body-mid">REF: HERMAN KAHN MODEL</div>
       </div>
 
       <div className="flex flex-1 gap-8 z-10">
@@ -124,17 +124,17 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
                 {/* Level Text */}
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-normal opacity-50">LVL {lvl.level.toString().padStart(2, '0')}</span>
+                    <span className="text-[11px] font-normal opacity-50">LVL {lvl.level.toString().padStart(2, '0')}</span>
                     <span className={`text-xs font-normal uppercase tracking-caption-mono-sm ${isActive ? 'text-ink' : 'text-body-mid'}`}>
                       {lvl.name}
                     </span>
                   </div>
                   {isActive && (
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[9px] px-1 bg-red-950 text-hostile border border-red-900 rounded font-normal">
+                      <span className="text-[11px] px-1 bg-red-950 text-hostile border border-red-900 rounded font-normal">
                         DEFCON {defcon}
                       </span>
-                      <span className="text-[8px] text-hostile/80 animate-pulse">ACTIVE_ENGAGEMENT</span>
+                      <span className="text-[11px] text-hostile/80 animate-pulse">ACTIVE_ENGAGEMENT</span>
                     </div>
                   )}
                 </div>
@@ -161,7 +161,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
                           {lvlData.name}
                         </h2>
                         <div 
-                          className="px-3 py-1 rounded-sm text-[10px] font-normal"
+                          className="px-3 py-1 rounded-sm text-[11px] font-normal"
                           style={{ backgroundColor: color + '22', color: color, border: `1px solid ${color}44` }}
                         >
                           ESCALATION PHASE {displayLvl}
@@ -174,7 +174,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="p-4 bg-canvas-soft border border-hairline rounded">
-                        <h3 className="text-[10px] font-normal text-body-mid uppercase mb-3">Observable Indicators</h3>
+                        <h3 className="text-[11px] font-normal text-body-mid uppercase mb-3">Observable Indicators</h3>
                         <ul className="space-y-2">
                           {lvlData.indicators.map((ind, i) => (
                             <li key={i} className="text-[11px] text-body flex items-start gap-2">
@@ -184,7 +184,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
                         </ul>
                       </div>
                       <div className="p-4 bg-canvas-soft border border-hairline rounded">
-                        <h3 className="text-[10px] font-normal text-body-mid uppercase mb-3">Military Directives</h3>
+                        <h3 className="text-[11px] font-normal text-body-mid uppercase mb-3">Military Directives</h3>
                         <ul className="space-y-2">
                           {lvlData.military_actions.map((act, i) => (
                             <li key={i} className="text-[11px] text-body flex items-start gap-2">
@@ -197,7 +197,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
 
                     <div className="p-4 bg-canvas-card/10 border border-blue-900/20 rounded">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-normal text-accent-breeze uppercase">Diplomatic Status</span>
+                        <span className="text-[11px] font-normal text-accent-breeze uppercase">Diplomatic Status</span>
                         <span className="text-xs font-normal text-blue-200">{lvlData.diplomatic_status}</span>
                       </div>
                     </div>
@@ -211,7 +211,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
                 <div className="w-10 h-[2px] bg-slate-800 rotate-45" />
               </div>
               <p className="text-xs italic uppercase tracking-caption-mono-sm">Awaiting tactical data feed...</p>
-              <p className="text-[10px] mt-2 opacity-50">Select a ladder level for detailed escalation metrics</p>
+              <p className="text-[11px] mt-2 opacity-50">Select a ladder level for detailed escalation metrics</p>
             </div>
           )}
         </div>

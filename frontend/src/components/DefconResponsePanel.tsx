@@ -42,7 +42,7 @@ const DefconResponsePanel: React.FC<Props> = ({ systems }) => {
         {/* Readiness Scale */}
         <div className="lg:col-span-2 space-y-4">
           <div className="p-4 bg-canvas-card border border-hairline">
-            <div className="text-[10px] text-body-mid mb-4 tracking-caption-mono-sm leading-none">Status Spectrum</div>
+            <div className="text-[11px] text-body-mid mb-4 tracking-caption-mono-sm leading-none">Status Spectrum</div>
             <div className="space-y-2">
               {selectedSystem.levels.map((lvl, index) => {
                 const isCurrent = lvl.level === selectedSystem.current_status || lvl.name === selectedSystem.current_status;
@@ -54,10 +54,10 @@ const DefconResponsePanel: React.FC<Props> = ({ systems }) => {
                   >
                     <div>
                       <div className="font-normal text-ink" style={{ color: isCurrent ? 'white' : lvl.color }}>{lvl.name}</div>
-                      <div className="text-[9px] text-body-mid">{selectedSystem.system_name} {lvl.level}</div>
+                      <div className="text-[11px] text-body-mid">{selectedSystem.system_name} {lvl.level}</div>
                     </div>
                     {isCurrent && (
-                      <div className="text-[10px] bg-white text-black px-1.5 py-0.5 font-normal animate-pulse">ACTIVE</div>
+                      <div className="text-[11px] bg-white text-black px-1.5 py-0.5 font-normal animate-pulse">ACTIVE</div>
                     )}
                   </div>
                 );
@@ -80,14 +80,14 @@ const DefconResponsePanel: React.FC<Props> = ({ systems }) => {
 
             <div className="space-y-6 relative">
               <section>
-                <h4 className="text-[10px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Protocol Description</h4>
+                <h4 className="text-[11px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Protocol Description</h4>
                 <p className="text-ink/70 text-xs italic leading-relaxed normal-case">
                   {selectedSystem.levels.find(l => l.level === selectedSystem.current_status || l.name === selectedSystem.current_status)?.description}
                 </p>
               </section>
 
               <section>
-                <h4 className="text-[10px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Standard Response Actions</h4>
+                <h4 className="text-[11px] text-body-mid font-normal mb-3 tracking-caption-mono-sm leading-none">Standard Response Actions</h4>
                 <div className="space-y-2">
                   {[
                     "Recall all leave personnel to duty stations immediately.",
@@ -106,11 +106,11 @@ const DefconResponsePanel: React.FC<Props> = ({ systems }) => {
 
               <div className="pt-6 border-t border-hairline flex flex-wrap gap-4">
                 <div className="flex-1 p-3 bg-white/5 border border-hairline">
-                  <div className="text-[9px] text-body-mid mb-1 leading-none uppercase">Threat Level</div>
+                  <div className="text-[11px] text-body-mid mb-1 leading-none uppercase">Threat Level</div>
                   <div className="text-ink font-normal leading-none">CRITICAL / IMMINENT</div>
                 </div>
                 <div className="flex-1 p-3 bg-white/5 border border-hairline">
-                  <div className="text-[9px] text-body-mid mb-1 leading-none uppercase">Response Auth</div>
+                  <div className="text-[11px] text-body-mid mb-1 leading-none uppercase">Response Auth</div>
                   <div className="text-hostile font-normal leading-none italic uppercase">POTUS / NCA-1</div>
                 </div>
               </div>

@@ -64,11 +64,11 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
         <div>
           <div className="hud-kicker text-accent-sunset">STRATEGIC FORCES • DETERRENCE EQUILIBRIUM</div>
           <h3 className="text-2xl font-normal tracking-[-1.5px] text-ink mt-1">Nuclear Deterrence Equilibrium</h3>
-          <p className="text-[10px] text-body-mid mt-1 tracking-[1px] uppercase">SECOND-STRIKE CAPABILITY • MAD MODELING • TRIAD SURVIVABILITY</p>
+          <p className="text-[11px] text-body-mid mt-1 tracking-[1px] uppercase">SECOND-STRIKE CAPABILITY • MAD MODELING • TRIAD SURVIVABILITY</p>
         </div>
         <div className="text-right">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-hostile/40 bg-hostile/5 text-hostile text-[10px] font-normal tracking-[2px]">STATUS: HAITI-4 (ELEVATED)</div>
-          <div className="text-[9px] text-body-mid mt-1">SEED-DRIVEN • LIVE REFRESH</div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-hostile/40 bg-hostile/5 text-hostile text-[11px] font-normal tracking-[2px]">STATUS: HAITI-4 (ELEVATED)</div>
+          <div className="text-[11px] text-body-mid mt-1">SEED-DRIVEN • LIVE REFRESH</div>
         </div>
       </div>
 
@@ -90,9 +90,9 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
               <div className="flex justify-between items-start">
                 <div>
                   <span className="text-xl font-normal text-ink tracking-[-1px] italic">{force.actor}</span>
-                  <div className="text-[9px] text-body-mid mt-0.5 font-normal tracking-caption-mono-sm">{force.code} • {force.doctrine}</div>
+                  <div className="text-[11px] text-body-mid mt-0.5 font-normal tracking-caption-mono-sm">{force.code} • {force.doctrine}</div>
                 </div>
-                <div className={`text-[9px] font-normal px-3 py-0.5 border uppercase tracking-caption-mono-sm ${force.readiness === 'ALERT' ? 'border-hostile text-hostile' : 'border-hairline text-accent-breeze'}`}>
+                <div className={`text-[11px] font-normal px-3 py-0.5 border uppercase tracking-caption-mono-sm ${force.readiness === 'ALERT' ? 'border-hostile text-hostile' : 'border-hairline text-accent-breeze'}`}>
                   {force.readiness}
                 </div>
               </div>
@@ -100,13 +100,13 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
               {/* Key metrics with flagship gauges (reused GaugeChart for credibility) */}
               <div className="grid grid-cols-2 gap-x-6 gap-y-4 pt-1">
                 <div>
-                  <div className="text-[8px] text-body-mid tracking-[1.5px] font-normal mb-1">TOTAL WARHEADS</div>
+                  <div className="text-[11px] text-body-mid tracking-[1.5px] font-normal mb-1">TOTAL WARHEADS</div>
                   <div className="text-4xl font-normal text-hostile tracking-[-2px] tabular-nums">{force.warheads.toLocaleString()}</div>
-                  <div className="text-[10px] text-body-mid mt-0.5">{force.deployed.toLocaleString()} DEPLOYED</div>
+                  <div className="text-[11px] text-body-mid mt-0.5">{force.deployed.toLocaleString()} DEPLOYED</div>
                 </div>
                 <div className="flex justify-end">
                   <div className="text-center">
-                    <div className="text-[8px] text-body-mid tracking-[1.5px] font-normal mb-1">MODERNIZATION / SURVIVABILITY</div>
+                    <div className="text-[11px] text-body-mid tracking-[1.5px] font-normal mb-1">MODERNIZATION / SURVIVABILITY</div>
                     <GaugeChart value={modPct} max={100} label="SURVIVABILITY" size={92} color={modPct > 75 ? '#00ff41' : '#ffbf00'} />
                     <div className="text-[11px] font-normal text-accent-breeze -mt-1">{modPct}%</div>
                   </div>
@@ -115,7 +115,7 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
 
               {/* Deployed ratio bar — real intel product feel */}
               <div>
-                <div className="flex justify-between text-[9px] uppercase tracking-caption-mono-sm text-body-mid mb-1.5">
+                <div className="flex justify-between text-[11px] uppercase tracking-caption-mono-sm text-body-mid mb-1.5">
                   <span>DEPLOYED RATIO</span><span>{Math.round(deployRatio * 100)}%</span>
                 </div>
                 <div className="h-2 bg-white/5 rounded overflow-hidden border border-hairline">
@@ -125,7 +125,7 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
 
               {/* Triad breakdown — upgraded from static bars, uses real seed data */}
               <div className="pt-2">
-                <div className="text-[9px] text-body-mid font-normal tracking-[1.5px] mb-2">TRIAD BREAKDOWN (SEED)</div>
+                <div className="text-[11px] text-body-mid font-normal tracking-[1.5px] mb-2">TRIAD BREAKDOWN (SEED)</div>
                 <div className="grid grid-cols-3 gap-3 text-center">
                   {[
                     { label: 'LAND', val: force.triadCounts.land, color: '#ff0040' },
@@ -133,13 +133,13 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
                     { label: 'AIR', val: force.triadCounts.air, color: '#ffbf00' },
                   ].map((t, idx) => (
                     <div key={idx} className="hud-panel p-2.5 border border-hairline">
-                      <div className="text-[10px] text-body-mid">{t.label}</div>
+                      <div className="text-[11px] text-body-mid">{t.label}</div>
                       <div className="text-xl font-normal" style={{ color: t.color }}>{t.val}</div>
                     </div>
                   ))}
                 </div>
                 {force.platforms.length > 0 && (
-                  <div className="text-[8px] text-body-mid mt-2 tracking-caption-mono-sm">KEY PLATFORMS: {force.platforms.join(' • ')}</div>
+                  <div className="text-[11px] text-body-mid mt-2 tracking-caption-mono-sm">KEY PLATFORMS: {force.platforms.join(' • ')}</div>
                 )}
               </div>
 
@@ -151,7 +151,7 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
                 >
                   LAUNCH WAR ROOM SIM FROM THIS POSTURE →
                 </Link>
-                <div className="text-[8px] text-center text-body-mid mt-1.5 tracking-caption-mono-sm">PRE-FILLED PROMPT • FULL ENGINE RUN • FORKABLE</div>
+                <div className="text-[11px] text-center text-body-mid mt-1.5 tracking-caption-mono-sm">PRE-FILLED PROMPT • FULL ENGINE RUN • FORKABLE</div>
               </div>
             </div>
           );
@@ -163,7 +163,7 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
         <div className="flex items-center gap-3 mb-4">
           <div className="hud-kicker text-hostile">DETERRENCE LOGIC</div>
           <div className="flex-1 h-px bg-hostile/20" />
-          <div className="text-hostile text-[10px] tracking-caption-mono-sm font-normal">LAUNCH-ON-WARNING (LOW)</div>
+          <div className="text-hostile text-[11px] tracking-caption-mono-sm font-normal">LAUNCH-ON-WARNING (LOW)</div>
         </div>
 
         <div className="grid md:grid-cols-5 gap-6 items-center">
@@ -176,16 +176,16 @@ const NukeDeterrenceSim: React.FC<NukeDeterrenceSimProps> = ({ arsenals = [] }) 
             <div className="relative w-28 h-28 border border-hostile/40 flex items-center justify-center rounded-full">
               <div className="absolute inset-3 border border-hostile/20 rounded-full animate-[spin_18s_linear_infinite]" />
               <div className="text-center">
-                <div className="text-hostile text-[10px] font-normal tracking-[3px]">MAD</div>
-                <div className="text-[9px] text-ink/60 -mt-0.5">CHECK</div>
-                <div className="text-[8px] text-hostile/70 mt-1 font-mono">FAILABLE</div>
+                <div className="text-hostile text-[11px] font-normal tracking-[3px]">MAD</div>
+                <div className="text-[11px] text-ink/60 -mt-0.5">CHECK</div>
+                <div className="text-[11px] text-hostile/70 mt-1 font-mono">FAILABLE</div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Additional integration hook */}
-        <div className="mt-6 pt-4 border-t border-hairline flex flex-wrap gap-2 text-[10px]">
+        <div className="mt-6 pt-4 border-t border-hairline flex flex-wrap gap-2 text-[11px]">
           <Link href="/war-room?prompt=Run a theater simulation of accidental nuclear escalation triggered by early-warning false positive under current HAITI-4 posture." className="px-3 py-1 border border-white/20 hover:bg-canvas-soft rounded text-xs tracking-caption-mono-sm">WHAT-IF: FALSE POSITIVE ESCALATION</Link>
           <Link href="/nuclear-forces" className="px-3 py-1 border border-white/20 hover:bg-canvas-soft rounded text-xs tracking-caption-mono-sm">VIEW FULL ARSENAL MATRIX →</Link>
         </div>

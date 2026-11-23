@@ -25,7 +25,7 @@ export default function ForceReadout({ forcesStatus, playerSide }: ForceReadoutP
 
   if (entries.length === 0) {
     return (
-      <section className="hud-panel p-4 font-mono text-[10px] text-body-mid">
+      <section className="hud-panel p-4 font-mono text-[11px] text-body-mid">
         No force status available.
       </section>
     );
@@ -48,17 +48,17 @@ export default function ForceReadout({ forcesStatus, playerSide }: ForceReadoutP
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-normal text-ink">
+                  <span className="text-[11px] font-normal text-ink">
                     {countryLabel(code)}
                   </span>
-                  <span className="text-[8px] text-body-mid">{code}</span>
+                  <span className="text-[11px] text-body-mid">{code}</span>
                   {isPlayer ? (
-                    <span className="rounded border border-accent-breeze/30 px-1.5 py-0.5 text-[7px] uppercase text-accent-breeze">
+                    <span className="rounded border border-accent-breeze/30 px-1.5 py-0.5 text-[11px] uppercase text-accent-breeze">
                       You
                     </span>
                   ) : null}
                 </div>
-                <span className="text-[9px] text-body-mid">{pct}% ready</span>
+                <span className="text-[11px] text-body-mid">{pct}% ready</span>
               </div>
 
               <div className="h-1.5 overflow-hidden rounded-full bg-canvas-mid">
@@ -69,13 +69,13 @@ export default function ForceReadout({ forcesStatus, playerSide }: ForceReadoutP
               </div>
 
               {status.notable ? (
-                <p className="mt-2 text-[9px] text-body-mid">{status.notable}</p>
+                <p className="mt-2 text-[11px] text-body-mid">{status.notable}</p>
               ) : null}
 
               {status.losses.length > 0 ? (
                 <ul className="mt-2 space-y-1">
                   {status.losses.map((loss, i) => (
-                    <li key={i} className="text-[8px] text-hostile">
+                    <li key={i} className="text-[11px] text-hostile">
                       − {loss}
                     </li>
                   ))}

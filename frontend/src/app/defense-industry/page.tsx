@@ -170,27 +170,27 @@ export default function DefenseIndustryPage() {
       <div className="max-w-7xl mx-auto space-y-8 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-canvas-card border border-accent-breeze/10 p-5 rounded-sm">
-            <div className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Largest Entity</div>
+            <div className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Largest Entity</div>
             <div className="text-xl font-normal text-ink uppercase mt-1">{largestCompany}</div>
           </div>
           <div className="bg-canvas-card border border-accent-breeze/10 p-5 rounded-sm">
-            <div className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm">US Representation</div>
+            <div className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm">US Representation</div>
             <div className="text-xl font-normal text-accent-twilight uppercase mt-1">{usCompanyCount} Contractors</div>
           </div>
           <div className="bg-canvas-card border border-accent-breeze/10 p-5 rounded-sm">
-            <div className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Industry Health</div>
+            <div className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Industry Health</div>
             <div className="text-xl font-normal text-accent-sunset uppercase mt-1">Expanding</div>
           </div>
         </div>
 
         {companies && <DefenseIndustryPanel companies={companies} />}
 
-        <div className="p-5 border border-accent-breeze/20 bg-canvas-card/50 text-[10px] text-body-mid leading-relaxed max-w-2xl font-mono uppercase">
+        <div className="p-5 border border-accent-breeze/20 bg-canvas-card/50 text-[11px] text-body-mid leading-relaxed max-w-2xl font-mono uppercase">
           <h4 className="text-ink font-normal mb-2 tracking-caption-mono-sm">Market Volatility Warning</h4>
           <p>
             Defense revenues are subject to multi-year procurement cycles and geopolitical shifts. Figures shown are consolidated from latest financial reports and declared contract awards.
           </p>
-          <div className="mt-4 flex items-center justify-between text-[8px] text-ink/20">
+          <div className="mt-4 flex items-center justify-between text-[11px] text-ink/20">
              <span>TOTAL_VALUATION_AUDIT: ${totalRevenue.toFixed(1)}B USD</span>
              <span>SOURCE: SIPRI/IISS AGGREGATE</span>
           </div>

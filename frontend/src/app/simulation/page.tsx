@@ -108,7 +108,7 @@ export default function SimulationPage() {
         <div className="flex gap-1 border-b border-hairline">
           {TABS.map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
-              className={`px-6 py-3 text-[10px] font-normal uppercase tracking-caption-mono-sm border-b-2 transition-all ${ activeTab === tab ? 'border-hairline text-accent-breeze bg-cyan-950/10' : 'border-transparent text-body-mid hover:text-body' }`}>
+              className={`px-6 py-3 text-[11px] font-normal uppercase tracking-caption-mono-sm border-b-2 transition-all ${ activeTab === tab ? 'border-hairline text-accent-breeze bg-cyan-950/10' : 'border-transparent text-body-mid hover:text-body' }`}>
               {tab}
             </button>
           ))}

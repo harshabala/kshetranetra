@@ -24,7 +24,7 @@ export default function Badge({
   pulse = false 
 }: BadgeProps) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono font-normal uppercase tracking-caption-mono-sm ${VARIANTS[variant]} ${size === 'sm' ? 'text-[8px]' : 'text-[10px]'} ${pulse ? 'animate-pulse' : ''}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono font-normal uppercase tracking-caption-mono-sm ${VARIANTS[variant]} ${size === 'sm' ? 'text-[11px]' : 'text-[11px]'} ${pulse ? 'animate-pulse' : ''}`}>
       {label}
     </span>
   );

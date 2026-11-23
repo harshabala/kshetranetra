@@ -268,7 +268,7 @@ export default function EquipmentViewer({
           {/* "3D MODEL COMING SOON" label */}
           {!modelUrl && (
             <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10">
-              <span className="font-mono text-[8px] tracking-caption-mono-sm text-accent-breeze/25 uppercase">
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-accent-breeze/25 uppercase">
                 3D Model Coming Soon
               </span>
             </div>
@@ -278,7 +278,7 @@ export default function EquipmentViewer({
 
       {/* Equipment name overlay */}
       <div className="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-canvas/80 to-transparent px-3 py-1.5">
-        <span className="font-mono text-[9px] tracking-caption-mono-sm text-accent-breeze/70 uppercase truncate block">
+        <span className="font-mono text-[11px] tracking-caption-mono-sm text-accent-breeze/70 uppercase truncate block">
           {name}
         </span>
       </div>

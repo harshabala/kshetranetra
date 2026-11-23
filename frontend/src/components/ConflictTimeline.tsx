@@ -78,7 +78,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
         
         <div className="flex gap-4 text-xs">
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] text-body-mid uppercase">Theater</span>
+            <span className="text-[11px] text-body-mid uppercase">Theater</span>
             <select 
               className="bg-slate-950 border border-hairline px-2 py-1 outline-none focus:border-hostile transition-colors"
               value={filters.theater}
@@ -88,7 +88,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] text-body-mid uppercase">Terrain</span>
+            <span className="text-[11px] text-body-mid uppercase">Terrain</span>
             <select 
               className="bg-slate-950 border border-hairline px-2 py-1 outline-none focus:border-hostile transition-colors"
               value={filters.terrain}
@@ -120,11 +120,11 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
                   style={{ backgroundColor: markerColor }}
                 />
                 
-                <div className="text-[10px] font-normal" style={{ color: markerColor }}>{c.year_start}</div>
+                <div className="text-[11px] font-normal" style={{ color: markerColor }}>{c.year_start}</div>
                 <div className={`text-sm tracking-tight font-normal uppercase transition-colors ${isActive ? 'text-ink' : 'text-body group-hover:text-slate-200'}`}>
                   {c.name}
                 </div>
-                <div className="text-[10px] text-body-mid truncate">{c.theater}</div>
+                <div className="text-[11px] text-body-mid truncate">{c.theater}</div>
               </div>
             );
           })}
@@ -198,7 +198,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
                 <div className="space-y-4">
                   {selectedConflict.turning_points.map((tp, i) => (
                     <div key={i} className="flex gap-4 p-4 bg-slate-800/40 border border-hairline relative group">
-                      <div className="text-[10px] font-normal text-highlight w-20 pt-1">{tp.date}</div>
+                      <div className="text-[11px] font-normal text-highlight w-20 pt-1">{tp.date}</div>
                       <div className="flex-1">
                         <div className="text-sm font-normal text-slate-200 uppercase">{tp.event}</div>
                         <div className="text-[11px] text-body-mid mt-1">{tp.significance}</div>
@@ -213,7 +213,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
                 <h3 className="text-xs font-normal text-body-mid uppercase mb-4">Decisive Weapons Systems</h3>
                 <div className="flex flex-wrap gap-2">
                   {selectedConflict.weapons_systems_decisive.map((w, i) => (
-                    <span key={i} className="px-3 py-1 bg-canvas-soft text-hostile border border-red-900/50 text-[10px] font-normal tracking-caption-mono-sm uppercase hover:bg-hostile hover:text-black transition-all cursor-crosshair">
+                    <span key={i} className="px-3 py-1 bg-canvas-soft text-hostile border border-red-900/50 text-[11px] font-normal tracking-caption-mono-sm uppercase hover:bg-hostile hover:text-black transition-all cursor-crosshair">
                       {w}
                     </span>
                   ))}
@@ -222,7 +222,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
 
               {/* Modern Parallels */}
               <div className="p-4 bg-canvas-card/10 border border-blue-900/30">
-                <h3 className="text-[10px] font-normal text-accent-breeze uppercase mb-2">Modern Strategic Parallels</h3>
+                <h3 className="text-[11px] font-normal text-accent-breeze uppercase mb-2">Modern Strategic Parallels</h3>
                 <div className="flex flex-col gap-1">
                   {selectedConflict.parallels_to_current.map((p, i) => (
                     <div key={i} className="text-xs text-blue-300/80 flex items-center gap-2">
@@ -246,7 +246,7 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
 
 const CasualtyBar: React.FC<{ label: string; value: number; color: string }> = ({ label, value, color }) => (
   <div className="space-y-1">
-    <div className="flex justify-between text-[10px] uppercase tracking-tight font-normal">
+    <div className="flex justify-between text-[11px] uppercase tracking-tight font-normal">
       <span className="text-body-mid">{label}</span>
       <span className={color}>{value.toLocaleString()}</span>
     </div>

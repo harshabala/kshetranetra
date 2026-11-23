@@ -57,7 +57,7 @@ export const PoliticalMap: React.FC<Props> = ({ countries }) => {
   return (
     <div className="w-full bg-canvas border border-hairline rounded-sm overflow-hidden font-mono">
       <div className="p-3 bg-canvas-soft border-b border-hairline">
-        <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Strategic Overview</span>
+        <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Strategic Overview</span>
       </div>
 
       <svg viewBox="0 0 1000 500" className="w-full" style={{ minHeight: 400 }}>
@@ -72,7 +72,7 @@ export const PoliticalMap: React.FC<Props> = ({ countries }) => {
 
         {/* Region labels */}
         {REGIONS.map(r => (
-          <text key={r.label} x={r.x} y={r.y} textAnchor="middle" fill="#1e293b" fontSize="8" fontFamily="monospace" fontWeight="bold">{r.label}</text>
+          <text key={r.label} x={r.x} y={r.y} textAnchor="middle" fill="#1e293b" fontSize="11" fontFamily="monospace" fontWeight="bold">{r.label}</text>
         ))}
 
         {/* Alliance connection lines */}
@@ -115,16 +115,16 @@ export const PoliticalMap: React.FC<Props> = ({ countries }) => {
                 </circle>
               )}
               <circle cx={pos.x} cy={pos.y} r={size} fill={color} opacity={0.7} stroke={isHovered ? '#fff' : 'none'} strokeWidth="1" />
-              <text x={pos.x} y={pos.y - size - 4} textAnchor="middle" fill={isHovered ? '#e2e8f0' : '#475569'} fontSize="7" fontFamily="monospace" fontWeight="bold">
+              <text x={pos.x} y={pos.y - size - 4} textAnchor="middle" fill={isHovered ? '#e2e8f0' : '#475569'} fontSize="11" fontFamily="monospace" fontWeight="bold">
                 {c.code}
               </text>
               {isHovered && (
                 <g>
                   <rect x={pos.x + size + 8} y={pos.y - 30} width="130" height="55" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.5" />
-                  <text x={pos.x + size + 14} y={pos.y - 16} fill="#e2e8f0" fontSize="8" fontFamily="monospace" fontWeight="bold">{c.name}</text>
-                  <text x={pos.x + size + 14} y={pos.y - 4} fill={color} fontSize="7" fontFamily="monospace">{c.alliance}</text>
-                  <text x={pos.x + size + 14} y={pos.y + 8} fill="#64748b" fontSize="7" fontFamily="monospace">Strength Rank: #{c.military_strength_rank}</text>
-                  <text x={pos.x + size + 14} y={pos.y + 20} fill={c.threat_level === 'HIGH' || c.threat_level === 'SEVERE' ? '#ef4444' : c.threat_level === 'ELEVATED' ? '#eab308' : '#22c55e'} fontSize="7" fontFamily="monospace">Threat: {c.threat_level}</text>
+                  <text x={pos.x + size + 14} y={pos.y - 16} fill="#e2e8f0" fontSize="11" fontFamily="monospace" fontWeight="bold">{c.name}</text>
+                  <text x={pos.x + size + 14} y={pos.y - 4} fill={color} fontSize="11" fontFamily="monospace">{c.alliance}</text>
+                  <text x={pos.x + size + 14} y={pos.y + 8} fill="#64748b" fontSize="11" fontFamily="monospace">Strength Rank: #{c.military_strength_rank}</text>
+                  <text x={pos.x + size + 14} y={pos.y + 20} fill={c.threat_level === 'HIGH' || c.threat_level === 'SEVERE' ? '#ef4444' : c.threat_level === 'ELEVATED' ? '#eab308' : '#22c55e'} fontSize="11" fontFamily="monospace">Threat: {c.threat_level}</text>
                 </g>
               )}
             </g>
@@ -137,10 +137,10 @@ export const PoliticalMap: React.FC<Props> = ({ countries }) => {
         {Object.entries(ALLIANCE_COLORS).map(([name, color]) => (
           <div key={name} className="flex items-center gap-1.5">
             <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
-            <span className="text-[8px] text-body-mid font-normal">{name}</span>
+            <span className="text-[11px] text-body-mid font-normal">{name}</span>
           </div>
         ))}
-        <span className="text-[7px] text-slate-700 ml-auto">Dot size = military strength rank (larger = stronger)</span>
+        <span className="text-[11px] text-slate-700 ml-auto">Dot size = military strength rank (larger = stronger)</span>
       </div>
     </div>
   );

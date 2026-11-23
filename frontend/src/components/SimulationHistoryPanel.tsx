@@ -94,20 +94,20 @@ export default function SimulationHistoryPanel() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="font-mono text-[10px] tracking-caption-mono-sm text-kn-friendly truncate">
+                  <p className="font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly truncate">
                     {scenario.id.slice(0, 8).toUpperCase()}
                   </p>
                   <p className="mt-2 text-sm leading-6 text-body line-clamp-2">
                     {scenario.prompt_text || 'Untitled scenario'}
                   </p>
-                  <div className="mt-2 flex items-center gap-3 text-[10px] font-mono text-body-mid">
+                  <div className="mt-2 flex items-center gap-3 text-[11px] font-mono text-body-mid">
                     <span>{formatDate(scenario.created_at)}</span>
                     <span className={statusColor(scenario.status)}>{scenario.status.toUpperCase()}</span>
                   </div>
                 </div>
                 <Link
                   href={`/scenario/${scenario.id}`}
-                  className="shrink-0 rounded-full border border-kn-friendly/30 bg-kn-friendly/10 px-3 py-1.5 text-[10px] font-mono tracking-caption-mono-sm text-kn-friendly transition hover:border-kn-highlight/40 hover:text-kn-highlight"
+                  className="shrink-0 rounded-full border border-kn-friendly/30 bg-kn-friendly/10 px-3 py-1.5 text-[11px] font-mono tracking-caption-mono-sm text-kn-friendly transition hover:border-kn-highlight/40 hover:text-kn-highlight"
                 >
                   LOAD
                 </Link>
@@ -119,7 +119,7 @@ export default function SimulationHistoryPanel() {
       <div className="border-t border-hairline p-4">
         <Link
           href="/scenarios"
-          className="block text-center text-[10px] font-mono tracking-caption-mono-sm text-kn-warning hover:text-kn-highlight transition"
+          className="block text-center text-[11px] font-mono tracking-caption-mono-sm text-kn-warning hover:text-kn-highlight transition"
         >
           OPEN FULL LIBRARY →
         </Link>

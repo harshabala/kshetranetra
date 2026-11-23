@@ -40,7 +40,7 @@ export const WorldClock: React.FC = () => {
 
           return (
             <div key={zone.tz} className={`flex flex-col items-center shrink-0 px-2 py-1 rounded ${isNight ? 'bg-slate-950' : 'bg-canvas-soft'}`}>
-              <span className="text-[6px] font-normal text-body-mid uppercase tracking-caption-mono-sm truncate max-w-[80px]">{zone.city}</span>
+              <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm truncate max-w-[80px]">{zone.city}</span>
               <svg width="44" height="44" viewBox="0 0 44 44" className="my-1">
                 <circle cx="22" cy="22" r="20" fill="none" stroke={isNight ? '#1e293b' : '#334155'} strokeWidth="1" />
                 {/* Hour markers */}
@@ -56,8 +56,8 @@ export const WorldClock: React.FC = () => {
                 <line x1="22" y1="22" x2={22 + 16 * Math.sin(sAngle * Math.PI / 180)} y2={22 - 16 * Math.cos(sAngle * Math.PI / 180)} stroke="#ef4444" strokeWidth="0.5" />
                 <circle cx="22" cy="22" r="1.5" fill="#ef4444" />
               </svg>
-              <span className="text-[9px] font-normal text-ink tabular-nums">{time24}</span>
-              <span className="text-[6px] text-body-mid">{dateStr}</span>
+              <span className="text-[11px] font-normal text-ink tabular-nums">{time24}</span>
+              <span className="text-[11px] text-body-mid">{dateStr}</span>
             </div>
           );
         })}

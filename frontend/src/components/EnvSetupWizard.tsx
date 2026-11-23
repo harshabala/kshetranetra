@@ -35,14 +35,14 @@ export default function EnvSetupWizard({ checks, defaultOpen }: EnvSetupWizardPr
             </span>
             <span className="block text-xs text-body-mid ml-6 mt-0.5">{check.detail}</span>
             {check.href && !check.ok && (
-              <Link href={check.href} className="text-[10px] text-accent-sunset ml-6 underline">
+              <Link href={check.href} className="text-[11px] text-accent-sunset ml-6 underline">
                 Fix →
               </Link>
             )}
           </li>
         ))}
       </ol>
-      <p className="px-5 pb-4 text-[10px] text-body-mid font-mono">
+      <p className="px-5 pb-4 text-[11px] text-body-mid font-mono">
         See docs/LLM_SETUP.md and .env.example for full production checklist.
       </p>
     </details>

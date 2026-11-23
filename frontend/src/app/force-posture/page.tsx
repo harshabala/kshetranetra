@@ -63,14 +63,14 @@ export default function ForcePosturePage() {
               <div key={base.name} className="bg-canvas-card border border-hairline p-4 rounded-sm">
                 <div className="flex justify-between items-start mb-2">
                   <span className="text-accent-twilight font-normal text-sm">{base.name}</span>
-                  <span className="text-[10px] bg-canvas-soft text-ink px-2 py-0.5 rounded-full uppercase">{base.type}</span>
+                  <span className="text-[11px] bg-canvas-soft text-ink px-2 py-0.5 rounded-full uppercase">{base.type}</span>
                 </div>
                 <div className="text-[11px] text-body-mid uppercase mb-3">
                   {base.country} force in {base.host_country} // {base.personnel.toLocaleString()} Personnel
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {base.key_assets.slice(0, 3).map(asset => (
-                    <span key={asset} className="text-[9px] bg-white/5 border border-hairline px-2 py-0.5 text-ink/60">
+                    <span key={asset} className="text-[11px] bg-white/5 border border-hairline px-2 py-0.5 text-ink/60">
                       {asset}
                     </span>
                   ))}

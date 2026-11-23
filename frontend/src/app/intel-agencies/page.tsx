@@ -24,8 +24,8 @@ export default function IntelAgenciesPage() {
   return (
     <PageWrapper title="INTELLIGENCE AGENCIES" subtitle="GLOBAL ESPIONAGE NETWORKS // COVERT ACTION // HUMAN INTELLIGENCE (HUMINT) PROFILES" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-accent-sunset animate-pulse font-mono py-2 uppercase text-[10px]">DE-ANONYMIZING_OPERATIONAL_ASSETS...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">INTEL_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-sunset animate-pulse font-mono py-2 uppercase text-[11px]">DE-ANONYMIZING_OPERATIONAL_ASSETS...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">INTEL_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 gap-6">
           {(agencies || []).map((agency, i) => (
@@ -38,12 +38,12 @@ export default function IntelAgenciesPage() {
                          {agency.agency_name}
                        </h3>
                     </div>
-                    <div className="text-[10px] text-body-mid font-mono uppercase tracking-caption-mono-sm">
+                    <div className="text-[11px] text-body-mid font-mono uppercase tracking-caption-mono-sm">
                        {agency.type} // {agency.country_code}
                     </div>
                   </div>
                   <div className="md:w-64 shrink-0 text-right space-y-1">
-                     <div className="text-[8px] text-body-mid uppercase font-normal">Est. Annual Budget</div>
+                     <div className="text-[11px] text-body-mid uppercase font-normal">Est. Annual Budget</div>
                      <div className="text-sm font-normal text-ink font-mono">
                         {typeof agency.estimated_budget_usd === 'number' 
                           ? `$${(agency.estimated_budget_usd / 1e9).toFixed(1)}B` 
@@ -55,16 +55,16 @@ export default function IntelAgenciesPage() {
                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-hairline pt-6">
                   <div className="space-y-4">
                      <div>
-                        <h4 className="text-[9px] font-normal text-accent-sunset uppercase tracking-caption-mono-sm mb-2">Primary Focus Areas</h4>
-                        <ul className="text-[10px] text-ink/60 space-y-1 font-mono italic">
+                        <h4 className="text-[11px] font-normal text-accent-sunset uppercase tracking-caption-mono-sm mb-2">Primary Focus Areas</h4>
+                        <ul className="text-[11px] text-ink/60 space-y-1 font-mono italic">
                            {agency.focus_areas.map((area, ai) => (
                              <li key={ai}>— {area}</li>
                            ))}
                         </ul>
                      </div>
                      <div>
-                        <h4 className="text-[9px] font-normal text-hostile uppercase tracking-caption-mono-sm mb-2">Historical Failures / Compromises</h4>
-                        <ul className="text-[10px] text-ink/60 space-y-1 font-mono italic">
+                        <h4 className="text-[11px] font-normal text-hostile uppercase tracking-caption-mono-sm mb-2">Historical Failures / Compromises</h4>
+                        <ul className="text-[11px] text-ink/60 space-y-1 font-mono italic">
                            {agency.historical_failures.map((fail, fi) => (
                              <li key={fi}>— {fail}</li>
                            ))}
@@ -74,20 +74,20 @@ export default function IntelAgenciesPage() {
 
                   <div className="space-y-4">
                      <div>
-                        <h4 className="text-[9px] font-normal text-ink uppercase tracking-caption-mono-sm mb-2">Known Capabilities</h4>
+                        <h4 className="text-[11px] font-normal text-ink uppercase tracking-caption-mono-sm mb-2">Known Capabilities</h4>
                         <div className="flex flex-wrap gap-2">
                            {agency.known_capabilities.map((cap, ci) => (
-                             <span key={ci} className="px-1.5 py-0.5 bg-white/5 border border-hairline text-[8px] text-body-mid uppercase font-mono">
+                             <span key={ci} className="px-1.5 py-0.5 bg-white/5 border border-hairline text-[11px] text-body-mid uppercase font-mono">
                                 {cap}
                              </span>
                            ))}
                         </div>
                      </div>
                      <div>
-                        <h4 className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-2">Primary Adversaries</h4>
+                        <h4 className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-2">Primary Adversaries</h4>
                         <div className="flex flex-wrap gap-2">
                            {agency.primary_adversaries.map((adv, vi) => (
-                             <span key={vi} className="px-1.5 py-0.5 border border-hostile/20 text-[8px] text-hostile/60 uppercase font-mono font-normal">
+                             <span key={vi} className="px-1.5 py-0.5 border border-hostile/20 text-[11px] text-hostile/60 uppercase font-mono font-normal">
                                 {adv}
                              </span>
                            ))}

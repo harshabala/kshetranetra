@@ -40,12 +40,12 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
       {/* Global Stockpile Tracker */}
       <div className="bg-canvas border border-hostile/30 p-6 flex flex-col md:flex-row justify-between items-center gap-8">
         <div className="text-center md:text-left">
-          <div className="text-[10px] text-hostile uppercase tracking-caption-mono-sm font-normal">Global Nuclear Stockpile</div>
+          <div className="text-[11px] text-hostile uppercase tracking-caption-mono-sm font-normal">Global Nuclear Stockpile</div>
           <div className="text-4xl font-normal text-ink">{totalGlobal.toLocaleString()} <span className="text-lg text-body-mid font-normal">WARHEADS</span></div>
         </div>
         <div className="h-12 w-px bg-white/10 hidden md:block" />
         <div className="text-center md:text-left">
-          <div className="text-[10px] text-accent-sunset uppercase tracking-caption-mono-sm font-normal">Operational / Deployed</div>
+          <div className="text-[11px] text-accent-sunset uppercase tracking-caption-mono-sm font-normal">Operational / Deployed</div>
           <div className="text-4xl font-normal text-accent-sunset">{totalDeployed.toLocaleString()}</div>
         </div>
         <div className="flex gap-1">
@@ -82,7 +82,7 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
                   <div className="text-xs text-hostile font-normal mt-2 uppercase">Doctrine: {selectedCountry.doctrine}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] text-body-mid uppercase">Modernization Level</div>
+                  <div className="text-[11px] text-body-mid uppercase">Modernization Level</div>
                   <div className="text-xl font-normal text-accent-breeze">{Math.round(selectedCountry.delivery_systems_modernization * 100)}%</div>
                 </div>
               </header>
@@ -93,7 +93,7 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
                   const icon = branch === 'land' ? '◈' : branch === 'sea' ? '⚓' : '✈';
                   return (
                     <div key={branch} className="space-y-4">
-                      <div className="flex items-center gap-2 text-hostile font-normal uppercase tracking-caption-mono-sm text-[10px]">
+                      <div className="flex items-center gap-2 text-hostile font-normal uppercase tracking-caption-mono-sm text-[11px]">
                         <span className="text-lg">{icon}</span>
                         {branch} LEG
                       </div>
@@ -105,35 +105,35 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
                           <div className="grid grid-cols-2 gap-2">
                             {data.icbms && (
                               <div className="p-2 bg-canvas-card border border-hairline">
-                                <div className="text-[8px] text-body-mid uppercase">ICBMs</div>
+                                <div className="text-[11px] text-body-mid uppercase">ICBMs</div>
                                 <div className="text-lg font-normal text-ink">{data.icbms}</div>
                               </div>
                             )}
                             {data.slbms && (
                               <div className="p-2 bg-canvas-card border border-hairline">
-                                <div className="text-[8px] text-body-mid uppercase">SLBMs</div>
+                                <div className="text-[11px] text-body-mid uppercase">SLBMs</div>
                                 <div className="text-lg font-normal text-ink">{data.slbms}</div>
                               </div>
                             )}
                             {data.submarines && (
                               <div className="p-2 bg-canvas-card border border-hairline">
-                                <div className="text-[8px] text-body-mid uppercase">SSBNs</div>
+                                <div className="text-[11px] text-body-mid uppercase">SSBNs</div>
                                 <div className="text-lg font-normal text-ink">{data.submarines}</div>
                               </div>
                             )}
                             {data.bombers && (
                               <div className="p-2 bg-canvas-card border border-hairline">
-                                <div className="text-[8px] text-body-mid uppercase">Bombers</div>
+                                <div className="text-[11px] text-body-mid uppercase">Bombers</div>
                                 <div className="text-lg font-normal text-ink">{data.bombers}</div>
                               </div>
                             )}
                           </div>
                           
                           <div className="space-y-1">
-                            <div className="text-[9px] text-body-mid uppercase font-normal">Primary Platforms</div>
+                            <div className="text-[11px] text-body-mid uppercase font-normal">Primary Platforms</div>
                             <div className="flex flex-wrap gap-1">
                               {data.platforms.map(p => (
-                                <span key={p} className="px-1.5 py-0.5 bg-white/5 text-[9px] text-ink/70 border border-hairline uppercase">{p}</span>
+                                <span key={p} className="px-1.5 py-0.5 bg-white/5 text-[11px] text-ink/70 border border-hairline uppercase">{p}</span>
                               ))}
                             </div>
                           </div>

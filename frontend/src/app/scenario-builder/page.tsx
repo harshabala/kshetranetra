@@ -51,14 +51,14 @@ export default function ScenarioBuilderPage() {
         </div>
 
         <div className="w-72 shrink-0 space-y-3">
-          <span className="text-[9px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Preset Scenarios</span>
+          <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Preset Scenarios</span>
           {loading && <div className="text-ink animate-pulse font-mono py-4">LOADING_DATA...</div>}
           {error && <div className="text-hostile font-mono py-4">SYSTEM_ERROR: {formatApiError(error)}</div>}
           {(presets || []).map((p, i) => (
             <button key={i} onClick={() => setActivePreset(p.config)}
               className="w-full text-left p-3 bg-canvas border border-hairline rounded-sm hover:border-hairline transition-all group">
-              <span className="text-[10px] font-normal text-ink group-hover:text-accent-breeze transition-colors block">{p.name}</span>
-              <span className="text-[8px] text-body-mid">{p.desc}</span>
+              <span className="text-[11px] font-normal text-ink group-hover:text-accent-breeze transition-colors block">{p.name}</span>
+              <span className="text-[11px] text-body-mid">{p.desc}</span>
             </button>
           ))}
         </div>

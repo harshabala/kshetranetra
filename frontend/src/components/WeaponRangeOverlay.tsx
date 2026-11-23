@@ -54,14 +54,14 @@ export default function WeaponRangeOverlay({ weapons }: WeaponRangeOverlayProps)
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-baseline mb-1">
                   <div className="flex items-center gap-2 truncate pr-2">
-                    <span className="text-[10px] font-normal bg-white/10 border border-white/20 px-1 rounded text-ink shrink-0">
+                    <span className="text-[11px] font-normal bg-white/10 border border-white/20 px-1 rounded text-ink shrink-0">
                       {w.country_code}
                     </span>
                     <span className="font-normal text-sm truncate uppercase text-ink/90" title={w.name}>
                       {w.name}
                     </span>
                   </div>
-                  <div className={`text-[10px] font-normal tracking-caption-mono-sm ${style.color} shrink-0`}>
+                  <div className={`text-[11px] font-normal tracking-caption-mono-sm ${style.color} shrink-0`}>
                     {w.range_km.toLocaleString()} KM
                   </div>
                 </div>
@@ -81,7 +81,7 @@ export default function WeaponRangeOverlay({ weapons }: WeaponRangeOverlayProps)
                   </div>
                 </div>
                 
-                <div className="text-[8px] flex justify-between tracking-caption-mono-sm text-body-mid mt-1 uppercase">
+                <div className="text-[11px] flex justify-between tracking-caption-mono-sm text-body-mid mt-1 uppercase">
                   <span>0</span>
                   <span>5000+ MAX</span>
                 </div>

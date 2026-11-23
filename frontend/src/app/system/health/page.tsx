@@ -148,7 +148,7 @@ export default function SystemHealthPage() {
       <EnvSetupWizard checks={envChecks} />
       {user?.role === 'admin' && (
         <div className="mb-6 hud-panel rounded-sm border border-accent-twilight/20 p-5 max-w-4xl">
-          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-2">ADMIN</div>
+          <div className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-2">ADMIN</div>
           <p className="text-xs text-body-mid mb-4">
             Re-run domain seed loaders for nuclear, sanctions, bases, exercises, treaties, and force profiles.
           </p>
@@ -156,7 +156,7 @@ export default function SystemHealthPage() {
             type="button"
             onClick={handleReseedDomains}
             disabled={reseeding}
-            className="px-4 py-2.5 bg-accent-twilight/10 border border-accent-twilight/30 text-accent-twilight text-[10px] font-normal uppercase tracking-caption-mono-sm hover:bg-accent-twilight/20 transition-all font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2.5 bg-accent-twilight/10 border border-accent-twilight/30 text-accent-twilight text-[11px] font-normal uppercase tracking-caption-mono-sm hover:bg-accent-twilight/20 transition-all font-mono disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {reseeding ? 'Reseeding…' : 'Reseed Domain Data'}
           </button>
@@ -171,12 +171,12 @@ export default function SystemHealthPage() {
             aria-expanded={logsExpanded}
           >
             <div>
-              <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-1">LIVE LOG</div>
+              <div className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-1">LIVE LOG</div>
               <div className="text-sm text-ink/80">Backend log tail (admin only)</div>
             </div>
             <div className="flex items-center gap-3">
               {logsExpanded && (
-                <span className="font-mono text-[9px] tracking-caption-mono-sm text-accent-twilight/80">
+                <span className="font-mono text-[11px] tracking-caption-mono-sm text-accent-twilight/80">
                   {logsLoading ? 'POLLING…' : 'EVERY 5S'}
                 </span>
               )}
@@ -197,7 +197,7 @@ export default function SystemHealthPage() {
                   {logsError}
                 </div>
               )}
-              <div className="max-h-72 overflow-y-auto rounded border border-hairline bg-canvas-soft/50 p-3 font-mono text-[10px] leading-relaxed text-ink/90">
+              <div className="max-h-72 overflow-y-auto rounded border border-hairline bg-canvas-soft/50 p-3 font-mono text-[11px] leading-relaxed text-ink/90">
                 {logLines.length === 0 ? (
                   <p className="text-body-mid">No log lines in buffer yet.</p>
                 ) : (
@@ -221,7 +221,7 @@ export default function SystemHealthPage() {
       )}
       <div className="grid md:grid-cols-2 gap-4 max-w-4xl pb-16">
         <div className="hud-panel p-5 rounded-sm">
-          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-2">API</div>
+          <div className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-2">API</div>
           <div className={`text-xl font-normal ${health?.status === 'online' ? 'text-ink' : 'text-accent-sunset'}`}>
             {health?.status?.toUpperCase() ?? '—'}
           </div>
@@ -230,7 +230,7 @@ export default function SystemHealthPage() {
           )}
         </div>
         <div className="hud-panel p-5 rounded-sm">
-          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-2">SIM ENGINE</div>
+          <div className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-2">SIM ENGINE</div>
           <div className={`text-xl font-normal ${(llm?.engine_ready ?? llm?.api_key_set) ? 'text-ink' : 'text-accent-sunset'}`}>
             {(llm?.engine_ready ?? llm?.api_key_set) ? 'READY' : 'KEY REQUIRED'}
           </div>
@@ -239,12 +239,12 @@ export default function SystemHealthPage() {
               {llm.provider} / {llm.model}
             </div>
           )}
-          <Link href="/settings/llm" className="text-[10px] text-accent-sunset mt-2 inline-block underline">
+          <Link href="/settings/llm" className="text-[11px] text-accent-sunset mt-2 inline-block underline">
             Configure
           </Link>
         </div>
         <div className="hud-panel p-5 rounded-sm md:col-span-2">
-          <div className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-3">INGESTION (sample)</div>
+          <div className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-3">INGESTION (sample)</div>
           {ingestion.length === 0 ? (
             <p className="text-xs text-body-mid">No ingestion rows or admin access required.</p>
           ) : (
@@ -259,7 +259,7 @@ export default function SystemHealthPage() {
           )}
         </div>
       </div>
-      <p className="text-[10px] text-body-mid font-mono max-w-4xl">
+      <p className="text-[11px] text-body-mid font-mono max-w-4xl">
         Production deploy: set <code>NEXT_PUBLIC_API_URL</code>, <code>JWT_SECRET</code>, and LLM env vars in compose. See README and docs/HANDOFF.md.
       </p>
     </PageWrapper>

@@ -47,7 +47,7 @@ export default function PeacekeepingPage() {
             { label: 'FORCE STATUS', value: 'ACTIVE', color: HUD.green },
           ].map((s) => (
             <div key={s.label} className="bg-canvas-card border border-accent-twilight/20 rounded-sm p-5 text-center hover:border-accent-twilight/40 transition-all">
-              <div className="text-accent-twilight/40 font-mono text-[9px] tracking-caption-mono-sm uppercase">{s.label}</div>
+              <div className="text-accent-twilight/40 font-mono text-[11px] tracking-caption-mono-sm uppercase">{s.label}</div>
               <div className="text-2xl font-normal mt-2 font-mono" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}
@@ -55,8 +55,8 @@ export default function PeacekeepingPage() {
 
         <div className="bg-canvas border border-accent-twilight/20 rounded-sm overflow-hidden">
           <div className="bg-accent-twilight/5 border-b border-accent-twilight/10 px-6 py-3 flex justify-between items-center">
-            <span className="text-[10px] text-accent-twilight font-normal tracking-caption-mono-sm uppercase font-mono">Mission Deployment Matrix</span>
-            <span className="text-[9px] text-accent-twilight/60 font-mono italic">DATA_SOURCE: UN_DPKO_STABILITY_NET</span>
+            <span className="text-[11px] text-accent-twilight font-normal tracking-caption-mono-sm uppercase font-mono">Mission Deployment Matrix</span>
+            <span className="text-[11px] text-accent-twilight/60 font-mono italic">DATA_SOURCE: UN_DPKO_STABILITY_NET</span>
           </div>
           <div className="p-6">
             <PeacekeepingDashboard missions={missions || []} />

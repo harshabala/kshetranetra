@@ -47,7 +47,7 @@ export default function MissilesPage() {
             { label: 'NUCLEAR CAPABLE', value: `${stats.nuclear} ☢`, color: HUD.amber },
           ].map((s) => (
             <div key={s.label} className="bg-canvas-card border border-hairline rounded-sm p-5 text-center hover:border-white/20 transition-all">
-              <div className="text-body-mid font-mono text-[9px] tracking-caption-mono-sm uppercase">{s.label}</div>
+              <div className="text-body-mid font-mono text-[11px] tracking-caption-mono-sm uppercase">{s.label}</div>
               <div className="text-2xl font-normal mt-2" style={{ color: s.color }}>{s.value}</div>
             </div>
           ))}

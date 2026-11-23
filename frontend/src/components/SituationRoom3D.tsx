@@ -40,7 +40,7 @@ const SituationRoom3D: React.FC = () => {
                 className="w-2 h-2 relative z-10"
                 style={{ backgroundColor: node.color }}
               />
-              <div className="absolute top-4 left-4 whitespace-nowrap font-mono text-[8px] font-normal tracking-caption-mono-sm text-body-mid group-hover:text-ink transition-colors">
+              <div className="absolute top-4 left-4 whitespace-nowrap font-mono text-[11px] font-normal tracking-caption-mono-sm text-body-mid group-hover:text-ink transition-colors">
                 {node.label}
               </div>
             </div>
@@ -49,13 +49,13 @@ const SituationRoom3D: React.FC = () => {
       </div>
 
       {/* HUD Overlays */}
-      <div className="absolute top-4 left-4 font-mono text-[9px] text-accent-breeze/60 space-y-1 font-normal">
+      <div className="absolute top-4 left-4 font-mono text-[11px] text-accent-breeze/60 space-y-1 font-normal">
         <div>SR_LINK: CONNECTED</div>
         <div>SCAN_DEPTH: 8.4kM</div>
         <div>ENTITY_COUNT: 4,129</div>
       </div>
 
-      <div className="absolute bottom-4 right-4 text-right font-mono text-[9px] text-accent-breeze/60 space-y-1 font-normal">
+      <div className="absolute bottom-4 right-4 text-right font-mono text-[11px] text-accent-breeze/60 space-y-1 font-normal">
         <div>SITUATION_ROOM_V3</div>
         <div className="text-ink/20 italic font-normal uppercase">Click to toggle tactical projection</div>
       </div>

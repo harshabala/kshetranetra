@@ -111,7 +111,7 @@ export default function MissionLoadingScreen({
           <h2 className="mt-2 font-mono text-[13px] uppercase tracking-caption-mono-sm text-ink">
             {scene.map.focus_region}
           </h2>
-          <p className="mt-1 font-mono text-[10px] text-body-mid">
+          <p className="mt-1 font-mono text-[11px] text-body-mid">
             {scene.sim_time} · {playerSide} command · Escalation {scene.escalation_level}/10
           </p>
         </div>
@@ -131,13 +131,13 @@ export default function MissionLoadingScreen({
             ) : (
               <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 bg-gradient-to-br from-canvas via-canvas-soft to-canvas px-6 text-center">
                 <div className="h-12 w-full max-w-[220px] animate-pulse rounded-sm bg-canvas-mid/50" />
-                <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+                <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
                   {tWargame('mission.generatingArt')}
                 </p>
               </div>
             )}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas/90 to-transparent px-4 py-3">
-              <p className="font-mono text-[8px] uppercase tracking-caption-mono-sm text-body-mid">
+              <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
                 {artStatus === 'ready'
                   ? 'Generated theater art'
                   : artStatus === 'loading'
@@ -148,7 +148,7 @@ export default function MissionLoadingScreen({
           </div>
 
           <div className="hud-panel flex flex-col p-5">
-            <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-accent-breeze">
+            <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze">
               {tWargame('mission.situationBrief')}
             </p>
             <p className="mt-3 flex-1 font-sans text-body-sm leading-relaxed text-ink">
@@ -157,12 +157,12 @@ export default function MissionLoadingScreen({
 
             {objectives.length > 0 ? (
               <div className="mt-4 border-t border-hairline pt-4">
-                <p className="font-mono text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+                <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
                   {tWargame('mission.decisionObjectives')}
                 </p>
                 <ul className="mt-2 space-y-1.5">
                   {objectives.map((obj) => (
-                    <li key={obj} className="font-mono text-[10px] text-body-mid">
+                    <li key={obj} className="font-mono text-[11px] text-body-mid">
                       ▸ {obj}
                     </li>
                   ))}
@@ -180,7 +180,7 @@ export default function MissionLoadingScreen({
             />
           </div>
           <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[10px] text-body-mid">
+            <p className="font-mono text-[11px] text-body-mid">
               {progressPhaseLabel ?? tWargame('mission.adjudicatingDefault')}
             </p>
             <Button

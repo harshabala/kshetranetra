@@ -26,7 +26,7 @@ export default function CampaignObjectives({
       <div className="border-b border-hairline px-4 py-2">
         <Eyebrow className="text-accent-sunset">Campaign tracker</Eyebrow>
       </div>
-      <div className="space-y-3 p-4 font-mono text-[10px]">
+      <div className="space-y-3 p-4 font-mono text-[11px]">
         <div className="flex flex-wrap justify-between gap-2 text-body-mid">
           <span>
             Commander: <span className="text-accent-breeze">{playerSide}</span> (
@@ -46,7 +46,7 @@ export default function CampaignObjectives({
         </div>
         {objectives.length > 0 ? (
           <div className="border-t border-hairline pt-3">
-            <p className="text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+            <p className="text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
               Open objectives
             </p>
             <ul className="mt-2 space-y-1.5">

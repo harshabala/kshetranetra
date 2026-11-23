@@ -531,7 +531,7 @@ export default function LLMSettingsPanel() {
               hasUnsavedChanges ? 'border-l-accent-twilight' : ready ? 'border-l-accent-breeze' : 'border-l-ink'
             }`}
           >
-            <div className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>
+            <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>
 
             {hasUnsavedChanges ? (
               <div className="space-y-2">
@@ -553,7 +553,7 @@ export default function LLMSettingsPanel() {
               </div>
               {showReachableDot && (
                 <span
-                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft/30 px-3 py-1 text-[10px] font-mono tracking-caption-mono-sm text-ink/70"
+                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft/30 px-3 py-1 text-[11px] font-mono tracking-caption-mono-sm text-ink/70"
                   title={display?.reachable_error ?? (reachable ? 'API key accepted' : 'Provider unreachable')}
                 >
                   <span
@@ -565,7 +565,7 @@ export default function LLMSettingsPanel() {
               )}
               {generationOk !== undefined && generationOk !== null && (
                 <span
-                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft/30 px-3 py-1 text-[10px] font-mono tracking-caption-mono-sm text-ink/70"
+                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft/30 px-3 py-1 text-[11px] font-mono tracking-caption-mono-sm text-ink/70"
                   title={display?.generation_error ?? (generationOk ? 'Can generate responses' : 'Cannot generate')}
                 >
                   <span
@@ -576,7 +576,7 @@ export default function LLMSettingsPanel() {
                 </span>
               )}
               {generationOk === null && (
-                <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft/30 px-3 py-1 text-[10px] font-mono tracking-caption-mono-sm text-body-mid">
+                <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas-soft/30 px-3 py-1 text-[11px] font-mono tracking-caption-mono-sm text-body-mid">
                   Run test generation to verify quota
                 </span>
               )}
@@ -632,7 +632,7 @@ export default function LLMSettingsPanel() {
 
           <form onSubmit={handleSave} className="hud-panel p-6 rounded-sm space-y-5">
             <div>
-              <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset uppercase">
+              <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset uppercase">
                 Provider settings
               </h2>
               <p className="mt-2 text-sm text-body/80">
@@ -641,7 +641,7 @@ export default function LLMSettingsPanel() {
             </div>
 
             <label className="block space-y-2">
-              <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">Provider</span>
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">Provider</span>
               <select
                 value={provider}
                 onChange={(event) => {
@@ -757,7 +757,7 @@ export default function LLMSettingsPanel() {
 
             <div className="space-y-4 pt-2 border-t border-hairline">
               <div>
-                <h3 className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+                <h3 className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">
                   Provider failover
                 </h3>
                 <p className="mt-2 text-sm text-body/80">
@@ -767,7 +767,7 @@ export default function LLMSettingsPanel() {
               </div>
 
               <label className="block space-y-2">
-                <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+                <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">
                   Fallback provider
                 </span>
                 <select
@@ -797,7 +797,7 @@ export default function LLMSettingsPanel() {
 
               {fallbackProvider && fallbackProviderConfig ? (
                 <label className="block space-y-2">
-                  <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+                  <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">
                     Fallback model
                   </span>
                   <select

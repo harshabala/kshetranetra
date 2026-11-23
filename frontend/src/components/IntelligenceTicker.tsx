@@ -23,7 +23,7 @@ const IntelligenceTicker: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-hostile/10 border-y border-hostile/30 py-2 overflow-hidden whitespace-nowrap font-mono text-[10px] font-normal tracking-caption-mono-sm relative">
+    <div className="bg-hostile/10 border-y border-hostile/30 py-2 overflow-hidden whitespace-nowrap font-mono text-[11px] font-normal tracking-caption-mono-sm relative">
       <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-[#0a0a0a] to-transparent z-10" />
       <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-[#0a0a0a] to-transparent z-10" />
       

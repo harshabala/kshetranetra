@@ -54,10 +54,10 @@ export default function DiplomaticRelations({ relations }: DiplomaticRelationsPr
       <div style={{ overflowX: 'auto', marginBottom: 24 }}>
         <div style={{ display: 'grid', gridTemplateColumns: `60px repeat(${matrixCountries.length}, 1fr)`, gap: 1, minWidth: matrixCountries.length * 40 }}>
           <div />
-          {matrixCountries.map((c) => <div key={c} style={{ color: '#888', fontSize: 8, textAlign: 'center', padding: 2, transform: 'rotate(-45deg)', transformOrigin: 'bottom left', height: 40 }}>{c}</div>)}
+          {matrixCountries.map((c) => <div key={c} style={{ color: '#888', fontSize: 11, textAlign: 'center', padding: 2, transform: 'rotate(-45deg)', transformOrigin: 'bottom left', height: 40 }}>{c}</div>)}
           {matrixCountries.map((row) => (
             <React.Fragment key={row}>
-              <div style={{ color: '#888', fontSize: 8, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 4 }}>{row}</div>
+              <div style={{ color: '#888', fontSize: 11, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', paddingRight: 4 }}>{row}</div>
               {matrixCountries.map((col) => {
                 if (row === col) return <div key={col} style={{ background: '#333', borderRadius: 2, minHeight: 20 }} />;
                 const rel = getRelation(row, col);
@@ -74,7 +74,7 @@ export default function DiplomaticRelations({ relations }: DiplomaticRelationsPr
         {STATUS_ORDER.map((s) => (
           <div key={s} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <div style={{ width: 10, height: 10, borderRadius: 2, background: STATUS_COLORS[s] }} />
-            <span style={{ color: '#888', fontSize: 9, textTransform: 'capitalize' }}>{s.replace('_', ' ')}</span>
+            <span style={{ color: '#888', fontSize: 11, textTransform: 'capitalize' }}>{s.replace('_', ' ')}</span>
           </div>
         ))}
       </div>
@@ -90,15 +90,15 @@ export default function DiplomaticRelations({ relations }: DiplomaticRelationsPr
                   <span style={{ color: '#e0e0e0', fontSize: 12 }}>{r.country_a}</span>
                   <span style={{ color: '#555' }}>↔</span>
                   <span style={{ color: '#e0e0e0', fontSize: 12 }}>{r.country_b}</span>
-                  <span style={{ background: color + '22', color, padding: '1px 8px', borderRadius: 3, fontSize: 9, fontWeight: 'bold', textTransform: 'uppercase' }}>{r.status.replace('_', ' ')}</span>
+                  <span style={{ background: color + '22', color, padding: '1px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' }}>{r.status.replace('_', ' ')}</span>
                 </div>
-                <span style={{ color: '#00ff41', fontSize: 10 }}>Trade: ${r.trade_volume_b}B</span>
+                <span style={{ color: '#00ff41', fontSize: 11 }}>Trade: ${r.trade_volume_b}B</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 4 }}>
-                {r.treaties.map((t) => <span key={t} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '1px 6px', borderRadius: 3, fontSize: 8 }}>{t}</span>)}
+                {r.treaties.map((t) => <span key={t} style={{ background: '#00e5ff11', color: '#00e5ff', padding: '1px 6px', borderRadius: 3, fontSize: 11 }}>{t}</span>)}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                {r.key_issues.map((k) => <span key={k} style={{ color: '#ff8800', fontSize: 9 }}>• {k}</span>)}
+                {r.key_issues.map((k) => <span key={k} style={{ color: '#ff8800', fontSize: 11 }}>• {k}</span>)}
               </div>
             </div>
           );

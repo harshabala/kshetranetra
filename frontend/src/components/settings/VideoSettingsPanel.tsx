@@ -147,7 +147,7 @@ export default function VideoSettingsPanel() {
               ready ? 'border-l-accent-breeze' : 'border-l-accent-sunset'
             }`}
           >
-            <div className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>
+            <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-2">STATUS</div>
             <div className="text-2xl font-normal text-ink">
               {ready ? 'VIDEO ENGINE READY' : needsKey ? 'API KEY REQUIRED' : 'CONFIGURE PROVIDER'}
             </div>
@@ -170,7 +170,7 @@ export default function VideoSettingsPanel() {
 
           <form onSubmit={handleSave} className="hud-panel p-6 rounded-sm space-y-5">
             <div>
-              <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset uppercase">
+              <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset uppercase">
                 Video generation
               </h2>
               <p className="mt-2 text-sm text-body/80">
@@ -179,7 +179,7 @@ export default function VideoSettingsPanel() {
             </div>
 
             <label className="block space-y-2">
-              <span className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">Provider</span>
+              <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">Provider</span>
               <select
                 value={provider}
                 onChange={(event) => {
@@ -208,13 +208,13 @@ export default function VideoSettingsPanel() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-sm border border-hairline bg-canvas-soft/20 px-4 py-3 text-sm text-body-mid">
-                <span className="font-mono text-[10px] tracking-caption-mono-sm uppercase text-body-mid">
+                <span className="font-mono text-[11px] tracking-caption-mono-sm uppercase text-body-mid">
                   Max clips per recap
                 </span>
                 <p className="mt-1 text-ink font-mono text-xs">{data?.max_clips ?? '—'} (env limit)</p>
               </div>
               <div className="rounded-sm border border-hairline bg-canvas-soft/20 px-4 py-3 text-sm text-body-mid">
-                <span className="font-mono text-[10px] tracking-caption-mono-sm uppercase text-body-mid">
+                <span className="font-mono text-[11px] tracking-caption-mono-sm uppercase text-body-mid">
                   Recaps per user / day
                 </span>
                 <p className="mt-1 text-ink font-mono text-xs">{data?.max_per_user_per_day ?? '—'} (env limit)</p>

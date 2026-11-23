@@ -110,7 +110,7 @@ export default function HeadToHead({ matchups }: HeadToHeadProps) {
             <div className="space-y-4">
               {specKeys.map(key => (
                 <div key={key} className="flex flex-col text-sm border-b border-hairline pb-1">
-                  <span className="text-[10px] text-accent-breeze/70 tracking-caption-mono-sm">{specLabels[key]}</span>
+                  <span className="text-[11px] text-accent-breeze/70 tracking-caption-mono-sm">{specLabels[key]}</span>
                   <span className="text-ink font-normal">{
                     key === 'cost_usd_millions' && a.specs[key] ? `$${a.specs[key]}M` : a.specs[key] || 'UNKNOWN'
                   }</span>
@@ -128,7 +128,7 @@ export default function HeadToHead({ matchups }: HeadToHeadProps) {
             <div className="space-y-4">
               {specKeys.map(key => (
                 <div key={key} className="flex flex-col text-sm border-b border-hairline pb-1 md:items-end md:text-right">
-                  <span className="text-[10px] text-hostile/70 tracking-caption-mono-sm">{specLabels[key]}</span>
+                  <span className="text-[11px] text-hostile/70 tracking-caption-mono-sm">{specLabels[key]}</span>
                   <span className="text-ink font-normal">{
                     key === 'cost_usd_millions' && b.specs[key] ? `$${b.specs[key]}M` : b.specs[key] || 'UNKNOWN'
                   }</span>
@@ -147,7 +147,7 @@ export default function HeadToHead({ matchups }: HeadToHeadProps) {
             {(Object.keys(verdict) as Array<keyof MatchupVerdict>).map((category) => (
                <div key={category} className="bg-canvas-soft/50 border border-hairline p-3 rounded flex flex-col items-center justify-center gap-2">
                  <span className="text-xl">{renderVerdictIcon(category)}</span>
-                 <span className="text-body-mid font-normal tracking-wider text-[9px]">{category.replace('_', ' ')}</span>
+                 <span className="text-body-mid font-normal tracking-wider text-[11px]">{category.replace('_', ' ')}</span>
                  <div className="flex w-full justify-between px-2 mt-1 text-base">
                    <span className={getWinnerColor('a', category)}>{a.name}</span>
                    {verdict[category] === 'tie' && <span className="text-accent-sunset mx-1">=</span>}

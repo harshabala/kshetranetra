@@ -276,7 +276,7 @@ export default function WargameShell({
               <div className="min-w-0">
                 <Eyebrow className="text-accent-sunset">KshetraNetra // Play</Eyebrow>
                 <div
-                  className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-caption-mono-sm"
+                  className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-caption-mono-sm"
                   aria-live="polite"
                   aria-atomic="true"
                 >

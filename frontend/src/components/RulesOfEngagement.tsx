@@ -34,17 +34,17 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
     <div className="bg-canvas border border-hairline rounded-sm overflow-hidden font-mono">
       {/* ROE Banner */}
       <div className={`p-6 ${ls.bg} border-b ${ls.border} text-center`}>
-        <span className="text-[8px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-1">Current Rules of Engagement</span>
+        <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-1">Current Rules of Engagement</span>
         <h2 className={`text-2xl font-normal ${ls.text} uppercase tracking-wider`}>{ls.label}</h2>
       </div>
 
       <div className="p-4 space-y-4">
         {/* Authorized Targets */}
         <div className="p-3 border border-hairline/40 rounded bg-green-950/10">
-          <span className="text-[8px] font-normal text-accent-breeze uppercase tracking-caption-mono-sm block mb-2">✅ Authorized Targets</span>
+          <span className="text-[11px] font-normal text-accent-breeze uppercase tracking-caption-mono-sm block mb-2">✅ Authorized Targets</span>
           <ul className="space-y-1">
             {roe.authorized_targets.map((t, i) => (
-              <li key={i} className="text-[9px] text-green-300/70 flex items-center gap-1.5">
+              <li key={i} className="text-[11px] text-green-300/70 flex items-center gap-1.5">
                 <span className="w-1 h-1 bg-accent-breeze shrink-0" />{t}
               </li>
             ))}
@@ -53,10 +53,10 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
 
         {/* Prohibited Actions */}
         <div className="p-3 border border-hairline/40 rounded bg-red-950/10">
-          <span className="text-[8px] font-normal text-hostile uppercase tracking-caption-mono-sm block mb-2">🚫 Prohibited Actions</span>
+          <span className="text-[11px] font-normal text-hostile uppercase tracking-caption-mono-sm block mb-2">🚫 Prohibited Actions</span>
           <ul className="space-y-1">
             {roe.prohibited_actions.map((a, i) => (
-              <li key={i} className="text-[9px] text-hostile/70 flex items-center gap-1.5">
+              <li key={i} className="text-[11px] text-hostile/70 flex items-center gap-1.5">
                 <span className="w-1 h-1 bg-hostile shrink-0" />{a}
               </li>
             ))}
@@ -65,10 +65,10 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
 
         {/* Restrictions */}
         <div className="p-3 border border-hairline/40 rounded bg-amber-950/10">
-          <span className="text-[8px] font-normal text-accent-sunset-soft uppercase tracking-caption-mono-sm block mb-2">⚠️ Restrictions</span>
+          <span className="text-[11px] font-normal text-accent-sunset-soft uppercase tracking-caption-mono-sm block mb-2">⚠️ Restrictions</span>
           <ul className="space-y-1">
             {roe.restrictions.map((r, i) => (
-              <li key={i} className="text-[9px] text-amber-300/70 flex items-center gap-1.5">
+              <li key={i} className="text-[11px] text-amber-300/70 flex items-center gap-1.5">
                 <span className="w-1 h-1 bg-amber-500 shrink-0" />{r}
               </li>
             ))}
@@ -77,8 +77,8 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
 
         {/* Escalation Authority */}
         <div className="p-3 border border-hairline rounded">
-          <span className="text-[8px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-1">Escalation Authority</span>
-          <p className="text-[10px] text-ink font-normal">{roe.escalation_authority}</p>
+          <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-1">Escalation Authority</span>
+          <p className="text-[11px] text-ink font-normal">{roe.escalation_authority}</p>
         </div>
 
         {/* Nuclear Release */}
@@ -86,7 +86,7 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
           <div className="flex items-center gap-3">
             <span className="text-xl">{ns.icon}</span>
             <div>
-              <span className="text-[8px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Nuclear Weapons Release Authority</span>
+              <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block">Nuclear Weapons Release Authority</span>
               <span className={`text-sm font-normal ${ns.color} uppercase`}>{ns.text}</span>
             </div>
           </div>
@@ -95,12 +95,12 @@ export const RulesOfEngagement: React.FC<Props> = ({ roe }) => {
         {/* Special Instructions */}
         {roe.special_instructions && (
           <div className="p-3 border border-cyan-800/40 rounded bg-cyan-950/10">
-            <span className="text-[8px] font-normal text-accent-breeze uppercase tracking-caption-mono-sm block mb-1">Special Instructions</span>
-            <p className="text-[9px] text-accent-breeze/70">{roe.special_instructions}</p>
+            <span className="text-[11px] font-normal text-accent-breeze uppercase tracking-caption-mono-sm block mb-1">Special Instructions</span>
+            <p className="text-[11px] text-accent-breeze/70">{roe.special_instructions}</p>
           </div>
         )}
 
-        <button className="w-full py-2 text-[9px] font-normal uppercase border border-hairline text-body rounded hover:text-ink hover:border-slate-500">
+        <button className="w-full py-2 text-[11px] font-normal uppercase border border-hairline text-body rounded hover:text-ink hover:border-slate-500">
           ⚙️ Modify ROE
         </button>
       </div>

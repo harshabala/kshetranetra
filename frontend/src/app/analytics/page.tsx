@@ -197,7 +197,7 @@ function StatusBadge({ status }: { status: string }) {
   const color = STATUS_COLORS[status] || "#6b7280";
   return (
     <span
-      className="inline-block rounded px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider"
+      className="inline-block rounded px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider"
       style={{ background: `${color}20`, color, border: `1px solid ${color}40` }}
     >
       {status}

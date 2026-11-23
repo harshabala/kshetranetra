@@ -22,8 +22,8 @@ export default function DirectedEnergyPage() {
   return (
     <PageWrapper title="DIRECTED ENERGY WEAPONS // DEW REGISTRY" subtitle="HIGH-ENERGY LASERS // MICROWAVE INTERDICTION // SPEED-OF-LIGHT EFFECTS" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-accent-breeze animate-pulse font-mono py-2 uppercase text-[10px]">RESONATING_GAIN_MEDIUM...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">DEW_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-accent-breeze animate-pulse font-mono py-2 uppercase text-[11px]">RESONATING_GAIN_MEDIUM...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">DEW_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {(systems || []).map((s, i) => (
@@ -37,23 +37,23 @@ export default function DirectedEnergyPage() {
                   <h3 className="text-lg font-normal text-ink italic tracking-tighter uppercase group-hover:text-accent-breeze transition-colors">
                     {s.name}
                   </h3>
-                  <div className="text-[10px] text-body-mid font-mono uppercase">
+                  <div className="text-[11px] text-body-mid font-mono uppercase">
                     {s.country} // {s.type}
                   </div>
                 </div>
                 <div className="text-right">
-                   <div className="text-[8px] text-body-mid uppercase font-normal mb-1">Status</div>
-                   <div className="text-[10px] font-normal text-ink uppercase">{s.status}</div>
+                   <div className="text-[11px] text-body-mid uppercase font-normal mb-1">Status</div>
+                   <div className="text-[11px] font-normal text-ink uppercase">{s.status}</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-hairline">
                 <div>
-                  <h4 className="text-[8px] text-body-mid uppercase font-normal mb-1">Output Power</h4>
+                  <h4 className="text-[11px] text-body-mid uppercase font-normal mb-1">Output Power</h4>
                   <div className="text-sm font-normal text-ink">{s.power_kw ? `${s.power_kw} KW` : 'CLASSIFIED'}</div>
                 </div>
                 <div>
-                  <h4 className="text-[8px] text-body-mid uppercase font-normal mb-1">Cost Per Engagement</h4>
+                  <h4 className="text-[11px] text-body-mid uppercase font-normal mb-1">Cost Per Engagement</h4>
                   <div className="text-sm font-normal text-ink italic">
                     {s.cost_per_shot_usd ? `$${s.cost_per_shot_usd}` : 'N/A'}
                   </div>
@@ -61,15 +61,15 @@ export default function DirectedEnergyPage() {
               </div>
 
               <div className="space-y-1">
-                 <h4 className="text-[8px] text-body-mid uppercase font-normal mb-1">Primary Role</h4>
-                 <div className="text-[10px] text-accent-breeze font-normal uppercase tracking-caption-mono-sm">{s.primary_role}</div>
+                 <h4 className="text-[11px] text-body-mid uppercase font-normal mb-1">Primary Role</h4>
+                 <div className="text-[11px] text-accent-breeze font-normal uppercase tracking-caption-mono-sm">{s.primary_role}</div>
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-[9px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Key Features</h4>
+                <h4 className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Key Features</h4>
                 <div className="flex flex-wrap gap-2">
                   {s.key_features.map((feat, fi) => (
-                    <span key={fi} className="px-2 py-0.5 bg-accent-breeze/5 border border-hairline/10 rounded-sm text-[8px] text-body-mid uppercase italic font-normal">
+                    <span key={fi} className="px-2 py-0.5 bg-accent-breeze/5 border border-hairline/10 rounded-sm text-[11px] text-body-mid uppercase italic font-normal">
                       {feat}
                     </span>
                   ))}
@@ -86,8 +86,8 @@ export default function DirectedEnergyPage() {
                <div className="text-xl font-normal text-accent-breeze italic font-mono tracking-tighter">LIGHT SPEED</div>
             </div>
             <div>
-              <h4 className="text-[10px] font-normal text-accent-breeze uppercase tracking-caption-mono-sm mb-2">The Magazine Problem Resolved</h4>
-              <p className="text-[10px] text-accent-breeze/70 leading-relaxed italic">
+              <h4 className="text-[11px] font-normal text-accent-breeze uppercase tracking-caption-mono-sm mb-2">The Magazine Problem Resolved</h4>
+              <p className="text-[11px] text-accent-breeze/70 leading-relaxed italic">
                 Directed Energy Weapons (DEW) provide a revolutionary solution to the &quot;magazine depth&quot; problem inherent in kinetic air-defense systems. While traditional interceptors cost millions and are finite in supply, DEW systems offer a near-infinite magazine as long as power is supplied, with an engagement cost measured in dollars rather than millions. As swarming UAV tactics become standard, DEW arrays represent the only cost-effective path to persistent area defense.
               </p>
             </div>

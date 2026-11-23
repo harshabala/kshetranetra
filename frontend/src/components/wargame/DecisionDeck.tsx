@@ -99,7 +99,7 @@ export default function DecisionDeck({
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-[11px] font-normal text-ink">{choice.label}</span>
-                  <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[7px] uppercase ${rc.badge}`}>
+                  <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[11px] uppercase ${rc.badge}`}>
                     {choice.risk} risk
                   </span>
                 </div>

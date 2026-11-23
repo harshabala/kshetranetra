@@ -110,8 +110,8 @@ export default function ResourcesPage() {
         <ResourceSecurityDashboard reserves={reserves} />
 
         <div className="pt-8 border-t border-hairline space-y-4">
-          <div className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none text-right">Node Impact: {mostVulnerable}</div>
-          <p className="text-[10px] text-ink/20 leading-relaxed italic max-w-3xl">
+          <div className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm leading-none text-right">Node Impact: {mostVulnerable}</div>
+          <p className="text-[11px] text-ink/20 leading-relaxed italic max-w-3xl">
             Strategic Reserves data is derived from IEA records and national security declarations. Underground mineral wealth estimates are based on proven recoverable reserves as of 2024.
           </p>
         </div>

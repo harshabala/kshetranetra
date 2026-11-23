@@ -10,7 +10,7 @@ export default function CuratedCitations({ citations }: { citations: Citation[] 
   return (
     <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1" aria-label="Sources">
       {citations.map((citation) => (
-        <li key={citation.key} className="font-mono text-[10px] hud-text-readable">
+        <li key={citation.key} className="font-mono text-[11px] hud-text-readable">
           {citation.url ? (
             <a
               href={citation.url}

@@ -84,14 +84,14 @@ const ActiveConflictsMap: React.FC<Props> = ({ conflicts }) => {
                 <h3 className="text-lg font-normal text-ink uppercase tracking-wider">{conflict.name}</h3>
                 <div className="text-xs text-body-mid">COMMENCED: {conflict.start_year} ({new Date().getFullYear() - conflict.start_year} YEARS)</div>
               </div>
-              <div className={`px-2 py-0.5 text-[10px] uppercase font-normal ${ conflict.intensity === 'high' ? 'text-hostile' : conflict.intensity === 'medium' ? 'text-accent-sunset' : 'text-accent-breeze' }`}>
+              <div className={`px-2 py-0.5 text-[11px] uppercase font-normal ${ conflict.intensity === 'high' ? 'text-hostile' : conflict.intensity === 'medium' ? 'text-accent-sunset' : 'text-accent-breeze' }`}>
                 {conflict.intensity} Intensity
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mb-4">
               <div className="space-y-1">
-                <div className="text-[10px] text-body-mid uppercase">CASUALTIES (EST)</div>
+                <div className="text-[11px] text-body-mid uppercase">CASUALTIES (EST)</div>
                 <div className="flex justify-between text-xs">
                   <span className="text-hostile">MILITARY:</span>
                   <span>{conflict.casualties_est.military.toLocaleString()}</span>
@@ -102,27 +102,27 @@ const ActiveConflictsMap: React.FC<Props> = ({ conflicts }) => {
                 </div>
               </div>
               <div className="space-y-1">
-                <div className="text-[10px] text-body-mid uppercase">DISPLACEMENT</div>
+                <div className="text-[11px] text-body-mid uppercase">DISPLACEMENT</div>
                 <div className="text-lg font-normal">{(conflict.displaced / 1000000).toFixed(2)}M</div>
-                <div className="text-[10px] text-body-mid uppercase">AREA: {conflict.territory_affected_km2.toLocaleString()} KM²</div>
+                <div className="text-[11px] text-body-mid uppercase">AREA: {conflict.territory_affected_km2.toLocaleString()} KM²</div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <div className="text-[10px] text-body-mid uppercase">BELLIGERENTS & BACKERS</div>
+              <div className="text-[11px] text-body-mid uppercase">BELLIGERENTS & BACKERS</div>
               <div className="flex flex-wrap gap-2">
                 {conflict.parties.map((p, idx) => (
                   <div key={idx} className="flex items-center gap-1 bg-accent-breeze/5 px-2 py-1 border border-hairline/10 rounded">
                     <span className="text-ink text-xs">{p.name}</span>
                     {p.backers.length > 0 && (
-                      <span className="text-[10px] text-accent-breeze">← {p.backers.join(', ')}</span>
+                      <span className="text-[11px] text-accent-breeze">← {p.backers.join(', ')}</span>
                     )}
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-hairline/10 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-body-mid italic">
+            <div className="mt-4 pt-4 border-t border-hairline/10 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-body-mid italic">
               {conflict.international_involvement.map((inv, idx) => (
                 <span key={idx}>// {inv}</span>
               ))}

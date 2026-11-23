@@ -22,7 +22,7 @@ function MapFallback({
   return (
     <div className="flex h-full min-h-[220px] flex-col">
       <TheaterDiagram map={map} className="flex-1" highlightPulseKey={highlightPulseKey} />
-      <p className="border-t border-hairline px-3 py-2 font-mono text-[9px] text-accent-sunset">
+      <p className="border-t border-hairline px-3 py-2 font-mono text-[11px] text-accent-sunset">
         Interactive map unavailable — showing diagram fallback. Reload if this persists after an update.
       </p>
     </div>

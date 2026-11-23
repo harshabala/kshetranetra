@@ -87,7 +87,7 @@ export default function TheaterDiagram({
                 y={y + 44}
                 textAnchor="middle"
                 fill="rgba(255,255,255,0.75)"
-                fontSize="9"
+                fontSize="11"
                 fontFamily="monospace"
               >
                 {highlight.label.slice(0, 22)}
@@ -95,13 +95,13 @@ export default function TheaterDiagram({
             </g>
           );
         })}
-        <text x="200" y="22" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="10" fontFamily="monospace">
+        <text x="200" y="22" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="11" fontFamily="monospace">
           {map.focus_region.toUpperCase()}
         </text>
       </svg>
       {showCaption ? (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas/95 to-transparent px-4 py-3">
-          <p className="font-mono text-[8px] uppercase tracking-caption-mono-sm text-body-mid">
+          <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
             {caption}
           </p>
         </div>

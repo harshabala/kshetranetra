@@ -221,7 +221,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
             return (
               <g key={`ygrid-${pct}`}>
                 <line x1="50" y1="calc(100% - 30px)" x2="100%" y2="calc(100% - 30px)" stroke="currentColor" strokeWidth="1" transform={`translate(0, -${pct * 100 * 0.85}%)`} />
-                <text x="40" y="calc(100% - 30px)" transform={`translate(0, -${pct * 100 * 0.85}%)`} fill="#71717a" fontSize="10" fontFamily="monospace" textAnchor="end" dominantBaseline="middle">
+                <text x="40" y="calc(100% - 30px)" transform={`translate(0, -${pct * 100 * 0.85}%)`} fill="#71717a" fontSize="11" fontFamily="monospace" textAnchor="end" dominantBaseline="middle">
                   {val.toFixed(metric === 'gdp' ? 1 : 0)}
                 </text>
               </g>
@@ -235,7 +235,7 @@ export function DefenseBudgetTimeline({ data = SAMPLE_DATA }: DefenseBudgetTimel
                x={`calc(50px + ${i} * calc(100% - 60px) / ${Math.max(years.length - 1, 1)})`} 
                y="calc(100% - 10px)" 
                fill="#71717a" 
-               fontSize="10" 
+               fontSize="11" 
                fontFamily="monospace" 
                textAnchor="middle"
              >

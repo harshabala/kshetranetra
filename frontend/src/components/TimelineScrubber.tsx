@@ -36,7 +36,7 @@ export default function TimelineScrubber({
         <button
           type="button"
           onClick={onCycleSpeed}
-          className="rounded-pill border border-kn-info/20 bg-kn-info/10 px-3 py-1 font-mono text-[10px] tracking-caption-mono-sm text-kn-info"
+          className="rounded-pill border border-kn-info/20 bg-kn-info/10 px-3 py-1 font-mono text-[11px] tracking-caption-mono-sm text-kn-info"
         >
           {speedLabel}
         </button>

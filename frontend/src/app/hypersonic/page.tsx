@@ -21,8 +21,8 @@ export default function HypersonicPage() {
   return (
     <PageWrapper title="HYPERSONIC STRIKE ASSETS" subtitle="GLIDE VEHICLES // CRUISE MISSILES // KINETIC ENERGY DOMINANCE" isDemoData={isDemoData} error={apiError}>
       <div className="max-w-7xl mx-auto space-y-8 pb-20 mt-4">
-        {loading && <div className="text-hostile animate-pulse font-mono py-2 uppercase text-[10px]">TRACKING_HIGH_VELOCITY_SIGNATURES...</div>}
-        {error && <div className="text-hostile font-mono py-2 uppercase text-[10px]">HYPERSONIC_LINK_FAILURE: {error}</div>}
+        {loading && <div className="text-hostile animate-pulse font-mono py-2 uppercase text-[11px]">TRACKING_HIGH_VELOCITY_SIGNATURES...</div>}
+        {error && <div className="text-hostile font-mono py-2 uppercase text-[11px]">HYPERSONIC_LINK_FAILURE: {error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {(assets || []).map((a, i) => (
@@ -34,39 +34,39 @@ export default function HypersonicPage() {
                   <h3 className="text-lg font-normal text-ink italic tracking-tighter uppercase group-hover:text-hostile transition-colors">
                     {a.name}
                   </h3>
-                  <div className="text-[10px] text-body-mid font-mono uppercase">
+                  <div className="text-[11px] text-body-mid font-mono uppercase">
                     {a.country} // {a.type}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[8px] text-body-mid uppercase font-normal mb-1">Max Speed</div>
+                  <div className="text-[11px] text-body-mid uppercase font-normal mb-1">Max Speed</div>
                   <div className="text-sm font-normal text-hostile italic">MACH {a.speed_mach}</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 py-4 border-y border-hairline">
                 <div>
-                  <div className="text-[8px] text-body-mid uppercase font-normal mb-1">Strike Range</div>
+                  <div className="text-[11px] text-body-mid uppercase font-normal mb-1">Strike Range</div>
                   <div className="text-sm font-normal text-ink">{a.range_km.toLocaleString()} KM</div>
                 </div>
                 <div>
-                  <div className="text-[8px] text-body-mid uppercase font-normal mb-1">Status</div>
-                  <div className={`text-[10px] font-normal uppercase ${a.deployment_status === 'Operational' ? 'text-ink' : 'text-accent-sunset'}`}>
+                  <div className="text-[11px] text-body-mid uppercase font-normal mb-1">Status</div>
+                  <div className={`text-[11px] font-normal uppercase ${a.deployment_status === 'Operational' ? 'text-ink' : 'text-accent-sunset'}`}>
                     {a.deployment_status}
                   </div>
                 </div>
               </div>
 
               <div className="space-y-1">
-                 <div className="text-[8px] text-body-mid uppercase font-normal mb-1">Launch Platform</div>
-                 <div className="text-[10px] text-ink/70 font-mono uppercase italic">{a.platform}</div>
+                 <div className="text-[11px] text-body-mid uppercase font-normal mb-1">Launch Platform</div>
+                 <div className="text-[11px] text-ink/70 font-mono uppercase italic">{a.platform}</div>
               </div>
 
               <div className="space-y-2">
-                <div className="text-[9px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Core Capabilities</div>
+                <div className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm">Core Capabilities</div>
                 <div className="flex flex-wrap gap-2">
                   {a.key_capabilities.map((cap, ci) => (
-                    <span key={ci} className="px-2 py-0.5 bg-hostile/5 border border-hostile/10 rounded-sm text-[8px] text-body-mid uppercase italic font-normal">
+                    <span key={ci} className="px-2 py-0.5 bg-hostile/5 border border-hostile/10 rounded-sm text-[11px] text-body-mid uppercase italic font-normal">
                       {cap}
                     </span>
                   ))}
@@ -83,8 +83,8 @@ export default function HypersonicPage() {
                <div className="text-xl font-normal text-hostile italic font-mono tracking-tighter">&lt; 300 SEC</div>
             </div>
             <div>
-              <h4 className="text-[10px] font-normal text-hostile uppercase tracking-caption-mono-sm mb-2">Compressing the Decisional Loop</h4>
-              <p className="text-[10px] text-hostile/70 leading-relaxed italic">
+              <h4 className="text-[11px] font-normal text-hostile uppercase tracking-caption-mono-sm mb-2">Compressing the Decisional Loop</h4>
+              <p className="text-[11px] text-hostile/70 leading-relaxed italic">
                 Hypersonic glide vehicles (HGVs) and cruise missiles (HCMs) represent a fundamental shift in strategic stability. Their ability to maneuver within the atmosphere at extreme velocities significantly reduces the reaction window for existing air and missile defense systems, forcing a transition toward automated, AI-driven interception protocols and directed energy point defense.
               </p>
             </div>

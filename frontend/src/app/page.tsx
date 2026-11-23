@@ -96,7 +96,7 @@ export default function Home() {
           <div className="text-center">
             <Link
               href="/play"
-              className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-breeze hover:underline"
+              className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze hover:underline"
             >
               View all presets on Play →
             </Link>
@@ -126,7 +126,7 @@ export default function Home() {
               href={card.href}
               className="rounded-sm border border-hairline bg-canvas-soft p-5 transition hover:border-accent-breeze/40"
             >
-              <p className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-sunset">
+              <p className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-sunset">
                 {card.title}
               </p>
               <p className="mt-2 text-sm text-body-mid leading-relaxed">{card.body}</p>

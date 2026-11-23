@@ -12,11 +12,11 @@ export const Breadcrumbs: React.FC<Props> = ({ items }) => {
         const isLast = i === items.length - 1;
         return (
           <React.Fragment key={i}>
-            {i > 0 && <span className="text-[9px] text-slate-700 select-none">›</span>}
+            {i > 0 && <span className="text-[11px] text-slate-700 select-none">›</span>}
             {isLast ? (
-              <span className="text-[9px] font-normal text-accent-breeze">{item.label}</span>
+              <span className="text-[11px] font-normal text-accent-breeze">{item.label}</span>
             ) : (
-              <Link href={item.href} className="text-[9px] text-body-mid hover:text-ink transition-colors">
+              <Link href={item.href} className="text-[11px] text-body-mid hover:text-ink transition-colors">
                 {item.label}
               </Link>
             )}

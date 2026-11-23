@@ -28,7 +28,7 @@ export default function OutcomeCard({
       <p className="mt-4 font-sans text-body-md leading-relaxed text-body">
         {situation}
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-[10px] uppercase tracking-caption-mono-sm text-body-mid">
+      <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
         <span>
           Score delta:{' '}
           <span className={scoreDelta >= 0 ? 'text-accent-breeze' : 'text-hostile'}>
@@ -45,7 +45,7 @@ export default function OutcomeCard({
           Return to hub
         </Button>
       </div>
-      <p className="mt-4 font-mono text-[9px] text-body-mid">
+      <p className="mt-4 font-mono text-[11px] text-body-mid">
         Full after-action report available in Phase 6.
       </p>
     </section>

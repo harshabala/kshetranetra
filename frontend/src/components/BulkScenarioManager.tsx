@@ -203,7 +203,7 @@ export default function BulkScenarioManager() {
 
   if (loading) {
     return (
-      <div className="font-mono text-[10px] uppercase tracking-caption-mono-sm text-accent-breeze animate-pulse py-8">
+      <div className="font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze animate-pulse py-8">
         LOADING_SCENARIOS...
       </div>
     );
@@ -213,21 +213,21 @@ export default function BulkScenarioManager() {
     <div className="space-y-4">
       {selectedIds.size > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 border border-kn-info/20 bg-kn-info/5 px-4 py-3">
-          <span className="font-mono text-[10px] tracking-caption-mono-sm text-kn-info">
+          <span className="font-mono text-[11px] tracking-caption-mono-sm text-kn-info">
             {selectedIds.size} SELECTED
           </span>
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handleExportSelected}
-              className="border border-kn-info/30 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink"
+              className="border border-kn-info/30 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-info transition hover:border-kn-info/60 hover:text-ink"
             >
               EXPORT SELECTED CSV
             </button>
             <button
               type="button"
               onClick={() => setDeleteTargetIds(Array.from(selectedIds))}
-              className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[10px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20"
+              className="border border-kn-hostile/30 bg-kn-hostile/10 px-4 py-2 text-[11px] font-mono tracking-caption-mono-sm text-kn-hostile transition hover:border-kn-hostile/60 hover:bg-kn-hostile/20"
             >
               DELETE SELECTED
             </button>
@@ -272,14 +272,14 @@ export default function BulkScenarioManager() {
                       </td>
                       <td className="px-4 py-4 align-top">
                         <p className="max-w-xl text-sm normal-case leading-6 text-ink">{scenario.prompt_text}</p>
-                        <p className="mt-1 text-[9px] tracking-caption-mono-sm text-body-mid">{scenario.id}</p>
+                        <p className="mt-1 text-[11px] tracking-caption-mono-sm text-body-mid">{scenario.id}</p>
                       </td>
                       <td className="px-4 py-4 align-top text-body normal-case">{formatOwner(scenario)}</td>
                       <td className="px-4 py-4 align-top text-body normal-case">
                         {new Date(scenario.created_at).toLocaleString()}
                       </td>
                       <td className="px-4 py-4 align-top">
-                        <span className="rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 text-[10px] tracking-caption-mono-sm text-kn-friendly">
+                        <span className="rounded-full border border-kn-friendly/20 bg-kn-friendly/10 px-3 py-1 text-[11px] tracking-caption-mono-sm text-kn-friendly">
                           {scenario.status.toUpperCase()}
                         </span>
                       </td>
@@ -287,14 +287,14 @@ export default function BulkScenarioManager() {
                         <div className="flex flex-col items-end gap-2">
                           <Link
                             href={`/scenario/${scenario.id}`}
-                            className="text-[9px] font-normal uppercase tracking-caption-mono-sm text-accent-breeze hover:underline"
+                            className="text-[11px] font-normal uppercase tracking-caption-mono-sm text-accent-breeze hover:underline"
                           >
                             Open
                           </Link>
                           <button
                             type="button"
                             onClick={() => setDeleteTargetIds([scenario.id])}
-                            className="text-[9px] font-normal uppercase tracking-caption-mono-sm text-kn-hostile hover:underline"
+                            className="text-[11px] font-normal uppercase tracking-caption-mono-sm text-kn-hostile hover:underline"
                           >
                             Delete
                           </button>
@@ -316,7 +316,7 @@ export default function BulkScenarioManager() {
 
         {scenarios.length > PAGE_SIZE && (
           <div className="flex items-center justify-between border-t border-hairline bg-canvas-soft/20 px-4 py-4">
-            <div className="text-[10px] text-body-mid">
+            <div className="text-[11px] text-body-mid">
               PAGE {currentPage} OF {totalPages} · {scenarios.length} TOTAL
             </div>
             <div className="flex gap-2">
@@ -324,7 +324,7 @@ export default function BulkScenarioManager() {
                 type="button"
                 onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                 disabled={currentPage === 1}
-                className="border border-hairline px-3 py-1 text-[9px] uppercase hover:bg-canvas-soft disabled:opacity-30"
+                className="border border-hairline px-3 py-1 text-[11px] uppercase hover:bg-canvas-soft disabled:opacity-30"
               >
                 Previous
               </button>
@@ -332,7 +332,7 @@ export default function BulkScenarioManager() {
                 type="button"
                 onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                 disabled={currentPage === totalPages}
-                className="border border-hairline px-3 py-1 text-[9px] uppercase hover:bg-canvas-soft disabled:opacity-30"
+                className="border border-hairline px-3 py-1 text-[11px] uppercase hover:bg-canvas-soft disabled:opacity-30"
               >
                 Next
               </button>

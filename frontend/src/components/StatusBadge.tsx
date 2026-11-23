@@ -7,7 +7,7 @@ const statusColors: Record<string, string> = {
 
 export default function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={`rounded-full border px-3 py-1 font-mono text-[10px] tracking-caption-mono-sm ${statusColors[status] || "border-hairline text-body-mid bg-transparent"}`}>
+    <span className={`rounded-full border px-3 py-1 font-mono text-[11px] tracking-caption-mono-sm ${statusColors[status] || "border-hairline text-body-mid bg-transparent"}`}>
       ● {status.toUpperCase()}
     </span>
   );

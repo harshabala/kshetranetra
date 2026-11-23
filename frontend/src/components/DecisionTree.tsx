@@ -49,8 +49,8 @@ export const DecisionTree: React.FC<Props> = ({ tree }) => {
   return (
     <div className="bg-canvas border border-hairline rounded-sm overflow-hidden font-mono">
       <div className="p-3 bg-canvas-soft border-b border-hairline flex items-center justify-between">
-        <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Strategic Decision Tree</span>
-        <button onClick={reset} className="px-3 py-1 text-[8px] font-normal uppercase border border-hairline text-body rounded hover:text-ink">
+        <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Strategic Decision Tree</span>
+        <button onClick={reset} className="px-3 py-1 text-[11px] font-normal uppercase border border-hairline text-body rounded hover:text-ink">
           ↻ Reset
         </button>
       </div>
@@ -61,8 +61,8 @@ export const DecisionTree: React.FC<Props> = ({ tree }) => {
           <div className="flex items-center gap-1 flex-wrap mb-6">
             {path.map((p, i) => (
               <React.Fragment key={i}>
-                <span className={`text-[7px] font-normal px-1.5 py-0.5 rounded border ${RISK_COLORS[p.risk as keyof typeof RISK_COLORS]?.badge || 'text-body-mid border-hairline'}`}>{p.choice}</span>
-                {i < path.length - 1 && <span className="text-slate-700 text-[8px]">→</span>}
+                <span className={`text-[11px] font-normal px-1.5 py-0.5 rounded border ${RISK_COLORS[p.risk as keyof typeof RISK_COLORS]?.badge || 'text-body-mid border-hairline'}`}>{p.choice}</span>
+                {i < path.length - 1 && <span className="text-slate-700 text-[11px]">→</span>}
               </React.Fragment>
             ))}
           </div>
@@ -78,9 +78,9 @@ export const DecisionTree: React.FC<Props> = ({ tree }) => {
                   <div className={`w-[2px] h-8 ${ p.risk === 'high' ? 'bg-red-800' : p.risk === 'medium' ? 'bg-amber-800' : 'bg-green-800'}`} />
                 </div>
                 <div className="pb-2">
-                  <span className="text-[7px] text-body-mid uppercase block">{p.question}</span>
-                  <span className="text-[9px] text-ink font-normal block">→ {p.choice}</span>
-                  <span className="text-[8px] text-body-mid italic">{p.consequence}</span>
+                  <span className="text-[11px] text-body-mid uppercase block">{p.question}</span>
+                  <span className="text-[11px] text-ink font-normal block">→ {p.choice}</span>
+                  <span className="text-[11px] text-body-mid italic">{p.consequence}</span>
                 </div>
               </div>
             ))}
@@ -98,12 +98,12 @@ export const DecisionTree: React.FC<Props> = ({ tree }) => {
                   <button key={i} onClick={() => handleSelect(opt)}
                     className={`text-left p-4 ${rc.bg} border ${rc.border} rounded-sm hover:opacity-90 transition-all group`}>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-normal text-ink group-hover:text-accent-breeze transition-colors">{opt.label}</span>
-                      <span className={`text-[7px] font-normal uppercase px-1.5 py-0.5 border rounded ${rc.badge}`}>
+                      <span className="text-[11px] font-normal text-ink group-hover:text-accent-breeze transition-colors">{opt.label}</span>
+                      <span className={`text-[11px] font-normal uppercase px-1.5 py-0.5 border rounded ${rc.badge}`}>
                         {opt.risk} risk
                       </span>
                     </div>
-                    <p className="text-[8px] text-body-mid">{opt.consequence}</p>
+                    <p className="text-[11px] text-body-mid">{opt.consequence}</p>
                   </button>
                 );
               })}
@@ -112,25 +112,25 @@ export const DecisionTree: React.FC<Props> = ({ tree }) => {
         ) : (
           <div className="space-y-4">
             <div className="p-6 bg-canvas-soft border border-hairline rounded-sm text-center">
-              <span className="text-[8px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Strategic Path Analysis</span>
+              <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm block mb-2">Strategic Path Analysis</span>
               <h3 className="text-sm font-normal text-ink mb-3">Final Outcome</h3>
-              <p className="text-[10px] text-body leading-relaxed mb-4">{finalOutcome}</p>
+              <p className="text-[11px] text-body leading-relaxed mb-4">{finalOutcome}</p>
               <div className="flex justify-center gap-6">
                 <div>
-                  <span className="text-[8px] text-body-mid uppercase block">Decisions Made</span>
+                  <span className="text-[11px] text-body-mid uppercase block">Decisions Made</span>
                   <span className="text-lg font-normal text-ink">{path.length}</span>
                 </div>
                 <div>
-                  <span className="text-[8px] text-body-mid uppercase block">Cumulative Risk</span>
+                  <span className="text-[11px] text-body-mid uppercase block">Cumulative Risk</span>
                   <span className={`text-lg font-normal ${ cumulativeRisk === 'CRITICAL' ? 'text-hostile' : cumulativeRisk === 'HIGH' ? 'text-accent-sunset' : cumulativeRisk === 'MODERATE' ? 'text-accent-sunset-soft' : 'text-accent-breeze'}`}>{cumulativeRisk}</span>
                 </div>
                 <div>
-                  <span className="text-[8px] text-body-mid uppercase block">High-Risk Choices</span>
+                  <span className="text-[11px] text-body-mid uppercase block">High-Risk Choices</span>
                   <span className="text-lg font-normal text-hostile">{path.filter(p => p.risk === 'high').length}</span>
                 </div>
               </div>
             </div>
-            <button onClick={reset} className="w-full py-2 text-[9px] font-normal uppercase border border-cyan-700 text-accent-breeze rounded hover:bg-canvas-soft">
+            <button onClick={reset} className="w-full py-2 text-[11px] font-normal uppercase border border-cyan-700 text-accent-breeze rounded hover:bg-canvas-soft">
               ↻ Try Different Path
             </button>
           </div>

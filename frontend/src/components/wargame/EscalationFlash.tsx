@@ -58,7 +58,7 @@ export default function EscalationFlash({
         <p className="mt-4 font-sans text-body-sm leading-relaxed text-ink">{label}</p>
 
         {isNuclear ? (
-          <p className="mt-3 font-mono text-[10px] text-hostile">
+          <p className="mt-3 font-mono text-[11px] text-hostile">
             Release authority protocols may apply. Review nuclear options carefully.
           </p>
         ) : null}

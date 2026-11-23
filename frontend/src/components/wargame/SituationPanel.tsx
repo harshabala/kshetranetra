@@ -30,7 +30,7 @@ export default function SituationPanel({
           </Eyebrow>
           <div
             id={turnSummaryId}
-            className="flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-caption-mono-sm hud-text-readable"
+            className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-caption-mono-sm hud-text-readable"
             aria-live="polite"
             aria-atomic="true"
           >
@@ -63,7 +63,7 @@ export default function SituationPanel({
               <span
                 key={domain}
                 role="listitem"
-                className="rounded-sm border border-hairline bg-canvas-soft px-2 py-1 font-mono text-[8px] uppercase tracking-caption-mono-sm text-accent-breeze"
+                className="rounded-sm border border-hairline bg-canvas-soft px-2 py-1 font-mono text-[11px] uppercase tracking-caption-mono-sm text-accent-breeze"
               >
                 {domain}
               </span>

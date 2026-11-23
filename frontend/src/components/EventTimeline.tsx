@@ -123,7 +123,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
   if (nodes.length === 0) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
+        <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
           NO EVENTS RECORDED
         </p>
       </div>
@@ -202,7 +202,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                 >
                   {/* Branch fork icon */}
                   {node.isBranch && (
-                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 font-mono text-[10px] text-kn-info">
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 font-mono text-[11px] text-kn-info">
                       &#x2442;
                     </div>
                   )}
@@ -246,17 +246,17 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                   >
                     {/* Time label */}
                     <div className="mb-1 flex items-center gap-2">
-                      <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+                      <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                         {formatSimTime(node.simTime)}
                       </span>
                       {/* Event type badge */}
                       <span
-                        className={`rounded-full px-1.5 py-0.5 font-mono text-[7px] tracking-caption-mono-sm ${colors.badge}`}
+                        className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] tracking-caption-mono-sm ${colors.badge}`}
                       >
                         {node.category.toUpperCase()}
                       </span>
                       {node.isBranch && (
-                        <span className="rounded-full bg-kn-info/20 px-1.5 py-0.5 font-mono text-[7px] tracking-caption-mono-sm text-kn-info">
+                        <span className="rounded-full bg-kn-info/20 px-1.5 py-0.5 font-mono text-[11px] tracking-caption-mono-sm text-kn-info">
                           FORK
                         </span>
                       )}
@@ -275,7 +275,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                         {node.event.actors.map((actor, ai) => (
                           <span
                             key={ai}
-                            className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid"
+                            className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid"
                           >
                             {actor}
                             {ai < node.event.actors.length - 1 ? " /" : ""}
@@ -292,7 +292,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                           className={`h-1 w-3 rounded-full ${ si < significanceLevel(node.event.significance) ? colors.dot : "bg-white/10" }`}
                         />
                       ))}
-                      <span className="ml-1.5 font-mono text-[7px] tracking-caption-mono-sm text-body-mid">
+                      <span className="ml-1.5 font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                         {node.event.significance?.toUpperCase() || "LOW"}
                       </span>
                     </div>
@@ -300,7 +300,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                     {/* Expanded details */}
                     {isExpanded && node.event.location && (
                       <div className="mt-2 border-t border-hairline pt-2">
-                        <span className="font-mono text-[8px] tracking-caption-mono-sm text-body-mid">
+                        <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                           LOC: {node.event.location.lat.toFixed(2)}, {node.event.location.lng.toFixed(2)}
                         </span>
                       </div>

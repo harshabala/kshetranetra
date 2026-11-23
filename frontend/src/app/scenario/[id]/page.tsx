@@ -65,7 +65,7 @@ export default function ScenarioDetailPage() {
           
           <div className="space-y-6">
             <div className="bg-accent-breeze/5 border border-accent-breeze/20 p-6">
-               <div className="text-[10px] text-ink/60 uppercase mb-4">Strategic Assessment</div>
+               <div className="text-[11px] text-ink/60 uppercase mb-4">Strategic Assessment</div>
                <div className="space-y-4">
                   <div>
                     <div className="text-ink text-xs font-normal uppercase mb-1">Complexity</div>
@@ -84,7 +84,7 @@ export default function ScenarioDetailPage() {
 
             <div className="border border-hairline p-6 space-y-4">
                <h3 className="text-ink text-xs font-normal uppercase tracking-caption-mono-sm leading-none">Scenario Data</h3>
-               <div className="grid grid-cols-2 gap-4 text-[10px] uppercase">
+               <div className="grid grid-cols-2 gap-4 text-[11px] uppercase">
                   <div>
                     <div className="text-body-mid">Created</div>
                     <div className="text-ink">{new Date(scenario.created_at || '').toLocaleDateString()}</div>

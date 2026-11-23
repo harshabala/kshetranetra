@@ -63,32 +63,32 @@ export const LogisticsTracker: React.FC<Props> = ({ logistics }) => {
       {/* Alert Banner */}
       {hasCritical && (
         <div className="p-2 bg-canvas-soft border-b border-hairline text-center">
-          <span className="text-[10px] font-normal text-hostile uppercase tracking-caption-mono-sm">⚠ CRITICAL SUPPLY WARNING — STOCKPILE BELOW 7 DAYS ⚠</span>
+          <span className="text-[11px] font-normal text-hostile uppercase tracking-caption-mono-sm">⚠ CRITICAL SUPPLY WARNING — STOCKPILE BELOW 7 DAYS ⚠</span>
         </div>
       )}
 
       <div className="p-4 bg-canvas-soft border-b border-hairline">
-        <span className="text-[9px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Logistics Command</span>
+        <span className="text-[11px] text-body-mid font-normal uppercase tracking-caption-mono-sm">Logistics Command</span>
         <h2 className="text-xl font-normal text-ink uppercase tracking-tight">Supply Chain Status</h2>
       </div>
 
       <div className="p-6 space-y-8">
         {/* Supply Lines */}
         <div>
-          <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-4 block">Supply Lines</span>
+          <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-4 block">Supply Lines</span>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {supply_lines.map((line, i) => (
               <div key={i} className={`p-3 border-2 rounded ${LINE_COLORS[line.status]}`}>
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-[10px] font-normal uppercase">{line.from} → {line.to}</span>
-                  <span className="text-[8px] font-normal uppercase px-1.5 py-0.5 border rounded">{line.status}</span>
+                  <span className="text-[11px] font-normal uppercase">{line.from} → {line.to}</span>
+                  <span className="text-[11px] font-normal uppercase px-1.5 py-0.5 border rounded">{line.status}</span>
                 </div>
-                <div className="text-[9px] opacity-70 mb-2">Carrying: {line.carrying}</div>
+                <div className="text-[11px] opacity-70 mb-2">Carrying: {line.carrying}</div>
                 <div className="h-1.5 bg-canvas-card overflow-hidden">
                   <div className={`h-full ${line.capacity_pct > 70 ? 'bg-accent-breeze' : line.capacity_pct > 40 ? 'bg-amber-500' : 'bg-hostile'}`}
                     style={{ width: `${line.capacity_pct}%` }} />
                 </div>
-                <div className="text-[8px] text-right mt-1 opacity-60">{line.capacity_pct}% capacity</div>
+                <div className="text-[11px] text-right mt-1 opacity-60">{line.capacity_pct}% capacity</div>
               </div>
             ))}
           </div>
@@ -96,7 +96,7 @@ export const LogisticsTracker: React.FC<Props> = ({ logistics }) => {
 
         {/* Stockpile Gauges */}
         <div>
-          <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-4 block">Stockpile Reserves</span>
+          <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-4 block">Stockpile Reserves</span>
           <div className="flex flex-wrap gap-6 justify-center">
             {stockpileEntries.map(([name, days]) => (
               <StockpileRing key={name} name={name} days={days} />
@@ -113,13 +113,13 @@ export const LogisticsTracker: React.FC<Props> = ({ logistics }) => {
 
         {/* Resupply Schedule */}
         <div>
-          <span className="text-[10px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-4 block">Resupply Schedule</span>
+          <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm mb-4 block">Resupply Schedule</span>
           <div className="space-y-2">
             {resupply_schedule.map((item, i) => (
               <div key={i} className="flex items-center gap-4 p-3 bg-canvas-card/20 border border-hairline rounded">
-                <span className="text-[9px] text-body-mid font-normal w-20 shrink-0">{item.date}</span>
-                <span className="text-[10px] text-body flex-1">{item.type} — {item.quantity}</span>
-                <span className={`text-[8px] font-normal uppercase px-2 py-0.5 border rounded ${SCHEDULE_COLORS[item.status]}`}>{item.status}</span>
+                <span className="text-[11px] text-body-mid font-normal w-20 shrink-0">{item.date}</span>
+                <span className="text-[11px] text-body flex-1">{item.type} — {item.quantity}</span>
+                <span className={`text-[11px] font-normal uppercase px-2 py-0.5 border rounded ${SCHEDULE_COLORS[item.status]}`}>{item.status}</span>
               </div>
             ))}
           </div>
@@ -146,20 +146,20 @@ const StockpileRing: React.FC<{ name: string; days: number }> = ({ name, days })
       </svg>
       <div className="flex flex-col items-center -mt-[62px] mb-4">
         <span className="text-lg font-normal" style={{ color }}>{days}</span>
-        <span className="text-[7px] text-body-mid uppercase font-normal">days</span>
+        <span className="text-[11px] text-body-mid uppercase font-normal">days</span>
       </div>
-      <span className="text-[9px] text-body font-normal uppercase">{name}</span>
+      <span className="text-[11px] text-body font-normal uppercase">{name}</span>
     </div>
   );
 };
 
 const ConsumptionCard: React.FC<{ label: string; rate: number; unit: string; remaining: number }> = ({ label, rate, unit, remaining }) => (
   <div className="p-4 bg-canvas-card/20 border border-hairline rounded text-center">
-    <span className="text-[9px] text-body-mid font-normal uppercase block mb-1">{label}</span>
+    <span className="text-[11px] text-body-mid font-normal uppercase block mb-1">{label}</span>
     <span className="text-xl font-normal text-ink">{rate.toLocaleString()}</span>
-    <span className="text-[9px] text-body-mid block">{unit}</span>
+    <span className="text-[11px] text-body-mid block">{unit}</span>
     <div className="mt-3 pt-3 border-t border-hairline">
-      <span className="text-[8px] text-body-mid uppercase font-normal">Days Remaining</span>
+      <span className="text-[11px] text-body-mid uppercase font-normal">Days Remaining</span>
       <span className={`text-lg font-normal block ${remaining < 7 ? 'text-hostile' : remaining < 14 ? 'text-accent-sunset-soft' : 'text-accent-breeze'}`}>{remaining}</span>
     </div>
   </div>

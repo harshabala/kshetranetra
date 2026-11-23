@@ -231,7 +231,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
           <div className="p-6 md:p-8 max-h-[80vh] overflow-y-auto">
             {/* Header */}
             <div className="text-center mb-6">
-              <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid mb-1">
+              <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-1">
                 SIMULATION OUTCOME
               </p>
               <p className="font-sans text-[11px] tracking-caption-mono-sm text-body truncate max-w-2xl mx-auto">
@@ -278,7 +278,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
             {/* Timeline highlights */}
             {highlights.length > 0 && (
               <div className="mb-8">
-                <p className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid mb-3">
+                <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-3">
                   KEY EVENTS
                 </p>
                 <div className="space-y-2">
@@ -288,15 +288,15 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
                       className="flex items-start gap-3 rounded border border-hairline bg-white/[0.02] px-4 py-3"
                     >
                       <div className="flex-shrink-0 text-center">
-                        <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+                        <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                           STEP {h.step_number}
                         </p>
-                        <p className="font-mono text-[10px] text-kn-info">{h.sim_time}</p>
+                        <p className="font-mono text-[11px] text-kn-info">{h.sim_time}</p>
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
                           <span
-                            className="inline-block rounded-full px-2 py-0.5 font-mono text-[8px] tracking-caption-mono-sm border"
+                            className="inline-block rounded-full px-2 py-0.5 font-mono text-[11px] tracking-caption-mono-sm border"
                             style={{
                               borderColor: significanceColor(h.detail.significance),
                               color: significanceColor(h.detail.significance),
@@ -305,7 +305,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
                           >
                             {h.detail.significance.toUpperCase()}
                           </span>
-                          <span className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid">
+                          <span className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
                             {h.detail.event_type.replace(/_/g, " ").toUpperCase()}
                           </span>
                         </div>
@@ -324,7 +324,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
               <button
                 type="button"
                 onClick={() => router.push("/")}
-                className="rounded-full border border-kn-info/30 bg-kn-info/5 px-5 py-2 font-mono text-[10px] tracking-caption-mono-sm text-kn-info hover:bg-kn-info/10 hover:border-kn-info/50 transition-all"
+                className="rounded-full border border-kn-info/30 bg-kn-info/5 px-5 py-2 font-mono text-[11px] tracking-caption-mono-sm text-kn-info hover:bg-kn-info/10 hover:border-kn-info/50 transition-all"
               >
                 NEW SCENARIO
               </button>
@@ -332,7 +332,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
                 <button
                   type="button"
                   onClick={onFork}
-                  className="rounded-pill border border-kn-warning/30 bg-kn-warning/5 px-5 py-2 font-mono text-[10px] tracking-caption-mono-sm text-kn-warning hover:bg-kn-warning/10 hover:border-kn-warning/50 transition-all"
+                  className="rounded-pill border border-kn-warning/30 bg-kn-warning/5 px-5 py-2 font-mono text-[11px] tracking-caption-mono-sm text-kn-warning hover:bg-kn-warning/10 hover:border-kn-warning/50 transition-all"
                 >
                   FORK &amp; REPLAY
                 </button>
@@ -340,7 +340,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="rounded-pill border border-hairline px-5 py-2 font-mono text-[10px] tracking-caption-mono-sm text-body hover:text-body hover:border-white/20 transition-all"
+                className="rounded-pill border border-hairline px-5 py-2 font-mono text-[11px] tracking-caption-mono-sm text-body hover:text-body hover:border-white/20 transition-all"
               >
                 DISMISS
               </button>
@@ -355,7 +355,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
 function MetricCard({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="rounded border border-hairline bg-white/[0.02] px-4 py-3 text-center">
-      <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid mb-1">{label}</p>
+      <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid mb-1">{label}</p>
       <p
         className="font-mono text-lg md:text-xl font-normal"
         style={{ color, textShadow: `0 0 8px ${color}44` }}

@@ -158,7 +158,7 @@ export default function WargameFirstRunWizard({
 
         <SimulationDisclaimer className="mt-4" />
 
-        <ol className="mt-6 space-y-2 font-mono text-[10px] text-body-mid">
+        <ol className="mt-6 space-y-2 font-mono text-[11px] text-body-mid">
           {steps.map((s, i) => (
             <li key={s.title} className={i === step ? 'text-accent-sunset' : s.done ? 'text-accent-breeze' : ''}>
               {i + 1}. {s.title} {s.done ? '✓' : ''}
@@ -196,13 +196,13 @@ export default function WargameFirstRunWizard({
             <button
               type="button"
               onClick={dismiss}
-              className="font-mono text-[10px] text-body-mid underline hover:text-ink"
+              className="font-mono text-[11px] text-body-mid underline hover:text-ink"
             >
               Skip wizard
             </button>
           ) : null}
         </div>
-        <p className="mt-4 font-mono text-[10px] text-body-mid">
+        <p className="mt-4 font-mono text-[11px] text-body-mid">
           Need the legacy analyst sim?{' '}
           <Link href="/war-room" className="text-accent-sunset underline">
             Advanced simulation

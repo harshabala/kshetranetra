@@ -59,15 +59,15 @@ export default function FlashpointsPage() {
         {/* Summary Stats Bar */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <div className="bg-canvas-card border border-hairline p-5 rounded-sm flex flex-col items-center justify-center">
-            <span className="text-[10px] text-body-mid uppercase font-normal tracking-caption-mono-sm mb-1 leading-none">Total Monitored</span>
+            <span className="text-[11px] text-body-mid uppercase font-normal tracking-caption-mono-sm mb-1 leading-none">Total Monitored</span>
             <span className="text-3xl font-normal text-ink leading-none">{stats.total}</span>
           </div>
           <div className="bg-canvas-card border border-hairline p-5 rounded-sm flex flex-col items-center justify-center">
-            <span className="text-[10px] text-ink/50 uppercase font-normal tracking-caption-mono-sm mb-1 leading-none">Active Conflicts</span>
+            <span className="text-[11px] text-ink/50 uppercase font-normal tracking-caption-mono-sm mb-1 leading-none">Active Conflicts</span>
             <span className="text-3xl font-normal text-ink leading-none">{stats.activeCount}</span>
           </div>
           <div className="bg-canvas-card border border-hairline p-5 rounded-sm flex flex-col items-center justify-center">
-            <span className="text-[10px] text-hostile/50 uppercase font-normal tracking-caption-mono-sm mb-1 leading-none">Critical / Escalating</span>
+            <span className="text-[11px] text-hostile/50 uppercase font-normal tracking-caption-mono-sm mb-1 leading-none">Critical / Escalating</span>
             <span className="text-3xl font-normal text-hostile leading-none">{stats.escalatingCount}</span>
           </div>
         </div>
@@ -75,7 +75,7 @@ export default function FlashpointsPage() {
         {/* Filters */}
         <div className="flex flex-wrap gap-8 items-end mb-6 bg-white/5 p-6 border border-hairline rounded-sm">
           <div className="flex flex-col min-w-[200px]">
-            <label className="text-[10px] text-body-mid mb-2 font-normal tracking-caption-mono-sm uppercase">Minimum Severity: {minSeverity}</label>
+            <label className="text-[11px] text-body-mid mb-2 font-normal tracking-caption-mono-sm uppercase">Minimum Severity: {minSeverity}</label>
             <input 
               type="range" min="0" max="10" 
               value={minSeverity} 
@@ -84,7 +84,7 @@ export default function FlashpointsPage() {
             />
           </div>
           <div className="flex flex-col min-w-[200px]">
-            <label className="text-[10px] text-body-mid mb-2 font-normal tracking-caption-mono-sm uppercase">Status Filter</label>
+            <label className="text-[11px] text-body-mid mb-2 font-normal tracking-caption-mono-sm uppercase">Status Filter</label>
             <select 
               value={statusFilter} 
               onChange={e => setStatusFilter(e.target.value)}

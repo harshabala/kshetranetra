@@ -74,14 +74,14 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
           <div>
             <h3 className="text-xl font-normal tracking-tight text-ink">{country.name}</h3>
             <div className="mt-1 flex items-center gap-2">
-              <span className="hud-kicker px-1.5 py-0.5 text-[10px] tracking-caption-mono-sm text-body">
+              <span className="hud-kicker px-1.5 py-0.5 text-[11px] tracking-caption-mono-sm text-body">
                 {country.iso_code}
               </span>
-              <span className="text-[10px] tracking-caption-mono-sm text-body-mid uppercase">{country.region}</span>
+              <span className="text-[11px] tracking-caption-mono-sm text-body-mid uppercase">{country.region}</span>
             </div>
           </div>
         </div>
-        <div className={`hud-kicker border px-2 py-1 text-[10px] tracking-caption-mono-sm uppercase ${role === 'aggressor' ? 'border-kn-hostile/40 text-kn-hostile bg-kn-hostile/10' : 'border-kn-info/40 text-kn-info bg-kn-info/10'}`}>
+        <div className={`hud-kicker border px-2 py-1 text-[11px] tracking-caption-mono-sm uppercase ${role === 'aggressor' ? 'border-kn-hostile/40 text-kn-hostile bg-kn-hostile/10' : 'border-kn-info/40 text-kn-info bg-kn-info/10'}`}>
           {role}
         </div>
       </div>
@@ -89,28 +89,28 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
       {/* Stats row */}
       <div className="mt-6 grid grid-cols-3 divide-x divide-white/10 border-y border-hairline py-3 text-center relative z-10">
         <div>
-          <p className="text-[10px] tracking-caption-mono-sm text-body-mid">DEFENSE</p>
+          <p className="text-[11px] tracking-caption-mono-sm text-body-mid">DEFENSE</p>
           <p className="mt-1 text-sm text-body">${budgetB}B</p>
         </div>
         <div>
-          <p className="text-[10px] tracking-caption-mono-sm text-body-mid">ACTIVE</p>
+          <p className="text-[11px] tracking-caption-mono-sm text-body-mid">ACTIVE</p>
           <p className="mt-1 text-sm text-body">{persM}M</p>
         </div>
         <div>
-          <p className="text-[10px] tracking-caption-mono-sm text-body-mid">SYSTEMS</p>
+          <p className="text-[11px] tracking-caption-mono-sm text-body-mid">SYSTEMS</p>
           <p className="mt-1 text-sm text-body">{totalEq.toLocaleString()}</p>
         </div>
       </div>
 
       {/* Branch Breakdown Bar */}
       <div className="mt-5 relative z-10">
-        <p className="mb-2 text-[10px] tracking-caption-mono-sm text-body-mid">FORCE DISTRIBUTION</p>
+        <p className="mb-2 text-[11px] tracking-caption-mono-sm text-body-mid">FORCE DISTRIBUTION</p>
         <div className="flex h-2 w-full overflow-hidden bg-canvas-soft/40">
           <div className="bg-accent-breeze" style={{ width: `${(armyCount / Math.max(1, totalEq)) * 100}%` }} title="Army" />
           <div className="bg-accent-breeze" style={{ width: `${(navyCount / Math.max(1, totalEq)) * 100}%` }} title="Navy" />
           <div className="bg-body-mid" style={{ width: `${(airCount / Math.max(1, totalEq)) * 100}%` }} title="Air Force" />
         </div>
-        <div className="mt-2 flex justify-between text-[9px] text-body-mid">
+        <div className="mt-2 flex justify-between text-[11px] text-body-mid">
           <span>ARMY {Math.round((armyCount / Math.max(1, totalEq)) * 100)}%</span>
           <span>NAVY {Math.round((navyCount / Math.max(1, totalEq)) * 100)}%</span>
           <span>AIR {Math.round((airCount / Math.max(1, totalEq)) * 100)}%</span>
@@ -119,12 +119,12 @@ export default function CountryProfileCard({ isoCode, role }: { isoCode: string;
 
       {/* Top Systems */}
       <div className="mt-5 relative z-10">
-        <p className="mb-3 text-[10px] tracking-caption-mono-sm text-body-mid">KEY CAPABILITIES</p>
+        <p className="mb-3 text-[11px] tracking-caption-mono-sm text-body-mid">KEY CAPABILITIES</p>
         <div className="space-y-2">
           {allSystems.map((sys, i) => (
             <div key={i} className="flex items-center justify-between border border-hairline bg-white/[0.02] px-3 py-2">
               <span className="text-xs text-body">{sys.item_name || sys.name}</span>
-              <span className="text-[10px] text-body-mid bg-canvas-soft/30 px-1.5 py-0.5">{sys.quantity} units</span>
+              <span className="text-[11px] text-body-mid bg-canvas-soft/30 px-1.5 py-0.5">{sys.quantity} units</span>
             </div>
           ))}
         </div>

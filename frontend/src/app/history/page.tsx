@@ -39,10 +39,10 @@ export default function HistoryPage() {
 
 const StatBox: React.FC<{ label: string; value: string; color?: string; subValue?: string }> = ({ label, value, color = "text-ink", subValue }) => (
   <div className="flex flex-col">
-    <span className="text-[10px] text-body-mid uppercase tracking-tighter mb-1">{label}</span>
+    <span className="text-[11px] text-body-mid uppercase tracking-tighter mb-1">{label}</span>
     <div className="flex items-baseline gap-2">
       <span className={`text-2xl font-normal ${color}`}>{value}</span>
-      {subValue && <span className="text-[10px] text-slate-700">{subValue}</span>}
+      {subValue && <span className="text-[11px] text-slate-700">{subValue}</span>}
     </div>
   </div>
 );

@@ -30,7 +30,7 @@ export default function HiddenObjectiveTracker({
       <div className="border-b border-hairline px-4 py-2">
         <Eyebrow className="text-body-mid">Classified objective</Eyebrow>
       </div>
-      <div className="space-y-2 p-4 font-mono text-[10px]">
+      <div className="space-y-2 p-4 font-mono text-[11px]">
         {revealed ? (
           <>
             <p className="text-body-mid">{objective.label}</p>
@@ -49,7 +49,7 @@ export default function HiddenObjectiveTracker({
         ) : (
           <p className="text-body-mid">
             Objective: <span className="text-accent-sunset">?</span>
-            <span className="ml-2 text-[9px] uppercase tracking-caption-mono-sm text-body-mid">
+            <span className="ml-2 text-[11px] uppercase tracking-caption-mono-sm text-body-mid">
               Reveals turn {objective.reveal_at_turn}
             </span>
           </p>

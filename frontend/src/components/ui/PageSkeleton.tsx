@@ -14,7 +14,7 @@ export function PageSkeleton({ rows = 3, label = 'Loading' }: PageSkeletonProps)
       aria-busy="true"
       aria-label={label}
     >
-      <div className="flex items-center gap-2 font-mono text-[10px] tracking-caption-mono-sm text-body-mid">
+      <div className="flex items-center gap-2 font-mono text-[11px] tracking-caption-mono-sm text-body-mid">
         <span className="loading-dot-pulse h-1.5 w-1.5 rounded-full bg-accent-breeze" />
         <span className="loading-dot-pulse-delay-1 h-1.5 w-1.5 rounded-full bg-accent-breeze" />
         <span className="loading-dot-pulse-delay-2 h-1.5 w-1.5 rounded-full bg-accent-breeze" />

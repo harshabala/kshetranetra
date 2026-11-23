@@ -27,10 +27,10 @@ const ScenarioOutcomes: React.FC<Props> = ({ scenarios }) => {
       <div className="flex justify-between items-center border-b border-hairline pb-4">
         <div>
           <h3 className="text-xl font-normal text-ink italic tracking-tighter leading-none tracking-caption-mono-sm leading-none">Scenario Convergence Analysis</h3>
-          <p className="text-[10px] text-body-mid mt-1 uppercase tracking-caption-mono-sm font-normal">Probabilistic Strategic Modeling // Monte Carlo Output</p>
+          <p className="text-[11px] text-body-mid mt-1 uppercase tracking-caption-mono-sm font-normal">Probabilistic Strategic Modeling // Monte Carlo Output</p>
         </div>
         <div className="text-right">
-          <div className="text-[10px] text-accent-breeze font-normal uppercase">Engine: KshetraNetra v2</div>
+          <div className="text-[11px] text-accent-breeze font-normal uppercase">Engine: KshetraNetra v2</div>
         </div>
       </div>
 
@@ -39,21 +39,21 @@ const ScenarioOutcomes: React.FC<Props> = ({ scenarios }) => {
           <div key={scenario.id} className="p-6 border border-hairline bg-canvas-card space-y-6 hover:border-hairline/20 transition-all">
             <div className="flex justify-between items-start">
               <div className="space-y-1">
-                <div className="text-[9px] text-accent-breeze font-normal leading-none">{scenario.region} // {scenario.intensity}</div>
+                <div className="text-[11px] text-accent-breeze font-normal leading-none">{scenario.region} // {scenario.intensity}</div>
                 <div className="text-2xl font-normal text-ink italic tracking-tighter leading-none">{scenario.name}</div>
               </div>
             </div>
 
-            <p className="text-[10px] text-body-mid leading-relaxed italic border-l-2 border-hairline/30 pl-4 normal-case">
+            <p className="text-[11px] text-body-mid leading-relaxed italic border-l-2 border-hairline/30 pl-4 normal-case">
               {scenario.description}
             </p>
 
             <div className="space-y-4">
-              <div className="text-[9px] font-normal text-ink/20 tracking-caption-mono-sm uppercase mb-2">Projected Outcomes</div>
+              <div className="text-[11px] font-normal text-ink/20 tracking-caption-mono-sm uppercase mb-2">Projected Outcomes</div>
               <div className="space-y-3">
                 {scenario.outcomes.map((outcome, idx) => (
                   <div key={idx} className="space-y-1">
-                    <div className="flex justify-between items-center text-[10px]">
+                    <div className="flex justify-between items-center text-[11px]">
                       <span className="text-ink/80 font-normal">{outcome.path}</span>
                       <span className="text-accent-breeze font-normal italic">{Math.round(outcome.probability * 100)}%</span>
                     </div>
@@ -63,7 +63,7 @@ const ScenarioOutcomes: React.FC<Props> = ({ scenarios }) => {
                         style={{ width: `${outcome.probability * 100}%` }}
                       />
                     </div>
-                    <div className="text-[8px] text-body-mid text-right uppercase font-normal tracking-tighter">
+                    <div className="text-[11px] text-body-mid text-right uppercase font-normal tracking-tighter">
                       Impact Score: {outcome.impact}
                     </div>
                   </div>

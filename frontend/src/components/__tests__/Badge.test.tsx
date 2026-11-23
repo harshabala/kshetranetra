@@ -9,6 +9,6 @@ describe('Badge', () => {
     rerender(<Badge label="FRIENDLY" variant="success" size="md" pulse />);
     const el = screen.getByText('FRIENDLY');
     expect(el.className).toMatch(/animate-pulse/);
-    expect(el.className).toMatch(/text-\[10px\]/);
+    expect(el.className).toMatch(/text-\[11px\]/);
   });
 });

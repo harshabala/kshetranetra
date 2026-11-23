@@ -117,7 +117,7 @@ export default function NotificationsSettingsPage() {
     >
       <div className="max-w-2xl space-y-6 pb-20">
         <div className="hud-panel rounded-sm border-l-4 border-l-ink p-6">
-          <div className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset mb-2">
+          <div className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset mb-2">
             CHANNEL STATUS
           </div>
           <p className="text-sm text-ink/60 mb-6">
@@ -127,7 +127,7 @@ export default function NotificationsSettingsPage() {
 
           <div className="flex items-center justify-between border-b border-hairline pb-4 mb-4">
             <div>
-              <div className="font-mono text-[10px] tracking-caption-mono-sm text-body-mid uppercase">
+              <div className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">
                 Browser permission
               </div>
               <div className={`font-mono text-lg font-normal mt-1 ${permissionColor(status)}`}>
@@ -164,7 +164,7 @@ export default function NotificationsSettingsPage() {
         </div>
 
         <div className="hud-panel rounded-sm p-6 space-y-4">
-          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset">
             WARGAME DESKTOP ALERTS
           </h2>
           <p className="text-sm text-ink/60">
@@ -214,7 +214,7 @@ export default function NotificationsSettingsPage() {
         </div>
 
         <div className="hud-panel rounded-sm p-6 space-y-4">
-          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset">
             WARGAME AUDIO CUES
           </h2>
           <p className="text-sm text-ink/60">
@@ -253,7 +253,7 @@ export default function NotificationsSettingsPage() {
         </div>
 
         <div className="hud-panel rounded-sm p-6 space-y-4">
-          <h2 className="font-mono text-[10px] tracking-caption-mono-sm text-accent-sunset">
+          <h2 className="font-mono text-[11px] tracking-caption-mono-sm text-accent-sunset">
             DIAGNOSTIC PING
           </h2>
           <p className="text-sm text-ink/60">
@@ -263,13 +263,13 @@ export default function NotificationsSettingsPage() {
             type="button"
             onClick={handleTest}
             disabled={!isSupported}
-            className="font-mono text-[10px] font-normal tracking-caption-mono-sm px-6 py-2.5 rounded-sm border border-white/25 bg-canvas-soft text-accent-sunset hover:bg-primary/20 transition-all uppercase disabled:opacity-40 disabled:cursor-not-allowed"
+            className="font-mono text-[11px] font-normal tracking-caption-mono-sm px-6 py-2.5 rounded-sm border border-white/25 bg-canvas-soft text-accent-sunset hover:bg-primary/20 transition-all uppercase disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Send test notification
           </button>
         </div>
 
-        <p className="font-mono text-[9px] tracking-caption-mono-sm text-body-mid uppercase">
+        <p className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid uppercase">
           Alerts trigger on simulation_complete, wargame_complete, recap_ready, and turn_ready
           events via the global alerts websocket.
         </p>

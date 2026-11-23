@@ -108,7 +108,7 @@ export default function IntelReport({ report }: IntelReportProps) {
                   <h3 className="text-xl font-normal uppercase tracking-wide text-slate-900">{sec.heading}</h3>
                 </div>
                 <div className="md:ml-auto">
-                  <span className={`text-[10px] font-sans font-normal px-2.5 py-1 border rounded shrink-0 uppercase tracking-caption-mono-sm ${ sec.confidence === 'HIGH' ? 'bg-green-50 text-green-700 border-green-300' : sec.confidence === 'MEDIUM' ? 'bg-yellow-50 text-yellow-700 border-yellow-300' : 'bg-red-50 text-red-700 border-red-300' }`}>
+                  <span className={`text-[11px] font-sans font-normal px-2.5 py-1 border rounded shrink-0 uppercase tracking-caption-mono-sm ${ sec.confidence === 'HIGH' ? 'bg-green-50 text-green-700 border-green-300' : sec.confidence === 'MEDIUM' ? 'bg-yellow-50 text-yellow-700 border-yellow-300' : 'bg-red-50 text-red-700 border-red-300' }`}>
                     {sec.confidence} CONFIDENCE
                   </span>
                 </div>

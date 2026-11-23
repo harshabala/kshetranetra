@@ -33,10 +33,10 @@ const ResourceSecurityDashboard: React.FC<Props> = ({ reserves }) => {
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h3 className="text-2xl font-normal text-ink italic tracking-tighter uppercase">{r.country}</h3>
-                <div className="text-[10px] text-body-mid uppercase mt-1">Resource Health Profile</div>
+                <div className="text-[11px] text-body-mid uppercase mt-1">Resource Health Profile</div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] text-body-mid uppercase">Indep. Index</div>
+                <div className="text-[11px] text-body-mid uppercase">Indep. Index</div>
                 <div className={`text-xl font-normal ${r.energy_independence_index > 7 ? 'text-accent-breeze' : r.energy_independence_index > 4 ? 'text-accent-sunset' : 'text-hostile'}`}>
                   {r.energy_independence_index.toFixed(1)}
                 </div>
@@ -46,7 +46,7 @@ const ResourceSecurityDashboard: React.FC<Props> = ({ reserves }) => {
             <div className="space-y-4">
               {/* Vulnerability Meter */}
               <div className="space-y-2">
-                <div className="flex justify-between text-[10px]">
+                <div className="flex justify-between text-[11px]">
                   <span className="text-body-mid uppercase">Vulnerability Score</span>
                   <span className="text-ink font-normal">{r.vulnerability_score}/10</span>
                 </div>
@@ -62,23 +62,23 @@ const ResourceSecurityDashboard: React.FC<Props> = ({ reserves }) => {
               <div className="space-y-3 pt-4 border-t border-hairline">
                 {Object.entries(r.reserves).slice(0, 3).map(([key, data]: [string, any]) => (
                   <div key={key} className="space-y-1">
-                    <div className="text-[10px] text-accent-breeze uppercase truncate">{key.replace(/_/g, ' ')}</div>
+                    <div className="text-[11px] text-accent-breeze uppercase truncate">{key.replace(/_/g, ' ')}</div>
                     {typeof data === 'object' && !Array.isArray(data) ? (
                       <div className="flex justify-between items-baseline">
                         <span className="text-lg font-normal text-ink">
                           {data.value}{data.unit === 'capacity_ratio' ? '' : data.unit?.slice(0, 1).toUpperCase()}
                         </span>
                         {data.days_coverage && (
-                          <span className="text-[10px] text-body-mid">{data.days_coverage} DAYS COV.</span>
+                          <span className="text-[11px] text-body-mid">{data.days_coverage} DAYS COV.</span>
                         )}
                         {data.global_share && (
-                          <span className="text-[10px] text-accent-breeze">{Math.round(data.global_share * 100)}% GLOBAL</span>
+                          <span className="text-[11px] text-accent-breeze">{Math.round(data.global_share * 100)}% GLOBAL</span>
                         )}
                       </div>
                     ) : Array.isArray(data) ? (
                       <div className="flex flex-wrap gap-1">
                         {data.map(item => (
-                          <span key={item} className="text-[10px] text-ink/60 bg-white/5 px-1">{item}</span>
+                          <span key={item} className="text-[11px] text-ink/60 bg-white/5 px-1">{item}</span>
                         ))}
                       </div>
                     ) : (
@@ -103,11 +103,11 @@ const ResourceSecurityDashboard: React.FC<Props> = ({ reserves }) => {
                   className="absolute bottom-0 w-full bg-accent-breeze/20 border-t border-hairline/50 group-hover:bg-accent-breeze/40 transition-all"
                   style={{ height: `${r.energy_independence_index * 20}px` }}
                 />
-                <div className="absolute -top-6 text-[10px] font-normal text-accent-breeze opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute -top-6 text-[11px] font-normal text-accent-breeze opacity-0 group-hover:opacity-100 transition-opacity">
                   {r.energy_independence_index}
                 </div>
               </div>
-              <div className="text-[10px] text-body-mid mt-2 uppercase">{r.country}</div>
+              <div className="text-[11px] text-body-mid mt-2 uppercase">{r.country}</div>
             </div>
           ))}
         </div>

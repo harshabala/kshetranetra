@@ -66,7 +66,7 @@ export default function SupplyChainPanel({ data }: SupplyChainPanelProps) {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           <span className="text-xl font-normal text-ink">{percentage}%</span>
-          <span className="text-[9px] text-body-mid uppercase tracking-caption-mono-sm">INDIGENOUS</span>
+          <span className="text-[11px] text-body-mid uppercase tracking-caption-mono-sm">INDIGENOUS</span>
         </div>
       </div>
     );
@@ -154,7 +154,7 @@ export default function SupplyChainPanel({ data }: SupplyChainPanelProps) {
                <div key={idx} className={`p-3 rounded border text-sm ${getDependencyColor(supplier.dependency_level)}`}>
                  <div className="flex justify-between items-center mb-1">
                    <strong className="tracking-wider">{supplier.country}</strong>
-                   <span className="text-[10px] uppercase border-b border-current opacity-70 pb-0.5">{supplier.dependency_level} RISK</span>
+                   <span className="text-[11px] uppercase border-b border-current opacity-70 pb-0.5">{supplier.dependency_level} RISK</span>
                  </div>
                  <p className="text-xs opacity-80 mt-2 truncate text-ink">{supplier.items}</p>
                </div>

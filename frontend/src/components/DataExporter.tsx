@@ -81,7 +81,7 @@ export const DataExporter: React.FC<Props> = ({ data, filename, formats }) => {
   return (
     <div ref={ref} className="relative inline-block font-mono">
       <button onClick={() => setOpen(!open)}
-        className="px-3 py-1.5 text-[8px] font-normal uppercase border border-hairline text-body rounded hover:text-ink hover:border-slate-500 transition-all flex items-center gap-1">
+        className="px-3 py-1.5 text-[11px] font-normal uppercase border border-hairline text-body rounded hover:text-ink hover:border-slate-500 transition-all flex items-center gap-1">
         📤 Export ▼
       </button>
 
@@ -89,20 +89,20 @@ export const DataExporter: React.FC<Props> = ({ data, filename, formats }) => {
         <div className="absolute right-0 top-full mt-1 bg-canvas border border-hairline z-50 min-w-[120px]">
           {formats.map(f => (
             <button key={f} onClick={() => handleExport(f)}
-              className="w-full text-left px-3 py-1.5 text-[8px] text-body hover:text-ink hover:bg-slate-800 transition-colors uppercase font-normal">
+              className="w-full text-left px-3 py-1.5 text-[11px] text-body hover:text-ink hover:bg-slate-800 transition-colors uppercase font-normal">
               {f === 'json' ? '{ } JSON' : f === 'csv' ? '📊 CSV' : '📝 TXT'}
             </button>
           ))}
           <div className="border-t border-hairline" />
           <button onClick={copyToClipboard}
-            className="w-full text-left px-3 py-1.5 text-[8px] text-accent-breeze hover:text-accent-breeze hover:bg-slate-800 transition-colors font-normal">
+            className="w-full text-left px-3 py-1.5 text-[11px] text-accent-breeze hover:text-accent-breeze hover:bg-slate-800 transition-colors font-normal">
             📋 Copy to Clipboard
           </button>
         </div>
       )}
 
       {toast && (
-        <div className="absolute right-0 top-full mt-1 px-3 py-1.5 bg-green-900/50 border border-green-700 rounded text-[8px] text-accent-breeze font-normal whitespace-nowrap z-50">
+        <div className="absolute right-0 top-full mt-1 px-3 py-1.5 bg-green-900/50 border border-green-700 rounded text-[11px] text-accent-breeze font-normal whitespace-nowrap z-50">
           ✓ COPIED TO CLIPBOARD
         </div>
       )}

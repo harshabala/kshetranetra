@@ -22,7 +22,7 @@ const GlobalResponseTimeline: React.FC<GlobalResponseTimelineProps> = ({ events 
   const displayEvents = events && events.length > 0 ? events : DEFAULT_EVENTS;
 
   return (
-    <div className="font-mono text-[10px] space-y-4 uppercase">
+    <div className="font-mono text-[11px] space-y-4 uppercase">
       <div className="flex justify-between items-center border-b border-hairline pb-2">
         <span className="text-body-mid font-normal tracking-caption-mono-sm">Operational Timeline // T-Minus 24H</span>
         <span className="text-accent-breeze font-normal">SYNC_ON // REAL_TIME</span>

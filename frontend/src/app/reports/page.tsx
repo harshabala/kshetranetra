@@ -135,19 +135,19 @@ export default function ReportsPage() {
               className={`text-left p-5 hover:bg-canvas-soft border-b border-hairline transition-all text-sm group ${selectedReportId === r.id ? 'bg-cyan-950/20 border-l-[3px] border-l-cyan-500 border-r-4 border-r-transparent' : 'border-l-[3px] border-l-transparent'}`}
             >
               <div className="flex justify-between items-start mb-3">
-                <span className={`text-[10px] font-normal px-2 py-0.5 rounded-sm border tracking-caption-mono-sm uppercase ${BADGE_COLORS[r.classification]}`}>
+                <span className={`text-[11px] font-normal px-2 py-0.5 rounded-sm border tracking-caption-mono-sm uppercase ${BADGE_COLORS[r.classification]}`}>
                   {r.classification.replace('_', ' ')}
                 </span>
-                <span className="text-[10px] text-body-mid tracking-wider font-normal bg-canvas-soft/30 px-2 py-0.5 rounded">{r.date}</span>
+                <span className="text-[11px] text-body-mid tracking-wider font-normal bg-canvas-soft/30 px-2 py-0.5 rounded">{r.date}</span>
               </div>
               <h3 className={`text-base font-normal leading-snug mb-3 pr-4 group-hover:text-accent-breeze transition-colors ${selectedReportId === r.id ? 'text-accent-breeze' : 'text-ink/90'}`}>
                 {r.title}
               </h3>
               <p className="text-xs text-body-mid mb-4 line-clamp-2">
-                <span className="text-cyan-600 font-normal tracking-caption-mono-sm uppercase mr-2 text-[10px]">JUDGMENT:</span>
+                <span className="text-cyan-600 font-normal tracking-caption-mono-sm uppercase mr-2 text-[11px]">JUDGMENT:</span>
                 {r.key_judgments[0]}
               </p>
-              <div className="text-[10px] text-body flex items-center justify-between uppercase tracking-caption-mono-sm">
+              <div className="text-[11px] text-body flex items-center justify-between uppercase tracking-caption-mono-sm">
                 <div className="flex gap-2">
                   <span className="text-ink/20">TRGT:</span>
                   <span className="text-ink/80">{r.subject_country}</span>
@@ -170,7 +170,7 @@ export default function ReportsPage() {
                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                    BACK TO REPORTS
                  </button>
-                 <span className={`text-[10px] font-normal px-2 py-0.5 rounded-sm border tracking-caption-mono-sm uppercase ${BADGE_COLORS[selectedReport.classification]}`}>
+                 <span className={`text-[11px] font-normal px-2 py-0.5 rounded-sm border tracking-caption-mono-sm uppercase ${BADGE_COLORS[selectedReport.classification]}`}>
                   {selectedReport.classification.replace('_', ' ')}
                  </span>
                </div>

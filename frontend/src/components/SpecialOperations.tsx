@@ -93,7 +93,7 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
               <span style={{ fontSize: 20 }}>{FLAG_EMOJIS[unit.country] || ''}</span>
               <div>
                 <div style={{ color: '#e0e0e0', fontSize: 14, fontWeight: 'bold' }}>{unit.name}</div>
-                <span style={{ background: '#003300', color: '#00ff41', padding: '1px 6px', borderRadius: 3, fontSize: 9 }}>{unit.branch}</span>
+                <span style={{ background: '#003300', color: '#00ff41', padding: '1px 6px', borderRadius: 3, fontSize: 11 }}>{unit.branch}</span>
               </div>
             </div>
 
@@ -114,7 +114,7 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
                 <span key={spec} style={{
                   background: (SPEC_COLORS[spec] || '#888') + '22',
                   color: SPEC_COLORS[spec] || '#888',
-                  padding: '2px 8px', borderRadius: 3, fontSize: 9, fontWeight: 'bold',
+                  padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold',
                 }}>{spec}</span>
               ))}
             </div>
@@ -122,7 +122,7 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
             {/* Selection rate gauge */}
             {unit.selection_rate_pct !== null && (
               <div style={{ marginBottom: 12 }}>
-                <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 4 }}>SELECTION RATE</div>
+                <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 4 }}>SELECTION RATE</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ flex: 1, background: '#111', borderRadius: 4, height: 8, overflow: 'hidden' }}>
                     <div style={{
@@ -139,15 +139,15 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
 
             {/* Notable ops timeline */}
             <div style={{ marginBottom: 12 }}>
-              <div style={{ color: '#555', fontSize: 9, letterSpacing: 1, marginBottom: 6 }}>NOTABLE OPERATIONS</div>
+              <div style={{ color: '#555', fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>NOTABLE OPERATIONS</div>
               {unit.notable_operations.map((op, j) => (
                 <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0', borderLeft: '2px solid #003300', paddingLeft: 10, marginLeft: 4 }}>
-                  <span style={{ color: '#ffbf00', fontSize: 10, minWidth: 32 }}>{op.year}</span>
-                  <span style={{ color: '#e0e0e0', fontSize: 10, flex: 1 }}>{op.name}</span>
+                  <span style={{ color: '#ffbf00', fontSize: 11, minWidth: 32 }}>{op.year}</span>
+                  <span style={{ color: '#e0e0e0', fontSize: 11, flex: 1 }}>{op.name}</span>
                   <span style={{
                     background: (OUTCOME_COLORS[op.outcome.toLowerCase()] || '#888') + '22',
                     color: OUTCOME_COLORS[op.outcome.toLowerCase()] || '#888',
-                    padding: '1px 6px', borderRadius: 3, fontSize: 8, fontWeight: 'bold',
+                    padding: '1px 6px', borderRadius: 3, fontSize: 11, fontWeight: 'bold',
                     textTransform: 'uppercase',
                   }}>{op.outcome}</span>
                 </div>
@@ -160,7 +160,7 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
                 onClick={() => setExpandedEquip(expandedEquip === unit.name ? null : unit.name)}
                 style={{
                   background: 'transparent', border: 'none', color: '#00ff41',
-                  fontSize: 10, cursor: 'pointer', fontFamily: 'monospace', padding: 0,
+                  fontSize: 11, cursor: 'pointer', fontFamily: 'monospace', padding: 0,
                   letterSpacing: 1,
                 }}
               >
@@ -169,7 +169,7 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
               {expandedEquip === unit.name && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                   {unit.equipment.map((eq) => (
-                    <span key={eq} style={{ background: '#003300', color: '#00ff41', padding: '2px 6px', borderRadius: 3, fontSize: 9 }}>{eq}</span>
+                    <span key={eq} style={{ background: '#003300', color: '#00ff41', padding: '2px 6px', borderRadius: 3, fontSize: 11 }}>{eq}</span>
                   ))}
                 </div>
               )}
