@@ -40,9 +40,9 @@ export default function SanctionsTracker({ sanctions = [] }: SanctionsTrackerPro
   return (
     <div style={{ background: '#0a0a0a', border: '1px solid #ff004033', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-        <select value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}><option value="">All Targets</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={selectStyle}><option value="">All Types</option>{Object.keys(TYPE_COLORS).map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select>
-        <select value={filterImpact} onChange={(e) => setFilterImpact(e.target.value)} style={selectStyle}><option value="">All Impact</option>{Object.keys(IMPACT_COLORS).map((i) => <option key={i} value={i}>{i}</option>)}</select>
+        <select aria-label="Filter sanctions by target country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}><option value="">All Targets</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+        <select aria-label="Filter sanctions by type" value={filterType} onChange={(e) => setFilterType(e.target.value)} style={selectStyle}><option value="">All Types</option>{Object.keys(TYPE_COLORS).map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}</select>
+        <select aria-label="Filter sanctions by impact level" value={filterImpact} onChange={(e) => setFilterImpact(e.target.value)} style={selectStyle}><option value="">All Impact</option>{Object.keys(IMPACT_COLORS).map((i) => <option key={i} value={i}>{i}</option>)}</select>
       </div>
 
       {/* Sanctions list */}

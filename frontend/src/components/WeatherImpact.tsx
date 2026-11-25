@@ -138,7 +138,7 @@ const ImpactGauge: React.FC<{ label: string; value: number; verdict: string }> =
      </div>
      <div className="h-1.5 bg-canvas-card rounded-full overflow-hidden border border-hairline/50 relative">
         <div 
-          className={`h-full transition-all duration-1000 ${verdict === 'GO' ? 'bg-accent-breeze' : verdict === 'MARGINAL' ? 'bg-amber-500' : 'bg-red-600'}`}
+          className={`h-full transition-all duration-500 ${verdict === 'GO' ? 'bg-accent-breeze' : verdict === 'MARGINAL' ? 'bg-amber-500' : 'bg-red-600'}`}
           style={{ width: `${value}%` }} 
         />
      </div>
@@ -146,14 +146,46 @@ const ImpactGauge: React.FC<{ label: string; value: number; verdict: string }> =
 );
 
 const WeatherIcon: React.FC<{ type: string }> = ({ type }) => {
-  const icons: any = {
-    none: "☀️",
-    rain: "🌧️",
-    snow: "🌨️",
-    sandstorm: "🏜️",
-    fog: "🌫️"
-  };
-  return <span className="text-3xl filter">{icons[type] || "☁️"}</span>;
+  if (type === 'none') {
+    return (
+      <svg className="w-7 h-7 text-accent-sunset-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      </svg>
+    );
+  }
+  if (type === 'rain') {
+    return (
+      <svg className="w-7 h-7 text-accent-breeze" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>
+      </svg>
+    );
+  }
+  if (type === 'snow') {
+    return (
+      <svg className="w-7 h-7 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 15h.01"/><path d="M8 19h.01"/><path d="M12 17h.01"/><path d="M12 21h.01"/><path d="M16 15h.01"/><path d="M16 19h.01"/>
+      </svg>
+    );
+  }
+  if (type === 'sandstorm') {
+    return (
+      <svg className="w-7 h-7 text-accent-sunset" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+      </svg>
+    );
+  }
+  if (type === 'fog') {
+    return (
+      <svg className="w-7 h-7 text-body-mid" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 17H7"/><path d="M17 21H9"/>
+      </svg>
+    );
+  }
+  return (
+    <svg className="w-7 h-7 text-body-mid" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+    </svg>
+  );
 };
 
 // CSS-only animated Overlays

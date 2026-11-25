@@ -105,7 +105,7 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
                     </div>
                     <div className="h-1.5 bg-slate-950 overflow-hidden">
                       <div 
-                        className="h-full bg-accent-breeze opacity-60 transition-all duration-1000" 
+                        className="h-full bg-accent-breeze opacity-60 transition-all duration-500" 
                         style={{ width: `${Math.min(100, activeRelation.trade_volume_usd_billions / 10)}%` }}
                       />
                     </div>

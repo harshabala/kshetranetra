@@ -89,7 +89,7 @@ function HorizontalBarChart({
             <span className="w-28 shrink-0 text-right text-body capitalize">{label}</span>
             <div className="relative flex-1 h-5 rounded-sm overflow-hidden" style={{ background: "rgba(255,255,255,0.04)" }}>
               <div
-                className="h-full rounded-sm transition-all duration-700"
+                className="h-full rounded-sm transition-all duration-300"
                 style={{ width: `${pct}%`, background: color, opacity: 0.85 }}
               />
             </div>

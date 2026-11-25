@@ -112,7 +112,7 @@ export const StrategicCalculator = () => {
 
         {/* Dynamic Glowing Separator */}
         <div 
-          className="absolute top-0 left-0 h-0.5 bg-white transition-all duration-1000" 
+          className="absolute top-0 left-0 h-0.5 bg-white transition-all duration-500" 
           style={{ left: `${ratio * 100}%`, width: '40px', marginLeft: '-20px' }} 
         />
       </div>
@@ -149,7 +149,7 @@ const StatRow: React.FC<any> = ({ label, value, other, accent, barColor, format,
         <span className={`text-sm font-normal ${accent}`}>{prefix}{displayVal}{suffix}{format}</span>
       </div>
       <div className="h-1 bg-slate-950 rounded-full overflow-hidden">
-        <div className={`h-full opacity-60 transition-all duration-1000 ${barColor}`} style={{ width: `${p}%` }} />
+        <div className={`h-full opacity-60 transition-all duration-500 ${barColor}`} style={{ width: `${p}%` }} />
       </div>
     </div>
   );
@@ -163,7 +163,8 @@ const CountryMultiSelect: React.FC<{ selected: string[]; onAdd: (c: string) => v
       </span>
     ))}
     <select 
-      className="bg-slate-950 border border-hairline text-[11px] px-1 py-0.5 rounded outline-none"
+      aria-label="Add country to comparison"
+      className="bg-slate-950 border border-hairline text-[11px] px-1 py-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
       onChange={(e) => {
         if (e.target.value) onAdd(e.target.value);
         e.target.value = "";

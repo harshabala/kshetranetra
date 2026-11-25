@@ -52,7 +52,7 @@ const ResourceSecurityDashboard: React.FC<Props> = ({ reserves }) => {
                 </div>
                 <div className="h-1.5 w-full bg-white/5 overflow-hidden">
                   <div 
-                    className={`h-full transition-all duration-1000 ${ r.vulnerability_score >= 7 ? 'bg-hostile' : r.vulnerability_score >= 4 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`}
+                    className={`h-full transition-all duration-500 ${ r.vulnerability_score >= 7 ? 'bg-hostile' : r.vulnerability_score >= 4 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`}
                     style={{ width: `${r.vulnerability_score * 10}%` }}
                   />
                 </div>

@@ -192,9 +192,15 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
       <div
         className="absolute inset-0 bg-canvas/70 backdrop-blur-sm transition-opacity duration-300"
         style={{ opacity: visible ? 1 : 0 }}
+        role="button"
+        tabIndex={0}
+        aria-label="Dismiss outcome summary"
         onClick={handleDismiss}
         onKeyDown={(e) => {
-          if (e.key === "Escape") handleDismiss();
+          if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleDismiss();
+          }
         }}
       />
 
@@ -242,7 +248,7 @@ export default function OutcomeSummary({ events, scenarioPrompt, onDismiss, onFo
             {/* Verdict badge */}
             <div className="flex justify-center mb-8">
               <div
-                className="relative px-8 py-4 rounded border-2 font-sans text-xl md:text-2xl tracking-caption-mono-sm font-normal transition-all duration-1000"
+                className="relative px-8 py-4 rounded border-2 font-sans text-xl md:text-2xl tracking-caption-mono-sm font-normal transition-all duration-500"
                 style={{
                   borderColor: color,
                   color,

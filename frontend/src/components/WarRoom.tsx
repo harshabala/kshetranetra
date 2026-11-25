@@ -6,7 +6,7 @@ import { BattlefieldView } from './BattlefieldView';
 interface BriefingStep {
   title: string;
   subtitle: string;
-  icon: string;
+  icon: React.ReactNode;
   points: { title: string; desc: string }[];
 }
 
@@ -14,7 +14,7 @@ const BRIEFING_STEPS: BriefingStep[] = [
   {
     title: 'DEFCON Levers & Escalation Dynamics',
     subtitle: 'Strategic Readiness and Nuclear Deterrence Thresholds',
-    icon: '⚡',
+    icon: <svg className="w-5 h-5 text-accent-sunset" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
     points: [
       {
         title: 'DEFCON 5 to DEFCON 1 Scale',
@@ -33,7 +33,7 @@ const BRIEFING_STEPS: BriefingStep[] = [
   {
     title: 'Theater Controls & Domain Fusion',
     subtitle: 'Operational Vectors Across Air, Sea, Land, Cyber & Space',
-    icon: '🌐',
+    icon: <svg className="w-5 h-5 text-accent-breeze" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>,
     points: [
       {
         title: 'Multi-Domain Asset Layering',
@@ -52,7 +52,7 @@ const BRIEFING_STEPS: BriefingStep[] = [
   {
     title: 'Simulation Rules & Adjudication Doctrine',
     subtitle: 'Turn Mechanics, Friction Factors & STANAG Debrief Metrics',
-    icon: '⚔️',
+    icon: <svg className="w-5 h-5 text-hostile" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>,
     points: [
       {
         title: 'Adjudication Engine',

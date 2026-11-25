@@ -101,7 +101,7 @@ export default function NuclearForces({ arsenals }: NuclearForcesProps) {
         <div style={{ background: '#191919', border: '1px solid #ffbf0033', borderRadius: 8, padding: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span style={{ color: '#dadbdf', fontSize: 18 }}>{FLAG_EMOJIS[selectedCountry.country]} {selectedCountry.country}</span>
-            <button onClick={() => setSelectedCountry(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedCountry(null)} aria-label="Close nuclear forces detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
             {[

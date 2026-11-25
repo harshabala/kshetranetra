@@ -131,7 +131,7 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
               <span style={{ color: '#dadbdf', fontSize: 18, fontWeight: 'bold' }}>{selectedMissile.name}</span>
               {selectedMissile.nuclear_capable && <span style={{ color: '#ffbf00', fontSize: 16 }}>☢</span>}
             </div>
-            <button onClick={() => setSelectedMissile(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 18, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedMissile(null)} aria-label="Close missile detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 18, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 12 }}>
             {[

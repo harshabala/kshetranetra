@@ -80,15 +80,24 @@ export default function WMDPage() {
                   <div className="mt-8 pt-6 border-t border-hairline animate-in fade-in slide-in-from-top-2 duration-300">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                        <div className="space-y-2">
-                         <h4 className="text-[11px] text-hostile font-normal tracking-caption-mono-sm uppercase">☢ Nuclear Posture</h4>
+                         <h4 className="text-[11px] text-hostile font-normal tracking-caption-mono-sm uppercase flex items-center gap-1.5">
+                           <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 2a10 10 0 0 1 8.66 5l-4.33 2.5A5 5 0 0 0 12 7V2Z"/><path d="M20.66 17a10 10 0 0 1-17.32 0l4.33-2.5a5 5 0 0 0 8.66 0l4.33 2.5Z"/><path d="M3.34 7A10 10 0 0 1 12 2v5a5 5 0 0 0-4.33 2.5L3.34 7Z"/></svg>
+                           Nuclear Posture
+                         </h4>
                          <p className="text-[11px] text-body leading-relaxed font-mono">{prog.nuclear_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[11px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase">☣ Chemical Agents</h4>
+                         <h4 className="text-[11px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase flex items-center gap-1.5">
+                           <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                           Chemical Agents
+                         </h4>
                          <p className="text-[11px] text-body leading-relaxed font-mono">{prog.chemical_status}</p>
                        </div>
                        <div className="space-y-2">
-                         <h4 className="text-[11px] text-ink font-normal tracking-caption-mono-sm uppercase">🧬 Bio-Capability</h4>
+                         <h4 className="text-[11px] text-ink font-normal tracking-caption-mono-sm uppercase flex items-center gap-1.5">
+                           <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="m17 6-2.5-2.5"/><path d="m14 8-1-1"/><path d="m7 18 2.5 2.5"/><path d="m3.5 14.5.5.5"/><path d="m20 9 .5.5"/><path d="m6.5 12.5 1 1"/><path d="m16.5 10.5 1 1"/><path d="m10 16 1.5 1.5"/></svg>
+                           Bio-Capability
+                         </h4>
                          <p className="text-[11px] text-body leading-relaxed font-mono">{prog.biological_status}</p>
                        </div>
                     </div>

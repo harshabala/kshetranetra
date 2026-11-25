@@ -148,7 +148,7 @@ export default function NavalTaskForce({ taskForce }: NavalTaskForceProps) {
               <span style={{ color: '#dadbdf', fontSize: 16, fontWeight: 'bold' }}>{selectedShip.name}</span>
               <span style={{ color: '#7d8187', fontSize: 12, marginLeft: 8 }}>{selectedShip.hull_number}</span>
             </div>
-            <button onClick={() => setSelectedShip(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedShip(null)} aria-label="Close ship detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 10 }}>
             <div><span style={{ color: '#7d8187', fontSize: 11, letterSpacing: 1 }}>CLASS</span><div style={{ color: '#00e5ff', fontSize: 12 }}>{selectedShip.class}</div></div>

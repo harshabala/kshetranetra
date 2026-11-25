@@ -48,7 +48,7 @@ export default function RareEarthPage() {
                              <div key={cc} className="flex items-center gap-3">
                                 <span className="text-[11px] font-mono text-body-mid w-8">{cc}</span>
                                 <div className="flex-1 h-1.5 bg-white/5 relative overflow-hidden">
-                                   <div className={`absolute top-0 left-0 h-full bg-emerald-500/40 transition-all duration-1000`} style={{ width: `${val}%` }} />
+                                   <div className={`absolute top-0 left-0 h-full bg-emerald-500/40 transition-all duration-500`} style={{ width: `${val}%` }} />
                                 </div>
                                 <span className="text-[11px] font-normal text-ink italic w-8 text-right">{val}%</span>
                              </div>
@@ -63,7 +63,7 @@ export default function RareEarthPage() {
                              <div key={cc} className="flex items-center gap-3">
                                 <span className="text-[11px] font-mono text-body-mid w-8">{cc}</span>
                                 <div className="flex-1 h-1.5 bg-white/5 relative overflow-hidden">
-                                   <div className={`absolute top-0 left-0 h-full bg-emerald-400/20 transition-all duration-1000`} style={{ width: `${val}%` }} />
+                                   <div className={`absolute top-0 left-0 h-full bg-emerald-400/20 transition-all duration-500`} style={{ width: `${val}%` }} />
                                 </div>
                                 <span className="text-[11px] font-normal text-ink italic w-8 text-right">{val}%</span>
                              </div>

@@ -90,6 +90,7 @@ export default function SimulationControls({
           <button
             onClick={isRunning ? onPause : onStart}
             disabled={turn >= maxTurns}
+            aria-label={isRunning ? 'Pause simulation' : 'Start simulation'}
             className={`w-16 h-16 rounded-full flex items-center justify-center border-2 transition-all ${ isRunning ? 'border-accent-breeze text-accent-breeze bg-accent-breeze/10 animate-pulse' : 'border-white/30 text-ink hover:border-accent-breeze hover:text-accent-breeze hover:bg-canvas-soft' } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {isRunning ? (

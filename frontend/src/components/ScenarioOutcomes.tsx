@@ -59,7 +59,7 @@ const ScenarioOutcomes: React.FC<Props> = ({ scenarios }) => {
                     </div>
                     <div className="h-1 w-full bg-white/5 overflow-hidden">
                       <div 
-                        className="h-full bg-accent-breeze transition-all duration-1000"
+                        className="h-full bg-accent-breeze transition-all duration-500"
                         style={{ width: `${outcome.probability * 100}%` }}
                       />
                     </div>

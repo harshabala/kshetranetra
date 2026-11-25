@@ -36,10 +36,11 @@ export default function UnitsRegistryPage() {
           <div className="relative w-full md:w-96">
             <input
               type="text"
+              aria-label="Search units by name, country, or type"
               placeholder="SEARCH_UNITS_BY_NAME_COUNTRY_OR_TYPE..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-canvas border border-hairline rounded-sm py-2 px-4 text-[11px] font-mono text-ink placeholder:text-ink/20 focus:border-hairline outline-none transition-all uppercase"
+              className="w-full bg-canvas border border-hairline rounded-sm py-2 px-4 text-[11px] font-mono text-ink placeholder:text-ink/20 focus:border-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze transition-all uppercase"
             />
             <div className="absolute right-3 top-2.5 text-[11px] text-ink/20 font-mono">SCANNING...</div>
           </div>

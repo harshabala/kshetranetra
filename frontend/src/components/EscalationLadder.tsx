@@ -110,7 +110,7 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
               >
                 {/* Level Marker Bar */}
                 <div 
-                  className={`w-12 h-2 transition-all duration-1000 relative ${isActive ? 'border border-hairline' : 'bg-canvas-mid'}`}
+                  className={`w-12 h-2 transition-all duration-500 relative ${isActive ? 'border border-hairline' : 'bg-canvas-mid'}`}
                   style={{ 
                     '--glow': color,
                     backgroundColor: isActive ? color : undefined

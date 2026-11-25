@@ -107,7 +107,7 @@ export function BattlefieldView({ scenario }: BattlefieldProps) {
   return (
     <div className={`relative w-full min-h-[400px] h-[60vh] rounded-sm overflow-hidden border-2 border-cyan-900 bg-gradient-to-br ${getTerrainStyle(scenario.terrain)}`}>
       {/* Time of Day Overlay */}
-      <div className={`absolute inset-0 z-10 pointer-events-none transition-colors duration-1000 ${getTimeTint(scenario.time_of_day)}`} />
+      <div className={`absolute inset-0 z-10 pointer-events-none transition-colors duration-500 ${getTimeTint(scenario.time_of_day)}`} />
       
       {/* Weather Overlay */}
       <div className={`absolute inset-0 z-20 pointer-events-none ${getWeatherClass(scenario.weather)}`}>

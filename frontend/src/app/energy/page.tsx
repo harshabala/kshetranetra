@@ -33,7 +33,7 @@ export default function EnergyPage() {
                     <span className="text-ink">{Math.round(r.capacity * 100)}%</span>
                  </div>
                  <div className="h-1 bg-white/5">
-                    <div className={`h-full transition-all duration-1000 ${ r.capacity < 0.3 ? 'bg-hostile' : r.capacity < 0.7 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`} style={{ width: `${r.capacity * 100}%` }} />
+                    <div className={`h-full transition-all duration-500 ${ r.capacity < 0.3 ? 'bg-hostile' : r.capacity < 0.7 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`} style={{ width: `${r.capacity * 100}%` }} />
                  </div>
               </div>
               <div className="text-[11px] text-ink/20 font-mono italic">Telemetry: {r.frequency}</div>

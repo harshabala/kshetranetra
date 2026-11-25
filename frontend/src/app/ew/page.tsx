@@ -70,7 +70,7 @@ export default function EWPage() {
             <div className="w-12 h-12 border border-hairline flex items-center justify-center shrink-0">
                <div className="flex gap-0.5">
                   {[1, 2, 3, 4, 5].map(i => (
-                    <div key={i} className="w-1 bg-accent-breeze/60 animate-bounce" style={{ height: `${20 + Math.random() * 20}px`, animationDelay: `${i * 0.1}s` }} />
+                    <div key={i} className="w-1 bg-accent-breeze/60 animate-bounce motion-reduce:animate-none" style={{ height: `${20 + Math.random() * 20}px`, animationDelay: `${i * 0.1}s` }} />
                   ))}
                </div>
             </div>

@@ -33,7 +33,7 @@ export default function WaterSecurityPage() {
                     <span className="text-ink font-normal">{Math.round(w.stress * 100)}%</span>
                  </div>
                  <div className="h-1.5 bg-white/5 rounded-full overflow-hidden border border-hairline">
-                    <div className={`h-full transition-all duration-1000 ${ w.stress > 0.8 ? 'bg-hostile' : w.stress > 0.5 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`} style={{ width: `${w.stress * 100}%` }} />
+                    <div className={`h-full transition-all duration-500 ${ w.stress > 0.8 ? 'bg-hostile' : w.stress > 0.5 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`} style={{ width: `${w.stress * 100}%` }} />
                  </div>
               </div>
               <div className="flex flex-wrap gap-1 mt-2">

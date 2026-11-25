@@ -231,12 +231,13 @@ export default function GeoSearch({
         </div>
         <input
           type="range"
+          aria-label="Search radius in kilometers"
           min={MIN_RADIUS_KM}
           max={MAX_RADIUS_KM}
           step={50}
           value={radiusKm}
           onChange={(e) => setRadiusKm(Number(e.target.value))}
-          className="w-full h-1 appearance-none bg-white/10 rounded-full outline-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-kn-highlight [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-kn-highlight [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:cursor-pointer"
+          className="w-full h-1 appearance-none bg-white/10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-kn-highlight [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-kn-highlight [&::-moz-range-thumb]:border-none [&::-moz-range-thumb]:cursor-pointer"
         />
         <div className="flex justify-between mt-1">
           <span className="font-mono text-[11px] text-body-mid">{MIN_RADIUS_KM}km</span>

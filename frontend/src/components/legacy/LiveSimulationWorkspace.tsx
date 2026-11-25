@@ -141,6 +141,7 @@ function PromptHero({
 
       <Card padding="xl">
         <textarea
+          aria-label="Simulation scenario prompt"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="e.g. China initiates a naval blockade of Taiwan. The US Pacific Fleet moves to intervene, while Japan declares a state of emergency."

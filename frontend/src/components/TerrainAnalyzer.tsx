@@ -108,7 +108,7 @@ const TerrainViewer: React.FC<{ profile: TerrainProfile; isComparison: boolean }
             <path 
               d={generateElevationPath(profile.terrain_type)} 
               fill={`url(#grad-${profile.id})`}
-              className="transition-all duration-1000"
+              className="transition-all duration-500"
             />
             <path 
               d={generateElevationPath(profile.terrain_type)} 
@@ -192,9 +192,10 @@ const TerrainSelect: React.FC<{ value: string; onChange: (v: string) => void; op
   <div className="flex flex-col">
     <span className="text-[11px] text-body-mid font-normal uppercase mb-1">{label}</span>
     <select 
+      aria-label={label}
       value={value} 
       onChange={(e) => onChange(e.target.value)}
-      className="bg-slate-950 border border-hairline text-xs font-normal text-ink px-2 py-1 rounded outline-none focus:border-hairline transition-colors"
+      className="bg-slate-950 border border-hairline text-xs font-normal text-ink px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hairline transition-colors"
     >
       {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
     </select>

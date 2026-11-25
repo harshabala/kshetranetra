@@ -47,7 +47,7 @@ export default function BarChart({
           </div>
           <div className="h-[12px] w-full bg-white/[0.03] border border-hairline relative overflow-hidden">
             <div 
-              className="h-full transition-all duration-1000 ease-out"
+              className="h-full transition-all duration-500 ease-out"
               style={{ 
                 width: `${widths[i]}%`,
                 backgroundColor: item.color || '#00ff41',

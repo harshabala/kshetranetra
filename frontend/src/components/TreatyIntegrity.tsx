@@ -41,7 +41,7 @@ const TreatyIntegrity: React.FC<Props> = ({ treaties }) => {
             <div className="space-y-4 relative z-10">
               <div className="bg-white/5 h-1 w-full overflow-hidden">
                 <div 
-                  className={`h-full transition-all duration-1000 ${ treaty.integrity_score < 0.5 ? 'bg-hostile' : treaty.integrity_score < 0.8 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`}
+                  className={`h-full transition-all duration-500 ${ treaty.integrity_score < 0.5 ? 'bg-hostile' : treaty.integrity_score < 0.8 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`}
                   style={{ width: `${treaty.integrity_score * 100}%` }}
                 />
               </div>

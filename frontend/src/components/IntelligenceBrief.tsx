@@ -120,7 +120,7 @@ export const IntelligenceBrief: React.FC<Props> = ({ brief }) => {
             <div className="flex items-center gap-4 p-3 bg-canvas-soft border border-hairline">
               <span className="text-[11px] font-normal text-body-mid uppercase">Assessment Confidence</span>
               <div className="flex-1 h-2 bg-canvas-card rounded-full overflow-hidden">
-                <div className={`h-full transition-all duration-1000 ${brief.assessment.confidence === 'high' ? 'bg-accent-breeze' : brief.assessment.confidence === 'moderate' ? 'bg-amber-500' : 'bg-hostile'}`}
+                <div className={`h-full transition-all duration-500 ${brief.assessment.confidence === 'high' ? 'bg-accent-breeze' : brief.assessment.confidence === 'moderate' ? 'bg-amber-500' : 'bg-hostile'}`}
                   style={{ width: `${confPct}%` }} />
               </div>
               <span className={`text-sm font-normal uppercase ${CONFIDENCE_COLORS[brief.assessment.confidence]}`}>{brief.assessment.confidence}</span>

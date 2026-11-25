@@ -19,7 +19,7 @@ export default function KeyboardHints() {
 
   return (
     <div
-      className={`fixed bottom-5 right-5 z-[9998] font-mono text-[11px] tracking-wider text-kn-friendly/50 transition-opacity duration-1000 ${ fading ? "opacity-0" : "opacity-100" }`}
+      className={`fixed bottom-5 right-5 z-[9998] font-mono text-[11px] tracking-wider text-kn-friendly/50 transition-opacity duration-500 ${ fading ? "opacity-0" : "opacity-100" }`}
     >
       <kbd className="mr-1.5 rounded border border-kn-friendly/20 bg-canvas-soft/40 px-1.5 py-0.5 text-kn-friendly/60">
         {"\u2318"}K

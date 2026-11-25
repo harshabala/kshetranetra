@@ -86,8 +86,8 @@ export default function NationalPowerPage() {
                 onMouseEnter={(e) => (e.currentTarget.style.background = '#191919')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
               >
-                <td style={{ padding: '10px 8px', color: i < 3 ? HUD.amber : '#7d8187', fontWeight: i < 3 ? 'bold' : 'normal', fontSize: 16 }}>
-                  {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}
+                <td style={{ padding: '10px 8px', color: i < 3 ? HUD.amber : '#7d8187', fontWeight: i < 3 ? 'bold' : 'normal', fontSize: 13 }}>
+                  {`#${i + 1}`}
                 </td>
                 <td style={{ padding: '10px 4px', fontSize: 20 }}>{FLAG_EMOJIS[c.code] || ''}</td>
                 <td style={{ padding: '10px 8px', color: '#dadbdf', fontWeight: 'bold' }}>{c.name}</td>

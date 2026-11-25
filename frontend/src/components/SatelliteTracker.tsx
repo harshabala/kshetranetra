@@ -74,13 +74,13 @@ export const SatelliteTracker: React.FC<Props> = ({ satellites }) => {
       {/* Filters */}
       <div className="p-3 bg-canvas-soft border-b border-hairline flex items-center gap-4 flex-wrap">
         <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Filters:</span>
-        <select value={filterCountry} onChange={e => setFilterCountry(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        <select aria-label="Filter satellites by country" value={filterCountry} onChange={e => setFilterCountry(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
           {countries.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <select value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        <select aria-label="Filter satellites by type" value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
           {types.map(t => <option key={t} value={t}>{t === 'ALL' ? 'ALL' : TYPE_LABELS[t] || t}</option>)}
         </select>
-        <select value={filterOrbit} onChange={e => setFilterOrbit(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        <select aria-label="Filter satellites by orbit" value={filterOrbit} onChange={e => setFilterOrbit(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
           {orbits.map(o => <option key={o} value={o}>{o}</option>)}
         </select>
         <span className="ml-auto text-[11px] text-body-mid">{filtered.length} satellites tracked</span>

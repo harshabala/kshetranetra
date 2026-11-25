@@ -42,7 +42,7 @@ export default function TreatiesPage() {
                </div>
 
                <div className="h-1 bg-white/5 rounded-full overflow-hidden">
-                  <div className={`h-full transition-all duration-1000 ${ treaty.integrity_score > 0.7 ? 'bg-accent-breeze' : treaty.integrity_score > 0.5 ? 'bg-accent-sunset' : 'bg-hostile' }`} style={{ width: `${treaty.integrity_score * 100}%` }} />
+                  <div className={`h-full transition-all duration-500 ${ treaty.integrity_score > 0.7 ? 'bg-accent-breeze' : treaty.integrity_score > 0.5 ? 'bg-accent-sunset' : 'bg-hostile' }`} style={{ width: `${treaty.integrity_score * 100}%` }} />
                </div>
 
                <div className="space-y-2">

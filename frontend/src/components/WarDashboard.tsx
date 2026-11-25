@@ -3,10 +3,30 @@
 import React, { useState } from 'react';
 
 const STAT_CARDS = [
-  { label: 'ACTIVE CONFLICTS', value: 32, color: '#ff0040', icon: '⚔️' },
-  { label: 'NUCLEAR POWERS', value: 9, color: '#ffbf00', icon: '☢️' },
-  { label: 'FLASHPOINTS', value: 18, color: '#ff7a17', icon: '🔥' },
-  { label: 'CYBER THREATS', value: 147, color: '#00e5ff', icon: '🛡️' },
+  {
+    label: 'ACTIVE CONFLICTS',
+    value: 32,
+    color: '#ff0040',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>,
+  },
+  {
+    label: 'NUCLEAR POWERS',
+    value: 9,
+    color: '#ffbf00',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 2a10 10 0 0 1 8.66 5l-4.33 2.5A5 5 0 0 0 12 7V2Z"/><path d="M20.66 17a10 10 0 0 1-17.32 0l4.33-2.5a5 5 0 0 0 8.66 0l4.33 2.5Z"/><path d="M3.34 7A10 10 0 0 1 12 2v5a5 5 0 0 0-4.33 2.5L3.34 7Z"/></svg>,
+  },
+  {
+    label: 'FLASHPOINTS',
+    value: 18,
+    color: '#ff7a17',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>,
+  },
+  {
+    label: 'CYBER THREATS',
+    value: 147,
+    color: '#00e5ff',
+    icon: <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+  },
 ];
 
 const HOTSPOTS = [
@@ -63,7 +83,7 @@ export default function WarDashboard() {
             textAlign: 'center',
             transition: 'border-color 0.3s',
           }}>
-            <div style={{ fontSize: 28 }}>{card.icon}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', color: card.color }}>{card.icon}</div>
             <div style={{ color: card.color, fontSize: 32, fontWeight: 'bold', margin: '8px 0' }}>{card.value}</div>
             <div style={{ color: '#7d8187', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase' }}>{card.label}</div>
           </div>

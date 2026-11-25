@@ -1,5 +1,17 @@
 # Agent Log: KshetraNetra
 
+## 2026-11-25, uipro-kshetranetra
+Workstream: UI/UX Pro Max Audit Remediation
+Done:
+- Focus outlines: Replaced `outline-none` / `focus:outline-none` with `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze` in `flashpoints/page.tsx`, `units/page.tsx`, `CountrySelector.tsx`, `FlashpointMap.tsx`, `GeoSearch.tsx`, `MilitaryAcademies.tsx`, `StrategicCalculator.tsx`, `GlobalBasesPanel.tsx`, `SupplyChainPanel.tsx`, `TerrainAnalyzer.tsx`, and `TacticalMap.tsx`.
+- Icon-only buttons: Added descriptive `aria-label`s to close buttons in `AirDefenseOverlay.tsx`, `AirOperationsBoard.tsx`, `AllianceNetwork.tsx`, `EquipmentDetailModal.tsx`, `KeyboardShortcutsModal.tsx`, `MilitaryExercises.tsx`, `MissileTracker.tsx`, `NavalTaskForce.tsx`, `NuclearForces.tsx`, `SubmarineTracker.tsx`, and toggle/swatch/control buttons in `GlobalBasesPanel.tsx`, `SimulationControls.tsx`, and `TacticalMap.tsx`.
+- Form labels: Added `aria-label` to unlabeled `<select>`, `<input>`, and `<textarea>` controls in `SanctionsTracker.tsx`, `SatelliteTracker.tsx`, `SpecialOperations.tsx`, `SubmarineTracker.tsx`, `StrategicCalculator.tsx`, `SupplyChainPanel.tsx`, `TerrainAnalyzer.tsx`, `WargameLog.tsx`, `TacticalMap.tsx`, `wargame/WargameHub.tsx`, and `legacy/LiveSimulationWorkspace.tsx`.
+- Clickable `<div>` semantics: Added `role="button"`, `tabIndex={0}`, `aria-label`, and `onKeyDown` (Escape/Enter/Space) to modal/panel backdrops in `EquipmentDetailModal.tsx`, `HistoryPanel.tsx`, and `OutcomeSummary.tsx`.
+- Reduced motion & cursor: Added `motion-reduce:animate-none` in `ew/page.tsx`, added `.animate-bounce` to `@media (prefers-reduced-motion: reduce)` and `button:not(:disabled) { cursor: pointer; }` in `globals.css`.
+- Emoji UI icons & transitions: Replaced emoji UI icons with inline SVGs in `wmd-tracker/page.tsx`, `decision-game/page.tsx`, `national-power/page.tsx`, `force-browser/page.tsx`, `AfterActionReport.tsx`, `CampaignTracker.tsx`, `WarDashboard.tsx`, `WarRoom.tsx`, `WargameLog.tsx`, `WeaponRangeOverlay.tsx`, and `WeatherImpact.tsx`. Normalized >500ms `duration-700` / `duration-1000` transitions to `duration-300` / `duration-500` across 30 `src/` files.
+Verified:
+- Frontend checks: `cd frontend && npm run typecheck && npm run lint && npm test` -> Clean TypeScript, clean ESLint (0 warnings), 60 test suites passed, 228 tests passed.
+
 ## 2026-11-23, fix-kshetranetra (Gemini 3.8 Flash)
 Workstream: Impeccable Design & A11y Remediation
 Done:

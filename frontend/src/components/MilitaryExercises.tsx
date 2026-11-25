@@ -123,7 +123,7 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
               <span style={{ color: '#dadbdf', fontSize: 16, fontWeight: 'bold' }}>{selectedEx.name}</span>
               <span style={{ background: TYPE_COLORS[selectedEx.type] + '22', color: TYPE_COLORS[selectedEx.type], padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', marginLeft: 8, textTransform: 'uppercase' }}>{selectedEx.type}</span>
             </div>
-            <button onClick={() => setSelectedEx(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedEx(null)} aria-label="Close exercise detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 12 }}>

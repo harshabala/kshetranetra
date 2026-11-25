@@ -77,7 +77,7 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
             <span className="text-sm">⌨️</span>
             <span className="text-xs font-normal text-ink uppercase tracking-caption-mono-sm">Keyboard Shortcuts</span>
           </div>
-          <button onClick={onClose} className="text-body-mid hover:text-ink text-sm">✕</button>
+          <button onClick={onClose} aria-label="Close keyboard shortcuts" className="text-body-mid hover:text-ink text-sm">✕</button>
         </div>
 
         <div className="p-4 grid grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto">

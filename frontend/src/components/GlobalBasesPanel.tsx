@@ -92,15 +92,20 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
 
          <input 
            type="text" 
+           aria-label="Search installations"
            placeholder="SEARCH INSTALLATIONS..." 
            value={filter.search}
            onChange={(e) => setFilter(f => ({ ...f, search: e.target.value }))}
-           className="bg-slate-950 border border-hairline text-[11px] px-3 py-1 rounded outline-none focus:border-accent-breeze flex-1 min-w-[200px]"
+           className="bg-slate-950 border border-hairline text-[11px] px-3 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-accent-breeze flex-1 min-w-[200px]"
          />
 
          <div className="flex items-center gap-2">
             <span className="text-[11px] font-normal text-body-mid uppercase">Group By Country</span>
             <button 
+              type="button"
+              role="switch"
+              aria-checked={groupByCountry}
+              aria-label="Group bases by country"
               onClick={() => setGroupByCountry(!groupByCountry)}
               className={`w-10 h-5 rounded-full border border-hairline relative transition-colors ${groupByCountry ? 'bg-canvas-soft/50' : 'bg-canvas-card'}`}
             >

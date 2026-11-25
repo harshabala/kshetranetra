@@ -147,7 +147,7 @@ const AllianceNetwork: React.FC<Props> = ({ alliances }) => {
           <div className="absolute top-4 right-4 w-72 bg-canvas/90 border border-hairline p-4 animate-fade-in/10">
             <div className="flex justify-between items-start mb-2">
               <h4 className="text-accent-breeze font-normal text-lg uppercase tracking-tight">{selectedAlliance.name}</h4>
-              <button onClick={() => setSelectedAlliance(null)} className="text-ink hover:text-accent-breeze">×</button>
+              <button onClick={() => setSelectedAlliance(null)} aria-label="Close alliance detail" className="text-ink hover:text-accent-breeze">×</button>
             </div>
             <div className="grid grid-cols-2 gap-4 text-[11px] mb-4">
               <div>

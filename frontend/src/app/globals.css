@@ -97,6 +97,10 @@ textarea {
   font: inherit;
 }
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
 /* ─── Component primitives (DESIGN.md) ─────────────────────────── */
 
 .kn-card,
@@ -837,6 +841,7 @@ textarea {
   .animate-spin,
   .animate-pulse,
   .animate-ping,
+  .animate-bounce,
   .toast-enter,
   .animate-palette-enter,
   .animate-palette-overlay,

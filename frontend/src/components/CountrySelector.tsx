@@ -90,8 +90,9 @@ export default function CountrySelector({
         <div className="absolute z-50 mt-1 w-full bg-canvas-card border border-hairline/30 p-2">
           <input
             type="text"
+            aria-label="Filter countries"
             placeholder="FILTER NODES..."
-            className="w-full bg-canvas-soft/40 border border-hairline px-2 py-1.5 text-[11px] text-accent-breeze focus:outline-none mb-2"
+            className="w-full bg-canvas-soft/40 border border-hairline px-2 py-1.5 text-[11px] text-accent-breeze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze mb-2"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             autoFocus

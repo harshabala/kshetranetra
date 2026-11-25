@@ -63,7 +63,7 @@ export default function ForceReadout({ forcesStatus, playerSide }: ForceReadoutP
 
               <div className="h-1.5 overflow-hidden rounded-full bg-canvas-mid">
                 <div
-                  className={`h-full transition-all duration-700 ${readinessColor(status.readiness)}`}
+                  className={`h-full transition-all duration-300 ${readinessColor(status.readiness)}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>

@@ -67,15 +67,15 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
     <div style={{ fontFamily: 'monospace' }}>
       {/* Filters */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-        <select value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}>
+        <select aria-label="Filter special operations by country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}>
           <option value="">All Countries</option>
           {countries.map((c) => <option key={c} value={c}>{FLAG_EMOJIS[c] || ''} {c}</option>)}
         </select>
-        <select value={filterSpec} onChange={(e) => setFilterSpec(e.target.value)} style={selectStyle}>
+        <select aria-label="Filter special operations by specialization" value={filterSpec} onChange={(e) => setFilterSpec(e.target.value)} style={selectStyle}>
           <option value="">All Specializations</option>
           {allSpecs.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value as 'established' | 'name')} style={selectStyle}>
+        <select aria-label="Sort special operations" value={sortBy} onChange={(e) => setSortBy(e.target.value as 'established' | 'name')} style={selectStyle}>
           <option value="established">Sort: Year Founded</option>
           <option value="name">Sort: Name</option>
         </select>

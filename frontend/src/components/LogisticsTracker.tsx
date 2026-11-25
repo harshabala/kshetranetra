@@ -142,7 +142,7 @@ const StockpileRing: React.FC<{ name: string; days: number }> = ({ name, days })
         <circle cx="45" cy="45" r={r} fill="none" stroke="#1e293b" strokeWidth="6" />
         <circle cx="45" cy="45" r={r} fill="none" stroke={color} strokeWidth="6"
           strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-          className="transition-all duration-1000" />
+          className="transition-all duration-500" />
       </svg>
       <div className="flex flex-col items-center -mt-[62px] mb-4">
         <span className="text-lg font-normal" style={{ color }}>{days}</span>

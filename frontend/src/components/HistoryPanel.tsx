@@ -66,7 +66,19 @@ export default function HistoryPanel({ scenarioId, onClose }: HistoryPanelProps)
   return (
     <div className="fixed inset-0 z-50 flex items-stretch justify-end bg-canvas-soft/60 backdrop-blur-sm">
       {/* Backdrop click to close */}
-      <div className="flex-1" onClick={onClose} onKeyDown={(e) => { if (e.key === "Escape") onClose(); }} role="button" tabIndex={0} aria-label="Close history panel" />
+      <div
+        className="flex-1"
+        onClick={onClose}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClose();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="Close history panel"
+      />
 
       {/* Panel */}
       <div className="w-full max-w-md bg-kn-bg border-l border-hairline flex flex-col overflow-hidden">

@@ -37,12 +37,14 @@ const MilitaryAcademies: React.FC<Props> = ({ academies }) => {
       <div className="flex flex-col md:flex-row gap-4 mb-8">
         <input
           type="text"
+          aria-label="Search military academy or country"
           placeholder="SEARCH ACADEMY / COUNTRY..."
-          className="flex-grow bg-canvas border border-hairline/30 p-2 text-xs text-accent-breeze focus:border-hairline outline-none"
+          className="flex-grow bg-canvas border border-hairline/30 p-2 text-xs text-accent-breeze focus:border-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
           onChange={(e) => setFilter(e.target.value)}
         />
         <select 
-          className="bg-canvas border border-hairline/30 p-2 text-xs text-accent-breeze outline-none"
+          aria-label="Filter by military branch"
+          className="bg-canvas border border-hairline/30 p-2 text-xs text-accent-breeze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
           onChange={(e) => setSelectedBranch(e.target.value)}
         >
           {branches.map(b => <option key={b} value={b}>{b.toUpperCase()}</option>)}

@@ -64,7 +64,7 @@ const MaritimeTradeCorridors: React.FC<MaritimeTradeCorridorsProps> = ({ lanes }
                 <span className={`text-xl font-normal italic tracking-tighter ${ c.risk > 0.8 ? 'text-hostile' : 'text-accent-breeze' }`}>{Math.round(c.risk * 100)}%</span>
                 <div className="flex-1 h-1 bg-white/5 overflow-hidden">
                   <div 
-                    className={`h-full transition-all duration-700 ${c.risk > 0.8 ? 'bg-hostile' : 'bg-accent-breeze'}`}
+                    className={`h-full transition-all duration-300 ${c.risk > 0.8 ? 'bg-hostile' : 'bg-accent-breeze'}`}
                     style={{ width: `${c.risk * 100}%` }}
                   />
                 </div>

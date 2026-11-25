@@ -310,6 +310,7 @@ export default function WargameHub({ onStart, onRetryError, starting, error }: W
       <Card padding="xl" className="mt-8">
         <Eyebrow className="text-accent-breeze">Scenario</Eyebrow>
         <textarea
+          aria-label="Scenario conflict theater description"
           value={customPrompt}
           onChange={(e) => {
             setCustomPrompt(e.target.value);

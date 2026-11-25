@@ -38,7 +38,7 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
             <div className="text-2xl font-normal text-ink italic tracking-tighter uppercase">{hub.primary_hub} NODE</div>
             <div className="mt-4 h-1 w-full bg-white/5 overflow-hidden">
               <div 
-                className="h-full bg-accent-breeze transition-all duration-1000"
+                className="h-full bg-accent-breeze transition-all duration-500"
                 style={{ width: `${hub.throughput_index * 100}%` }}
               />
             </div>
@@ -73,7 +73,7 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
                 return (
                   <div key={i} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                     <div 
-                      className="h-px bg-white/20 origin-left transition-all duration-700"
+                      className="h-px bg-white/20 origin-left transition-all duration-300"
                       style={{ transform: `rotate(${angle}deg)`, width: `${distance}px` }}
                     />
                     <div 

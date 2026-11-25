@@ -88,7 +88,8 @@ export default function FlashpointsPage() {
             <select 
               value={statusFilter} 
               onChange={e => setStatusFilter(e.target.value)}
-              className="bg-canvas text-accent-twilight border border-white/20 rounded-sm pb-1.5 pt-1 px-3 text-sm outline-none cursor-pointer font-normal tracking-tight"
+              aria-label="Status Filter"
+              className="bg-canvas text-accent-twilight border border-white/20 rounded-sm pb-1.5 pt-1 px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze cursor-pointer font-normal tracking-tight"
             >
               <option value="ALL">ALL STATUSES</option>
               <option value="ESCALATING">ESCALATING</option>

@@ -58,7 +58,7 @@ export default function LogisticsPage() {
                           <span className={line.status === 'cut' ? 'text-hostile' : 'text-ink'}>{line.capacity_pct}%</span>
                        </div>
                        <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                          <div className={`h-full transition-all duration-1000 ${ line.status === 'active' ? 'bg-accent-breeze' : line.status === 'threatened' ? 'bg-accent-sunset' : 'bg-hostile' }`} style={{ width: `${line.capacity_pct}%` }} />
+                          <div className={`h-full transition-all duration-500 ${ line.status === 'active' ? 'bg-accent-breeze' : line.status === 'threatened' ? 'bg-accent-sunset' : 'bg-hostile' }`} style={{ width: `${line.capacity_pct}%` }} />
                        </div>
                     </div>
                   </div>

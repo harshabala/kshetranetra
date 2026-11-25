@@ -266,7 +266,7 @@ function ComparisonBar({
               </span>
               <div className="flex-1 relative h-6 bg-white/5 rounded overflow-hidden">
                 <div
-                  className="absolute inset-y-0 left-0 rounded transition-all duration-700"
+                  className="absolute inset-y-0 left-0 rounded transition-all duration-300"
                   style={{
                     width: `${Math.max(pct, 1)}%`,
                     background: `linear-gradient(90deg, ${color}33, ${color}66)`,

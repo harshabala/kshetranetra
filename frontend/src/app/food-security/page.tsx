@@ -33,7 +33,7 @@ export default function FoodSecurityPage() {
                     <span className="text-ink font-normal">{Math.round(r.caloric_index * 100)}%</span>
                  </div>
                  <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                    <div className={`h-full transition-all duration-1000 ${ r.caloric_index < 0.5 ? 'bg-hostile' : r.caloric_index < 0.8 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`} style={{ width: `${r.caloric_index * 100}%` }} />
+                    <div className={`h-full transition-all duration-500 ${ r.caloric_index < 0.5 ? 'bg-hostile' : r.caloric_index < 0.8 ? 'bg-accent-sunset' : 'bg-accent-breeze' }`} style={{ width: `${r.caloric_index * 100}%` }} />
                  </div>
               </div>
               <div className="text-[11px] text-body-mid font-mono italic">Reserve: {r.grain_reserve}</div>

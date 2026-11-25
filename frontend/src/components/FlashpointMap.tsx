@@ -89,7 +89,7 @@ export default function FlashpointMap({ flashpoints }: FlashpointMapProps) {
               </p>
               <button 
                 onClick={() => toggleExpand(fp.id)}
-                className="text-xs text-accent-sunset hover:text-ink mt-2 transition-colors uppercase tracking-caption-mono-sm focus:outline-none"
+                className="text-xs text-accent-sunset hover:text-ink mt-2 transition-colors uppercase tracking-caption-mono-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze rounded-sm"
               >
                 {expandedId === fp.id ? '[-] Collapse Report' : '[+] Expand Report'}
               </button>

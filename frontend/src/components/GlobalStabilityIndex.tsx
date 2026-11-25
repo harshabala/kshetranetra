@@ -41,7 +41,7 @@ const GlobalStabilityIndex: React.FC = () => {
               <span className="text-3xl font-normal text-ink tracking-tighter">{region.score}</span>
               <div className="flex-1 h-1.5 bg-white/5 mb-1.5 overflow-hidden">
                 <div 
-                  className={`h-full transition-all duration-1000 ${ region.score > 0.8 ? 'bg-accent-breeze' : region.score > 0.5 ? 'bg-accent-sunset' : 'bg-hostile' }`}
+                  className={`h-full transition-all duration-500 ${ region.score > 0.8 ? 'bg-accent-breeze' : region.score > 0.5 ? 'bg-accent-sunset' : 'bg-hostile' }`}
                   style={{ width: `${region.score * 100}%` }}
                 />
               </div>

@@ -14,10 +14,33 @@ const FALLBACK_TREES = [
   }
 ];
 
-const SCENARIO_ICONS: Record<string, string> = {
-  taiwan_crisis: '🇹🇼',
-  kashmir_escalation: '🏔️',
-  arctic_dispute: '🧊'
+const ScenarioIcon: React.FC<{ id: string; className?: string }> = ({ id, className = "w-8 h-8" }) => {
+  if (id === 'taiwan_crisis') {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+      </svg>
+    );
+  }
+  if (id === 'kashmir_escalation') {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+      </svg>
+    );
+  }
+  if (id === 'arctic_dispute') {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/>
+      </svg>
+    );
+  }
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+    </svg>
+  );
 };
 
 const SCENARIO_COLORS: Record<string, { border: string; bg: string; text: string }> = {
@@ -48,8 +71,8 @@ export default function DecisionGamePage() {
                   onClick={() => setActiveTree(scenario)}
                   className={`text-left p-6 bg-canvas-soft/40 border ${colors.border} rounded-sm hover:border-white/30 transition-all group relative overflow-hidden`}
                 >
-                  <div className={`absolute top-0 right-0 p-4 text-4xl opacity-10 group-hover:opacity-20 transition-opacity`}>
-                    {SCENARIO_ICONS[scenario.id] || '🎯'}
+                  <div className={`absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity ${colors.text}`}>
+                    <ScenarioIcon id={scenario.id} className="w-10 h-10" />
                   </div>
                   <h3 className={`text-sm font-normal ${colors.text} uppercase mb-2 tracking-tighter`}>{scenario.title}</h3>
                   <p className="text-[11px] text-body-mid leading-relaxed mb-6 italic">{scenario.context}</p>
@@ -72,7 +95,7 @@ export default function DecisionGamePage() {
             <div className="mb-8 p-6 bg-canvas-soft border border-accent-sunset/20 rounded-sm relative overflow-hidden">
                <div className="absolute top-0 right-0 p-4 text-8xl font-normal text-accent-sunset/5 pointer-events-none italic uppercase">context</div>
               <div className="flex items-center gap-4 mb-3 relative z-10">
-                <span className="text-4xl">{SCENARIO_ICONS[activeTree.id] || '🎯'}</span>
+                <ScenarioIcon id={activeTree.id} className="w-9 h-9 text-accent-sunset shrink-0" />
                 <div>
                   <h3 className="text-lg font-normal text-ink uppercase tracking-tighter italic">{activeTree.title}</h3>
                   <div className="text-[11px] text-accent-sunset font-normal tracking-caption-mono-sm uppercase">Theater Intelligence Briefing</div>

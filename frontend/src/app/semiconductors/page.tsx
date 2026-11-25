@@ -52,7 +52,7 @@ export default function SemiconductorsPage() {
                              {hub.global_market_share}% <span className="text-[11px] text-body-mid not-italic uppercase">Global Supply</span>
                           </div>
                           <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-1">
-                             <div className="h-full bg-blue-500/40 transition-all duration-1000" style={{ width: `${hub.global_market_share}%` }} />
+                             <div className="h-full bg-blue-500/40 transition-all duration-500" style={{ width: `${hub.global_market_share}%` }} />
                           </div>
                        </div>
                     </div>

@@ -20,7 +20,7 @@ export default function TheaterTransition({ label }: { label: string }) {
 
   return (
     <div
-      className={`pointer-events-none absolute inset-0 z-30 overflow-hidden transition-opacity duration-1000 ease-in-out ${ phase === "fading" ? "opacity-0" : "opacity-100" }`}
+      className={`pointer-events-none absolute inset-0 z-30 overflow-hidden transition-opacity duration-500 ease-in-out ${ phase === "fading" ? "opacity-0" : "opacity-100" }`}
     >
       {/* Dark backdrop with scan-line feel */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(72,175,255,0.08),rgba(6,8,18,0.92)_55%,rgba(4,6,13,0.98)_100%)]" />

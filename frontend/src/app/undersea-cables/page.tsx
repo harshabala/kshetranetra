@@ -27,7 +27,7 @@ export default function UnderseaCablesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {(cables || []).map((cable) => (
             <div key={cable.id} className="hud-panel p-8 border border-hairline/10 hover:border-accent-breeze/40 transition-all bg-canvas/80 group relative overflow-hidden">
-               <div className="absolute bottom-0 right-0 w-48 h-1 bg-accent-breeze/20 translate-y-full group-hover:translate-y-0 transition-transform duration-700" />
+               <div className="absolute bottom-0 right-0 w-48 h-1 bg-accent-breeze/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
                
                <div className="flex justify-between items-start mb-6">
                   <div>

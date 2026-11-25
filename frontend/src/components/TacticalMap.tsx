@@ -1321,10 +1321,11 @@ export default function TacticalMap({
             <p className="mb-3 font-mono text-[11px] tracking-caption-mono-sm text-kn-info">NEW DRAWING</p>
             <input
               type="text"
+              aria-label="Drawing label"
               placeholder="Label (optional)..."
               value={drawingFormLabel}
               onChange={(e) => setDrawingFormLabel(e.target.value)}
-              className="mb-2 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-xs text-body outline-none placeholder:text-body-mid focus:border-kn-info/40"
+              className="mb-2 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-xs text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze placeholder:text-body-mid focus:border-kn-info/40"
               autoFocus
             />
             <div className="mb-3">
@@ -1334,6 +1335,8 @@ export default function TacticalMap({
                   <button
                     key={c}
                     type="button"
+                    aria-label={`Select drawing color ${c}`}
+                    aria-pressed={drawingFormColor === c}
                     onClick={() => setDrawingFormColor(c)}
                     className={`h-6 w-6 border-2 transition ${ drawingFormColor === c ? "border-white scale-110" : "border-transparent hover:border-white/30" }`}
                     style={{ backgroundColor: c }}
@@ -1393,23 +1396,26 @@ export default function TacticalMap({
             <p className="mb-3 font-mono text-[11px] tracking-caption-mono-sm text-kn-friendly">NEW ANNOTATION</p>
             <input
               type="text"
+              aria-label="Annotation title"
               placeholder="Title..."
               value={formTitle}
               onChange={(e) => setFormTitle(e.target.value)}
-              className="mb-2 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-xs text-body outline-none placeholder:text-body-mid focus:border-kn-friendly/40"
+              className="mb-2 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-xs text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze placeholder:text-body-mid focus:border-kn-friendly/40"
               autoFocus
             />
             <textarea
+              aria-label="Annotation note content"
               placeholder="Note content..."
               value={formContent}
               onChange={(e) => setFormContent(e.target.value)}
               rows={3}
-              className="mb-2 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-xs text-body outline-none placeholder:text-body-mid focus:border-kn-friendly/40 resize-none"
+              className="mb-2 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-xs text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze placeholder:text-body-mid focus:border-kn-friendly/40 resize-none"
             />
             <select
+              aria-label="Annotation type"
               value={formType}
               onChange={(e) => setFormType(e.target.value)}
-              className="mb-3 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-[11px] text-body outline-none focus:border-kn-friendly/40"
+              className="mb-3 w-full border border-hairline bg-canvas-soft/30 px-3 py-1.5 font-mono text-[11px] text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-friendly/40"
             >
               <option value="note">NOTE</option>
               <option value="warning">WARNING</option>

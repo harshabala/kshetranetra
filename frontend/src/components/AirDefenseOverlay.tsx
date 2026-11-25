@@ -116,7 +116,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
           <div className="w-64 p-4 border-l border-hairline bg-canvas-soft shrink-0 space-y-3">
             <div className="flex justify-between items-start">
               <h3 className="text-sm font-normal text-ink uppercase">{selected.name}</h3>
-              <button onClick={() => setSelected(null)} className="text-body-mid hover:text-ink text-xs">✕</button>
+              <button onClick={() => setSelected(null)} aria-label="Close air defense detail" className="text-body-mid hover:text-ink text-xs">✕</button>
             </div>
             <div className="space-y-2">
               <DetailRow label="Type" value={selected.type} />

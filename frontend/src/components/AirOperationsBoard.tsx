@@ -142,7 +142,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
             <span style={{ color: MISSION_COLORS[selectedMission.type], fontSize: 16, fontWeight: 'bold' }}>
               {selectedMission.callsign} — {selectedMission.type}
             </span>
-            <button onClick={() => setSelectedMission(null)} style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <button onClick={() => setSelectedMission(null)} aria-label="Close mission detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
             {[
