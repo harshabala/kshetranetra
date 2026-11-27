@@ -57,7 +57,7 @@ export default function RefugeePage() {
           const idpPct = (crisis.idps_m / maxPop) * 100;
           const color = STATUS_COLORS[crisis.status];
           return (
-            <div key={crisis.name} onClick={() => setSelectedCrisis(isSelected ? null : crisis)} style={{ background: '#191919', border: `1px solid ${color}22`, borderRadius: 8, padding: 14, cursor: 'pointer' }}>
+            <div key={crisis.name} role="button" tabIndex={0} aria-label={`Inspect refugee crisis ${crisis.name}`} onClick={() => setSelectedCrisis(isSelected ? null : crisis)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedCrisis(isSelected ? null : crisis); } }} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" style={{ background: '#191919', border: `1px solid ${color}22`, borderRadius: 8, padding: 14, cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <span style={{ color: '#dadbdf', fontSize: 13, fontWeight: 'bold' }}>{crisis.name}</span>
                 <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>

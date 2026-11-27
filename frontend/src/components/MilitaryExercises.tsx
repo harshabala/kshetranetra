@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect, PanelCloseButton } from '@/components/ui';
 
 interface ExerciseResponse { country: string; reaction: string; }
 
@@ -43,24 +44,19 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
     return result.sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime());
   }, [exercises, filterParticipant, filterType]);
 
-  const selectStyle: React.CSSProperties = {
-    background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
-    padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
-  };
-
   return (
     <div style={{ background: '#0a0a0a', border: '1px solid #00ff4133', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-        <select value={filterParticipant} onChange={(e) => setFilterParticipant(e.target.value)} style={selectStyle}>
+        <FilterSelect label="Filter exercises by participant" value={filterParticipant} onChange={(e) => setFilterParticipant(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Participants</option>
           {allParticipants.map((p) => <option key={p} value={p}>{p}</option>)}
-        </select>
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter exercises by type" value={filterType} onChange={(e) => setFilterType(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Types</option>
           <option value="bilateral">Bilateral</option>
           <option value="multilateral">Multilateral</option>
           <option value="unilateral">Unilateral</option>
-        </select>
+        </FilterSelect>
       </div>
 
       {/* Calendar grid */}
@@ -80,8 +76,18 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
             return (
               <React.Fragment key={ex.name}>
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Inspect exercise ${ex.name}`}
+                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze rounded-sm"
                   style={{ color: '#7d8187', fontSize: 11, padding: '6px 4px', cursor: 'pointer', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                   onClick={() => setSelectedEx(isSelected ? null : ex)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedEx(isSelected ? null : ex);
+                    }
+                  }}
                 >
                   {ex.name}
                 </div>
@@ -89,7 +95,17 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
                   const isInRange = m >= startMonth && m < startMonth + spanMonths;
                   return (
                     <div key={m}
+                      role={isInRange ? 'button' : undefined}
+                      tabIndex={isInRange ? 0 : undefined}
+                      aria-label={isInRange ? `Inspect exercise ${ex.name} in ${MONTHS[m]}` : undefined}
                       onClick={() => isInRange ? setSelectedEx(isSelected ? null : ex) : null}
+                      onKeyDown={(e) => {
+                        if (isInRange && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          setSelectedEx(isSelected ? null : ex);
+                        }
+                      }}
+                      className={isInRange ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze' : undefined}
                       style={{
                         background: isInRange ? color + '33' : 'transparent',
                         border: isInRange ? `1px solid ${color}55` : '1px solid #ffffff05',
@@ -123,7 +139,7 @@ export default function MilitaryExercises({ exercises }: MilitaryExercisesProps)
               <span style={{ color: '#dadbdf', fontSize: 16, fontWeight: 'bold' }}>{selectedEx.name}</span>
               <span style={{ background: TYPE_COLORS[selectedEx.type] + '22', color: TYPE_COLORS[selectedEx.type], padding: '2px 8px', borderRadius: 3, fontSize: 11, fontWeight: 'bold', marginLeft: 8, textTransform: 'uppercase' }}>{selectedEx.type}</span>
             </div>
-            <button onClick={() => setSelectedEx(null)} aria-label="Close exercise detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <PanelCloseButton onClick={() => setSelectedEx(null)} label="Close exercise detail" />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 12 }}>

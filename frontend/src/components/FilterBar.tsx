@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useRef, useEffect } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface FilterDef {
   key: string; label: string;
@@ -56,12 +57,12 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
         switch (f.type) {
           case 'select':
             return (
-              <select key={f.key} value={values[f.key] || ''}
+              <FilterSelect key={f.key} label={f.label} value={values[f.key] || ''}
                 onChange={e => update(f.key, e.target.value)}
-                className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+                className="bg-slate-950 px-2 py-1">
                 <option value="">{f.label}</option>
                 {f.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              </FilterSelect>
             );
 
           case 'multiselect':
@@ -92,12 +93,12 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
           case 'range':
             return (
               <div key={f.key} className="flex items-center gap-1">
-                <input type="number" placeholder={`Min`} min={f.min} max={f.max}
+                <input type="number" aria-label={`Minimum ${f.label}`} placeholder={`Min`} min={f.min} max={f.max}
                   value={values[`${f.key}_min`] || ''}
                   onChange={e => update(`${f.key}_min`, e.target.value ? +e.target.value : undefined)}
                   className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded w-16" />
                 <span className="text-[11px] text-slate-700">—</span>
-                <input type="number" placeholder={`Max`} min={f.min} max={f.max}
+                <input type="number" aria-label={`Maximum ${f.label}`} placeholder={`Max`} min={f.min} max={f.max}
                   value={values[`${f.key}_max`] || ''}
                   onChange={e => update(`${f.key}_max`, e.target.value ? +e.target.value : undefined)}
                   className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded w-16" />
@@ -107,8 +108,11 @@ export const FilterBar: React.FC<Props> = ({ filters, onFilterChange }) => {
           case 'search':
             return (
               <div key={f.key} className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-700 text-[11px]">🔍</span>
-                <input type="text" placeholder={f.label}
+                <svg className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" strokeLinecap="round" />
+                </svg>
+                <input type="text" aria-label={f.label} placeholder={f.label}
                   value={values[f.key] || ''}
                   onChange={e => update(f.key, e.target.value)}
                   className="bg-slate-950 border border-hairline text-[11px] text-ink pl-6 pr-2 py-1 rounded w-36" />

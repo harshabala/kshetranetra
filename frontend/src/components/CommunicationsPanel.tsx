@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface Message {
   id: string;
@@ -87,29 +88,38 @@ export const CommunicationsPanel: React.FC<Props> = ({ messages }) => {
 
       {/* Filters */}
       <div className="p-3 bg-canvas-card/10 border-b border-hairline/50 flex gap-3 shrink-0 flex-wrap">
-        <select value={filters.priority} onChange={e => setFilters(f => ({ ...f, priority: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
+        <FilterSelect label="Filter messages by priority" value={filters.priority} onChange={e => setFilters(f => ({ ...f, priority: e.target.value }))}
+          className="bg-slate-950 uppercase text-body px-2 py-1">
           <option value="all">ALL PRIORITY</option>
           {['FLASH', 'IMMEDIATE', 'PRIORITY', 'ROUTINE'].map(p => <option key={p} value={p}>{p}</option>)}
-        </select>
-        <select value={filters.classification} onChange={e => setFilters(f => ({ ...f, classification: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
+        </FilterSelect>
+        <FilterSelect label="Filter messages by classification" value={filters.classification} onChange={e => setFilters(f => ({ ...f, classification: e.target.value }))}
+          className="bg-slate-950 uppercase text-body px-2 py-1">
           <option value="all">ALL CLASS</option>
           {['UNCLASSIFIED', 'CONFIDENTIAL', 'SECRET', 'TOP_SECRET'].map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select value={filters.channel} onChange={e => setFilters(f => ({ ...f, channel: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
+        </FilterSelect>
+        <FilterSelect label="Filter messages by channel" value={filters.channel} onChange={e => setFilters(f => ({ ...f, channel: e.target.value }))}
+          className="bg-slate-950 uppercase text-body px-2 py-1">
           <option value="all">ALL CHANNELS</option>
           {['SATCOM', 'HF_RADIO', 'FIELD_PHONE', 'RUNNER', 'ENCRYPTED_DATA'].map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </FilterSelect>
       </div>
 
       {/* Message List */}
       <div className="flex-1 overflow-y-auto">
         {filtered.map(msg => (
           <div key={msg.id}
+            role="button"
+            tabIndex={0}
+            aria-label={`Read message: ${msg.subject}`}
             onClick={() => handleExpand(msg.id)}
-            className={`border-b border-hairline/50 cursor-pointer transition-colors hover:bg-canvas-soft ${!readIds.has(msg.id) ? 'bg-canvas-card/15' : ''}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleExpand(msg.id);
+              }
+            }}
+            className={`border-b border-hairline/50 cursor-pointer transition-colors hover:bg-canvas-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${!readIds.has(msg.id) ? 'bg-canvas-card/15' : ''}`}
           >
             <div className="p-3 flex items-start gap-3">
               <div className={`w-1 self-stretch shrink-0 rounded-full ${msg.priority === 'FLASH' ? 'bg-hostile animate-pulse' : msg.priority === 'IMMEDIATE' ? 'bg-red-600' : msg.priority === 'PRIORITY' ? 'bg-amber-500' : 'bg-green-600'}`} />

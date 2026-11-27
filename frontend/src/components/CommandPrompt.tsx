@@ -47,6 +47,7 @@ export default function CommandPrompt({ onSubmit, isLoading }: CommandPromptProp
             <div className="flex items-start gap-4 px-5 py-4">
               <span className="mt-1 font-mono text-body-lg text-accent-twilight">▶</span>
               <textarea
+                aria-label="Describe a geopolitical scenario to simulate"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="Describe a geopolitical scenario to simulate..."

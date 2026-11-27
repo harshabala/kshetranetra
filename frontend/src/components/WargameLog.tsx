@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface LogEntry {
   timestamp: string; turn: number;
@@ -85,14 +86,14 @@ export const WargameLog: React.FC<Props> = ({ entries }) => {
               className={`px-2 py-1 text-[11px] font-normal uppercase border rounded ${filterType === t ? 'bg-canvas-soft border-cyan-700 text-accent-breeze' : 'border-hairline text-slate-700 hover:text-ink'}`}>{t}</button>
           ))}
         </div>
-        <select aria-label="Filter log by turn" value={filterTurn} onChange={e => setFilterTurn(e.target.value)}
-          className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        <FilterSelect label="Filter log by turn" value={filterTurn} onChange={e => setFilterTurn(e.target.value)}
+          className="bg-slate-950 px-2 py-1">
           {turns.map(t => <option key={t} value={t}>{t === 'ALL' ? 'All Turns' : `Turn ${t}`}</option>)}
-        </select>
-        <select aria-label="Filter log by actor" value={filterActor} onChange={e => setFilterActor(e.target.value)}
-          className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        </FilterSelect>
+        <FilterSelect label="Filter log by actor" value={filterActor} onChange={e => setFilterActor(e.target.value)}
+          className="bg-slate-950 px-2 py-1">
           {actors.map(a => <option key={a} value={a}>{a === 'ALL' ? 'All Actors' : a}</option>)}
-        </select>
+        </FilterSelect>
         <button className="ml-auto px-3 py-1 text-[11px] font-normal uppercase border border-hairline text-body rounded hover:text-ink inline-flex items-center gap-1.5">
           <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
           Export Log

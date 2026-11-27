@@ -29,8 +29,18 @@ export default function WargamesPage() {
           {(scenarios || []).map((scenario: any) => (
             <div 
               key={scenario.id}
-              className={`bg-canvas-card border border-hairline rounded-sm p-6 hover:border-accent-twilight/30 transition-all duration-200 cursor-pointer group active:scale-[0.99] motion-reduce:transform-none ${expandedId === scenario.id ? 'ring-1 ring-accent-twilight/50 bg-canvas-card' : ''}`}
+              role="button"
+              tabIndex={0}
+              aria-expanded={expandedId === scenario.id}
+              aria-label={`Select scenario ${scenario.title}`}
+              className={`bg-canvas-card border border-hairline rounded-sm p-6 hover:border-accent-twilight/30 transition-all duration-200 cursor-pointer group active:scale-[0.99] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${expandedId === scenario.id ? 'ring-1 ring-accent-twilight/50 bg-canvas-card' : ''}`}
               onClick={() => setExpandedId(expandedId === scenario.id ? null : scenario.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setExpandedId(expandedId === scenario.id ? null : scenario.id);
+                }
+              }}
             >
               <div className="flex justify-between items-start mb-4">
                 <div>

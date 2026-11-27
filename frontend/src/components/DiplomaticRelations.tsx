@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface Relation {
   country_a: string;
@@ -35,8 +36,6 @@ export default function DiplomaticRelations({ relations }: DiplomaticRelationsPr
     return result.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
   }, [relations, filterCountry, filterStatus]);
 
-  const selectStyle: React.CSSProperties = { background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' };
-
   // Matrix view
   const matrixCountries = useMemo(() => filterCountry ? [filterCountry, ...countries.filter((c) => c !== filterCountry)] : countries.slice(0, 12), [countries, filterCountry]);
   const getRelation = (a: string, b: string) => relations.find((r) => (r.country_a === a && r.country_b === b) || (r.country_a === b && r.country_b === a));
@@ -44,10 +43,10 @@ export default function DiplomaticRelations({ relations }: DiplomaticRelationsPr
   return (
     <div style={{ background: '#0a0a0a', border: '1px solid #00ff4133', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-        <select value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}>
-          <option value="">All Countries</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} style={selectStyle}>
-          <option value="">All Status</option>{STATUS_ORDER.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}</select>
+        <FilterSelect label="Filter diplomatic relations by country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
+          <option value="">All Countries</option>{countries.map((c) => <option key={c} value={c}>{c}</option>)}</FilterSelect>
+        <FilterSelect label="Filter diplomatic relations by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
+          <option value="">All Status</option>{STATUS_ORDER.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}</FilterSelect>
       </div>
 
       {/* Heat matrix */}

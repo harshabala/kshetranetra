@@ -81,8 +81,17 @@ function EquipmentCard({
     >
       {/* 3D Viewer / Silhouette */}
       <div
-        className="cursor-pointer"
+        role="button"
+        tabIndex={0}
+        aria-label={`Inspect ${item.item_name}`}
+        className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
         onClick={() => onSelect(item)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect(item);
+          }
+        }}
         title="Click to view details"
       >
         <EquipmentViewer
@@ -95,8 +104,17 @@ function EquipmentCard({
 
       {/* Header */}
       <div
-        className="flex items-start gap-3 p-4 pb-2 cursor-pointer"
+        role="button"
+        tabIndex={0}
+        aria-label={`Inspect ${item.item_name} details`}
+        className="flex items-start gap-3 p-4 pb-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
         onClick={() => onSelect(item)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect(item);
+          }
+        }}
       >
         <div className="flex-1 min-w-0">
           <h3 className="font-mono text-sm font-normal text-ink tracking-wider uppercase truncate">
@@ -319,10 +337,11 @@ export default function InventoryPage() {
                   {">"}
                 </span>
                 <input
+                  aria-label="Search countries"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search countries..."
-                  className="w-full bg-canvas-card border border-hairline rounded-sm pl-8 pr-4 py-2.5 font-mono text-sm text-ink placeholder:text-body-mid outline-none focus:border-accent-breeze/40 transition-colors"
+                  className="w-full bg-canvas-card border border-hairline rounded-sm pl-8 pr-4 py-2.5 font-mono text-sm text-ink placeholder:text-body-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-accent-breeze/40 transition-colors"
                 />
               </div>
             </div>
@@ -444,15 +463,17 @@ export default function InventoryPage() {
                   {/* Sort + search controls */}
                   <div className="ml-auto flex items-center gap-3">
                     <input
+                      aria-label="Filter equipment"
                       value={equipSearch}
                       onChange={(e) => setEquipSearch(e.target.value)}
                       placeholder="Filter equipment..."
-                      className="bg-canvas-card border border-hairline rounded px-3 py-1.5 font-mono text-[11px] text-ink placeholder:text-body-mid outline-none focus:border-accent-breeze/40 w-48 transition-colors"
+                      className="bg-canvas-card border border-hairline rounded px-3 py-1.5 font-mono text-[11px] text-ink placeholder:text-body-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-accent-breeze/40 w-48 transition-colors"
                     />
                     <select
+                      aria-label="Sort equipment"
                       value={sortKey}
                       onChange={(e) => setSortKey(e.target.value as SortKey)}
-                      className="bg-canvas-card border border-hairline rounded px-2 py-1.5 font-mono text-[11px] text-body outline-none focus:border-accent-breeze/40 transition-colors"
+                      className="bg-canvas-card border border-hairline rounded px-2 py-1.5 font-mono text-[11px] text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-accent-breeze/40 transition-colors"
                     >
                       <option value="quantity">Sort: Quantity</option>
                       <option value="name">Sort: Name</option>

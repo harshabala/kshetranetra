@@ -81,8 +81,9 @@ export const DataExporter: React.FC<Props> = ({ data, filename, formats }) => {
   return (
     <div ref={ref} className="relative inline-block font-mono">
       <button onClick={() => setOpen(!open)}
-        className="px-3 py-1.5 text-[11px] font-normal uppercase border border-hairline text-body rounded hover:text-ink hover:border-slate-500 transition-all flex items-center gap-1">
-        📤 Export ▼
+        className="px-3 py-1.5 text-[11px] font-normal uppercase border border-hairline text-body rounded hover:text-ink hover:border-slate-500 transition-all flex items-center gap-1.5">
+        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
+        Export ▼
       </button>
 
       {open && (
@@ -90,13 +91,13 @@ export const DataExporter: React.FC<Props> = ({ data, filename, formats }) => {
           {formats.map(f => (
             <button key={f} onClick={() => handleExport(f)}
               className="w-full text-left px-3 py-1.5 text-[11px] text-body hover:text-ink hover:bg-slate-800 transition-colors uppercase font-normal">
-              {f === 'json' ? '{ } JSON' : f === 'csv' ? '📊 CSV' : '📝 TXT'}
+              {f === 'json' ? '{ } JSON' : f === 'csv' ? 'CSV' : 'TXT'}
             </button>
           ))}
           <div className="border-t border-hairline" />
           <button onClick={copyToClipboard}
             className="w-full text-left px-3 py-1.5 text-[11px] text-accent-breeze hover:text-accent-breeze hover:bg-slate-800 transition-colors font-normal">
-            📋 Copy to Clipboard
+            Copy to Clipboard
           </button>
         </div>
       )}

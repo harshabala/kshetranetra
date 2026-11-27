@@ -87,7 +87,7 @@ export const knClasses = {
   btnOutlineSm:
     'wargame-pressable inline-flex items-center justify-center rounded-pill bg-canvas text-ink border border-white/25 px-3 py-1 text-button-md font-normal transition-colors hover:border-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/40',
   input:
-    'w-full bg-canvas-soft text-ink border border-hairline rounded-sm px-4 py-3 text-body-md placeholder:text-body-mid focus:outline-none focus:border-white/40',
+    'w-full bg-canvas-soft text-ink border border-hairline rounded-sm px-4 py-3 text-body-md placeholder:text-body-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-white/40',
 } as const;
 
 /** @deprecated Use knClasses — kept for gradual migration */

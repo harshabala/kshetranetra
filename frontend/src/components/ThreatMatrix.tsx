@@ -17,12 +17,16 @@ export interface ThreatMatrixProps {
 
 const getThreatIcon = (type: string) => {
   switch (type.toLowerCase()) {
-    case 'conventional': return '⚔'; // Crossed swords
-    case 'nuclear': return '☢';      // Radioactive
-    case 'cyber': return '▣';        // Square/box
-    case 'economic': return '💰';       // Money bag
-    case 'hybrid': return '◈';        // Diamond cross
-    default: return '⚠';
+    case 'conventional':
+      return <svg className="w-3.5 h-3.5 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+    case 'nuclear':
+      return <svg className="w-3.5 h-3.5 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="2" /><path d="M12 2a10 10 0 0 1 8.66 5l-4.33 2.5A5 5 0 0 0 12 7V2Z" /><path d="M20.66 17a10 10 0 0 1-17.32 0l4.33-2.5a5 5 0 0 0 8.66 0l4.33 2.5Z" /><path d="M3.34 7A10 10 0 0 1 12 2v5a5 5 0 0 0-4.33 2.5L3.34 7Z" /></svg>;
+    case 'cyber': return '▣';
+    case 'economic':
+      return <svg className="w-3.5 h-3.5 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><line x1="12" x2="12" y1="2" y2="22" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>;
+    case 'hybrid': return '◈';
+    default:
+      return <svg className="w-3.5 h-3.5 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4M12 17h.01" /></svg>;
   }
 };
 

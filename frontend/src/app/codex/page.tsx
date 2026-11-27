@@ -57,7 +57,7 @@ export default function CodexPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search codex…"
-            className="w-full max-w-md rounded-sm border border-hairline bg-canvas-soft px-4 py-2 font-mono text-sm text-body outline-none focus:border-accent-breeze/50"
+            className="w-full max-w-md rounded-sm border border-hairline bg-canvas-soft px-4 py-2 font-mono text-sm text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-accent-breeze/50"
             aria-label="Search codex"
           />
         </div>

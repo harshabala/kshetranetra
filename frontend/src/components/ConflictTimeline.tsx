@@ -80,7 +80,8 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
           <div className="flex flex-col gap-1">
             <span className="text-[11px] text-body-mid uppercase">Theater</span>
             <select 
-              className="bg-slate-950 border border-hairline px-2 py-1 outline-none focus:border-hostile transition-colors"
+              aria-label="Filter timeline by theater"
+              className="bg-slate-950 border border-hairline px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hostile transition-colors"
               value={filters.theater}
               onChange={(e) => setFilters(f => ({ ...f, theater: e.target.value }))}
             >
@@ -90,7 +91,8 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
           <div className="flex flex-col gap-1">
             <span className="text-[11px] text-body-mid uppercase">Terrain</span>
             <select 
-              className="bg-slate-950 border border-hairline px-2 py-1 outline-none focus:border-hostile transition-colors"
+              aria-label="Filter timeline by terrain"
+              className="bg-slate-950 border border-hairline px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hostile transition-colors"
               value={filters.terrain}
               onChange={(e) => setFilters(f => ({ ...f, terrain: e.target.value }))}
             >
@@ -110,8 +112,17 @@ export const ConflictTimeline: React.FC<Props> = ({ conflicts }) => {
             return (
               <div 
                 key={c.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Select conflict ${c.name}`}
                 onClick={() => setSelectedId(c.id)}
-                className={`relative pl-6 py-3 cursor-pointer transition-all duration-300 group ${isActive ? 'bg-slate-800/40 border-l-2' : 'hover:bg-slate-800/20 border-l border-hairline'}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedId(c.id);
+                  }
+                }}
+                className={`relative pl-6 py-3 cursor-pointer transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${isActive ? 'bg-slate-800/40 border-l-2' : 'hover:bg-slate-800/20 border-l border-hairline'}`}
                 style={{ borderLeftColor: isActive ? markerColor : 'transparent' }}
               >
                 {/* Year Marker */}

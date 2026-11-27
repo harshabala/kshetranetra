@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect, PanelCloseButton } from '@/components/ui';
 
 interface Submarine {
   name: string;
@@ -53,11 +54,6 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
 
   const maxDepth = 600;
 
-  const selectStyle: React.CSSProperties = {
-    background: '#000d1a', color: '#00e5ff', border: '1px solid #00e5ff33', borderRadius: 4,
-    padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
-  };
-
   // Fleet summary
   const fleetSummary = useMemo(() => {
     const byType: Record<string, number> = {};
@@ -73,21 +69,21 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
     <div style={{ background: '#000d1a', border: '1px solid #00e5ff22', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
       {/* Filters */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-        <select aria-label="Filter submarines by country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}>
+        <FilterSelect label="Filter submarines by country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Countries</option>
           {countries.map((c) => <option key={c} value={c}>{FLAG_EMOJIS[c] || ''} {c}</option>)}
-        </select>
-        <select aria-label="Filter submarines by type" value={filterType} onChange={(e) => setFilterType(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter submarines by type" value={filterType} onChange={(e) => setFilterType(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Types</option>
           {types.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select aria-label="Filter submarines by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter submarines by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Status</option>
           <option value="on_patrol">On Patrol</option>
           <option value="in_port">In Port</option>
           <option value="refit">Refit</option>
           <option value="training">Training</option>
-        </select>
+        </FilterSelect>
       </div>
 
       {/* Depth profile */}
@@ -161,7 +157,7 @@ export default function SubmarineTracker({ submarines }: SubmarineTrackerProps) 
               <span style={{ color: '#dadbdf', fontSize: 16, fontWeight: 'bold' }}>{selectedSub.name}</span>
               <span style={{ color: '#7d8187', fontSize: 12 }}>{selectedSub.hull_number}</span>
             </div>
-            <button onClick={() => setSelectedSub(null)} aria-label="Close submarine detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <PanelCloseButton onClick={() => setSelectedSub(null)} label="Close submarine detail" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 12 }}>
             {[

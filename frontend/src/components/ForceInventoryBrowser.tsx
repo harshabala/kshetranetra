@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface Props {
   airForces: any[];
@@ -139,24 +140,24 @@ export const ForceInventoryBrowser: React.FC<Props> = ({ airForces, navalForces,
     <div className="w-full bg-canvas text-body font-mono border border-hairline rounded-sm overflow-hidden">
       <div className="p-4 bg-canvas-soft border-b border-hairline flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <select value={selected} onChange={e => setSelected(e.target.value)}
-            className="bg-slate-950 border border-hairline text-xs text-ink px-3 py-1.5 rounded font-normal">
+          <FilterSelect label="Select primary country" value={selected} onChange={e => setSelected(e.target.value)}
+            className="bg-slate-950 text-xs px-3 py-1.5">
             {countries.map(cc => <option key={cc} value={cc}>{FLAGS[cc]} {NAMES[cc]}</option>)}
-          </select>
+          </FilterSelect>
           <label className="flex items-center gap-2 text-[11px] text-body-mid font-normal uppercase cursor-pointer">
             <input type="checkbox" checked={compareMode} onChange={e => { setCompareMode(e.target.checked); if (!e.target.checked) setCompareWith(null); else setCompareWith(countries.find(c => c !== selected) || null); }}
               className="accent-cyan-500" />
             Compare
           </label>
           {compareMode && (
-            <select value={compareWith || ''} onChange={e => setCompareWith(e.target.value)}
-              className="bg-slate-950 border border-hairline text-xs text-ink px-3 py-1.5 rounded font-normal">
+            <FilterSelect label="Select comparison country" value={compareWith || ''} onChange={e => setCompareWith(e.target.value)}
+              className="bg-slate-950 text-xs px-3 py-1.5">
               {countries.filter(c => c !== selected).map(cc => <option key={cc} value={cc}>{FLAGS[cc]} {NAMES[cc]}</option>)}
-            </select>
+            </FilterSelect>
           )}
         </div>
         <div className="flex items-center gap-3">
-          <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment..."
+          <input type="text" aria-label="Search equipment" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment..."
             className="bg-slate-950 border border-hairline text-[11px] text-ink px-3 py-1.5 rounded w-48" />
           <div className="flex gap-1">
             {(['ARMY', 'NAVY', 'AIR FORCE'] as Branch[]).map(b => (

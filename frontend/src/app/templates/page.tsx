@@ -45,10 +45,19 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
+      role="button"
+      tabIndex={0}
+      aria-label="Close save template modal"
+      className="fixed inset-0 z-[9999] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
       style={{ background: "rgba(4, 6, 13, 0.85)", backdropFilter: "blur(6px)" }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" || ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget)) {
+          e.preventDefault();
+          onClose();
+        }
       }}
     >
       <div
@@ -64,54 +73,59 @@ function SaveTemplateModal({ onClose, onSaved }: { onClose: () => void; onSaved:
 
         <div className="mt-5 space-y-4">
           <div>
-            <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">NAME</label>
+            <label htmlFor="tpl-name" className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">NAME</label>
             <input
+              id="tpl-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
+              className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-info/40"
               placeholder="e.g. Arctic Resource War"
             />
           </div>
 
           <div>
-            <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">DESCRIPTION</label>
+            <label htmlFor="tpl-desc" className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">DESCRIPTION</label>
             <input
+              id="tpl-desc"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
+              className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-info/40"
               placeholder="Optional description"
             />
           </div>
 
           <div>
-            <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">PROMPT TEXT</label>
+            <label htmlFor="tpl-prompt" className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">PROMPT TEXT</label>
             <textarea
+              id="tpl-prompt"
               value={promptText}
               onChange={(e) => setPromptText(e.target.value)}
               rows={4}
-              className="mt-1 w-full resize-none rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm leading-6 text-ink outline-none focus:border-kn-info/40"
+              className="mt-1 w-full resize-none rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm leading-6 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-info/40"
               placeholder="Describe the scenario to simulate..."
             />
           </div>
 
           <div className="flex gap-4">
             <div className="flex-1">
-              <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">TIME RESOLUTION</label>
+              <label htmlFor="tpl-resolution" className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">TIME RESOLUTION</label>
               <select
+                id="tpl-resolution"
                 value={timeResolution}
                 onChange={(e) => setTimeResolution(e.target.value)}
-                className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
+                className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-info/40"
               >
                 <option value="day">Day</option>
                 <option value="hour">Hour</option>
               </select>
             </div>
             <div className="flex-1">
-              <label className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">TAGS (COMMA-SEPARATED)</label>
+              <label htmlFor="tpl-tags" className="font-mono text-[11px] tracking-caption-mono-sm text-body-mid">TAGS (COMMA-SEPARATED)</label>
               <input
+                id="tpl-tags"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink outline-none focus:border-kn-info/40"
+                className="mt-1 w-full rounded-sm border border-hairline bg-white/[0.03] px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-info/40"
                 placeholder="e.g. asia, naval, high-stakes"
               />
             </div>
@@ -326,10 +340,11 @@ export default function TemplatesPage() {
               {">"}
             </span>
             <input
+              aria-label="Search templates"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search templates..."
-              className="w-full rounded-sm border border-hairline bg-white/[0.03] py-2.5 pl-8 pr-4 font-mono text-sm text-ink placeholder:text-body-mid outline-none focus:border-kn-info/30"
+              className="w-full rounded-sm border border-hairline bg-white/[0.03] py-2.5 pl-8 pr-4 font-mono text-sm text-ink placeholder:text-body-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-info/30"
             />
           </div>
 

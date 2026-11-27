@@ -31,9 +31,18 @@ export default function AccountDeleteDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-canvas/80 backdrop-blur-sm"
+      role="button"
+      tabIndex={0}
+      aria-label="Close delete account dialog"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-canvas/80 backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isDeleting) {
+          onCancel();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (!isDeleting && (e.key === "Escape" || ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget))) {
+          e.preventDefault();
           onCancel();
         }
       }}
@@ -62,7 +71,7 @@ export default function AccountDeleteDialog({
               onChange={(e) => onPasswordChange(e.target.value)}
               disabled={isDeleting}
               autoComplete="current-password"
-              className="mt-2 w-full rounded border border-hairline bg-canvas px-3 py-2 text-body-sm text-ink outline-none transition focus:border-kn-hostile/50"
+              className="mt-2 w-full rounded border border-hairline bg-canvas px-3 py-2 text-body-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze transition focus:border-kn-hostile/50"
               placeholder="Enter your password"
             />
           </label>

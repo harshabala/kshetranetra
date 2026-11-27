@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { BattlefieldView } from './BattlefieldView';
+import { PanelCloseButton } from '@/components/ui';
 
 interface BriefingStep {
   title: string;
@@ -254,13 +255,7 @@ export default function WarRoom({ scenario, turns, currentTurn }: WarRoomProps) 
                   </h2>
                 </div>
               </div>
-              <button
-                onClick={() => setShowBriefing(false)}
-                className="text-body-mid hover:text-ink text-sm p-1"
-                aria-label="Close Commander's Briefing"
-              >
-                ✕
-              </button>
+              <PanelCloseButton onClick={() => setShowBriefing(false)} label="Close Commander's Briefing" />
             </div>
 
             <p className="text-xs text-body-mid font-mono italic">

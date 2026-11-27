@@ -136,6 +136,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
       <div className="absolute right-3 top-3 z-10 flex flex-col gap-1">
         <button
           type="button"
+          aria-label="Zoom in timeline"
           onClick={handleZoomIn}
           disabled={zoomIndex >= ZOOM_LEVELS.length - 1}
           className="flex h-6 w-6 items-center justify-center rounded border border-hairline bg-kn-bg/80 font-mono text-xs text-body transition hover:border-kn-info/40 hover:text-kn-info disabled:opacity-30 disabled:hover:border-hairline disabled:hover:text-body"
@@ -145,6 +146,7 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
         </button>
         <button
           type="button"
+          aria-label="Zoom out timeline"
           onClick={handleZoomOut}
           disabled={zoomIndex <= 0}
           className="flex h-6 w-6 items-center justify-center rounded border border-hairline bg-kn-bg/80 font-mono text-xs text-body transition hover:border-kn-info/40 hover:text-kn-info disabled:opacity-30 disabled:hover:border-hairline disabled:hover:text-body"
@@ -197,8 +199,17 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
               >
                 {/* Dot on spine */}
                 <div
-                  className="absolute left-1/2 top-0 z-10 -translate-x-1/2 cursor-pointer"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Jump to step ${node.stepNumber}`}
+                  className="absolute left-1/2 top-0 z-10 -translate-x-1/2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze rounded-full"
                   onClick={() => onStepSelect(node.stepNumber)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onStepSelect(node.stepNumber);
+                    }
+                  }}
                 >
                   {/* Branch fork icon */}
                   {node.isBranch && (
@@ -235,7 +246,11 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
 
                   {/* Card */}
                   <div
-                    className={`min-w-0 flex-1 cursor-pointer rounded border px-3 py-2 transition-all ${
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isExpanded}
+                    aria-label={`Toggle event at step ${node.stepNumber}`}
+                    className={`min-w-0 flex-1 cursor-pointer rounded border px-3 py-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${
                       node.isBranch
                         ? "border-kn-info/50 bg-kn-info/5"
                         : isCurrent
@@ -243,6 +258,12 @@ export default function EventTimeline({ events, currentStep, onStepSelect }: Pro
                           : "border-hairline bg-white/[0.03] hover:bg-white/[0.05]"
                     }`}
                     onClick={() => toggleExpand(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleExpand(idx);
+                      }
+                    }}
                   >
                     {/* Time label */}
                     <div className="mb-1 flex items-center gap-2">

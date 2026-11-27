@@ -61,7 +61,19 @@ export default function AsymmetricWarfare({ scenarios }: AsymmetricWarfareProps)
           >
             {/* Header */}
             <div
+              key={sc.name}
+              role="button"
+              tabIndex={0}
+              aria-expanded={expanded}
+              aria-label={`Toggle ${sc.name} scenario`}
               onClick={() => setExpandedIdx(expanded ? null : i)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setExpandedIdx(expanded ? null : i);
+                }
+              }}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 padding: '16px 20px', cursor: 'pointer', background: expanded ? '#191919' : 'transparent',

@@ -25,3 +25,9 @@ export type { FluidOrbProps } from './fluid-orb';
 export { BlurFade } from './blur-fade';
 export type { BlurFadeProps } from './blur-fade';
 
+export { PanelCloseButton } from './PanelCloseButton';
+export type { PanelCloseButtonProps } from './PanelCloseButton';
+
+export { FilterSelect } from './FilterSelect';
+export type { FilterSelectProps } from './FilterSelect';
+

@@ -78,6 +78,7 @@ export default function FlashpointsPage() {
             <label className="text-[11px] text-body-mid mb-2 font-normal tracking-caption-mono-sm uppercase">Minimum Severity: {minSeverity}</label>
             <input 
               type="range" min="0" max="10" 
+              aria-label="Minimum Severity"
               value={minSeverity} 
               onChange={e => setMinSeverity(Number(e.target.value))}
               className="accent-hud-cyan h-1.5 rounded-full bg-white/10 cursor-pointer"

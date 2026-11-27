@@ -38,8 +38,17 @@ const ShippingLanesMap: React.FC<Props> = ({ lanes }) => {
             {lanes.map(lane => (
               <div 
                 key={lane.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Inspect shipping lane ${lane.name}`}
                 onClick={() => setSelectedLane(lane)}
-                className={`p-3 border transition-all cursor-pointer relative group ${ selectedLane?.id === lane.id ? 'border-hairline bg-accent-breeze/10' : 'border-hairline bg-canvas-card hover:border-hairline/30' }`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedLane(lane);
+                  }
+                }}
+                className={`p-3 border transition-all cursor-pointer relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${ selectedLane?.id === lane.id ? 'border-hairline bg-accent-breeze/10' : 'border-hairline bg-canvas-card hover:border-hairline/30' }`}
               >
                 <div className="flex justify-between items-start">
                   <span className="font-normal text-ink uppercase group-hover:text-accent-breeze transition-colors">{lane.name}</span>

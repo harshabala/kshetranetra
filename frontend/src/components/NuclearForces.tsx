@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { PanelCloseButton } from '@/components/ui';
 
 interface NuclearArsenal {
   country: string;
@@ -44,8 +45,17 @@ export default function NuclearForces({ arsenals }: NuclearForcesProps) {
           return (
             <div 
               key={a.country} 
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect ${a.country} nuclear arsenal`}
               onClick={() => setSelectedCountry(isSelected ? null : a)} 
-              className={`flex items-center mb-2.5 group cursor-pointer rounded transition ${isSelected ? 'bg-white/5' : 'hover:bg-white/[0.015]'}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedCountry(isSelected ? null : a);
+                }
+              }}
+              className={`flex items-center mb-2.5 group cursor-pointer rounded transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${isSelected ? 'bg-white/5' : 'hover:bg-white/[0.015]'}`}
             >
               <div className="w-14 text-right pr-3 flex items-center justify-end gap-1.5 text-sm shrink-0">
                 <span>{FLAG_EMOJIS[a.country]}</span>
@@ -101,7 +111,7 @@ export default function NuclearForces({ arsenals }: NuclearForcesProps) {
         <div style={{ background: '#191919', border: '1px solid #ffbf0033', borderRadius: 8, padding: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span style={{ color: '#dadbdf', fontSize: 18 }}>{FLAG_EMOJIS[selectedCountry.country]} {selectedCountry.country}</span>
-            <button onClick={() => setSelectedCountry(null)} aria-label="Close nuclear forces detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <PanelCloseButton onClick={() => setSelectedCountry(null)} label="Close nuclear forces detail" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
             {[

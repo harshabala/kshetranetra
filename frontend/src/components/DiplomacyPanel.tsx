@@ -177,9 +177,18 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
               return (
                 <div 
                   key={i}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${r.country_a} - ${r.country_b}: ${r.relationship}`}
                   title={`${r.country_a} - ${r.country_b}: ${r.relationship}`}
                   onClick={() => setSelection({ a: r.country_a, b: r.country_b })}
-                  className={`w-full aspect-square rounded-sm cursor-pointer hover:scale-110 transition-transform ${colorClass} opacity-30 ${activeRelation?.country_a === r.country_a && activeRelation?.country_b === r.country_b ? 'opacity-100 ring-1 ring-white' : ''}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelection({ a: r.country_a, b: r.country_b });
+                    }
+                  }}
+                  className={`w-full aspect-square rounded-sm cursor-pointer hover:scale-110 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${colorClass} opacity-30 ${activeRelation?.country_a === r.country_a && activeRelation?.country_b === r.country_b ? 'opacity-100 ring-1 ring-white' : ''}`}
                 />
               );
             })}
@@ -192,9 +201,10 @@ export const DiplomacyPanel: React.FC<Props> = ({ relations }) => {
 
 const CountrySelect: React.FC<{ value: string; onChange: (v: string) => void; options: string[] }> = ({ value, onChange, options }) => (
   <select 
+    aria-label="Select country for diplomatic relation"
     value={value} 
     onChange={(e) => onChange(e.target.value)}
-    className="bg-slate-950 border border-hairline text-xs font-normal text-ink px-2 py-1 rounded outline-none focus:border-hostile transition-colors"
+    className="bg-slate-950 border border-hairline text-xs font-normal text-ink px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hostile transition-colors"
   >
     {options.map(o => <option key={o} value={o}>{o}</option>)}
   </select>

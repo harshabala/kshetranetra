@@ -197,6 +197,7 @@ export default function ConflictSimulator() {
       <div style={{ marginBottom: 20 }}>
         <label style={{ color: '#00ff41', fontSize: 11, letterSpacing: 2, display: 'block', marginBottom: 8 }}>SELECT CONFLICT SCENARIO</label>
         <select
+          aria-label="Select conflict scenario"
           value={selectedConflict}
           onChange={(e) => { setSelectedConflict(Number(e.target.value)); reset(); }}
           style={{
@@ -251,7 +252,7 @@ export default function ConflictSimulator() {
             cursor: running ? 'not-allowed' : 'pointer', letterSpacing: 2,
           }}
         >
-          {running ? '⏳ SIMULATING...' : '▶ RUN SIMULATION'}
+          {running ? 'SIMULATING...' : '▶ RUN SIMULATION'}
         </button>
         <button
           onClick={reset}
@@ -300,7 +301,7 @@ export default function ConflictSimulator() {
             }}>{ev.type}</span>
             <span style={{ color: '#dadbdf', fontSize: 12, flex: 1 }}>{ev.description}</span>
             <span style={{ color: '#7d8187', fontSize: 11 }}>
-              ☠ A:{ev.casualties_a} B:{ev.casualties_b}
+              CASUALTIES A:{ev.casualties_a} B:{ev.casualties_b}
             </span>
           </div>
         ))}

@@ -109,7 +109,7 @@ export default function BatchSimulationPage() {
               max={10}
               value={runCount}
               onChange={(e) => setRunCount(Number(e.target.value))}
-              className="w-full bg-canvas border border-hairline text-ink px-4 py-2 font-mono text-sm focus:outline-none focus:border-accent-breeze"
+              className="w-full bg-canvas border border-hairline text-ink px-4 py-2 font-mono text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-accent-breeze"
               disabled={loading}
             />
           </div>

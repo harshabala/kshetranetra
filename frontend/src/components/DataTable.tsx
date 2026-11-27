@@ -69,8 +69,9 @@ export default function DataTable({
         <div className="p-4 border-b border-hairline flex justify-between items-center">
           <input
             type="text"
+            aria-label="Filter table data"
             placeholder="FILTER DATA..."
-            className="bg-canvas-soft/40 border border-white/20 px-3 py-1.5 text-xs text-accent-breeze focus:outline-none focus:border-hairline/50 w-full max-w-xs"
+            className="bg-canvas-soft/40 border border-white/20 px-3 py-1.5 text-xs text-accent-breeze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hairline/50 w-full max-w-xs"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

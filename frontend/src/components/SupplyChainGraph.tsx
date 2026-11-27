@@ -28,8 +28,17 @@ const SupplyChainGraph: React.FC<Props> = ({ hubs }) => {
         {hubs.map(hub => (
           <div 
             key={hub.region}
+            role="button"
+            tabIndex={0}
+            aria-label={`Inspect ${hub.region} supply chain hub`}
             onClick={() => setActiveRegion(hub)}
-            className={`p-4 border cursor-pointer transition-all ${ activeRegion?.region === hub.region ? 'border-hairline bg-accent-breeze/10' : 'border-hairline bg-canvas-card hover:border-white/20' }`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setActiveRegion(hub);
+              }
+            }}
+            className={`p-4 border cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${ activeRegion?.region === hub.region ? 'border-hairline bg-accent-breeze/10' : 'border-hairline bg-canvas-card hover:border-white/20' }`}
           >
             <div className="flex justify-between items-start mb-4">
               <span className="text-[11px] text-body-mid uppercase tracking-caption-mono-sm leading-none font-normal">{hub.region} THEATER</span>

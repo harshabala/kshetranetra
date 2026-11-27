@@ -64,7 +64,7 @@ export default function EconomicWarfarePage() {
       </div>
 
       <div style={{ marginBottom: 16 }}>
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={{ background: '#191919', color: HUD.amber, border: `1px solid ${HUD.amber}33`, borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' }}>
+        <select aria-label="Filter economic warfare by type" value={filterType} onChange={(e) => setFilterType(e.target.value)} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" style={{ background: '#191919', color: HUD.amber, border: `1px solid ${HUD.amber}33`, borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' }}>
           <option value="">All Types</option>
           {Object.keys(TYPE_COLORS).map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
         </select>
@@ -76,7 +76,7 @@ export default function EconomicWarfarePage() {
           const pct = (w.estimated_impact_b / 620) * 100;
           const isSelected = selectedWeapon?.name === w.name;
           return (
-            <div key={w.name} onClick={() => setSelectedWeapon(isSelected ? null : w)} style={{ marginBottom: 6, cursor: 'pointer' }}>
+            <div key={w.name} role="button" tabIndex={0} aria-label={`Inspect ${w.name}`} onClick={() => setSelectedWeapon(isSelected ? null : w)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedWeapon(isSelected ? null : w); } }} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze rounded-sm" style={{ marginBottom: 6, cursor: 'pointer' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                 <span style={{ color: '#7d8187', fontSize: 11, width: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</span>
                 <div style={{ flex: 1, background: '#191919', borderRadius: 3, height: 16, overflow: 'hidden' }}>

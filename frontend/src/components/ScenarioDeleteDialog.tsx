@@ -25,9 +25,18 @@ export default function ScenarioDeleteDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-canvas/80 backdrop-blur-sm"
+      role="button"
+      tabIndex={0}
+      aria-label="Close delete scenario dialog"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-canvas/80 backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isDeleting) {
+          onCancel();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (!isDeleting && (e.key === "Escape" || ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget))) {
+          e.preventDefault();
           onCancel();
         }
       }}

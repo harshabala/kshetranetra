@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface GeoEvent {
   id: string; date: string; title: string;
@@ -85,14 +86,14 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
         </div>
         <div>
           <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-1">Region</span>
-          <select value={regionFilter} onChange={e => setRegionFilter(e.target.value)}
-            className="w-full bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1">
+          <FilterSelect label="Filter events by region" value={regionFilter} onChange={e => setRegionFilter(e.target.value)}
+            className="w-full bg-slate-950 px-2 py-1">
             {regions.map(r => <option key={r} value={r}>{r}</option>)}
-          </select>
+          </FilterSelect>
         </div>
         <div>
           <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm block mb-1">Min Severity: {severityMin}</span>
-          <input type="range" min={1} max={10} value={severityMin} onChange={e => setSeverityMin(+e.target.value)}
+          <input aria-label="Minimum severity" type="range" min={1} max={10} value={severityMin} onChange={e => setSeverityMin(+e.target.value)}
             className="w-full accent-cyan-500 h-1" />
         </div>
         <div>
@@ -125,8 +126,21 @@ export const EventFeed: React.FC<Props> = ({ events }) => {
           const isBreaking = evt.severity >= 9;
           const isExpanded = expanded === evt.id;
           return (
-            <div key={evt.id} onClick={() => { setExpanded(isExpanded ? null : evt.id); setImpactTab('military'); }}
-              className={`p-3 hud-panel border cursor-pointer transition-all hover:border-hairline ${isBreaking ? 'border-hairline/60' : 'border-hairline/60'}`}>
+            <div
+              key={evt.id}
+              role="button"
+              tabIndex={0}
+              aria-expanded={isExpanded}
+              aria-label={`Toggle details for event ${evt.title}`}
+              onClick={() => { setExpanded(isExpanded ? null : evt.id); setImpactTab('military'); }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setExpanded(isExpanded ? null : evt.id);
+                  setImpactTab('military');
+                }
+              }}
+              className={`p-3 hud-panel border cursor-pointer transition-all hover:border-hairline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${isBreaking ? 'border-hairline/60' : 'border-hairline/60'}`}>
               <div className="flex items-start gap-3">
                 <div className="text-center shrink-0">
                   <span className="text-[11px] text-body-mid block">{new Date(evt.date).toLocaleDateString('en-US', { month: 'short' })}</span>

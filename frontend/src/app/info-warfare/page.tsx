@@ -53,7 +53,7 @@ export default function InfoWarPage() {
           const isSelected = selectedOp?.name === op.name;
           const color = TYPE_COLORS[op.type];
           return (
-            <div key={op.name} onClick={() => setSelectedOp(isSelected ? null : op)} style={{ background: '#191919', border: `1px solid ${color}33`, borderRadius: 8, padding: 16, cursor: 'pointer' }}>
+            <div key={op.name} role="button" tabIndex={0} aria-label={`Inspect information operation ${op.name}`} onClick={() => setSelectedOp(isSelected ? null : op)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedOp(isSelected ? null : op); } }} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" style={{ background: '#191919', border: `1px solid ${color}33`, borderRadius: 8, padding: 16, cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ color: '#dadbdf', fontSize: 14, fontWeight: 'bold' }}>{op.name}</span>

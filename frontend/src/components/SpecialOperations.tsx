@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface NotableOp {
   name: string;
@@ -58,27 +59,22 @@ export default function SpecialOperations({ units }: SpecialOperationsProps) {
     return result;
   }, [units, filterCountry, filterSpec, sortBy]);
 
-  const selectStyle: React.CSSProperties = {
-    background: '#191919', color: '#00ff41', border: '1px solid #00330055', borderRadius: 4,
-    padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
-  };
-
   return (
     <div style={{ fontFamily: 'monospace' }}>
       {/* Filters */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-        <select aria-label="Filter special operations by country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}>
+        <FilterSelect label="Filter special operations by country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Countries</option>
           {countries.map((c) => <option key={c} value={c}>{FLAG_EMOJIS[c] || ''} {c}</option>)}
-        </select>
-        <select aria-label="Filter special operations by specialization" value={filterSpec} onChange={(e) => setFilterSpec(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter special operations by specialization" value={filterSpec} onChange={(e) => setFilterSpec(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Specializations</option>
           {allSpecs.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select aria-label="Sort special operations" value={sortBy} onChange={(e) => setSortBy(e.target.value as 'established' | 'name')} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Sort special operations" value={sortBy} onChange={(e) => setSortBy(e.target.value as 'established' | 'name')} className="text-accent-breeze border-accent-breeze/25">
           <option value="established">Sort: Year Founded</option>
           <option value="name">Sort: Name</option>
-        </select>
+        </FilterSelect>
       </div>
 
       {/* Grid */}

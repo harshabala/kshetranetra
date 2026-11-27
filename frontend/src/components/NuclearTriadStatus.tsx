@@ -61,8 +61,17 @@ const NuclearTriadStatus: React.FC<Props> = ({ arsenals }) => {
           {arsenals.map(a => (
             <div 
               key={a.country}
+              role="button"
+              tabIndex={0}
+              aria-label={`Select ${a.country} nuclear triad`}
               onClick={() => setSelectedCountry(a)}
-              className={`p-3 border cursor-pointer transition-all flex justify-between items-center ${ selectedCountry?.country === a.country ? 'border-hostile bg-hostile/10' : 'border-hairline bg-canvas-card hover:bg-canvas-soft' }`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedCountry(a);
+                }
+              }}
+              className={`p-3 border cursor-pointer transition-all flex justify-between items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${ selectedCountry?.country === a.country ? 'border-hostile bg-hostile/10' : 'border-hairline bg-canvas-card hover:bg-canvas-soft' }`}
             >
               <span className="font-normal text-ink text-base">{a.country}</span>
               <span className="text-hostile font-normal">{a.total_warheads}</span>

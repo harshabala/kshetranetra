@@ -50,7 +50,7 @@ export default function SanctionsTracker({ sanctions = [] }: SanctionsTrackerPro
         {filtered.map((s, i) => {
           const isSelected = selectedSanction === s;
           return (
-            <div key={i} onClick={() => setSelectedSanction(isSelected ? null : s)} style={{ background: '#191919', border: `1px solid ${TYPE_COLORS[s.type]}22`, borderRadius: 6, padding: 12, cursor: 'pointer', transition: 'border-color 0.2s' }}>
+            <div key={i} role="button" tabIndex={0} aria-expanded={isSelected} aria-label={`Toggle details for ${s.target_entity}`} onClick={() => setSelectedSanction(isSelected ? null : s)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedSanction(isSelected ? null : s); } }} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" style={{ background: '#191919', border: `1px solid ${TYPE_COLORS[s.type]}22`, borderRadius: 6, padding: 12, cursor: 'pointer', transition: 'border-color 0.2s' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: 4, background: IMPACT_COLORS[s.impact_level] }} />

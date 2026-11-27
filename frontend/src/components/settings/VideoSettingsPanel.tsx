@@ -187,7 +187,7 @@ export default function VideoSettingsPanel() {
                   setSaveError(null);
                   setSaveMessage(null);
                 }}
-                className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus:outline-none"
+                className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
               >
                 {PROVIDER_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>

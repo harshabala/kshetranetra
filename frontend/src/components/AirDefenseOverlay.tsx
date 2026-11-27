@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react';
+import { PanelCloseButton } from '@/components/ui';
 
 interface ADSystem {
   name: string;
@@ -46,8 +47,9 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
         </div>
         <div className="flex items-center gap-4">
           {gaps > 0 && (
-            <span className="text-[11px] font-normal text-hostile uppercase px-2 py-1 border border-hairline rounded animate-pulse">
-              ⚠ {gaps} GAPS DETECTED
+            <span className="text-[11px] font-normal text-hostile uppercase px-2 py-1 border border-hairline rounded animate-pulse inline-flex items-center gap-1.5">
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4M12 17h.01" /></svg>
+              {gaps} GAPS DETECTED
             </span>
           )}
           <div className="flex gap-3">
@@ -116,7 +118,7 @@ export const AirDefenseOverlay: React.FC<Props> = ({ systems }) => {
           <div className="w-64 p-4 border-l border-hairline bg-canvas-soft shrink-0 space-y-3">
             <div className="flex justify-between items-start">
               <h3 className="text-sm font-normal text-ink uppercase">{selected.name}</h3>
-              <button onClick={() => setSelected(null)} aria-label="Close air defense detail" className="text-body-mid hover:text-ink text-xs">✕</button>
+              <PanelCloseButton onClick={() => setSelected(null)} label="Close air defense detail" />
             </div>
             <div className="space-y-2">
               <DetailRow label="Type" value={selected.type} />

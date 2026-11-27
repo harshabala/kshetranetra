@@ -50,7 +50,7 @@ export default function AirDefensePage() {
             const isSelected = selectedSystem?.name === sys.name;
             const color = TYPE_COLORS[sys.type];
             return (
-              <div key={sys.name} onClick={() => setSelectedSystem(isSelected ? null : sys)} style={{ marginBottom: 4, cursor: 'pointer' }}>
+              <div key={sys.name} role="button" tabIndex={0} aria-label={`Inspect air defense system ${sys.name}`} onClick={() => setSelectedSystem(isSelected ? null : sys)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedSystem(isSelected ? null : sys); } }} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze rounded-sm" style={{ marginBottom: 4, cursor: 'pointer' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 12 }}>{FLAG[sys.country] || ''}</span>
                   <span style={{ color: '#7d8187', fontSize: 11, width: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sys.name}</span>

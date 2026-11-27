@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface ArmsDeal {
   id: string;
@@ -75,11 +76,6 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
   }, [filtered]);
 
-  const selectStyle: React.CSSProperties = {
-    background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
-    padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
-  };
-
   const toggleSort = (by: 'value' | 'year' | 'status') => {
     if (sortBy === by) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     else { setSortBy(by); setSortDir('desc'); }
@@ -104,25 +100,25 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
 
       {/* Filters */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-        <select value={filterSeller} onChange={(e) => setFilterSeller(e.target.value)} style={selectStyle}>
+        <FilterSelect label="Filter arms deals by seller" value={filterSeller} onChange={(e) => setFilterSeller(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Sellers</option>
           {sellers.map((s) => <option key={s} value={s}>{FLAG_EMOJIS[s] || ''} {s}</option>)}
-        </select>
-        <select value={filterBuyer} onChange={(e) => setFilterBuyer(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter arms deals by buyer" value={filterBuyer} onChange={(e) => setFilterBuyer(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Buyers</option>
           {buyers.map((b) => <option key={b} value={b}>{FLAG_EMOJIS[b] || ''} {b}</option>)}
-        </select>
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter arms deals by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Status</option>
           <option value="completed">Completed</option>
           <option value="in_progress">In Progress</option>
           <option value="cancelled">Cancelled</option>
           <option value="negotiating">Negotiating</option>
-        </select>
-        <input type="number" placeholder="Year Min" value={filterYearMin} onChange={(e) => setFilterYearMin(e.target.value)}
-          style={{ ...selectStyle, width: 80 }} />
-        <input type="number" placeholder="Year Max" value={filterYearMax} onChange={(e) => setFilterYearMax(e.target.value)}
-          style={{ ...selectStyle, width: 80 }} />
+        </FilterSelect>
+        <input aria-label="Minimum year" type="number" placeholder="Year Min" value={filterYearMin} onChange={(e) => setFilterYearMin(e.target.value)}
+          className="w-20 rounded-sm border border-accent-breeze/25 bg-canvas-card px-2 py-1.5 font-mono text-[11px] text-accent-breeze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" />
+        <input aria-label="Maximum year" type="number" placeholder="Year Max" value={filterYearMax} onChange={(e) => setFilterYearMax(e.target.value)}
+          className="w-20 rounded-sm border border-accent-breeze/25 bg-canvas-card px-2 py-1.5 font-mono text-[11px] text-accent-breeze focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" />
       </div>
 
       {/* Sort buttons */}
@@ -148,7 +144,18 @@ export default function ArmsDealTracker({ deals }: ArmsDealTrackerProps) {
           const expanded = expandedId === deal.id;
           return (
             <div key={deal.id}
+              role="button"
+              tabIndex={0}
+              aria-expanded={expanded}
+              aria-label={`Toggle details for ${deal.seller} to ${deal.buyer} arms deal`}
               onClick={() => setExpandedId(expanded ? null : deal.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setExpandedId(expanded ? null : deal.id);
+                }
+              }}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
               style={{
                 background: expanded ? '#191919' : 'transparent',
                 border: '1px solid #ffffff08',

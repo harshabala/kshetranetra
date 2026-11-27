@@ -276,12 +276,13 @@ export default function DomainEditor({
                       <td key={col.key} className="px-4 py-3 align-top">
                         {col.editable ? (
                           <input
+                            aria-label={`New ${col.label}`}
                             value={addForm[col.key] ?? ''}
                             onChange={(e) =>
                               setAddForm((prev) => ({ ...prev, [col.key]: e.target.value }))
                             }
                             placeholder={col.label}
-                            className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[11px] normal-case text-ink focus:border-hairline/50 focus:outline-none"
+                            className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[11px] normal-case text-ink focus:border-hairline/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
                           />
                         ) : (
                           <span className="text-body-mid">—</span>
@@ -312,11 +313,12 @@ export default function DomainEditor({
                           <td key={col.key} className="px-4 py-3 align-top normal-case text-body">
                             {isEditing && col.editable ? (
                               <input
+                                aria-label={`Edit ${col.label}`}
                                 value={editForm[col.key] ?? ''}
                                 onChange={(e) =>
                                   setEditForm((prev) => ({ ...prev, [col.key]: e.target.value }))
                                 }
-                                className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[11px] text-ink focus:border-hairline/50 focus:outline-none"
+                                className="w-full min-w-[120px] border border-white/20 bg-canvas-soft/60 px-2 py-1.5 text-[11px] text-ink focus:border-hairline/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
                               />
                             ) : (
                               <span className="break-all">{formatCellValue(row[col.key])}</span>

@@ -49,8 +49,9 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
 
           <input
             type="text"
+            aria-label="Filter defense companies"
             placeholder="FILTER BY NAME / COUNTRY / SPEC..."
-            className="w-full bg-canvas border border-hairline/30 p-2 text-xs focus:outline-none focus:border-hairline text-accent-breeze"
+            className="w-full bg-canvas border border-hairline/30 p-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hairline text-accent-breeze"
             onChange={(e) => setFilter(e.target.value)}
           />
 
@@ -58,8 +59,17 @@ const DefenseIndustryPanel: React.FC<Props> = ({ companies }) => {
             {filteredCompanies.map((company, idx) => (
               <div 
                 key={company.name}
+                role="button"
+                tabIndex={0}
+                aria-label={`Select company ${company.name}`}
                 onClick={() => setSelectedCompany(company)}
-                className={`p-3 border transition-all cursor-pointer flex justify-between items-center group ${ selectedCompany?.name === company.name ? 'border-hairline bg-accent-breeze/10' : 'border-hairline/20 bg-canvas/50 hover:bg-accent-breeze/5' }`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedCompany(company);
+                  }
+                }}
+                className={`p-3 border transition-all cursor-pointer flex justify-between items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${ selectedCompany?.name === company.name ? 'border-hairline bg-accent-breeze/10' : 'border-hairline/20 bg-canvas/50 hover:bg-accent-breeze/5' }`}
               >
                 <div className="flex items-center gap-3">
                   <span className="text-[11px] text-body-mid">{idx + 1}</span>

@@ -964,7 +964,7 @@ export default function TacticalMap({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Type actors, locations, or keywords..."
-            className="mt-2 w-full border border-hairline bg-canvas/25 px-3 py-2 text-sm text-body outline-none placeholder:text-body-mid focus:border-kn-info/30"
+            className="mt-2 w-full border border-hairline bg-canvas/25 px-3 py-2 text-sm text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze placeholder:text-body-mid focus:border-kn-info/30"
           />
         </label>
 
@@ -1280,6 +1280,7 @@ export default function TacticalMap({
               <button
                 key={key}
                 type="button"
+                aria-label={`Draw ${key} shape`}
                 onClick={() => { setActiveDrawingShape(key); activeDrawingShapeRef.current = key; cancelDrawing(); }}
                 className={`flex flex-col items-center border px-2.5 py-1.5 font-mono text-[11px] tracking-caption-mono-sm transition ${ activeDrawingShape === key ? "border-kn-info/40 bg-kn-info/15 text-kn-info" : "border-hairline text-body-mid hover:text-body" }`}
               >

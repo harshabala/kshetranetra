@@ -129,19 +129,19 @@ export const MissionPlanner: React.FC = () => {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <span className="text-[11px] text-body-mid font-normal uppercase block mb-1">Distance (km)</span>
-              <input type="number" value={distance} onChange={e => { setDistance(+e.target.value); setApproved(false); }}
+              <input aria-label="Mission distance in kilometers" type="number" value={distance} onChange={e => { setDistance(+e.target.value); setApproved(false); }}
                 className="w-full bg-slate-950 border border-hairline text-xs text-ink px-2 py-1 rounded" />
             </div>
             <div>
               <span className="text-[11px] text-body-mid font-normal uppercase block mb-1">AD Density</span>
-              <select value={adDensity} onChange={e => { setAdDensity(e.target.value as any); setApproved(false); }}
+              <select aria-label="Air defense density" value={adDensity} onChange={e => { setAdDensity(e.target.value as any); setApproved(false); }}
                 className="w-full bg-slate-950 border border-hairline text-[11px] text-body px-2 py-1 rounded uppercase font-normal">
                 {['low', 'medium', 'high'].map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </div>
             <div>
               <span className="text-[11px] text-body-mid font-normal uppercase block mb-1">Time</span>
-              <select value={timeOfDay} onChange={e => { setTimeOfDay(e.target.value as any); setApproved(false); }}
+              <select aria-label="Time of day" value={timeOfDay} onChange={e => { setTimeOfDay(e.target.value as any); setApproved(false); }}
                 className="w-full bg-slate-950 border border-hairline text-[11px] text-body px-2 py-1 rounded uppercase font-normal">
                 <option value="day">Day</option><option value="night">Night</option>
               </select>

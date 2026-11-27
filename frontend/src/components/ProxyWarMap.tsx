@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface ConflictParty {
   name: string;
@@ -44,26 +45,21 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
     return result;
   }, [conflicts, filterStatus, filterRegion]);
 
-  const selectStyle: React.CSSProperties = {
-    background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
-    padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
-  };
-
   return (
     <div style={{ background: '#0a0a0a', border: '1px solid #00ff4133', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
       {/* Filters */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} style={selectStyle}>
+        <FilterSelect label="Filter proxy conflicts by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Status</option>
           <option value="active">Active</option>
           <option value="escalating">Escalating</option>
           <option value="de_escalating">De-escalating</option>
           <option value="frozen">Frozen</option>
-        </select>
-        <select value={filterRegion} onChange={(e) => setFilterRegion(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter proxy conflicts by region" value={filterRegion} onChange={(e) => setFilterRegion(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Regions</option>
           {regions.map((r) => <option key={r} value={r}>{r}</option>)}
-        </select>
+        </FilterSelect>
       </div>
 
       {/* Conflict node diagrams */}
@@ -73,7 +69,17 @@ export default function ProxyWarMap({ conflicts }: ProxyWarMapProps) {
           const isSelected = selectedConflict?.name === conflict.name;
           return (
             <div key={conflict.name}
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect proxy conflict ${conflict.name}`}
               onClick={() => setSelectedConflict(isSelected ? null : conflict)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedConflict(isSelected ? null : conflict);
+                }
+              }}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
               style={{
                 background: '#191919', border: `1px solid ${sc}33`, borderRadius: 8,
                 padding: 16, cursor: 'pointer', transition: 'border-color 0.3s',

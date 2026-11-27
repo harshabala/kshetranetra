@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect, PanelCloseButton } from '@/components/ui';
 
 interface Missile {
   name: string;
@@ -63,34 +64,29 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
     return groups;
   }, [filtered]);
 
-  const selectStyle: React.CSSProperties = {
-    background: '#191919', color: '#00ff41', border: '1px solid #00ff4133', borderRadius: 4,
-    padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer',
-  };
-
   return (
     <div style={{ background: '#0a0a0a', border: '1px solid #00ff4133', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
       {/* Filters */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-        <select value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} style={selectStyle}>
+        <FilterSelect label="Filter missiles by country" value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Countries</option>
           {countries.map((c) => <option key={c} value={c}>{FLAG_EMOJIS[c] || ''} {c}</option>)}
-        </select>
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter missiles by type" value={filterType} onChange={(e) => setFilterType(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Types</option>
           {types.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select value={filterNuclear} onChange={(e) => setFilterNuclear(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter missiles by nuclear capability" value={filterNuclear} onChange={(e) => setFilterNuclear(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">Nuclear: All</option>
-          <option value="yes">☢ Nuclear Capable</option>
+          <option value="yes">Nuclear Capable</option>
           <option value="no">Non-Nuclear</option>
-        </select>
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} style={selectStyle}>
+        </FilterSelect>
+        <FilterSelect label="Filter missiles by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="text-accent-breeze border-accent-breeze/25">
           <option value="">All Status</option>
           <option value="deployed">Deployed</option>
           <option value="testing">Testing</option>
           <option value="development">Development</option>
-        </select>
+        </FilterSelect>
       </div>
 
       {/* Range chart */}
@@ -131,7 +127,7 @@ export default function MissileTracker({ missiles }: MissileTrackerProps) {
               <span style={{ color: '#dadbdf', fontSize: 18, fontWeight: 'bold' }}>{selectedMissile.name}</span>
               {selectedMissile.nuclear_capable && <span style={{ color: '#ffbf00', fontSize: 16 }}>☢</span>}
             </div>
-            <button onClick={() => setSelectedMissile(null)} aria-label="Close missile detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 18, cursor: 'pointer' }}>✕</button>
+            <PanelCloseButton onClick={() => setSelectedMissile(null)} label="Close missile detail" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 12 }}>
             {[

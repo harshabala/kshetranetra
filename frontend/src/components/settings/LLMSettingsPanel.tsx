@@ -659,7 +659,7 @@ export default function LLMSettingsPanel() {
                     setCatalog(staticCatalogFor(option));
                   }
                 }}
-                className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus:outline-none"
+                className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
               >
                 {PROVIDER_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -784,7 +784,7 @@ export default function LLMSettingsPanel() {
                     const option = PROVIDER_OPTIONS.find((item) => item.id === next);
                     if (option) setFallbackModel(option.defaultModel);
                   }}
-                  className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus:outline-none"
+                  className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
                 >
                   <option value="">None</option>
                   {fallbackProviderOptions.map((option) => (
@@ -803,7 +803,7 @@ export default function LLMSettingsPanel() {
                   <select
                     value={fallbackModel}
                     onChange={(event) => setFallbackModel(event.target.value)}
-                    className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus:outline-none"
+                    className="w-full rounded border border-hairline bg-canvas-soft/50 px-3 py-2 font-mono text-xs text-ink focus:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
                   >
                     {fallbackProviderConfig.models.map((entry) => (
                       <option key={entry.id} value={entry.id}>

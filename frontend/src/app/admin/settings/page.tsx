@@ -24,16 +24,16 @@ export default function AdminSettings() {
           <h3 className="text-xs font-normal text-accent-twilight uppercase tracking-caption-mono-sm border-b border-accent-twilight/20 pb-2">API Configuration</h3>
           <div className="space-y-4">
             <div className="flex justify-between items-center group">
-              <label className="text-[11px] text-body font-mono uppercase">Primary LLM Provider</label>
-              <select defaultValue={data?.llm_provider ?? FALLBACK_DATA.llm_provider} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 focus:border-accent-twilight">
+              <label htmlFor="admin-llm-provider" className="text-[11px] text-body font-mono uppercase">Primary LLM Provider</label>
+              <select id="admin-llm-provider" defaultValue={data?.llm_provider ?? FALLBACK_DATA.llm_provider} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 focus:border-accent-twilight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze">
                 {(data?.providers ?? FALLBACK_DATA.providers).map((p: string) => (
                   <option key={p}>{p}</option>
                 ))}
               </select>
             </div>
             <div className="flex justify-between items-center">
-              <label className="text-[11px] text-body font-mono uppercase">Context Window (Tokens)</label>
-              <input type="number" defaultValue={data?.context_window ?? FALLBACK_DATA.context_window} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 w-32 focus:border-accent-twilight" />
+              <label htmlFor="admin-context-window" className="text-[11px] text-body font-mono uppercase">Context Window (Tokens)</label>
+              <input id="admin-context-window" type="number" defaultValue={data?.context_window ?? FALLBACK_DATA.context_window} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 w-32 focus:border-accent-twilight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" />
             </div>
           </div>
         </section>
@@ -42,12 +42,12 @@ export default function AdminSettings() {
           <h3 className="text-xs font-normal text-accent-sunset uppercase tracking-caption-mono-sm border-b border-accent-sunset/20 pb-2">Simulation Limits</h3>
           <div className="space-y-4">
              <div className="flex justify-between items-center">
-                <label className="text-[11px] text-body font-mono uppercase">Max Concurrent Actors</label>
-                <input type="range" className="w-48 appearance-none bg-white/5 h-1 rounded" />
+                <label htmlFor="admin-max-actors" className="text-[11px] text-body font-mono uppercase">Max Concurrent Actors</label>
+                <input id="admin-max-actors" type="range" className="w-48 appearance-none bg-white/5 h-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" />
              </div>
              <div className="flex justify-between items-center">
-                <label className="text-[11px] text-body font-mono uppercase">Tick Rate (Hz)</label>
-                <input type="number" defaultValue={data?.tick_rate ?? FALLBACK_DATA.tick_rate} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 w-32 focus:border-accent-sunset" />
+                <label htmlFor="admin-tick-rate" className="text-[11px] text-body font-mono uppercase">Tick Rate (Hz)</label>
+                <input id="admin-tick-rate" type="number" defaultValue={data?.tick_rate ?? FALLBACK_DATA.tick_rate} className="bg-canvas-soft/40 border border-hairline text-ink font-mono text-[11px] p-2 w-32 focus:border-accent-sunset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze" />
              </div>
           </div>
         </section>

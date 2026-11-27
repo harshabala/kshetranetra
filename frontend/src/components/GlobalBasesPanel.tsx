@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useMemo } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface MilitaryBase {
   name: string;
@@ -72,23 +73,25 @@ export const GlobalBasesPanel: React.FC<Props> = ({ bases }) => {
 
       {/* Filter Controls */}
       <div className="p-4 bg-canvas-card/10 border-b border-hairline/50 flex flex-wrap items-center gap-4 shrink-0">
-         <select 
+         <FilterSelect
+           label="Filter bases by type"
            value={filter.type} 
            onChange={(e) => setFilter(f => ({ ...f, type: e.target.value }))}
-           className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded"
+           className="bg-slate-950 uppercase text-body px-2 py-1"
          >
            <option value="all">ALL TYPES</option>
            {types.map(t => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
-         </select>
+         </FilterSelect>
 
-         <select 
+         <FilterSelect
+           label="Filter bases by country"
            value={filter.country} 
            onChange={(e) => setFilter(f => ({ ...f, country: e.target.value }))}
-           className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded"
+           className="bg-slate-950 uppercase text-body px-2 py-1"
          >
            <option value="all">ALL COUNTRIES</option>
            {countries.map(c => <option key={c} value={c}>{c}</option>)}
-         </select>
+         </FilterSelect>
 
          <input 
            type="text" 

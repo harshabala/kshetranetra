@@ -200,7 +200,7 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
               <span className="text-[11px] text-body-mid font-normal uppercase block mb-2">Nuclear Threshold</span>
               <div className="flex gap-2">{NUCLEAR_THRESHOLDS.map(n => (
                 <button key={n} onClick={() => update('nuclearThreshold', n)}
-                  className={`px-4 py-2 text-[11px] font-normal border transition-all ${state.nuclearThreshold === n ? 'bg-purple-900/30 border-purple-600 text-purple-400' : 'border-hairline text-body-mid hover:text-ink'}`}>{n === 'None' ? '☮️ ' + n : '☢️ ' + n}</button>
+                  className={`px-4 py-2 text-[11px] font-normal border transition-all ${state.nuclearThreshold === n ? 'bg-purple-900/30 border-purple-600 text-purple-400' : 'border-hairline text-body-mid hover:text-ink'}`}>{n}</button>
               ))}</div>
             </div>
             <div>
@@ -239,7 +239,7 @@ export const ScenarioBuilder: React.FC<{ onPresetLoad?: (preset: Partial<Scenari
               ))}
             </div>
             <button className="w-full py-3 bg-canvas-soft border border-red-700 text-hostile text-xs font-normal uppercase tracking-caption-mono-sm hover:bg-red-900/50 transition-all animate-pulse">
-              🚀 LAUNCH SIMULATION
+              LAUNCH SIMULATION
             </button>
           </div>
         )}

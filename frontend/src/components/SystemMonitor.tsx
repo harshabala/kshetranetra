@@ -98,8 +98,9 @@ export const SystemMonitor: React.FC = () => {
           </div>
         </div>
 
-        <button className="w-full py-1.5 text-[11px] font-normal uppercase border border-hairline text-body-mid rounded hover:text-ink hover:border-slate-500 transition-all">
-          🔍 Run Diagnostics
+        <button className="w-full py-1.5 text-[11px] font-normal uppercase border border-hairline text-body-mid rounded hover:text-ink hover:border-slate-500 transition-all inline-flex items-center justify-center gap-1.5">
+          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" strokeLinecap="round" /></svg>
+          Run Diagnostics
         </button>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import EquipmentViewer from "./EquipmentViewer";
 import type { EquipmentItem } from "@/lib/types";
 import { mapCategoryToType } from "@/lib/equipmentUtils";
+import { PanelCloseButton } from "@/components/ui";
 
 /* ------------------------------------------------------------------ */
 /*  Props                                                              */
@@ -84,13 +85,11 @@ export default function EquipmentDetailModal({
         className="relative z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-sm border border-hairline/20 bg-canvas"
       >
         {/* Close button */}
-        <button
+        <PanelCloseButton
           onClick={onClose}
-          aria-label="Close equipment detail"
-          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded border border-hairline bg-canvas-card text-body-mid hover:text-accent-breeze hover:border-hairline/30 transition-colors font-mono text-sm"
-        >
-          &times;
-        </button>
+          label="Close equipment detail"
+          className="absolute top-3 right-3 z-20 h-8 w-8 border border-hairline bg-canvas-card"
+        />
 
         {/* HUD header line */}
         <div className="border-b border-hairline/15 px-6 py-3 flex items-center gap-3">

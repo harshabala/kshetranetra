@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef } from 'react';
+import { PanelCloseButton } from '@/components/ui';
 
 interface Props { isOpen: boolean; onClose: () => void; }
 
@@ -69,15 +70,30 @@ export const KeyboardShortcutsModal: React.FC<Props> = ({ isOpen, onClose }) => 
   if (!isOpen) return null;
 
   return (
-    <div ref={backdropRef} onClick={e => { if (e.target === backdropRef.current) onClose(); }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas-soft/60 backdrop-blur-sm font-mono">
+    <div
+      ref={backdropRef}
+      role="button"
+      tabIndex={0}
+      aria-label="Close keyboard shortcuts modal"
+      onClick={e => { if (e.target === backdropRef.current) onClose(); }}
+      onKeyDown={e => {
+        if (e.key === 'Escape' || ((e.key === 'Enter' || e.key === ' ') && e.target === backdropRef.current)) {
+          e.preventDefault();
+          onClose();
+        }
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas-soft/60 backdrop-blur-sm font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
+    >
       <div className="bg-canvas border border-hairline w-full max-w-xl mx-4 overflow-hidden">
         <div className="p-4 bg-canvas-soft border-b border-hairline flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="text-sm">⌨️</span>
+            <svg className="h-4 w-4 text-accent-breeze" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="2" />
+              <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8" strokeLinecap="round" />
+            </svg>
             <span className="text-xs font-normal text-ink uppercase tracking-caption-mono-sm">Keyboard Shortcuts</span>
           </div>
-          <button onClick={onClose} aria-label="Close keyboard shortcuts" className="text-body-mid hover:text-ink text-sm">✕</button>
+          <PanelCloseButton onClick={onClose} label="Close keyboard shortcuts" />
         </div>
 
         <div className="p-4 grid grid-cols-2 gap-4 max-h-[70vh] overflow-y-auto">

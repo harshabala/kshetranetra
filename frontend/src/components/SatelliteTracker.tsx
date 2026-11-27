@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface Satellite {
   name: string; norad_id: string; country: string;
@@ -74,15 +75,15 @@ export const SatelliteTracker: React.FC<Props> = ({ satellites }) => {
       {/* Filters */}
       <div className="p-3 bg-canvas-soft border-b border-hairline flex items-center gap-4 flex-wrap">
         <span className="text-[11px] font-normal text-body-mid uppercase tracking-caption-mono-sm">Filters:</span>
-        <select aria-label="Filter satellites by country" value={filterCountry} onChange={e => setFilterCountry(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        <FilterSelect label="Filter satellites by country" value={filterCountry} onChange={e => setFilterCountry(e.target.value)} className="bg-slate-950 px-2 py-1">
           {countries.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <select aria-label="Filter satellites by type" value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        </FilterSelect>
+        <FilterSelect label="Filter satellites by type" value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-slate-950 px-2 py-1">
           {types.map(t => <option key={t} value={t}>{t === 'ALL' ? 'ALL' : TYPE_LABELS[t] || t}</option>)}
-        </select>
-        <select aria-label="Filter satellites by orbit" value={filterOrbit} onChange={e => setFilterOrbit(e.target.value)} className="bg-slate-950 border border-hairline text-[11px] text-ink px-2 py-1 rounded">
+        </FilterSelect>
+        <FilterSelect label="Filter satellites by orbit" value={filterOrbit} onChange={e => setFilterOrbit(e.target.value)} className="bg-slate-950 px-2 py-1">
           {orbits.map(o => <option key={o} value={o}>{o}</option>)}
-        </select>
+        </FilterSelect>
         <span className="ml-auto text-[11px] text-body-mid">{filtered.length} satellites tracked</span>
       </div>
 

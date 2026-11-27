@@ -120,7 +120,7 @@ export default function MilitaryBaseCard({ base }: MilitaryBaseCardProps) {
       {/* Trigger Toggle */}
       <button 
         onClick={() => setExpanded(!expanded)}
-        className="w-full py-2 bg-canvas hover:bg-canvas-soft border-t border-hairline text-[11px] text-body-mid tracking-caption-mono-sm uppercase flex items-center justify-center gap-2 transition-colors focus:outline-none focus:bg-white/10"
+        className="w-full py-2 bg-canvas hover:bg-canvas-soft border-t border-hairline text-[11px] text-body-mid tracking-caption-mono-sm uppercase flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus-visible:bg-white/10"
       >
         {expanded ? 'COLLAPSE INTELLIGENCE REPORT' : 'EXPAND INTELLIGENCE REPORT'}
         <svg 

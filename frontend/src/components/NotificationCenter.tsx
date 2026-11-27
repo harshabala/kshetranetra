@@ -82,8 +82,17 @@ export default function NotificationCenter() {
               return (
                 <div
                   key={notification.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Mark notification read: ${notification.title}`}
                   onClick={() => markAsRead(notification.id)}
-                  className={`p-4 border-b border-hairline/50 flex gap-4 transition-colors cursor-pointer group ${notification.read ? 'bg-transparent opacity-60' : 'bg-canvas-soft border-l-2 border-l-cyan-500'}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      markAsRead(notification.id);
+                    }
+                  }}
+                  className={`p-4 border-b border-hairline/50 flex gap-4 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${notification.read ? 'bg-transparent opacity-60' : 'bg-canvas-soft border-l-2 border-l-cyan-500'}`}
                 >
                   <div className={`text-xl mt-0.5 ${config.color}`}>{config.icon}</div>
                   <div className="flex flex-col gap-1 overflow-hidden">

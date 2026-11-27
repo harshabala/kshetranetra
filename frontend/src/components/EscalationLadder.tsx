@@ -105,8 +105,18 @@ export const EscalationLadder: React.FC<Props> = ({ levels, currentLevel }) => {
             return (
               <div 
                 key={lvl.level}
+                role="button"
+                tabIndex={0}
+                aria-expanded={expandedLevel === lvl.level}
+                aria-label={`Escalation level ${lvl.level}: ${lvl.name}`}
                 onClick={() => setExpandedLevel(expandedLevel === lvl.level ? null : lvl.level)}
-                className={`relative group cursor-pointer h-[10%] flex items-center gap-4 transition-all duration-500 ${isActive ? 'z-20 scale-105' : 'opacity-60 hover:opacity-100'}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setExpandedLevel(expandedLevel === lvl.level ? null : lvl.level);
+                  }
+                }}
+                className={`relative group cursor-pointer h-[10%] flex items-center gap-4 transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${isActive ? 'z-20 scale-105' : 'opacity-60 hover:opacity-100'}`}
               >
                 {/* Level Marker Bar */}
                 <div 

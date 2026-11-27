@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { PanelCloseButton } from '@/components/ui';
 
 export type MissionType = 'OCA' | 'DCA' | 'SEAD' | 'CAS' | 'ISR' | 'TRANSPORT' | 'TANKER';
 
@@ -97,7 +98,17 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
                 </div>
                 <div style={{ flex: 1, position: 'relative', height: 24, background: '#191919', borderRadius: 3 }}>
                   <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Select mission ${mission.callsign}`}
                     onClick={() => setSelectedMission(isSelected ? null : mission)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedMission(isSelected ? null : mission);
+                      }
+                    }}
+                    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
                     style={{
                       position: 'absolute',
                       left: `${startPct}%`,
@@ -142,7 +153,7 @@ export default function AirOperationsBoard({ missions }: { missions?: MissionBlo
             <span style={{ color: MISSION_COLORS[selectedMission.type], fontSize: 16, fontWeight: 'bold' }}>
               {selectedMission.callsign} — {selectedMission.type}
             </span>
-            <button onClick={() => setSelectedMission(null)} aria-label="Close mission detail" style={{ background: 'transparent', border: 'none', color: '#7d8187', fontSize: 16, cursor: 'pointer' }}>✕</button>
+            <PanelCloseButton onClick={() => setSelectedMission(null)} label="Close mission detail" />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
             {[

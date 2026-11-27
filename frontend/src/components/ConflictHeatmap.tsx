@@ -86,9 +86,10 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
           <div className="flex items-center gap-3">
             <span className="text-body-mid uppercase tracking-caption-mono-sm w-16">TYPE</span>
             <select 
+              aria-label="Filter conflict heatmap by event type"
               value={filterType} 
               onChange={e => setFilterType(e.target.value)}
-              className="bg-canvas/80 border border-hairline text-ink rounded p-1 flex-1 outline-none focus:border-accent-breeze"
+              className="bg-canvas/80 border border-hairline text-ink rounded p-1 flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-accent-breeze"
             >
               <option value="ALL">ALL EVENTS</option>
               {eventTypes.map(t => (
@@ -99,6 +100,7 @@ export default function ConflictHeatmap({ events }: ConflictHeatmapProps) {
           <div className="flex items-center gap-3">
             <span className="text-body-mid uppercase tracking-caption-mono-sm w-16">MIN INT</span>
             <input 
+              aria-label="Minimum intensity threshold"
               type="range" min="0" max="100" step="10" 
               value={intensityThreshold} 
               onChange={e => setIntensityThreshold(Number(e.target.value))}

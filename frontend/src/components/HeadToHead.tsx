@@ -81,9 +81,10 @@ export default function HeadToHead({ matchups }: HeadToHeadProps) {
       <div className="w-full flex justify-between items-center mb-8 border-b border-hairline pb-4">
         <h2 className="text-2xl font-normal text-ink tracking-caption-mono-sm uppercase">TACTICAL MATCHUPS</h2>
         <select 
+          aria-label="Select tactical matchup"
           value={selectedIndex}
           onChange={(e) => setSelectedIndex(Number(e.target.value))}
-          className="bg-canvas/80 border border-white/20 text-ink px-4 py-2 hover:border-hairline rounded focus:outline-none focus:border-hairline tracking-caption-mono-sm cursor-pointer w-64 uppercase"
+          className="bg-canvas/80 border border-white/20 text-ink px-4 py-2 hover:border-hairline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hairline tracking-caption-mono-sm cursor-pointer w-64 uppercase"
         >
           {matchups.map((m, idx) => (
             <option key={idx} value={idx}>{m.matchup_title}</option>

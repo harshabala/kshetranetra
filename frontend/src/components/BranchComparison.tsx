@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { compareRuns } from "@/lib/api";
 import type { BranchComparisonResponse, ComparisonEvent } from "@/lib/types";
+import { PanelCloseButton } from "@/components/ui";
 
 interface Props {
   runA: string;
@@ -112,9 +113,18 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-sm"
+      role="button"
+      tabIndex={0}
+      aria-label="Close branch comparison modal"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" || ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget)) {
+          e.preventDefault();
+          onClose();
+        }
       }}
     >
       <div className="relative mx-4 flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden rounded border border-hairline bg-kn-bg">
@@ -149,13 +159,7 @@ export default function BranchComparison({ runA, runB, onClose }: Props) {
               </div>
             ) : null}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded border border-hairline font-mono text-xs text-body transition hover:border-kn-hostile/40 hover:text-kn-hostile"
-          >
-            X
-          </button>
+          <PanelCloseButton onClick={onClose} label="Close branch comparison" />
         </div>
 
         {/* Body */}

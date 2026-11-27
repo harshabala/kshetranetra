@@ -118,6 +118,7 @@ export default function CommandPalette() {
           <input
             ref={inputRef}
             type="text"
+            aria-label="Search theaters, assets, or scenarios"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}

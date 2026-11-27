@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 export interface ReconEntry {
   id: string;
@@ -83,16 +84,16 @@ export const ReconFeed: React.FC<Props> = ({ feeds }) => {
 
       {/* Filters */}
       <div className="p-3 bg-canvas-card/10 border-b border-hairline/50 flex gap-3 shrink-0">
-        <select value={filters.source} onChange={e => setFilters(f => ({ ...f, source: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
+        <FilterSelect label="Filter recon by source" value={filters.source} onChange={e => setFilters(f => ({ ...f, source: e.target.value }))}
+          className="bg-slate-950 uppercase text-body px-2 py-1">
           <option value="all">ALL SOURCES</option>
           {['SATELLITE', 'DRONE', 'AIRCRAFT', 'GROUND_SENSOR', 'CYBER', 'SIGINT', 'HUMINT', 'OSINT', 'ELINT', 'MASINT'].map(s => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select value={filters.threat} onChange={e => setFilters(f => ({ ...f, threat: e.target.value }))}
-          className="bg-slate-950 border border-hairline text-[11px] uppercase font-normal text-body px-2 py-1 rounded">
+        </FilterSelect>
+        <FilterSelect label="Filter recon by threat level" value={filters.threat} onChange={e => setFilters(f => ({ ...f, threat: e.target.value }))}
+          className="bg-slate-950 uppercase text-body px-2 py-1">
           <option value="all">ALL THREATS</option>
           {['none', 'low', 'medium', 'high', 'critical'].map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
-        </select>
+        </FilterSelect>
         <div className="flex-1" />
         <span className="text-[11px] text-slate-700 uppercase font-normal self-center">Last Updated: <span className="text-body-mid">{sorted[0]?.timestamp || 'N/A'}</span></span>
       </div>

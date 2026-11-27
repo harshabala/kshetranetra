@@ -358,9 +358,10 @@ function ScenarioSelector({
               <button
                 type="button"
                 onClick={() => removeScenario(s.id)}
-                className="font-mono text-[11px] text-kn-hostile hover:text-ink transition"
+                aria-label={`Remove scenario ${s.id}`}
+                className="font-mono text-[11px] text-kn-hostile hover:text-ink transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze rounded-sm"
               >
-                X
+                ×
               </button>
             </div>
           ))}
@@ -371,10 +372,11 @@ function ScenarioSelector({
       {selected.length < 4 && (
         <div className="mb-4">
           <input
+            aria-label="Search scenarios to compare"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search scenarios..."
-            className="w-full rounded border border-hairline bg-canvas-soft/40 px-3 py-2 font-mono text-xs text-body placeholder:text-body-mid outline-none focus:border-kn-info/40 transition"
+            className="w-full rounded border border-hairline bg-canvas-soft/40 px-3 py-2 font-mono text-xs text-body placeholder:text-body-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-kn-info/40 transition"
           />
           {!loading && (
             <div className="mt-2 max-h-[200px] overflow-y-auto rounded border border-hairline bg-canvas-soft/30">

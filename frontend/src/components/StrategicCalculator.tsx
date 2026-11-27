@@ -158,7 +158,20 @@ const StatRow: React.FC<any> = ({ label, value, other, accent, barColor, format,
 const CountryMultiSelect: React.FC<{ selected: string[]; onAdd: (c: string) => void; onRemove: (c: string) => void }> = ({ selected, onAdd, onRemove }) => (
   <div className="flex flex-wrap gap-1 items-center">
     {selected.map(c => (
-      <span key={c} onClick={() => onRemove(c)} className="cursor-pointer px-2 py-0.5 bg-slate-800 text-[11px] font-normal rounded border border-hairline hover:border-hostile transition-colors">
+      <span
+        key={c}
+        role="button"
+        tabIndex={0}
+        aria-label={`Remove ${c} from comparison`}
+        onClick={() => onRemove(c)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onRemove(c);
+          }
+        }}
+        className="cursor-pointer px-2 py-0.5 bg-slate-800 text-[11px] font-normal rounded border border-hairline hover:border-hostile transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
+      >
         {c}
       </span>
     ))}

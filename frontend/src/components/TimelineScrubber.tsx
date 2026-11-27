@@ -42,11 +42,27 @@ export default function TimelineScrubber({
         </button>
       ) : null}
 
-      <div className="flex-1 relative h-1 bg-white/5 rounded cursor-pointer"
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Timeline step"
+        aria-valuemin={0}
+        aria-valuemax={maxIndex}
+        aria-valuenow={currentStep}
+        className="flex-1 relative h-1 bg-white/5 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           const pct = (e.clientX - rect.left) / rect.width;
           onStepChange(Math.round(pct * maxIndex));
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            e.preventDefault();
+            onStepChange(Math.max(0, currentStep - 1));
+          } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            e.preventDefault();
+            onStepChange(Math.min(maxIndex, currentStep + 1));
+          }
         }}
       >
         <div

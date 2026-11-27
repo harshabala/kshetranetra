@@ -124,11 +124,12 @@ export const AIAdvisor = () => {
       <div className="p-4 bg-canvas-soft border-t border-hairline flex gap-2 z-10 shrink-0">
         <input 
           type="text" 
+          aria-label="Send inquiry to AI advisor"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
           placeholder="SEND INQUIRY TO ADVISOR..."
-          className="flex-1 bg-slate-950 border border-hairline px-4 py-2 rounded text-xs outline-none focus:border-hostile text-emerald-500 placeholder:text-slate-700 uppercase"
+          className="flex-1 bg-slate-950 border border-hairline px-4 py-2 rounded text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze focus:border-hostile text-emerald-500 placeholder:text-slate-700 uppercase"
         />
         <button 
           onClick={handleSend}

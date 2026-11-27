@@ -66,8 +66,18 @@ export default function WMDPage() {
             const color = THREAT_COLORS[prog.threat_level];
             return (
               <div key={prog.country} 
+                   role="button"
+                   tabIndex={0}
+                   aria-expanded={isSelected}
+                   aria-label={`Inspect ${prog.country} WMD program`}
                    onClick={() => setSelectedProgram(isSelected ? null : prog)} 
-                   className="bg-canvas-card border border-hairline rounded-sm p-5 cursor-pointer hover:border-white/20 transition-all">
+                   onKeyDown={(e) => {
+                     if (e.key === 'Enter' || e.key === ' ') {
+                       e.preventDefault();
+                       setSelectedProgram(isSelected ? null : prog);
+                     }
+                   }}
+                   className="bg-canvas-card border border-hairline rounded-sm p-5 cursor-pointer hover:border-white/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze">
                 <div className="flex justify-between items-center mb-3">
                   <span className="text-ink font-normal text-lg">{FLAG[prog.country]} {prog.country}</span>
                   <span className="text-[11px] px-2 py-1 bg-canvas-soft/40 border rounded font-normal tracking-tighter" style={{ color, borderColor: color + '44' }}>

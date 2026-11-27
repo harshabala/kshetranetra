@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { FilterSelect } from '@/components/ui';
 
 interface CyberAttack {
   id: string;
@@ -52,15 +53,13 @@ export default function CyberAttackMap() {
 
   const currentAttack = filtered[currentIdx];
 
-  const selectStyle: React.CSSProperties = { background: '#110000', color: '#ff0040', border: '1px solid #ff004033', borderRadius: 4, padding: '6px 8px', fontFamily: 'monospace', fontSize: 11, cursor: 'pointer' };
-
   return (
     <div style={{ background: '#0a0a0a', border: '1px solid #ff004033', borderRadius: 8, padding: 24, fontFamily: 'monospace' }}>
       <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-        <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={selectStyle}>
+        <FilterSelect label="Filter cyber attacks by type" value={filterType} onChange={(e) => setFilterType(e.target.value)} className="text-hostile border-hostile/25">
           <option value="">All Attack Types</option>
           {Object.keys(ATTACK_COLORS).map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
-        </select>
+        </FilterSelect>
       </div>
 
       {/* Live feed banner */}
@@ -82,7 +81,21 @@ export default function CyberAttackMap() {
           const isSelected = selectedAttack?.id === attack.id;
           const color = ATTACK_COLORS[attack.attack_type];
           return (
-            <div key={attack.id} onClick={() => setSelectedAttack(isSelected ? null : attack)} style={{ background: '#191919', border: `1px solid ${color}22`, borderRadius: 6, padding: 10, cursor: 'pointer' }}>
+            <div
+              key={attack.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect cyber attack ${attack.source_country} to ${attack.target_country}`}
+              onClick={() => setSelectedAttack(isSelected ? null : attack)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedAttack(isSelected ? null : attack);
+                }
+              }}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze"
+              style={{ background: '#191919', border: `1px solid ${color}22`, borderRadius: 6, padding: 10, cursor: 'pointer' }}
+            >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 6, height: 6, borderRadius: 3, background: SEV_COLORS[attack.severity] }} />

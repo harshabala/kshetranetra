@@ -101,8 +101,17 @@ export default function CountrySelector({
             {filteredCountries.map((c) => (
               <div
                 key={c.code}
+                role="button"
+                tabIndex={0}
+                aria-label={`Select ${c.name}`}
                 onClick={() => handleToggle(c.code)}
-                className={`flex items-center gap-3 px-2 py-1.5 text-[11px] cursor-pointer hover:bg-canvas-soft transition-colors ${ isSelected(c.code) ? 'text-accent-breeze bg-accent-breeze/5' : 'text-body' }`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleToggle(c.code);
+                  }
+                }}
+                className={`flex items-center gap-3 px-2 py-1.5 text-[11px] cursor-pointer hover:bg-canvas-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${ isSelected(c.code) ? 'text-accent-breeze bg-accent-breeze/5' : 'text-body' }`}
               >
                 <span className="text-xs">{c.flag}</span>
                 <span className="flex-1">{c.name}</span>

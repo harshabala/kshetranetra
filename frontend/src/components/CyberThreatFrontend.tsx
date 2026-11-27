@@ -27,8 +27,17 @@ const CyberThreatFrontend: React.FC<Props> = ({ capabilities }) => {
           {capabilities.map(cap => (
             <div 
               key={cap.country}
+              role="button"
+              tabIndex={0}
+              aria-label={`Select ${cap.country} cyber capabilities`}
               onClick={() => setSelectedCountry(cap)}
-              className={`p-4 border cursor-pointer transition-all ${ selectedCountry?.country === cap.country ? 'border-hairline bg-accent-breeze/10' : 'border-hairline bg-canvas-card hover:border-white/20' }`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedCountry(cap);
+                }
+              }}
+              className={`p-4 border cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-breeze ${ selectedCountry?.country === cap.country ? 'border-hairline bg-accent-breeze/10' : 'border-hairline bg-canvas-card hover:border-white/20' }`}
             >
               <div className="flex justify-between items-start mb-4">
                 <span className="text-xl font-normal text-ink italic tracking-tighter">{cap.country}</span>
