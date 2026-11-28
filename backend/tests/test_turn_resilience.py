@@ -194,3 +194,92 @@ def test_images_are_queued_not_awaited_during_turn_resolution(client_db, db, aut
     assert resp.status_code == 200, resp.text
     enqueue.assert_called_once()
     assert enqueue.call_args.args[1].turn == 2
+
+
+def _litellm_reply(payload):
+    """Build a minimal litellm completion response object."""
+    import json as _json
+    from types import SimpleNamespace
+
+    content = _json.dumps(payload) if isinstance(payload, dict) else payload
+    return SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content=content))],
+        usage=SimpleNamespace(total_tokens=42),
+    )
+
+
+def test_litellm_timeout_recovers_without_dead_turn(client_db, db, auth_user):
+    """Injecting a timeout at litellm.completion recovers on retry without a dead turn."""
+    import litellm
+    from app.services.llm_adapter import LLMAdapter
+
+    adapter = LLMAdapter(provider="openai", model="gpt-4o-mini", api_key="test-key")
+    responses = iter([
+        _litellm_reply(MOCK_SCENE_TURN_1),
+        litellm.exceptions.Timeout(
+            message="model timed out", model="gpt-4o-mini", llm_provider="openai"
+        ),
+        _litellm_reply(_mock_scene_turn_2()),
+    ])
+    with patch("app.services.wargame_llm_client.create_llm_adapter", return_value=adapter), patch(
+        "app.services.llm_adapter.litellm.completion", side_effect=lambda **_: next(responses)
+    ):
+        session_id = _start(client_db, db, auth_user)
+        resp = _decide(client_db, auth_user, session_id)
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["turn"] == 2
+    assert _state(db, session_id) == (2, "active", 2)
+
+
+def test_litellm_empty_reply_recovers_without_dead_turn(client_db, db, auth_user):
+    """Injecting empty replies (None / '' / []) at litellm.completion recovers via holding turn."""
+    from types import SimpleNamespace
+    from app.services.llm_adapter import LLMAdapter
+
+    adapter = LLMAdapter(provider="openai", model="gpt-4o-mini", api_key="test-key")
+    responses = iter([
+        _litellm_reply(MOCK_SCENE_TURN_1),
+        _litellm_reply(None),
+        SimpleNamespace(choices=[], usage=SimpleNamespace(total_tokens=0)),
+        _litellm_reply({**_mock_scene_turn_2(), "turn": 3, "sim_time": "Day 1, 0900"}),
+    ])
+    with patch("app.services.wargame_llm_client.create_llm_adapter", return_value=adapter), patch(
+        "app.services.llm_adapter.litellm.completion", side_effect=lambda **_: next(responses)
+    ):
+        session_id = _start(client_db, db, auth_user)
+        resp = _decide(client_db, auth_user, session_id)
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+        assert body["turn"] == 2
+        assert body["llm_degradation"]["degraded"] is True
+        assert _state(db, session_id) == (2, "active", 2)
+
+        nxt = client_db.post(
+            f"/api/wargame/{session_id}/decide",
+            json={"choice_id": body["choices"][0]["id"], "acting_turn": 2},
+            headers=auth_user["headers"],
+        )
+        assert nxt.status_code == 200, nxt.text
+        assert nxt.json()["turn"] == 3
+
+
+def test_litellm_malformed_json_recovers_without_dead_turn(client_db, db, auth_user):
+    """Injecting malformed JSON at litellm.completion repairs or yields holding turn."""
+    from app.services.llm_adapter import LLMAdapter
+
+    adapter = LLMAdapter(provider="openai", model="gpt-4o-mini", api_key="test-key")
+    responses = iter([
+        _litellm_reply(MOCK_SCENE_TURN_1),
+        _litellm_reply("{not valid json"),
+        _litellm_reply(_mock_scene_turn_2()),
+    ])
+    with patch("app.services.wargame_llm_client.create_llm_adapter", return_value=adapter), patch(
+        "app.services.llm_adapter.litellm.completion", side_effect=lambda **_: next(responses)
+    ):
+        session_id = _start(client_db, db, auth_user)
+        resp = _decide(client_db, auth_user, session_id)
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["turn"] == 2
+    assert resp.json().get("llm_degradation") is None
+    assert _state(db, session_id) == (2, "active", 2)
+

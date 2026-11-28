@@ -292,8 +292,18 @@ class LLMAdapter:
             api_base=self.base_url,
             **self._completion_kwargs(max_tokens=max_tokens, json_mode=json_mode),
         )
-        content = response.choices[0].message.content
+        choices = getattr(response, "choices", None) or []
+        if not choices:
+            raise ValueError("LLM returned an empty response (no choices).")
+        content = getattr(getattr(choices[0], "message", None), "content", None)
         total_tokens = _extract_usage_tokens(response)
+        if not isinstance(content, str) or not content.strip():
+            duration_ms = int((time.monotonic() - started) * 1000)
+            logger.warning(
+                "LLM complete request returned empty content",
+                extra={**log_extra, "duration_ms": duration_ms},
+            )
+            raise ValueError("LLM returned an empty response.")
         try:
             result = json.loads(content)
         except json.JSONDecodeError as e:
