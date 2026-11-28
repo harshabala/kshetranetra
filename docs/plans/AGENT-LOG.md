@@ -244,3 +244,28 @@ Commits: security(deps)
 
 
 
+
+## 2026-11-29, Antigravity (ns-kshetranetra-2)
+Workstream: North Star (`docs/plans/2026-11-13-north-star.md`, `NEXT-2026-11-24.md`)
+Strict baseline score: `4/10`
+New strict score: `6/10` (`4/10 -> 6/10`)
+
+Moved:
+- **Recovery from model failure (+1 pt):**
+  - Guarded empty `choices` and empty/whitespace `content` in `backend/app/services/llm_adapter.py` (`_complete_with_key`) so `WargameLLMClient` catches `ValueError` and recovers cleanly without a dead turn.
+  - Added 3 `litellm.completion` failure-injection tests in `backend/tests/test_turn_resilience.py`: `test_litellm_timeout_recovers_without_dead_turn`, `test_litellm_empty_reply_recovers_without_dead_turn`, `test_litellm_malformed_json_recovers_without_dead_turn` (12/12 passed in `test_turn_resilience.py`).
+  - Commit: `7811a9e`
+- **Turn budget (+1 pt):**
+  - Added `backend/tests/test_turn_budget.py` measuring 10 consecutive scripted turns (`min=0.0120s`, `avg=0.0900s`, `max=0.2153s`, `total=0.8997s`, well within `turn_time_budget_seconds=90.0s`) and verifying budget enforcement (`test_turn_budget_enforced_when_exceeded`).
+  - Checked local Ollama (`which ollama` / `ollama list`): `ollama: command not found` — local Ollama was not available on this machine, so `turn_time_budget_seconds=90.0` remains the default until a live/local model is timed.
+  - Commit: `079a53a`
+- **First five minutes (0 pt, needs owner) & Live game prep (0 pt, needs `GEMINI_API_KEY`):**
+  - Added `docs/plans/first-five-minutes-test-script.md` (5-minute unaided user-testing script through end of Turn 3 for the owner to run on one participant).
+  - Added `scripts/live-game.sh` to play and record one full game to `logs/live-games/live-game-<timestamp>.{json,md}` once `GEMINI_API_KEY` is set (never prints, logs, or stores any key).
+  - Commit: `516d117`
+
+Verified:
+- Backend (`cd backend && .venv/bin/ruff check . && .venv/bin/python -m pytest tests/ -q`): `All checks passed!`, `1003 passed, 1 skipped, 6 warnings in 117.91s (0:01:57)`
+- Turn budget (`cd backend && .venv/bin/python -m pytest tests/test_turn_budget.py -s -v`): `2 passed` (`10-turn scripted latencies (s): min=0.0120, avg=0.0900, max=0.2153, total=0.8997, budget=90.0s`)
+- Frontend (`cd frontend && npm run typecheck && npm run lint && npm test`): TypeScript clean, ESLint 0 warnings, `60 passed` test suites, `228 passed` tests
+- `scripts/live-game.sh`: `bash -n scripts/live-game.sh` clean; missing-key guard exits 1 cleanly
