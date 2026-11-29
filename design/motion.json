@@ -1,0 +1,253 @@
+{
+  "$description": "Motion tokens, every @keyframes (with steps and source) and reduced-motion handling.",
+  "keyframes": {
+    "dash": [
+      {
+        "source": "frontend/src/components/EscalationLadder.tsx:231",
+        "steps": {
+          "to": "stroke-dashoffset: 8;"
+        }
+      }
+    ],
+    "fall": [
+      {
+        "source": "frontend/src/components/BattlefieldView.tsx:193",
+        "steps": {
+          "from": "transform: translateY(-100px);",
+          "to": "transform: translateY(100vh);"
+        }
+      }
+    ],
+    "geo-pulse": [
+      {
+        "source": "frontend/src/components/GeoSearch.tsx:174",
+        "steps": {
+          "0%, 100%": "transform: scale(1); opacity: 0.3;",
+          "50%": "transform: scale(2.2); opacity: 0;"
+        }
+      }
+    ],
+    "knFadeIn": [
+      {
+        "source": "frontend/src/app/globals.css:645",
+        "steps": {
+          "from": "opacity: 0;",
+          "to": "opacity: 1;"
+        }
+      }
+    ],
+    "knForceMovementDash": [
+      {
+        "source": "frontend/src/app/globals.css:277",
+        "steps": {
+          "from": "stroke-dashoffset: 24;",
+          "to": "stroke-dashoffset: 0;"
+        }
+      }
+    ],
+    "knPulse": [
+      {
+        "source": "frontend/src/app/globals.css:282",
+        "steps": {
+          "0%, 100%": "opacity: 0.30;",
+          "50%": "opacity: 0.80;"
+        }
+      }
+    ],
+    "knReveal": [
+      {
+        "source": "frontend/src/app/globals.css:640",
+        "steps": {
+          "from": "opacity: 0; transform: translateY(8px);",
+          "to": "opacity: 1; transform: translateY(0);"
+        }
+      }
+    ],
+    "loadingDotPulse": [
+      {
+        "source": "frontend/src/app/globals.css:704",
+        "steps": {
+          "0%, 100%": "opacity: 0.15; transform: scale(0.8);",
+          "50%": "opacity: 0.9; transform: scale(1.1);"
+        }
+      }
+    ],
+    "marquee": [
+      {
+        "source": "frontend/src/components/IntelligenceTicker.tsx:42",
+        "steps": {
+          "0%": "transform: translateX(0);",
+          "100%": "transform: translateX(-50%);"
+        }
+      }
+    ],
+    "notificationPanelSlideIn": [
+      {
+        "source": "frontend/src/app/globals.css:697",
+        "steps": {
+          "from": "transform: translateX(100%); opacity: 0;",
+          "to": "transform: translateX(0); opacity: 1;"
+        }
+      }
+    ],
+    "paletteEnter": [
+      {
+        "source": "frontend/src/app/globals.css:659",
+        "steps": {
+          "from": "opacity: 0; transform: scale(0.96) translateY(-6px);",
+          "to": "opacity: 1; transform: scale(1) translateY(0);"
+        }
+      }
+    ],
+    "paletteOverlay": [
+      {
+        "source": "frontend/src/app/globals.css:664",
+        "steps": {
+          "from": "opacity: 0;",
+          "to": "opacity: 1;"
+        }
+      }
+    ],
+    "rain": [
+      {
+        "source": "frontend/src/components/WeatherImpact.tsx:197",
+        "steps": {
+          "100%": "transform: translateY(-70%);"
+        }
+      }
+    ],
+    "sand": [
+      {
+        "source": "frontend/src/components/WeatherImpact.tsx:217",
+        "steps": {
+          "0%": "transform: translate(-5%, -5%);",
+          "100%": "transform: translate(5%, 5%);"
+        }
+      }
+    ],
+    "snow": [
+      {
+        "source": "frontend/src/components/WeatherImpact.tsx:207",
+        "steps": {
+          "0%": "transform: translateY(-50%);",
+          "100%": "transform: translateY(0);"
+        }
+      }
+    ],
+    "spin": [
+      {
+        "source": "frontend/src/components/SituationRoom3D.tsx:70",
+        "steps": {
+          "from": "transform: rotate(0deg);",
+          "to": "transform: rotate(360deg);"
+        }
+      }
+    ],
+    "timelineDotPulse": [
+      {
+        "source": "frontend/src/app/globals.css:672",
+        "steps": {
+          "0%, 100%": "transform: scale(1); opacity: 0.25;",
+          "50%": "transform: scale(1.6); opacity: 0;"
+        }
+      }
+    ],
+    "timelineNodeEnter": [
+      {
+        "source": "frontend/src/app/globals.css:677",
+        "steps": {
+          "from": "opacity: 0; transform: translateY(6px);",
+          "to": "opacity: 1; transform: translateY(0);"
+        }
+      }
+    ],
+    "toastEnter": [
+      {
+        "source": "frontend/src/app/globals.css:654",
+        "steps": {
+          "from": "opacity: 0; transform: translateY(-6px) scale(0.985);",
+          "to": "opacity: 1; transform: translateY(0) scale(1);"
+        }
+      }
+    ],
+    "wargameAarStagger": [
+      {
+        "source": "frontend/src/app/globals.css:521",
+        "steps": {
+          "from": "opacity: 0; transform: translateY(6px);",
+          "to": "opacity: 1; transform: translateY(0);"
+        }
+      }
+    ],
+    "wargameConfettiFall": [
+      {
+        "source": "frontend/src/app/globals.css:384",
+        "steps": {
+          "0%": "opacity: 1; transform: translateY(-8px) rotate(0deg);",
+          "100%": "opacity: 0; transform: translateY(72px) rotate(280deg);"
+        }
+      }
+    ],
+    "wargameDiagramHighlightPulse": [
+      {
+        "source": "frontend/src/app/globals.css:305",
+        "steps": {
+          "0%, 100%": "opacity: 0.15; stroke-opacity: 0.55;",
+          "50%": "opacity: 0.5; stroke-opacity: 1;"
+        }
+      }
+    ],
+    "wargameEscalationRungPulse": [
+      {
+        "source": "frontend/src/app/globals.css:365",
+        "steps": {
+          "0%, 100%": "opacity: 1; filter: brightness(1);",
+          "50%": "opacity: 1; filter: brightness(1.45);"
+        }
+      }
+    ],
+    "wargameHighlightCritical": [
+      {
+        "source": "frontend/src/app/globals.css:296",
+        "steps": {
+          "0%, 100%": "opacity: 0.85; stroke-width: 2;",
+          "50%": "opacity: 1; stroke-width: 3.5;"
+        }
+      }
+    ],
+    "wargameHighlightPulse": [
+      {
+        "source": "frontend/src/app/globals.css:287",
+        "steps": {
+          "0%, 100%": "opacity: 0.75; transform: scale(1);",
+          "50%": "opacity: 1; transform: scale(1.35);"
+        }
+      }
+    ],
+    "wargameNuclearVignette": [
+      {
+        "source": "frontend/src/app/globals.css:599",
+        "steps": {
+          "from": "--nuclear-vignette: 0;",
+          "to": "--nuclear-vignette: 1;"
+        }
+      }
+    ],
+    "wargameOutcomeGlow": [
+      {
+        "source": "frontend/src/app/globals.css:374",
+        "steps": {
+          "0%, 100%": "text-shadow: 0 0 0 transparent;",
+          "40%": "text-shadow: 0 0 18px currentColor;",
+          "70%": "text-shadow: 0 0 8px currentColor;"
+        }
+      }
+    ]
+  },
+  "motion_tokens": {},
+  "reduced_motion_sources": [
+    "frontend/src/app/globals.css:834",
+    "frontend/src/components/ui/blur-fade.tsx:51",
+    "frontend/src/components/ui/fluid-orb.tsx:163"
+  ]
+}
