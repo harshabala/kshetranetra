@@ -269,3 +269,27 @@ Verified:
 - Turn budget (`cd backend && .venv/bin/python -m pytest tests/test_turn_budget.py -s -v`): `2 passed` (`10-turn scripted latencies (s): min=0.0120, avg=0.0900, max=0.2153, total=0.8997, budget=90.0s`)
 - Frontend (`cd frontend && npm run typecheck && npm run lint && npm test`): TypeScript clean, ESLint 0 warnings, `60 passed` test suites, `228 passed` tests
 - `scripts/live-game.sh`: `bash -n scripts/live-game.sh` clean; missing-key guard exits 1 cleanly
+
+
+## 2026-11-29, Antigravity (ds-kshetranetra)
+Workstream: North Star — Design System Extraction & OpenPencil `.fig` (Task A1)
+Branch: `agent/north-star`
+
+Completed:
+- **Extracted tokens & motion (`design/tokens.json`, `design/motion.json`, `design/README.md`):**
+  - Copied `design/tools/extract_css_tokens.py` from `subsume` and ran against `frontend/src/app/globals.css` and `frontend/src` (53 CSS tokens, 27 `@keyframes`, 3 `prefers-reduced-motion` blocks).
+  - Added `design/tools/extend_tokens.py` to merge Tailwind theme colors, typography scale, spacing, radii, and TypeScript tokens from `frontend/tailwind.config.ts` and `frontend/src/lib/design-tokens.ts` with exact `file:line` provenance (153 total tokens: 102 color, 30 dimension, 5 fontFamily, 2 shadow, 14 other).
+- **Built `design/kshetranetra.fig` (`design/tools/build_fig.py`, OpenPencil CLI 0.17.0):**
+  - `Tokens`: 82 color variables with `dark` and `light` modes, 24+ dimension/fontSize variables, color swatches bound to variables, typography scale, and spacing scale.
+  - `Motion`: all 27 keyframes with start, middle, and end poses, timing, easing, and `prefers-reduced-motion` fallback behaviour.
+  - `States`: 6 core primitives (`Primary Button`, `Outline Button`, `Input Field`, `Scenario Card`, `Command Prompt`, `Escalation Badge`) across all 8 states (`default`, `hover`, `active`, `focus`, `disabled`, `loading`, `empty`, `error`).
+  - `Screens`: 4 key desktop (`1440x900`) screens — `Home (/)`, `Play (/play)`, `Scenario Library (/scenarios)`, and `War Room (/war-room)`.
+- **Exported page screenshots (`design/screenshots/`):**
+  - `design/screenshots/tokens.png`
+  - `design/screenshots/motion.png`
+  - `design/screenshots/states.png`
+  - `design/screenshots/screens.png`
+
+Verified:
+- `openpencil lint design/kshetranetra.fig --preset strict`: `Lint issues: 0 errors, 193 warnings, 0 info` (warnings are `prefer-auto-layout` on coordinate-placed boards/cards).
+- Frontend (`cd frontend && npm run typecheck && npm run lint && npm test`): TypeScript clean, ESLint 0 warnings, `60 passed` test suites (`228 passed` tests).

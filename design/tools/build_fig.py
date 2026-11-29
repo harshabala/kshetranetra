@@ -1,0 +1,596 @@
+"""Build design/kshetranetra.fig from design/tokens.json and design/motion.json.
+
+Usage: python3 -I design/tools/build_fig.py .
+Requires: openpencil CLI 0.17.0 on PATH.
+"""
+
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+repo = Path(sys.argv[1]).resolve()
+design_dir = repo / "design"
+tokens_data = json.loads((design_dir / "tokens.json").read_text(encoding="utf-8"))
+motion_data = json.loads((design_dir / "motion.json").read_text(encoding="utf-8"))
+fig_path = design_dir / "kshetranetra.fig"
+
+js_template = r"""
+const TOKENS = __TOKENS_JSON__;
+const MOTION = __MOTION_JSON__;
+
+function parseColor(val) {
+  if (!val || typeof val !== "string") return null;
+  const s = val.trim();
+  if (s === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
+  if (s.startsWith("#")) {
+    let h = s.slice(1);
+    if (h.length === 3) h = h.split("").map(c => c + c).join("");
+    if (h.length === 6) {
+      return {
+        r: parseInt(h.slice(0, 2), 16) / 255,
+        g: parseInt(h.slice(2, 4), 16) / 255,
+        b: parseInt(h.slice(4, 6), 16) / 255,
+        a: 1,
+      };
+    }
+  }
+  const rgbM = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+  if (rgbM) {
+    return {
+      r: Number(rgbM[1]) / 255,
+      g: Number(rgbM[2]) / 255,
+      b: Number(rgbM[3]) / 255,
+      a: rgbM[4] !== undefined ? Number(rgbM[4]) : 1,
+    };
+  }
+  const spaceRgb = s.match(/^(\d+)\s+(\d+)\s+(\d+)$/);
+  if (spaceRgb) {
+    return {
+      r: Number(spaceRgb[1]) / 255,
+      g: Number(spaceRgb[2]) / 255,
+      b: Number(spaceRgb[3]) / 255,
+      a: 1,
+    };
+  }
+  return null;
+}
+
+function invertForLight(c, name) {
+  if (!c) return { r: 1, g: 1, b: 1, a: 1 };
+  const n = name.toLowerCase();
+  if (c.a === 0) return c;
+  // Map dark canvas tokens to crisp light paper tokens, and white ink to near-black ink
+  if (n.includes("bg") || n.includes("canvas") || n.includes("panel-bg") || n.includes("leaflet") || n.includes("on-primary") || n.includes("card") || n.includes("surface")) {
+    const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    if (lum < 0.2) {
+      return { r: 0.96 - lum * 0.25, g: 0.96 - lum * 0.25, b: 0.95 - lum * 0.25, a: c.a };
+    }
+  }
+  if (n.includes("text") || n.includes("ink") || n.includes("highlight") || n.includes("primary")) {
+    const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    if (lum > 0.8) {
+      return { r: 10 / 255, g: 10 / 255, b: 10 / 255, a: c.a };
+    }
+  }
+  if (n.includes("border") || n.includes("hairline")) {
+    return { r: 0.85, g: 0.86, b: 0.88, a: c.a };
+  }
+  return c;
+}
+
+await figma.loadFontAsync({ family: "Inter", style: "Regular" });
+await figma.loadFontAsync({ family: "Inter", style: "Medium" });
+await figma.loadFontAsync({ family: "Inter", style: "Semi Bold" });
+await figma.loadFontAsync({ family: "JetBrains Mono", style: "Regular" }).catch(() => {});
+
+const C = {
+  bg: { r: 10/255, g: 10/255, b: 10/255 },
+  soft: { r: 26/255, g: 28/255, b: 32/255 },
+  card: { r: 25/255, g: 25/255, b: 25/255 },
+  mid: { r: 54/255, g: 58/255, b: 63/255 },
+  hairline: { r: 33/255, g: 35/255, b: 39/255 },
+  ink: { r: 1, g: 1, b: 1 },
+  body: { r: 218/255, g: 219/255, b: 223/255 },
+  mute: { r: 125/255, g: 129/255, b: 135/255 },
+  sunset: { r: 1, g: 122/255, b: 23/255 },
+  sunsetSoft: { r: 1, g: 194/255, b: 133/255 },
+  dusk: { r: 124/255, g: 58/255, b: 237/255 },
+  twilight: { r: 196/255, g: 181/255, b: 253/255 },
+  breeze: { r: 160/255, g: 195/255, b: 236/255 },
+  midnight: { r: 13/255, g: 23/255, b: 38/255 },
+  hostile: { r: 232/255, g: 93/255, b: 93/255 },
+};
+
+function solid(color, opacity = 1, varObj = null) {
+  const paint = { type: "SOLID", color: { r: color.r, g: color.g, b: color.b }, opacity };
+  if (varObj) {
+    try {
+      return [figma.variables.setBoundVariableForPaint(paint, "color", varObj)];
+    } catch (_) {}
+  }
+  return [paint];
+}
+
+const colorVarByHex = {};
+const fontSizeVars = {};
+
+function hexKey(c) {
+  const h = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
+  return `#${h(c.r)}${h(c.g)}${h(c.b)}`;
+}
+
+function getVarForColor(c) {
+  if (!c) return null;
+  return colorVarByHex[hexKey(c)] || null;
+}
+
+function makeFrame(name, x, y, w, h, fill = C.bg, stroke = null, radius = 0) {
+  const f = figma.createFrame();
+  f.name = name;
+  f.x = Math.round(x);
+  f.y = Math.round(y);
+  f.resize(Math.round(w), Math.round(h));
+  f.fills = fill ? solid(fill, fill.a !== undefined ? fill.a : 1, getVarForColor(fill)) : [];
+  if (stroke) {
+    f.strokes = solid(stroke, stroke.a !== undefined ? stroke.a : 1, getVarForColor(stroke));
+    f.strokeWeight = 1;
+  }
+  if (radius) f.cornerRadius = radius;
+  return f;
+}
+
+function makeRect(name, x, y, w, h, fill = C.card, stroke = null, radius = 0) {
+  const r = figma.createRectangle();
+  r.name = name;
+  r.x = Math.round(x);
+  r.y = Math.round(y);
+  r.resize(Math.round(w), Math.round(h));
+  r.fills = fill ? solid(fill, fill.a !== undefined ? fill.a : 1, getVarForColor(fill)) : [];
+  if (stroke) {
+    r.strokes = solid(stroke, stroke.a !== undefined ? stroke.a : 1, getVarForColor(stroke));
+    r.strokeWeight = 1;
+  }
+  if (radius) r.cornerRadius = radius;
+  return r;
+}
+
+function makeText(name, content, x, y, size = 14, color = C.ink, style = "Regular", maxW = null) {
+  const sz = Math.max(12, Math.round(size));
+  const t = figma.createText();
+  t.name = name;
+  t.fontName = { family: "Inter", style };
+  t.fontSize = sz;
+  if (fontSizeVars[sz]) {
+    try { t.setBoundVariable("fontSize", fontSizeVars[sz]); } catch (_) {}
+  }
+  t.characters = String(content);
+  t.fills = solid(color, color.a !== undefined ? color.a : 1, getVarForColor(color));
+  t.x = Math.round(x);
+  t.y = Math.round(y);
+  if (maxW) {
+    t.textAutoResize = "HEIGHT";
+    t.resize(Math.round(maxW), t.height);
+  }
+  return t;
+}
+
+function addHeader(parent, eyebrow, title, subtitle, w) {
+  parent.appendChild(makeText("Header Eyebrow", eyebrow.toUpperCase(), 48, 40, 12, C.sunset, "Medium"));
+  parent.appendChild(makeText("Header Title", title, 48, 62, 32, C.ink, "Semi Bold"));
+  parent.appendChild(makeText("Header Subtitle", subtitle, 48, 104, 14, C.body, "Regular", w - 96));
+  parent.appendChild(makeRect("Header Divider", 48, 140, w - 96, 1, C.hairline));
+}
+
+// ============================================================================
+// 1. TOKENS PAGE (with dark & light variable modes, swatches, type scale)
+// ============================================================================
+const tokensPage = figma.currentPage;
+tokensPage.name = "Tokens";
+// Clear initial imported node
+for (const child of [...tokensPage.children]) child.remove();
+
+const colorCol = figma.variables.createVariableCollection("KshetraNetra Colors");
+const darkModeId = colorCol.modes[0].modeId;
+colorCol.renameMode(darkModeId, "dark");
+const lightModeId = colorCol.addMode("light");
+
+const dimCol = figma.variables.createVariableCollection("KshetraNetra Dimensions");
+const dimModeId = dimCol.modes[0].modeId;
+dimCol.renameMode(dimModeId, "default");
+
+const colorVars = {};
+const colorEntries = [];
+const dimEntries = [];
+
+for (const [name, tok] of Object.entries(TOKENS.tokens)) {
+  if (tok.$type === "color") {
+    const parsed = parseColor(tok.$value);
+    if (parsed) {
+      const varName = name.replace(/^--/, "css/").replace(/\./g, "/");
+      const v = figma.variables.createVariable(varName, colorCol, "COLOR");
+      v.setValueForMode(darkModeId, parsed);
+      v.setValueForMode(lightModeId, invertForLight(parsed, name));
+      colorVars[name] = v;
+      if (!colorVarByHex[hexKey(parsed)]) colorVarByHex[hexKey(parsed)] = v;
+      colorEntries.push({ name, tok, parsed, variable: v });
+    }
+  } else if (tok.$type === "dimension") {
+    const numM = String(tok.$value).match(/^([\d.]+)px$/);
+    if (numM) {
+      const v = figma.variables.createVariable(name.replace(/\./g, "/"), dimCol, "FLOAT");
+      v.setValueForMode(dimModeId, Number(numM[1]));
+      dimEntries.push({ name, tok, px: Number(numM[1]) });
+    }
+  }
+}
+
+for (const sz of [12, 13, 14, 16, 18, 20, 28, 32, 48, 56, 64]) {
+  const fv = figma.variables.createVariable(`fontSize/${sz}`, dimCol, "FLOAT");
+  fv.setValueForMode(dimModeId, sz);
+  fontSizeVars[sz] = fv;
+}
+
+const tokensBoard = makeFrame("Tokens Board", 0, 0, 1440, 2200, C.bg);
+tokensPage.appendChild(tokensBoard);
+addHeader(
+  tokensBoard,
+  "KshetraNetra Design System — Tokens",
+  "Color Variables (Dark / Light), Type Scale & Spacing",
+  `Extracted from globals.css, tailwind.config.ts, and design-tokens.ts (${colorEntries.length} color variables with dark & light modes, ${dimEntries.length} dimension tokens).`,
+  1440
+);
+
+// Color Swatches Grid
+tokensBoard.appendChild(makeText("Section Swatches Title", "COLOR VARIABLES (DARK / LIGHT MODES)", 48, 164, 12, C.breeze, "Medium"));
+const swatchCols = 4;
+const swatchW = 318;
+const swatchH = 68;
+const uniqueHexTokens = colorEntries.filter((e, idx, arr) =>
+  !e.name.endsWith("-rgb") && idx < 40
+);
+uniqueHexTokens.forEach((entry, i) => {
+  const col = i % swatchCols;
+  const row = Math.floor(i / swatchCols);
+  const sx = 48 + col * (swatchW + 24);
+  const sy = 192 + row * (swatchH + 14);
+  const card = makeFrame(`Swatch ${entry.name}`, sx, sy, swatchW, swatchH, C.card, C.hairline, 8);
+  const chip = makeRect(`Chip ${entry.name}`, 10, 10, 48, 48, entry.parsed, C.hairline, 6);
+  try {
+    const paint = chip.fills[0];
+    const boundPaint = figma.variables.setBoundVariableForPaint(paint, "color", entry.variable);
+    chip.fills = [boundPaint];
+  } catch (_) {}
+  card.appendChild(chip);
+  card.appendChild(makeText(`Name ${entry.name}`, entry.name, 70, 12, 12, C.ink, "Medium", swatchW - 80));
+  card.appendChild(makeText(`Value ${entry.name}`, entry.tok.$value, 70, 28, 12, C.body, "Regular", swatchW - 80));
+  card.appendChild(makeText(`Source ${entry.name}`, entry.tok.source, 70, 46, 12, C.body, "Regular", swatchW - 80));
+  tokensBoard.appendChild(card);
+});
+
+const swatchRows = Math.ceil(uniqueHexTokens.length / swatchCols);
+let yCursor = 192 + swatchRows * (swatchH + 14) + 32;
+
+// Type Scale Section
+tokensBoard.appendChild(makeText("Section Type Title", "TYPOGRAPHY SCALE (tailwind.config.ts)", 48, yCursor, 12, C.breeze, "Medium"));
+yCursor += 28;
+const typeScale = [
+  { name: "display-xl", size: 96, lh: "96px", sample: "Start a war." },
+  { name: "display-lg", size: 72, lh: "72px", sample: "KshetraNetra" },
+  { name: "display-md", size: 48, lh: "48px", sample: "Strategic Theater" },
+  { name: "display-sm", size: 32, lh: "36px", sample: "Scenario Library" },
+  { name: "display-xs", size: 20, lh: "28px", sample: "Errant Missile Crisis" },
+  { name: "body-lg", size: 18, lh: "28px", sample: "Command a nation through a live crisis." },
+  { name: "body-md", size: 16, lh: "24px", sample: "Turn-based geopolitical wargame with tactical map." },
+  { name: "body-sm", size: 14, lh: "20px", sample: "Decisions branch into alternate timelines." },
+  { name: "caption-mono", size: 14, lh: "20px", sample: "STRATEGIC ASSETS — DEFCON 3" },
+  { name: "caption-mono-sm", size: 12, lh: "16px", sample: "TURN-BASED GEOPOLITICAL WARGAME" },
+];
+for (const ts of typeScale) {
+  const rowH = Math.max(36, ts.size + 14);
+  const row = makeFrame(`Type ${ts.name}`, 48, yCursor, 1344, rowH, C.card, C.hairline, 8);
+  row.appendChild(makeText(`Type Meta ${ts.name}`, `${ts.name} · ${ts.size}px / ${ts.lh}`, 16, 12, 12, C.body, "Medium"));
+  row.appendChild(makeText(`Type Sample ${ts.name}`, ts.sample, 280, 6, Math.min(ts.size, 64), C.ink, "Regular", 1040));
+  tokensBoard.appendChild(row);
+  yCursor += rowH + 10;
+}
+
+// Spacing & Radius Section
+yCursor += 20;
+tokensBoard.appendChild(makeText("Section Spacing Title", "SPACING & BORDER RADIUS", 48, yCursor, 12, C.breeze, "Medium"));
+yCursor += 28;
+const spacings = [
+  ["xxs", 2], ["xs", 4], ["sm", 8], ["md", 12], ["lg", 16], ["xl", 24], ["2xl", 32], ["3xl", 48], ["4xl", 64]
+];
+const spCard = makeFrame("Spacing Scale Card", 48, yCursor, 1344, 120, C.card, C.hairline, 8);
+spacings.forEach(([label, px], idx) => {
+  const bx = 24 + idx * 144;
+  spCard.appendChild(makeText(`Spacing Label ${label}`, `${label} (${px}px)`, bx, 18, 12, C.body, "Medium"));
+  spCard.appendChild(makeRect(`Spacing Bar ${label}`, bx, 48, Math.max(px, 2), 24, C.sunset, null, 2));
+});
+tokensBoard.appendChild(spCard);
+yCursor += 160;
+tokensBoard.resize(1440, yCursor);
+
+// ============================================================================
+// 2. MOTION PAGE (all 27 keyframes: start, middle, end poses + timing + reduced)
+// ============================================================================
+const motionPage = figma.createPage();
+motionPage.name = "Motion";
+const motionNames = Object.keys(MOTION.keyframes);
+const motionCardH = 148;
+const motionBoardH = 260 + motionNames.length * (motionCardH + 14);
+const motionBoard = makeFrame("Motion Board", 0, 0, 1440, motionBoardH, C.bg);
+motionPage.appendChild(motionBoard);
+addHeader(
+  motionBoard,
+  "KshetraNetra Design System — Motion",
+  `All ${motionNames.length} Keyframes: Start, Middle & End Poses`,
+  "Every @keyframes in frontend/src/ with timing, easing, source provenance, and prefers-reduced-motion fallback.",
+  1440
+);
+
+const rmBanner = makeFrame("Reduced Motion Policy Card", 48, 160, 1344, 68, C.soft, C.hairline, 8);
+rmBanner.appendChild(makeText("Reduced Motion Title", "PREFERS-REDUCED-MOTION: REDUCE (globals.css:834, blur-fade.tsx:51, fluid-orb.tsx:163)", 16, 12, 12, C.sunset, "Medium"));
+rmBanner.appendChild(makeText("Reduced Motion Body", "Animations set to animation: none !important; transitions set to transition: none !important; elements snap to opacity: 1 and transform: none.", 16, 34, 13, C.body, "Regular", 1300));
+motionBoard.appendChild(rmBanner);
+
+function motionTiming(name) {
+  const n = name.toLowerCase();
+  if (n.includes("pulse") || n.includes("glow") || n.includes("vignette")) return { dur: "2000ms infinite", ease: "ease-in-out" };
+  if (n.includes("spin") || n.includes("dash") || n.includes("marquee")) return { dur: "1200ms–12s linear infinite", ease: "linear" };
+  if (n.includes("rain") || n.includes("snow") || n.includes("sand") || n.includes("fall") || n.includes("confetti")) return { dur: "1500ms–4000ms linear infinite", ease: "linear" };
+  return { dur: "200ms–350ms", ease: "cubic-bezier(0.16, 1, 0.3, 1)" };
+}
+
+motionNames.forEach((kfName, idx) => {
+  const entry = MOTION.keyframes[kfName][0];
+  const steps = entry.steps || {};
+  const stepKeys = Object.keys(steps);
+  const startStep = steps["from"] || steps["0%"] || steps["0%, 100%"] || "initial";
+  const midStep = steps["50%"] || "interpolated midpoint";
+  const endStep = steps["to"] || steps["100%"] || steps[stepKeys[stepKeys.length - 1]] || "final";
+  const timing = motionTiming(kfName);
+
+  const ry = 248 + idx * (motionCardH + 14);
+  const row = makeFrame(`Keyframe ${kfName}`, 48, ry, 1344, motionCardH, C.card, C.hairline, 8);
+  row.appendChild(makeText(`KF Name ${kfName}`, kfName, 20, 16, 16, C.ink, "Semi Bold"));
+  row.appendChild(makeText(`KF Source ${kfName}`, entry.source, 20, 42, 12, C.body, "Regular"));
+  row.appendChild(makeText(`KF Timing ${kfName}`, `Duration: ${timing.dur}  |  Easing: ${timing.ease}`, 20, 66, 12, C.breeze, "Regular"));
+  row.appendChild(makeText(`KF Reduced ${kfName}`, "Reduced motion: animation: none !important (snaps to resting state)", 20, 92, 12, C.sunsetSoft, "Regular"));
+
+  const poses = [
+    { label: "START", desc: startStep, x: 520, op: 0.35, accent: C.body },
+    { label: "MIDDLE", desc: midStep, x: 800, op: 0.75, accent: C.breeze },
+    { label: "END", desc: endStep, x: 1080, op: 1.0, accent: C.sunset },
+  ];
+  for (const p of poses) {
+    const box = makeFrame(`Pose ${kfName} ${p.label}`, p.x, 16, 244, 116, C.soft, C.hairline, 6);
+    box.appendChild(makeText(`Pose Label ${kfName} ${p.label}`, p.label, 12, 10, 12, p.accent, "Medium"));
+    const dot = makeRect(`Pose Visual ${kfName} ${p.label}`, 12, 34, p.label === "MIDDLE" ? 36 : (p.label === "END" ? 48 : 24), 16, p.accent, null, 4);
+    dot.opacity = p.op;
+    box.appendChild(dot);
+    box.appendChild(makeText(`Pose CSS ${kfName} ${p.label}`, p.desc.slice(0, 72), 12, 62, 12, C.body, "Regular", 220));
+    row.appendChild(box);
+  }
+  motionBoard.appendChild(row);
+});
+
+// ============================================================================
+// 3. STATES PAGE (6 components x 8 states)
+// ============================================================================
+const statesPage = figma.createPage();
+statesPage.name = "States";
+const statesList = ["default", "hover", "active", "focus", "disabled", "loading", "empty", "error"];
+const compRows = [
+  { name: "Primary Button (.kn-btn-primary)", kind: "btn-primary" },
+  { name: "Outline Button (.kn-btn-outline)", kind: "btn-outline" },
+  { name: "Input Field (.kn-input)", kind: "input" },
+  { name: "Scenario Card (.kn-card)", kind: "card" },
+  { name: "Command Prompt (CommandPrompt)", kind: "prompt" },
+  { name: "Escalation Badge (Badge)", kind: "badge" },
+];
+const statesW = 1960;
+const statesH = 240 + compRows.length * 140;
+const statesBoard = makeFrame("States Board", 0, 0, statesW, statesH, C.bg);
+statesPage.appendChild(statesBoard);
+addHeader(
+  statesBoard,
+  "KshetraNetra Design System — Component States",
+  "Core Components Across All 8 States",
+  "Default, hover, active, focus, disabled, loading, empty, and error states for KshetraNetra primitives.",
+  statesW
+);
+
+statesList.forEach((st, ci) => {
+  statesBoard.appendChild(makeText(`State Col ${st}`, st.toUpperCase(), 280 + ci * 204, 168, 12, C.breeze, "Medium"));
+});
+
+compRows.forEach((comp, ri) => {
+  const ry = 200 + ri * 140;
+  statesBoard.appendChild(makeText(`Comp Row Label ${comp.kind}`, comp.name, 48, ry + 42, 13, C.ink, "Medium", 210));
+  statesList.forEach((st, ci) => {
+    const cx = 280 + ci * 204;
+    const cell = makeFrame(`Cell ${comp.kind} ${st}`, cx, ry, 188, 116, C.card, C.hairline, 8);
+    const isErr = st === "error";
+    const isFocus = st === "focus";
+    const isDis = st === "disabled";
+    const borderCol = isErr ? C.hostile : (isFocus ? C.breeze : (st === "hover" ? C.body : C.hairline));
+    if (comp.kind === "btn-primary" || comp.kind === "btn-outline") {
+      const isPrim = comp.kind === "btn-primary";
+      const bg = isPrim ? (isErr ? C.hostile : (st === "hover" ? C.body : C.ink)) : (st === "active" ? C.soft : C.bg);
+      const fg = isPrim ? C.bg : (isErr ? C.hostile : C.ink);
+      const btn = makeFrame(`Btn ${comp.kind} ${st}`, 18, 36, 152, 44, bg, isPrim ? null : borderCol, 9999);
+      if (isDis) btn.opacity = 0.45;
+      if (isFocus) { btn.strokes = solid(C.breeze, 1, getVarForColor(C.breeze)); btn.strokeWeight = 2; }
+      const label = st === "loading" ? "Loading..." : (st === "empty" ? "No action" : (isErr ? "Retry action" : "Execute turn"));
+      btn.appendChild(makeText(`Btn Text ${comp.kind} ${st}`, label, 28, 13, 13, fg, "Medium"));
+      cell.appendChild(btn);
+    } else if (comp.kind === "input" || comp.kind === "prompt") {
+      const inp = makeFrame(`Inp ${comp.kind} ${st}`, 12, 34, 164, 46, C.soft, borderCol, 8);
+      if (isDis) inp.opacity = 0.45;
+      if (isFocus) { inp.strokes = solid(C.breeze, 1, getVarForColor(C.breeze)); inp.strokeWeight = 2; }
+      const txt = st === "empty" ? (comp.kind === "prompt" ? "Ask advisor..." : "Enter callsign...")
+        : st === "loading" ? "Validating..."
+        : st === "error" ? "Invalid theater ID"
+        : "Errant Missile";
+      inp.appendChild(makeText(`Inp Text ${comp.kind} ${st}`, txt, 12, 14, 12, st === "empty" ? C.body : (isErr ? C.hostile : C.ink), "Regular"));
+      cell.appendChild(inp);
+    } else if (comp.kind === "card") {
+      const sub = makeFrame(`Card ${st}`, 12, 16, 164, 84, st === "hover" ? C.soft : C.bg, borderCol, 8);
+      if (isDis) sub.opacity = 0.45;
+      const title = st === "empty" ? "No scenarios" : (st === "loading" ? "Loading theater..." : (isErr ? "Load failed" : "Errant Missile"));
+      sub.appendChild(makeText(`Card Title ${st}`, title, 12, 14, 12, isErr ? C.hostile : C.ink, "Medium"));
+      sub.appendChild(makeText(`Card Meta ${st}`, `State: ${st}`, 12, 38, 12, C.body, "Regular"));
+      cell.appendChild(sub);
+    } else {
+      const bCol = isErr ? C.hostile : (st === "loading" ? C.breeze : (st === "active" ? C.sunset : C.twilight));
+      const badge = makeFrame(`Badge ${st}`, 24, 36, 140, 44, C.soft, bCol, 9999);
+      if (isDis) badge.opacity = 0.45;
+      badge.appendChild(makeText(`Badge Text ${st}`, `DEFCON · ${st.toUpperCase()}`, 14, 14, 12, bCol, "Medium"));
+      cell.appendChild(badge);
+    }
+    statesBoard.appendChild(cell);
+  });
+});
+
+// ============================================================================
+// 4. SCREENS PAGE (Home, Play, Scenarios, War Room)
+// ============================================================================
+const screensPage = figma.createPage();
+screensPage.name = "Screens";
+const screensBoard = makeFrame("Screens Board", 0, 0, 3100, 2100, C.bg);
+screensPage.appendChild(screensBoard);
+addHeader(
+  screensBoard,
+  "KshetraNetra Design System — Key Screens",
+  "Primary Product Surfaces (1440x900 Desktop)",
+  "Home (/), Play Wargame Hub (/play), Scenario Library (/scenarios), and War Room (/war-room).",
+  3100
+);
+
+// Screen 1: Home (/)
+const scrHome = makeFrame("Screen Home (/)", 48, 180, 1440, 900, C.bg, C.hairline, 12);
+scrHome.appendChild(makeFrame("Home Topbar", 0, 0, 1440, 36, C.bg, C.hairline));
+scrHome.appendChild(makeText("Home Eyebrow Top", "TURN-BASED GEOPOLITICAL WARGAME", 580, 11, 11, C.mute, "Medium"));
+scrHome.appendChild(makeText("Home Eyebrow", "KSHETRANETRA", 660, 96, 12, C.sunset, "Medium"));
+scrHome.appendChild(makeText("Home Hero Title", "Start a war.", 540, 124, 56, C.ink, "Regular"));
+scrHome.appendChild(makeText("Home Hero Subtitle", "Command a nation through a live crisis — map highlights, escalation, domain panels, and decisions that branch into alternate timelines.", 360, 200, 18, C.body, "Regular", 720));
+const cta1 = makeFrame("Home CTA Primary", 520, 276, 148, 44, C.ink, null, 9999);
+cta1.appendChild(makeText("Home CTA Primary Label", "Start war ->", 34, 13, 14, C.bg, "Medium"));
+const cta2 = makeFrame("Home CTA MyWars", 684, 276, 116, 44, C.bg, C.hairline, 9999);
+cta2.appendChild(makeText("Home CTA MyWars Label", "My wars", 28, 13, 14, C.ink, "Regular"));
+const cta3 = makeFrame("Home CTA Codex", 816, 276, 124, 44, C.bg, C.hairline, 9999);
+cta3.appendChild(makeText("Home CTA Codex Label", "Open codex", 22, 13, 14, C.ink, "Regular"));
+scrHome.appendChild(cta1); scrHome.appendChild(cta2); scrHome.appendChild(cta3);
+
+const featPanel = makeFrame("Home Featured Scenarios", 180, 360, 1080, 290, C.card, C.hairline, 8);
+featPanel.appendChild(makeText("Featured Eyebrow", "FEATURED SCENARIOS", 460, 24, 12, C.breeze, "Medium"));
+["Errant Missile", "Taiwan Strait", "Baltic Flashpoint", "Hormuz Closure"].forEach((sc, i) => {
+  const scCard = makeFrame(`Home Preset ${sc}`, 32 + i * 258, 76, 242, 176, C.soft, i === 0 ? C.breeze : C.hairline, 8);
+  scCard.appendChild(makeText(`Preset Title ${sc}`, sc, 16, 20, 16, C.ink, "Medium"));
+  scCard.appendChild(makeText(`Preset Desc ${sc}`, "Live crisis simulation with escalation gates.", 16, 52, 13, C.body, "Regular", 210));
+  featPanel.appendChild(scCard);
+});
+scrHome.appendChild(featPanel);
+["Play", "My Wars", "Codex"].forEach((colT, i) => {
+  const colC = makeFrame(`Home Pillar ${colT}`, 180 + i * 368, 680, 344, 150, C.card, C.hairline, 8);
+  colC.appendChild(makeText(`Pillar Title ${colT}`, colT, 20, 24, 18, C.ink, "Medium"));
+  colC.appendChild(makeText(`Pillar Body ${colT}`, "Turn-based wargame loop, replayable timelines, and 100+ codex articles.", 20, 58, 13, C.body, "Regular", 300));
+  scrHome.appendChild(colC);
+});
+screensBoard.appendChild(scrHome);
+
+// Screen 2: Play Wargame Hub (/play)
+const scrPlay = makeFrame("Screen Play (/play)", 1548, 180, 1440, 900, C.bg, C.hairline, 12);
+const playTop = makeFrame("Play HUD Header", 0, 0, 1440, 64, C.card, C.hairline);
+playTop.appendChild(makeText("Play Session Title", "ERRANT MISSILE · TURN 03 / 10", 24, 22, 14, C.ink, "Medium"));
+playTop.appendChild(makeText("Play Defcon", "DEFCON 3 · ESCALATION 42%", 1160, 22, 12, C.sunset, "Medium"));
+scrPlay.appendChild(playTop);
+const mapArea = makeFrame("Play Tactical Map", 24, 88, 860, 780, C.soft, C.hairline, 8);
+mapArea.appendChild(makeText("Map Watermark", "TACTICAL THEATER MAP (LEAFLET)", 28, 24, 12, C.breeze, "Medium"));
+mapArea.appendChild(makeRect("Map Highlight Zone", 220, 220, 260, 180, C.midnight, C.breeze, 8));
+mapArea.appendChild(makeText("Map Zone Label", "ACTIVE SECTOR · AIRSPACE ALERT", 240, 298, 12, C.breeze, "Medium"));
+scrPlay.appendChild(mapArea);
+const briefPanel = makeFrame("Play Briefing Panel", 908, 88, 508, 780, C.card, C.hairline, 8);
+briefPanel.appendChild(makeText("Briefing Kicker", "INTELLIGENCE BRIEFING", 24, 24, 12, C.sunset, "Medium"));
+briefPanel.appendChild(makeText("Briefing Headline", "Unidentified ballistic track detected over disputed corridor", 24, 52, 20, C.ink, "Medium", 460));
+briefPanel.appendChild(makeText("Briefing Body", "Early warning radar confirms launch signature. Diplomatic hotline remains open for 4 minutes before automated intercept.", 24, 118, 14, C.body, "Regular", 460));
+["Establish emergency hotline", "Scramble interceptors", "Issue public deterrent warning"].forEach((opt, i) => {
+  const ch = makeFrame(`Play Choice ${i + 1}`, 24, 240 + i * 76, 460, 60, C.soft, i === 0 ? C.breeze : C.hairline, 8);
+  ch.appendChild(makeText(`Choice Text ${i + 1}`, opt, 16, 20, 14, C.ink, "Regular"));
+  briefPanel.appendChild(ch);
+});
+scrPlay.appendChild(briefPanel);
+screensBoard.appendChild(scrPlay);
+
+// Screen 3: Scenario Library (/scenarios)
+const scrScen = makeFrame("Screen Scenario Library (/scenarios)", 48, 1140, 1440, 900, C.bg, C.hairline, 12);
+scrScen.appendChild(makeText("Scenarios Title", "SCENARIO LIBRARY", 48, 40, 28, C.ink, "Semi Bold"));
+scrScen.appendChild(makeText("Scenarios Sub", "PERSISTED RUNS AND BRANCH HISTORY", 48, 78, 12, C.mute, "Medium"));
+const cmpBtn = makeFrame("Scenarios Compare Btn", 1220, 48, 172, 44, C.bg, C.twilight, 9999);
+cmpBtn.appendChild(makeText("Compare Btn Label", "COMPARE SELECTED", 22, 14, 12, C.twilight, "Medium"));
+scrScen.appendChild(cmpBtn);
+for (let i = 0; i < 6; i++) {
+  const col = i % 3;
+  const row = Math.floor(i / 3);
+  const card = makeFrame(`Scenario Item ${i + 1}`, 48 + col * 456, 140 + row * 340, 432, 312, C.card, C.hairline, 8);
+  card.appendChild(makeText(`Scenario Name ${i + 1}`, `Theater Run #${i + 101}`, 24, 24, 18, C.ink, "Medium"));
+  card.appendChild(makeText(`Scenario Meta ${i + 1}`, "Turn 06 · Branched timeline · Completed", 24, 56, 13, C.body, "Regular"));
+  const act = makeFrame(`Scenario Action ${i + 1}`, 24, 244, 120, 44, C.ink, null, 9999);
+  act.appendChild(makeText(`Scenario Action Label ${i + 1}`, "Open run", 28, 14, 13, C.bg, "Medium"));
+  card.appendChild(act);
+  scrScen.appendChild(card);
+}
+screensBoard.appendChild(screensBoard ? scrScen : scrScen);
+
+// Screen 4: War Room (/war-room)
+const scrWar = makeFrame("Screen War Room (/war-room)", 1548, 1140, 1440, 900, C.bg, C.hairline, 12);
+const warBanner = makeFrame("War Room Notice Banner", 0, 0, 1440, 72, C.soft, C.hairline);
+warBanner.appendChild(makeText("War Room Kicker", "ADVANCED / LEGACY SIMULATION", 590, 14, 12, C.sunset, "Medium"));
+warBanner.appendChild(makeText("War Room Notice", "New commanders should start at Play — the turn-based wargame is the primary product.", 440, 36, 13, C.body, "Regular"));
+scrWar.appendChild(warBanner);
+const warPrompt = makeFrame("War Room Prompt Card", 120, 120, 1200, 220, C.card, C.hairline, 8);
+warPrompt.appendChild(makeText("War Room Prompt Title", "LIVE SIMULATION WORKSPACE", 28, 24, 14, C.breeze, "Medium"));
+const warInput = makeFrame("War Room Prompt Input", 28, 64, 1144, 80, C.soft, C.hairline, 8);
+warInput.appendChild(makeText("War Room Placeholder", "Describe a geopolitical flashpoint or paste a custom scenario prompt...", 16, 16, 14, C.body, "Regular"));
+warPrompt.appendChild(warInput);
+const warGo = makeFrame("War Room Launch Btn", 28, 160, 180, 44, C.ink, null, 9999);
+warGo.appendChild(makeText("War Room Launch Label", "Launch simulation", 28, 14, 13, C.bg, "Medium"));
+warPrompt.appendChild(warGo);
+scrWar.appendChild(warPrompt);
+const warFeed = makeFrame("War Room Telemetry Feed", 120, 372, 1200, 460, C.card, C.hairline, 8);
+warFeed.appendChild(makeText("War Room Feed Title", "SIMULATION STREAM & TELEMETRY", 28, 24, 12, C.body, "Medium"));
+scrWar.appendChild(warFeed);
+screensBoard.appendChild(scrWar);
+
+return {
+  pages: figma.root.children.map(p => ({ name: p.name, children: p.children.length })),
+  colorVars: colorEntries.length,
+  dimTokens: dimEntries.length,
+  keyframes: motionNames.length,
+};
+"""
+
+js_code = (
+    js_template
+    .replace("__TOKENS_JSON__", json.dumps(tokens_data))
+    .replace("__MOTION_JSON__", json.dumps(motion_data))
+)
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp_path = Path(tmp)
+    init_html = tmp_path / "init.html"
+    init_html.write_text("<div>init</div>", encoding="utf-8")
+    subprocess.run(
+        ["openpencil", "import", "--no-icon-names", str(init_html), "-o", str(fig_path), "--pageName", "Tokens"],
+        check=True,
+    )
+    res = subprocess.run(
+        ["openpencil", "eval", str(fig_path), "-w", "--stdin"],
+        input=js_code,
+        text=True,
+        check=True,
+    )
+    print(res.stdout)
