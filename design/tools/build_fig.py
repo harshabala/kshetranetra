@@ -522,6 +522,39 @@ function summarizePose(kfName, pose, isReduced) {
   return parts.join(" | ").slice(0, 34);
 }
 
+function motionElementColor(kfName) {
+  const map = {
+    dash: C.sunset,                                    // EscalationLadder active rung (#ff7a17)
+    fall: C.ink,                                       // BattlefieldView rain/snow SVG (#ffffff)
+    "geo-pulse": { r: 0, g: 1, b: 65 / 255 },          // GeoSearch radar pin (#00ff41)
+    knFadeIn: C.body,                                  // Surface/content fade-in (#dadbdf)
+    knForceMovementDash: C.breeze,                     // TacticalMap force movement line (#a0c3ec)
+    knPulse: C.breeze,                                 // Subtle pulse indicator (#a0c3ec)
+    knReveal: C.body,                                  // Content reveal (#dadbdf)
+    loadingDotPulse: C.breeze,                         // LoadingFallback/PageSkeleton dot (accent-breeze #a0c3ec)
+    marquee: C.hostile,                                // IntelligenceTicker alert strip (#e85d5d)
+    notificationPanelSlideIn: C.breeze,                // Notification panel (#a0c3ec)
+    paletteEnter: C.body,                              // CommandPalette dialog (#dadbdf)
+    paletteOverlay: C.mute,                            // CommandPalette backdrop (#7d8187)
+    rain: { r: 59 / 255, g: 130 / 255, b: 246 / 255 }, // WeatherImpact RainOverlay (rgba(59,130,246))
+    sand: { r: 217 / 255, g: 119 / 255, b: 6 / 255 },  // WeatherImpact SandstormOverlay (#d97706)
+    snow: C.ink,                                       // WeatherImpact SnowOverlay (white)
+    spin: { r: 0, g: 229 / 255, b: 1 },                // SituationRoom3D holographic ring (#00e5ff)
+    timelineDotPulse: C.breeze,                        // EventTimeline dot (#a0c3ec)
+    timelineNodeEnter: C.body,                         // EventTimeline node (#dadbdf)
+    toastEnter: C.breeze,                              // ToastCenter info card (#a0c3ec)
+    wargameAarStagger: C.body,                         // AfterActionReport stagger block (#dadbdf)
+    wargameConfettiFall: C.twilight,                   // OutcomeCelebration confetti (#c4b5fd)
+    wargameDiagramHighlightPulse: C.sunset,            // TheaterDiagram highlight (#ff7a17)
+    wargameEscalationRungPulse: C.sunset,              // EscalationMeter active rung (#ff7a17)
+    wargameHighlightCritical: C.hostile,               // TacticalMap critical highlight (#e85d5d)
+    wargameHighlightPulse: C.sunset,                   // TacticalMap highlight pulse (#ff7a17)
+    wargameNuclearVignette: C.hostile,                 // Nuclear vignette (#e85d5d)
+    wargameOutcomeGlow: C.sunset,                      // AfterActionReport outcome glow (#ff7a17)
+  };
+  return map[kfName] || C.breeze;
+}
+
 function renderPoseSample(stage, kfName, pose, baseColor, isReduced) {
   const stageW = 204;
   const stageH = 66;
@@ -580,12 +613,20 @@ function renderPoseSample(stage, kfName, pose, baseColor, isReduced) {
   const w = Math.max(6, Math.round(baseW * pose.scale));
   const h = Math.max(6, Math.round(baseH * pose.scale));
 
-  const x = cx - w / 2 + pose.tx;
-  const y = cy - h / 2 + pose.ty;
+  const targetCx = cx + pose.tx;
+  const targetCy = cy + pose.ty;
 
   if (pose.rotate !== 0) {
+    // Rotate around the element's bounding-box centre (OpenPencil rotates around top-left (x, y)
+    // using Figma's CCW screen-space matrix [[cos, sin, x], [-sin, cos, y]]).
+    const rad = (pose.rotate * Math.PI) / 180;
+    const cosA = Math.cos(rad);
+    const sinA = Math.sin(rad);
+    const rx = targetCx - (w / 2) * cosA - (h / 2) * sinA;
+    const ry = targetCy + (w / 2) * sinA - (h / 2) * cosA;
+
     // Asymmetric pill with leading orange tip so rotation angle is unmistakable
-    const grp = makeFrame(`Rot Group ${kfName}`, x, y, w, h, fillCol, C.hairline, 4);
+    const grp = makeFrame(`Rot Group ${kfName}`, rx, ry, w, h, fillCol, C.hairline, 4);
     grp.opacity = op;
     const tip = makeRect(`Rot Tip ${kfName}`, w - 10, 3, 7, h - 6, C.sunset, null, 2);
     grp.appendChild(tip);
@@ -593,6 +634,9 @@ function renderPoseSample(stage, kfName, pose, baseColor, isReduced) {
     stage.appendChild(grp);
     return;
   }
+
+  const x = targetCx - w / 2;
+  const y = targetCy - h / 2;
 
   const radius = isCircle ? 9999 : 5;
   const strokeCol = pose.strokeWidth !== null ? C.hostile : (pose.strokeOpacity !== null ? C.breeze : C.ink);
@@ -630,11 +674,12 @@ motionNames.forEach((kfName, idx) => {
   row.appendChild(makeText(`KF Timing ${kfName}`, `Duration: ${timing.dur}  |  Easing: ${timing.ease}`, 20, 74, 12, C.breeze, "Regular", 360));
   row.appendChild(makeText(`KF Reduced ${kfName}`, "Reduced motion: animation: none !important (snaps to resting state)", 20, 108, 12, C.sunsetSoft, "Regular", 360));
 
+  const elColor = motionElementColor(kfName);
   const poses = [
-    { label: "0%", pose: tl.p0, x: 396, accent: C.body, sampleCol: C.breeze, isReduced: false },
-    { label: tl.hasExplicit50 ? "50%" : "50% (interpolated)", pose: tl.p50, x: 632, accent: C.breeze, sampleCol: C.twilight, isReduced: false },
-    { label: "100%", pose: tl.p100, x: 868, accent: C.sunset, sampleCol: C.sunset, isReduced: false },
-    { label: "reduced-motion", pose: tl.pReduced, x: 1104, accent: C.sunsetSoft, sampleCol: C.ink, isReduced: true },
+    { label: "0%", pose: tl.p0, x: 396, accent: C.body, sampleCol: elColor, isReduced: false },
+    { label: tl.hasExplicit50 ? "50%" : "50% (interpolated)", pose: tl.p50, x: 632, accent: C.breeze, sampleCol: elColor, isReduced: false },
+    { label: "100%", pose: tl.p100, x: 868, accent: C.sunset, sampleCol: elColor, isReduced: false },
+    { label: "reduced-motion", pose: tl.pReduced, x: 1104, accent: C.sunsetSoft, sampleCol: elColor, isReduced: true },
   ];
 
   for (const p of poses) {

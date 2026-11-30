@@ -309,3 +309,16 @@ Completed:
 Verified:
 - `openpencil lint design/kshetranetra.fig --preset strict`: `Lint issues: 0 errors, 485 warnings, 0 info`
 - Product code untouched (`git status` limited to `design/` and `docs/plans/AGENT-LOG.md`).
+
+## 2026-11-30, A3b (KshetraNetra Motion Page Fixes)
+Workstream: A3b — Fix rotation pivot & real product colours on Motion page
+Done:
+- **Rotation pivot (`design/tools/build_fig.py`):** Compensated `x`/`y` using OpenPencil's top-left CCW rotation matrix (`[[cos, sin, x], [-sin, cos, y]]`) so rotated elements (`spin` at 180°/360° and `wargameConfettiFall` at 140°/280°) stay centred on their bounding-box centre.
+- **Real product colours (`design/tools/build_fig.py`):** Added `motionElementColor(kfName)` mapping each of the 27 keyframes to its real product colour from `design/tokens.json` / frontend CSS/TSX components (e.g., `#00e5ff` for `spin`, `#00ff41` for `geo-pulse`, `#e85d5d` for `marquee`/`wargameHighlightCritical`/`wargameNuclearVignette`, `#a0c3ec` for `loadingDotPulse`/`toastEnter`/`knForceMovementDash`, `#ff7a17` for `dash`/`wargameHighlightPulse`/`wargameOutcomeGlow`, `#3b82f6` for `rain`, `#d97706` for `sand`, `#c4b5fd` for `wargameConfettiFall`) across all 4 pose columns instead of column-coded blue/purple/orange/white.
+- **Rebuilt & re-exported:** Rebuilt `design/kshetranetra.fig` and re-exported `design/screenshots/motion.png` (928.9 KB); visually verified centred `spin` poses and consistent per-keyframe product colours.
+- **`backend/uv.lock` note:** The modified `backend/uv.lock` (`defusedxml` addition) is ours from the earlier security fix (`7c91e65`) and was intentionally left untouched / not discarded.
+
+Verified:
+- `openpencil lint design/kshetranetra.fig --preset strict --json`: `0 errors, 485 warnings, 0 info`
+  - Top 3 warning rules: `prefer-auto-layout` (328), `consistent-radius` (152), `effect-style-required` (3).
+- Product code untouched; only `design/` and `docs/plans/AGENT-LOG.md` staged and committed.
