@@ -329,3 +329,15 @@ Verified:
 - Product code untouched (only `design/` and `docs/plans/AGENT-LOG.md` modified).
 
 Waiting for the owner to run /egm:egm-drift-report .
+
+## 2026-11-30, Antigravity (Task A5 — EGM Drift Check & Design Doc Rewrite)
+Workstream: North Star — EGM Drift Report (`egm-drift-report`)
+Branch: `design/2026-11-30`
+
+Completed:
+- **Drift report (`docs/reviews/egm/2026-11-30_DRIFT_REPORT.md`):**
+  - Audited `frontend/DESIGN.md`, `design/README.md`, `DESIGN.md` (absent), and `PRODUCT.md` (absent) against `frontend/src/app/globals.css`, `frontend/tailwind.config.ts`, `frontend/src/lib/design-tokens.ts`, `design/tokens.json`, and `design/motion.json`.
+  - Flagged `frontend/DESIGN.md` (copied third-party `xAI-design-analysis` template with `universalSans`, `px` letter-spacing, missing `--kn-*` / `hud.*` / `hostile` tokens, missing `maxWidth.content`, undocumented live primitives, and undocumented 27 `@keyframes` / `prefers-reduced-motion` rules) and `design/README.md` (missing entries for `design/CHANGES.md` and `design/tools/build_fig.py`).
+- **Rewrote `frontend/DESIGN.md` on `design/2026-11-30`:**
+  - Replaced the drifted `xAI-design-analysis` template with an accurate KshetraNetra design system specification derived from `design/tokens.json`, `design/motion.json`, `frontend/src/app/globals.css`, `frontend/tailwind.config.ts`, and `frontend/src/lib/design-tokens.ts` with `file:line` provenance.
+- Product code untouched (`frontend/src/` and `backend/` unmodified).
