@@ -309,3 +309,23 @@ Completed:
 Verified:
 - `openpencil lint design/kshetranetra.fig --preset strict`: `Lint issues: 0 errors, 485 warnings, 0 info`
 - Product code untouched (`git status` limited to `design/` and `docs/plans/AGENT-LOG.md`).
+
+## 2026-11-30, Antigravity (Task A4 — Design Review, Proposals Only)
+Workstream: North Star — Design Review (`unslop`, `impeccable`, `design-motion-principles`, `fixing-accessibility`)
+Branch: `design/2026-11-30`
+
+Completed:
+- **Design review & top 10 proposals (`design/CHANGES.md`):**
+  - Audited `design/kshetranetra.fig`, `design/tokens.json`, `design/motion.json`, and `frontend/src/` in fixed `unslop` order (spacing, colour, icons, copy, type, layout, details, visuals, motion) plus `impeccable` (Operate mode), `design-motion-principles`, and `fixing-accessibility`.
+  - Documented 10 prioritized proposals in `design/CHANGES.md` with exact `file:line` provenance from `design/tokens.json` and `design/motion.json`, old/new values, and rationale (distinct `loading`/`empty`/`active`/`focus`/`disabled` states on `.kn-btn-primary`, `.kn-btn-outline`, `.kn-input`, `CommandPrompt`, `Scenario Card`, and `Badge`; WCAG AA contrast fixes for `--kn-muted` `#7d8187` -> `#94989e` and `ts.colors.accentDusk` `#7c3aed` -> `#a78bfa`; `--kn-amber-dim` `#ff7a17` -> `#4d2e0a`; standardized `motion_tokens` and removal of `wargameOutcomeGlow` text-shadow loop / `1.35x` pulse; sentence-case labels; `8px` control radius; copy cleanup).
+- **Updated `.fig` & re-exported screenshots (`design/tools/build_fig.py`, `design/kshetranetra.fig`):**
+  - `design/screenshots/tokens.png`
+  - `design/screenshots/motion.png`
+  - `design/screenshots/states.png`
+  - `design/screenshots/screens.png`
+
+Verified:
+- `openpencil lint design/kshetranetra.fig --preset strict`: `Lint issues: 0 errors, 512 warnings, 0 info`
+- Product code untouched (only `design/` and `docs/plans/AGENT-LOG.md` modified).
+
+Waiting for the owner to run /egm:egm-drift-report .

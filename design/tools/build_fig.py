@@ -93,10 +93,11 @@ const C = {
   hairline: { r: 33/255, g: 35/255, b: 39/255 },
   ink: { r: 1, g: 1, b: 1 },
   body: { r: 218/255, g: 219/255, b: 223/255 },
-  mute: { r: 125/255, g: 129/255, b: 135/255 },
+  mute: { r: 148/255, g: 152/255, b: 158/255 }, // #94989e (WCAG AA >= 5.8:1 on #1a1c20)
   sunset: { r: 1, g: 122/255, b: 23/255 },
   sunsetSoft: { r: 1, g: 194/255, b: 133/255 },
-  dusk: { r: 124/255, g: 58/255, b: 237/255 },
+  amberDim: { r: 77/255, g: 46/255, b: 10/255 }, // #4d2e0a
+  dusk: { r: 167/255, g: 139/255, b: 250/255 }, // #a78bfa (WCAG AA >= 6.4:1 on #191919)
   twilight: { r: 196/255, g: 181/255, b: 253/255 },
   breeze: { r: 160/255, g: 195/255, b: 236/255 },
   midnight: { r: 13/255, g: 23/255, b: 38/255 },
@@ -332,8 +333,8 @@ addHeader(
 );
 
 const rmBanner = makeFrame("Reduced Motion Policy Card", 48, 160, 1344, 68, C.soft, C.hairline, 8);
-rmBanner.appendChild(makeText("Reduced Motion Title", "PREFERS-REDUCED-MOTION: REDUCE (globals.css:834, blur-fade.tsx:51, fluid-orb.tsx:163)", 16, 12, 12, C.sunset, "Medium"));
-rmBanner.appendChild(makeText("Reduced Motion Body", "Animations set to animation: none !important; transitions set to transition: none !important; elements snap to opacity: 1 and transform: none.", 16, 34, 13, C.body, "Regular", 1300));
+rmBanner.appendChild(makeText("Reduced Motion Title", "PREFERS-REDUCED-MOTION: REDUCE · MOTION TOKENS: 150ms / 220ms / cubic-bezier(0.16, 1, 0.3, 1)", 16, 12, 12, C.sunset, "Medium"));
+rmBanner.appendChild(makeText("Reduced Motion Body", "Proposed A4: standardize duration.fast (150ms) & duration.base (220ms), cap pulse scale at 1.08x, remove text-shadow glow loops; reduced-motion snaps to opacity: 1.", 16, 34, 13, C.body, "Regular", 1300));
 motionBoard.appendChild(rmBanner);
 
 function motionTiming(name) {
@@ -577,8 +578,9 @@ function renderPoseSample(stage, kfName, pose, baseColor, isReduced) {
   const isCircle = kfName.toLowerCase().includes("dot") || kfName.toLowerCase().includes("pulse");
   const baseW = isCircle ? 22 : (pose.rotate !== 0 ? 44 : 52);
   const baseH = isCircle ? 22 : (pose.rotate !== 0 ? 16 : 24);
-  const w = Math.max(6, Math.round(baseW * pose.scale));
-  const h = Math.max(6, Math.round(baseH * pose.scale));
+  const effectiveScale = kfName === "wargameHighlightPulse" ? Math.min(pose.scale, 1.08) : pose.scale;
+  const w = Math.max(6, Math.round(baseW * effectiveScale));
+  const h = Math.max(6, Math.round(baseH * effectiveScale));
 
   const x = cx - w / 2 + pose.tx;
   const y = cy - h / 2 + pose.ty;
@@ -605,7 +607,7 @@ function renderPoseSample(stage, kfName, pose, baseColor, isReduced) {
     el.strokes = solid(strokeCol, pose.strokeOpacity);
     el.strokeWeight = 2;
   }
-  if (pose.glowRadius > 0) {
+  if (pose.glowRadius > 0 && kfName !== "wargameOutcomeGlow") {
     el.effects = [{
       type: "DROP_SHADOW",
       color: { r: C.sunset.r, g: C.sunset.g, b: C.sunset.b, a: 0.9 },
@@ -689,39 +691,89 @@ compRows.forEach((comp, ri) => {
     const isErr = st === "error";
     const isFocus = st === "focus";
     const isDis = st === "disabled";
-    const borderCol = isErr ? C.hostile : (isFocus ? C.breeze : (st === "hover" ? C.body : C.hairline));
+    const isLoad = st === "loading";
+    const isEmpty = st === "empty";
+    const isActive = st === "active";
+    const borderCol = isErr ? C.hostile : (isFocus || isLoad || isActive ? C.breeze : (st === "hover" ? C.body : (isEmpty ? C.mid : C.hairline)));
+
+    function addFocusRing(x, y, w, h, rad) {
+      const ring = makeFrame(`Focus Ring ${comp.kind}`, x - 4, y - 4, w + 8, h + 8, null, C.breeze, rad + 3);
+      ring.strokeWeight = 2;
+      cell.appendChild(ring);
+    }
+
+    function addSpinner(parent, sx, sy, col) {
+      const sp = makeFrame(`Spinner ${comp.kind} ${st}`, sx, sy, 14, 14, null, col, 9999);
+      sp.strokeWeight = 2;
+      sp.dashPattern = [18, 10];
+      parent.appendChild(sp);
+    }
+
     if (comp.kind === "btn-primary" || comp.kind === "btn-outline") {
       const isPrim = comp.kind === "btn-primary";
-      const bg = isPrim ? (isErr ? C.hostile : (st === "hover" ? C.body : C.ink)) : (st === "active" ? C.soft : C.bg);
-      const fg = isPrim ? C.bg : (isErr ? C.hostile : C.ink);
-      const btn = makeFrame(`Btn ${comp.kind} ${st}`, 18, 36, 152, 44, bg, isPrim ? null : borderCol, 9999);
-      if (isDis) btn.opacity = 0.45;
-      if (isFocus) { btn.strokes = solid(C.breeze, 1, getVarForColor(C.breeze)); btn.strokeWeight = 2; }
-      const label = st === "loading" ? "Loading..." : (st === "empty" ? "No action" : (isErr ? "Retry action" : "Execute turn"));
-      btn.appendChild(makeText(`Btn Text ${comp.kind} ${st}`, label, 28, 13, 13, fg, "Medium"));
+      const bg = isPrim
+        ? (isErr ? C.hostile : (isDis || isEmpty ? C.soft : (isLoad || st === "hover" ? C.body : (isActive ? { r: 200/255, g: 204/255, b: 210/255 } : C.ink))))
+        : (isDis || isEmpty ? C.card : (isActive || isLoad ? C.soft : C.bg));
+      const fg = isPrim
+        ? (isDis || isEmpty ? C.mute : C.bg)
+        : (isErr ? C.hostile : (isDis || isEmpty ? C.mute : C.ink));
+      const bx = isActive ? 20 : 18;
+      const by = isActive ? 37 : 36;
+      const bw = isActive ? 148 : 152;
+      const bh = isActive ? 42 : 44;
+      if (isFocus) addFocusRing(bx, by, bw, bh, 8);
+      const btnStroke = isPrim ? (isEmpty ? C.mid : (isDis ? C.hairline : null)) : borderCol;
+      const btn = makeFrame(`Btn ${comp.kind} ${st}`, bx, by, bw, bh, bg, btnStroke, 8);
+      if (isEmpty) btn.dashPattern = [4, 4];
+      const label = isLoad ? "Executing..." : (isEmpty ? "No action" : (isErr ? "Retry action" : "Execute turn"));
+      if (isLoad) {
+        addSpinner(btn, 18, Math.round((bh - 14) / 2), isPrim ? C.bg : C.breeze);
+        btn.appendChild(makeText(`Btn Text ${comp.kind} ${st}`, label, 40, Math.round((bh - 18) / 2), 13, fg, "Medium"));
+      } else {
+        btn.appendChild(makeText(`Btn Text ${comp.kind} ${st}`, label, 28, Math.round((bh - 18) / 2), 13, fg, "Medium"));
+      }
       cell.appendChild(btn);
     } else if (comp.kind === "input" || comp.kind === "prompt") {
-      const inp = makeFrame(`Inp ${comp.kind} ${st}`, 12, 34, 164, 46, C.soft, borderCol, 8);
-      if (isDis) inp.opacity = 0.45;
-      if (isFocus) { inp.strokes = solid(C.breeze, 1, getVarForColor(C.breeze)); inp.strokeWeight = 2; }
-      const txt = st === "empty" ? (comp.kind === "prompt" ? "Ask advisor..." : "Enter callsign...")
-        : st === "loading" ? "Validating..."
-        : st === "error" ? "Invalid theater ID"
+      if (isFocus) addFocusRing(12, 34, 164, 46, 8);
+      const inpBg = isActive ? C.card : (isDis ? C.card : C.soft);
+      const inp = makeFrame(`Inp ${comp.kind} ${st}`, 12, 34, 164, 46, inpBg, borderCol, 8);
+      if (isEmpty) inp.dashPattern = [4, 4];
+      const txt = isEmpty ? (comp.kind === "prompt" ? "Ask advisor" : "Enter callsign")
+        : isLoad ? "Validating..."
+        : isErr ? "Invalid theater ID"
         : "Errant Missile";
-      inp.appendChild(makeText(`Inp Text ${comp.kind} ${st}`, txt, 12, 14, 12, st === "empty" ? C.body : (isErr ? C.hostile : C.ink), "Regular"));
+      const txtCol = (isEmpty || isDis) ? C.mute : (isErr ? C.hostile : C.ink);
+      inp.appendChild(makeText(`Inp Text ${comp.kind} ${st}`, txt, 12, 14, 12, txtCol, "Regular"));
+      if (isLoad) addSpinner(inp, 138, 16, C.breeze);
       cell.appendChild(inp);
     } else if (comp.kind === "card") {
-      const sub = makeFrame(`Card ${st}`, 12, 16, 164, 84, st === "hover" ? C.soft : C.bg, borderCol, 8);
-      if (isDis) sub.opacity = 0.45;
-      const title = st === "empty" ? "No scenarios" : (st === "loading" ? "Loading theater..." : (isErr ? "Load failed" : "Errant Missile"));
-      sub.appendChild(makeText(`Card Title ${st}`, title, 12, 14, 12, isErr ? C.hostile : C.ink, "Medium"));
-      sub.appendChild(makeText(`Card Meta ${st}`, `State: ${st}`, 12, 38, 12, C.body, "Regular"));
+      if (isFocus) addFocusRing(12, 16, 164, 84, 8);
+      const subBg = (st === "hover" || isActive || isLoad) ? C.soft : C.bg;
+      const sub = makeFrame(`Card ${st}`, 12, 16, 164, 84, subBg, borderCol, 8);
+      if (isEmpty) sub.dashPattern = [4, 4];
+      if (isLoad) {
+        sub.appendChild(makeRect(`Card Skel 1 ${st}`, 12, 16, 112, 12, C.mid, null, 4));
+        sub.appendChild(makeRect(`Card Skel 2 ${st}`, 12, 38, 84, 10, C.hairline, null, 4));
+        sub.appendChild(makeText(`Card Meta ${st}`, "Loading theater...", 12, 58, 12, C.mute, "Regular"));
+      } else {
+        const title = isEmpty ? "No scenarios" : (isErr ? "Load failed" : "Errant Missile");
+        const tCol = isErr ? C.hostile : ((isEmpty || isDis) ? C.mute : C.ink);
+        sub.appendChild(makeText(`Card Title ${st}`, title, 12, 14, 12, tCol, "Medium"));
+        sub.appendChild(makeText(`Card Meta ${st}`, `State: ${st}`, 12, 38, 12, isDis || isEmpty ? C.mute : C.body, "Regular"));
+      }
       cell.appendChild(sub);
     } else {
-      const bCol = isErr ? C.hostile : (st === "loading" ? C.breeze : (st === "active" ? C.sunset : C.twilight));
-      const badge = makeFrame(`Badge ${st}`, 24, 36, 140, 44, C.soft, bCol, 9999);
-      if (isDis) badge.opacity = 0.45;
-      badge.appendChild(makeText(`Badge Text ${st}`, `DEFCON · ${st.toUpperCase()}`, 14, 14, 12, bCol, "Medium"));
+      if (isFocus) addFocusRing(24, 36, 140, 44, 9999);
+      const bCol = isErr ? C.hostile : (isLoad ? C.breeze : (isActive ? C.sunset : ((isDis || isEmpty) ? C.mute : C.twilight)));
+      const badge = makeFrame(`Badge ${st}`, 24, 36, 140, 44, isDis || isEmpty ? C.card : C.soft, bCol, 9999);
+      if (isEmpty) badge.dashPattern = [4, 4];
+      const bTxt = isEmpty ? "DEFCON · --" : `DEFCON · ${st.toUpperCase()}`;
+      if (isLoad) {
+        addSpinner(badge, 12, 15, C.breeze);
+        badge.appendChild(makeText(`Badge Text ${st}`, "DEFCON · ...", 32, 14, 12, bCol, "Medium"));
+      } else {
+        badge.appendChild(makeText(`Badge Text ${st}`, bTxt, 14, 14, 12, bCol, "Medium"));
+      }
       cell.appendChild(badge);
     }
     statesBoard.appendChild(cell);
@@ -746,20 +798,20 @@ addHeader(
 // Screen 1: Home (/)
 const scrHome = makeFrame("Screen Home (/)", 48, 180, 1440, 900, C.bg, C.hairline, 12);
 scrHome.appendChild(makeFrame("Home Topbar", 0, 0, 1440, 36, C.bg, C.hairline));
-scrHome.appendChild(makeText("Home Eyebrow Top", "TURN-BASED GEOPOLITICAL WARGAME", 580, 11, 11, C.mute, "Medium"));
-scrHome.appendChild(makeText("Home Eyebrow", "KSHETRANETRA", 660, 96, 12, C.sunset, "Medium"));
-scrHome.appendChild(makeText("Home Hero Title", "Start a war.", 540, 124, 56, C.ink, "Regular"));
+scrHome.appendChild(makeText("Home Eyebrow Top", "Turn-based geopolitical wargame", 616, 10, 12, C.mute, "Medium"));
+scrHome.appendChild(makeText("Home Eyebrow", "KshetraNetra", 672, 96, 12, C.sunset, "Medium"));
+scrHome.appendChild(makeText("Home Hero Title", "Start a war", 554, 124, 56, C.ink, "Regular"));
 scrHome.appendChild(makeText("Home Hero Subtitle", "Command a nation through a live crisis — map highlights, escalation, domain panels, and decisions that branch into alternate timelines.", 360, 200, 18, C.body, "Regular", 720));
-const cta1 = makeFrame("Home CTA Primary", 520, 276, 148, 44, C.ink, null, 9999);
+const cta1 = makeFrame("Home CTA Primary", 520, 276, 148, 44, C.ink, null, 8);
 cta1.appendChild(makeText("Home CTA Primary Label", "Start war ->", 34, 13, 14, C.bg, "Medium"));
-const cta2 = makeFrame("Home CTA MyWars", 684, 276, 116, 44, C.bg, C.hairline, 9999);
+const cta2 = makeFrame("Home CTA MyWars", 684, 276, 116, 44, C.bg, C.hairline, 8);
 cta2.appendChild(makeText("Home CTA MyWars Label", "My wars", 28, 13, 14, C.ink, "Regular"));
-const cta3 = makeFrame("Home CTA Codex", 816, 276, 124, 44, C.bg, C.hairline, 9999);
+const cta3 = makeFrame("Home CTA Codex", 816, 276, 124, 44, C.bg, C.hairline, 8);
 cta3.appendChild(makeText("Home CTA Codex Label", "Open codex", 22, 13, 14, C.ink, "Regular"));
 scrHome.appendChild(cta1); scrHome.appendChild(cta2); scrHome.appendChild(cta3);
 
 const featPanel = makeFrame("Home Featured Scenarios", 180, 360, 1080, 290, C.card, C.hairline, 8);
-featPanel.appendChild(makeText("Featured Eyebrow", "FEATURED SCENARIOS", 460, 24, 12, C.breeze, "Medium"));
+featPanel.appendChild(makeText("Featured Eyebrow", "Featured scenarios", 476, 24, 12, C.breeze, "Medium"));
 ["Errant Missile", "Taiwan Strait", "Baltic Flashpoint", "Hormuz Closure"].forEach((sc, i) => {
   const scCard = makeFrame(`Home Preset ${sc}`, 32 + i * 258, 76, 242, 176, C.soft, i === 0 ? C.breeze : C.hairline, 8);
   scCard.appendChild(makeText(`Preset Title ${sc}`, sc, 16, 20, 16, C.ink, "Medium"));
@@ -767,10 +819,14 @@ featPanel.appendChild(makeText("Featured Eyebrow", "FEATURED SCENARIOS", 460, 24
   featPanel.appendChild(scCard);
 });
 scrHome.appendChild(featPanel);
-["Play", "My Wars", "Codex"].forEach((colT, i) => {
+[
+  ["Play", "Turn-based crisis loop with live Leaflet theater map and DEFCON escalation gates."],
+  ["My Wars", "Replayable branch history, saved timelines, and side-by-side outcome comparison."],
+  ["Codex", "100+ doctrine, force posture, and geopolitical reference entries."]
+].forEach(([colT, colBody], i) => {
   const colC = makeFrame(`Home Pillar ${colT}`, 180 + i * 368, 680, 344, 150, C.card, C.hairline, 8);
   colC.appendChild(makeText(`Pillar Title ${colT}`, colT, 20, 24, 18, C.ink, "Medium"));
-  colC.appendChild(makeText(`Pillar Body ${colT}`, "Turn-based wargame loop, replayable timelines, and 100+ codex articles.", 20, 58, 13, C.body, "Regular", 300));
+  colC.appendChild(makeText(`Pillar Body ${colT}`, colBody, 20, 58, 13, C.body, "Regular", 300));
   scrHome.appendChild(colC);
 });
 screensBoard.appendChild(scrHome);
@@ -800,10 +856,10 @@ screensBoard.appendChild(scrPlay);
 
 // Screen 3: Scenario Library (/scenarios)
 const scrScen = makeFrame("Screen Scenario Library (/scenarios)", 48, 1140, 1440, 900, C.bg, C.hairline, 12);
-scrScen.appendChild(makeText("Scenarios Title", "SCENARIO LIBRARY", 48, 40, 28, C.ink, "Semi Bold"));
-scrScen.appendChild(makeText("Scenarios Sub", "PERSISTED RUNS AND BRANCH HISTORY", 48, 78, 12, C.mute, "Medium"));
-const cmpBtn = makeFrame("Scenarios Compare Btn", 1220, 48, 172, 44, C.bg, C.twilight, 9999);
-cmpBtn.appendChild(makeText("Compare Btn Label", "COMPARE SELECTED", 22, 14, 12, C.twilight, "Medium"));
+scrScen.appendChild(makeText("Scenarios Title", "Scenario library", 48, 40, 28, C.ink, "Semi Bold"));
+scrScen.appendChild(makeText("Scenarios Sub", "Persisted runs and branch history", 48, 78, 12, C.mute, "Medium"));
+const cmpBtn = makeFrame("Scenarios Compare Btn", 1220, 48, 172, 44, C.bg, C.twilight, 8);
+cmpBtn.appendChild(makeText("Compare Btn Label", "Compare selected", 26, 14, 12, C.twilight, "Medium"));
 scrScen.appendChild(cmpBtn);
 for (let i = 0; i < 6; i++) {
   const col = i % 3;
@@ -811,7 +867,7 @@ for (let i = 0; i < 6; i++) {
   const card = makeFrame(`Scenario Item ${i + 1}`, 48 + col * 456, 140 + row * 340, 432, 312, C.card, C.hairline, 8);
   card.appendChild(makeText(`Scenario Name ${i + 1}`, `Theater Run #${i + 101}`, 24, 24, 18, C.ink, "Medium"));
   card.appendChild(makeText(`Scenario Meta ${i + 1}`, "Turn 06 · Branched timeline · Completed", 24, 56, 13, C.body, "Regular"));
-  const act = makeFrame(`Scenario Action ${i + 1}`, 24, 244, 120, 44, C.ink, null, 9999);
+  const act = makeFrame(`Scenario Action ${i + 1}`, 24, 244, 120, 44, C.ink, null, 8);
   act.appendChild(makeText(`Scenario Action Label ${i + 1}`, "Open run", 28, 14, 13, C.bg, "Medium"));
   card.appendChild(act);
   scrScen.appendChild(card);
@@ -821,20 +877,20 @@ screensBoard.appendChild(screensBoard ? scrScen : scrScen);
 // Screen 4: War Room (/war-room)
 const scrWar = makeFrame("Screen War Room (/war-room)", 1548, 1140, 1440, 900, C.bg, C.hairline, 12);
 const warBanner = makeFrame("War Room Notice Banner", 0, 0, 1440, 72, C.soft, C.hairline);
-warBanner.appendChild(makeText("War Room Kicker", "ADVANCED / LEGACY SIMULATION", 590, 14, 12, C.sunset, "Medium"));
+warBanner.appendChild(makeText("War Room Kicker", "Advanced / legacy simulation", 620, 14, 12, C.sunset, "Medium"));
 warBanner.appendChild(makeText("War Room Notice", "New commanders should start at Play — the turn-based wargame is the primary product.", 440, 36, 13, C.body, "Regular"));
 scrWar.appendChild(warBanner);
 const warPrompt = makeFrame("War Room Prompt Card", 120, 120, 1200, 220, C.card, C.hairline, 8);
-warPrompt.appendChild(makeText("War Room Prompt Title", "LIVE SIMULATION WORKSPACE", 28, 24, 14, C.breeze, "Medium"));
+warPrompt.appendChild(makeText("War Room Prompt Title", "Live simulation workspace", 28, 24, 14, C.breeze, "Medium"));
 const warInput = makeFrame("War Room Prompt Input", 28, 64, 1144, 80, C.soft, C.hairline, 8);
-warInput.appendChild(makeText("War Room Placeholder", "Describe a geopolitical flashpoint or paste a custom scenario prompt...", 16, 16, 14, C.body, "Regular"));
+warInput.appendChild(makeText("War Room Placeholder", "Describe a geopolitical flashpoint", 16, 16, 14, C.mute, "Regular"));
 warPrompt.appendChild(warInput);
-const warGo = makeFrame("War Room Launch Btn", 28, 160, 180, 44, C.ink, null, 9999);
+const warGo = makeFrame("War Room Launch Btn", 28, 160, 180, 44, C.ink, null, 8);
 warGo.appendChild(makeText("War Room Launch Label", "Launch simulation", 28, 14, 13, C.bg, "Medium"));
 warPrompt.appendChild(warGo);
 scrWar.appendChild(warPrompt);
 const warFeed = makeFrame("War Room Telemetry Feed", 120, 372, 1200, 460, C.card, C.hairline, 8);
-warFeed.appendChild(makeText("War Room Feed Title", "SIMULATION STREAM & TELEMETRY", 28, 24, 12, C.body, "Medium"));
+warFeed.appendChild(makeText("War Room Feed Title", "Simulation stream & telemetry", 28, 24, 12, C.body, "Medium"));
 scrWar.appendChild(warFeed);
 screensBoard.appendChild(scrWar);
 
