@@ -314,20 +314,20 @@ yCursor += 160;
 tokensBoard.resize(1440, yCursor);
 
 // ============================================================================
-// 2. MOTION PAGE (all 27 keyframes: start, middle, end poses + timing + reduced)
+// 2. MOTION PAGE (all 27 keyframes: 0%, 50%, 100%, reduced-motion poses)
 // ============================================================================
 const motionPage = figma.createPage();
 motionPage.name = "Motion";
 const motionNames = Object.keys(MOTION.keyframes);
-const motionCardH = 148;
+const motionCardH = 172;
 const motionBoardH = 260 + motionNames.length * (motionCardH + 14);
 const motionBoard = makeFrame("Motion Board", 0, 0, 1440, motionBoardH, C.bg);
 motionPage.appendChild(motionBoard);
 addHeader(
   motionBoard,
   "KshetraNetra Design System — Motion",
-  `All ${motionNames.length} Keyframes: Start, Middle & End Poses`,
-  "Every @keyframes in frontend/src/ with timing, easing, source provenance, and prefers-reduced-motion fallback.",
+  `All ${motionNames.length} Keyframes: 0%, 50%, 100% & Reduced-Motion Poses`,
+  "Every @keyframes in frontend/src/ with real opacity, transform, filter, stroke, and colour poses plus prefers-reduced-motion fallback.",
   1440
 );
 
@@ -344,34 +344,307 @@ function motionTiming(name) {
   return { dur: "200ms–350ms", ease: "cubic-bezier(0.16, 1, 0.3, 1)" };
 }
 
+function parseStepProps(cssStr) {
+  const out = {
+    opacity: null,
+    tx: 0,
+    ty: 0,
+    scale: 1,
+    rotate: 0,
+    brightness: 1,
+    strokeOpacity: null,
+    strokeWidth: null,
+    dashOffset: null,
+    glowRadius: 0,
+    vignette: null,
+    raw: (cssStr || "").trim(),
+  };
+  if (!cssStr) return out;
+
+  const opM = cssStr.match(/(?:^|;|\s)opacity\s*:\s*([\d.]+)/);
+  if (opM) out.opacity = parseFloat(opM[1]);
+
+  const soM = cssStr.match(/stroke-opacity\s*:\s*([\d.]+)/);
+  if (soM) out.strokeOpacity = parseFloat(soM[1]);
+
+  const swM = cssStr.match(/stroke-width\s*:\s*([\d.]+)/);
+  if (swM) out.strokeWidth = parseFloat(swM[1]);
+
+  const doM = cssStr.match(/stroke-dashoffset\s*:\s*([-\d.]+)/);
+  if (doM) out.dashOffset = parseFloat(doM[1]);
+
+  const vigM = cssStr.match(/--nuclear-vignette\s*:\s*([\d.]+)/);
+  if (vigM) out.vignette = parseFloat(vigM[1]);
+
+  const brM = cssStr.match(/brightness\(\s*([\d.]+)\s*\)/);
+  if (brM) out.brightness = parseFloat(brM[1]);
+
+  const scM = cssStr.match(/scale\(\s*([\d.]+)\s*\)/);
+  if (scM) out.scale = parseFloat(scM[1]);
+
+  const rotM = cssStr.match(/rotate\(\s*([-\d.]+)deg\s*\)/);
+  if (rotM) out.rotate = parseFloat(rotM[1]);
+
+  const trM = cssStr.match(/translate\(\s*([^,)]+)\s*,\s*([^)]+)\s*\)/);
+  if (trM) {
+    out.tx = parseTranslateVal(trM[1], 80);
+    out.ty = parseTranslateVal(trM[2], 32);
+  }
+  const txM = cssStr.match(/translateX\(\s*([^)]+)\s*\)/);
+  if (txM) out.tx = parseTranslateVal(txM[1], 56);
+  const tyM = cssStr.match(/translateY\(\s*([^)]+)\s*\)/);
+  if (tyM) out.ty = parseTranslateVal(tyM[1], 24);
+
+  const tsM = cssStr.match(/text-shadow\s*:\s*0\s+0\s+([\d.]+)px/);
+  if (tsM) out.glowRadius = parseFloat(tsM[1]);
+
+  return out;
+}
+
+function parseTranslateVal(val, pctRef) {
+  const s = val.trim();
+  if (s === "0") return 0;
+  if (s.endsWith("vh")) return (parseFloat(s) / 100) * 24;
+  if (s.endsWith("%")) return (parseFloat(s) / 100) * pctRef;
+  if (s.endsWith("px")) return Math.max(-22, Math.min(22, parseFloat(s) * 0.45));
+  return parseFloat(s) || 0;
+}
+
+function expandKeyframeTimeline(steps) {
+  const pts = [];
+  for (const [k, v] of Object.entries(steps || {})) {
+    const parts = k.split(",").map(s => s.trim());
+    for (const p of parts) {
+      let pct = 0;
+      if (p === "from") pct = 0;
+      else if (p === "to") pct = 100;
+      else pct = parseFloat(p.replace("%", ""));
+      if (!Number.isNaN(pct)) pts.push({ pct, css: v });
+    }
+  }
+  pts.sort((a, b) => a.pct - b.pct);
+  const hasExplicit50 = pts.some(p => p.pct === 50);
+
+  function sampleAt(targetPct) {
+    if (pts.length === 0) return parseStepProps("");
+    const exact = pts.find(p => p.pct === targetPct);
+    if (exact) return parseStepProps(exact.css);
+    let prev = pts[0];
+    let next = pts[pts.length - 1];
+    if (targetPct < prev.pct) {
+      // Implicit 0% resting state
+      prev = { pct: 0, css: "" };
+      next = pts[0];
+    } else if (targetPct > next.pct) {
+      prev = pts[pts.length - 1];
+      next = { pct: 100, css: "" };
+    } else {
+      for (let i = 0; i < pts.length - 1; i++) {
+        if (pts[i].pct <= targetPct && pts[i + 1].pct >= targetPct) {
+          prev = pts[i];
+          next = pts[i + 1];
+          break;
+        }
+      }
+    }
+    const a = parseStepProps(prev.css);
+    const b = parseStepProps(next.css);
+    const span = next.pct - prev.pct || 1;
+    const t = Math.max(0, Math.min(1, (targetPct - prev.pct) / span));
+    const lerp = (x, y) => x + (y - x) * t;
+    return {
+      opacity: lerp(a.opacity !== null ? a.opacity : 1, b.opacity !== null ? b.opacity : 1),
+      tx: lerp(a.tx, b.tx),
+      ty: lerp(a.ty, b.ty),
+      scale: lerp(a.scale, b.scale),
+      rotate: lerp(a.rotate, b.rotate),
+      brightness: lerp(a.brightness, b.brightness),
+      strokeOpacity: (a.strokeOpacity !== null || b.strokeOpacity !== null)
+        ? lerp(a.strokeOpacity !== null ? a.strokeOpacity : 1, b.strokeOpacity !== null ? b.strokeOpacity : 1)
+        : null,
+      strokeWidth: (a.strokeWidth !== null || b.strokeWidth !== null)
+        ? lerp(a.strokeWidth !== null ? a.strokeWidth : 2, b.strokeWidth !== null ? b.strokeWidth : 2)
+        : null,
+      dashOffset: (a.dashOffset !== null || b.dashOffset !== null)
+        ? lerp(a.dashOffset !== null ? a.dashOffset : 0, b.dashOffset !== null ? b.dashOffset : 0)
+        : null,
+      glowRadius: lerp(a.glowRadius, b.glowRadius),
+      vignette: (a.vignette !== null || b.vignette !== null)
+        ? lerp(a.vignette !== null ? a.vignette : 0, b.vignette !== null ? b.vignette : 0)
+        : null,
+      raw: `interpolated (${Math.round(targetPct)}%)`,
+    };
+  }
+
+  const p0 = sampleAt(0);
+  const p50 = sampleAt(50);
+  const p100 = sampleAt(100);
+  const pReduced = {
+    opacity: 1,
+    tx: 0,
+    ty: 0,
+    scale: 1,
+    rotate: 0,
+    brightness: 1,
+    strokeOpacity: p0.strokeOpacity !== null ? 1 : null,
+    strokeWidth: p0.strokeWidth !== null ? 2 : null,
+    dashOffset: p0.dashOffset !== null ? 0 : null,
+    glowRadius: 0,
+    vignette: p0.vignette !== null ? 0 : null,
+    raw: "animation: none; opacity: 1; transform: none",
+  };
+  return { p0, p50, p100, pReduced, hasExplicit50 };
+}
+
+function brightenColor(c, factor) {
+  if (!factor || factor === 1) return c;
+  return {
+    r: Math.min(1, c.r * factor),
+    g: Math.min(1, c.g * factor),
+    b: Math.min(1, c.b * factor),
+  };
+}
+
+function summarizePose(kfName, pose, isReduced) {
+  if (isReduced) return "animation: none; op: 1; static";
+  const parts = [];
+  if (pose.opacity !== null) parts.push(`op: ${pose.opacity.toFixed(2)}`);
+  if (pose.tx !== 0 || pose.ty !== 0) parts.push(`t(${Math.round(pose.tx)},${Math.round(pose.ty)})`);
+  if (pose.scale !== 1) parts.push(`scale(${pose.scale.toFixed(2)})`);
+  if (pose.rotate !== 0) parts.push(`rot(${Math.round(pose.rotate)}°)`);
+  if (pose.brightness !== 1) parts.push(`bright(${pose.brightness.toFixed(2)})`);
+  if (pose.dashOffset !== null) parts.push(`dash: ${Math.round(pose.dashOffset)}`);
+  if (pose.strokeWidth !== null) parts.push(`sw: ${pose.strokeWidth.toFixed(1)}`);
+  if (pose.strokeOpacity !== null) parts.push(`so: ${pose.strokeOpacity.toFixed(2)}`);
+  if (pose.glowRadius > 0) parts.push(`glow: ${Math.round(pose.glowRadius)}px`);
+  if (pose.vignette !== null) parts.push(`vig: ${pose.vignette.toFixed(2)}`);
+  if (parts.length === 0) return "op: 1; transform: none";
+  return parts.join(" | ").slice(0, 34);
+}
+
+function renderPoseSample(stage, kfName, pose, baseColor, isReduced) {
+  const stageW = 204;
+  const stageH = 66;
+  const cx = stageW / 2;
+  const cy = stageH / 2;
+
+  // Origin reference guide (subtle crosshair + center box outline)
+  const guideH = makeRect(`Guide H ${kfName}`, 12, cy, stageW - 24, 1, C.hairline, null, 0);
+  guideH.opacity = 0.55;
+  stage.appendChild(guideH);
+  const guideV = makeRect(`Guide V ${kfName}`, cx, 8, 1, stageH - 16, C.hairline, null, 0);
+  guideV.opacity = 0.55;
+  stage.appendChild(guideV);
+
+  const op = pose.opacity !== null ? pose.opacity : 1;
+  const fillCol = brightenColor(baseColor, pose.brightness);
+
+  // Dash-offset animations: render a track of moving dash segments
+  if (pose.dashOffset !== null) {
+    const segW = 14;
+    const gap = 10;
+    const period = segW + gap;
+    const shift = -(pose.dashOffset % period);
+    for (let sx = -24; sx < stageW + 24; sx += period) {
+      const seg = makeRect(`Dash Seg ${kfName}`, sx + shift, cy - 3, segW, 6, fillCol, null, 3);
+      seg.opacity = op;
+      stage.appendChild(seg);
+    }
+    return;
+  }
+
+  // Vignette animation: render a dark card with a crimson/hostile border & radial-like glow
+  if (pose.vignette !== null) {
+    const vigAmt = pose.vignette;
+    const frame = makeFrame(`Vignette Box ${kfName}`, 24, 10, stageW - 48, stageH - 20, C.card, C.hostile, 6);
+    frame.strokeWeight = 1 + vigAmt * 4;
+    frame.strokes = solid(C.hostile, Math.max(0.12, vigAmt));
+    if (vigAmt > 0) {
+      frame.effects = [{
+        type: "DROP_SHADOW",
+        color: { r: C.hostile.r, g: C.hostile.g, b: C.hostile.b, a: Math.min(0.85, vigAmt * 0.75) },
+        offset: { x: 0, y: 0 },
+        radius: Math.round(vigAmt * 14),
+        visible: true,
+        blendMode: "NORMAL",
+      }];
+    }
+    stage.appendChild(frame);
+    return;
+  }
+
+  // Pulse / ring / dot animations
+  const isCircle = kfName.toLowerCase().includes("dot") || kfName.toLowerCase().includes("pulse");
+  const baseW = isCircle ? 22 : (pose.rotate !== 0 ? 44 : 52);
+  const baseH = isCircle ? 22 : (pose.rotate !== 0 ? 16 : 24);
+  const w = Math.max(6, Math.round(baseW * pose.scale));
+  const h = Math.max(6, Math.round(baseH * pose.scale));
+
+  const x = cx - w / 2 + pose.tx;
+  const y = cy - h / 2 + pose.ty;
+
+  if (pose.rotate !== 0) {
+    // Asymmetric pill with leading orange tip so rotation angle is unmistakable
+    const grp = makeFrame(`Rot Group ${kfName}`, x, y, w, h, fillCol, C.hairline, 4);
+    grp.opacity = op;
+    const tip = makeRect(`Rot Tip ${kfName}`, w - 10, 3, 7, h - 6, C.sunset, null, 2);
+    grp.appendChild(tip);
+    grp.rotation = pose.rotate;
+    stage.appendChild(grp);
+    return;
+  }
+
+  const radius = isCircle ? 9999 : 5;
+  const strokeCol = pose.strokeWidth !== null ? C.hostile : (pose.strokeOpacity !== null ? C.breeze : C.ink);
+  const el = makeRect(`Sample ${kfName}`, x, y, w, h, fillCol, null, radius);
+  el.opacity = op;
+  if (pose.strokeWidth !== null) {
+    el.strokes = solid(strokeCol, 1);
+    el.strokeWeight = pose.strokeWidth;
+  } else if (pose.strokeOpacity !== null) {
+    el.strokes = solid(strokeCol, pose.strokeOpacity);
+    el.strokeWeight = 2;
+  }
+  if (pose.glowRadius > 0) {
+    el.effects = [{
+      type: "DROP_SHADOW",
+      color: { r: C.sunset.r, g: C.sunset.g, b: C.sunset.b, a: 0.9 },
+      offset: { x: 0, y: 0 },
+      radius: Math.round(pose.glowRadius),
+      visible: true,
+      blendMode: "NORMAL",
+    }];
+  }
+  stage.appendChild(el);
+}
+
 motionNames.forEach((kfName, idx) => {
   const entry = MOTION.keyframes[kfName][0];
-  const steps = entry.steps || {};
-  const stepKeys = Object.keys(steps);
-  const startStep = steps["from"] || steps["0%"] || steps["0%, 100%"] || "initial";
-  const midStep = steps["50%"] || "interpolated midpoint";
-  const endStep = steps["to"] || steps["100%"] || steps[stepKeys[stepKeys.length - 1]] || "final";
+  const tl = expandKeyframeTimeline(entry.steps);
   const timing = motionTiming(kfName);
 
   const ry = 248 + idx * (motionCardH + 14);
   const row = makeFrame(`Keyframe ${kfName}`, 48, ry, 1344, motionCardH, C.card, C.hairline, 8);
-  row.appendChild(makeText(`KF Name ${kfName}`, kfName, 20, 16, 16, C.ink, "Semi Bold"));
-  row.appendChild(makeText(`KF Source ${kfName}`, entry.source, 20, 42, 12, C.body, "Regular"));
-  row.appendChild(makeText(`KF Timing ${kfName}`, `Duration: ${timing.dur}  |  Easing: ${timing.ease}`, 20, 66, 12, C.breeze, "Regular"));
-  row.appendChild(makeText(`KF Reduced ${kfName}`, "Reduced motion: animation: none !important (snaps to resting state)", 20, 92, 12, C.sunsetSoft, "Regular"));
+  row.appendChild(makeText(`KF Name ${kfName}`, kfName, 20, 16, 16, C.ink, "Semi Bold", 360));
+  row.appendChild(makeText(`KF Source ${kfName}`, entry.source, 20, 44, 12, C.body, "Regular", 360));
+  row.appendChild(makeText(`KF Timing ${kfName}`, `Duration: ${timing.dur}  |  Easing: ${timing.ease}`, 20, 74, 12, C.breeze, "Regular", 360));
+  row.appendChild(makeText(`KF Reduced ${kfName}`, "Reduced motion: animation: none !important (snaps to resting state)", 20, 108, 12, C.sunsetSoft, "Regular", 360));
 
   const poses = [
-    { label: "START", desc: startStep, x: 520, op: 0.35, accent: C.body },
-    { label: "MIDDLE", desc: midStep, x: 800, op: 0.75, accent: C.breeze },
-    { label: "END", desc: endStep, x: 1080, op: 1.0, accent: C.sunset },
+    { label: "0%", pose: tl.p0, x: 396, accent: C.body, sampleCol: C.breeze, isReduced: false },
+    { label: tl.hasExplicit50 ? "50%" : "50% (interpolated)", pose: tl.p50, x: 632, accent: C.breeze, sampleCol: C.twilight, isReduced: false },
+    { label: "100%", pose: tl.p100, x: 868, accent: C.sunset, sampleCol: C.sunset, isReduced: false },
+    { label: "reduced-motion", pose: tl.pReduced, x: 1104, accent: C.sunsetSoft, sampleCol: C.ink, isReduced: true },
   ];
+
   for (const p of poses) {
-    const box = makeFrame(`Pose ${kfName} ${p.label}`, p.x, 16, 244, 116, C.soft, C.hairline, 6);
-    box.appendChild(makeText(`Pose Label ${kfName} ${p.label}`, p.label, 12, 10, 12, p.accent, "Medium"));
-    const dot = makeRect(`Pose Visual ${kfName} ${p.label}`, 12, 34, p.label === "MIDDLE" ? 36 : (p.label === "END" ? 48 : 24), 16, p.accent, null, 4);
-    dot.opacity = p.op;
-    box.appendChild(dot);
-    box.appendChild(makeText(`Pose CSS ${kfName} ${p.label}`, p.desc.slice(0, 72), 12, 62, 12, C.body, "Regular", 220));
+    const box = makeFrame(`Pose ${kfName} ${p.label}`, p.x, 16, 224, 140, C.soft, C.hairline, 6);
+    box.appendChild(makeText(`Pose Label ${kfName} ${p.label}`, p.label, 10, 8, 12, p.accent, "Medium", 204));
+    const stage = makeFrame(`Pose Stage ${kfName} ${p.label}`, 10, 28, 204, 66, C.bg, C.hairline, 4);
+    stage.clipsContent = true;
+    renderPoseSample(stage, kfName, p.pose, p.sampleCol, p.isReduced);
+    box.appendChild(stage);
+    box.appendChild(makeText(`Pose Values ${kfName} ${p.label}`, summarizePose(kfName, p.pose, p.isReduced), 10, 102, 12, C.body, "Regular", 204));
     row.appendChild(box);
   }
   motionBoard.appendChild(row);

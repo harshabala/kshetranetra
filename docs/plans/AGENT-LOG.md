@@ -293,3 +293,19 @@ Completed:
 Verified:
 - `openpencil lint design/kshetranetra.fig --preset strict`: `Lint issues: 0 errors, 193 warnings, 0 info` (warnings are `prefer-auto-layout` on coordinate-placed boards/cards).
 - Frontend (`cd frontend && npm run typecheck && npm run lint && npm test`): TypeScript clean, ESLint 0 warnings, `60 passed` test suites (`228 passed` tests).
+
+## 2026-11-30, Antigravity (Task A3 — Make Motion Page Poses Real)
+Workstream: North Star — Design System Motion Page (`agent/north-star`)
+Branch: `agent/north-star`
+
+Completed:
+- **Preserved before screenshot:** `design/screenshots/motion-before.png`
+- **Updated Motion page generator (`design/tools/build_fig.py`) & rebuilt `design/kshetranetra.fig`:**
+  - Rendered all 27 `@keyframes` from `design/motion.json` with 4 poses per keyframe: `0%`, `50%` (marked `50% (interpolated)` when no explicit 50% step exists), `100%`, and `reduced-motion`.
+  - Applied real `opacity`, `transform` (`translate`, `scale`, `rotate`), `filter: brightness(...)`, `stroke-width`, `stroke-opacity`, `stroke-dashoffset`, `text-shadow` glow, `--nuclear-vignette`, and colour changes onto clipped sample elements with origin crosshairs.
+  - Included duration, easing, source `file:line`, and `prefers-reduced-motion` behaviour on every card.
+- **Re-exported & visually verified:** `design/screenshots/motion.png` (938.6 KB)
+
+Verified:
+- `openpencil lint design/kshetranetra.fig --preset strict`: `Lint issues: 0 errors, 485 warnings, 0 info`
+- Product code untouched (`git status` limited to `design/` and `docs/plans/AGENT-LOG.md`).
