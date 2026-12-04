@@ -1,0 +1,1634 @@
+{
+  "file": "design/kshetranetra.fig",
+  "generatedAt": "2026-12-04T03:38:00.690Z",
+  "counts": {
+    "pages": 6,
+    "components": 44,
+    "variants": 129,
+    "screens": 149,
+    "flows": 12
+  },
+  "components": [
+    {
+      "id": "1809989080:15",
+      "name": "Button",
+      "source": "frontend/src/components/ui/Button.tsx:21",
+      "variants": [
+        {
+          "id": "1809989080:5",
+          "name": "Variant=primary, State=default"
+        },
+        {
+          "id": "1809989080:7",
+          "name": "Variant=primary, State=hover"
+        },
+        {
+          "id": "1809989080:9",
+          "name": "Variant=primary, State=disabled"
+        },
+        {
+          "id": "1809989080:11",
+          "name": "Variant=outline, State=default"
+        },
+        {
+          "id": "1809989080:13",
+          "name": "Variant=outline-sm, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:36",
+      "name": "Card",
+      "source": "frontend/src/components/ui/Card.tsx:23",
+      "variants": [
+        {
+          "id": "1809989080:16",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:21",
+          "name": "Variant=default, State=hover"
+        },
+        {
+          "id": "1809989080:26",
+          "name": "Variant=padded-sm, State=default"
+        },
+        {
+          "id": "1809989080:31",
+          "name": "Variant=padded-xl, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:57",
+      "name": "Input",
+      "source": "frontend/src/components/ui/Input.tsx:11",
+      "variants": [
+        {
+          "id": "1809989080:37",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:41",
+          "name": "Variant=default, State=focus"
+        },
+        {
+          "id": "1809989080:45",
+          "name": "Variant=default, State=error"
+        },
+        {
+          "id": "1809989080:49",
+          "name": "Variant=default, State=disabled"
+        },
+        {
+          "id": "1809989080:53",
+          "name": "Variant=search, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:64",
+      "name": "Eyebrow",
+      "source": "frontend/src/components/ui/Eyebrow.tsx:10",
+      "variants": [
+        {
+          "id": "1809989080:58",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:60",
+          "name": "Variant=accent-sunset, State=default"
+        },
+        {
+          "id": "1809989080:62",
+          "name": "Variant=accent-breeze, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:73",
+      "name": "SectionHeader",
+      "source": "frontend/src/components/ui/SectionHeader.tsx:16",
+      "variants": [
+        {
+          "id": "1809989080:65",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:69",
+          "name": "Variant=centered, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:84",
+      "name": "EmptyState",
+      "source": "frontend/src/components/ui/EmptyState.tsx:15",
+      "variants": [
+        {
+          "id": "1809989080:74",
+          "name": "Variant=default, State=empty"
+        },
+        {
+          "id": "1809989080:79",
+          "name": "Variant=with-action, State=empty"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:97",
+      "name": "FilterSelect",
+      "source": "frontend/src/components/ui/FilterSelect.tsx:9",
+      "variants": [
+        {
+          "id": "1809989080:85",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:89",
+          "name": "Variant=default, State=hover"
+        },
+        {
+          "id": "1809989080:93",
+          "name": "Variant=default, State=focus"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:108",
+      "name": "PageSkeleton",
+      "source": "frontend/src/components/ui/PageSkeleton.tsx:8",
+      "variants": [
+        {
+          "id": "1809989080:98",
+          "name": "Variant=default, State=loading"
+        },
+        {
+          "id": "1809989080:103",
+          "name": "Variant=compact, State=loading"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:115",
+      "name": "PanelCloseButton",
+      "source": "frontend/src/components/ui/PanelCloseButton.tsx:9",
+      "variants": [
+        {
+          "id": "1809989080:109",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:111",
+          "name": "Variant=default, State=hover"
+        },
+        {
+          "id": "1809989080:113",
+          "name": "Variant=default, State=focus"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:126",
+      "name": "BlurFade",
+      "source": "frontend/src/components/ui/blur-fade.tsx:31",
+      "variants": [
+        {
+          "id": "1809989080:116",
+          "name": "Variant=default, State=entering"
+        },
+        {
+          "id": "1809989080:121",
+          "name": "Variant=default, State=visible"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:147",
+      "name": "FluidOrb",
+      "source": "frontend/src/components/ui/fluid-orb.tsx:111",
+      "variants": [
+        {
+          "id": "1809989080:127",
+          "name": "Variant=breeze, State=idle"
+        },
+        {
+          "id": "1809989080:132",
+          "name": "Variant=breeze, State=pulsing"
+        },
+        {
+          "id": "1809989080:137",
+          "name": "Variant=hostile, State=idle"
+        },
+        {
+          "id": "1809989080:142",
+          "name": "Variant=sunset, State=idle"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:196",
+      "name": "GlobalSidebar",
+      "source": "frontend/src/components/GlobalSidebar.tsx:268",
+      "variants": [
+        {
+          "id": "1809989080:148",
+          "name": "Variant=expanded, State=default"
+        },
+        {
+          "id": "1809989080:164",
+          "name": "Variant=expanded, State=active-item"
+        },
+        {
+          "id": "1809989080:180",
+          "name": "Variant=mobile-drawer, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:222",
+      "name": "PageWrapper",
+      "source": "frontend/src/components/PageWrapper.tsx:18",
+      "variants": [
+        {
+          "id": "1809989080:197",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:202",
+          "name": "Variant=default, State=loading"
+        },
+        {
+          "id": "1809989080:207",
+          "name": "Variant=default, State=error"
+        },
+        {
+          "id": "1809989080:212",
+          "name": "Variant=demo-mode, State=default"
+        },
+        {
+          "id": "1809989080:217",
+          "name": "Variant=error-mode, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:227",
+      "name": "Breadcrumbs",
+      "source": "frontend/src/components/Breadcrumbs.tsx:8",
+      "variants": [
+        {
+          "id": "1809989080:223",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:225",
+          "name": "Variant=default, State=active"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:248",
+      "name": "TabNavigation",
+      "source": "frontend/src/components/TabNavigation.tsx:8",
+      "variants": [
+        {
+          "id": "1809989080:228",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:233",
+          "name": "Variant=default, State=active"
+        },
+        {
+          "id": "1809989080:238",
+          "name": "Variant=default, State=hover"
+        },
+        {
+          "id": "1809989080:243",
+          "name": "Variant=hud, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:264",
+      "name": "CommandPalette",
+      "source": "frontend/src/components/CommandPalette.tsx:46",
+      "variants": [
+        {
+          "id": "1809989080:249",
+          "name": "Variant=default, State=closed"
+        },
+        {
+          "id": "1809989080:254",
+          "name": "Variant=default, State=open"
+        },
+        {
+          "id": "1809989080:259",
+          "name": "Variant=default, State=filtered"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:275",
+      "name": "KeyboardHints",
+      "source": "frontend/src/components/KeyboardHints.tsx:5",
+      "variants": [
+        {
+          "id": "1809989080:265",
+          "name": "Variant=default, State=closed"
+        },
+        {
+          "id": "1809989080:270",
+          "name": "Variant=default, State=open"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:297",
+      "name": "Badge",
+      "source": "frontend/src/components/Badge.tsx:20",
+      "variants": [
+        {
+          "id": "1809989080:276",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:279",
+          "name": "Variant=default, State=pulsing"
+        },
+        {
+          "id": "1809989080:282",
+          "name": "Variant=success, State=default"
+        },
+        {
+          "id": "1809989080:285",
+          "name": "Variant=warning, State=default"
+        },
+        {
+          "id": "1809989080:288",
+          "name": "Variant=danger, State=default"
+        },
+        {
+          "id": "1809989080:291",
+          "name": "Variant=info, State=default"
+        },
+        {
+          "id": "1809989080:294",
+          "name": "Variant=neutral, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:310",
+      "name": "StatusBadge",
+      "source": "frontend/src/components/StatusBadge.tsx:8",
+      "variants": [
+        {
+          "id": "1809989080:298",
+          "name": "Variant=enriching, State=default"
+        },
+        {
+          "id": "1809989080:301",
+          "name": "Variant=simulating, State=default"
+        },
+        {
+          "id": "1809989080:304",
+          "name": "Variant=complete, State=default"
+        },
+        {
+          "id": "1809989080:307",
+          "name": "Variant=error, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:320",
+      "name": "DifficultyBadge",
+      "source": "frontend/src/components/DifficultyBadge.tsx:16",
+      "variants": [
+        {
+          "id": "1809989080:311",
+          "name": "Variant=standard, State=default"
+        },
+        {
+          "id": "1809989080:314",
+          "name": "Variant=advanced, State=default"
+        },
+        {
+          "id": "1809989080:317",
+          "name": "Variant=expert, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:324",
+      "name": "DemoDataBadge",
+      "source": "frontend/src/components/DemoDataBadge.tsx:5",
+      "variants": [
+        {
+          "id": "1809989080:321",
+          "name": "Variant=default, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:345",
+      "name": "ToastCenter",
+      "source": "frontend/src/components/ToastCenter.tsx:32",
+      "variants": [
+        {
+          "id": "1809989080:325",
+          "name": "Variant=info, State=visible"
+        },
+        {
+          "id": "1809989080:330",
+          "name": "Variant=success, State=visible"
+        },
+        {
+          "id": "1809989080:335",
+          "name": "Variant=warning, State=visible"
+        },
+        {
+          "id": "1809989080:340",
+          "name": "Variant=error, State=visible"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:366",
+      "name": "GlobalAlertBanner",
+      "source": "frontend/src/components/GlobalAlertBanner.tsx:44",
+      "variants": [
+        {
+          "id": "1809989080:346",
+          "name": "Variant=info, State=visible"
+        },
+        {
+          "id": "1809989080:351",
+          "name": "Variant=info, State=dismissed"
+        },
+        {
+          "id": "1809989080:356",
+          "name": "Variant=warning, State=visible"
+        },
+        {
+          "id": "1809989080:361",
+          "name": "Variant=critical, State=visible"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:377",
+      "name": "ApiErrorBanner",
+      "source": "frontend/src/components/ApiErrorBanner.tsx:18",
+      "variants": [
+        {
+          "id": "1809989080:367",
+          "name": "Variant=default, State=error"
+        },
+        {
+          "id": "1809989080:372",
+          "name": "Variant=default, State=retry"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:388",
+      "name": "LLMDegradationBanner",
+      "source": "frontend/src/components/LLMDegradationBanner.tsx:15",
+      "variants": [
+        {
+          "id": "1809989080:378",
+          "name": "Variant=degraded, State=visible"
+        },
+        {
+          "id": "1809989080:383",
+          "name": "Variant=offline, State=visible"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:398",
+      "name": "ConnectionStatus",
+      "source": "frontend/src/components/ConnectionStatus.tsx:7",
+      "variants": [
+        {
+          "id": "1809989080:389",
+          "name": "Variant=connected, State=default"
+        },
+        {
+          "id": "1809989080:392",
+          "name": "Variant=reconnecting, State=default"
+        },
+        {
+          "id": "1809989080:395",
+          "name": "Variant=offline, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:404",
+      "name": "ErrorBoundary",
+      "source": "frontend/src/components/ErrorBoundary.tsx:20",
+      "variants": [
+        {
+          "id": "1809989080:399",
+          "name": "Variant=default, State=error-fallback"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:437",
+      "name": "DataTable",
+      "source": "frontend/src/components/DataTable.tsx:19",
+      "variants": [
+        {
+          "id": "1809989080:405",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:413",
+          "name": "Variant=default, State=sorted"
+        },
+        {
+          "id": "1809989080:421",
+          "name": "Variant=default, State=empty"
+        },
+        {
+          "id": "1809989080:429",
+          "name": "Variant=compact, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:448",
+      "name": "BarChart",
+      "source": "frontend/src/components/BarChart.tsx:18",
+      "variants": [
+        {
+          "id": "1809989080:438",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:443",
+          "name": "Variant=default, State=hover"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:459",
+      "name": "FilterBar",
+      "source": "frontend/src/components/FilterBar.tsx:18",
+      "variants": [
+        {
+          "id": "1809989080:449",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:454",
+          "name": "Variant=default, State=active-filters"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:475",
+      "name": "CountryFlag",
+      "source": "frontend/src/components/CountryFlag.tsx:23",
+      "variants": [
+        {
+          "id": "1809989080:460",
+          "name": "Variant=sm, State=default"
+        },
+        {
+          "id": "1809989080:465",
+          "name": "Variant=md, State=default"
+        },
+        {
+          "id": "1809989080:470",
+          "name": "Variant=lg, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:481",
+      "name": "WorldClock",
+      "source": "frontend/src/components/WorldClock.tsx:16",
+      "variants": [
+        {
+          "id": "1809989080:476",
+          "name": "Variant=default, State=live"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:494",
+      "name": "PoliticalMap",
+      "source": "frontend/src/components/PoliticalMap.tsx:47",
+      "variants": [
+        {
+          "id": "1809989080:482",
+          "name": "Variant=world, State=default"
+        },
+        {
+          "id": "1809989080:486",
+          "name": "Variant=world, State=selected-country"
+        },
+        {
+          "id": "1809989080:490",
+          "name": "Variant=theater, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:510",
+      "name": "WargameHub",
+      "source": "frontend/src/components/wargame/WargameHub.tsx:71",
+      "variants": [
+        {
+          "id": "1809989080:495",
+          "name": "Variant=preset-grid, State=default"
+        },
+        {
+          "id": "1809989080:500",
+          "name": "Variant=preset-grid, State=starting"
+        },
+        {
+          "id": "1809989080:505",
+          "name": "Variant=custom-prompt, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:531",
+      "name": "WargameShell",
+      "source": "frontend/src/components/wargame/WargameShell.tsx:57",
+      "variants": [
+        {
+          "id": "1809989080:511",
+          "name": "Variant=briefing, State=default"
+        },
+        {
+          "id": "1809989080:516",
+          "name": "Variant=briefing, State=resolving"
+        },
+        {
+          "id": "1809989080:521",
+          "name": "Variant=active-turn, State=default"
+        },
+        {
+          "id": "1809989080:526",
+          "name": "Variant=aar, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:552",
+      "name": "DecisionDeck",
+      "source": "frontend/src/components/wargame/DecisionDeck.tsx:19",
+      "variants": [
+        {
+          "id": "1809989080:532",
+          "name": "Variant=standard, State=default"
+        },
+        {
+          "id": "1809989080:537",
+          "name": "Variant=standard, State=selected"
+        },
+        {
+          "id": "1809989080:542",
+          "name": "Variant=standard, State=disabled"
+        },
+        {
+          "id": "1809989080:547",
+          "name": "Variant=nuclear-flagged, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:569",
+      "name": "EscalationMeter",
+      "source": "frontend/src/components/wargame/EscalationMeter.tsx:13",
+      "variants": [
+        {
+          "id": "1809989080:553",
+          "name": "Variant=low, State=default"
+        },
+        {
+          "id": "1809989080:557",
+          "name": "Variant=low, State=pulsing"
+        },
+        {
+          "id": "1809989080:561",
+          "name": "Variant=elevated, State=default"
+        },
+        {
+          "id": "1809989080:565",
+          "name": "Variant=critical, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:594",
+      "name": "ForceReadout",
+      "source": "frontend/src/components/wargame/ForceReadout.tsx:19",
+      "variants": [
+        {
+          "id": "1809989080:570",
+          "name": "Variant=friendly, State=default"
+        },
+        {
+          "id": "1809989080:578",
+          "name": "Variant=friendly, State=degraded"
+        },
+        {
+          "id": "1809989080:586",
+          "name": "Variant=hostile, State=default"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:605",
+      "name": "SituationPanel",
+      "source": "frontend/src/components/wargame/SituationPanel.tsx:12",
+      "variants": [
+        {
+          "id": "1809989080:595",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:600",
+          "name": "Variant=default, State=expanded"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:622",
+      "name": "TurnLog",
+      "source": "frontend/src/components/wargame/TurnLog.tsx:13",
+      "variants": [
+        {
+          "id": "1809989080:606",
+          "name": "Variant=default, State=default"
+        },
+        {
+          "id": "1809989080:614",
+          "name": "Variant=default, State=empty"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:633",
+      "name": "NuclearReleaseGate",
+      "source": "frontend/src/components/wargame/NuclearReleaseGate.tsx:17",
+      "variants": [
+        {
+          "id": "1809989080:623",
+          "name": "Variant=alertdialog, State=open"
+        },
+        {
+          "id": "1809989080:628",
+          "name": "Variant=alertdialog, State=confirming"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:639",
+      "name": "MissionLoadingScreen",
+      "source": "frontend/src/components/wargame/MissionLoadingScreen.tsx:28",
+      "variants": [
+        {
+          "id": "1809989080:634",
+          "name": "Variant=default, State=loading"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:645",
+      "name": "TutorialOverlay",
+      "source": "frontend/src/components/wargame/TutorialOverlay.tsx:26",
+      "variants": [
+        {
+          "id": "1809989080:640",
+          "name": "Variant=step-card, State=open"
+        }
+      ]
+    },
+    {
+      "id": "1809989080:661",
+      "name": "WargameAfterActionReport",
+      "source": "frontend/src/components/wargame/AfterActionReport.tsx:30",
+      "variants": [
+        {
+          "id": "1809989080:646",
+          "name": "Variant=victory, State=default"
+        },
+        {
+          "id": "1809989080:651",
+          "name": "Variant=stalemate, State=default"
+        },
+        {
+          "id": "1809989080:656",
+          "name": "Variant=escalation, State=default"
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "1809989080:1413",
+      "name": "Screen / Aar (/aar)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1453",
+      "name": "Screen / Academies (/academies)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1493",
+      "name": "Screen / Active Conflicts (/active-conflicts)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1529",
+      "name": "Screen / Admin / Dashboard (/admin/dashboard)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1569",
+      "name": "Screen / Admin / Domains (/admin/domains)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1609",
+      "name": "Screen / Admin / Logs (/admin/logs)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1649",
+      "name": "Screen / Admin (/admin)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1689",
+      "name": "Screen / Admin / Scenarios (/admin/scenarios)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1729",
+      "name": "Screen / Admin / Settings (/admin/settings)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1764",
+      "name": "Screen / Admin / Users (/admin/users)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1804",
+      "name": "Screen / Admin / Wargame Telemetry (/admin/wargame-telemetry)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1844",
+      "name": "Screen / Air Defense (/air-defense)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1884",
+      "name": "Screen / Air Ops (/air-ops)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1924",
+      "name": "Screen / Airfields (/airfields)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:1964",
+      "name": "Screen / Alliances (/alliances)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2004",
+      "name": "Screen / Analytics (/analytics)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2044",
+      "name": "Screen / Arctic Infra (/arctic-infra)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2084",
+      "name": "Screen / Arctic Warfare (/arctic-warfare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2124",
+      "name": "Screen / Arms Deals (/arms-deals)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2164",
+      "name": "Screen / Asymmetric Warfare (/asymmetric-warfare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2204",
+      "name": "Screen / Auth / Forgot Password (/auth/forgot-password)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2223",
+      "name": "Screen / Auth / Reset Password (/auth/reset-password)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2242",
+      "name": "Screen / Auth / Verify (/auth/verify)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2261",
+      "name": "Screen / Calculator (/calculator)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2301",
+      "name": "Screen / Chokepoints (/chokepoints)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2341",
+      "name": "Screen / Codex (/codex)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2377",
+      "name": "Screen / Command Control (/command-control)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2417",
+      "name": "Screen / Compare (/compare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2457",
+      "name": "Screen / Country / :code (/country/[code])",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2497",
+      "name": "Screen / Country (/country)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2537",
+      "name": "Screen / Cyber / Incidents (/cyber/incidents)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2577",
+      "name": "Screen / Cyber (/cyber)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2617",
+      "name": "Screen / Dashboard (/dashboard)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2657",
+      "name": "Screen / Decision Game (/decision-game)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2697",
+      "name": "Screen / Defcon (/defcon)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2737",
+      "name": "Screen / Defense Budget (/defense-budget)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2777",
+      "name": "Screen / Defense Industry (/defense-industry)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2817",
+      "name": "Screen / Diplomacy (/diplomacy)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2857",
+      "name": "Screen / Directed Energy (/directed-energy)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2897",
+      "name": "Screen / Docs / Api (/docs/api)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2937",
+      "name": "Screen / Docs / Architecture (/docs/architecture)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:2977",
+      "name": "Screen / Doctrines (/doctrines)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3017",
+      "name": "Screen / Economic Warfare (/economic-warfare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3057",
+      "name": "Screen / Elint (/elint)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3097",
+      "name": "Screen / Energy (/energy)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3137",
+      "name": "Screen / Escalation (/escalation)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3173",
+      "name": "Screen / Events (/events)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3213",
+      "name": "Screen / Ew (/ew)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3253",
+      "name": "Screen / Exercises (/exercises)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3293",
+      "name": "Screen / Flashpoints (/flashpoints)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3333",
+      "name": "Screen / Food Security (/food-security)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3373",
+      "name": "Screen / Force Browser (/force-browser)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3418",
+      "name": "Screen / Force Posture (/force-posture)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3463",
+      "name": "Screen / Future Warfare (/future-warfare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3503",
+      "name": "Screen / Global Bases (/global-bases)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3543",
+      "name": "Screen / Global Trade (/global-trade)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3583",
+      "name": "Screen / Head To Head (/head-to-head)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3623",
+      "name": "Screen / Help (/help)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3663",
+      "name": "Screen / History (/history)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3703",
+      "name": "Screen / Hypersonic (/hypersonic)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3743",
+      "name": "Screen / Impact (/impact)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3783",
+      "name": "Screen / Info Warfare (/info-warfare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3823",
+      "name": "Screen / Infrastructure (/infrastructure)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3863",
+      "name": "Screen / Intel Agencies (/intel-agencies)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3903",
+      "name": "Screen / Intel Brief (/intel-brief)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3943",
+      "name": "Screen / Inventory (/inventory)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:3988",
+      "name": "Screen / Jungle Warfare (/jungle-warfare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4028",
+      "name": "Screen / Legal / Privacy (/legal/privacy)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4068",
+      "name": "Screen / Legal / Terms (/legal/terms)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4108",
+      "name": "Screen / Login (/login)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4127",
+      "name": "Screen / Logistics (/logistics)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4167",
+      "name": "Screen / Military Balance (/military-balance)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4207",
+      "name": "Screen / Missiles (/missiles)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4247",
+      "name": "Screen / Missions (/missions)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4287",
+      "name": "Screen / My Wars (/my-wars)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4327",
+      "name": "Screen / My Wars / Replay / :sessionid (/my-wars/replay/[sessionId])",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4367",
+      "name": "Screen / National Power (/national-power)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4407",
+      "name": "Screen / Nuclear C2 (/nuclear-c2)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4447",
+      "name": "Screen / Nuclear (/nuclear)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4487",
+      "name": "Screen / Onboarding (/onboarding)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4506",
+      "name": "Screen / Orbat (/orbat)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4551",
+      "name": "Screen / Home (/)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4591",
+      "name": "Screen / Paramilitary (/paramilitary)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4631",
+      "name": "Screen / Peacekeeping (/peacekeeping)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4671",
+      "name": "Screen / Pipelines (/pipelines)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4711",
+      "name": "Screen / Play (/play)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4745",
+      "name": "Screen / Pnt (/pnt)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4785",
+      "name": "Screen / Power Grids (/power-grids)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4825",
+      "name": "Screen / Proxy Wars (/proxy-wars)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4865",
+      "name": "Screen / Rare Earth (/rare-earth)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4905",
+      "name": "Screen / Recon (/recon)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4945",
+      "name": "Screen / Refugees (/refugees)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:4985",
+      "name": "Screen / Register (/register)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5004",
+      "name": "Screen / Reports (/reports)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5044",
+      "name": "Screen / Reserves (/reserves)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5084",
+      "name": "Screen / Resources (/resources)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5124",
+      "name": "Screen / Sanctions (/sanctions)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5164",
+      "name": "Screen / Sat Comms (/sat-comms)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5204",
+      "name": "Screen / Satellite Recon (/satellite-recon)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5244",
+      "name": "Screen / Scenario Builder (/scenario-builder)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5284",
+      "name": "Screen / Scenario / :id (/scenario/[id])",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5324",
+      "name": "Screen / Scenarios / :id / Batch (/scenarios/[id]/batch)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5364",
+      "name": "Screen / Scenarios (/scenarios)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5404",
+      "name": "Screen / Semiconductors (/semiconductors)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5444",
+      "name": "Screen / Settings / Llm (/settings/llm)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5479",
+      "name": "Screen / Settings / Notifications (/settings/notifications)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5514",
+      "name": "Screen / Settings / Operations Log (/settings/operations-log)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5549",
+      "name": "Screen / Settings (/settings)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5584",
+      "name": "Screen / Settings / Simulation (/settings/simulation)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5619",
+      "name": "Screen / Shared / :token (/shared/[token])",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5659",
+      "name": "Screen / Shared / Wargame / :token (/shared/wargame/[token])",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5699",
+      "name": "Screen / Shipping (/shipping)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5739",
+      "name": "Screen / Simulation (/simulation)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5779",
+      "name": "Screen / Space Domain (/space-domain)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5819",
+      "name": "Screen / Special Forces (/special-forces)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5864",
+      "name": "Screen / Submarines (/submarines)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5904",
+      "name": "Screen / Supply Chains (/supply-chains)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5944",
+      "name": "Screen / System / Health (/system/health)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:5984",
+      "name": "Screen / Task Force (/task-force)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6029",
+      "name": "Screen / Templates (/templates)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6069",
+      "name": "Screen / Terrain (/terrain)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6109",
+      "name": "Screen / Theaters (/theaters)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6149",
+      "name": "Screen / Training (/training)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6189",
+      "name": "Screen / Treaties (/treaties)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6229",
+      "name": "Screen / Uavs (/uavs)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6269",
+      "name": "Screen / Undersea Cables (/undersea-cables)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6309",
+      "name": "Screen / Units (/units)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6349",
+      "name": "Screen / Urban Warfare (/urban-warfare)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6389",
+      "name": "Screen / War Room (/war-room)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6429",
+      "name": "Screen / Wargames (/wargames)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6469",
+      "name": "Screen / Water Security (/water-security)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6509",
+      "name": "Screen / Wmd Tracker (/wmd-tracker)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6549",
+      "name": "Screen / World Map (/world-map)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6585",
+      "name": "Screen / Global Error (/error)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6601",
+      "name": "Screen / Not Found (/404)",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6617",
+      "name": "Screen / Modal / Command Palette",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6633",
+      "name": "Screen / Modal / Keyboard Hints",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6648",
+      "name": "Screen / Modal / First Run Wizard",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6663",
+      "name": "Screen / Modal / Wargame First Run Wizard",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6678",
+      "name": "Screen / Modal / Nuclear Release Gate",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6692",
+      "name": "Screen / Overlay / Tutorial Overlay",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6703",
+      "name": "Screen / Modal / Equipment Detail",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6718",
+      "name": "Screen / Modal / Account Delete Dialog",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6733",
+      "name": "Screen / Modal / Scenario Delete Dialog",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6748",
+      "name": "Screen / Wargame / Mission Loading",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6782",
+      "name": "Screen / Wargame / Mission Briefing",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6816",
+      "name": "Screen / Wargame / Active Turn",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6850",
+      "name": "Screen / Wargame / Adjudication",
+      "source": ""
+    },
+    {
+      "id": "1809989080:6884",
+      "name": "Screen / Wargame / Escalation Flash",
+      "source": ""
+    }
+  ],
+  "flows": [
+    {
+      "id": "1809989080:6921",
+      "name": "First-Run Onboarding & Wargame Launch (frontend/src/app/play/PlayPageClient.tsx:14)"
+    },
+    {
+      "id": "1809989080:7080",
+      "name": "Core Turn-Based Wargame Loop (frontend/src/components/wargame/WargameShell.tsx:57)"
+    },
+    {
+      "id": "1809989080:7273",
+      "name": "Nuclear Release Authority Gate (frontend/src/components/wargame/NuclearReleaseGate.tsx:17)"
+    },
+    {
+      "id": "1809989080:7408",
+      "name": "Legacy War Room Simulation (frontend/src/app/war-room/page.tsx:39)"
+    },
+    {
+      "id": "1809989080:7586",
+      "name": "Resume & Branch Campaign (frontend/src/app/my-wars/page.tsx:1)"
+    },
+    {
+      "id": "1809989080:7709",
+      "name": "Codex Reference Lookup (frontend/src/app/codex/page.tsx:35)"
+    },
+    {
+      "id": "1809989080:7828",
+      "name": "Strategic World Map & Country Profile (frontend/src/app/world-map/page.tsx:55)"
+    },
+    {
+      "id": "1809989080:7914",
+      "name": "Force Inventory & Equipment Inspection (frontend/src/app/force-browser/page.tsx:26)"
+    },
+    {
+      "id": "1809989080:8028",
+      "name": "Escalation & Intel Brief Triage (frontend/src/app/escalation/page.tsx:29)"
+    },
+    {
+      "id": "1809989080:8149",
+      "name": "Command Palette Quick Jump (frontend/src/components/CommandPalette.tsx:46)"
+    },
+    {
+      "id": "1809989080:8254",
+      "name": "System Settings & Operations Log (frontend/src/app/settings/page.tsx:16)"
+    },
+    {
+      "id": "1809989080:8300",
+      "name": "Authentication & Account Recovery (frontend/src/app/login/page.tsx:1)"
+    }
+  ]
+}

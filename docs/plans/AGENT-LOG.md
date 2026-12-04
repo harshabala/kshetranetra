@@ -369,3 +369,16 @@ Verified:
   - `consistent-radius` (158): `Dash Seg dash` (`3px` corner radius on tiny animated dash segments in the Motion page), intentional micro-geometry rather than a UI control token issue.
   - `effect-style-required` (2): `Vignette Box wargameNuclearVignette` (`DROP_SHADOW 7px`, `14px`), intentional inline shadow preview for the nuclear vignette animation pose.
   - (Remaining warnings: `no-empty-frames` 11, `pixel-perfect` 2.)
+
+## 2026-12-04, Antigravity (Full Design Capture on `design/full`)
+Workstream: Full Design Capture (`DESIGN-FULL-2026-11-30.md`) for KshetraNetra
+Done:
+- Created `design/inventory.md` from `frontend/src/app/**/page.tsx` and `frontend/src/components/**` with `file:line` citations: **149 screens, 44 components, 129 variants/states, 12 flows**.
+- Built `design/tools/build_full_fig.mjs` and regenerated 6-page `design/kshetranetra.fig` (preserving `Tokens` and `Motion`, adding `FLOAT` spacing/radius/text tokens and AA-contrast `text-secondary-aa` to `KshetraNetra Dimensions` / `KshetraNetra Colors`, and building `Components`, `States`, `Screens`, `Flows` with 9,602 total nodes).
+- Generated `design/component-map.json` (44 component sets, 129 variants, 149 screen frames, 12 flows) and `design/fig.json`.
+- Updated `design/README.md` with the 100% Coverage Table and Regenerate commands.
+- Exported all 6 pages as PNG (`-s 0.5`) to `design/screenshots/{tokens,motion,components,states,screens,flows}.png`.
+- Left `backend/uv.lock` and all product code (`frontend/src/`, `backend/`) untouched.
+
+Verified:
+- `openpencil lint design/kshetranetra.fig --preset strict`: **0 errors, 3367 warnings, 0 info**.

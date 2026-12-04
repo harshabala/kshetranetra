@@ -1,0 +1,29 @@
+{
+  "product": "KshetraNetra",
+  "slug": "kshetranetra",
+  "fig": "design/kshetranetra.fig",
+  "tokens": "design/tokens.json",
+  "motion": "design/motion.json",
+  "inventory": "design/inventory.md",
+  "componentMap": "design/component-map.json",
+  "pages": ["Tokens", "Motion", "Components", "States", "Screens", "Flows"],
+  "modes": ["Dark"],
+  "counts": {
+    "screens": 149,
+    "screenFrames": 149,
+    "components": 44,
+    "variantsAndStates": 129,
+    "flows": 12
+  },
+  "lint": {
+    "preset": "strict",
+    "errors": 0,
+    "warnings": 3367,
+    "info": 0
+  },
+  "regenerate": {
+    "tokensAndMotion": "python3 -I design/tools/extract_css_tokens.py . frontend/src/app/globals.css frontend/src && python3 -I design/tools/extend_tokens.py .",
+    "fullFig": "node design/tools/build_full_fig.mjs",
+    "lint": "openpencil lint design/kshetranetra.fig --preset strict"
+  }
+}
