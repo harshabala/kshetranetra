@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const repo = path.resolve('/Users/harshabalakrishnan/Developer/kshetranetra');
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const figPath = path.join(repo, 'design/kshetranetra.fig');
 const inventoryPath = path.join(repo, 'design/inventory.md');
 
