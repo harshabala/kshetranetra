@@ -32,7 +32,7 @@ include = ["app*"]
 [project.optional-dependencies]
 dev = [
     "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
+    "pytest-asyncio>=1.5.0",
     "httpx>=0.27.0",
     "testcontainers[postgres]>=4.0.0",
     "ruff>=0.14.0",
@@ -46,7 +46,7 @@ prod = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-required_plugins = ["pytest-asyncio>=1.4.0"]
+required_plugins = ["pytest-asyncio>=1.5.0"]
 markers = [
     "gm_eval: live game-master eval against a cheap LLM (requires GM_EVAL_LIVE=true)",
 ]
