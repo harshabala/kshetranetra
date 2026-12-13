@@ -2,14 +2,43 @@
 
 Rotate credentials on a schedule and immediately after suspected exposure.
 
+## Known exposure in git history (action required)
+
+A real LLM provider API key was committed once and is still readable in this
+repository's public git history:
+
+| Item | Detail |
+|------|--------|
+| File | `backend/data/llm_runtime_config.json` (field `api_key_primary`) |
+| Added in | commit `bc4052b` (2026-06-08, "fix(wargame): composer Scene generation + guest auth on /play") |
+| Removed in | commit `7dc6b69` (2026-06-08); the file is not tracked at `HEAD` |
+| Now | the file is listed in `.gitignore` (along with every `backend/data/*_runtime_config.json`); only `*.example.json` templates are tracked |
+| History | **not rewritten.** Anyone can still check out `bc4052b` and read the key |
+
+Removing the file from `HEAD` does not make the key safe. The only fix is to
+**revoke that key in the provider's console and issue a new one** (steps in
+[LLM / media API keys](#llm--media-api-keys) below). Treat it as compromised
+whether or not it has been used since. Until the owner confirms the key is
+revoked, this item stays open.
+
+How the file comes back: with `PERSIST_KEYS_TO_DISK` unset, local development
+writes keys saved in **Settings → Simulation Engine** to
+`backend/data/llm_runtime_config.json` in plain text. It is gitignored; never
+force-add it. Production (`ENVIRONMENT=production`) defaults to keeping keys in env or in
+Postgres, encrypted with `SETTINGS_ENCRYPTION_KEY`, not on disk (unless
+`PERSIST_KEYS_TO_DISK=true` is set explicitly).
+
 ## Rotation cadence (recommended)
 
 | Secret | Env var(s) | Cadence | Notes |
 |--------|------------|---------|-------|
 | JWT signing key | `JWT_SECRET` | 90 days | Invalidates all sessions — plan maintenance window |
 | DB password | `DB_PASSWORD` / `DATABASE_URL` | 90 days | Update connection string + restart backends |
-| LLM API keys | `LLM_API_KEY`, provider-specific keys | On leak / 180 days | Supports primary + secondary keys for zero-downtime swap |
+| LLM API keys | `LLM_API_KEY`, provider-specific keys (e.g. `GEMINI_API_KEY`) | On leak / 180 days | Settings UI holds a primary and a secondary key for a zero-downtime swap |
 | Image / video keys | `IMAGE_API_KEY`, `VIDEO_API_KEY` | On leak / 180 days | |
+| Settings encryption key | `SETTINGS_ENCRYPTION_KEY` | On leak | Fernet key for provider keys stored in Postgres; after changing it, re-enter provider keys in Settings |
+| Metrics scrape token | `METRICS_SCRAPE_TOKEN` | On leak | Update the Prometheus scraper at the same time |
+| SMTP password | `SMTP_PASSWORD` | On leak / provider policy | |
 | Redis | `REDIS_URL` (password in URL) / `REDIS_PASSWORD` (Compose) | 90 days | Production rejects unauthenticated Redis URLs |
 | Sentry DSN | `SENTRY_DSN` | On leak | |
 
@@ -25,9 +54,12 @@ Rotate credentials on a schedule and immediately after suspected exposure.
 ## LLM / media API keys
 
 1. Create new key in provider console.
-2. Set `*_API_KEY_SECONDARY` (if supported) or update primary in env / settings UI.
-3. Deploy / reload config.
+2. Put the new key in the **secondary** slot in Settings → Simulation Engine
+   (admin only), or replace `LLM_API_KEY` / the provider-specific env var.
+3. Deploy / reload config; then promote the new key to primary.
 4. Revoke old key after error rate is stable for 24h.
+   For a **leaked** key (see the section at the top), revoke it immediately
+   instead of waiting.
 
 ## Database password
 
