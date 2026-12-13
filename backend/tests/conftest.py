@@ -81,15 +81,6 @@ def _setup_sqlite_tables(engine):
     Base.metadata.create_all(engine)
 
 
-@pytest.fixture(scope="session", autouse=True)
-def _use_test_password_hasher():
-    """Avoid bcrypt backend issues in CI/local venv mismatches."""
-    from passlib.context import CryptContext
-    import app.services.auth_service as auth_module
-
-    auth_module.pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
-
-
 @pytest.fixture(scope="session")
 def engine():
     from app.database import engine as db_engine
