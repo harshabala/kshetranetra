@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@google/model-viewer": "^4.3.1",
-    "@sentry/nextjs": "^10.78.0",
+    "@sentry/nextjs": "^11.28.0",
     "clsx": "^2.1.1",
     "es-iterator-helpers": "^1.4.0",
     "globe.gl": "^2.46.2",
