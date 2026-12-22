@@ -10,9 +10,12 @@ node_modules/
 out/
 *.tsbuildinfo
 
-# Environment
+# Environment (only the .example templates and the fake-value test env are tracked)
 .env
-.env.local
+.env.*
+!.env.example
+!**/.env.example
+!backend/.env.test
 
 # IDE
 .vscode/
@@ -20,6 +23,19 @@ out/
 
 # OS
 .DS_Store
+
+# Build output, caches, logs
+dist/
+build/
+coverage/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.log
+
+# Keys and certificates
+*.pem
+*.key
 
 # Finder/iCloud duplicate copies
 * 2
@@ -29,12 +45,13 @@ out/
 # TLS certs (generate locally — see docs/HANDOFF.md)
 nginx/ssl/
 
-# Project
+# Local agent / tool folders
+.claude/
 .superpowers/
 .worktrees/
+.worktrees*/
+.aistudio/
 .brand-preview/
-.claude/worktrees.nosync/
-.claude/worktrees/
 
 # Test output / artifacts
 frontend/test-results/
@@ -51,12 +68,15 @@ backend/test_venv/
 backend/import_time.log
 backend/data/generated/
 backend/data/telemetry/
+# Runtime provider config written by the settings UI: holds real API keys, never commit.
+# (Tracked templates: backend/data/*_runtime_config.example.json.)
 backend/data/llm_runtime_config.json
 backend/data/media_runtime_config.json
+backend/data/*_runtime_config.json
+!backend/data/*_runtime_config.example.json
 .worktrees.nosync/
 xcuserdata/
 *.xcuserstate
-.claude/launch.json
 data/app-state.json
 data/app-state.json.lock
 storage/logs/

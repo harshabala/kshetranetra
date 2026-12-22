@@ -1,10 +1,21 @@
 # KshetraNetra
 
-> *"Kshetra" (field/territory) + "Netra" (eye/vision)*
+> Turn-based geopolitical wargame: command a nation, decide each turn, and watch the crisis play out on a tactical map, with an LLM as game master.
 
-**Turn-based geopolitical wargame** — command a nation, make decisions each turn, watch crises escalate on a tactical map, and finish with an after-action report. Powered by an LLM game master grounded in real-world military data.
+*"Kshetra" (field/territory) + "Netra" (eye/vision)*
 
-![Stack](https://img.shields.io/badge/Next.js_15-black?logo=next.js) ![Stack](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Stack](https://img.shields.io/badge/PostgreSQL_16-336791?logo=postgresql&logoColor=white) ![Stack](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Stack](https://img.shields.io/badge/Python_3.12-3776AB?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-922_backend_%2B_213_frontend-brightgreen)
+<!-- TODO: hero screenshot or GIF here, e.g. docs/screenshots/play-errant-missile.png
+     (prompt -> first turn rendering on the map). Not captured yet. -->
+
+![Next.js 15](https://img.shields.io/badge/Next.js_15-black?logo=next.js) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Tests](https://img.shields.io/badge/tests-1003_backend_%2B_228_frontend-brightgreen) ![License](https://img.shields.io/badge/license-MIT-gray)
+
+Each game ends with an after-action report. The game master is grounded in reference data on forces and capabilities (the Codex). It is a game for play and study, not a forecast.
+
+## What it does
+
+- **Pick a war and a side**: curated presets (Errant Missile, Taiwan Strait, Kashmir, …) or a custom prompt; the LLM controls every other belligerent.
+- **Decide each turn**: 3–4 structured choices or free-text orders; the map, escalation ladder and domain panels (nuclear, cyber, naval) update from the game master's validated Scene.
+- **Review and share**: after-action report built from a per-turn causal record, commander rating, replay and branch in My Wars, read-only share links.
 
 ---
 
@@ -24,15 +35,20 @@ The **War Room** (`/war-room`) remains for free-form LLM simulation; the primary
 ## Quick Start — Play Errant Missile
 
 ```bash
-# 1. Start the stack
+# 1. Configure: set DB_USER, DB_PASSWORD and JWT_SECRET (32+ chars) at minimum
+cp .env.example .env
+
+# 2. Start the stack
 docker compose up
 
-# 2. Automated API pre-check
+# 3. Automated API pre-check
 ./scripts/smoke-errant-missile.sh
 
-# 3. Open the game
+# 4. Open the game
 open http://localhost:3000/play
 ```
+
+A real game needs an LLM provider: set it in `.env` (see [Configuration](#configuration)) or in **Settings → Simulation Engine** as an admin.
 
 | Service | URL |
 |---------|-----|
@@ -53,7 +69,7 @@ Full manual smoke checklist: [`docs/SMOKE_ERRANT_MISSILE.md`](docs/SMOKE_ERRANT_
 
 ---
 
-## What It Does
+## A game, step by step
 
 1. **Pick a war** — curated presets (Errant Missile, Taiwan Strait, Kashmir, …) or a custom prompt
 2. **Command one side** — India, Pakistan, China, etc.; the LLM controls all other belligerents
@@ -68,28 +84,39 @@ The **Codex** (`/codex`) holds 100+ reference pages (forces, treaties, chokepoin
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    subgraph FE["Frontend: Next.js 15 + TypeScript + Tailwind"]
+        Play["/play<br/>WargameHub + WargameShell"]
+        Map["Tactical map<br/>Leaflet"]
+        Panels["Domain panels<br/>nuclear, cyber, naval"]
+        Wars["/my-wars<br/>replay, branch, share"]
+        Codex["/codex<br/>reference library"]
+    end
+
+    subgraph BE["Backend: FastAPI + SQLAlchemy + litellm"]
+        Router["wargame router<br/>start, decide, report, share"]
+        GM["Wargame master<br/>turn engine"]
+        Ground["Scene schema validation<br/>+ grounding checks"]
+        Outcome["Outcome engine<br/>+ nuclear adjudicator"]
+        Media["Image / video gen<br/>async, opt-in"]
+    end
+
+    LLM[("LLM provider via litellm<br/>Composer, Gemini, OpenRouter, Ollama, …")]
+    DB[("PostgreSQL 16 + PostGIS<br/>game_sessions / game_turns<br/>seed datasets")]
+    Redis[("Redis<br/>rate limits + job queue")]
+
+    FE -- "REST + WebSocket" --> Router
+    Router --> GM
+    GM --> LLM
+    GM --> Ground
+    GM --> Outcome
+    GM -. "queued, never blocks a turn" .-> Media
+    Router --> DB
+    Router --> Redis
 ```
-┌─────────────────────────────────────────────────────────┐
-│  Frontend (Next.js 15 + TypeScript + Tailwind)          │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐  │
-│  │ /play    │ │ Tactical │ │ Domain   │ │ /my-wars  │  │
-│  │ Wargame  │ │ Map      │ │ Panels   │ │ Replay    │  │
-│  └──────────┘ └──────────┘ └──────────┘ └───────────┘  │
-└─────────────────────┬───────────────────────────────────┘
-                      │ REST + WebSocket
-┌─────────────────────┴───────────────────────────────────┐
-│  Backend (FastAPI + SQLAlchemy + litellm)                │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐  │
-│  │ Wargame  │ │ World    │ │ Image/   │ │ Outcome   │  │
-│  │ Master   │ │ State    │ │ Video    │ │ Engine    │  │
-│  └──────────┘ └──────────┘ └──────────┘ └───────────┘  │
-└─────────────────────┬───────────────────────────────────┘
-                      │
-┌─────────────────────┴───────────────────────────────────┐
-│  PostgreSQL 16 + PostGIS                                │
-│  game_sessions / game_turns │ 87 seed datasets           │
-└─────────────────────────────────────────────────────────┘
-```
+
+Each turn is a `Scene` JSON object (situation, map highlights, active domains, escalation level, forces status, choices, outcome). The backend validates every model output against this schema before the frontend renders it; see [`docs/WARGAME_MASTER_PLAN.md`](docs/WARGAME_MASTER_PLAN.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
@@ -152,7 +179,7 @@ The **Codex** (`/codex`) holds 100+ reference pages (forces, treaties, chokepoin
 | Frontend | Next.js 15, TypeScript, Tailwind CSS, Leaflet, globe.gl |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2.0, litellm, reportlab |
 | Database | PostgreSQL 16 + PostGIS, Alembic migrations |
-| Infrastructure | Docker Compose locally, Fly.io in production; healthchecks; migrations as a separate release step |
+| Infrastructure | Docker Compose locally; Fly.io config (`fly.toml`) for production, not deployed yet; healthchecks; migrations as a separate release step |
 | LLM | Provider-agnostic — Composer, Claude, Gemini, OpenRouter, Ollama |
 | Media | Image gen (OpenAI/Imagen/Flux/mock), video recap (Veo/mock) |
 
@@ -219,7 +246,7 @@ See [`docs/LLM_SETUP.md`](docs/LLM_SETUP.md), [`docs/IMAGE_SETUP.md`](docs/IMAGE
 cd backend
 uv sync --frozen --extra dev --extra prod   # Python 3.12 (.python-version); tests import rq/redis/boto3
 .venv/bin/ruff check .                      # lint
-.venv/bin/python -m pytest tests/ -q        # 922 passed, 1 skipped (2026-10-19)
+.venv/bin/python -m pytest tests/ -q        # 1003 tests + 1 skipped (2026-12-13)
 ```
 
 Backend tests set `TESTING=true` before importing the application and deliberately
@@ -232,7 +259,7 @@ cd frontend
 npm install
 npm run dev                              # dev server on :3000
 npm run typecheck && npm run lint        # type check (app + e2e) + lint (0 warnings allowed)
-npm test                                 # 213 Jest tests
+npm test                                 # 228 Jest tests
 npm run test:e2e                         # Playwright; see docs/E2E_TEST_PLAN.md
 npm run build                            # production build
 ```
@@ -256,7 +283,7 @@ npm run build                            # production build
 │   │   ├── routers/         # wargame, settings, shared, …
 │   │   ├── services/        # wargame_master, image_gen, outcome_engine, …
 │   │   └── seed/            # wargame_presets.json + 87 datasets
-│   └── tests/               # 922 pytest tests
+│   └── tests/               # 1003 pytest tests
 ├── frontend/
 │   └── src/
 │       ├── app/play/        # Wargame hub + shell
@@ -273,12 +300,35 @@ npm run build                            # production build
 
 ---
 
-## Acknowledgements and Credits
+## Status / roadmap
 
-- **Components by [Rare UI](https://rareui.com)**: Tactical WebGL fluid orb escalation and nuclear release gate visualization components (`fluid-orb`).
+Work in progress. A large, tested codebase whose core loop has **not yet been proven with a real model end to end**. The plan of record is [`docs/plans/2026-11-13-north-star.md`](docs/plans/2026-11-13-north-star.md) (North Star: games played to the after-action report by someone who then starts a second game).
+
+**Done**
+- Turn engine, game shell, presets, Play · Codex · My Wars · Settings navigation
+- Image/video pipelines and provider settings (admin-only)
+- My Wars replay/branch/share, after-action report, commander stats, tutorial
+- Per-turn time budget, retry and clean failure handling; grounding checks that reject and retry ungrounded turns; causal record behind the after-action report (all verified with scripted fake models, not a real one)
+- Deterministic Playwright playthrough of a curated scenario to victory and AAR
+
+**Not done yet**
+- A recorded full game with a real model, and a ten-turn latency check against the turn budget
+- Streaming the game master's output
+- Placeholder admin pages; map/turn-transition polish
+- A hosted instance people can play
+
+Day-to-day status and known issues: [`docs/STATUS.md`](docs/STATUS.md). Security notes: [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Credits
+
+- **Components by [Rare UI](https://rareui.com)**: tactical WebGL fluid orb used for the escalation and nuclear release gate visualization (`fluid-orb`, Rare UI terms of use). Full list of third-party UI components: [`THIRD_PARTY.md`](THIRD_PARTY.md).
+- **Libraries**: [litellm](https://github.com/BerriAI/litellm), [reportlab](https://www.reportlab.com/), [globe.gl](https://github.com/vasturiano/globe.gl), [Leaflet](https://leafletjs.com/), [leaflet.heat](https://github.com/Leaflet/Leaflet.heat).
+- **Data** (fetched at runtime or used as references; no raw datasets are bundled): [World Bank Open Data](https://data.worldbank.org/), [ACLED](https://acleddata.com/), [GDELT](https://www.gdeltproject.org/); seed approximations inspired by public [SIPRI](https://www.sipri.org/) and [IISS](https://www.iiss.org/) summaries. Map tiles © [CARTO](https://carto.com/attribution/), © OpenStreetMap contributors, Esri. Licensing details per source: [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
 
 ---
 
 ## License
 
-Private — all rights reserved. No open-source license file is included in this repository.
+[MIT](LICENSE) © 2026 Harsha Balakrishnan. Third-party components keep their own licenses; see [`THIRD_PARTY.md`](THIRD_PARTY.md) and [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
